@@ -90,6 +90,7 @@ blur of the whole layer. Shadows fall on what is drawn below the subject; layers
   panel's size / feather / flow / erase). Overlay: off, red overlay, black and white. Colour range has an eyedropper
   (looks are hidden while picking, so it samples the original colours).
 * **Top toolbar Look menu**: the profile the canvas shows (the same as the panel's tab), looks on / off, animate.
+  Animate redraws the canvas only while something shown moves (an animated shader or grain), at 30 fps at most, 8 while the window is not focused, and not at all while it is hidden (`editor/src/lib/frameLoop.ts`, also used by the sprite, GIF and shader previews).
 * **Database › Shaders** (`database/ShadersPage.tsx`): write, preview and check user shaders.
 
 ## User shaders (`project/shaders/<id>.frag`)

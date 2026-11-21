@@ -6,6 +6,7 @@ import { Copy, Pencil, Plus, Save, Trash2, TriangleAlert } from 'lucide-react'
 import { parseShader, shaderParamValues, type ShaderInfo, type ShaderParam } from '../../../../../shared/look/userShaders'
 import { deleteShader, renameShader, saveShader, useLookLibrary } from '@/lib/look/lookLibrary'
 import { lookGL } from '@/lib/look/lookGL'
+import { startFrameLoop } from '@/lib/frameLoop'
 import { NEW_SHADER_TEMPLATE, colorParamValue, lineStart, parseShaderErrors, shaderIdProblem, shaderLabel, uniqueShaderId, vecToHex } from '@/lib/shaderEdit'
 import { cn } from '@/lib/utils'
 import { EdButton, InfoTip, SliderNumber } from '../ui/controls'
@@ -88,16 +89,14 @@ function ShaderPreview({ info, params, blocked }: { info: ShaderInfo; params: Re
     scene.current ??= drawTestScene()
     const src = scene.current
     const start = performance.now()
-    let raf = 0
     const draw = () => {
       const time = (performance.now() - start) / 1000
       const ok = gl.render(src, PREVIEW_W, PREVIEW_H, null, [{ info, params, uvToWorld: [0, 0, PREVIEW_W, PREVIEW_H], time }])
       ctx.clearRect(0, 0, PREVIEW_W, PREVIEW_H)
       ctx.drawImage(ok ? gl.canvas : src, 0, 0)
-      if (info.animated) raf = requestAnimationFrame(draw)
     }
     draw()
-    return () => cancelAnimationFrame(raf)
+    if (info.animated) return startFrameLoop(draw)
   }, [gl, info, params, blocked])
 
   if (!gl) return <p className="text-muted-foreground">Preview needs WebGL.</p>

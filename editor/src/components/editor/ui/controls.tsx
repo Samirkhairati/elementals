@@ -8,6 +8,7 @@ import { ChevronDown, ChevronRight, Eye, EyeOff, Info, Magnet, Maximize, Minus, 
 import { cn } from '@/lib/utils'
 import { useDismiss } from '@/hooks/useDismiss'
 import { MAX_ZOOM, MIN_ZOOM, sliderToZoom, zoomLabel, zoomToSlider } from '@/lib/zoom'
+import { startFrameLoop } from '@/lib/frameLoop'
 
 // ── Field row ───────────────────────────────────────────────────────────────────────────────────
 
@@ -518,18 +519,15 @@ export function useAnimationClock(running: boolean): number {
   const [tick, setTick] = useState(0)
   const tickRef = useRef(0)
   useEffect(() => {
-    if (!running || typeof requestAnimationFrame === 'undefined') return
-    let raf = 0
+    if (!running) return
     let t0: number | null = null
     const base = tickRef.current
-    const loop = (t: number) => {
+    // capped (a re-render per display frame, 120-165 Hz, while a preview played), see lib/frameLoop
+    return startFrameLoop((t) => {
       if (t0 === null) t0 = t
       tickRef.current = base + (t - t0)
       setTick(tickRef.current)
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    })
   }, [running])
   return tick
 }

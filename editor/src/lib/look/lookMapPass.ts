@@ -8,7 +8,7 @@ import type { LookSet } from '../../../../shared/look/types'
 import { lookGL } from './lookGL'
 import { compileCached, worldStack } from './lookSubjects'
 import { getLookView } from './lookView'
-import { lookTime, previewFor, shaderPasses } from './lookDraw'
+import { lookTime, movesWithTime, previewFor, shaderPasses } from './lookDraw'
 
 /** Grades a Konva layer's canvas in place with the map's look. False = nothing to do (no look, looks off, no WebGL). */
 export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, mapSize: { w: number; h: number }): boolean {
@@ -18,6 +18,7 @@ export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, map
   if (stack.length === 0) return false
   const compiled = compileCached(stack, { subjectSize: mapSize, mapSize })
   if (compiled.neutral && compiled.shaders.length === 0) return false
+  movesWithTime(compiled, view)
   const gl = lookGL()
   const stage = layer.getStage()
   if (!gl || !stage) return false

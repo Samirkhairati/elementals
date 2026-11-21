@@ -36,6 +36,22 @@ export const shadersAnimated = (uses: readonly ShaderUse[]): boolean => {
   return uses.some((u) => lib.find((s) => s.id === u.shader)?.animated)
 }
 
+let animatedDrawn = false
+
+/** The look changes with time on the canvas (animated shader or grain while the view animates); marks the draw. */
+export function movesWithTime(compiled: CompiledLook, view: LookViewState = getLookView()): boolean {
+  const moves = view.animate && (compiled.grain[2] > 0 || shadersAnimated(compiled.shaders))
+  if (moves) animatedDrawn = true
+  return moves
+}
+
+/** Whether anything drawn since the last call moved with time (the canvas only redraws every frame while it did). */
+export function takeAnimatedDrawn(): boolean {
+  const drawn = animatedDrawn
+  animatedDrawn = false
+  return drawn
+}
+
 // ── pictures ───────────────────────────────────────────────────────────────────────────────────────
 
 let scratch: HTMLCanvasElement | null = null
@@ -95,7 +111,7 @@ export function drawGradedPicture(ctx: CanvasRenderingContext2D, p: PictureDraw,
   const kx = own.w / p.box.w
   const padOwn = Math.ceil(pad * kx)
   const padWorld = padOwn / kx
-  const animated = view.animate && (shadersAnimated(compiled.shaders) || compiled.grain[2] > 0)
+  const animated = movesWithTime(compiled, view)
   const preview = previewFor(subject, compiled, view)
   const key = `${p.key}|${compiled.key}|${p.box.x},${p.box.y},${p.box.w},${p.box.h}|${p.mirrorX ? 1 : 0}${p.mirrorY ? 1 : 0}|${preview ? `${preview.mask}${preview.mode}` : ''}|${lib.length}`
   let entry = animated ? undefined : pictureCache.get(key)
@@ -168,6 +184,7 @@ export function drawGradedArea(
   if (!gl) return false
   const compiled = compileCached(stack, { subjectSize: mapSize, mapSize })
   if (compiled.neutral && compiled.shaders.length === 0) return false
+  movesWithTime(compiled, lv)
   // one canvas pixel per map pixel (masks are evaluated per map pixel, like the game), less when zoomed far out
   const k = Math.min(1, MAX_SIDE / Math.max(area.w, area.h))
   const w = Math.max(1, Math.ceil(area.w * k))
