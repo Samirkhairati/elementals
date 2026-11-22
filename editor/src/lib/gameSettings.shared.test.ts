@@ -29,10 +29,17 @@ describe('game settings', () => {
       movement: { playerSpeed: 5, turnDelayMs: Number.NaN },
       unknown: {},
     })
-    expect(s.display).toEqual({ visibleTilesX: 64, integerScaling: false, pixelSnapping: true })
+    expect(s.display).toEqual({ visibleTilesX: 64, integerScaling: false, pixelSnapping: true, maxFps: 60 })
     expect(s.camera.followLag).toBe(0.08)
     expect(s.movement).toEqual({ tileBased: true, playerSpeed: 40, turnDelayMs: 50 })
     expect(s).not.toHaveProperty('unknown')
+  })
+
+  it('the frame rate limit defaults to 60 and 0 (no limit) is allowed', () => {
+    expect(defaultGameSettings().display.maxFps).toBe(60)
+    expect(normalizeGameSettings({ display: { maxFps: 0 } }).display.maxFps).toBe(0)
+    expect(normalizeGameSettings({ display: { maxFps: 999 } }).display.maxFps).toBe(240)
+    expect(normalizeGameSettings({ display: { maxFps: -3 } }).display.maxFps).toBe(0)
   })
 
   it('withSetting changes one value and cleans it', () => {

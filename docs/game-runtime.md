@@ -13,7 +13,14 @@ How the game (`game/src`) runs the data the editor writes. The data contract is 
   The tileset/layer named `collision` is never drawn.
 * The only asset id the runtime names itself is `characters/player` (`PlayerPrefab`).
 * URL params (`core/bootParams.ts`): `?renderer=canvas|webgl|auto`, `?map=<id>`, `?debug=1` (debug HUD + `window.__game`,
-  which is also set on the Vite dev server: `{ scene, world, runtime, triggers, spawn(defs), switchMap(id, {col,row,facing}) }`).
+  which is also set on the Vite dev server: `{ scene, world, runtime, triggers, spawn(defs), switchMap(id, {col,row,facing}) }`),
+  `?fps=<n>` (frame-rate limit for this run, `0` = every screen refresh).
+* **Frame-rate limit** (`core/frameRate.ts`, game setting `display.maxFps`, default 60): without it Phaser steps on every
+  `requestAnimationFrame`, so a 120-165 Hz screen draws 2-3x the frames for no visible gain (measured: ~62% -> ~30% CPU).
+  `main.ts` binds Phaser's limited step at boot (`fps: frameLoopConfig()`); Preloader only changes its rate afterwards
+  (`applyFrameRateLimit`). Never restart the loop (`sleep()`/`wake()`) from inside a step: it leaves two rAF chains and runs
+  the scenes' `create` twice. Phaser draws once the time since the last draw reaches the rate, so the rate has 20% slack
+  (`LIMIT_SLACK`) to stay on a vsync boundary (165 Hz -> 55 fps, 144 -> 72, 120 / 60 -> 60).
 
 ## Entities
 `hydrateMapEntities` runs `migrateEntity` on every entity (legacy maps work), then `expandEntity` (`ecs/expand.ts`):

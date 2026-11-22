@@ -8,6 +8,7 @@ import { charactersForMap } from "@/sprites/preloadSets";
 import { imagePictureIds, pictureTextureKey, pictureUrl } from "@/world/imageLayers";
 import { bootParams } from "@/core/bootParams";
 import { settingsStore } from "@/core/SettingsStore";
+import { applyFrameRateLimit, type LimitableLoop } from "@/core/frameRate";
 import { readShaderManifest, shaderTextKey } from "@/look/shaderManifest";
 
 export class Preloader extends Scene {
@@ -26,6 +27,7 @@ export class Preloader extends Scene {
     if (loaded.loaded.length === 0) console.warn("[Preloader] no characters in data/characters.json (run `npm run assets:sync`)");
     // Game settings (view size, camera, movement); a missing or damaged file means the defaults
     settingsStore.applyGameSettings(this.cache.json.get(MANIFEST_KEYS.settings));
+    applyFrameRateLimit(this.game.loop as unknown as LimitableLoop, bootParams.maxFps ?? settingsStore.display.maxFps);
     setGameDatabase(this.cache.json.get(MANIFEST_KEYS.database));
     setGameCommonEvents(this.cache.json.get(MANIFEST_KEYS.common));
     const tilesets = setGameTilesets(this.cache.json.get(MANIFEST_KEYS.tilesets));

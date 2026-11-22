@@ -9,6 +9,8 @@ export interface BootParams {
   debug: boolean;
   /** `?look=<profile>` - the look profile to start in (night, sunset, ...); `?look=off` shows no looks. */
   look?: string;
+  /** `?fps=<n>` - frame rate limit instead of the game settings' one (0 = every screen refresh). */
+  maxFps?: number;
 }
 
 const TRUTHY = new Set(["", "1", "true", "yes", "on"]);
@@ -20,11 +22,14 @@ export function parseBootParams(search: string): BootParams {
   const map = params.get("map")?.trim();
   const debugRaw = params.get("debug");
   const look = params.get("look")?.trim();
+  const fpsRaw = params.get("fps");
+  const fps = fpsRaw === null || fpsRaw.trim() === "" ? NaN : Number(fpsRaw);
   return {
     renderer: renderer === "canvas" || renderer === "webgl" ? renderer : "auto",
     map: map ? map : undefined,
     debug: debugRaw !== null && TRUTHY.has(debugRaw.toLowerCase()),
     ...(look ? { look } : {}),
+    ...(Number.isFinite(fps) && fps >= 0 ? { maxFps: fps } : {}),
   };
 }
 

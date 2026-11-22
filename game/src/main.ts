@@ -8,6 +8,7 @@ import { Game, type Types } from "phaser";
 import { UIScene } from '@/scenes/UIScene';
 import { bootParams } from '@/core/bootParams';
 import { settingsStore } from '@/core/SettingsStore';
+import { frameLoopConfig } from '@/core/frameRate';
 
 // URL params: ?renderer=canvas (browsers where WebGL fails), ?map=<id>, ?debug=1
 if (bootParams.debug) settingsStore.setDebugEnabled(true);
@@ -19,6 +20,8 @@ const config: Types.Core.GameConfig = {
     parent: 'game-container',
     backgroundColor: GAME_CONSTANTS.DEFAULT_BG_COLOR,
     pixelArt: true,
+    // the game settings' frame rate limit (applied by the Preloader, see core/frameRate.ts)
+    fps: frameLoopConfig(),
     roundPixels: true,
     scale: {
         mode: Phaser.Scale.RESIZE,

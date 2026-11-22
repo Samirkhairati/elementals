@@ -2,7 +2,8 @@
   "display": {
     "visibleTilesX": 25,
     "integerScaling": false,
-    "pixelSnapping": false
+    "pixelSnapping": false,
+    "maxFps": 60
   },
   "camera": {
     "followLag": 0.08

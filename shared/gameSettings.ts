@@ -13,6 +13,8 @@ export interface DisplaySettings {
   integerScaling: boolean
   /** Snap what is drawn to screen pixels (hides seams between tiles). */
   pixelSnapping: boolean
+  /** Frames drawn per second at most; 0 = as fast as the screen refreshes. */
+  maxFps: number
 }
 
 export interface CameraSettings {
@@ -100,6 +102,17 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
         label: 'Snap to screen pixels',
         info: 'Rounds every position to whole pixels of the picture. Off lets things move in finer steps, which looks smoother (most noticeable when the window is bigger than the view); turn it on if thin lines show between tiles.',
         default: false,
+      },
+      {
+        key: 'maxFps',
+        kind: 'number',
+        label: 'Frame rate limit',
+        info: 'Frames drawn per second at most. Movement and the camera do not depend on it. On a 120-165 Hz screen the game otherwise draws two or three times as often, which keeps the graphics card busy for little visible gain. The game draws on the whole number of screen refreshes closest to the limit, so motion stays even (for 60: 72 fps on a 144 Hz screen, 55 on 165 Hz). 0 draws on every refresh.',
+        default: 60,
+        min: 0,
+        max: 240,
+        step: 1,
+        unit: 'fps',
       },
     ],
   },
