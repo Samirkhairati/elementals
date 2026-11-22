@@ -7,8 +7,8 @@ that into what the game loads, and both sides share one data contract in `shared
 |---|---|
 | `game/` | Phaser 3 + TypeScript + Vite web game (ECS runtime) |
 | `editor/` | React + Dockview + react-konva + Electron editor (also runs in a plain browser, see the harness) |
-| `shared/` | The data contract used by both: `engine/` (components, commands, graphs, validation, migration), `mapExport.ts`, `mapSchema.ts`, `mapTypes.ts`, `sceneTree.ts` (the map as a tree of nodes), `png.ts` |
-| `project/` | The author's data: `maps/`, `tilesets/`, `graphics/`, `database/`, `database.json` (editor reads/writes it) |
+| `shared/` | The data contract used by both: `engine/` (components, commands, graphs, validation, migration), `plugins/` (plugin contract, registry, manifests), `mapExport.ts`, `mapSchema.ts`, `mapTypes.ts`, `sceneTree.ts` (the map as a tree of nodes), `png.ts` |
+| `project/` | The author's data: `maps/`, `tilesets/`, `graphics/`, `database/`, `database.json`, `plugins.json` + `plugins/<id>/` (editor reads/writes it) |
 | `scripts/` | Dev runner (`dev.mjs`), worktree launcher (`wt.mjs`), `export-maps.mjs`, `sync-assets.mjs` |
 | `docs/` | Design docs, read the matching one before changing a system (index at the bottom) |
 
@@ -67,6 +67,21 @@ editor  --writes-->  project/maps/*.json (editor map format, tile index keyed)
 * **Game settings** (view size, camera, movement) are `shared/gameSettings.ts`: the schema is the one source (the editor's **Game Settings** page in the main sidebar builds its form from it, the sync and the game clean values with `normalizeGameSettings`). Stored in `project/game-settings.json`, synced to `game/public/data/settings.json`, loaded by Boot/Preloader into `settingsStore`. New setting = one schema row + read it from `settingsStore`.
 * Graphics (`project/graphics`) and tilesets (`project/tilesets`) are imported (several files at once, or a whole folder: **Import folder…** or a folder dragged in from the OS brings every PNG below it with its nested folders, under the destination folder; picked, dragged in from the OS or pasted with Ctrl/Cmd+V from the clipboard; the folder clicked last is the destination; all go through the same naming dialog), organised in folders, renamed, moved and deleted in **Database › Graphics / Tilesets** (`editor/src/lib/assetOps.ts` plans the change and rewrites
   sprites and maps); the Map Editor only browses and picks them. A tileset's id is its file name (folders do not matter to maps); a graphic's id is its path. Image-layer items point at a sprite (`assetId`) or a picture (`graphicId`).
+
+## Plugins (see docs/plugins.md)
+
+* **Game systems that not every game needs are plugins, not core code.** The monster taming / catching / battles are the
+  **Creatures** plugin (`shared/plugins/creatures/`, `game/src/plugins/creatures/`); anything of that kind that comes next
+  (battles, catching, crafting, shops with their own UI, quests with their own data ...) is built inside a plugin. Core code only grows
+  the extension points a plugin needs; do not add creature/battle concepts to `shared/engine` or the core catalog.
+* A plugin is compiled in: a pure manifest in `shared/plugins/<id>/manifest.ts` (`definePlugin`: settings, collections = Database tables,
+  commands, condition kinds) listed in `INSTALLED_PLUGINS`, and a `GamePlugin` in `game/src/plugins/<id>/` listed in `GAME_PLUGINS`
+  (handlers, condition evaluators, systems, scenes via `ctx.scenes.run`, save/load), run by `PluginHost`. The editor builds its parts
+  (Plugins page in the sidebar, Database tables, palette, conditions) from the manifest (`editor/src/plugins/`).
+* Everything is namespaced by the plugin id: commands and condition kinds `creatures.giveCreature`, collections `creatures.species`.
+  `COMMAND_CATALOG` holds every installed plugin's commands; one of a disabled plugin is hidden, flagged (`plugin-off`) and skipped by the game.
+* Project data: `project/plugins.json` (enabled + settings) and `project/plugins/<id>/<collection>.json` (records); `assets:sync` writes the
+  enabled ones to `game/public/data/plugins.json`, which the game loads.
 
 ## Engine model (`shared/engine`, see docs/engine-design.md)
 
@@ -143,5 +158,5 @@ editor  --writes-->  project/maps/*.json (editor map format, tile index keyed)
 ## Docs
 
 `docs/engine-design.md` (components, migration, sprites) · `docs/game-runtime.md` (boot, events, animation, loading) · `docs/event-graph-spec.md` (graph events) ·
-`docs/database-and-characters-spec.md` (database + characters v2) · `docs/maps.md` (formats, export, image layers) · `docs/looks.md` (colour grading, masks, profiles, shaders) · `docs/future-issues.md` (known scaling/cleanup items to look at later; **add to it whenever you notice one**) · `docs/editor-harness.md` (browser harness) ·
+`docs/database-and-characters-spec.md` (database + characters v2) · `docs/maps.md` (formats, export, image layers) · `docs/looks.md` (colour grading, masks, profiles, shaders) · `docs/plugins.md` (plugin architecture, the Creatures plugin) · `docs/future-issues.md` (known scaling/cleanup items to look at later; **add to it whenever you notice one**) · `docs/editor-harness.md` (browser harness) ·
 `docs/event-triggers-proposal.md` (implemented; the design and why) and `docs/picture-drawing-proposal.md` (proposal awaiting a decision) · `docs/node-tree-plan.md` (phases 1–4 implemented: the scene tree of schema 6 maps; phases 5–6 open) · `roadmaps/event-editor.md` · `game/refactor_game.md` (ECS migration plan) · `README.md` (quick start, worktree launcher).

@@ -18,6 +18,7 @@ import { createDefaultEventState } from '../../../../../shared/engine/components
 import { cloneGraph, commandNodes, commandsToGraph, validateGraph } from '../../../../../shared/engine/graph'
 import { newId } from '../../../../../shared/engine/ids'
 import { cloneJson } from '../../../../../shared/engine/util'
+import { INSTALLED_PLUGINS, findConditionDef } from '../../../../../shared/plugins'
 import type { EventEnv } from './eventEnv'
 
 // ── states ───────────────────────────────────────────────────────────────────────────────────────
@@ -107,6 +108,8 @@ export function conditionHoldsAtStart(c: Condition, variables: readonly Variable
     }
     case 'hasItem':
       return false
+    default:
+      return findConditionDef(INSTALLED_PLUGINS, c.kind)?.holdsAtStart === true
   }
 }
 
@@ -228,9 +231,11 @@ export function applyTemplate(states: EventState[], stateId: string, template: E
 
 // ── contexts ────────────────────────────────────────────────────────────────────────────────────
 
-export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> & { stages?: EventEnv['stages']; commonEvents?: EventEnv['commonEvents'] }): SummaryContext {
+export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> & { stages?: EventEnv['stages']; commonEvents?: EventEnv['commonEvents']; plugins?: EventEnv['plugins'] }): SummaryContext {
   const stages = env.stages ?? []
+  const records = env.plugins?.records
   return {
+    recordName: (collection, id) => records?.[collection]?.find((r) => r.id === id)?.name,
     switchName: (id) => env.switches.find((s) => s.id === id)?.name,
     variableName: (id) => env.variables.find((v) => v.id === id)?.name,
     stageName: (id) => stages.find((s) => s.id === id)?.name,
@@ -242,7 +247,7 @@ export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables'
   }
 }
 
-type ValidationEnv = Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> & Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId'>>
+type ValidationEnv = Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> & Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins'>>
 
 /** `states`: the states of the event being checked; their appearances are sprites `self` can show. */
 export function buildValidationContext(env: ValidationEnv, states: readonly EventState[] = []): ValidationContext {
@@ -273,6 +278,10 @@ export function buildValidationContext(env: ValidationEnv, states: readonly Even
     entityIds: env.entities.map((e) => e.id),
     // Without a list (tests, hosts that have none) common event ids are not checked.
     ...(env.commonEvents ? { commonIds: env.commonEvents.map((e) => e.id) } : {}),
+    // Likewise plugins: without them nothing about plugins is checked.
+    ...(env.plugins
+      ? { enabledPlugins: env.plugins.enabled, recordIds: Object.fromEntries(Object.entries(env.plugins.records).map(([k, list]) => [k, list.map((r) => r.id)])) }
+      : {}),
   }
 }
 

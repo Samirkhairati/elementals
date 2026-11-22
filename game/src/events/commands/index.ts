@@ -5,4 +5,4 @@ import "./state";
 import "./character";
 import "./screen";
 
-export { COMMAND_HANDLERS, registerCommandHandler } from "./registry";
+export { COMMAND_HANDLERS, registerCommandHandler, unregisterCommandHandler } from "./registry";

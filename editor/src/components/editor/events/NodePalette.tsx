@@ -8,6 +8,7 @@ import { TREE_ONLY_TYPES } from '../../../../../shared/engine/graph'
 import { cn } from '@/lib/utils'
 import { CommandIcon, PlannedBadge } from './commandStyle'
 import { STRUCTURAL_PALETTE } from './graphModel'
+import { usePluginProject } from '@/plugins/pluginProject'
 
 export interface PaletteEntry {
   type: string
@@ -19,12 +20,16 @@ export interface PaletteEntry {
   planned: boolean
 }
 
-/** Everything the palette can add, in display order (categories as in the catalog, then flow helpers). */
-export function paletteEntries(): PaletteEntry[] {
+/**
+ * Everything the palette can add, in display order (categories as in the catalog, then flow helpers). Commands of a
+ * plugin are offered only while it is in `enabledPlugins` (all of them when that is not given).
+ */
+export function paletteEntries(enabledPlugins?: readonly string[]): PaletteEntry[] {
   const out: PaletteEntry[] = []
   for (const cat of COMMAND_CATEGORIES) {
     for (const d of Object.values(COMMAND_CATALOG)) {
       if (d.category !== cat.id || TREE_ONLY_TYPES.includes(d.type)) continue
+      if (d.plugin && enabledPlugins && !enabledPlugins.includes(d.plugin)) continue
       out.push({ type: d.type, label: d.label, description: d.description, icon: d.icon, category: d.category, group: cat.label, planned: d.status === 'planned' })
     }
   }
@@ -50,7 +55,8 @@ export interface NodePaletteProps {
 export function NodePalette({ x, y, onPick, onClose, title = 'Add a node' }: NodePaletteProps) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const entries = useMemo(paletteEntries, [])
+  const { project } = usePluginProject()
+  const entries = useMemo(() => paletteEntries(project.enabled), [project.enabled])
   const q = query.trim().toLowerCase()
   const shown = useMemo(() => (q ? entries.filter((e) => matches(e, q)) : entries), [entries, q])
   const inputRef = useRef<HTMLInputElement>(null)

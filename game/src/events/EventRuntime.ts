@@ -1,4 +1,5 @@
-import { statePriority, type CommonEvent, type EventState, type GameDatabase } from "@shared/engine/index.ts";
+import { statePriority, type CommonEvent, type EventState, type GameDatabase, type PluginCondition } from "@shared/engine/index.ts";
+import type { ConditionContext } from "./conditions";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
 import { EventComponent } from "@/ecs/components/EventComponent";
@@ -105,6 +106,9 @@ export class EventRuntime {
   private dirty = true;
   private readonly finishListeners = new Set<(run: RunningEvent, result: RunResult) => void>();
   private readonly disposers: Array<() => void> = [];
+  /** Set by the plugin host (game/src/plugins): evaluates the conditions plugins add. */
+  private pluginConditionFn: ((condition: PluginCondition, ctx: ConditionContext) => boolean) | null = null;
+  private readonly pluginCondition = (condition: PluginCondition, ctx: ConditionContext): boolean => this.pluginConditionFn?.(condition, ctx) ?? false;
 
   constructor(options: EventRuntimeOptions) {
     this.world = options.world;
@@ -125,6 +129,7 @@ export class EventRuntime {
       getMapId: () => this.mapId,
       warn: (m) => this.warn(m),
       afterApply: (entity) => this.ops.applyStoredAppearance(entity),
+      pluginCondition: this.pluginCondition,
     });
     this.disposers.push(this.flags.subscribe(() => (this.dirty = true)));
     this.disposers.push(this.inventory.subscribe(() => (this.dirty = true)));
@@ -236,6 +241,12 @@ export class EventRuntime {
 
   /** Forces a state re-evaluation on the next update. */
   public markDirty(): void {
+    this.dirty = true;
+  }
+
+  /** Installs (or with null removes) the evaluator of plugin conditions; states are re-selected on the next update. */
+  public setPluginConditions(fn: ((condition: PluginCondition, ctx: ConditionContext) => boolean) | null): void {
+    this.pluginConditionFn = fn;
     this.dirty = true;
   }
 
@@ -374,6 +385,7 @@ export class EventRuntime {
       warnOnce: (key, m) => this.warnOnce(key, m),
       random: this.random,
       getCommonEvent: (id) => this.commonEvent(id),
+      pluginCondition: this.pluginCondition,
     };
   }
 }

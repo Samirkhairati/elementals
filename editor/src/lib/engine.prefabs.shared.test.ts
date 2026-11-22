@@ -93,10 +93,10 @@ describe('PREFABS', () => {
     expect(taken.conditions).toEqual([{ kind: 'selfSwitch', key: 'A', value: true }])
   })
 
-  it('Trainer: dialogue + planned startBattle placeholder', () => {
+  it('Trainer: dialogue + the Creatures plugin\'s planned Start Battle', () => {
     const e = instantiatePrefab(getPrefab('trainer')!, { x: 16, y: 32 })
-    expect(commandTypes(e)).toEqual(['showText', 'startBattle', 'setSelfSwitch', 'showText'])
-    expect(COMMAND_CATALOG.startBattle.status).toBe('planned')
+    expect(commandTypes(e)).toEqual(['showText', 'creatures.startBattle', 'setSelfSwitch', 'showText'])
+    expect(COMMAND_CATALOG['creatures.startBattle'].status).toBe('planned')
   })
 })
 

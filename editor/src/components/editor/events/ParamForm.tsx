@@ -15,6 +15,8 @@ import { ClipPicker, CommonEventPicker, FacingPicker, characterOfTarget, MapPick
 import { CheckRow, DraftNumber, DraftText, DraftTextarea, FieldRow, IconButton, SmallButton, inputClass } from './primitives'
 import { useEventEnv } from './eventEnv'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
+import { RecordListPicker, RecordPicker } from '@/plugins/RecordPicker'
+import { ListEditor } from '@/plugins/SchemaFields'
 
 /** The look profiles of the library (value = id); a profile that no longer exists stays visible. */
 export function LookProfilePicker({ id, value, onChange }: { id?: string; value: string; onChange: (id: string) => void }) {
@@ -80,7 +82,11 @@ const PLACEHOLDERS: Partial<Record<FieldDef['kind'], string>> = {
 
 interface FieldControlProps {
   field: FieldDef
-  command: Command
+  /** Every field of the form (a stage field clears the values that belong to it). */
+  fields: readonly FieldDef[]
+  defaults: Record<string, unknown>
+  /** The command the form belongs to (the warp shows its map preview); undefined for a plugin condition. */
+  commandType?: string
   params: Record<string, unknown>
   onPatch: ParamPatch
   id: string
@@ -117,11 +123,15 @@ function StageCasesEditor({ stageId, cases, onChange }: { stageId: string; cases
   )
 }
 
-function FieldControl({ field, command, params, onPatch, id }: FieldControlProps) {
+function FieldControl({ field, fields, defaults, commandType, params, onPatch, id }: FieldControlProps) {
   const env = useEventEnv()
-  const def = getCommandDef(command.type)
-  const raw = params[field.key] ?? def?.defaultParams[field.key]
+  const raw = params[field.key] ?? defaults[field.key]
   const set = (value: unknown) => onPatch({ [field.key]: value })
+
+  if (field.kind === 'record' && field.collection) {
+    if (field.multiple) return <RecordListPicker collection={field.collection} value={Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : []} onChange={set} label={field.label} />
+    return <RecordPicker id={id} collection={field.collection} value={asString(raw)} onChange={set} optional={!field.required} />
+  }
 
   if (field.kind === 'stageValue' && field.multiple) {
     const list = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : []
@@ -187,7 +197,7 @@ function FieldControl({ field, command, params, onPatch, id }: FieldControlProps
           onChange={(next) => {
             // Values that belonged to the previous stage mean nothing for the new one.
             const patch: Record<string, unknown> = { [field.key]: next }
-            if (next !== asString(raw)) for (const f of def?.params ?? []) if (f.stageKey === field.key) patch[f.key] = f.multiple ? [] : ''
+            if (next !== asString(raw)) for (const f of fields) if (f.stageKey === field.key) patch[f.key] = f.multiple ? [] : ''
             onPatch(patch)
           }}
         />
@@ -198,8 +208,8 @@ function FieldControl({ field, command, params, onPatch, id }: FieldControlProps
       return <TargetPicker id={id} value={raw as CommandTarget | undefined} onChange={set} />
     case 'position': {
       const [kx, ky] = field.keys ?? ['x', 'y']
-      const px = asNumber(params[kx] ?? def?.defaultParams[kx])
-      const py = asNumber(params[ky] ?? def?.defaultParams[ky])
+      const px = asNumber(params[kx] ?? defaults[kx])
+      const py = asNumber(params[ky] ?? defaults[ky])
       // A position that can be a free pixel (the warp's player feet) has a switch for it: Snap to tiles on = a tile.
       const freeKey = field.freeKey
       const free = !!freeKey && params[freeKey] === true
@@ -217,7 +227,7 @@ function FieldControl({ field, command, params, onPatch, id }: FieldControlProps
       return (
         <div className="space-y-2">
           {freeKey && <CheckRow checked={!free} onChange={snapSwitch} label="Snap to tiles" help="On: the player arrives on a tile. Off: on any pixel of the map, where the player's feet will be (click the preview or type the pixels)." />}
-          {command.type === 'warp' && <WarpTilePicker mapId={asString(params.map)} x={px} y={py} free={free} onPick={(x, y) => onPatch({ [kx]: x, [ky]: y })} />}
+          {commandType === 'warp' && <WarpTilePicker mapId={asString(params.map)} x={px} y={py} free={free} onPick={(x, y) => onPatch({ [kx]: x, [ky]: y })} />}
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-1 text-[11px] text-muted-foreground">
               <span className="whitespace-nowrap">{free ? 'X (px)' : 'Column (x)'}</span>
@@ -239,6 +249,8 @@ function FieldControl({ field, command, params, onPatch, id }: FieldControlProps
     }
     case 'conditions':
       return <ConditionsEditor conditions={Array.isArray(raw) ? (raw as Condition[]) : []} onChange={set} emptyHint="No conditions: the Then branch always runs." />
+    case 'list':
+      return <ListEditor field={field} value={Array.isArray(raw) ? raw : []} onChange={set} sprites={env.sprites} idPrefix={id} />
     default:
       return <DraftText id={id} value={asString(raw)} onCommit={set} />
   }
@@ -249,26 +261,30 @@ export function ParamForm({ command, onPatch }: { command: Command; onPatch: Par
   if (!def) {
     return <p className="text-xs text-red-400">Unknown command type “{command.type}”. It is kept as is; delete it or edit the project data.</p>
   }
-  const params = command.params ?? {}
-  const fields = def.params.filter((f) => isFieldVisible(f, params, def.defaultParams))
-  if (fields.length === 0) {
+  if (def.params.length === 0) {
     return <p className="text-[11px] text-muted-foreground">This command has no parameters.</p>
   }
+  return <ParamFields fields={def.params} params={command.params ?? {}} defaults={def.defaultParams} onPatch={onPatch} commandType={command.type} />
+}
+
+/** The form of a list of FieldDefs (a command's params, a plugin condition's). Fields hidden by `visibleWhen` are left out. */
+export function ParamFields({ fields: all, params, defaults, onPatch, commandType }: { fields: readonly FieldDef[]; params: Record<string, unknown>; defaults: Record<string, unknown>; onPatch: ParamPatch; commandType?: string }) {
+  const fields = all.filter((f) => isFieldVisible(f, params, defaults))
   return (
     <div data-testid="param-form">
       {fields.map((field) => {
         if (field.kind === 'boolean') {
-          const raw = params[field.key] ?? def.defaultParams[field.key]
+          const raw = params[field.key] ?? defaults[field.key]
           return (
             <div key={field.key} data-field={field.label} className="py-1">
               <CheckRow checked={raw !== false && raw !== undefined && raw !== null && raw !== 0} onChange={(v) => onPatch({ [field.key]: v })} label={field.label} help={field.help} />
             </div>
           )
         }
-        const wide = ['textarea', 'route', 'choices', 'conditions', 'position', 'color', 'target', 'sprite', 'character', 'clip', 'switch', 'variable', 'stage', 'stageValue', 'map', 'commonEvent'].includes(field.kind) || !!field.multiple
+        const wide = ['textarea', 'route', 'choices', 'conditions', 'position', 'color', 'target', 'sprite', 'character', 'clip', 'switch', 'variable', 'stage', 'stageValue', 'map', 'commonEvent', 'record', 'list'].includes(field.kind) || !!field.multiple
         return (
           <FieldRow key={field.key} label={field.label} help={field.help} required={field.required} unit={field.unit} inline={!wide && field.kind !== 'text' && field.kind !== 'select' && field.kind !== 'sound' && field.kind !== 'item'}>
-            {(id) => <FieldControl field={field} command={command} params={params} onPatch={onPatch} id={id} />}
+            {(id) => <FieldControl field={field} fields={all} defaults={defaults} commandType={commandType} params={params} onPatch={onPatch} id={id} />}
           </FieldRow>
         )
       })}

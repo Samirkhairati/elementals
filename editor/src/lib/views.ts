@@ -10,6 +10,7 @@ export const MAIN_VIEWS: MainView[] = [
   { title: 'Map Editor', url: '/editor' },
   { title: 'Database', url: '/database' },
   { title: 'Game Settings', url: '/game-settings' },
+  { title: 'Plugins', url: '/plugins' },
   { title: 'Settings', url: '/settings' },
 ]
 

@@ -238,7 +238,7 @@ Everything in `COMMAND_CATALOG` becomes a node type unchanged, except:
 | `callCommonEvent` | `callCommonEvent` | Goes from `planned` to `implemented` (§7). Single `next` port. |
 | all others | unchanged | Same params, same `next` port. |
 
-Planned-but-unimplemented commands (`startBattle`, `openShop`, etc.) stay `status: 'planned'`; the
+Planned-but-unimplemented commands (`creatures.startBattle`, `openShop`, etc.) stay `status: 'planned'`; the
 interpreter keeps warning once and following `next`.
 
 Structural types `start`, `end`, `junction` are handled directly by the interpreter and are **not** in
@@ -417,7 +417,7 @@ export interface GraphIssue {
 | `unknown-port` | error | `out` has a key the node's `getPortDefs` does not offer. |
 | `unknown-command` | error | Existing check. |
 | `unreachable` | warning | Not reachable from `start`. |
-| `cycle-without-wait` | error | A cycle contains no node that waits. "Waits" = a catalog flag `yields: true` on `wait`, `showText`, `showChoices`, `moveRoute`, `fadeScreen`, `shakeScreen`, `warp`, `startBattle`, etc. Replaces the old silent frame-yield. |
+| `cycle-without-wait` | error | A cycle contains no node that waits. "Waits" = a catalog flag `yields: true` on `wait`, `showText`, `showChoices`, `moveRoute`, `fadeScreen`, `shakeScreen`, `warp`, `creatures.startBattle`, etc. Replaces the old silent frame-yield. |
 | `dangling-switch` / `-variable` / `-stage` / `-stage-value` / `-entity` / `-common` | error | Existing reference checks, plus stages and common events. |
 | `missing-param`, `bad-param`, `out-of-range` | warn/error | Existing field validation, unchanged. |
 | `undeclared-local` | warning | Local flag key not in `EventProps.locals`. |

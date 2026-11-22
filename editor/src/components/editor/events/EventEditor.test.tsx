@@ -350,7 +350,7 @@ describe('EventEditor: canvas and inspector', () => {
   })
 
   it('shows a planned note for planned commands', () => {
-    setup([state('p1', [cmd('a', 'givePokemon', { species: 'pidgey' })])])
+    setup([state('p1', [cmd('a', 'playSound', { sound: 'door' })])])
     pickNode('a')
     expect(screen.queryByText(/the game skips it until that system exists/)).toBeNull()
     fireEvent.click(within(screen.getByTestId('node-inspector')).getByRole('button', { name: /^About / }))

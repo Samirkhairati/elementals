@@ -162,7 +162,18 @@ export type Condition =
   /** Compares a stage by the order of its values: `op` between the current value and `value` (a value id). */
   | { kind: 'stage'; id: string; op: ComparisonOp; value: string }
   | { kind: 'selfSwitch'; key: SelfSwitchKey; value: boolean }
-  | { kind: 'hasItem'; item: string; qty: number };
+  | { kind: 'hasItem'; item: string; qty: number }
+  | PluginCondition;
+
+/**
+ * A condition contributed by a plugin (shared/plugins): `kind` is `<pluginId>.<name>` (core kinds never have a dot) and
+ * the condition's own params sit beside it, flat, as its `ConditionDef.params` describe them. A plugin that is not
+ * installed or not enabled makes it false in the game and a problem in the editor; the data is kept as is.
+ */
+export interface PluginCondition {
+  kind: `${string}.${string}`;
+  [param: string]: unknown;
+}
 
 /** Where a command acts: this event's entity, the player, or another entity by its editor id. */
 export type CommandTarget = 'self' | 'player' | { entity: string };
@@ -314,7 +325,9 @@ export type FieldKind =
   | 'item'
   | 'route' // move-route steps editor
   | 'choices' // choice option list editor
-  | 'conditions'; // list of `Condition`s (conditional command)
+  | 'conditions' // list of `Condition`s (conditional command)
+  | 'record' // a record of a plugin's database collection (`collection` = '<pluginId>.<collectionId>'), stored as its id
+  | 'list'; // a list of small objects, each edited with `fields` (plugin collections: a learnset, a team, an encounter table)
 
 export interface FieldDef {
   key: string;
@@ -344,6 +357,10 @@ export interface FieldDef {
   stageKey?: string;
   /** `clip` fields: the param holding the character whose clips are offered (default: the character of the command's `target`). */
   characterKey?: string;
+  /** `record` fields: the collection the id belongs to, `<pluginId>.<collectionId>` (see shared/plugins). */
+  collection?: string;
+  /** `list` fields: the fields of one entry. */
+  fields?: FieldDef[];
 }
 
 /** Props of every component type, by name. */
@@ -369,7 +386,8 @@ export interface ComponentSchema {
 
 // ── Event commands ──────────────────────────────────────────────────────────────────────────────
 
-export type CommandCategory =
+/** The engine's own categories. */
+export type CoreCommandCategory =
   | 'dialogue'
   | 'flow'
   | 'state'
@@ -378,6 +396,9 @@ export type CommandCategory =
   | 'audio'
   | 'rpg'
   | 'advanced';
+
+/** A core category or one a plugin adds (its id is the plugin's, or `<pluginId>.<name>`). */
+export type CommandCategory = CoreCommandCategory | (string & {});
 
 export interface BranchDef {
   id: string;
@@ -404,6 +425,8 @@ export interface CommandDef {
    * (until the matching system exists). The editor shows a badge for planned commands.
    */
   status: 'implemented' | 'planned';
+  /** Set on the commands a plugin adds (its id): the command only runs, and is only offered, while that plugin is enabled. */
+  plugin?: string;
   /**
    * The command waits for time or input, so a cycle through it cannot freeze the game (event-graph
    * `cycle-without-wait`). A function decides from the node's params (`playAnimation` yields only with `wait`).
@@ -427,6 +450,8 @@ export interface SummaryContext {
   commonEventName?: (id: string) => string | undefined;
   spriteName?: (id: string) => string | undefined;
   entityName?: (id: string) => string | undefined;
+  /** Name of a record of a plugin collection (`<pluginId>.<collectionId>`). */
+  recordName?: (collection: string, id: string) => string | undefined;
 }
 
 /** One option of a `showChoices` command (`params.options`). `id` is the branch id. */
@@ -471,6 +496,13 @@ export interface ValidationContext {
   entityCharacters?: Record<string, string>;
   /** Editor ids of entities (for `{ entity: id }` targets). */
   entityIds?: string[];
+  /**
+   * Ids of the plugins enabled in the project. With it, a command or condition of a plugin that is off (or not
+   * installed) is reported; without it plugins are not checked.
+   */
+  enabledPlugins?: readonly string[];
+  /** Record ids of each plugin collection (`<pluginId>.<collectionId>`), for `record` fields. A missing collection is not checked. */
+  recordIds?: Record<string, readonly string[]>;
 }
 
 export interface CommandIssue {

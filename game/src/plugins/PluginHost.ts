@@ -1,0 +1,246 @@
+import type { PluginCondition } from "@shared/engine/index.ts";
+import { buildPluginBundle, findManifest, pluginOfName, readPluginBundle, type PluginBundle, type PluginBundleEntry, type PluginManifest, type PluginRecord } from "@shared/plugins/index.ts";
+import type { World } from "@/ecs/World";
+import type { System } from "@/ecs/System";
+import type { ConditionContext } from "@/events/conditions";
+import type { EventRuntime } from "@/events/EventRuntime";
+import { registerCommandHandler, unregisterCommandHandler } from "@/events/commands/registry";
+import type { CommandHandler } from "@/events/types";
+import type { GamePlugin, GamePluginContext, GamePluginInstance, PluginBus, PluginScenes } from "./types";
+
+export interface PluginHostOptions {
+  manifests: readonly PluginManifest[];
+  plugins: readonly GamePlugin[];
+  /** The raw `data/plugins.json`; null or unreadable = the plugins that are on by default, with no records. */
+  bundle: unknown;
+  warn?: (message: string) => void;
+}
+
+/** What the game hands the host when the Game scene starts. */
+export interface PluginHostPorts {
+  world: World;
+  runtime: Pick<EventRuntime, "flags" | "inventory" | "markDirty" | "setPluginConditions">;
+  scenes: PluginScenes;
+  bus: PluginBus;
+}
+
+/** A plugin's part of a saved game. */
+export interface PluginSaveEntry {
+  version: string;
+  state: unknown;
+}
+
+interface Active {
+  id: string;
+  entry: PluginBundleEntry;
+  instance: GamePluginInstance;
+}
+
+/**
+ * Sets up the enabled plugins and keeps what they added: command handlers, condition evaluators, systems, bus
+ * listeners, per-frame and map hooks, and their saved state. One host per Game scene; `destroy` takes everything down.
+ * A plugin that throws while it is set up or in a hook is logged and skipped; it never stops the game.
+ */
+export class PluginHost {
+  private readonly manifests: readonly PluginManifest[];
+  private readonly plugins: readonly GamePlugin[];
+  private readonly warnFn: (message: string) => void;
+  /** What the project enables, dependencies first. */
+  public readonly bundle: PluginBundle;
+  private active: Active[] = [];
+  private readonly handlers: Array<{ type: string; handler: CommandHandler }> = [];
+  private readonly conditions = new Map<string, (condition: PluginCondition, ctx: ConditionContext) => boolean>();
+  private readonly systems: System[] = [];
+  private readonly disposers: Array<() => void> = [];
+  private readonly services = new Map<string, unknown>();
+  private ports: PluginHostPorts | null = null;
+
+  constructor(options: PluginHostOptions) {
+    this.manifests = options.manifests;
+    this.plugins = options.plugins;
+    this.warnFn = options.warn ?? ((m) => console.warn(m));
+    this.bundle = readPluginBundle(options.bundle, this.manifests) ?? buildPluginBundle(null, {}, this.manifests);
+  }
+
+  /** Ids of the plugins that are running, in set-up order. */
+  public get activeIds(): string[] {
+    return this.active.map((a) => a.id);
+  }
+
+  public isActive(id: string): boolean {
+    return this.active.some((a) => a.id === id);
+  }
+
+  /** An API a plugin provided (`<pluginId>.<name>`). */
+  public service<T>(name: string): T | undefined {
+    return this.services.get(name) as T | undefined;
+  }
+
+  public activate(ports: PluginHostPorts): void {
+    if (this.ports) return;
+    this.ports = ports;
+    for (const entry of this.bundle.plugins) {
+      const manifest = findManifest(this.manifests, entry.id);
+      if (!manifest) continue;
+      const missing = (manifest.dependsOn ?? []).filter((d) => !this.isActive(d));
+      if (missing.length > 0) {
+        this.warn(`[Plugins] "${entry.id}" is not started: it needs ${missing.map((m) => `"${m}"`).join(", ")}`);
+        continue;
+      }
+      const plugin = this.plugins.find((p) => p.id === entry.id);
+      // A plugin may be data only (records the game reads through another plugin): nothing to start.
+      let instance: GamePluginInstance = {};
+      if (plugin) {
+        try {
+          instance = plugin.activate(this.contextFor(manifest, entry, ports)) ?? {};
+        } catch (err) {
+          this.warn(`[Plugins] "${entry.id}" failed to start: ${err instanceof Error ? err.message : String(err)}`);
+          continue;
+        }
+      }
+      this.wire(manifest, instance, ports);
+      this.active.push({ id: entry.id, entry, instance });
+    }
+    ports.runtime.setPluginConditions((condition, ctx) => this.evaluateCondition(condition, ctx));
+  }
+
+  /** A plugin condition: false when its plugin is not running or has no evaluator for it. */
+  public evaluateCondition(condition: PluginCondition, ctx: ConditionContext): boolean {
+    const fn = this.conditions.get(condition.kind);
+    if (!fn) return false;
+    try {
+      return fn(condition, ctx) === true;
+    } catch (err) {
+      this.warnOnce(`cond:${condition.kind}`, `[Plugins] condition "${condition.kind}" failed: ${err instanceof Error ? err.message : String(err)}`);
+      return false;
+    }
+  }
+
+  public onMapLoaded(id: string, raw: unknown): void {
+    this.each("onMapLoaded", (a) => a.instance.onMapLoaded?.({ id, raw }));
+  }
+
+  public update(delta: number): void {
+    this.each("update", (a) => a.instance.update?.(delta));
+  }
+
+  /** Every running plugin's saved state by id (plugins without `save` are left out). */
+  public save(): Record<string, PluginSaveEntry> {
+    const out: Record<string, PluginSaveEntry> = {};
+    this.each("save", (a) => {
+      if (a.instance.save) out[a.id] = { version: a.entry.version, state: a.instance.save() };
+    });
+    return out;
+  }
+
+  /** Hands each running plugin its part of `saved` (what `save` returned); plugins with nothing saved are left as they are. */
+  public load(saved: unknown): void {
+    const bag = typeof saved === "object" && saved !== null ? (saved as Record<string, unknown>) : {};
+    this.each("load", (a) => {
+      const entry = bag[a.id] as Partial<PluginSaveEntry> | undefined;
+      if (entry && "state" in entry) a.instance.load?.(entry.state);
+    });
+    this.ports?.runtime.markDirty();
+  }
+
+  public destroy(): void {
+    for (const a of [...this.active].reverse()) {
+      try {
+        a.instance.destroy?.();
+      } catch (err) {
+        this.warn(`[Plugins] "${a.id}" failed to stop: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+    for (const { type, handler } of this.handlers) unregisterCommandHandler(type, handler);
+    if (this.ports) for (const s of this.systems) this.ports.world.removeSystem(s);
+    for (const dispose of this.disposers.splice(0)) dispose();
+    this.ports?.runtime.setPluginConditions(null);
+    this.handlers.length = 0;
+    this.systems.length = 0;
+    this.conditions.clear();
+    this.services.clear();
+    this.active = [];
+    this.ports = null;
+  }
+
+  // ── internals ─────────────────────────────────────────────────────────────────────────────────
+
+  private readonly warned = new Set<string>();
+
+  private warn(message: string): void {
+    this.warnFn(message);
+  }
+
+  private warnOnce(key: string, message: string): void {
+    if (this.warned.has(key)) return;
+    this.warned.add(key);
+    this.warn(message);
+  }
+
+  private each(hook: string, fn: (a: Active) => void): void {
+    for (const a of this.active) {
+      try {
+        fn(a);
+      } catch (err) {
+        this.warnOnce(`${hook}:${a.id}`, `[Plugins] "${a.id}" ${hook} failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+
+  /** Only the plugin's own names are taken: a handler for another plugin's or a core command is refused. */
+  private wire(manifest: PluginManifest, instance: GamePluginInstance, ports: PluginHostPorts): void {
+    for (const [type, handler] of Object.entries(instance.commands ?? {})) {
+      if (!manifest.commands?.some((c) => c.type === type)) {
+        this.warn(`[Plugins] "${manifest.id}" has a handler for "${type}", which its manifest does not declare; ignored`);
+        continue;
+      }
+      registerCommandHandler(type, handler);
+      this.handlers.push({ type, handler });
+    }
+    for (const [kind, fn] of Object.entries(instance.conditions ?? {})) {
+      if (!manifest.conditions?.some((c) => c.kind === kind)) {
+        this.warn(`[Plugins] "${manifest.id}" evaluates condition "${kind}", which its manifest does not declare; ignored`);
+        continue;
+      }
+      this.conditions.set(kind, fn);
+    }
+    for (const system of instance.systems ?? []) {
+      ports.world.addSystem(system);
+      this.systems.push(system);
+    }
+  }
+
+  private contextFor(manifest: PluginManifest, entry: PluginBundleEntry, ports: PluginHostPorts): GamePluginContext {
+    const collection = (id: string): readonly PluginRecord[] => {
+      const owner = pluginOfName(id);
+      if (!owner) return entry.collections[id] ?? [];
+      const other = this.bundle.plugins.find((p) => p.id === owner);
+      return other?.collections[id.slice(owner.length + 1)] ?? [];
+    };
+    const prefix = `${manifest.id}.`;
+    return {
+      manifest,
+      settings: entry.settings,
+      collection,
+      record: (col, id) => collection(col).find((r) => r.id === id),
+      world: ports.world,
+      flags: ports.runtime.flags,
+      inventory: ports.runtime.inventory,
+      refreshStates: () => ports.runtime.markDirty(),
+      scenes: ports.scenes,
+      bus: {
+        on: (event, listener) => {
+          const off = ports.bus.on(event, listener);
+          this.disposers.push(off);
+          return off;
+        },
+        emit: (event, ...args) => ports.bus.emit(event, ...args),
+      },
+      provide: (name, api) => {
+        this.services.set(name.startsWith(prefix) ? name : `${prefix}${name}`, api);
+      },
+      use: <T,>(name: string) => this.services.get(name) as T | undefined,
+      warn: (m) => this.warn(`[${manifest.id}] ${m}`),
+    };
+  }
+}

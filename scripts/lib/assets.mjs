@@ -14,6 +14,8 @@
 //   data/tilesets.json                  every tileset PNG the game has (name = file stem)
 //   data/looks.json                     the look profiles (project/looks.json, cleaned; the default profiles without one)
 //   data/shaders.json + shaders/<id>.frag  the user shaders of looks (project/shaders/**/*.frag)
+//   data/plugins.json                   the enabled plugins with their settings and records (project/plugins.json +
+//                                       project/plugins/<pluginId>/<collectionId>.json, cleaned; see docs/plugins.md)
 //
 // Planning (planSync) is pure: it reads, validates and compares, and never writes. applyPlan writes.
 // Output is deterministic (sorted, no timestamps) so `--check` can guard committed output against drift.
@@ -29,6 +31,8 @@ import { gifSheetFile } from '../../shared/gifSheet.ts'
 import { picturesOfMap } from '../../shared/sceneTreeMigrate.ts'
 import { normalizeGameSettings } from '../../shared/gameSettings.ts'
 import { cleanLooksFile } from '../../shared/look/schema.ts'
+import { INSTALLED_PLUGINS } from '../../shared/plugins/installed.ts'
+import { buildPluginBundle, checkPlugins, checkRecordReferences, collectionKey, normalizePluginProject } from '../../shared/plugins/registry.ts'
 import {
   buildCharacterManifest,
   buildCommonManifest,
@@ -206,6 +210,45 @@ export function loadProjectTilesets(tilesetsDir) {
   }))
 }
 
+export const PLUGINS_FILE = 'plugins.json'
+export const PLUGINS_DIR = 'plugins'
+
+/**
+ * The project's plugin data: `plugins.json` (null without one) and every collection file below `plugins/`, by
+ * `<pluginId>.<collectionId>`. Files of plugins or collections that are not installed are reported and left alone.
+ */
+export function loadPluginData(projectDir, manifests = INSTALLED_PLUGINS) {
+  const errors = []
+  const warnings = []
+  let project = null
+  const bytes = readIfExists(path.join(projectDir, PLUGINS_FILE))
+  if (bytes !== null) {
+    try {
+      project = JSON.parse(bytes.toString('utf8'))
+    } catch (e) {
+      errors.push(`${PLUGINS_FILE}: not valid JSON: ${e.message}`)
+    }
+  }
+  const collections = {}
+  const root = path.join(projectDir, PLUGINS_DIR)
+  for (const full of listFilesDeep(root, (f) => f.endsWith('.json'))) {
+    const rel = posix(path.relative(root, full))
+    const parts = rel.replace(/\.json$/, '').split('/')
+    const plugin = manifests.find((m) => m.id === parts[0])
+    const collection = parts.length === 2 ? plugin?.collections?.find((c) => c.id === parts[1]) : undefined
+    if (!collection) {
+      warnings.push(`plugins/${rel}: no installed plugin has this collection (left as it is)`)
+      continue
+    }
+    try {
+      collections[collectionKey(plugin.id, collection.id)] = JSON.parse(fs.readFileSync(full, 'utf8'))
+    } catch (e) {
+      errors.push(`plugins/${rel}: not valid JSON: ${e.message}`)
+    }
+  }
+  return { project, collections, errors, warnings }
+}
+
 function readIfExists(file) {
   try {
     return fs.readFileSync(file)
@@ -344,7 +387,27 @@ export function planSync({ projectDir, publicDir, force = false }) {
     if (!expected.has(rel)) actions.push({ rel, kind: 'shader', status: STATUS.STALE, content: null })
   }
 
+  // plugins: the enabled ones, their settings and their records, cleaned against the installed manifests
+  errors.push(...checkPlugins(INSTALLED_PLUGINS).map((p) => `installed plugins: ${p}`))
+  const pluginData = loadPluginData(projectDir)
+  errors.push(...pluginData.errors)
+  warnings.push(...pluginData.warnings)
+  const pluginProject = normalizePluginProject(pluginData.project, INSTALLED_PLUGINS)
+  if (pluginData.project && Array.isArray(pluginData.project.enabled)) {
+    for (const id of pluginData.project.enabled) if (!pluginProject.enabled.includes(id)) warnings.push(`${PLUGINS_FILE}: plugin "${id}" is not installed (left out)`)
+  }
+  const pluginBundle = buildPluginBundle(pluginData.project, pluginData.collections, INSTALLED_PLUGINS)
+  const recordIds = {}
+  for (const p of pluginBundle.plugins) for (const [id, records] of Object.entries(p.collections)) recordIds[collectionKey(p.id, id)] = records.map((r) => r.id)
+  for (const p of pluginBundle.plugins) {
+    const manifest = INSTALLED_PLUGINS.find((m) => m.id === p.id)
+    for (const c of manifest?.collections ?? []) {
+      for (const problem of checkRecordReferences(c, p.collections[c.id] ?? [], recordIds)) warnings.push(`plugins/${p.id}/${c.id}.json: ${problem}`)
+    }
+  }
+
   // manifests
+  add('data/plugins.json', 'manifest', toJson(pluginBundle))
   add('data/shaders.json', 'manifest', toJson({ version: 1, shaders: shaderEntries }))
   add('data/characters.json', 'manifest', toJson(buildCharacterManifest(chars.characters)))
   add('data/database.json', 'manifest', toJson(database))
@@ -437,6 +500,7 @@ Generates what the game loads from the authored project data:
   game/public/data/tilesets.json            every tileset PNG the game has
   game/public/data/looks.json               look profiles (project/looks.json)
   game/public/data/shaders.json             user shaders of looks (project/shaders/**/*.frag -> game/public/shaders/)
+  game/public/data/plugins.json             enabled plugins, settings and records (project/plugins.json, project/plugins/)
 
   --check            (default) report drift; exit 1 when generated output is missing or stale
   --write            write missing / changed output and remove stale generated graphics

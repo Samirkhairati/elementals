@@ -31,6 +31,7 @@ export const MANIFEST_KEYS = {
   settings: "manifest:settings",
   looks: "manifest:looks",
   shaders: "manifest:shaders",
+  plugins: "manifest:plugins",
 } as const;
 
 export const MANIFEST_URLS = {
@@ -41,6 +42,7 @@ export const MANIFEST_URLS = {
   settings: "data/settings.json",
   looks: "data/looks.json",
   shaders: "data/shaders.json",
+  plugins: "data/plugins.json",
 } as const;
 
 /** Data loaded from the manifests, shared by the whole game (filled by the Preloader). */

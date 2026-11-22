@@ -31,7 +31,7 @@ describe('table registry', () => {
     expect(getTable('maps')?.access).toBe('readonly')
     expect(getTable('characters')).toMatchObject({ group: 'design', access: 'editable', status: 'ready' })
     expect(getTable('flags')?.group).toBe('design')
-    expect(DATABASE_TABLES.filter((t) => t.status === 'planned').map((t) => t.id)).toEqual(expect.arrayContaining(['pokemon', 'items', 'moves', 'text']))
+    expect(DATABASE_TABLES.filter((t) => t.status === 'planned').map((t) => t.id)).toEqual(expect.arrayContaining(['items', 'text']))
     expect(getTable('nope')).toBeUndefined()
   })
 })

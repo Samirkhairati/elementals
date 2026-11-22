@@ -1,4 +1,5 @@
-import type { CommandTarget, CommonEvent, Facing, GraphNode, RouteStep } from "@shared/engine/index.ts";
+import type { CommandTarget, CommonEvent, Facing, GraphNode, PluginCondition, RouteStep } from "@shared/engine/index.ts";
+import type { ConditionContext } from "./conditions";
 import type { Entity } from "@/ecs/Entity";
 import type { PlayHandle, PlayOptions, SpeedChange } from "@/sprites/animatorOps";
 import type { AppearancePersist } from "./AppearanceOverrides";
@@ -118,6 +119,8 @@ export interface EventContext {
   random(): number;
   /** Common event for `callCommonEvent`; without it every call is skipped with a warning. */
   getCommonEvent?(id: string): CommonEvent | undefined;
+  /** Evaluates the conditions plugins add (game/src/plugins); without it they are false. */
+  pluginCondition?: (condition: PluginCondition, ctx: ConditionContext) => boolean;
 }
 
 export interface CommandRuntime {

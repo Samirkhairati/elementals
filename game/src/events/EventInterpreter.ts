@@ -177,7 +177,9 @@ export class EventInterpreter {
     const handler = COMMAND_HANDLERS.get(node.type);
     if (!handler) {
       const def = COMMAND_CATALOG[node.type];
-      if (def?.status === "planned") {
+      if (def?.plugin && def.status !== "planned") {
+        this.ctx.warnOnce(`plugin-off:${node.type}`, `[Event] "${node.type}" needs the "${def.plugin}" plugin, which is off; skipped`);
+      } else if (def?.status === "planned") {
         this.ctx.warnOnce(`planned:${node.type}`, `[Event] "${node.type}" is not implemented yet; skipped`);
       } else {
         this.ctx.warnOnce(`unknown:${node.type}`, `[Event] unknown command "${node.type}"; skipped`);

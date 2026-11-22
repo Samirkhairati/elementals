@@ -61,7 +61,7 @@ export function GameSettingsPage() {
   )
 }
 
-function SettingRow({ field, value, onChange }: { field: SettingField; value: number | boolean; onChange: (value: number | boolean) => void }) {
+export function SettingRow({ field, value, onChange }: { field: SettingField; value: number | boolean; onChange: (value: number | boolean) => void }) {
   const id = `setting-${field.key}`
   return (
     <Field label={field.label} info={field.info} htmlFor={id}>

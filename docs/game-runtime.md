@@ -99,6 +99,11 @@ BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UISc
    interface in `events/types.ts` (and its implementation: `BusEventUI`, `WorldEntityOps`, ...) when a new service is needed. Fakes for tests live in `test/rig.ts`.
 4. Test it with `makeRig()` (`events/EventInterpreter.test.ts` has an example per command); a handler that throws is logged and skipped.
 
+A command that belongs to a game system of its own (creatures, battles, crafting ...) is a **plugin** command instead: declared in the
+plugin's manifest and handled by its `GamePlugin` (`game/src/plugins/`), which the `PluginHost` registers and removes with the Game scene.
+The host also adds plugin condition evaluators (`EventRuntime.setPluginConditions`), systems, `onMapLoaded` / `update` hooks and plugin
+scenes (`ctx.scenes.run`). See docs/plugins.md.
+
 ## Animation (`AnimatorComponent`, `AnimationSystem`, `RenderBridgeSystem`)
 Every sprite has a character (`SpriteRegistry` holds v2 `CharacterDef`s; the v1 `sprites.json` manifest is migrated on load,
 `shared/engine/characterMigrate.ts`). Texture keys `sprite:<id>:<sheetKey>`, animation keys `sprite:<id>:<clip>[-<facing>]`.

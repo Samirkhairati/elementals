@@ -1,4 +1,4 @@
-import type { ComparisonOp, Condition } from "@shared/engine/index.ts";
+import type { ComparisonOp, Condition, PluginCondition } from "@shared/engine/index.ts";
 import type { GameFlags } from "./GameFlags";
 import type { Inventory } from "./Inventory";
 
@@ -8,6 +8,13 @@ export interface ConditionContext {
   inventory: Inventory;
   mapId: string;
   entityId: string;
+  /** Evaluates a plugin's condition (`<pluginId>.<name>`); without it (or for a plugin that is off) they are false. */
+  plugin?: (condition: PluginCondition, ctx: ConditionContext) => boolean;
+}
+
+/** Plugin condition kinds are namespaced; core kinds never have a dot. */
+export function isPluginCondition(condition: Condition): condition is PluginCondition {
+  return typeof condition.kind === "string" && condition.kind.includes(".");
 }
 
 export function compareNumbers(a: number, op: ComparisonOp, b: number): boolean {
@@ -31,6 +38,13 @@ export function compareNumbers(a: number, op: ComparisonOp, b: number): boolean 
 
 /** One condition. Malformed conditions (unknown kind, bad operator) are false; nothing throws. */
 export function evaluateCondition(condition: Condition, ctx: ConditionContext): boolean {
+  if (isPluginCondition(condition)) {
+    try {
+      return ctx.plugin?.(condition, ctx) === true;
+    } catch {
+      return false;
+    }
+  }
   switch (condition.kind) {
     case "switch":
       return ctx.flags.getSwitch(condition.id) === condition.value;

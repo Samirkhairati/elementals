@@ -7,6 +7,7 @@ import type {
   ComponentSchema,
   ComponentType,
   Condition,
+  PluginCondition,
   EngineEntity,
   EventState,
   EventProps,
@@ -271,7 +272,9 @@ function normalizeCondition(c: unknown): Condition | null {
     case 'hasItem':
       return { kind: 'hasItem', item: typeof c.item === 'string' ? c.item : '', qty: Math.max(1, int(c.qty, 1)) };
     default:
-      return null;
+      // A plugin's condition (`<pluginId>.<name>`) is kept as it is, also while that plugin is off or not installed:
+      // its params belong to the plugin, and the author's data is never thrown away.
+      return typeof c.kind === 'string' && /^[a-z][a-z0-9-]*\.[^.]/.test(c.kind) ? (cloneJson(c) as PluginCondition) : null;
   }
 }
 

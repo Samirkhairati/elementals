@@ -423,7 +423,7 @@ Adding Pokémon or Items later = add one entry; the shell, search, usage panel, 
 | | Flags (switches, variables, stages, common events) | editable | whatever the event-graph work's Database panel exports (§0.1), hosted in the shell unchanged |
 | **World** | Maps | readonly listing | name, size, entity count, tilesets & characters used, **Open in Map Editor** |
 | **Text** | Dialogue / strings | planned | — |
-| **Game** | Pokémon, Items, Moves, Abilities, Types, Trainers… | planned | — (a Pokémon will *reference* Characters/Graphics by id) |
+| **Game** | Items (core, planned); Elements, Species, Moves, Trainers come from the Creatures plugin (docs/plugins.md) | planned / plugin | — (a Pokémon will *reference* Characters/Graphics by id) |
 
 **Visual tables manage their library** (updated: they used to be read-only). Import, create folders, rename, move (by dialog or by
 dragging onto a folder) and delete happen here and nowhere else; the Map Editor's tileset panel only browses, picks and adds.

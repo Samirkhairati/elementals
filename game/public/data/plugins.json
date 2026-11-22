@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "creatures",
+      "version": "0.1.0",
+      "settings": {
+        "partySize": 6,
+        "levelCap": 100,
+        "wildEncounters": true
+      },
+      "collections": {
+        "elements": [],
+        "species": [],
+        "moves": [],
+        "trainers": []
+      }
+    }
+  ]
+}

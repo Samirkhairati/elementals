@@ -24,8 +24,10 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   setFacing: 'implemented', moveRoute: 'implemented', setVisible: 'implemented', changeSprite: 'implemented', playAnimation: 'implemented', stopAnimation: 'implemented', setAnimationSpeed: 'implemented', setMoveSpeed: 'implemented', setMovementMode: 'implemented', faceTowards: 'implemented',
   warp: 'implemented', fadeScreen: 'implemented', shakeScreen: 'implemented', setLookProfile: 'implemented', tintScreen: 'planned', setWeather: 'planned',
   playSound: 'planned', playMusic: 'planned', stopMusic: 'planned',
-  giveItem: 'implemented', removeItem: 'implemented', givePokemon: 'planned', healParty: 'planned', startBattle: 'planned', openShop: 'planned', startQuest: 'planned', completeQuest: 'planned',
+  giveItem: 'implemented', removeItem: 'implemented', openShop: 'planned', startQuest: 'planned', completeQuest: 'planned',
   emit: 'implemented', runScript: 'planned',
+  // the Creatures plugin (shared/plugins/creatures/manifest.ts)
+  'creatures.giveCreature': 'implemented', 'creatures.healParty': 'implemented', 'creatures.startBattle': 'planned',
 }
 const DOC_CATEGORY: Record<string, string> = {
   showText: 'dialogue', showChoices: 'dialogue', conditional: 'flow', branchStage: 'flow', loop: 'flow', breakLoop: 'flow', exitEvent: 'flow', wait: 'flow', comment: 'flow', callCommonEvent: 'flow', emitSignal: 'flow',
@@ -33,8 +35,9 @@ const DOC_CATEGORY: Record<string, string> = {
   setFacing: 'character', moveRoute: 'character', setVisible: 'character', changeSprite: 'character', playAnimation: 'character', stopAnimation: 'character', setAnimationSpeed: 'character', setMoveSpeed: 'character', setMovementMode: 'character', faceTowards: 'character',
   warp: 'map', fadeScreen: 'map', shakeScreen: 'map', setLookProfile: 'map', tintScreen: 'map', setWeather: 'map',
   playSound: 'audio', playMusic: 'audio', stopMusic: 'audio',
-  giveItem: 'rpg', removeItem: 'rpg', givePokemon: 'rpg', healParty: 'rpg', startBattle: 'rpg', openShop: 'rpg', startQuest: 'rpg', completeQuest: 'rpg',
+  giveItem: 'rpg', removeItem: 'rpg', openShop: 'rpg', startQuest: 'rpg', completeQuest: 'rpg',
   emit: 'advanced', runScript: 'advanced',
+  'creatures.giveCreature': 'creatures', 'creatures.healParty': 'creatures', 'creatures.startBattle': 'creatures',
 }
 
 let counter = 0

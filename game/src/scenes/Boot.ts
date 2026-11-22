@@ -17,6 +17,8 @@ export class Boot extends Scene {
     this.load.json(MANIFEST_KEYS.settings, MANIFEST_URLS.settings);
     this.load.json(MANIFEST_KEYS.looks, MANIFEST_URLS.looks);
     this.load.json(MANIFEST_KEYS.shaders, MANIFEST_URLS.shaders);
+    // The enabled plugins with their settings and records (a missing file = the plugins that are on by default)
+    this.load.json(MANIFEST_KEYS.plugins, MANIFEST_URLS.plugins);
     this.load.on("loaderror", (file: { key: string; url: string }) => {
       console.error(`[Boot] failed to load "${file.key}" (${file.url})`);
     });

@@ -184,6 +184,19 @@ export function defaultGameSettings(): GameSettings {
   return out as unknown as GameSettings
 }
 
+/** One setting value from anything: a number clamped and put on its step grid, a switch as is; anything else is the default. */
+export function cleanSettingValue(value: unknown, f: SettingField): number | boolean {
+  return f.kind === 'number' ? cleanNumber(value, f) : typeof value === 'boolean' ? value : f.default
+}
+
+/** A flat bag of settings with exactly the given fields, each cleaned (plugin settings use it too). */
+export function cleanSettingsBag(fields: readonly SettingField[], raw: unknown): Record<string, number | boolean> {
+  const bag = isRecord(raw) ? raw : {}
+  const out: Record<string, number | boolean> = {}
+  for (const f of fields) out[f.key] = cleanSettingValue(bag[f.key], f)
+  return out
+}
+
 function cleanNumber(value: unknown, f: NumberSetting): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return f.default
   const clamped = Math.min(f.max, Math.max(f.min, value))
@@ -197,13 +210,7 @@ function cleanNumber(value: unknown, f: NumberSetting): number {
 export function normalizeGameSettings(raw: unknown): GameSettings {
   const src = isRecord(raw) ? raw : {}
   const out: Record<string, Bag> = {}
-  for (const cat of GAME_SETTINGS_SCHEMA) {
-    const bag = isRecord(src[cat.id]) ? (src[cat.id] as Bag) : {}
-    out[cat.id] = {}
-    for (const f of cat.fields) {
-      out[cat.id][f.key] = f.kind === 'number' ? cleanNumber(bag[f.key], f) : typeof bag[f.key] === 'boolean' ? bag[f.key] : f.default
-    }
-  }
+  for (const cat of GAME_SETTINGS_SCHEMA) out[cat.id] = cleanSettingsBag(cat.fields, src[cat.id])
   return out as unknown as GameSettings
 }
 

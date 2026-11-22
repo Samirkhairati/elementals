@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router"
-import { Database, Gamepad2, Home, Map, Settings } from "lucide-react"
+import { Database, Gamepad2, Home, Map, Puzzle, Settings } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -18,6 +18,7 @@ const mainItems = [
   { title: "Map Editor", url: "/editor", icon: Map },
   { title: "Database", url: "/database", icon: Database },
   { title: "Game Settings", url: "/game-settings", icon: Gamepad2 },
+  { title: "Plugins", url: "/plugins", icon: Puzzle },
 ]
 
 export function AppSidebar() {

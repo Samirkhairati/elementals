@@ -57,10 +57,13 @@ describe('Database shell', () => {
     expect(within(within(nav).getByRole('button', { name: /Sprites/ })).queryByLabelText('Read-only')).toBeNull()
     // the planned tables sit under their own heading, disabled
     const plannedList = within(nav).getByText('Planned').nextElementSibling as HTMLElement
-    for (const name of [/Dialogue & strings/, /Pokémon/, /Items/, /Moves/]) {
+    for (const name of [/Dialogue & strings/, /Items/]) {
       expect(within(plannedList).getByRole('button', { name })).toBeDisabled()
     }
     expect(within(nav).getByRole('button', { name: /Graphics/ })).toBeEnabled()
+    // the Creatures plugin (on by default) brings its tables into the Game group
+    const game = within(nav).getByText('Game').nextElementSibling as HTMLElement
+    for (const name of [/Elements/, /Species/, /Moves/, /Trainers/]) expect(within(game).getByRole('button', { name })).toBeEnabled()
   })
 
   it('shows counters from the data: graphics, tilesets, maps and character errors', async () => {

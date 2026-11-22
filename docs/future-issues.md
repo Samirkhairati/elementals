@@ -127,3 +127,16 @@ Left for later:
   to start an entity hidden, turn off its AnimatedSprite's eye. Worth unifying once maps rely on it.
 - **A plain Node's anchor has a drag handle only while it is the active node**; entities can always be grabbed.
 
+
+## Plugins
+
+- **Plugins cannot add map node types or entity components yet**: a plugin's data lives in its collections and its event
+  commands. A wild-encounter zone or a "trainer sees you" component would need `NODE_TYPES` / the seven-component bag to
+  accept namespaced plugin types (and the exporter / `expand.ts` to pass them to the plugin).
+- **The `encounters` map layer is creature-specific core data**: it belongs to the Creatures plugin. Move it there once
+  plugins can add node types (keep reading old maps).
+- **Plugins cannot contribute prefabs** (the Trainer prefab is a core built-in that uses `creatures.startBattle`).
+- **No preload hook for a plugin's own assets** (battle backgrounds, cries): `Preloader` only loads the core manifests.
+- **The plugin bundle is one file with every enabled plugin's records**: fine for hundreds of species, worth splitting per
+  plugin (or per collection) if a game ships thousands of records.
+- **Plugin records have no folders UI yet** (`folder` is stored and shown, not editable) and no reorder.

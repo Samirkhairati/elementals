@@ -190,8 +190,9 @@ logs and skips it until the system exists)
 * ○ `playSound` {sound}; ○ `playMusic` {track, fadeMs}; ○ `stopMusic` {fadeMs}.
 
 **RPG**
-* ● `giveItem` {item, qty}; ● `removeItem`; ○ `givePokemon` {species, level}; ○ `healParty`;
-* ○ `startBattle` {kind: trainer|wild, id}; ○ `openShop` {items[]}; ○ `startQuest` / `completeQuest`.
+* ● `giveItem` {item, qty}; ● `removeItem`; ○ `openShop` {items[]}; ○ `startQuest` / `completeQuest`.
+* Creatures, parties and battles are the **Creatures plugin**'s commands (`creatures.giveCreature`, `creatures.healParty`,
+  `creatures.startBattle`), not core ones; see docs/plugins.md.
 
 **Advanced**
 * ● `emit` {event, payload?} — fires a custom EventBus event (replaces the old `eventKey`);
@@ -221,7 +222,7 @@ Game implementation notes (where the runtime is more specific than the catalog; 
 
 Defaults for convenience (prefabs, `shared/engine/prefabs.ts`): NPC (wanders optionally, one action state with `showText`), Sign,
 Chest (two states + self switch A), Door/Warp (`playerEnter` + `warp`), Trigger Zone (non-solid `playerEnter`),
-Item Ball (`giveItem`, then hidden by state 2), Trainer (placeholder `startBattle`). Prefabs use the sprite assets
+Item Ball (`giveItem`, then hidden by state 2), Trainer (placeholder `creatures.startBattle`). Prefabs use the sprite assets
 `characters/player`, `objects/sign`, `objects/chest` (frame 1 = open) and `objects/item-ball`; without those assets the
 entity simply has no graphic until one is picked. `instantiatePrefab(prefab, { x, y })` gives fresh entity/state/command ids.
 

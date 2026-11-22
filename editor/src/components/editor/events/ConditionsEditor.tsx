@@ -11,10 +11,14 @@ import { DraftNumber, DraftText, IconButton, Popover, SmallButton } from './prim
 import { StagePicker, StageValuePicker, SwitchPicker, VariablePicker } from './pickers'
 import { useEventEnv } from './eventEnv'
 import { buildValidationContext } from './eventModel'
+import { ParamFields } from './ParamForm'
+import { INSTALLED_PLUGINS, findConditionDef } from '../../../../../shared/plugins'
+import { cloneJson } from '../../../../../shared/engine/util'
 
 export type ConditionKind = Condition['kind']
 
-export const CONDITION_KINDS: { kind: ConditionKind; label: string; description: string }[] = [
+/** The engine's condition kinds; `conditionKinds` adds those of the plugins. */
+export const CONDITION_KINDS: { kind: ConditionKind; label: string; description: string; plugin?: string }[] = [
   { kind: 'switch', label: 'Switch', description: 'A global switch is ON or OFF' },
   { kind: 'variable', label: 'Variable', description: 'A global variable compared with a number' },
   { kind: 'stage', label: 'Stage', description: 'Progress of a quest or story stage, compared with one of its values' },
@@ -22,7 +26,17 @@ export const CONDITION_KINDS: { kind: ConditionKind; label: string; description:
   { kind: 'hasItem', label: 'Has item', description: 'The player carries at least some of an item' },
 ]
 
+/** Every condition kind that can be added: the engine's, then those of the plugins that are on (all installed ones when `enabled` is not known). */
+export function conditionKinds(enabled?: readonly string[]): typeof CONDITION_KINDS {
+  const fromPlugins = INSTALLED_PLUGINS.filter((p) => !enabled || enabled.includes(p.id)).flatMap((p) =>
+    (p.conditions ?? []).map((c) => ({ kind: c.kind as ConditionKind, label: c.label, description: c.description, plugin: p.id })),
+  )
+  return [...CONDITION_KINDS, ...fromPlugins]
+}
+
 export function defaultCondition(kind: ConditionKind): Condition {
+  const plugin = findConditionDef(INSTALLED_PLUGINS, kind)
+  if (plugin) return { ...cloneJson(plugin.defaultParams), kind: plugin.kind as `${string}.${string}` }
   switch (kind) {
     case 'switch':
       return { kind: 'switch', id: '', value: true }
@@ -34,6 +48,8 @@ export function defaultCondition(kind: ConditionKind): Condition {
       return { kind: 'selfSwitch', key: 'A', value: true }
     case 'hasItem':
       return { kind: 'hasItem', item: '', qty: 1 }
+    default:
+      return { kind: 'switch', id: '', value: true }
   }
 }
 
@@ -52,13 +68,16 @@ function OnOffSelect({ value, onChange, label }: { value: boolean; onChange: (v:
   )
 }
 
-function ConditionRow({ condition, index, onChange, onRemove, problem }: { condition: Condition; index: number; onChange: (c: Condition) => void; onRemove: () => void; problem?: string }) {
+function ConditionRow({ condition, index, onChange, onRemove, problem, kinds }: { condition: Condition; index: number; onChange: (c: Condition) => void; onRemove: () => void; problem?: string; kinds: typeof CONDITION_KINDS }) {
   const n = index + 1
+  const plugin = findConditionDef(INSTALLED_PLUGINS, condition.kind)
+  // A condition of a plugin that is off (or gone) stays selectable as it is.
+  const options = kinds.some((k) => k.kind === condition.kind) ? kinds : [...kinds, { kind: condition.kind, label: plugin ? `${plugin.label} (plugin off)` : `${condition.kind} (not installed)`, description: '' }]
   // Rows stack (kind + remove on top, the controls below) because the editor lives in narrow columns.
   return (
     <li className="space-y-1 rounded border border-border/60 bg-background/40 p-1.5" data-condition-kind={condition.kind} title={problem}>
       <div className="flex items-center gap-1.5">
-        <Select aria-label={`Condition ${n} type`} value={condition.kind} options={CONDITION_KINDS.map((k) => ({ value: k.kind, label: k.label }))} onChange={(v) => { const kind = v as ConditionKind; if (kind !== condition.kind) onChange(defaultCondition(kind)) }} />
+        <Select aria-label={`Condition ${n} type`} value={condition.kind} options={options.map((k) => ({ value: k.kind, label: k.label }))} onChange={(v) => { const kind = v as ConditionKind; if (kind !== condition.kind) onChange(defaultCondition(kind)) }} />
         <IconButton title={`Remove condition ${n}`} danger onClick={onRemove}>
           <Trash2 className="h-3 w-3" />
         </IconButton>
@@ -110,6 +129,9 @@ function ConditionRow({ condition, index, onChange, onRemove, problem }: { condi
           </>
         )}
       </div>
+      {plugin && plugin.params.length > 0 && (
+        <ParamFields fields={plugin.params} params={condition} defaults={plugin.defaultParams} onPatch={(patch) => onChange({ ...condition, ...patch } as Condition)} />
+      )}
       {problem && <p className="text-[10px] text-amber-400">{problem}</p>}
     </li>
   )
@@ -130,6 +152,7 @@ export function ConditionsEditor({ conditions, onChange, emptyHint = 'No conditi
   const [menuOpen, setMenuOpen] = useState(false)
   const addRef = useRef<HTMLButtonElement>(null)
   const issues = validateConditions(list, buildValidationContext(env))
+  const kinds = conditionKinds(env.plugins?.enabled)
 
   return (
     <div className="space-y-1.5" data-testid="conditions-editor">
@@ -145,6 +168,7 @@ export function ConditionsEditor({ conditions, onChange, emptyHint = 'No conditi
               problem={issues.find((x) => x.index === i)?.message}
               onChange={(next) => onChange(list.map((x, j) => (j === i ? next : x)))}
               onRemove={() => onChange(list.filter((_, j) => j !== i))}
+              kinds={kinds}
             />
           ))}
         </ul>
@@ -155,7 +179,7 @@ export function ConditionsEditor({ conditions, onChange, emptyHint = 'No conditi
       </SmallButton>
       <Popover open={menuOpen} onClose={() => setMenuOpen(false)} anchorRef={addRef} width={260} label="Add a condition">
         <div role="menu" className="py-1">
-          {CONDITION_KINDS.map((k) => (
+          {kinds.map((k) => (
             <button
               key={k.kind}
               type="button"

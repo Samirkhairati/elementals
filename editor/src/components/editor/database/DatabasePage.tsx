@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { Bug, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Search, Sparkles, ToggleLeft, X, Zap, type LucideIcon } from 'lucide-react'
-import { DATABASE_TABLES, GROUP_LABELS, characterCounts, getTable, unusedGraphics, type DatabaseTable, type TableGroup } from '@/lib/databaseModel'
+import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Search, Sparkles, Swords, ToggleLeft, X, Zap, type LucideIcon } from 'lucide-react'
+import { GROUP_LABELS, characterCounts, databaseTables, getTable, unusedGraphics, type DatabaseTable, type TableGroup } from '@/lib/databaseModel'
+import { collectionView } from '@/plugins/CollectionTable'
+import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { clipboardHasFiles, pastedPngs } from '@/lib/droppedFiles'
 import { Badge, InfoTip } from '../ui/controls'
 import { useDatabaseData, type DatabaseData } from './useDatabaseData'
@@ -16,7 +18,7 @@ import { ImportDialog } from './ImportDialog'
 import { acceptable, dropCandidates, graphicImporter, looseFiles, pickCandidates, pickFolderCandidates, tilesetImporter, type Candidate, type ImportResult, type Importer } from './importFlow'
 import type { LibraryControls, TableProps } from './shared'
 
-const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Zap }
+const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Zap, Flame, Swords, Puzzle }
 
 export interface DatabaseSearch {
   table?: string
@@ -37,7 +39,16 @@ interface TableView {
   full?: React.ComponentType<{ data: DatabaseData }>
 }
 
-/** Table id -> its components. A new table = one entry here and one in DATABASE_TABLES. */
+/** A plugin collection's table: one view per collection key, made once (component identities stay stable). */
+const pluginViews = new Map<string, TableView>()
+function viewFor(table: DatabaseTable): TableView {
+  if (!table.plugin) return VIEWS[table.id] ?? VIEWS.graphics
+  let view = pluginViews.get(table.id)
+  if (!view) pluginViews.set(table.id, (view = collectionView(table.id)))
+  return view
+}
+
+/** Table id -> its components. A new core table = one entry here and one in DATABASE_TABLES (plugin tables need neither). */
 const VIEWS: Record<string, TableView> = {
   graphics: { Browser: GraphicsBrowser, Detail: GraphicDetail, Toolbar: GraphicsToolbar, tiles: true, importer: graphicImporter },
   tilesets: { Browser: TilesetsBrowser, Detail: TilesetDetail, Toolbar: TilesetsToolbar, tiles: true, importer: tilesetImporter },
@@ -47,8 +58,9 @@ const VIEWS: Record<string, TableView> = {
   flags: { Browser: () => null, Detail: () => null, full: FlagsTable },
 }
 
-function counterFor(table: DatabaseTable, data: DatabaseData): { label: string; tone?: 'warn' } | null {
+function counterFor(table: DatabaseTable, data: DatabaseData, records: Record<string, readonly unknown[]>): { label: string; tone?: 'warn' } | null {
   const { characters, graphics } = data.sprites
+  if (table.plugin) return { label: String(records[table.id]?.length ?? 0) }
   switch (table.id) {
     case 'graphics': return { label: String(graphics.length) }
     case 'tilesets': return { label: String(data.tilesets.length) }
@@ -69,8 +81,10 @@ export function DatabasePage() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [mode, setMode] = useViewMode(search.table ?? 'graphics')
-  const table = getTable(search.table) ?? getTable('graphics')!
-  const view = VIEWS[table.id]
+  const plugins = usePluginProject()
+  const tables = useMemo(() => databaseTables(enabledManifests(plugins.project)), [plugins.project])
+  const table = getTable(search.table, tables) ?? getTable('graphics', tables)!
+  const view = viewFor(table)
   const selected = search.id ?? ''
   const go = (next: DatabaseSearch) => void navigate({ to: '/database', search: next as never })
 
@@ -153,14 +167,14 @@ export function DatabasePage() {
 
   const groups = useMemo(() => {
     const map = new Map<TableGroup, DatabaseTable[]>()
-    for (const t of DATABASE_TABLES) if (t.status !== 'planned') map.set(t.group, [...(map.get(t.group) ?? []), t])
+    for (const t of tables) if (t.status !== 'planned') map.set(t.group, [...(map.get(t.group) ?? []), t])
     return [...map.entries()]
-  }, [])
-  const planned = DATABASE_TABLES.filter((t) => t.status === 'planned')
+  }, [tables])
+  const planned = tables.filter((t) => t.status === 'planned')
 
   const row = (t: DatabaseTable) => {
-    const Icon = ICONS[t.icon] ?? Image
-    const counter = counterFor(t, data)
+    const Icon = ICONS[t.icon] ?? (t.plugin ? Puzzle : Image)
+    const counter = counterFor(t, data, plugins.records)
     const isPlanned = t.status === 'planned'
     return (
       <li key={t.id}>

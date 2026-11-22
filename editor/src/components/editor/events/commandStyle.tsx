@@ -100,7 +100,7 @@ export interface CategoryStyle {
 }
 
 /** Category colours (Tailwind palette classes; the same hue family everywhere a category appears). */
-export const CATEGORY_STYLES: Record<CommandCategory, CategoryStyle> = {
+export const CATEGORY_STYLES: Record<string, CategoryStyle> = {
   dialogue: { text: 'text-sky-400', bg: 'bg-sky-500/15', dot: 'bg-sky-400' },
   flow: { text: 'text-violet-400', bg: 'bg-violet-500/15', dot: 'bg-violet-400' },
   state: { text: 'text-amber-400', bg: 'bg-amber-500/15', dot: 'bg-amber-400' },
@@ -113,8 +113,16 @@ export const CATEGORY_STYLES: Record<CommandCategory, CategoryStyle> = {
 
 export const UNKNOWN_STYLE: CategoryStyle = { text: 'text-red-400', bg: 'bg-red-500/15', dot: 'bg-red-400' }
 
+/** Categories plugins add share one colour, so they read as "not the engine's". */
+export const PLUGIN_STYLE: CategoryStyle = { text: 'text-lime-400', bg: 'bg-lime-500/15', dot: 'bg-lime-400' }
+
+export function categoryStyle(category: CommandCategory | undefined): CategoryStyle {
+  if (!category) return UNKNOWN_STYLE
+  return Object.hasOwn(CATEGORY_STYLES, category) ? CATEGORY_STYLES[category] : PLUGIN_STYLE
+}
+
 export function CommandIcon({ icon, category, className = '' }: { icon?: string; category?: CommandCategory; className?: string }) {
-  const style = category ? CATEGORY_STYLES[category] : UNKNOWN_STYLE
+  const style = categoryStyle(category)
   const Icon = icon ? iconFor(icon) : Circle
   return (
     <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded ${style.bg} ${style.text} ${className}`} aria-hidden>

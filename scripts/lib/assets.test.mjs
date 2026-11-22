@@ -259,6 +259,7 @@ describe('sync', () => {
         'data/common.json',
         'data/database.json',
         'data/looks.json',
+        'data/plugins.json',
         'data/settings.json',
         'data/shaders.json',
         'data/tilesets.json',
@@ -643,5 +644,50 @@ describe('GIF graphics', () => {
     const { pictures, warnings } = loadMapPictures(sb.projectDir)
     assert.deepEqual(pictures, {})
     assert.match(warnings[0], /GIF animation/)
+  })
+})
+
+describe('plugins', () => {
+  test('without plugins.json the default plugins go to the game, with empty collections', () => {
+    const sb = sandbox()
+    assert.equal(sb.sync().ok, true)
+    const bundle = sb.json('data/plugins.json')
+    assert.deepEqual(bundle.plugins.map((p) => p.id), ['creatures'])
+    assert.deepEqual(bundle.plugins[0].collections.species, [])
+    assert.equal(bundle.plugins[0].settings.partySize, 6)
+  })
+
+  test('enabled plugins, cleaned settings and records; references to missing records are warnings', () => {
+    const sb = sandbox()
+    writeJson(path.join(sb.projectDir, 'plugins.json'), { version: 1, enabled: ['creatures', 'gone'], settings: { creatures: { partySize: 99 } } })
+    writeJson(path.join(sb.projectDir, 'plugins', 'creatures', 'species.json'), {
+      version: 1,
+      records: [{ id: 'sproutle', name: 'Sproutle', hp: 9999, elements: ['grass'], junk: true }, { id: 'sproutle' }, { name: 'no id' }],
+    })
+    writeJson(path.join(sb.projectDir, 'plugins', 'creatures', 'unknown.json'), { version: 1, records: [] })
+    const plan = planSync({ projectDir: sb.projectDir, publicDir: sb.publicDir })
+    assert.deepEqual(plan.errors, [])
+    assert.ok(plan.warnings.some((w) => w.includes('plugin "gone" is not installed')))
+    assert.ok(plan.warnings.some((w) => w.includes('plugins/creatures/unknown.json')))
+    assert.ok(plan.warnings.some((w) => w.includes('sproutle: Elements "grass" does not exist')))
+    sb.sync()
+    const [creatures] = sb.json('data/plugins.json').plugins
+    assert.equal(creatures.settings.partySize, 12)
+    assert.equal(creatures.collections.species.length, 1)
+    assert.equal(creatures.collections.species[0].hp, 255)
+    assert.equal(creatures.collections.species[0].junk, undefined)
+  })
+
+  test('a project that switches every plugin off gives the game none', () => {
+    const sb = sandbox()
+    writeJson(path.join(sb.projectDir, 'plugins.json'), { version: 1, enabled: [] })
+    sb.sync()
+    assert.deepEqual(sb.json('data/plugins.json').plugins, [])
+  })
+
+  test('a broken plugins.json is an error', () => {
+    const sb = sandbox()
+    fs.writeFileSync(path.join(sb.projectDir, 'plugins.json'), '{nope')
+    assert.match(errorsOf(sb), /plugins.json: not valid JSON/)
   })
 })

@@ -8,6 +8,7 @@ import { TilesetCache } from './tilesetCache.js';
 import { syncGameAssets, type AssetSyncSummary } from './gameAssets.js';
 import * as gameSettingsStore from './gameSettingsStore.js';
 import * as lookStore from './lookStore.js';
+import * as pluginStore from './pluginStore.js';
 import * as prefabStore from './prefabStore.js';
 import * as tilesetStore from './tilesetStore.js';
 import * as graphicStore from './graphicStore.js';
@@ -189,6 +190,18 @@ export function createProjectChannels(
     'save-shader': async (id: string, source: string) => withAssetSync(toResult(() => lookStore.saveShader(root, id, source))),
     'delete-shader': async (id: string) => withAssetSync(toResult(() => lookStore.deleteShader(root, id))),
     'rename-shader': async (id: string, newId: string) => withAssetSync(toResult(() => lookStore.renameShader(root, id, newId))),
+
+    // ── plugins (project/plugins.json and project/plugins/<pluginId>/<collectionId>.json; saving refreshes data/plugins.json) ──
+    'get-plugin-project': () => toResult(() => pluginStore.getPluginProject(root)),
+    'save-plugin-project': async (project: unknown) => withAssetSync(toResult(() => pluginStore.savePluginProject(root, project))),
+    'get-plugin-collections': () =>
+      toResult(() => {
+        const result = pluginStore.listPluginCollections(root);
+        for (const w of result.warnings) console.warn(`[plugins] ${w.file}: ${w.error}`);
+        return result;
+      }),
+    'save-plugin-collection': async (pluginId: string, collectionId: string, file: unknown) =>
+      withAssetSync(toResult(() => pluginStore.savePluginCollection(root, pluginId, collectionId, file))),
 
     // ── prefabs (project/prefabs.json: saved node trees; editor-only) ──
     'get-prefabs': () => toResult(() => prefabStore.getPrefabs(root)),

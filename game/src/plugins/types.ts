@@ -1,0 +1,77 @@
+import type { PluginCondition } from "@shared/engine/index.ts";
+import type { PluginManifest, PluginRecord, PluginSettingValue } from "@shared/plugins/index.ts";
+import type { World } from "@/ecs/World";
+import type { System } from "@/ecs/System";
+import type { ConditionContext } from "@/events/conditions";
+import type { GameFlags } from "@/events/GameFlags";
+import type { Inventory } from "@/events/Inventory";
+import type { CommandHandler } from "@/events/types";
+
+/**
+ * The game side of a plugin (its data side is the manifest in shared/plugins). `activate` runs once when the Game scene
+ * starts, for every plugin the project enables, dependencies first. What it returns is wired into the game; everything
+ * it registered is taken down again when the scene goes (see PluginHost). See docs/plugins.md.
+ */
+export interface GamePlugin {
+  /** The manifest's id. */
+  id: string;
+  activate(ctx: GamePluginContext): GamePluginInstance | void;
+}
+
+/** What a running plugin hands the game. Every part is optional. */
+export interface GamePluginInstance {
+  /** Handlers of the plugin's commands, by command type (`<pluginId>.<name>`). */
+  commands?: Record<string, CommandHandler>;
+  /** Evaluators of the plugin's condition kinds. */
+  conditions?: Record<string, (condition: PluginCondition, ctx: ConditionContext) => boolean>;
+  /** ECS systems added to the world (ordered by `priority` with the engine's). */
+  systems?: System[];
+  /** A map was loaded and its entities placed; `raw` is the exported map JSON (read it with world/tiledRaw.ts). */
+  onMapLoaded?(map: { id: string; raw: unknown }): void;
+  /** Every frame, after the world updated. */
+  update?(delta: number): void;
+  /** The plugin's part of a saved game (plain JSON). */
+  save?(): unknown;
+  /** Puts back what `save` returned (from an older version too: check it). */
+  load?(state: unknown): void;
+  destroy?(): void;
+}
+
+/** Runs a Phaser scene a plugin added (a battle, a menu) on top of the map. */
+export interface PluginScenes {
+  /** Adds a scene class under `key` (once; later calls are ignored). Use keys of your own: `<pluginId>:<name>`. */
+  add(key: string, scene: unknown): void;
+  /**
+   * Starts the scene over the paused map and resolves with what it passes to `data.finish(result)` (input is locked
+   * meanwhile). Aborting `signal` (the event was cancelled) stops the scene and resolves with undefined.
+   */
+  run(key: string, data?: Record<string, unknown>, signal?: AbortSignal): Promise<unknown>;
+}
+
+/** The game-wide event bus, with every listener a plugin added removed when it is torn down. */
+export interface PluginBus {
+  on(event: string, listener: (...args: unknown[]) => void): () => void;
+  emit(event: string, ...args: unknown[]): void;
+}
+
+/** What a plugin may use while it runs. */
+export interface GamePluginContext {
+  readonly manifest: PluginManifest;
+  /** The project's settings for the plugin (cleaned against its schema). */
+  readonly settings: Readonly<Record<string, PluginSettingValue>>;
+  /** The records of one of its collections (by collection id, or `<pluginId>.<collectionId>` for another plugin's). */
+  collection(id: string): readonly PluginRecord[];
+  record(collection: string, id: string): PluginRecord | undefined;
+  readonly world: World;
+  readonly flags: GameFlags;
+  readonly inventory: Inventory;
+  /** Event states are picked again on the next update (call it when something a plugin condition reads changed). */
+  refreshStates(): void;
+  readonly scenes: PluginScenes;
+  readonly bus: PluginBus;
+  /** Offers an API to other plugins as `<pluginId>.<name>`. */
+  provide<T>(name: string, api: T): void;
+  /** An API another plugin provided (`<pluginId>.<name>`), when that plugin is enabled and was set up first. */
+  use<T>(name: string): T | undefined;
+  warn(message: string): void;
+}

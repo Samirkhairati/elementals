@@ -74,6 +74,10 @@ interface ElectronAPI {
   saveGameSettings: (settings: unknown) => Promise<({ success: true; settings: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getLooks: () => Promise<({ success: true; looks: unknown | null }) | IpcFailure>;
   saveLooks: (looks: unknown) => Promise<({ success: true; looks: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  getPluginProject: () => Promise<({ success: true; project: unknown | null }) | IpcFailure>;
+  savePluginProject: (project: unknown) => Promise<({ success: true; project: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  getPluginCollections: () => Promise<({ success: true; collections: Record<string, unknown>; warnings: { file: string; error: string }[] }) | IpcFailure>;
+  savePluginCollection: (pluginId: string, collectionId: string, file: unknown) => Promise<({ success: true; file: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getPrefabs: () => Promise<({ success: true; prefabs: unknown | null }) | IpcFailure>;
   savePrefabs: (prefabs: unknown) => Promise<({ success: true; prefabs: unknown }) | IpcFailure>;
   listShaders: () => Promise<({ success: true; shaders: { id: string; source: string }[] }) | IpcFailure>;

@@ -49,6 +49,8 @@ import { lookState } from "@/look/lookState";
 import { mapLook, readLooksFile, startProfile, tileLayerLooks } from "@/look/readLooks";
 import { loadedShaders } from "@/look/shaderManifest";
 import { MANIFEST_KEYS } from "@/data/gameData";
+import { INSTALLED_PLUGINS } from "@shared/plugins/index.ts";
+import { GAME_PLUGINS, PluginHost, eventBusPort, phaserScenes } from "@/plugins";
 
 const FADE_MS = 250;
 
@@ -58,6 +60,7 @@ export interface GameDebugHandle {
   world: World;
   runtime: EventRuntime;
   triggers: TriggerSystem;
+  plugins: PluginHost;
   spawn(defs: unknown[]): Entity[];
   switchMap(mapId: string, spawn?: SpawnAt): void;
 }
@@ -95,6 +98,8 @@ export class Game extends Scene {
   private debugGraphics?: Phaser.GameObjects.Graphics;
   /** Colour grading, masks and shaders of the map, its layers and pictures (null with `?look=off`). */
   private looks: LookRuntime | null = null;
+  /** The project's enabled plugins (game/src/plugins): their commands, conditions, systems and hooks. */
+  private gamePlugins!: PluginHost;
 
   constructor() {
     super("Game");
@@ -155,6 +160,10 @@ export class Game extends Scene {
     this.world.addSystem(this.animationSystem);
     this.world.addSystem(this.renderBridgeSystem);
     this.world.addSystem(new AttachedImagesSystem({ items: () => this.imageLayers.items, spriteDepth: (e) => this.renderBridgeSystem.getSprite(e)?.depth }));
+
+    // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.
+    this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins) });
+    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort });
 
     // Wire up events
     this.switchMap = this.switchMap.bind(this);
@@ -225,6 +234,7 @@ export class Game extends Scene {
       this.scale.off('resize', this.handleResize);
       this.input.off('pointerdown');
       this.triggerSystem?.detach();
+      this.gamePlugins?.destroy();
       this.runtime?.destroy();
       this.world?.destroy();
       this.looks?.destroy();
@@ -275,6 +285,7 @@ export class Game extends Scene {
 
     // Events of the new map: states, then no touch event fires for the tile we arrive on.
     this.runtime.onMapLoaded(mapKey);
+    this.gamePlugins.onMapLoaded(mapKey, rawMapData);
     this.triggerSystem.resetTouchState(this.world);
     this.triggerSystem.onMapEntered(this.world);
 
@@ -459,6 +470,7 @@ export class Game extends Scene {
       world: this.world,
       runtime: this.runtime,
       triggers: this.triggerSystem,
+      plugins: this.gamePlugins,
       spawn: (defs) => {
         const result = hydrateMapEntities(this.world, defs);
         this.runtime.markDirty();
@@ -478,6 +490,7 @@ export class Game extends Scene {
       this.inputSystem?.setSnapshot(input);
     }
     this.world?.update(delta);
+    this.gamePlugins?.update(delta);
     this.updateCameraLag(delta);
     this.looks?.update(delta);
     this.redrawDebugOverlay();

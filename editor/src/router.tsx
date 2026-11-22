@@ -5,6 +5,7 @@ import { EditorPage } from '@/routes/editor'
 import { DatabasePage } from '@/components/editor/database/DatabasePage'
 import { SettingsPage } from '@/routes/settings'
 import { GameSettingsPage } from '@/routes/game-settings'
+import { PluginsPage } from '@/routes/plugins'
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -50,7 +51,13 @@ const gameSettingsRoute = createRoute({
   component: GameSettingsPage,
 })
 
-const routeTree = rootRoute.addChildren([indexRoute, editorRoute, databaseRoute, gameSettingsRoute, assetsRoute, settingsRoute])
+const pluginsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/plugins',
+  component: PluginsPage,
+})
+
+const routeTree = rootRoute.addChildren([indexRoute, editorRoute, databaseRoute, gameSettingsRoute, pluginsRoute, assetsRoute, settingsRoute])
 const hashHistory = createHashHistory()
 
 export const router = createRouter({

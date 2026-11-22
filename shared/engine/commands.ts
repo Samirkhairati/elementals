@@ -16,6 +16,8 @@ import type {
 import { COMPARISON_OPS, ROUTE_STEP_TYPES, SELF_SWITCH_KEYS, TILE_SIZE, facingOptions, isFacing } from './constants.ts';
 import { newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
+import { INSTALLED_PLUGINS } from '../plugins/installed.ts';
+import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
 
 // ── summary helpers ─────────────────────────────────────────────────────────────────────────────
 
@@ -62,8 +64,15 @@ export function describeCondition(c: unknown, ctx?: SummaryContext): string {
       return `Self switch ${str(c.key, 'A')} is ${onOff(c.value)}`;
     case 'hasItem':
       return `Has ${num(c.qty, 1)}× ${str(c.item) || '(no item)'}`;
-    default:
-      return '(invalid condition)';
+    default: {
+      const def = typeof c.kind === 'string' ? findConditionDef(INSTALLED_PLUGINS, c.kind) : undefined;
+      if (!def) return typeof c.kind === 'string' && pluginOfName(c.kind) ? `(condition of plugin "${pluginOfName(c.kind)}", not installed)` : '(invalid condition)';
+      try {
+        return def.describe({ ...def.defaultParams, ...c }, ctx);
+      } catch {
+        return def.label;
+      }
+    }
   }
 }
 
@@ -98,7 +107,8 @@ function def(d: Omit<CommandDef, 'summarize'> & { summarize: CommandDef['summari
 
 // ── the catalog ─────────────────────────────────────────────────────────────────────────────────
 
-export const COMMAND_CATALOG: Record<string, CommandDef> = {
+/** The engine's own commands. */
+const CORE_COMMANDS: Record<string, CommandDef> = {
   // Dialogue
   showText: def({
     type: 'showText',
@@ -700,45 +710,6 @@ export const COMMAND_CATALOG: Record<string, CommandDef> = {
     status: 'implemented',
     summarize: (p) => `Remove ${num(p.qty, 1)}× ${str(p.item) || '(no item)'}`,
   }),
-  givePokemon: def({
-    type: 'givePokemon',
-    label: 'Give Pokémon',
-    category: 'rpg',
-    description: 'Add a creature to the player\'s party.',
-    icon: 'bug',
-    params: [
-      { key: 'species', label: 'Species', kind: 'text', required: true, placeholder: 'species id' },
-      { key: 'level', label: 'Level', kind: 'number', min: 1, max: 100, step: 1 },
-    ],
-    defaultParams: { species: '', level: 5 },
-    status: 'planned',
-    summarize: (p) => `Give ${str(p.species) || '(no species)'} Lv.${num(p.level, 5)}`,
-  }),
-  healParty: def({
-    type: 'healParty',
-    label: 'Heal Party',
-    category: 'rpg',
-    description: 'Fully restore the player\'s party.',
-    icon: 'heart-pulse',
-    params: [],
-    defaultParams: {},
-    status: 'planned',
-    summarize: () => 'Heal party',
-  }),
-  startBattle: def({
-    type: 'startBattle',
-    label: 'Start Battle',
-    category: 'rpg',
-    description: 'Begin a trainer or wild battle.',
-    icon: 'swords',
-    params: [
-      { key: 'kind', label: 'Kind', kind: 'select', options: opts(['trainer', 'Trainer'], ['wild', 'Wild']) },
-      { key: 'id', label: 'Trainer / encounter id', kind: 'text', required: true, placeholder: 'e.g. trainer-1' },
-    ],
-    defaultParams: { kind: 'trainer', id: '' },
-    status: 'planned',
-    summarize: (p) => `Battle (${p.kind === 'wild' ? 'wild' : 'trainer'}) ${str(p.id) || '(none)'}`,
-  }),
   openShop: def({
     type: 'openShop',
     label: 'Open Shop',
@@ -801,7 +772,17 @@ export const COMMAND_CATALOG: Record<string, CommandDef> = {
   }),
 };
 
-export const COMMAND_CATEGORIES: { id: CommandCategory; label: string }[] = [
+/**
+ * Every command: the engine's and those of the installed plugins (shared/plugins/installed.ts), each plugin command
+ * tagged with its plugin. A plugin a project has switched off keeps its commands described here (its nodes still show
+ * and keep their data); the palette leaves them out and the game skips them.
+ */
+export const COMMAND_CATALOG: Record<string, CommandDef> = {
+  ...CORE_COMMANDS,
+  ...Object.fromEntries(INSTALLED_PLUGINS.flatMap((p) => (p.commands ?? []).map((d) => [d.type, { ...d, plugin: p.id }] as const))),
+};
+
+export const COMMAND_CATEGORIES: { id: CommandCategory; label: string; plugin?: string }[] = [
   { id: 'dialogue', label: 'Dialogue' },
   { id: 'flow', label: 'Flow' },
   { id: 'state', label: 'State' },
@@ -809,8 +790,14 @@ export const COMMAND_CATEGORIES: { id: CommandCategory; label: string }[] = [
   { id: 'map', label: 'Map & Screen' },
   { id: 'audio', label: 'Audio' },
   { id: 'rpg', label: 'RPG' },
+  ...INSTALLED_PLUGINS.flatMap((p) => (p.categories ?? []).map((c) => ({ ...c, plugin: p.id }))),
   { id: 'advanced', label: 'Advanced' },
 ];
+
+/** Whether a command (or condition) of plugin `plugin` may run: always for core ones (no plugin). */
+export function isPluginOn(plugin: string | undefined, enabledPlugins: readonly string[] | undefined): boolean {
+  return !plugin || !enabledPlugins || enabledPlugins.includes(plugin);
+}
 
 /** Looks a definition up safely (`'constructor'` or other prototype names are not commands). */
 export function getCommandDef(type: string): CommandDef | undefined {
@@ -923,11 +910,28 @@ export function validateConditions(conditions: unknown, ctx: ValidationContext =
         if (typeof c.item !== 'string' || c.item === '') add('warning', 'missing-param', 'Condition has no item selected');
         if (typeof c.qty !== 'number' || !Number.isFinite(c.qty) || c.qty < 1) add('error', 'bad-condition', 'Item condition needs a quantity of at least 1');
         break;
-      default:
-        add('error', 'bad-condition', `Unknown condition kind "${String(c.kind)}"`);
+      default: {
+        const kind = typeof c.kind === 'string' ? c.kind : '';
+        const def = findConditionDef(INSTALLED_PLUGINS, kind);
+        const plugin = pluginOfName(kind);
+        if (!def) {
+          add('error', plugin ? 'plugin-missing' : 'bad-condition', plugin ? `Condition "${kind}" belongs to plugin "${plugin}", which is not installed` : `Unknown condition kind "${String(c.kind)}"`);
+          break;
+        }
+        if (!isPluginOn(def.plugin, ctx.enabledPlugins)) add('warning', 'plugin-off', `"${def.label}" needs the ${pluginName(def.plugin)} plugin, which is off (it never holds)`);
+        const params = { ...def.defaultParams, ...c };
+        for (const field of def.params) {
+          if (!isFieldVisible(field, params, def.defaultParams)) continue;
+          validateField(field, params, ctx, (severity, code, message) => add(severity, code, message));
+        }
+      }
     }
   });
   return issues;
+}
+
+function pluginName(id: string): string {
+  return INSTALLED_PLUGINS.find((p) => p.id === id)?.name ?? id;
 }
 
 type Report = (severity: IssueSeverity, code: string, message: string) => void;
@@ -963,7 +967,8 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
   const bad = (what: string) => report('error', 'bad-param', `${field.label}: ${what}`);
 
   if (field.multiple) {
-    if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) bad('must be a list of text values');
+    if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) return bad('must be a list of text values');
+    if (field.kind === 'record') for (const id of v as string[]) checkRecord(field, id, ctx, report);
     return;
   }
 
@@ -1034,9 +1039,26 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
     case 'choices':
       if (!Array.isArray(v)) bad('must be a list of options');
       return;
+    case 'record':
+      if (typeof v !== 'string') return bad('must be an id');
+      checkRecord(field, v, ctx, report);
+      return;
+    case 'list':
+      if (!Array.isArray(v)) return bad('must be a list');
+      v.forEach((entry, i) => {
+        if (!isRecord(entry)) return report('error', 'bad-param', `${field.label}: entry ${i + 1} is not an object`);
+        for (const f of field.fields ?? []) validateField({ ...f, label: `${field.label} ${i + 1}: ${f.label}` }, entry, ctx, report);
+      });
+      return;
     default:
       if (typeof v !== 'string') bad('must be text');
   }
+}
+
+/** `dangling-record`: a `record` field naming a record its collection does not have (unchecked without the ids). */
+function checkRecord(field: FieldDef, id: string, ctx: ValidationContext, report: Report): void {
+  const known = field.collection ? ctx.recordIds?.[field.collection] : undefined;
+  if (known && id !== '' && !known.includes(id)) report('error', 'dangling-record', `${field.label}: "${id}" does not exist`);
 }
 
 /** Characters whose clips an animation command is about: its `asset`, or what its target shows; [] when that cannot be known. */
@@ -1081,11 +1103,16 @@ export function validateCommandParams(
 ): boolean {
   const d = typeof cmd.type === 'string' ? getCommandDef(cmd.type) : undefined;
   if (!d) {
-    report('error', 'unknown-command', `Unknown command type "${String(cmd.type)}"`);
+    const plugin = typeof cmd.type === 'string' ? pluginOfName(cmd.type) : undefined;
+    if (plugin) report('error', 'plugin-missing', `Command "${String(cmd.type)}" belongs to plugin "${plugin}", which is not installed`);
+    else report('error', 'unknown-command', `Unknown command type "${String(cmd.type)}"`);
     return false;
   }
   const params = isRecord(cmd.params) ? cmd.params : {};
   if (!isRecord(cmd.params)) report('error', 'bad-param', 'Command params must be an object');
+  if (!isPluginOn(d.plugin, ctx.enabledPlugins)) {
+    report('warning', 'plugin-off', `"${d.label}" needs the ${pluginName(d.plugin ?? '')} plugin, which is off in this project (the game skips it)`);
+  }
 
   for (const field of d.params) {
     if (!isFieldVisible(field, params, d.defaultParams)) continue;

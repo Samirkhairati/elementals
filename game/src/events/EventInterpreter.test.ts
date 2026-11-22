@@ -449,7 +449,7 @@ describe('screen and map commands', () => {
 
 describe('planned and unknown commands', () => {
   it('log one warning per command type and carry on', async () => {
-    const planned = ['playSound', 'playMusic', 'tintScreen', 'setWeather', 'runScript', 'healParty', 'startBattle'];
+    const planned = ['playSound', 'playMusic', 'tintScreen', 'setWeather', 'runScript', 'openShop', 'startQuest'];
     const run = rig.runCommands([
       ...planned.map((t) => cmd(t)),
       ...planned.map((t) => cmd(t)),

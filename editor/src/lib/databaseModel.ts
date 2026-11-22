@@ -6,6 +6,7 @@ import { TILE_SIZE } from '../../../shared/engine/constants'
 import { allEntities, isDataLayer, layerNodes, type SceneNode } from '../../../shared/sceneTree'
 import { componentsOfEntity } from '../../../shared/sceneEntity'
 import { nodesOfMap } from '../../../shared/sceneTreeMigrate'
+import { collectionKey, type PluginManifest } from '../../../shared/plugins'
 
 export type TableGroup = 'visual' | 'design' | 'world' | 'text' | 'game'
 
@@ -19,13 +20,18 @@ export interface DatabaseTable {
   status: 'ready' | 'planned'
   /** Shown by the lock badge / planned badge. */
   info: string
+  /** Set on a plugin collection's table (its id is then `<pluginId>.<collectionId>`). */
+  plugin?: string
 }
 
 export const GROUP_LABELS: Record<TableGroup, string> = { visual: 'Visual', design: 'Design', world: 'World', text: 'Text', game: 'Game' }
 
 export const LIBRARY_INFO = 'Import, rename, move into folders and delete here. Every sprite and map that uses a picture is updated for you; the map editor only lets you pick them.'
 
-/** Adding Pokémon or Items later = adding one entry here and one component in the shell's table map. */
+/**
+ * The engine's own tables. A core table = one entry here and one component in the shell's table map; a game system's
+ * tables (creature species, moves, ...) come from its plugin's collections instead (`databaseTables`).
+ */
 export const DATABASE_TABLES: readonly DatabaseTable[] = [
   { id: 'graphics', label: 'Graphics', group: 'visual', icon: 'Image', access: 'editable', status: 'ready', info: LIBRARY_INFO },
   { id: 'tilesets', label: 'Tilesets', group: 'visual', icon: 'Grid3x3', access: 'editable', status: 'ready', info: LIBRARY_INFO },
@@ -34,13 +40,23 @@ export const DATABASE_TABLES: readonly DatabaseTable[] = [
   { id: 'flags', label: 'Flags', group: 'design', icon: 'ToggleLeft', access: 'editable', status: 'ready', info: 'Switches, variables, stages and common events used by events.' },
   { id: 'maps', label: 'Maps', group: 'world', icon: 'Map', access: 'readonly', status: 'ready', info: 'A read-only overview. Open a map in the Map Editor to change it.' },
   { id: 'text', label: 'Dialogue & strings', group: 'text', icon: 'MessageSquareText', access: 'editable', status: 'planned', info: 'Planned.' },
-  { id: 'pokemon', label: 'Pokémon', group: 'game', icon: 'Bug', access: 'editable', status: 'planned', info: 'Planned: a Pokémon will reference sprites and graphics by id.' },
   { id: 'items', label: 'Items', group: 'game', icon: 'Package', access: 'editable', status: 'planned', info: 'Planned.' },
-  { id: 'moves', label: 'Moves', group: 'game', icon: 'Zap', access: 'editable', status: 'planned', info: 'Planned.' },
 ]
 
-export function getTable(id: string | undefined): DatabaseTable | undefined {
-  return DATABASE_TABLES.find((t) => t.id === id)
+/** The tables of the given (enabled) plugins' collections. */
+export function pluginTables(plugins: readonly PluginManifest[]): DatabaseTable[] {
+  return plugins.flatMap((p) =>
+    (p.collections ?? []).map((c) => ({ id: collectionKey(p.id, c.id), label: c.label, group: c.group ?? 'game', icon: c.icon, access: 'editable' as const, status: 'ready' as const, info: `${c.info} (${p.name} plugin)`, plugin: p.id })),
+  )
+}
+
+/** Every table of the Database page: the engine's, then those of the enabled plugins. */
+export function databaseTables(plugins: readonly PluginManifest[] = []): DatabaseTable[] {
+  return [...DATABASE_TABLES, ...pluginTables(plugins)]
+}
+
+export function getTable(id: string | undefined, tables: readonly DatabaseTable[] = DATABASE_TABLES): DatabaseTable | undefined {
+  return tables.find((t) => t.id === id)
 }
 
 // ── graphics ────────────────────────────────────────────────────────────────────────────────────

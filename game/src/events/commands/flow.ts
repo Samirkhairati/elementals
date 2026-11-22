@@ -12,6 +12,7 @@ registerCommandHandler("conditional", (cmd, rt) => {
     inventory: ctx.inventory,
     mapId: ctx.getMapId(),
     entityId: ctx.entityId,
+    plugin: ctx.pluginCondition,
   });
   return { port: holds ? "then" : "else" };
 });

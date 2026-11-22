@@ -7,6 +7,7 @@ import type { SpriteAssetInfo, SpriteKind, StageDef, SwitchDef, VariableDef } fr
 import type { MapData, TilesetData } from '@/types/editor'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { knownSignals } from '../../../../../shared/engine/signals'
+import { usePluginProject } from '@/plugins/pluginProject'
 
 export interface EventEnv {
   /** Editor id of the entity that owns the event ("this event"). */
@@ -42,6 +43,11 @@ export interface EventEnv {
   canRedo?: boolean
   /** Entity name for the dialog title. */
   entityName?: string
+  /**
+   * The project's plugins: which are on and the records of their collections (`<pluginId>.<collectionId>`). Without it
+   * (tests, hosts that have none) every installed plugin is offered and plugin references are not checked.
+   */
+  plugins?: { enabled: readonly string[]; records: Record<string, readonly { id: string; name: string }[]> }
 }
 
 const EventEnvContext = createContext<EventEnv | null>(null)
@@ -94,6 +100,7 @@ export function EditorEventEnvProvider({ entityId, children }: { entityId: strin
 
 function ContextBackedEnv({ entityId, children }: { entityId: string; children: React.ReactNode }) {
   const c = useEditorSelector(selectEnvInputs)
+  const { project, records } = usePluginProject()
   const env = useMemo<EventEnv>(
     () => ({
       entityId,
@@ -120,8 +127,9 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       redo: c.handleRedo,
       canUndo: c.historyIndex > 0,
       canRedo: c.historyIndex < c.historyLength - 1,
+      plugins: { enabled: project.enabled, records },
     }),
-    [entityId, c],
+    [entityId, c, project.enabled, records],
   )
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

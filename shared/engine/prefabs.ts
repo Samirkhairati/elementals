@@ -172,7 +172,7 @@ function buildTrainer(): Prefab {
         states: [
           state('Challenge', [
             cmd('showText', { text: 'Let\'s battle!' }),
-            cmd('startBattle', { kind: 'trainer', id: 'trainer-1' }),
+            cmd('creatures.startBattle', { kind: 'trainer', trainer: '' }),
             cmd('setSelfSwitch', { key: 'A', value: true }),
           ]),
           state('Defeated', [cmd('showText', { text: 'You beat me fair and square.' })], {

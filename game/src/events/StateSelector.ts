@@ -35,6 +35,8 @@ export interface StateSelectorDeps {
   warn?: (message: string) => void;
   /** Runs after an entity's state appearance was applied (re-applies stored `changeSprite` overrides on top). */
   afterApply?: (entity: Entity) => void;
+  /** Evaluates plugin conditions (see ConditionContext.plugin). */
+  pluginCondition?: ConditionContext["plugin"];
 }
 
 /**
@@ -68,6 +70,7 @@ export class StateSelector {
       inventory: this.deps.inventory,
       mapId: this.deps.getMapId(),
       entityId: info?.editorId ?? `entity#${entity}`,
+      plugin: this.deps.pluginCondition,
     };
   }
 

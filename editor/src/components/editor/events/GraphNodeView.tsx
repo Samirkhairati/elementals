@@ -8,7 +8,7 @@ import type { GraphFrame, GraphIssue, GraphNode, SummaryContext } from '../../..
 import { getCommandDef, summarizeCommand } from '../../../../../shared/engine/commands'
 import { GRAPH_END, GRAPH_JUNCTION, GRAPH_START, getPortDefs } from '../../../../../shared/engine/graph'
 import { cn } from '@/lib/utils'
-import { CATEGORY_STYLES, CommandIcon, PlannedBadge } from './commandStyle'
+import { categoryStyle, CommandIcon, PlannedBadge } from './commandStyle'
 import { worstSeverity } from './eventModel'
 
 export interface CommandNodeData extends Record<string, unknown> {
@@ -75,7 +75,7 @@ export function CommandNodeView({ data, selected }: NodeProps<CommandFlowNode>) 
   if (node.type === GRAPH_START || node.type === GRAPH_END || node.type === GRAPH_JUNCTION) return <StructuralNode node={node} selected={!!selected} floating={floating} />
 
   const def = getCommandDef(node.type)
-  const style = def ? CATEGORY_STYLES[def.category] : undefined
+  const style = def ? categoryStyle(def.category) : undefined
   const ports = getPortDefs(node)
   const worst = worstSeverity(issues)
   const labelled = ports.length > 1 || (ports.length === 1 && ports[0].label !== '')
