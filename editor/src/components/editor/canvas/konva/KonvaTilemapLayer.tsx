@@ -205,7 +205,10 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               const area = { x: minTileX * 32, y: minTileY * 32, w: (maxTileX - minTileX + 1) * 32, h: (maxTileY - minTileY + 1) * 32 }
               const subject = subjectKey({ kind: 'layer', layerId: layer.id })
               const frame = rect ?? { x: 0, y: 0, w: mapSize.w, h: mapSize.h }
-              if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, (c) => drawTiles(c, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY))) return
+              // cached per layer while its tiles (and the tilesets loaded so far) are the same
+              const loaded = Object.values(images).filter((i) => i.complete && i.naturalWidth > 0).length
+              const cacheAs = { data, version: `${mapWidth}x${mapHeight}|${loaded}|${Object.keys(images).length}` }
+              if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, (c) => drawTiles(c, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY), cacheAs)) return
             }
 
             drawTiles(ctx, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY)

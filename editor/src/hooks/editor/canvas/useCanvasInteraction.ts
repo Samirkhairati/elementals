@@ -1,5 +1,6 @@
 import { polygonEditStore } from '@/lib/polygonEditStore'
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { createValueStore } from '@/lib/valueStore'
 import type { ImagePick } from '@/lib/graphicAssets'
 import { flippedItemBounds } from '@/lib/imageItems'
 import { snapPicture } from '@/lib/imageSnap'
@@ -26,6 +27,8 @@ import { PendingEntityPlacement, placementComponents } from '@/hooks/editor/useE
 import {
   CanvasContextMenuState,
 } from '@/components/editor/canvas/CanvasContextMenu'
+
+const samePos = (a: Pos | null, b: Pos | null): boolean => a === b || (!!a && !!b && a.x === b.x && a.y === b.y)
 
 interface UseCanvasInteractionProps {
   activeMap: MapData | null
@@ -127,7 +130,8 @@ export function useCanvasInteraction({
   cancelImagePlacement,
   clearImageSelection,
 }: UseCanvasInteractionProps) {
-  const [canvasHover, setCanvasHover] = useState<Pos | null>(null)
+  // The hovered cell changes on almost every mouse move when zoomed out: a store, read only by the brush highlight
+  const [canvasHoverStore] = useState(() => createValueStore<Pos | null>(null, samePos))
   const [canvasCopyStart, setCanvasCopyStart] = useState<Pos | null>(null)
   const [canvasCopyCurrent, setCanvasCopyCurrent] = useState<Pos | null>(null)
   const [rectStart, setRectStart] = useState<Pos | null>(null)
@@ -492,8 +496,15 @@ export function useCanvasInteraction({
   // ── Stage Mouse Move ─────────────────────────────────────────────────────
   const handleStageMouseMove = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent>) => {
-      // Track pointer position in world coordinates (for ghost placement entity)
-      if (stageRef?.current) {
+      // Track pointer position in world coordinates, only while a ghost (picture or entity being placed) follows it:
+      // it is MapCanvas state, so setting it on every move re-rendered the whole canvas for nothing.
+      if (!pendingImage && !pendingPlacement) {
+        if (placementLockRef.current) {
+          placementLockRef.current = null
+          setPlacementAxis(null)
+        }
+        setStagePointerPos((prev) => (prev === null ? prev : null))
+      } else if (stageRef?.current) {
         const p = stageRef.current.getPointerPosition()
         if (p) {
           const scale = stageRef.current.scaleX() || 1
@@ -543,9 +554,9 @@ export function useCanvasInteraction({
 
       // Hover state
       if (coords.isInside) {
-        setCanvasHover(prev => (prev?.x === coords.x && prev?.y === coords.y ? prev : { x: coords.x, y: coords.y }))
+        canvasHoverStore.set({ x: coords.x, y: coords.y })
       } else if (!isPaintingRef.current && !rectStartRef.current && !canvasCopyStartRef.current) {
-        setCanvasHover(null)
+        canvasHoverStore.set(null)
       }
 
       // Canvas copy sampler drag (if triggered elsewhere)
@@ -568,7 +579,7 @@ export function useCanvasInteraction({
         lastPaintCellRef.current = { x: coords.x, y: coords.y }
       }
     },
-    [getTileCoordsFromPointer, isPanningRef, isZoomingRef, handlePaint, stageRef, pendingImage]
+    [getTileCoordsFromPointer, isPanningRef, isZoomingRef, handlePaint, stageRef, pendingImage, pendingPlacement, canvasHoverStore]
   )
 
   // ── Global Window Drag Listeners (Outside Stage Bounds) ───────────────────
@@ -647,7 +658,7 @@ export function useCanvasInteraction({
   }, [isPanningRef, movePan, endPan, commitCanvasCopy, handleRectangleFill, handleCommit, setIsPainting])
 
   return {
-    canvasHover,
+    canvasHoverStore,
     canvasCopyStart,
     canvasCopyCurrent,
     rectStart,

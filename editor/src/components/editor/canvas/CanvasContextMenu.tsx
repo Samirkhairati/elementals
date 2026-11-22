@@ -84,6 +84,9 @@ export function CanvasContextMenu({
   const tileX = target?.tileX ?? 0
   const tileY = target?.tileY ?? 0
 
+  // Mounted only while open: MapCanvas re-renders often (hover, selection) and the closed menu built every entry.
+  if (!isOpen) return null
+
   return (
     <DropdownMenu
       open={isOpen}

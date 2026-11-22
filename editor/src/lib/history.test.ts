@@ -161,3 +161,39 @@ describe('cloneSnapshot', () => {
     expect(c.nodes[1]).not.toBe(s.nodes[1])
   })
 })
+
+describe('pushSnapshot fast paths', () => {
+  const tree = (name: string): SceneNode[] => [{ id: 'g', type: 'group', name, children: [] } as unknown as SceneNode]
+
+  it('the same tree object again records nothing', () => {
+    const nodes = tree('a')
+    const h = createHistory({ nodes, look: null })
+    expect(pushSnapshot(h, { nodes, look: null })).toBe(h)
+  })
+
+  it('an equal tree in a new object records nothing; a changed one is recorded', () => {
+    const h = createHistory({ nodes: tree('a'), look: null })
+    expect(pushSnapshot(h, { nodes: tree('a'), look: null })).toBe(h)
+    const next = pushSnapshot(h, { nodes: tree('b'), look: null })
+    expect(next.entries).toHaveLength(2)
+    // the recorded entry is a copy, not the live tree
+    const live = tree('c')
+    const after = pushSnapshot(next, { nodes: live, look: null })
+    expect(after.entries[2].nodes).not.toBe(live)
+    expect(after.entries[2].nodes).toEqual(live)
+  })
+
+  it('a changed look or size on the same tree is recorded', () => {
+    const nodes = tree('a')
+    const h = createHistory({ nodes, look: null, size: { width: 4, height: 4 } })
+    expect(pushSnapshot(h, { nodes, look: null, size: { width: 5, height: 4 } }).entries).toHaveLength(2)
+    expect(pushSnapshot(h, { nodes, look: { profiles: {} } as never, size: { width: 4, height: 4 } }).entries).toHaveLength(2)
+  })
+
+  it('after undo, committing the applied clone records nothing', () => {
+    let h = createHistory({ nodes: tree('a'), look: null })
+    h = pushSnapshot(h, { nodes: tree('b'), look: null })
+    const step = undoHistory(h)
+    expect(pushSnapshot(step.state, step.snapshot!)).toBe(step.state)
+  })
+})

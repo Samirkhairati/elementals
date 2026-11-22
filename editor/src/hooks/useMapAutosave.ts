@@ -11,10 +11,21 @@ export interface UseMapAutosaveOptions {
 
 const defaultSave = (map: MapData) => window.electronAPI?.saveMap(map.folderPath, map.fileName, map)
 
+/** One open map: what it was saved as last (or opened with), compared when a save is due. */
+interface Tracked {
+  key: string
+  /** The map as opened (its JSON is computed only when the first save is due). */
+  baseline: MapData
+  /** JSON of the last saved (or baseline) content, once known. */
+  savedJson: string | null
+  /** The last map object seen (the same object again = no change). */
+  last: MapData
+}
+
 /**
- * The single place that persists maps. Watches the active map and, whenever its
- * serialised content differs from the last saved/baseline version, schedules a
- * debounced save on the queue.
+ * The single place that persists maps. Watches the active map and, whenever it changes, schedules a debounced save
+ * on the queue; when the save is due it is skipped if the serialised content is the same as the last saved version.
+ * (The map was stringified on every change before, every cell of a brush stroke on a 300 KB map; now once per save.)
  *
  *  - Selecting a different map flushes the previous one and records a baseline (no save).
  *  - The active map becoming `null` (deleted) cancels any pending save for it.
@@ -25,31 +36,37 @@ export function useMapAutosave(activeMap: MapData | null, options: UseMapAutosav
   const saveRef = useRef(options.save ?? defaultSave)
   saveRef.current = options.save ?? defaultSave
 
-  const tracked = useRef<{ key: string | null; json: string | null }>({ key: null, json: null })
+  const tracked = useRef<Tracked | null>(null)
 
   useEffect(() => {
     const prev = tracked.current
 
     if (!activeMap) {
-      if (prev.key) queue.cancel(prev.key)
-      tracked.current = { key: null, json: null }
+      if (prev) queue.cancel(prev.key)
+      tracked.current = null
       return
     }
 
     const key = mapKey(activeMap)
-    const json = JSON.stringify(activeMap)
 
-    if (prev.key !== key) {
+    if (prev?.key !== key) {
       // New map identity: flush whatever was pending for the old one, baseline the new one.
-      if (prev.key) void queue.flush(prev.key)
-      tracked.current = { key, json }
+      if (prev) void queue.flush(prev.key)
+      tracked.current = { key, baseline: activeMap, savedJson: null, last: activeMap }
       return
     }
 
-    if (json === prev.json) return
-    tracked.current = { key, json }
+    if (activeMap === prev.last) return
+    prev.last = activeMap
+    const t = prev
     const snapshot: MapData = { ...activeMap }
-    queue.schedule(key, () => saveRef.current(snapshot))
+    queue.schedule(key, () => {
+      const json = JSON.stringify(snapshot)
+      const saved = t.savedJson ?? JSON.stringify(t.baseline)
+      t.savedJson = json
+      if (json === saved) return
+      return saveRef.current(snapshot)
+    })
   }, [activeMap, queue])
 
   useEffect(() => {

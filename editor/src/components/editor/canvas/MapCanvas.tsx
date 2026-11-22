@@ -203,7 +203,7 @@ export function MapCanvas({
 
   // Tools, painting, eraser, bucket, rectangle fill, copy/sampler, placement, context menu
   const {
-    canvasHover,
+    canvasHoverStore,
     canvasCopyStart,
     canvasCopyCurrent,
     rectStart,
@@ -391,7 +391,7 @@ export function MapCanvas({
                 activeMap={activeMap}
                 activeTool={activeTool}
                 tileSelection={tileSelection}
-                canvasHover={canvasHover}
+                canvasHoverStore={canvasHoverStore}
                 canvasCopyStart={canvasCopyStart}
                 canvasCopyCurrent={canvasCopyCurrent}
                 rectStart={rectStart}

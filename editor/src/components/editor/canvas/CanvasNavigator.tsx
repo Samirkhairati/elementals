@@ -56,7 +56,6 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
   nodes,
   images,
 }: Props) {
-  const view = useSyncExternalStore(viewport.viewStore.subscribe, viewport.viewStore.getSnapshot)
   const [open, setOpen] = useState(readOpen)
   const toggle = () =>
     setOpen((o) => {
@@ -68,9 +67,6 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
       return !o
     })
 
-  const fit = useMemo(() => fitView(dimensions, mapWidth, mapHeight), [dimensions, mapWidth, mapHeight])
-  const fitted = sameView(view, fit)
-
   return (
     <>
       {/* Zoom bar bottom-left, minimap (and its show/hide button) bottom-right. */}
@@ -80,18 +76,7 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
         onMouseDown={(e) => e.stopPropagation()}
         onContextMenu={(e) => e.stopPropagation()}
       >
-        <ZoomControls
-          zoom={view.scale}
-          minZoom={MIN_CANVAS_ZOOM}
-          maxZoom={MAX_CANVAS_ZOOM}
-          onZoomIn={() => viewport.zoomBy(1.25)}
-          onZoomOut={() => viewport.zoomBy(1 / 1.25)}
-          onZoomTo={viewport.zoomTo}
-          onActualSize={() => viewport.zoomTo(1)}
-          onFit={viewport.reset}
-          fitted={fitted}
-          fitLabel="Reset view (fit the whole map)"
-        />
+        <ZoomBar viewport={viewport} dimensions={dimensions} mapWidth={mapWidth} mapHeight={mapHeight} />
       </div>
       <div
         data-testid="canvas-navigator"
@@ -100,8 +85,8 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
         onContextMenu={(e) => e.stopPropagation()}
       >
         {open && (
-          <Minimap
-            view={view}
+          <FollowingMinimap
+            viewport={viewport}
             dimensions={dimensions}
             mapWidth={mapWidth}
             mapHeight={mapHeight}
@@ -125,6 +110,34 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
     </>
   )
 })
+
+/** The zoom bar: re-renders when the zoom or "fitted" changes, not on every pan step (the view store's snapshot does). */
+function ZoomBar({ viewport, dimensions, mapWidth, mapHeight }: { viewport: ViewportHandle; dimensions: Size; mapWidth: number; mapHeight: number }) {
+  const { subscribe, getSnapshot } = viewport.viewStore
+  const fit = useMemo(() => fitView(dimensions, mapWidth, mapHeight), [dimensions, mapWidth, mapHeight])
+  const scale = useSyncExternalStore(subscribe, () => getSnapshot().scale)
+  const fitted = useSyncExternalStore(subscribe, () => sameView(getSnapshot(), fit))
+  return (
+    <ZoomControls
+      zoom={scale}
+      minZoom={MIN_CANVAS_ZOOM}
+      maxZoom={MAX_CANVAS_ZOOM}
+      onZoomIn={() => viewport.zoomBy(1.25)}
+      onZoomOut={() => viewport.zoomBy(1 / 1.25)}
+      onZoomTo={viewport.zoomTo}
+      onActualSize={() => viewport.zoomTo(1)}
+      onFit={viewport.reset}
+      fitted={fitted}
+      fitLabel="Reset view (fit the whole map)"
+    />
+  )
+}
+
+/** The minimap follows every view change (its frame is the visible area). */
+function FollowingMinimap({ viewport, ...props }: Omit<MinimapProps, 'view'> & { viewport: ViewportHandle }) {
+  const view = useSyncExternalStore(viewport.viewStore.subscribe, viewport.viewStore.getSnapshot)
+  return <Minimap view={view} {...props} />
+}
 
 interface MinimapProps {
   view: CanvasView

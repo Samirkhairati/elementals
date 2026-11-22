@@ -95,6 +95,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
+import { reuseRowInfos, type RowInfo } from './sceneRows'
 import { CollisionItemIcon, pickCollisionItem } from './CollisionPanel'
 
 // ── what a row looks like ──────────────────────────────────────────────────────────────────────────
@@ -183,23 +184,6 @@ const nameOfPicture = (n: SceneNode) => (n.type === 'picture' ? n.name || imageP
 const isCollisionItem = (t: SceneNodeType) => t === 'collisionTiles' || t === 'collisionShape'
 
 /** Everything a row shows and reacts to: plain values, so a row only redraws when something about it changed. */
-interface RowInfo {
-  node: SceneNode
-  /** Depth in the panel: the root row is 0, the map's own nodes 1. */
-  depth: number
-  /** The last row listed among its siblings (its connector line stops at it). */
-  last: boolean
-  /** Per level above its parent's: whether that ancestor's line runs on past this row (it has siblings listed below). */
-  through: boolean[]
-  /** A group above it is hidden. */
-  hiddenAbove: boolean
-  /** A group or layer above it is locked. */
-  lockedAbove: boolean
-  /** It y-sorts and from where (own YSort, or followed from above). */
-  ySort: false | 'own' | 'inherited'
-  /** A Node whose sprites a click on the map picks as one (`pickAsOne`). */
-  pictureGroup: boolean
-}
 
 function rowInfos(entries: readonly WalkEntry[]): RowInfo[] {
   // The panel lists a container's children last first: the one listed last is the first child (index 0).
@@ -846,7 +830,8 @@ export function SceneTree() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx.justCreatedLayer?.n])
 
-  const rows = useMemo(() => rowInfos(walkPanel(nodes, { closed: true })), [nodes])
+  const prevRows = React.useRef<RowInfo[]>([])
+  const rows = useMemo(() => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(walkPanel(nodes, { closed: true })))), [nodes])
   const { selectNode, clearSelection, toggleCollapsed, toggleNodeLock, toggleNodeVisibility, renameNode, moveNodes } = ctx
   const viewRef = React.useRef(view)
   viewRef.current = view

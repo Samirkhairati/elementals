@@ -66,6 +66,10 @@ Left for later:
   per-component props from `shared/engine/components.ts`.
 - **Still-large modules:** `routes/editor.tsx` (~680 lines, mostly the context object), `panels/ImagesPanel.tsx` (~740: the
   rows' drag-and-drop could move to a hook), `panels/DatabasePanel.tsx` (~720: one section per database kind).
+- **Editor commit cost** (from the performance pass): an edit commit on the neo map takes ~16 ms in a dev build. What is
+  left is mostly the top toolbar (~32 buttons re-render on every commit, the context value changes) and Konva redrawing the
+  content layer. `KonvaTilemapLayer.tsx` also exports `drawImageItem` beside its component, which breaks Fast Refresh for it.
+  Hover and pan no longer re-render the canvas (`lib/valueStore.ts`, `viewStore`); keep fast-changing values in such stores.
 
 ## Looks (colour grading)
 

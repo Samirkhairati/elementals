@@ -54,10 +54,33 @@ export function snapshotsEqual(a: HistorySnapshot | null | undefined, b: History
   )
 }
 
+/**
+ * What an entry was recorded from, kept beside it: the live tree it was cloned from (the scene tree is immutable, so
+ * the same array again means nothing changed) and its comparison string. A commit then stringifies only the new tree
+ * (and skips even that when the tree is the same object), instead of stringifying both trees every time; neo.json
+ * is 300 KB.
+ */
+interface EntryMeta {
+  src: SceneNode[]
+  look: LookSet | null | undefined
+  eq: string
+}
+const meta = new WeakMap<HistorySnapshot, EntryMeta>()
+
+const comparable = (s: HistorySnapshot): string =>
+  JSON.stringify([s.size?.width, s.size?.height, s.look ?? null]) + JSON.stringify(s.nodes ?? [], withoutView)
+
+/** Clones `snapshot` for the history and remembers what it came from. */
+function record(snapshot: HistorySnapshot, eq: string = comparable(snapshot)): HistorySnapshot {
+  const entry = cloneSnapshot(snapshot)
+  meta.set(entry, { src: snapshot.nodes, look: snapshot.look, eq })
+  return entry
+}
+
 /** Start a fresh history whose only entry is `initial` (or an empty one for `null`). */
 export function createHistory(initial: HistorySnapshot | null): HistoryState {
   if (!initial) return EMPTY_HISTORY
-  return { entries: [cloneSnapshot(initial)], index: 0 }
+  return { entries: [record(initial)], index: 0 }
 }
 
 /**
@@ -73,10 +96,18 @@ export function pushSnapshot(
   if (!snapshot || !snapshot.nodes || snapshot.nodes.length === 0) return state
 
   const current = state.index >= 0 && state.index < state.entries.length ? state.entries[state.index] : null
-  if (current && snapshotsEqual(current, snapshot)) return state
+  let eq: string | undefined
+  if (current) {
+    let m = meta.get(current)
+    // the same tree object (and look and size) as the one this entry was recorded from: nothing changed
+    if (m && m.src === snapshot.nodes && m.look === snapshot.look && current.size?.width === snapshot.size?.width && current.size?.height === snapshot.size?.height) return state
+    if (!m) meta.set(current, (m = { src: current.nodes, look: current.look, eq: comparable(current) }))
+    eq = comparable(snapshot)
+    if (eq === m.eq) return state
+  }
 
   const entries = state.entries.slice(0, state.index + 1)
-  entries.push(cloneSnapshot(snapshot))
+  entries.push(record(snapshot, eq))
   while (entries.length > max) entries.shift()
   return { entries, index: entries.length - 1 }
 }

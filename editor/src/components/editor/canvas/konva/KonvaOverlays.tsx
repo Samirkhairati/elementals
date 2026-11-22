@@ -4,12 +4,14 @@ import { ActiveTool, TileSelection, Pos, MapData } from '@/types/editor'
 import { getBoundingBox } from '../canvasUtils'
 import { isDefaultGrid } from '@/lib/grid'
 import { useGridStore } from '@/store/gridStore'
+import { useValueStore, type ValueStore } from '@/lib/valueStore'
 
 interface KonvaOverlaysProps {
   activeMap: MapData
   activeTool: ActiveTool
   tileSelection: TileSelection | null
-  canvasHover: Pos | null
+  /** The hovered cell (a store: it changes on almost every mouse move, only the highlight reads it). */
+  canvasHoverStore: ValueStore<Pos | null>
   canvasCopyStart: Pos | null
   canvasCopyCurrent: Pos | null
   rectStart: Pos | null
@@ -23,7 +25,7 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
   activeMap,
   activeTool,
   tileSelection,
-  canvasHover,
+  canvasHoverStore,
   canvasCopyStart,
   canvasCopyCurrent,
   rectStart,
@@ -127,32 +129,9 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
         />
       )}
 
-      {/* Brush hover highlight */}
-      {paintingEnabled && canvasHover && !canvasCopyStart && activeTool === 'brush' && tileSelection && (
-        <Rect
-          x={canvasHover.x * 32}
-          y={canvasHover.y * 32}
-          width={tileSelection.width * 32}
-          height={tileSelection.height * 32}
-          fill="rgba(250, 204, 21, 0.2)"
-          stroke="#facc15"
-          strokeWidth={1}
-          listening={false}
-        />
-      )}
-
-      {/* Eraser hover highlight */}
-      {paintingEnabled && canvasHover && !canvasCopyStart && activeTool === 'eraser' && (
-        <Rect
-          x={canvasHover.x * 32}
-          y={canvasHover.y * 32}
-          width={32}
-          height={32}
-          fill="rgba(239, 68, 68, 0.2)"
-          stroke="#ef4444"
-          strokeWidth={1}
-          listening={false}
-        />
+      {/* Brush / eraser hover highlight */}
+      {paintingEnabled && !canvasCopyStart && ((activeTool === 'brush' && tileSelection) || activeTool === 'eraser') && (
+        <HoverCell store={canvasHoverStore} eraser={activeTool === 'eraser'} width={activeTool === 'eraser' ? 1 : tileSelection!.width} height={activeTool === 'eraser' ? 1 : tileSelection!.height} />
       )}
 
       {/* Canvas copy selection box */}
@@ -185,3 +164,21 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
     </Group>
   )
 })
+
+/** The brush or eraser highlight under the pointer. */
+function HoverCell({ store, eraser, width, height }: { store: ValueStore<Pos | null>; eraser: boolean; width: number; height: number }) {
+  const hover = useValueStore(store)
+  if (!hover) return null
+  return (
+    <Rect
+      x={hover.x * 32}
+      y={hover.y * 32}
+      width={width * 32}
+      height={height * 32}
+      fill={eraser ? 'rgba(239, 68, 68, 0.2)' : 'rgba(250, 204, 21, 0.2)'}
+      stroke={eraser ? '#ef4444' : '#facc15'}
+      strokeWidth={1}
+      listening={false}
+    />
+  )
+}

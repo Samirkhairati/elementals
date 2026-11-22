@@ -31,6 +31,18 @@ export function shaderPasses(uses: readonly ShaderUse[], uvToWorld: [number, num
   })
 }
 
+/** A number per shader list (the library replaces the list on every change): cached results made with older shaders miss. */
+const libIds = new WeakMap<readonly ShaderInfo[], number>()
+let nextLibId = 0
+function libVersion(shaders: readonly ShaderInfo[]): number {
+  let v = libIds.get(shaders)
+  if (v === undefined) {
+    v = ++nextLibId
+    libIds.set(shaders, v)
+  }
+  return v
+}
+
 export const shadersAnimated = (uses: readonly ShaderUse[]): boolean => {
   const lib = getLookLibrary().shaders
   return uses.some((u) => lib.find((s) => s.id === u.shader)?.animated)
@@ -113,7 +125,7 @@ export function drawGradedPicture(ctx: CanvasRenderingContext2D, p: PictureDraw,
   const padWorld = padOwn / kx
   const animated = movesWithTime(compiled, view)
   const preview = previewFor(subject, compiled, view)
-  const key = `${p.key}|${compiled.key}|${p.box.x},${p.box.y},${p.box.w},${p.box.h}|${p.mirrorX ? 1 : 0}${p.mirrorY ? 1 : 0}|${preview ? `${preview.mask}${preview.mode}` : ''}|${lib.length}`
+  const key = `${p.key}|${compiled.key}|${p.box.x},${p.box.y},${p.box.w},${p.box.h}|${p.mirrorX ? 1 : 0}${p.mirrorY ? 1 : 0}|${preview ? `${preview.mask}${preview.mode}` : ''}|${libVersion(lib)}`
   let entry = animated ? undefined : pictureCache.get(key)
   if (!entry) {
     const w = own.w + padOwn * 2
@@ -166,6 +178,49 @@ let tileCanvas: HTMLCanvasElement | null = null
 const MAX_SIDE = 4096
 
 /**
+ * The last graded result of each tile layer: every redraw of the canvas (an edit anywhere, a selection) graded every
+ * layer with a look again on the GPU. Reused while the layer's tiles, the area, the view frame and the look are the
+ * same and nothing in it moves with time.
+ */
+const areaCache = new Map<string, { data: unknown; key: string; canvas: HTMLCanvasElement }>()
+let areaPixels = 0
+const AREA_CACHE_PIXELS = 24_000_000
+
+function rememberArea(id: string, data: unknown, key: string, source: HTMLCanvasElement, w: number, h: number) {
+  const old = areaCache.get(id)
+  let canvas: HTMLCanvasElement
+  if (old && old.canvas.width === w && old.canvas.height === h) {
+    canvas = old.canvas
+    areaCache.delete(id)
+  } else {
+    if (old) {
+      areaPixels -= old.canvas.width * old.canvas.height
+      areaCache.delete(id)
+    }
+    canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    areaPixels += w * h
+  }
+  const c = canvas.getContext('2d')
+  if (!c) return
+  c.globalCompositeOperation = 'copy'
+  c.drawImage(source, 0, 0, w, h, 0, 0, w, h)
+  areaCache.set(id, { data, key, canvas })
+  while (areaPixels > AREA_CACHE_PIXELS && areaCache.size > 1) {
+    const [k, e] = areaCache.entries().next().value!
+    areaPixels -= e.canvas.width * e.canvas.height
+    areaCache.delete(k)
+  }
+}
+
+/** What identifies a tile layer's graded result: the layer (subject), its tiles (by identity) and anything else that changes how it draws. */
+export interface AreaCacheKey {
+  data: unknown
+  version: string
+}
+
+/**
  * Draws a tile layer with its look: `paint` draws the tiles (map pixels) into an offscreen canvas covering `area`
  * (the visible part of the map), which is graded and drawn back. False = nothing to grade.
  */
@@ -176,7 +231,8 @@ export function drawGradedArea(
   subject: string,
   mapSize: { w: number; h: number },
   view: Box,
-  paint: (c: CanvasRenderingContext2D) => void
+  paint: (c: CanvasRenderingContext2D) => void,
+  cacheAs?: AreaCacheKey
 ): boolean {
   const lv = getLookView()
   if (!lv.enabled || stack.length === 0 || area.w < 1 || area.h < 1) return false
@@ -184,11 +240,23 @@ export function drawGradedArea(
   if (!gl) return false
   const compiled = compileCached(stack, { subjectSize: mapSize, mapSize })
   if (compiled.neutral && compiled.shaders.length === 0) return false
-  movesWithTime(compiled, lv)
+  const moves = movesWithTime(compiled, lv)
   // one canvas pixel per map pixel (masks are evaluated per map pixel, like the game), less when zoomed far out
   const k = Math.min(1, MAX_SIDE / Math.max(area.w, area.h))
   const w = Math.max(1, Math.ceil(area.w * k))
   const h = Math.max(1, Math.ceil(area.h * k))
+  const preview = previewFor(subject, compiled, lv)
+  const key = cacheAs && !moves
+    ? `${compiled.key}|${area.x},${area.y},${w},${h}|${view.x.toFixed(2)},${view.y.toFixed(2)},${view.w.toFixed(2)},${view.h.toFixed(2)}|${preview ? `${preview.mask}${preview.mode}` : ''}|${libVersion(getLookLibrary().shaders)}|${cacheAs.version}`
+    : null
+  const hit = key ? areaCache.get(subject) : undefined
+  if (hit && hit.key === key && hit.data === cacheAs!.data) {
+    ctx.save()
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(hit.canvas, area.x, area.y, w / k, h / k)
+    ctx.restore()
+    return true
+  }
   tileCanvas ??= document.createElement('canvas')
   if (tileCanvas.width !== w) tileCanvas.width = w
   if (tileCanvas.height !== h) tileCanvas.height = h
@@ -204,10 +272,11 @@ export function drawGradedArea(
     tileCanvas,
     w,
     h,
-    { compiled, uvToWorld, snap: true, placement: { subject: WORLD_SUBJECT, frame: view, time, preview: previewFor(subject, compiled, lv) } },
+    { compiled, uvToWorld, snap: true, placement: { subject: WORLD_SUBJECT, frame: view, time, preview } },
     shaderPasses(compiled.shaders, uvToWorld, time)
   )
   if (!ok) return false
+  if (key) rememberArea(subject, cacheAs!.data, key, gl.canvas, w, h)
   ctx.save()
   ctx.imageSmoothingEnabled = false
   ctx.drawImage(gl.canvas, area.x, area.y, w / k, h / k)
@@ -219,4 +288,6 @@ export function drawGradedArea(
 export function clearGradedPictures(): void {
   pictureCache.clear()
   cachedPixels = 0
+  areaCache.clear()
+  areaPixels = 0
 }

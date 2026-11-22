@@ -64,7 +64,6 @@ export function SpriteComponentEditor({ value, components, onChange, onChangeMan
   }, [isCharacter])
 
   const animated = isCharacter ? phase !== 'idle' : hasAnimation
-  const tick = useAnimationClock(animated && playing)
 
   const previewSprite = useMemo(
     () => ({
@@ -162,10 +161,10 @@ export function SpriteComponentEditor({ value, components, onChange, onChangeMan
               </div>
             </div>
 
-            <EntityViewport
+            <ClockedViewport
+              running={animated && playing}
               asset={asset}
               sprite={previewSprite}
-              tick={tick}
               showTileGrid={showGrid}
               collider={collider}
               showSpriteFrame
@@ -270,4 +269,10 @@ export function SpriteComponentEditor({ value, components, onChange, onChangeMan
       <SpritePicker open={pickerOpen} onOpenChange={setPickerOpen} assets={spriteList} value={assetId} onSelect={choose} />
     </div>
   )
+}
+
+/** The preview with its animation clock: the clock re-renders this preview only, not every field of the card. */
+function ClockedViewport({ running, ...props }: Omit<React.ComponentProps<typeof EntityViewport>, 'tick'> & { running: boolean }) {
+  const tick = useAnimationClock(running)
+  return <EntityViewport {...props} tick={tick} />
 }
