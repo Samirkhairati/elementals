@@ -915,7 +915,7 @@ export function SceneTree() {
   return (
     <ContextMenu>
       <ContextMenuTrigger className="block min-h-full h-full w-full">
-        <div className="flex min-h-full h-full w-full flex-col" data-testid="scene-tree" onClick={() => ctx.setFocusedDomain('layers')}>
+        <div className="flex min-h-full w-full flex-col" data-testid="scene-tree" onClick={() => ctx.setFocusedDomain('layers')}>
           <RootRow
             name={ctx.mapName}
             hasLook={ctx.mapHasLook}
