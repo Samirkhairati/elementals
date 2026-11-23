@@ -34,3 +34,11 @@ export function setStageCursor(stage: Konva.Stage | null | undefined, cursor: st
   const el = stage?.container()
   if (el) el.style.cursor = cursor
 }
+
+/**
+ * Redraws every layer of the stage on the next frame. A drag only redraws the dragged node's own layer, but the art it
+ * moves (pictures, entity sprites) is drawn on the content layer below the handles, so a drag that moves art calls this.
+ */
+export function redrawStage(stage: Konva.Stage | null | undefined) {
+  stage?.batchDraw()
+}

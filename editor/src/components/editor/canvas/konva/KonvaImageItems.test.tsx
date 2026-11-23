@@ -145,12 +145,15 @@ describe('KonvaImageItems', () => {
       const moveImages = vi.fn()
       const props = renderItems({ layer: layer(), otherLayers: [], snapToGrid: false, pickedImageIds: ['g1', 'g2'], selectedImageId: 'g1', moveImages, dragRef })
       const handle = handles().find((h) => h.props.x === 32)!
-      const t = target(32, 32)
+      const stage = { batchDraw: vi.fn(), container: () => null }
+      const t = { ...target(32, 32), getStage: () => stage }
       act(() => handle.props.onDragStart({ cancelBubble: false, target: t, evt: {} }))
       t.x(50)
       t.y(40)
       act(() => handle.props.onDragMove({ cancelBubble: false, target: t, evt: { shiftKey: false } }))
       expect(dragRef.current).toMatchObject({ id: 'g1', x: 50, y: 40, along: { ids: ['g1', 'g2'], dx: 18, dy: 8 } })
+      // the pictures are drawn on the content layer below the handles: it is redrawn so they follow the mouse
+      expect(stage.batchDraw).toHaveBeenCalled()
       act(() => handle.props.onDragEnd({ cancelBubble: false, target: t, evt: {} }))
       expect(moveImages).toHaveBeenCalledWith('A', ['g1', 'g2'], 18, 8)
       expect(props.moveImage).not.toHaveBeenCalled()
@@ -193,10 +196,12 @@ describe('KonvaImageItems', () => {
       const resizeImage = vi.fn()
       renderItems({ layer: layer(), spriteAssets: { 'graphic:a.png': asset }, selectedImageId: 'A-1', resizingImageId: 'A-1', resizeImage, dragRef })
       const se = resizeHandles().find((h) => h.props.corner === 'se')!
-      const t = { _x: 148, _y: 216, x() { return this._x }, y() { return this._y }, position(p: { x: number; y: number }) { this._x = p.x; this._y = p.y } }
+      const stage = { batchDraw: vi.fn() }
+      const t = { _x: 148, _y: 216, x() { return this._x }, y() { return this._y }, position(p: { x: number; y: number }) { this._x = p.x; this._y = p.y }, getStage: () => stage }
       act(() => se.props.onDragStart({ cancelBubble: false, target: t }))
       act(() => se.props.onDragMove({ cancelBubble: false, target: t }))
       expect(dragRef.current).toEqual({ id: 'A-1', scale: 2, x: 116, y: 216 })
+      expect(stage.batchDraw).toHaveBeenCalled()
       expect(resizeImage).not.toHaveBeenCalled()
       act(() => se.props.onDragEnd({ cancelBubble: false, target: t }))
       expect(resizeImage).toHaveBeenCalledWith('A', 'A-1', { scale: 2, x: 116, y: 216 })

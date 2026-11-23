@@ -11,7 +11,7 @@ import type { ImagePick } from '@/lib/graphicAssets'
 import type { SelectMode } from '@/lib/sceneSelection'
 import type { ImageDrag } from './imageDrag'
 import { applyAxisLock, guideLines, type Axis, type AxisLock } from '@/lib/axisLock'
-import { setStageCursor } from '../canvasUtils'
+import { redrawStage, setStageCursor } from '../canvasUtils'
 import { KonvaImageResize } from './KonvaImageResize'
 
 const NO_ASSETS: Record<string, SpriteAssetInfo> = {}
@@ -245,6 +245,7 @@ function ImageHandle({
         e.target.y(p.y)
         // The picture is drawn by its layer: tell it where the mouse has the image (Konva redraws while dragging).
         if (dragRef) dragRef.current = { id: item.id, x: p.x, y: p.y, ...(together ? { along: { ids: together, dx: p.x - item.x, dy: p.y - item.y } } : {}) }
+        redrawStage(e.target.getStage())
       }}
       onDragEnd={(e) => {
         e.cancelBubble = true

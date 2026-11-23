@@ -37,7 +37,7 @@ import {
   drawWanderRing,
 } from './entityDraw'
 import { snapEntityAnchor } from '@/lib/entitySnap'
-import { setStageCursor } from '../canvasUtils'
+import { redrawStage, setStageCursor } from '../canvasUtils'
 
 const EMPTY_ASSETS: Record<string, SpriteAssetInfo> = {}
 
@@ -191,6 +191,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
         e.target.y(p.y)
         visuals.current.dragX = p.x
         visuals.current.dragY = p.y
+        redrawStage(e.target.getStage())
       }}
       onDragEnd={(e) => {
         e.cancelBubble = true

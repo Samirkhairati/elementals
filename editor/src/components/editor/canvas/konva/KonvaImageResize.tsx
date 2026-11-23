@@ -6,7 +6,7 @@ import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
 import { flippedItemBounds } from '@/lib/imageItems'
 import { CORNERS, cornerAt, resizeFromCorner, scaleBounds, type Corner } from '@/lib/imageResize'
 import type { ImageDrag } from './imageDrag'
-import { setStageCursor } from '../canvasUtils'
+import { redrawStage, setStageCursor } from '../canvasUtils'
 
 const FRAME_STROKE = '#38bdf8'
 /** Handle size on screen, whatever the zoom (px); the grab area is a little bigger. */
@@ -54,6 +54,7 @@ export function KonvaImageResize({
     last.current = next
     setDraft(next)
     if (dragRef) dragRef.current = { id: item.id, ...next }
+    redrawStage(e.target.getStage())
     // the handle sits on the frame's corner, not wherever the mouse is
     e.target.position(cornerAt(scaleBounds(unit, next.scale), next, corner))
   }
