@@ -177,11 +177,12 @@ export interface MapSummary {
 }
 
 export function summarizeMap(map: MapLike): MapSummary {
+  // (markers such as the collision layers' `__collision__` tile are not tilesets)
   const tilesets = new Set<string>()
   const nodes = nodesOfMap(map) as SceneNode[]
   const layers = layerNodes(nodes)
   const entities = allEntities(nodes)
-  for (const layer of layers) if (isDataLayer(layer)) for (const t of Object.values(layer.data ?? {})) tilesets.add(t.tilesetId)
+  for (const layer of layers) if (isDataLayer(layer)) for (const t of Object.values(layer.data ?? {})) if (!t.tilesetId.startsWith('__')) tilesets.add(t.tilesetId)
   const characters = new Set<string>()
   for (const e of entities) {
     const sprite = componentsOfEntity(e).Sprite as { asset?: unknown } | undefined

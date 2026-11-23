@@ -16,6 +16,7 @@ import { StatusLine } from './StatusLine'
 import { FOLDER_NAME, type Outcome } from './graphicActions'
 import { folderOfTileset, stemOf, tilesetActions, type TilesetActions } from './tilesetActions'
 import type { DatabaseData } from './useDatabaseData'
+import { DetailHeader, DetailPage, EmptyDetail } from './parts'
 import type { LibraryControls, TableProps } from './shared'
 
 const FILE_STEM = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/
@@ -143,21 +144,27 @@ export function TilesetDetail({ data, id, onSelect }: { data: DatabaseData; id: 
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const actions = tilesetActions(data)
-  if (!tileset) return <p className="ed-hint p-4">Pick a tileset on the left.</p>
+  if (!tileset) return <EmptyDetail>Pick a tileset on the left.</EmptyDetail>
   const grid = size ? tilesetGrid(size.w, size.h) : null
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-4" data-testid="tileset-detail">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-ed-title">{tileset.name}</h2>
-        {refs.length === 0 && <Badge title="No map paints with this tileset">unused</Badge>}
-        {size && grid && <span className="ed-hint">{size.w}×{size.h} px · {TILE_SIZE}px tiles · {grid.columns}×{grid.rows} = {grid.count} tiles</span>}
-        <code className="ed-hint">{tileset.fileName}</code>
-        <span className="ml-auto flex items-center gap-2">
-          <EdButton size="sm" onClick={() => setDialog('edit')}><Pencil /> Rename…</EdButton>
-          <EdButton size="sm" variant="danger" onClick={() => setDialog('delete')}><Trash2 /> Delete</EdButton>
-        </span>
-      </div>
+    <DetailPage data-testid="tileset-detail">
+      <DetailHeader
+        title={tileset.name}
+        badges={refs.length === 0 && <Badge title="No map paints with this tileset">unused</Badge>}
+        meta={
+          <>
+            {size && grid && <span>{size.w}×{size.h} px · {TILE_SIZE}px tiles · {grid.columns}×{grid.rows} = {grid.count} tiles</span>}
+            <code>{tileset.fileName}</code>
+          </>
+        }
+        actions={
+          <>
+            <EdButton size="sm" onClick={() => setDialog('edit')}><Pencil /> Rename…</EdButton>
+            <EdButton size="sm" variant="danger" onClick={() => setDialog('delete')}><Trash2 /> Delete</EdButton>
+          </>
+        }
+      />
       <StatusLine outcome={outcome} />
 
       <div className="flex min-h-[320px] flex-1 flex-col">
@@ -179,7 +186,7 @@ export function TilesetDetail({ data, id, onSelect }: { data: DatabaseData; id: 
           onClose={() => setDialog(null)}
         />
       )}
-    </div>
+    </DetailPage>
   )
 }
 

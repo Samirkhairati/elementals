@@ -19,6 +19,7 @@ import { ReplaceGraphicDialog } from './ReplaceGraphicDialog'
 import { StatusLine } from './StatusLine'
 import { FOLDER_NAME, graphicActions, type Outcome } from './graphicActions'
 import type { DatabaseData } from './useDatabaseData'
+import { DetailHeader, DetailPage, EmptyDetail } from './parts'
 import type { LibraryControls, TableProps } from './shared'
 
 type FolderDialog = { kind: 'new'; parent: string } | { kind: 'item'; id: string } | { kind: 'many'; selection: LibrarySelection } | { kind: 'change'; folder: string } | { kind: 'delete'; folder: string } | null
@@ -172,7 +173,7 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
   const [dialog, setDialog] = useState<'change' | 'delete' | 'replace' | null>(null)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const actions = graphicActions(data)
-  if (!graphic) return <p className="ed-hint p-4">Pick a picture on the left.</p>
+  if (!graphic) return <EmptyDetail>Pick a picture on the left.</EmptyDetail>
 
   const cuts: SheetCut[] = usage.flatMap((u) => {
     const sheet = characters[u.characterId]?.def.sheets[u.sheet]
@@ -181,21 +182,29 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
   const unused = refs.length === 0
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-4" data-testid="graphic-detail">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-ed-title">{leafOfId(id)}</h2>
-        {unused && <Badge title="No sprite or map uses this picture">unused</Badge>}
-        <span className="ed-hint">{graphic.gif ? `GIF · ${graphic.gif.frames} frame${graphic.gif.frames === 1 ? '' : 's'} of ${graphic.gif.frameWidth}×${graphic.gif.frameHeight} px · about ${gifFps(graphic)} fps` : `${graphic.width}×${graphic.height} px`} · {formatBytes(graphic.bytes)} · {new Date(graphic.mtimeMs).toLocaleDateString()}</span>
-        <button type="button" className="ed-iconbtn" title="Copy the graphic id" aria-label="Copy graphic id" onClick={() => { void navigator.clipboard?.writeText(id); setCopied(true) }}>
-          <Copy className="h-3.5 w-3.5" />
-        </button>
-        <code className="ed-hint">{copied ? 'copied' : id}</code>
-        <span className="ml-auto flex items-center gap-2">
-          <EdButton size="sm" onClick={() => setDialog('replace')} title="Put another picture in its place; the id stays, so everything that uses it shows the new one"><Replace /> Replace…</EdButton>
-          <EdButton size="sm" onClick={() => setDialog('change')}><Pencil /> Rename…</EdButton>
-          <EdButton size="sm" variant="danger" onClick={() => setDialog('delete')}><Trash2 /> Delete</EdButton>
-        </span>
-      </div>
+    <DetailPage data-testid="graphic-detail">
+      <DetailHeader
+        title={leafOfId(id)}
+        badges={unused && <Badge title="No sprite or map uses this picture">unused</Badge>}
+        meta={
+          <>
+            <span>{graphic.gif ? `GIF · ${graphic.gif.frames} frame${graphic.gif.frames === 1 ? '' : 's'} of ${graphic.gif.frameWidth}×${graphic.gif.frameHeight} px · about ${gifFps(graphic)} fps` : `${graphic.width}×${graphic.height} px`} · {formatBytes(graphic.bytes)} · {new Date(graphic.mtimeMs).toLocaleDateString()}</span>
+            <span className="inline-flex items-center gap-0.5">
+              <code>{copied ? 'copied' : id}</code>
+              <button type="button" className="ed-iconbtn" title="Copy the graphic id" aria-label="Copy graphic id" onClick={() => { void navigator.clipboard?.writeText(id); setCopied(true) }}>
+                <Copy />
+              </button>
+            </span>
+          </>
+        }
+        actions={
+          <>
+            <EdButton size="sm" onClick={() => setDialog('replace')} title="Put another picture in its place; the id stays, so everything that uses it shows the new one"><Replace /> Replace…</EdButton>
+            <EdButton size="sm" onClick={() => setDialog('change')}><Pencil /> Rename…</EdButton>
+            <EdButton size="sm" variant="danger" onClick={() => setDialog('delete')}><Trash2 /> Delete</EdButton>
+          </>
+        }
+      />
       <StatusLine outcome={outcome} />
 
       {graphic.gif && images[id] && <GifPreview graphic={graphic} url={images[id]} />}
@@ -243,7 +252,7 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
           onClose={() => setDialog(null)}
         />
       )}
-    </div>
+    </DetailPage>
   )
 }
 

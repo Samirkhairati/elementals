@@ -7,6 +7,7 @@ import { CharacterEditor } from './characters/CharacterEditor'
 import { NewCharacterWizard } from './characters/NewCharacterWizard'
 import { CharacterThumb, Tile, TileGroups } from './browse'
 import type { DatabaseData } from './useDatabaseData'
+import { ListRow, ListRows } from './parts'
 import type { TableProps } from './shared'
 
 export function CharactersBrowser({ data, query, selected, onSelect, mode }: TableProps) {
@@ -34,21 +35,25 @@ export function CharactersBrowser({ data, query, selected, onSelect, mode }: Tab
       {groups.map((g) => (
         <section key={g.folder} aria-label={g.folder}>
           <div className="ed-section-title mb-1">{g.folder}</div>
-          <ul className="flex flex-col gap-0.5">
+          <ListRows>
             {g.items.map((c) => (
               <li key={c.id}>
-                <button type="button" data-selected={selected === c.id ? 'true' : undefined} className="ed-row flex h-auto w-full items-center gap-2 py-1 text-left" onClick={() => onSelect(c.id)}>
-                  <CharacterThumb def={c.def} images={images} sizes={sizes} size={32} />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-ed-label text-foreground">{c.def.name || c.id}</span>
-                    <span className="ed-hint truncate">{c.id}</span>
-                  </span>
-                  <span className="ed-hint" title="Places that use this sprite">{used[c.id] ?? 0}</span>
-                  {problem(c.id)}
-                </button>
+                <ListRow
+                  selected={selected === c.id}
+                  thumb={<CharacterThumb def={c.def} images={images} sizes={sizes} size={32} />}
+                  name={c.def.name || c.id}
+                  sub={c.id}
+                  trailing={
+                    <>
+                      <span className="ed-mono text-ed-label text-muted-foreground" title="Places that use this sprite">{used[c.id] ?? 0}</span>
+                      {problem(c.id)}
+                    </>
+                  }
+                  onClick={() => onSelect(c.id)}
+                />
               </li>
             ))}
-          </ul>
+          </ListRows>
         </section>
       ))}
     </div>

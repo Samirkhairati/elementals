@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { Reference } from '../../../../../shared/engine/references'
-import { Badge } from '../ui/controls'
+import { DetailSection } from './parts'
 
 interface Props {
   title?: string
@@ -25,10 +25,9 @@ export function ReferencesSection({ title = 'Used by', refs, empty }: Props) {
     return out
   }, [refs])
   return (
-    <section data-testid="references">
-      <h3 className="text-ed-label font-medium">{title} <Badge>{rows.length}</Badge></h3>
+    <DetailSection title={title} count={rows.length} data-testid="references">
       {rows.length === 0 ? <p className="ed-hint">{empty}</p> : (
-        <ul className="mt-1 flex flex-col gap-0.5">
+        <ul className="flex flex-col gap-0.5">
           {rows.map((r) => (
             <li key={r.key} className="flex items-center gap-2 text-ed-label">
               <span className="min-w-0 flex-1 truncate" title={r.label}>{r.label}</span>
@@ -38,6 +37,6 @@ export function ReferencesSection({ title = 'Used by', refs, empty }: Props) {
           ))}
         </ul>
       )}
-    </section>
+    </DetailSection>
   )
 }

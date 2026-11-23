@@ -95,6 +95,11 @@ describe('tilesets and maps', () => {
       tilesets: ['grass.png', 'house.png'], characters: ['characters/hero'],
     })
   })
+
+  it('leaves the collision marker tile out of the tilesets a map uses', () => {
+    const walls = { id: 'c', name: 'walls', type: 'collision', visible: true, locked: false, data: { 3: { tilesetId: '__collision__', x: 0, y: 0 } } }
+    expect(summarizeMap(map({ layers: [...map().layers!, walls] as MapLike['layers'] })).tilesets).toEqual(['grass.png', 'house.png'])
+  })
 })
 
 describe('character counters', () => {

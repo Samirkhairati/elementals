@@ -2,18 +2,18 @@
 // and a preview of the draft over a test picture. Saving writes the file (and refreshes the game's copy).
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Pencil, Plus, Save, Trash2, TriangleAlert } from 'lucide-react'
+import { Copy, Pencil, Plus, Save, Sparkles, Trash2, TriangleAlert } from 'lucide-react'
 import { parseShader, shaderParamValues, type ShaderInfo, type ShaderParam } from '../../../../../shared/look/userShaders'
 import { deleteShader, renameShader, saveShader, useLookLibrary } from '@/lib/look/lookLibrary'
 import { lookGL } from '@/lib/look/lookGL'
 import { startFrameLoop } from '@/lib/frameLoop'
 import { NEW_SHADER_TEMPLATE, colorParamValue, lineStart, parseShaderErrors, shaderIdProblem, shaderLabel, uniqueShaderId, vecToHex } from '@/lib/shaderEdit'
-import { cn } from '@/lib/utils'
 import { EdButton, InfoTip, SliderNumber } from '../ui/controls'
 import { ColorField } from '../ui/fields'
 import { InlineConfirm } from '../ui/InlineConfirm'
 import { RenameInput } from '../ui/RenameInput'
 import type { DatabaseData } from './useDatabaseData'
+import { DetailHeader, DetailSection, EmptyDetail, ListRow, ListRows } from './parts'
 
 const PREVIEW_W = 320
 const PREVIEW_H = 180
@@ -157,7 +157,7 @@ function CodeEditor({ value, onChange, onSave, area }: { value: string; onChange
   )
 }
 
-function ShaderEditor({ shader }: { shader: ShaderInfo }) {
+function ShaderEditor({ shader, actions, notice }: { shader: ShaderInfo; actions: React.ReactNode; notice: React.ReactNode }) {
   const [draft, setDraft] = useState(shader.source)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [compileError, setCompileError] = useState<string | null>(null)
@@ -187,15 +187,25 @@ function ShaderEditor({ shader }: { shader: ShaderInfo }) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2 p-3" data-testid="shader-editor">
-      <div className="flex items-center gap-2">
-        <h3 className="text-ed-title">{shaderLabel(info)}</h3>
-        <span className="ed-mono text-muted-foreground">{shader.id}</span>
-        <InfoTip>{SHADER_SYNTAX_INFO}</InfoTip>
-        {dirty && <span role="img" aria-label="Unsaved changes" title="Unsaved changes" className="h-2 w-2 rounded-full bg-amber-400" />}
-        <EdButton variant="primary" size="sm" className="ml-auto" disabled={!dirty} onClick={() => void save()}><Save className="h-3 w-3" />Save</EdButton>
-      </div>
-      <div className="flex min-h-0 flex-1 gap-3">
+    <div className="flex h-full min-h-0 flex-col gap-3 p-4" data-testid="shader-editor">
+      <DetailHeader
+        title={shaderLabel(info)}
+        badges={
+          <>
+            <InfoTip>{SHADER_SYNTAX_INFO}</InfoTip>
+            {dirty && <span role="img" aria-label="Unsaved changes" title="Unsaved changes" className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />}
+          </>
+        }
+        meta={<code>{shader.id}</code>}
+        actions={
+          <>
+            {actions}
+            <EdButton variant="primary" size="sm" disabled={!dirty} onClick={() => void save()}><Save />Save</EdButton>
+          </>
+        }
+      />
+      {notice}
+      <div className="flex min-h-0 flex-1 gap-4">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
           <CodeEditor value={draft} onChange={setDraft} onSave={() => void save()} area={area} />
           {saveError && <p role="alert" className="text-destructive">{saveError}</p>}
@@ -212,14 +222,20 @@ function ShaderEditor({ shader }: { shader: ShaderInfo }) {
             </ul>
           )}
         </div>
-        <div className="flex w-[340px] shrink-0 flex-col gap-2 overflow-y-auto">
-          <ShaderPreview info={info} params={params} blocked={errors.length > 0} />
-          {info.params.map((p) => (
-            <div key={p.name} className="flex flex-col gap-0.5">
-              <span className="text-ed-label text-muted-foreground">{p.label}</span>
-              <ParamControl param={p} value={params[p.name]} onChange={(v) => setStored((cur) => ({ ...cur, [p.name]: v }))} />
-            </div>
-          ))}
+        <div className="flex w-[340px] shrink-0 flex-col gap-3 overflow-y-auto">
+          <DetailSection title="Preview">
+            <ShaderPreview info={info} params={params} blocked={errors.length > 0} />
+          </DetailSection>
+          {info.params.length > 0 && (
+            <DetailSection title="Parameters" count={info.params.length}>
+              {info.params.map((p) => (
+                <div key={p.name} className="flex flex-col gap-0.5">
+                  <span className="text-ed-label text-muted-foreground">{p.label}</span>
+                  <ParamControl param={p} value={params[p.name]} onChange={(v) => setStored((cur) => ({ ...cur, [p.name]: v }))} />
+                </div>
+              ))}
+            </DetailSection>
+          )}
         </div>
       </div>
     </div>
@@ -267,40 +283,62 @@ export function ShadersPage(_props: { data?: DatabaseData } = {}) {
     void run(deleteShader(current.id), () => setSelected(''))
   }
 
+  const pick = (id: string) => {
+    setSelected(id)
+    setMessage(null)
+    setConfirmDelete(false)
+  }
+  const error = message ?? lib.error
+
   return (
     <div className="flex h-full min-h-0" data-testid="shaders-page">
-      <div className="flex w-72 shrink-0 flex-col gap-2 border-r border-sidebar-border p-2" data-testid="list-pane">
-        <div className="flex flex-wrap gap-1">
-          <EdButton size="sm" onClick={create}><Plus className="h-3 w-3" />New shader</EdButton>
-          <EdButton size="sm" disabled={!current} onClick={duplicate}><Copy className="h-3 w-3" />Duplicate</EdButton>
-          <EdButton size="sm" disabled={!current} onClick={() => setRenaming(true)}><Pencil className="h-3 w-3" />Rename</EdButton>
-          <EdButton size="sm" variant="danger" disabled={!current} onClick={() => setConfirmDelete(true)}><Trash2 className="h-3 w-3" />Delete</EdButton>
+      <div className="flex w-72 shrink-0 flex-col border-r border-sidebar-border" data-testid="list-pane">
+        <div className="flex shrink-0 items-center gap-1 border-b border-border p-2">
+          <EdButton size="sm" onClick={create}><Plus />New shader</EdButton>
         </div>
-        {(message ?? lib.error) && <p role="alert" className="text-destructive">{message ?? lib.error}</p>}
-        {confirmDelete && current && (
-          <InlineConfirm label={`Delete ${current.id}?`} confirmLabel="Delete" onConfirm={remove} onCancel={() => setConfirmDelete(false)}>
-            Delete <b>{current.id}</b>? Looks and layers that use it lose the effect. This cannot be undone.
-          </InlineConfirm>
-        )}
-        <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" aria-label="Shaders">
-          {!lib.loaded && <li className="text-muted-foreground">Loading…</li>}
-          {lib.loaded && shaders.length === 0 && <li className="text-muted-foreground">No shaders yet</li>}
-          {shaders.map((s) => (
-            <li key={s.id}>
-              {renaming && s.id === selected ? (
-                <RenameInput initial={s.id} label="Shader id" onRename={rename} onClose={() => setRenaming(false)} />
-              ) : (
-                <button type="button" data-selected={s.id === selected ? 'true' : undefined} className={cn('ed-row flex w-full flex-col items-start text-left')} onClick={() => { setSelected(s.id); setMessage(null); setConfirmDelete(false) }}>
-                  <span className="truncate">{shaderLabel(s)}</span>
-                  <span className="ed-mono truncate text-[10px] text-muted-foreground">{s.id}</span>
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        {error && !current && <p role="alert" className="px-2 pt-2 text-destructive">{error}</p>}
+        <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          {!lib.loaded && <p className="ed-hint p-1">Loading…</p>}
+          {lib.loaded && shaders.length === 0 && <p className="ed-hint p-1">No shaders yet.</p>}
+          <ListRows label="Shaders">
+            {shaders.map((s) => (
+              <li key={s.id}>
+                {renaming && s.id === selected ? (
+                  <RenameInput initial={s.id} label="Shader id" onRename={rename} onClose={() => setRenaming(false)} />
+                ) : (
+                  <ListRow selected={s.id === selected} thumb={<Sparkles className="text-muted-foreground" />} name={shaderLabel(s)} sub={s.id} onClick={() => pick(s.id)} />
+                )}
+              </li>
+            ))}
+          </ListRows>
+        </div>
       </div>
       <div className="min-h-0 min-w-0 flex-1">
-        {current ? <ShaderEditor key={current.id} shader={current} /> : <p className="p-4 text-muted-foreground">Select a shader, or make a new one.</p>}
+        {current ? (
+          <ShaderEditor
+            key={current.id}
+            shader={current}
+            actions={
+              <>
+                <EdButton size="sm" onClick={duplicate}><Copy />Duplicate</EdButton>
+                <EdButton size="sm" onClick={() => setRenaming(true)}><Pencil />Rename</EdButton>
+                <EdButton size="sm" variant="danger" onClick={() => setConfirmDelete(true)}><Trash2 />Delete</EdButton>
+              </>
+            }
+            notice={
+              <>
+                {error && <p role="alert" className="text-destructive">{error}</p>}
+                {confirmDelete && (
+                  <InlineConfirm label={`Delete ${current.id}?`} confirmLabel="Delete" onConfirm={remove} onCancel={() => setConfirmDelete(false)}>
+                    Delete <b>{current.id}</b>? Looks and layers that use it lose the effect. This cannot be undone.
+                  </InlineConfirm>
+                )}
+              </>
+            }
+          />
+        ) : (
+          <EmptyDetail>Pick a shader on the left, or make a new one.</EmptyDetail>
+        )}
       </div>
     </div>
   )

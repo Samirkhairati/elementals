@@ -9,6 +9,7 @@ import { DraftText, IconButton } from '@/components/editor/events/primitives'
 import { InlineConfirm } from '@/components/editor/ui/InlineConfirm'
 import type { DatabaseData } from '@/components/editor/database/useDatabaseData'
 import type { TableProps } from '@/components/editor/database/shared'
+import { EmptyDetail, ListRow, ListRows } from '@/components/editor/database/parts'
 import { recordIdsOf, setRecords, usePluginProject } from './pluginProject'
 import { SchemaFields } from './SchemaFields'
 
@@ -89,16 +90,23 @@ export function CollectionBrowser({ collection, query, selected, onSelect }: Tab
   if (!def) return null
   if (list.length === 0) return <p className="ed-hint p-3">No {def.label.toLowerCase()} yet.</p>
   return (
-    <ul data-testid="collection-list">
+    <ListRows data-testid="collection-list">
       {shown.map((r) => (
         <li key={r.id}>
-          <button type="button" data-selected={selected === r.id ? 'true' : undefined} className="ed-row w-full py-0.5 text-left text-ed-label" onClick={() => onSelect(r.id)} title={r.id}>
-            {r.folder ? <span className="text-muted-foreground">{r.folder}/</span> : null}
-            {r.name}
-          </button>
+          <ListRow
+            selected={selected === r.id}
+            tooltip={r.id}
+            name={
+              <>
+                {r.folder ? <span className="text-muted-foreground">{r.folder}/</span> : null}
+                {r.name}
+              </>
+            }
+            onClick={() => onSelect(r.id)}
+          />
         </li>
       ))}
-    </ul>
+    </ListRows>
   )
 }
 
@@ -111,7 +119,7 @@ export function CollectionDetail({ collection, data, id, onSelect }: { collectio
   const problems = useMemo(() => (def && record ? checkRecordReferences(def, [record], recordIdsOf(records)) : []), [def, record, records])
   if (!def) return null
   const noun = (def.singular ?? def.label).toLowerCase()
-  if (!record) return <p className="ed-hint p-4">Pick a {noun} on the left, or add one.</p>
+  if (!record) return <EmptyDetail>Pick a {noun} on the left, or add one.</EmptyDetail>
 
   const patch = (change: Record<string, unknown>) => setRecords(collection, (rs) => rs.map((r) => (r.id === record.id ? { ...r, ...change } : r)))
   const users = confirming ? recordUsers(records, collection, record.id) : []

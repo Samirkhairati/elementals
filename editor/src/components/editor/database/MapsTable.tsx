@@ -1,35 +1,55 @@
 import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
+import { Map as MapIcon } from 'lucide-react'
 import { summarizeMap } from '@/lib/databaseModel'
 import type { DatabaseData } from './useDatabaseData'
 import type { TableProps } from './shared'
+import { ChipList, DetailHeader, DetailPage, DetailSection, EmptyDetail, ListRow, ListRows } from './parts'
 
 export function MapsBrowser({ data, query, selected, onSelect }: TableProps) {
   const q = query.trim().toLowerCase()
   const list = data.maps.filter((m) => !q || m.name.toLowerCase().includes(q))
   if (data.maps.length === 0) return <p className="ed-hint p-3">No maps yet.</p>
+  if (list.length === 0) return <p className="ed-hint p-3">No maps match “{query}”.</p>
   return (
-    <ul>
+    <ListRows label="Maps">
       {list.map((m) => (
         <li key={m.fileName}>
-          <button type="button" data-selected={selected === m.fileName ? 'true' : undefined} className="ed-row w-full py-0.5 text-left text-ed-label" onClick={() => onSelect(m.fileName)}>{m.name || m.fileName}</button>
+          <ListRow
+            selected={selected === m.fileName}
+            thumb={<MapIcon className="text-muted-foreground" />}
+            name={m.name || m.fileName}
+            trailing={<span className="ed-mono text-ed-label text-muted-foreground">{m.width}×{m.height}</span>}
+            onClick={() => onSelect(m.fileName)}
+          />
         </li>
       ))}
-    </ul>
+    </ListRows>
   )
 }
 
 export function MapDetail({ data, id }: { data: DatabaseData; id: string }) {
   const map = data.maps.find((m) => m.fileName === id)
   const summary = useMemo(() => (map ? summarizeMap(map) : null), [map])
-  if (!map || !summary) return <p className="ed-hint p-4">Pick a map on the left.</p>
+  if (!map || !summary) return <EmptyDetail>Pick a map on the left.</EmptyDetail>
   return (
-    <div className="flex flex-col gap-3 p-4" data-testid="map-detail">
-      <h2 className="text-ed-title">{summary.name}</h2>
-      <p className="ed-hint">{summary.width}×{summary.height} tiles · {summary.layers} layers · {summary.entities} entities</p>
-      <section><h3 className="text-ed-label">Tilesets ({summary.tilesets.length})</h3><p>{summary.tilesets.join(', ') || '—'}</p></section>
-      <section><h3 className="text-ed-label">Sprites ({summary.characters.length})</h3><p>{summary.characters.join(', ') || '—'}</p></section>
-      <Link to="/editor" className="ed-btn w-fit">Open in Map Editor</Link>
-    </div>
+    <DetailPage data-testid="map-detail">
+      <DetailHeader
+        title={summary.name}
+        meta={
+          <>
+            <span>{summary.width}×{summary.height} tiles · {summary.layers} layers · {summary.entities} entities</span>
+            <code>{map.fileName}</code>
+          </>
+        }
+        actions={<Link to="/editor" className="ed-btn" data-size="sm">Open in Map Editor</Link>}
+      />
+      <DetailSection title="Tilesets" count={summary.tilesets.length}>
+        <ChipList label="Tilesets" items={summary.tilesets} empty="No tiles painted yet." />
+      </DetailSection>
+      <DetailSection title="Sprites" count={summary.characters.length}>
+        <ChipList label="Sprites" items={summary.characters} empty="No entity shows a sprite yet." />
+      </DetailSection>
+    </DetailPage>
   )
 }

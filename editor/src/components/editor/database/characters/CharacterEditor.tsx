@@ -9,6 +9,7 @@ import { CharacterActions } from './CharacterActions'
 import { UsedByTab } from './UsedByTab'
 import { SetupTab } from './SetupTab'
 import { SheetsTab } from './SheetsTab'
+import { EmptyDetail } from '../parts'
 
 type Tab = 'animations' | 'sheets' | 'setup' | 'used-by'
 const TAB_LABELS: Record<Tab, string> = { animations: 'Animations', sheets: 'Sheets', setup: 'Setup', 'used-by': 'Used by' }
@@ -37,7 +38,7 @@ export function CharacterEditor({ data, id, tab: tabParam, onSelect }: { data: D
   const check = useMemo(() => (draft ? validateCharacter(draft, { graphics: new Set(graphics.map((g) => g.id)), imageSizes: sizes }) : null), [draft, graphics, sizes])
   const dirty = !!draft && !!stored && JSON.stringify(draft) !== JSON.stringify(stored.def)
 
-  if (!stored || !draft || !check) return <p className="ed-hint p-4">Pick a sprite on the left, or create one with “New sprite…”.</p>
+  if (!stored || !draft || !check) return <EmptyDetail>Pick a sprite on the left, or create one with “New sprite…”.</EmptyDetail>
 
   const save = async () => {
     const r = await data.sprites.saveCharacter(id, draft)
