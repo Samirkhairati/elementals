@@ -2,7 +2,7 @@
 // create in, rename and delete, and drag-and-drop to rearrange. It only reports what the user did; the table
 // decides what that means (and rewrites references).
 
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { ChevronDown, ChevronRight, FolderPlus, Pencil, Trash2, X } from 'lucide-react'
 import { canMoveFolder } from '@/lib/assetOps'
@@ -62,7 +62,8 @@ const readDrag = (e: React.DragEvent): DragPayload | null => {
 export function LibraryBrowser({ items, folders, query, mode, selected, onSelect, thumb, badge, hint, onMove, folderActions, onDeleteItem, onDeleteMany, noun = 'item', emptyText, library }: Props) {
   const tree = useMemo(() => buildLibraryTree(items, folders, query), [items, folders, query])
   const searching = query.trim() !== ''
-  const [closed, setClosed] = useState<Set<string>>(new Set())
+  // Folders start closed; this holds the ones the user opened.
+  const [opened, setOpened] = useState<Set<string>>(new Set())
   // What is being dragged lives in a ref too: dragover must know it at once, and the browser forbids reading
   // dataTransfer there. The state only drives the highlight, and is set after the drag has started (changing the DOM
   // inside dragstart makes Chromium cancel the drag).
@@ -73,8 +74,18 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
   const anchor = useRef<RowRef | null>(null)
   const [dragging, setDragging] = useState<DragPayload | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
-  const toggle = (path: string) => setClosed((s) => { const n = new Set(s); if (n.has(path)) n.delete(path); else n.add(path); return n })
-  const isOpen = (path: string) => searching || !closed.has(path)
+  // The picture that is open (from the URL, or just imported) is shown: open the folders above it.
+  const selectedFolder = items.find((i) => i.key === selected)?.folder
+  useEffect(() => {
+    if (selectedFolder === undefined) return
+    const parts = selectedFolder.split('/').filter(Boolean)
+    setOpened((s) => {
+      const add = parts.map((_, i) => parts.slice(0, i + 1).join('/')).filter((p) => !s.has(p))
+      return add.length ? new Set([...s, ...add]) : s
+    })
+  }, [selectedFolder])
+  const toggle = (path: string) => setOpened((s) => { const n = new Set(s); if (n.has(path)) n.delete(path); else n.add(path); return n })
+  const isOpen = (path: string) => searching || opened.has(path)
 
   // What is picked, minus whatever has gone since (deleted, moved, filtered away by a rename).
   const known = useMemo(() => {

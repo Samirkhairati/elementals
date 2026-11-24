@@ -44,6 +44,16 @@ function renderAt(url: string) {
   return { router, ...render(<RouterProvider router={router} />) }
 }
 
+/** Folders start closed: open every one (a click can reveal more) so the tests can reach the rows inside. */
+async function expandAll() {
+  const tree = await screen.findByRole('tree')
+  for (let i = 0; i < 10; i++) {
+    const closed = within(tree).queryAllByRole('button').filter((b) => b.getAttribute('aria-expanded') === 'false')
+    if (closed.length === 0) return
+    closed.forEach((b) => fireEvent.click(b))
+  }
+}
+
 beforeEach(() => install())
 afterEach(() => uninstallElectronAPI())
 
@@ -88,6 +98,7 @@ describe('Database shell', () => {
 
   it('/database?table=graphics lists the folder tree and badges unused graphics', async () => {
     renderAt('/database?table=graphics')
+    await expandAll()
     const tree = await screen.findByRole('tree')
     await waitFor(() => expect(within(tree).getByText('orphan.png')).toBeInTheDocument())
     expect(within(within(tree).getByText('orphan.png').closest('button') as HTMLElement).getByText('unused')).toBeInTheDocument()
@@ -189,6 +200,7 @@ describe('Graphics', () => {
 
   it('right-clicking a picture offers Delete… which opens the same confirm', async () => {
     renderAt('/database?table=graphics')
+    await expandAll()
     const pane = await screen.findByTestId('list-pane')
     const row = (await within(pane).findAllByText('orphan.png'))[0].closest('button') as HTMLElement
     fireEvent.contextMenu(row)
@@ -200,6 +212,7 @@ describe('Graphics', () => {
 
   it('after the right-click menu closes, focus stays on the dialog\'s Delete button so Enter deletes', async () => {
     renderAt('/database?table=graphics')
+    await expandAll()
     const pane = await screen.findByTestId('list-pane')
     const row = (await within(pane).findAllByText('orphan.png'))[0].closest('button') as HTMLElement
     fireEvent.contextMenu(row)
@@ -320,6 +333,7 @@ describe('Graphics', () => {
 
   it('dragging a picture onto a folder moves it (and rewrites what uses it)', async () => {
     renderAt('/database?table=graphics')
+    await expandAll()
     const tree = await screen.findByRole('tree')
     const chest = within(tree).getByText('chest.png').closest('button') as HTMLElement
     const folder = within(tree).getByRole('treeitem', { name: 'sprites' }) // props/chest.png -> sprites/chest.png
@@ -356,6 +370,7 @@ describe('Graphics', () => {
 
     it('Ctrl/Cmd+click adds pictures to the selection, and a plain click starts over', async () => {
       renderAt('/database?table=graphics')
+      await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(rowOf(tree, 'orphan.png'))
       await waitFor(() => expect(rowOf(tree, 'orphan.png')).toHaveAttribute('data-selected', 'true'))
@@ -372,6 +387,7 @@ describe('Graphics', () => {
 
     it('Shift+click takes every row from the last click, folders included', async () => {
       renderAt('/database?table=graphics')
+      await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(within(tree).getByRole('treeitem', { name: 'props' }).querySelector('.ed-row button') as HTMLElement, { ctrlKey: true })
       fireEvent.click(rowOf(tree, 'orphan.png'), { shiftKey: true })
@@ -381,6 +397,7 @@ describe('Graphics', () => {
 
     it('Delete asks once for everything picked, refuses while one is in use, and deletes pictures and folders', async () => {
       renderAt('/database?table=graphics')
+      await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(rowOf(tree, 'chest.png'), { ctrlKey: true })
       fireEvent.click(rowOf(tree, 'orphan.png'), { ctrlKey: true })
@@ -403,6 +420,7 @@ describe('Graphics', () => {
 
     it('right-clicking a picked picture deletes everything picked', async () => {
       renderAt('/database?table=graphics')
+      await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(rowOf(tree, 'orphan.png'), { ctrlKey: true })
       fireEvent.click(rowOf(tree, 'walk.png'), { ctrlKey: true })
@@ -414,6 +432,7 @@ describe('Graphics', () => {
 
     it('dragging one of the picked pictures onto a folder moves them all, rewriting what uses them', async () => {
       renderAt('/database?table=graphics')
+      await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(rowOf(tree, 'chest.png'), { ctrlKey: true })
       fireEvent.click(rowOf(tree, 'orphan.png'), { ctrlKey: true })
@@ -430,6 +449,7 @@ describe('Graphics', () => {
 
     it('a picked folder moves with the pictures picked beside it, and what is inside it is not moved twice', async () => {
       renderAt('/database?table=graphics')
+      await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(within(tree).getByRole('treeitem', { name: 'sprites' }).querySelector('.ed-row button') as HTMLElement, { ctrlKey: true })
       fireEvent.click(rowOf(tree, 'walk.png'), { ctrlKey: true })
@@ -445,6 +465,7 @@ describe('Graphics', () => {
 
     it('a folder cannot be dropped into itself', async () => {
       renderAt('/database?table=graphics')
+      await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(within(tree).getByRole('treeitem', { name: 'sprites' }).querySelector('.ed-row button') as HTMLElement, { ctrlKey: true })
       fireEvent.click(rowOf(tree, 'orphan.png'), { ctrlKey: true })
@@ -459,6 +480,7 @@ describe('Graphics', () => {
 
     it('Escape clears the selection', async () => {
       renderAt('/database?table=graphics')
+      await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(rowOf(tree, 'orphan.png'), { ctrlKey: true })
       fireEvent.click(rowOf(tree, 'walk.png'), { ctrlKey: true })
