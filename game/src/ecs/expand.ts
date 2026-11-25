@@ -104,6 +104,8 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
     const c = normalizeProps("Collider", components.Collider);
     baseSolid = c.isSolid;
     out.push(new ColliderComponent(c));
+    // Areas of tiles and shapes without a body: the trigger area is exactly those (the Collider is the box around them).
+    if (!c.isSolid && c.areas && components.Area === undefined) out.push(new AreaComponent({ width: c.width, height: c.height, offsetX: c.offsetX, offsetY: c.offsetY, areas: c.areas }));
   }
 
   if (components.Area !== undefined) {

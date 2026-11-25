@@ -9,7 +9,7 @@ import type { GroupNode } from '../../../../../../shared/sceneTree'
 import { TILE_RECT_LOCAL } from '@/lib/entityVisuals'
 import { snapEntityAnchor } from '@/lib/entitySnap'
 import { redrawStage, setStageCursor } from '../canvasUtils'
-import { drawAnchorCross, drawLabel } from './entityDraw'
+import { ANCHOR_RADIUS, drawAnchorCross, drawLabel } from './entityDraw'
 
 interface KonvaNodeAnchorProps {
   node: GroupNode | null
@@ -65,12 +65,12 @@ export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapT
           const ctx = context._context as CanvasRenderingContext2D
           const s = shape.getStage()?.scaleX() || 1
           drawAnchorCross(ctx, 0, 0, s, true)
-          drawLabel(ctx, node.name, 0, -10 / s, s, 'selected')
+          drawLabel(ctx, node.name, 0, -(ANCHOR_RADIUS + 6) / s, s, 'selected')
         }}
         hitFunc={(context, shape) => {
           const s = shape.getStage()?.scaleX() || 1
           context.beginPath()
-          context.arc(0, 0, 10 / s, 0, Math.PI * 2)
+          context.arc(0, 0, (ANCHOR_RADIUS + 4) / s, 0, Math.PI * 2)
           context.closePath()
           context.fillStrokeShape(shape)
         }}

@@ -58,3 +58,15 @@ describe('signals', () => {
     expect(issues.some((i) => i.code === 'missing-signal')).toBe(true)
   })
 })
+
+describe('signals of Areas', () => {
+  it('a body signal from an Area is heard by a listener of that Area and of the whole entity', async () => {
+    const { stateHearsSignal, signalAreasOf } = await import('../../../shared/engine/signals')
+    const st = (signalFrom?: string) => ({ trigger: 'signal' as const, signal: 'body_entered', signalFrom })
+    expect(stateHearsSignal(st('areaX'), 'body_entered', 'pad', 'other', 'areaX')).toBe(true)
+    expect(stateHearsSignal(st('areaY'), 'body_entered', 'pad', 'other', 'areaX')).toBe(false)
+    expect(stateHearsSignal(st('pad'), 'body_entered', 'pad', 'other', 'areaX')).toBe(true)
+    expect(signalAreasOf({ Collider: { isSolid: false, areas: [{ id: 'a', name: 'Door' }] } })).toEqual([{ id: 'a', name: 'Door' }])
+    expect(signalAreasOf({ Area: { width: 32 } })).toEqual([])
+  })
+})

@@ -1,4 +1,4 @@
-import { MAX_TRIGGER_RANGE, stateHearsSignal, stateInterval, statePriority, stateRange, type EventState, type EventTrigger, type Facing } from "@shared/engine/index.ts";
+import { MAX_TRIGGER_RANGE, areaCoversTile, stateHearsSignal, stateInterval, statePriority, stateRange, type EventState, type EventTrigger, type Facing } from "@shared/engine/index.ts";
 import { System } from "@/ecs/System";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
@@ -15,7 +15,7 @@ import { gameState } from "@/core/GameState";
 import { EventBus, Events } from "@/utils/EventBus";
 import { GAME_CONSTANTS } from "@/constants/game";
 import type { EventRuntime } from "./EventRuntime";
-import { coversTile, footprint, tileOfAnchor, triggerArea, type Tile } from "./footprint";
+import { coversTile, footprint, listedAreas, tileOfAnchor, triggerArea, triggerCovers, type Tile } from "./footprint";
 
 const OFFSETS: Record<Facing, { dc: number; dr: number }> = {
   left: { dc: -1, dr: 0 },
@@ -262,8 +262,7 @@ export class TriggerSystem extends System {
       const state = ev.states[ev.activeState];
       if (state.trigger !== trigger || (accept && !accept(state))) continue;
       if (this.runtime.isRunning(entity)) continue;
-      const range = footprint(transform, triggerArea(world, entity), this.tileSize);
-      if (coversTile(range, tile)) out.push({ entity, index: ev.activeState, state, dist });
+      if (triggerCovers(world, entity, transform, tile, this.tileSize)) out.push({ entity, index: ev.activeState, state, dist });
     }
     return out;
   }
@@ -377,7 +376,7 @@ export class TriggerSystem extends System {
     return this.findAt(world, from, trigger).filter((m) => {
       if (m.entity === self) return false;
       const t = world.getComponent(m.entity, TransformComponent);
-      return !t || !coversTile(footprint(t, triggerArea(world, m.entity), this.tileSize), to);
+      return !t || !triggerCovers(world, m.entity, t, to, this.tileSize);
     });
   }
 
@@ -462,13 +461,25 @@ export class TriggerSystem extends System {
 
   /**
    * A body (the player or another character) moved from tile `from` to `to`: every other entity with an Area whose
-   * box covers one of them and not the other sends `body_entered` / `body_exited`. Only looked at while something listens.
+   * box covers one of them and not the other sends `body_entered` / `body_exited`. An entity whose Areas are listed (tiles
+   * and shapes, or several) sends them once per Area that was entered or left, saying which Area. Only looked at while
+   * something listens.
    */
   private sendBodySignals(world: World, body: Entity, from: Tile, to: Tile): void {
     const listened = this.listenedSignals(world);
     if (!listened.has("body_entered") && !listened.has("body_exited")) return;
     for (const [entity, transform] of world.view(TransformComponent)) {
       if (entity === body || !this.hasArea(world, entity)) continue;
+      const areas = listedAreas(world, entity);
+      if (areas.length > 0) {
+        for (const a of areas) {
+          const was = areaCoversTile(a, transform.x, transform.y, from.col, from.row, this.tileSize);
+          const is = areaCoversTile(a, transform.x, transform.y, to.col, to.row, this.tileSize);
+          if (is && !was) this.runtime.sendSignal(entity, "body_entered", a.id);
+          else if (was && !is) this.runtime.sendSignal(entity, "body_exited", a.id);
+        }
+        continue;
+      }
       const box = footprint(transform, triggerArea(world, entity), this.tileSize);
       const was = coversTile(box, from);
       const is = coversTile(box, to);
@@ -505,7 +516,7 @@ export class TriggerSystem extends System {
       const hearers: Match[] = [];
       for (const [entity, ev] of world.view(EventComponent)) {
         const state = ev.activeState >= 0 ? ev.states[ev.activeState] : undefined;
-        if (state && stateHearsSignal(state, signal.name, signal.senderId, this.runtime.editorIdOf(entity))) hearers.push({ entity, index: ev.activeState, state, dist: 0 });
+        if (state && stateHearsSignal(state, signal.name, signal.senderId, this.runtime.editorIdOf(entity), signal.via)) hearers.push({ entity, index: ev.activeState, state, dist: 0 });
       }
       for (const m of this.byPriority(hearers)) tryStart(m.entity, m.state, m.index);
     }

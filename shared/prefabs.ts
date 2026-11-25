@@ -36,7 +36,24 @@ export function builtInPrefabs(): NodePrefab[] {
     if (isRecord(components.Transform)) components.Transform = { ...components.Transform, x: 0, y: 0 }
     const node: EntityNode = entityNodeFrom({ id: `prefab-${p.id}`, name: p.name, x: 0, y: 0 }, components)
     return { id: p.id, name: p.name, description: p.description, icon: p.icon, folder: BUILT_IN_FOLDER, node }
-  })
+  }).flatMap((p) => (p.id === 'trigger' ? [p, tileEventPrefab(p)] : [p]))
+}
+
+/**
+ * Tile Event: the Trigger Zone with an Area of one painted tile (the anchor's own) instead of a box: its event runs
+ * when the player steps onto that tile. Paint more tiles into the Area to make it bigger.
+ */
+function tileEventPrefab(trigger: NodePrefab): NodePrefab {
+  const base = trigger.node as EntityNode
+  const tilesId = 'prefab-tile-event-tiles'
+  const children: SceneNode[] = base.children.map((c) =>
+    c.type === 'area'
+      ? { id: 'prefab-tile-event-area', type: 'area', name: c.name, cells: { '0,0': { group: tilesId } }, children: [{ id: tilesId, type: 'collisionTiles', name: 'Tiles' }] }
+      : { ...c, id: `prefab-tile-event-${c.type}` }
+  )
+  const components = isRecord(base.components.Tag) ? { ...base.components, Tag: { ...base.components.Tag, tag: 'tile-event' } } : base.components
+  const node: EntityNode = { ...base, id: 'prefab-tile-event', name: 'Tile Event', components, children }
+  return { id: 'tile-event', name: 'Tile Event', description: 'One painted tile that runs its event when the player steps on it (paint more tiles into its Area).', icon: 'square-dot', folder: BUILT_IN_FOLDER, node }
 }
 
 /** A prefabs file read from disk, cleaned: unusable entries are left out. */

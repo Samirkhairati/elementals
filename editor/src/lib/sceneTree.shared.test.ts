@@ -217,6 +217,13 @@ describe('canHold', () => {
     expect(canHold([group('g')], 'animatedSprite')).toBe(true) // a Node that gets a component becomes an entity (promoteNodes)
   })
 
+  it('lets an entity hold several Areas, each holding tiles items and any number of shapes like a StaticBody', () => {
+    const area: SceneNode = { id: 'a', type: 'area', name: 'Area', children: [shape('s1'), shape('s2')] }
+    const e = entity('e', { children: [area] })
+    expect(canHold([e], 'area')).toBe(true)
+    expect(holds([e, area]).sort()).toEqual(['collisionShape', 'collisionTiles'])
+  })
+
   it('holds one Look per node', () => {
     const look: SceneNode = { id: 'l', type: 'look', name: 'Look', look: {} }
     expect(canHold([tile('t', { children: [look] } as Partial<SceneNode>)], 'look')).toBe(false)

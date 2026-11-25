@@ -6,6 +6,8 @@
 //
 // See docs/engine-design.md for the model these types describe.
 
+import type { TriggerAreaDef } from './triggerAreas.ts';
+
 // ── Basics ──────────────────────────────────────────────────────────────────────────────────────
 
 export type Facing = 'down' | 'up' | 'left' | 'right';
@@ -90,6 +92,8 @@ export interface ColliderProps {
   points?: { x: number; y: number }[];
   /** Polygon colliders: closed (a solid area) or open (a line that cannot be crossed). */
   closed?: boolean;
+  /** A non-solid Collider from Area nodes of tiles and shapes: where exactly it triggers (the box is around them). */
+  areas?: TriggerAreaDef[];
 }
 
 /**
@@ -101,6 +105,8 @@ export interface AreaProps {
   height: number;
   offsetX: number;
   offsetY: number;
+  /** Area nodes of tiles and shapes, or several Areas: where exactly it triggers (the box is around them). */
+  areas?: TriggerAreaDef[];
 }
 
 export type Controller = 'none' | 'player' | 'wander';

@@ -57,6 +57,15 @@ export function expandPictureClick(index: SceneIndex, pictureId: string, openGro
   return holding ? pictureIdsBelow(holding) : [pictureId]
 }
 
+/** The Area a node is or sits in (an Area's tiles item or shape), when it belongs to an entity. */
+export function areaAt(index: SceneIndex, id: string | null | undefined): string | undefined {
+  const entry = id ? index.byId.get(id) : undefined
+  if (!entry) return undefined
+  const area = entry.node.type === 'area' ? entry.node : entry.ancestors[entry.ancestors.length - 1]
+  if (area?.type !== 'area') return undefined
+  return index.byId.get(area.id)?.ancestors.at(-1)?.type === 'entity' ? area.id : undefined
+}
+
 function withLayer(sel: SceneSelection, index: SceneIndex): SceneSelection {
   const layer = activeLayerFor(index, sel.primary)
   return layer && layer !== sel.lastLayerId ? { ...sel, lastLayerId: layer } : sel
@@ -150,8 +159,11 @@ export function viewOf(sel: SceneSelection, index: SceneIndex): SelectionView {
   const primary = sel.primary && index.byId.has(sel.primary) ? sel.primary : null
   const primaryNode = nodeOf(index, primary)
   let activeLayerId: string | null = null
-  const primaryEntity = entityOf(index, primary)
-  if (primaryEntity) activeLayerId = sel.lastLayerId && index.byId.has(sel.lastLayerId) ? sel.lastLayerId : null
+  // An Area (or one of its items) is worked on like a StaticBody: it is the active "layer" of the collision tools.
+  const area = areaAt(index, primary)
+  const primaryEntity = area ? undefined : entityOf(index, primary)
+  if (area) activeLayerId = area
+  else if (primaryEntity) activeLayerId = sel.lastLayerId && index.byId.has(sel.lastLayerId) ? sel.lastLayerId : null
   else activeLayerId = activeLayerFor(index, primary) ?? null
 
   const pictures = ids.filter((id) => index.byId.get(id)?.node.type === 'picture')
@@ -164,7 +176,7 @@ export function viewOf(sel: SceneSelection, index: SceneIndex): SelectionView {
     primaryId: primary,
     activeLayerId,
     selectedLayerIds: layerIds.length > 0 ? layerIds : NONE,
-    // A component node (AnimatedSprite, Area, ...) shows its entity in the entity panels.
+    // A component node (AnimatedSprite, Event, ...) shows its entity in the entity panels; an Area is edited on its own.
     selectedEntityId: primaryEntity ? primaryEntity.id : null,
     selectedImageId: primaryNode?.type === 'picture' ? primaryNode.id : pickedImageIds[0] ?? null,
     pickedImageIds: pickedImageIds.length > 0 ? pickedImageIds : NONE,

@@ -109,7 +109,8 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     asset,
     bounds: translateRect(abs, -entity.x, -entity.y),
     foot: entityAreaLocal(entity),
-    area: collider ? colliderLocalRect(collider) : null,
+    // A collider made of Areas (tiles, several shapes, several Areas) is drawn by the Areas themselves (KonvaShapes, light blue).
+    area: collider && !entity.components.Collider?.areas ? colliderLocalRect(collider) : null,
     solid: collider ? collider.isSolid : true,
     rotation: typeof entity.rotation === 'number' && Number.isFinite(entity.rotation) ? entity.rotation : 0,
     poly: collider?.points ? { points: collider.points, closed: collider.closed !== false } : null,

@@ -46,6 +46,7 @@ import { useImageItems } from './useImageItems'
 import { canvasToolStore, toolContextOf, toolIn, useCanvasTools } from '@/lib/canvasTools'
 import { usePolygonEdit } from '@/lib/polygonEditStore'
 import type { SceneTreeApi } from './useSceneTree'
+import { collisionTargetOf, editCollisionTarget } from '@/lib/areaView'
 
 const newId = () => crypto.randomUUID()
 
@@ -232,8 +233,8 @@ export function useLayerManager(tree: SceneTreeApi) {
     (layerId: string): string | null => {
       let made: string | null = null
       commit((prev) => {
-        const layer = sceneIndex(prev).byId.get(layerId)?.node
-        if (layer?.type !== 'collision') return prev
+        const layer = collisionTargetOf(sceneIndex(prev), layerId, getGrid()?.width ?? 0)
+        if (!layer) return prev
         const id = newId()
         const next = insertNode(prev, layerId, { id, type: 'collisionTiles', name: nextTileGroupName(collisionLayerLike(layer)) })
         if (next !== prev) made = id
@@ -241,7 +242,7 @@ export function useLayerManager(tree: SceneTreeApi) {
       })
       return made
     },
-    [commit]
+    [commit, getGrid]
   )
 
   const renameNodeTo = useCallback((id: string, name: string) => commit((prev) => renameNode(prev, id, name)), [commit])
@@ -253,7 +254,7 @@ export function useLayerManager(tree: SceneTreeApi) {
   const placeNodeAt = useCallback((id: string, x: number, y: number, carry = true) => commit((prev) => placeNode(prev, id, x, y, carry, getGrid())), [commit, getGrid])
   /** Moves several nodes (and what is below them) by (dx, dy) in one undo step. */
   const translateNodesBy = useCallback((ids: readonly string[], dx: number, dy: number) => commit((prev) => translateNodes(prev, ids, dx, dy, getGrid())), [commit, getGrid])
-  /** Moves everything on a StaticBody (its shapes and painted cells) by (dx, dy) pixels, in one undo step. */
+  /** Moves everything on a StaticBody or an Area (its shapes and painted cells) by (dx, dy) pixels, in one undo step. */
   const moveCollisionLayerBy = useCallback(
     (id: string, dx: number, dy: number) => {
       const grid = getGrid()
@@ -266,12 +267,10 @@ export function useLayerManager(tree: SceneTreeApi) {
   /** Sets the tag (and its colour) of a Node: a plain Node becomes an entity. */
   const setNodeTagOf = useCallback((id: string, patch: { tag?: string; color?: string }) => commit((prev) => setNodeTag(prev, id, patch)), [commit])
 
-  /** Replaces the shapes of a collision layer (the shape editor on the canvas), one undo step. */
+  /** Replaces the shapes of a collision layer or an Area (the shape editor on the canvas), one undo step. */
   const setCollisionShapes = useCallback(
     (layerId: string, shapes: readonly CollisionShape[]) => {
-      commit((prev) => {
-        const layer = sceneIndex(prev).byId.get(layerId)?.node
-        if (layer?.type !== 'collision') return prev
+      commit((prev) => editCollisionTarget(prev, layerId, getGrid()?.width ?? 0, (layer) => {
         const old = new Map(layer.children.filter((c): c is CollisionShapeNode => c.type === 'collisionShape').map((c) => [c.id, c]))
         const nodes: CollisionShapeNode[] = shapes.map((s) => {
           const before = old.get(s.id)
@@ -279,22 +278,20 @@ export function useLayerManager(tree: SceneTreeApi) {
           return { id: s.id, type: 'collisionShape', name: s.name ?? '', points: s.points, closed: s.closed }
         })
         const same = nodes.length === old.size && nodes.every((n) => old.get(n.id) === n)
-        if (same) return prev
-        return patchNode(prev, layerId, { children: [...layer.children.filter((c) => c.type !== 'collisionShape'), ...nodes] })
-      })
+        if (same) return layer
+        return { ...layer, children: [...layer.children.filter((c) => c.type !== 'collisionShape'), ...nodes] }
+      }))
     },
-    [commit]
+    [commit, getGrid]
   )
 
   /** Moves a tiles item of a collision layer by whole tiles (one undo step); the move stops at the map's edge. */
   const moveCollisionTiles = useCallback(
     (layerId: string, groupId: string, dCol: number, dRow: number, width: number, height: number) => {
-      commit((prev) => {
-        const layer = sceneIndex(prev).byId.get(layerId)?.node
-        if (layer?.type !== 'collision') return prev
+      commit((prev) => editCollisionTarget(prev, layerId, width, (layer) => {
         const moved = moveTileGroup(collisionLayerLike(layer), groupId, dCol, dRow, width, height)
-        return moved.dCol === 0 && moved.dRow === 0 ? prev : patchNode(prev, layerId, { data: moved.data })
-      })
+        return moved.dCol === 0 && moved.dRow === 0 ? layer : { ...layer, data: moved.data }
+      }))
     },
     [commit]
   )

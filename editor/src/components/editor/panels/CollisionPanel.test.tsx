@@ -92,6 +92,6 @@ describe('CollisionPanel', () => {
 
   it('says so while an entity is selected (the map edits the entity then)', () => {
     setup(collision(), 'e1')
-    expect(screen.getByTestId('collision-status').textContent).toMatch(/entity is selected/)
+    expect(screen.getByTestId('collision-status').textContent).toMatch(/Node is selected/)
   })
 })

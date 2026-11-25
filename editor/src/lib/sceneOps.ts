@@ -41,6 +41,7 @@ import { isRecord } from '../../../shared/engine/util'
 import type { EngineEntity } from '../../../shared/engine/types'
 import { imagePickName } from './graphicAssets'
 import { nextImageName } from './imageItems'
+import { editCollisionTarget } from './areaView'
 
 // ── names ──────────────────────────────────────────────────────────────────────────────────────────
 
@@ -306,13 +307,13 @@ export interface MapGrid {
 }
 
 /**
- * Everything on a StaticBody moved by (dx, dy) pixels: its shapes by that much, its painted cells by the nearest whole
+ * Everything on a StaticBody (or an entity's Area) moved by (dx, dy) pixels: its shapes by that much, its painted cells by the nearest whole
  * tiles (cells pushed off the map are dropped). The same array comes back for no move.
  */
 export function moveCollisionLayer(nodes: SceneNode[], id: string, dx: number, dy: number, grid: MapGrid): SceneNode[] {
   if (dx === 0 && dy === 0) return nodes
-  return updateNode(nodes, id, (n) => {
-    if (n.type !== 'collision') return n
+  // An entity's Area moves through its collision-layer view (its tiles and shapes move away from the anchor).
+  return editCollisionTarget(nodes, id, grid.width, (n) => {
     const children = n.children.map((c) => (c.type === 'collisionShape' ? { ...c, points: c.points.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })) } : c))
     const data = n.data ? shiftCells(n.data, dx / 32, dy / 32, grid.width, grid.height) : n.data
     return { ...n, children, ...(data ? { data } : {}) }

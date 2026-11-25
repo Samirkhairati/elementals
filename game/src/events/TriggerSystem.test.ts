@@ -903,6 +903,46 @@ describe('signals', () => {
     expect(rig.runtime.flags.getVariable('v1')).toBe(1);
   });
 
+  it('an entity with Areas of tiles sends each Area\'s signals, saying which Area; a listener can pick one Area', async () => {
+    const player = rig.addPlayer(5, 5);
+    // the pad stands on (8, 5): its Area "left" is the tile two to its left, "right" the tile to its right
+    const areas = [
+      { id: 'aL', name: 'left', cells: [[-2, 0]], shapes: [] },
+      { id: 'aR', name: 'right', cells: [[1, 0]], shapes: [] },
+    ];
+    rig.add({ id: 'pad', col: 8, row: 5, sprite: false, collider: false, area: { width: 128, height: 32, areas } });
+    rig.add({ id: 'onlyRight', col: 1, row: 1, states: [hear('body_entered', 'aR')] });
+    rig.add({ id: 'anyArea', col: 2, row: 1, states: [hear('body_entered', 'pad', [cmd('setSwitch', { id: 's1', value: true })])] });
+    triggers.resetTouchState(rig.world);
+    place(player, 7, 5); // inside the box around them, but on no tile of an Area
+    await step();
+    await step();
+    expect(rig.runtime.flags.getSwitch('s1')).toBe(false);
+    place(player, 6, 5);
+    await step();
+    await step();
+    expect(rig.runtime.flags.getSwitch('s1')).toBe(true);
+    expect(rig.runtime.flags.getVariable('v1')).toBe(0);
+    place(player, 9, 5);
+    await step();
+    await step();
+    expect(rig.runtime.flags.getVariable('v1')).toBe(1);
+  });
+
+  it('events of an entity with Areas of tiles trigger on those tiles only', async () => {
+    const player = rig.addPlayer(5, 5);
+    rig.add({ id: 'mat', col: 8, row: 5, sprite: false, collider: false, area: { width: 96, height: 32, areas: [{ id: 'a', name: 'Area', cells: [[-2, 0], [0, 0]], shapes: [] }] }, states: [state([addOne()], { trigger: 'playerEnter' })] });
+    triggers.resetTouchState(rig.world);
+    place(player, 7, 5);
+    await step();
+    await step();
+    expect(rig.runtime.flags.getVariable('v1')).toBe(0);
+    place(player, 6, 5);
+    await step();
+    await step();
+    expect(rig.runtime.flags.getVariable('v1')).toBe(1);
+  });
+
   it('a listener can ask for one sender only, or for itself ("self")', async () => {
     const player = rig.addPlayer(5, 5);
     rig.add({ id: 'padA', col: 6, row: 5, sprite: false, collider: { isSolid: false } }); // an Area node alone exports as this

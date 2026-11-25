@@ -1,4 +1,4 @@
-import { TILE_SIZE } from "@shared/engine/index.ts";
+import { TILE_SIZE, areaCoversTile, type TriggerAreaDef } from "@shared/engine/index.ts";
 import type { TransformComponent } from "@/ecs/components/TransformComponent";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
@@ -50,6 +50,21 @@ export function footprint(
 /** The box an entity's events trigger in: its Area when it has one, else its Collider (none = its anchor's tile). */
 export function triggerArea(world: World, entity: Entity): Pick<ColliderComponent, "width" | "height" | "offsetX" | "offsetY"> | undefined {
   return world.getComponent(entity, AreaComponent) ?? world.getComponent(entity, ColliderComponent);
+}
+
+/**
+ * Whether an entity's events trigger on `tile`: its Areas of tiles and shapes when it has them (exactly those), else
+ * the box of its trigger area (`triggerArea`).
+ */
+export function triggerCovers(world: World, entity: Entity, transform: Pick<TransformComponent, "x" | "y">, tile: Tile, tileSize: number = TILE_SIZE): boolean {
+  const areas = world.getComponent(entity, AreaComponent)?.areas;
+  if (areas && areas.length > 0) return areas.some((a) => areaCoversTile(a, transform.x, transform.y, tile.col, tile.row, tileSize));
+  return coversTile(footprint(transform, triggerArea(world, entity), tileSize), tile);
+}
+
+/** The Area nodes of an entity listed as such (tiles and shapes, or several Areas); empty for a plain box. */
+export function listedAreas(world: World, entity: Entity): readonly TriggerAreaDef[] {
+  return world.getComponent(entity, AreaComponent)?.areas ?? [];
 }
 
 export function coversTile(range: TileRange, tile: Tile): boolean {

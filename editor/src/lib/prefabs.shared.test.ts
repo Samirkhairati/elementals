@@ -87,3 +87,19 @@ describe('prefab folders and search', () => {
     expect(movePrefabFolder(list, 'Old', '').map((x) => x.folder)).toEqual([undefined, 'Sub', 'Older'])
   })
 })
+
+describe('the Tile Event prefab', () => {
+  it('is an Area of one painted tile on the anchor, with an event the player steps on', () => {
+    const te = builtInPrefabs().find((p) => p.id === 'tile-event')!
+    expect(te.folder).toBe('Entities')
+    const placed = placePrefab(te, 5 * 32 + 16, 4 * 32, ids()) as any
+    const area = placed.children.find((c: SceneNode) => c.type === 'area')
+    expect(Object.keys(area.cells)).toEqual(['0,0'])
+    expect(area.children.map((c: SceneNode) => c.type)).toEqual(['collisionTiles'])
+    // The cell names its tiles item by the placed (new) id.
+    expect(area.cells['0,0'].group).toBe(area.children[0].id)
+    const bag = componentsOfEntity(placed) as any
+    expect(bag.Event.states[0].trigger).toBe('playerEnter')
+    expect((bag.Area ?? bag.Collider).areas[0].cells).toEqual([[0, 0]])
+  })
+})

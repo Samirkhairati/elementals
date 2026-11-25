@@ -92,30 +92,88 @@ export function drawFootprint(
   ctx.stroke()
 }
 
+/** What an anchor handle shows inside its ring: a cross (a position to grab), or four arrows (moves a whole body). */
+export type AnchorGlyph = 'cross' | 'move'
+
+export interface AnchorStyle {
+  /** The ring colour: amber for Nodes, red for a StaticBody, light blue for an Area, yellow for a sprite. */
+  color?: string
+  /** Selected or grabbable: the full handle. Off: the small marker every other node shows. */
+  strong?: boolean
+  glyph?: AnchorGlyph
+}
+
+/** Ring colours of the anchor handles, one per kind of thing they move. */
+export const ANCHOR_COLORS = { node: '#fbbf24', body: '#f87171', area: '#38bdf8', sprite: '#facc15' } as const
+
+/** Radius of the full anchor handle in screen pixels (handles grab a little beyond it). */
+export const ANCHOR_RADIUS = 7
+
 /**
- * A node's anchor (its position, what it turns around), like Godot's origin cross: a small faint cross for every node, a
- * larger amber one with a ring for the selected node. Constant size on screen.
+ * Every anchor on the canvas, one design (constant size on screen, readable on any background): a dark disc with a
+ * coloured ring and a cross whose arms reach past the ring, or four arrows for the move handle of a StaticBody / Area.
+ * Nodes that are not selected get the small version: a ring and short arms.
  */
-export function drawAnchorCross(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, strong = true) {
-  const a = (strong ? 6 : 3.5) / scale
+export function drawAnchor(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, style: AnchorStyle = {}) {
+  const { color = ANCHOR_COLORS.node, strong = true, glyph = 'cross' } = style
+  const r = (strong ? ANCHOR_RADIUS : 3.5) / scale
+  const arm = r + (strong ? 4 : 3) / scale
+  ctx.save()
+  // the disc (a dark halo keeps it readable on light art)
   ctx.beginPath()
-  ctx.moveTo(x - a, y)
-  ctx.lineTo(x + a, y)
-  ctx.moveTo(x, y - a)
-  ctx.lineTo(x, y + a)
-  ctx.lineWidth = (strong ? 3 : 2.5) / scale
-  ctx.strokeStyle = strong ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.45)'
-  ctx.stroke()
-  ctx.lineWidth = (strong ? 1.5 : 1) / scale
-  ctx.strokeStyle = strong ? '#fbbf24' : 'rgba(255,255,255,0.7)'
-  ctx.stroke()
-  if (strong) {
+  ctx.arc(x, y, r + 1 / scale, 0, Math.PI * 2)
+  ctx.fillStyle = strong ? 'rgba(12,12,16,0.82)' : 'rgba(0,0,0,0.45)'
+  ctx.fill()
+  if (glyph === 'cross') {
     ctx.beginPath()
-    ctx.arc(x, y, 3 / scale, 0, Math.PI * 2)
+    ctx.moveTo(x - arm, y)
+    ctx.lineTo(x + arm, y)
+    ctx.moveTo(x, y - arm)
+    ctx.lineTo(x, y + arm)
+    ctx.lineCap = 'round'
+    ctx.lineWidth = (strong ? 3.5 : 3) / scale
+    ctx.strokeStyle = 'rgba(0,0,0,0.75)'
+    ctx.stroke()
+    ctx.lineWidth = (strong ? 1.5 : 1.25) / scale
+    ctx.strokeStyle = strong ? color : 'rgba(255,255,255,0.85)'
+    ctx.stroke()
+  } else {
+    const a = r * 0.62
+    const h = r * 0.26
+    ctx.beginPath()
+    ctx.moveTo(x - a, y)
+    ctx.lineTo(x + a, y)
+    ctx.moveTo(x, y - a)
+    ctx.lineTo(x, y + a)
+    for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const tx = x + ux * a
+      const ty = y + uy * a
+      ctx.moveTo(tx - ux * h + uy * h, ty - uy * h + ux * h)
+      ctx.lineTo(tx, ty)
+      ctx.lineTo(tx - ux * h - uy * h, ty - uy * h - ux * h)
+    }
     ctx.lineWidth = 1.25 / scale
-    ctx.strokeStyle = '#fbbf24'
+    ctx.strokeStyle = '#fff'
     ctx.stroke()
   }
+  // the ring
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.lineWidth = (strong ? 2 : 1.25) / scale
+  ctx.strokeStyle = strong ? color : 'rgba(255,255,255,0.85)'
+  ctx.stroke()
+  if (glyph === 'cross' && strong) {
+    ctx.beginPath()
+    ctx.arc(x, y, 1.5 / scale, 0, Math.PI * 2)
+    ctx.fillStyle = '#fff'
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+/** A node's anchor (its position, what it turns around): the full handle for the selected node, the small one for others. */
+export function drawAnchorCross(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, strong = true) {
+  drawAnchor(ctx, x, y, scale, { strong })
 }
 
 /** Name pill centred on `cx`, sitting above `top` (all in map space, constant size on screen). */

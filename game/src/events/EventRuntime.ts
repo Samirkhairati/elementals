@@ -56,6 +56,8 @@ export interface SentSignal {
   sender: Entity;
   /** Editor id of the sender (what a state's `signalFrom` names). */
   senderId: string;
+  /** The id of the sender's Area node a body signal came from (a state may listen to just that Area). */
+  via?: string;
 }
 
 export interface RunningEvent {
@@ -170,11 +172,11 @@ export class EventRuntime {
     return this.world.getComponent(entity, EntityInfoComponent)?.editorId ?? `entity#${entity}`;
   }
 
-  /** Queues a signal sent by `sender`; the TriggerSystem starts the states that listen to it. */
-  public sendSignal(sender: Entity, name: string): void {
+  /** Queues a signal sent by `sender` (`via`: the id of its Area node it came from); the TriggerSystem starts the states that listen to it. */
+  public sendSignal(sender: Entity, name: string, via?: string): void {
     const clean = name.trim();
     if (!clean) return;
-    this.signals.push({ name: clean, sender, senderId: this.editorIdOf(sender) });
+    this.signals.push({ name: clean, sender, senderId: this.editorIdOf(sender), ...(via ? { via } : {}) });
   }
 
   /** The signals sent since the last call (the queue is emptied). */

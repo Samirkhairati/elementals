@@ -20,3 +20,4 @@ export * from './profiles.ts';
 export * from './graphics.ts';
 export * from './references.ts';
 export * from './signals.ts';
+export * from './triggerAreas.ts';

@@ -4,6 +4,7 @@ import { minPoints } from '../../../../../shared/collisionShapes'
 import type { CollisionItem } from '../../../../../shared/collisionLayers'
 import { collisionItemsOf, collisionShapeNodes } from '../../../../../shared/sceneTree'
 import { lockedNode, sceneIndex } from '@/lib/sceneIndex'
+import { collisionTargetOf } from '@/lib/areaView'
 import { polygonEditStore, usePolygonEdit } from '@/lib/polygonEditStore'
 import { canvasToolStore, isPaintTool, isShapeTool, TOOL_INFO } from '@/lib/canvasTools'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
@@ -13,6 +14,7 @@ import { ShapeEditorHelp } from './ShapeEditorHelp'
 
 const selectCollision = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
+  mapWidth: c.activeMap?.width ?? 0,
   activeLayerId: c.activeLayerId,
   addCollisionTiles: c.addCollisionTiles,
   editNode: c.editNode,
@@ -23,9 +25,11 @@ const selectCollision = (c: EditorContextValue) => ({
 })
 
 /** The icon of an item: painted tiles, a closed polygon or an open line. */
-export function CollisionItemIcon({ item, className }: { item: Pick<CollisionItem, 'kind'> & { closed?: boolean }; className?: string }) {
-  if (item.kind === 'tiles') return <Grid3x3 className={className ?? 'text-red-400'} />
-  return item.closed ? <Pentagon className={className ?? 'text-red-400'} /> : <Spline className={className ?? 'text-red-400'} />
+export function CollisionItemIcon({ item, className, area = false }: { item: Pick<CollisionItem, 'kind'> & { closed?: boolean }; className?: string; area?: boolean }) {
+  // Red on a StaticBody, light blue on an entity's Area (as on the map).
+  const tint = className ?? (area ? 'text-sky-400' : 'text-red-400')
+  if (item.kind === 'tiles') return <Grid3x3 className={tint} />
+  return item.closed ? <Pentagon className={tint} /> : <Spline className={tint} />
 }
 
 /**
@@ -47,13 +51,14 @@ export function pickCollisionItem(item: CollisionItem | null): void {
  * the toolbar's tool: the paint tools paint the picked tiles item, Move / Edit points / Pen work on shapes (lib/canvasTools).
  */
 export function CollisionPanel() {
-  const { nodes, activeLayerId, addCollisionTiles, editNode, deleteNodes, toggleNodeVisibility, selectedEntityId, activeTool } = useEditorSelector(selectCollision)
+  const { nodes, mapWidth, activeLayerId, addCollisionTiles, editNode, deleteNodes, toggleNodeVisibility, selectedEntityId, activeTool } = useEditorSelector(selectCollision)
   const [renaming, setRenaming] = useState<string | null>(null)
   const { selectedShapeId, drawing } = usePolygonEdit()
   const index = sceneIndex(nodes ?? [])
-  const node = index.byId.get(activeLayerId ?? '')?.node
-  const layer = node?.type === 'collision' ? node : null
+  // A StaticBody, or an entity's Area seen as one (its tiles and shapes in map pixels).
+  const layer = collisionTargetOf(index, activeLayerId, mapWidth)
   if (!layer) return <div className="ed-empty">Select a collision layer</div>
+  const isArea = index.byId.get(layer.id)?.node.type === 'area'
 
   const items = collisionItemsOf(layer)
   const picked = items.find((i) => i.id === selectedShapeId) ?? null
@@ -77,7 +82,7 @@ export function CollisionPanel() {
   const toolName = TOOL_INFO[activeTool].label
   const status =
     selectedEntityId !== null
-      ? 'An entity is selected: click an empty spot of the map (or press Esc) to edit this layer.'
+      ? 'A Node is selected: click an empty spot of the map (or press Esc) to edit this layer.'
       : isPaintTool(activeTool)
         ? picked?.kind === 'tiles'
           ? `${toolName}: painting into ${picked.name}`
@@ -98,15 +103,25 @@ export function CollisionPanel() {
     <div className="flex w-full flex-col gap-3 text-left" data-testid="collision-panel">
       <Card
         caps
-        title={<span title={`Collision · ${layer.name}`}>Collision · {layer.name}</span>}
-        infoLabel="How collision layers work"
+        title={<span title={`${isArea ? 'Area' : 'Collision'} · ${layer.name}`}>{isArea ? 'Area' : 'Collision'} · {layer.name}</span>}
+        infoLabel={isArea ? 'How Areas work' : 'How collision layers work'}
         info={
+          isArea ? (
+            <>
+              An Area is where its entity&apos;s events trigger and where its signals (body entered / exited) come from;
+              it never blocks movement. Its items are sets of painted tiles and single shapes, drawn light blue, and they
+              move with the entity. The tools are the collision ones: Move picks and drags items (or the whole Area with
+              the round handle), Edit points moves points, Pen draws a shape and the paint tools paint tiles into the
+              picked tiles item. An entity can have several Areas.
+            </>
+          ) : (
           <>
             Everything on a collision layer blocks movement in the game, shown or hidden. Its items are sets of painted
             tiles and single shapes. The top toolbar has the tools: Move picks and drags whole shapes and tiles items, Edit
             points moves the points of a shape, Pen draws a new shape, and the paint tools (brush, eraser, rectangle,
             bucket) paint tiles into the picked tiles item. A map can have several collision layers.
           </>
+          )
         }
         actions={
           <>
@@ -144,7 +159,7 @@ export function CollisionPanel() {
               onClick={() => pickCollisionItem(item.id === selectedShapeId ? null : item)}
               onDoubleClick={() => setRenaming(item.id)}
             >
-              <CollisionItemIcon item={item} />
+              <CollisionItemIcon item={item} area={isArea} />
               {renaming === item.id ? (
                 <RenameInput initial={item.name} label="Item name" onRename={(name) => editNode(item.id, { name })} onClose={() => setRenaming(null)} />
               ) : (
@@ -184,7 +199,7 @@ export function CollisionPanel() {
         })}
       </Card>
       {picked && (
-        <Card caps icon={<CollisionItemIcon item={picked} />} title={picked.name} bodyClassName="flex flex-col gap-2" data-testid="collision-picked">
+        <Card caps icon={<CollisionItemIcon item={picked} area={isArea} />} title={picked.name} bodyClassName="flex flex-col gap-2" data-testid="collision-picked">
           {pickedShape && (
             <Field label="Shape">
               <Segmented<'closed' | 'open'>

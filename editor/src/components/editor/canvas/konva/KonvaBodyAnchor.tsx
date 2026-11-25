@@ -7,7 +7,7 @@ import { Group, Rect, Shape } from 'react-konva'
 import { collisionBounds } from '../../../../../../shared/collisionLayers'
 import { collisionLayerLike, type CollisionLayerNode } from '../../../../../../shared/sceneTree'
 import { redrawStage, setStageCursor } from '../canvasUtils'
-import { drawLabel } from './entityDraw'
+import { ANCHOR_COLORS, ANCHOR_RADIUS, drawAnchor, drawLabel } from './entityDraw'
 
 interface KonvaBodyAnchorProps {
   layer: CollisionLayerNode | null
@@ -19,7 +19,7 @@ interface KonvaBodyAnchorProps {
   move: (id: string, dx: number, dy: number) => void
 }
 
-export const KonvaBodyAnchor = React.memo(function KonvaBodyAnchor({ layer, mapWidth, snapToGrid, locked, color = '#f87171', move }: KonvaBodyAnchorProps) {
+export const KonvaBodyAnchor = React.memo(function KonvaBodyAnchor({ layer, mapWidth, snapToGrid, locked, color = ANCHOR_COLORS.body, move }: KonvaBodyAnchorProps) {
   const [shift, setShift] = useState<{ dx: number; dy: number } | null>(null)
   if (!layer) return null
   const box = collisionBounds(collisionLayerLike(layer), mapWidth)
@@ -81,43 +81,13 @@ export const KonvaBodyAnchor = React.memo(function KonvaBodyAnchor({ layer, mapW
           sceneFunc={(context, shape) => {
             const ctx = context._context as CanvasRenderingContext2D
             const s = shape.getStage()?.scaleX() || 1
-            const r = 9 / s
-            ctx.save()
-            ctx.beginPath()
-            ctx.arc(0, 0, r, 0, Math.PI * 2)
-            ctx.fillStyle = 'rgba(15, 15, 20, 0.85)'
-            ctx.fill()
-            ctx.lineWidth = 1.5 / s
-            ctx.strokeStyle = color
-            ctx.stroke()
-            // four arrows: "moves the whole thing"
-            const a = 5.5 / s
-            const h = 2.2 / s
-            ctx.beginPath()
-            ctx.moveTo(-a, 0)
-            ctx.lineTo(a, 0)
-            ctx.moveTo(0, -a)
-            ctx.lineTo(0, a)
-            for (const [x, y, ux, uy] of [
-              [a, 0, 1, 0],
-              [-a, 0, -1, 0],
-              [0, a, 0, 1],
-              [0, -a, 0, -1],
-            ]) {
-              ctx.moveTo(x - ux * h + uy * h, y - uy * h + ux * h)
-              ctx.lineTo(x, y)
-              ctx.lineTo(x - ux * h - uy * h, y - uy * h - ux * h)
-            }
-            ctx.strokeStyle = '#fff'
-            ctx.lineWidth = 1.25 / s
-            ctx.stroke()
-            ctx.restore()
-            drawLabel(ctx, layer.name, 0, -13 / s, s, 'selected')
+            drawAnchor(ctx, 0, 0, s, { color, glyph: 'move' })
+            drawLabel(ctx, layer.name, 0, -(ANCHOR_RADIUS + 6) / s, s, 'selected')
           }}
           hitFunc={(context, shape) => {
             const s = shape.getStage()?.scaleX() || 1
             context.beginPath()
-            context.arc(0, 0, 11 / s, 0, Math.PI * 2)
+            context.arc(0, 0, (ANCHOR_RADIUS + 4) / s, 0, Math.PI * 2)
             context.closePath()
             context.fillStrokeShape(shape)
           }}

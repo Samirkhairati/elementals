@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type Konva from 'konva'
 import { Group, Rect, Shape } from 'react-konva'
 import type { ActiveTool, CollisionShape, EntityData, ShapePoint } from '@/types/editor'
-import { collisionLayerLike, collisionShapeNodes, collisionTileNodes, type CollisionLayerNode } from '../../../../../../shared/sceneTree'
+import { collisionLayerLike, collisionShapeNodes, collisionTileNodes, shownCollisionCells, type CollisionLayerNode } from '../../../../../../shared/sceneTree'
+import { collisionTargetOf, shownAreas } from '@/lib/areaView'
 import { lockedNode, shown, type SceneIndex } from '@/lib/sceneIndex'
 import { translatePoints } from '../../../../../../shared/collisionShapes'
 import { cellGroupId, tileGroupCells } from '../../../../../../shared/collisionLayers'
@@ -34,6 +35,10 @@ import { PEN_CLOSE_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
 const COLLIDER_SHAPE_ID = '__collider__'
 const FILL = 'rgba(239,68,68,0.22)'
 const STROKE = 'rgba(239,68,68,0.95)'
+// An entity's Area: light blue, its painted tiles with a dot in the middle (a StaticBody's have a cross).
+const AREA_FILL = 'rgba(56,189,248,0.2)'
+const AREA_STROKE = 'rgba(56,189,248,0.95)'
+const AREA_DOT = 'rgba(186,230,253,0.95)'
 const SELECTED = '#fbbf24'
 const GUIDE_EXACT = '#22d3ee'
 const GUIDE_NEAR = 'rgba(34,211,238,0.55)'
@@ -123,7 +128,9 @@ export const KonvaShapes = React.memo(function KonvaShapes({
 
   const colliderEntity = enabled && colliderEntityId ? entities.find((e) => e.id === colliderEntityId) ?? null : null
   const activeNode = index.byId.get(activeLayerId ?? '')?.node
-  const activeLayer: CollisionLayerNode | null = activeNode?.type === 'collision' ? activeNode : null
+  // A StaticBody, or an entity's Area seen as one (lib/areaView).
+  const activeLayer: CollisionLayerNode | null = useMemo(() => collisionTargetOf(index, activeLayerId, mapWidth), [index, activeLayerId, mapWidth])
+  const activeIsArea = activeNode?.type === 'area'
   const activeShown = !!activeLayer && shown(index, activeLayer.id)
   const activeLocked = !!activeLayer && lockedNode(index, activeLayer.id)
   const collisionLayer = enabled && !colliderEntity ? activeLayer : null
@@ -434,6 +441,8 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   }, [live?.x, live?.y, anchors, draft, d]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const otherLayers = useMemo(() => index.layers.filter((l): l is CollisionLayerNode => l.type === 'collision' && shown(index, l.id) && (!layerMode || l.id !== activeLayerId)), [index, activeLayerId, layerMode])
+  // Every shown Area: its tiles always, its shapes unless it is the one being edited (or a plain box the entity draws).
+  const areas = useMemo(() => shownAreas(index, mapWidth, shown), [index, mapWidth])
   const pickedCells = useMemo(() => (collisionLayer && pickedTiles && mapWidth > 0 ? tileGroupCells(collisionLayerLike(collisionLayer), pickedTiles) : []), [collisionLayer, pickedTiles, mapWidth])
 
   // Delete removes the picked tiles item (with either brush); the shape editor's own keys handle shapes.
@@ -464,16 +473,16 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
             if (closed) ctx.closePath()
           }
-          const drawShape = (shape: CollisionShape, alpha: number, selected: boolean) => {
+          const drawShape = (shape: CollisionShape, alpha: number, selected: boolean, area = false) => {
             ctx.save()
             ctx.globalAlpha = alpha
             path(shape.points, shape.closed)
             if (shape.closed) {
-              ctx.fillStyle = FILL
+              ctx.fillStyle = area ? AREA_FILL : FILL
               ctx.fill()
             }
             ctx.lineWidth = (shape.closed ? 1.5 : 2.5) / s
-            ctx.strokeStyle = selected ? SELECTED : STROKE
+            ctx.strokeStyle = selected ? SELECTED : area ? AREA_STROKE : STROKE
             ctx.stroke()
             ctx.restore()
           }
@@ -486,6 +495,30 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             ctx.strokeRect(p.x - h / 2, p.y - h / 2, h, h)
           }
 
+          // The Areas' painted tiles: light blue with a dot in the middle.
+          if (mapWidth > 0) {
+            ctx.save()
+            for (const a of areas) {
+              const cells = shownCollisionCells(a.view)
+              if (!cells) continue
+              ctx.globalAlpha = active && !(layerMode && a.id === activeLayerId) ? 0.5 : 1
+              for (const key of Object.keys(cells)) {
+                const idx = Number(key)
+                const x = (idx % mapWidth) * 32
+                const y = Math.floor(idx / mapWidth) * 32
+                ctx.fillStyle = AREA_FILL
+                ctx.fillRect(x, y, 32, 32)
+                ctx.lineWidth = 1 / s
+                ctx.strokeStyle = AREA_STROKE
+                ctx.strokeRect(x + 0.5 / s, y + 0.5 / s, 32 - 1 / s, 32 - 1 / s)
+                ctx.beginPath()
+                ctx.arc(x + 16, y + 16, Math.max(2.5, 2 / s), 0, Math.PI * 2)
+                ctx.fillStyle = AREA_DOT
+                ctx.fill()
+              }
+            }
+            ctx.restore()
+          }
           // The picked tiles item: its cells outlined (where they are going while they are dragged).
           if (pickedCells.length > 0 && activeShown) {
             ctx.save()
@@ -502,11 +535,15 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             ctx.restore()
           }
           for (const l of otherLayers) for (const shape of collisionShapeNodes(l)) if (shape.visible !== false) drawShape(shape, active ? 0.45 : 1, !layerMode && shape.id === selectedShapeId)
+          for (const a of areas) {
+            if (a.simple || (layerMode && a.id === activeLayerId)) continue
+            for (const shape of collisionShapeNodes(a.view)) if (shape.visible !== false) drawShape(shape, active ? 0.45 : 1, false, true)
+          }
           for (const shape of layerMode && !activeShown ? [] : shownShapes) {
             const sel = shape.id === selectedShapeId
             // A hidden shape is not drawn unless it is the one being edited.
             if ((shape as { visible?: boolean }).visible === false && !sel) continue
-            drawShape(shape, 1, sel)
+            drawShape(shape, 1, sel, activeIsArea)
             // Points get handles with the tools that work on points; Move shows the picked shape's box instead.
             if (active && tool !== 'move') for (const p of shape.points) handle(p, sel ? 7 : 5, sel ? SELECTED : '#fff')
             else if (active && sel && shape.points.length > 1) {

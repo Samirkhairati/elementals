@@ -20,6 +20,7 @@ import { cloneGraph, commandsToGraph, createGraph, normalizeGraph } from './grap
 import { deterministicId, newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
 import { cleanPoints, minPoints } from '../collisionShapes.ts';
+import { cleanTriggerAreas } from './triggerAreas.ts';
 
 export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event', 'Tag'] as const satisfies readonly ComponentType[];
 
@@ -374,6 +375,11 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
     out[field.key] = Object.hasOwn(input, field.key) ? coerceFieldValue(field, input[field.key], fallback) : fallback;
   }
   if (type === 'Collider') Object.assign(out, colliderShape(input));
+  // Area nodes made of tiles and shapes (or several of them): where events trigger, see triggerAreas.ts.
+  if ((type === 'Collider' || type === 'Area') && Array.isArray(input.areas)) {
+    const areas = cleanTriggerAreas(input.areas);
+    if (areas.length > 0) out.areas = areas;
+  }
   return out as unknown as ComponentPropsMap[ComponentType];
 }
 

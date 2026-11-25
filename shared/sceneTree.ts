@@ -205,10 +205,19 @@ export interface BodyNode extends NodeBase, ContainerFields {
   type: 'body'
 }
 
-/** Area of an entity: where its events trigger (non-solid), the shape of its CollisionShape. */
+/**
+ * Area of an entity: where its events trigger (non-solid) and its body signals come from. Like the map's StaticBody it
+ * holds painted tiles (`collisionTiles` items; the cells are its `cells`) and any number of CollisionShapes (relative to
+ * the entity's anchor). An entity may have several Areas.
+ */
 export interface AreaNode extends NodeBase, ContainerFields {
   type: 'area'
+  /** Painted tiles: "dc,dr" offsets from the tile of the entity's anchor; `group` = the id of a `collisionTiles` child. */
+  cells?: AreaCells
 }
+
+/** The painted tiles of an Area, keyed "column offset,row offset" from the tile of its entity's anchor. */
+export type AreaCells = Record<string, { group?: string }>
 
 /** Movement of an entity: the controller is the type (wander, player, or `mover` = moved by events only); `props` the rest. */
 export interface MovementNode extends NodeBase {
@@ -321,7 +330,7 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   entity: info('entity', 'Node', 'A Node with components: a character, object or trigger', 'circle-dot', '#60a5fa', true, 'entity', true, true),
   animatedSprite: info('animatedSprite', 'AnimatedSprite', 'What the entity looks like: a sprite asset and its animations', 'clapperboard', '#c084fc', false, 'component'),
   body: info('body', 'StaticBody', 'Makes the entity solid: nothing walks through its shape', 'brick-wall', '#f87171', true, 'component'),
-  area: info('area', 'Area', 'Where the entity\'s events trigger (stepping on it, touching it)', 'scan', '#34d399', true, 'component'),
+  area: info('area', 'Area', 'Where the entity\'s events trigger and its body signals come from: painted tiles and shapes, like a StaticBody (a Node can have several)', 'scan', '#38bdf8', true, 'component'),
   wander: info('wander', 'Wander', 'Walks around on its own near where it starts', 'footprints', '#4ade80', false, 'component'),
   playerController: info('playerController', 'PlayerController', 'The player drives it with the keys', 'gamepad-2', '#4ade80', false, 'component'),
   mover: info('mover', 'Mover', 'Moves only when an event moves it (its speed)', 'move', '#4ade80', false, 'component'),
@@ -498,7 +507,7 @@ const HOLDS: Partial<Record<SceneNodeType, readonly SceneNodeType[]>> = {
   collision: ['collisionTiles', 'collisionShape'],
   entity: BRANCH_CHILDREN,
   body: ['collisionShape'],
-  area: ['collisionShape'],
+  area: ['collisionTiles', 'collisionShape'],
 }
 const SINGLETON_TYPES: readonly SceneNodeType[] = ['terrain', 'encounters']
 
@@ -506,8 +515,9 @@ const SINGLETON_TYPES: readonly SceneNodeType[] = ['terrain', 'encounters']
 function slotOf(parent: SceneNode | undefined, type: SceneNodeType): string | null {
   if (type === 'look' || type === 'ySort') return type
   if (!parent) return null
-  if (isBranch(parent) && COMPONENT_TYPES.includes(type)) return isMovementType(type) ? 'movement' : type
-  if ((parent.type === 'body' || parent.type === 'area') && type === 'collisionShape') return 'shape'
+  // Every component once per entity (one movement node), except Areas: a Node may have several.
+  if (isBranch(parent) && COMPONENT_TYPES.includes(type) && type !== 'area') return isMovementType(type) ? 'movement' : type
+  if (parent.type === 'body' && type === 'collisionShape') return 'shape'
   return null
 }
 const isMovementType = (type: SceneNodeType) => MOVEMENT_TYPES.includes(type)
@@ -530,11 +540,11 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  *  - the map's StaticBody holds collision tiles and shapes;
  *  - a Node (with or without components) also holds components: AnimatedSprite, StaticBody, Area, one movement
  *    node and Event (a Node given one becomes an entity, see `promoteNodes`);
- *  - an entity's StaticBody and Area hold a CollisionShape;
+ *  - an entity's StaticBody holds a CollisionShape, an Area collision tiles and shapes like the map's StaticBody;
  *  - every other node holds nothing.
  *
- * A parent holds at most one Look, and an entity at most one of each component (one movement node) and its body or area
- * one shape. With `nodes` given, a map also has at most one `terrain` and one `encounters` node. `movingId` is a node
+ * A parent holds at most one Look, an entity at most one of each component but Area (one movement node) and its body
+ * one shape (an Area holds any number of shapes and tiles items). With `nodes` given, a map also has at most one `terrain` and one `encounters` node. `movingId` is a node
  * that is being moved: it (and what is below it) does not count against itself.
  */
 export function canHold(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes?: readonly SceneNode[], movingId?: string): boolean {
@@ -703,12 +713,26 @@ export function removeNodes(nodes: SceneNode[], ids: readonly string[]): SceneNo
       let next: SceneNode = children === kids(node) ? node : withChildren(node, children)
       // Cells go with the tiles item they belonged to (judged against the layer as it was, as removeCollisionItem does).
       if (node.type === 'collision') next = withoutCellsOfRemoved(node, next as CollisionLayerNode, gone)
+      else if (node.type === 'area') next = withoutAreaCellsOfRemoved(node, next as AreaNode, gone)
       if (next !== node) changed = true
       out.push(next)
     }
     return changed ? out : list
   }
   return go(nodes)
+}
+
+// The same for an Area's cells.
+function withoutAreaCellsOfRemoved(before: AreaNode, after: AreaNode, gone: ReadonlySet<string>): AreaNode {
+  const tiles = kids(before).filter((c) => c.type === 'collisionTiles')
+  if (!tiles.some((t) => gone.has(t.id)) || !before.cells) return after
+  const first = tiles[0]?.id ?? null
+  const cells: AreaCells = {}
+  for (const [key, cell] of Object.entries(before.cells)) {
+    const owner = cell.group && tiles.some((t) => t.id === cell.group) ? cell.group : first
+    if (owner === null || !gone.has(owner)) cells[key] = cell
+  }
+  return { ...after, cells }
 }
 
 // `after` without the cells that belonged (in `before`) to a tiles item that is gone.
@@ -823,7 +847,7 @@ function removeNodesKeepCells(nodes: SceneNode[], id: string): SceneNode[] {
 
 /**
  * A deep copy of a node with a new id for it and for everything below it (`newId()` is injected: tests make it
- * predictable). The `group` of a collision layer's cells follows the cloned `collisionTiles` ids.
+ * predictable). The `group` of a collision layer's (or an Area's) cells follows the cloned `collisionTiles` ids.
  */
 export function cloneWithNewIds<T extends SceneNode>(node: T, newId: () => string): T {
   const ids = new Map<string, string>()
@@ -840,6 +864,14 @@ export function cloneWithNewIds<T extends SceneNode>(node: T, newId: () => strin
         data[key] = mapped !== undefined ? { ...cell, group: mapped } : cell
       }
       cloned.data = data
+    }
+    if (cloned.type === 'area' && cloned.cells) {
+      const cells: AreaCells = {}
+      for (const [key, cell] of Object.entries(cloned.cells)) {
+        const mapped = cell.group !== undefined ? ids.get(cell.group) : undefined
+        cells[key] = mapped !== undefined ? { ...cell, group: mapped } : cell
+      }
+      cloned.cells = cells
     }
     return cloned
   }

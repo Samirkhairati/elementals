@@ -32,7 +32,8 @@ const selectDockInputs = (c: EditorContextValue) => {
     nothingSelected: !primary,
     // The Graphics panel: only while a sprite is picked or one is being placed (or chosen, below).
     imageFocus: primary?.type === 'picture' || !!c.pendingImage,
-    collisionFocus: c.activeLayerType === 'collision',
+    // The Collision panel: a StaticBody or an entity's Area is the active layer.
+    collisionFocus: c.activeLayerType === 'collision' || c.activeLayerType === 'area',
   };
 };
 

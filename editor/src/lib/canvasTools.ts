@@ -43,10 +43,12 @@ export const usesPaintMode = (tool: ActiveTool): boolean => tool === 'brush' || 
 /**
  * The context of the selection: a polygon collider being drawn on the map wins, then the node the inspectors show (an
  * entity, a Look, a Node, a sprite → nodes), then the active layer (a tile layer → tiles, a collision layer or one of its
- * items → collision). Nothing selected is the map: nodes.
+ * items → collision, and so is an entity's Area). Nothing selected is the map: nodes.
  */
 export function toolContextOf(index: SceneIndex, primaryId: string | null, activeLayerId: string | null, colliderEditing: boolean): ToolContext {
   if (colliderEditing) return 'shape'
+  // An entity's Area is edited with the collision tools, like a StaticBody.
+  if (nodeOf(index, activeLayerId)?.type === 'area') return 'collision'
   const primary = nodeOf(index, primaryId)
   if (primary && (primary.type === 'look' || entityOf(index, primary.id))) return 'node'
   const layer = nodeOf(index, activeLayerId)

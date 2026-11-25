@@ -127,3 +127,34 @@ describe('sceneLayers', () => {
     expect(run.kind === 'sprites' && runDrawOrder(run).map((s) => s.node.id)).toEqual(['d', 'b', 'a', 'c'])
   })
 })
+
+describe('Areas of tiles and shapes, and several Areas', () => {
+  // anchored at (80, 96): its tile is (2, 2)
+  const entity = (children: SceneNode[]): EntityNode => ({ id: 'e', type: 'entity', name: 'Pad', x: 80, y: 96, components: { Transform: { x: 80, y: 96, depth: 20 } }, children })
+  const tilesArea = (id: string, cells: Record<string, { group?: string }>): SceneNode =>
+    ({ id, type: 'area', name: id, cells, children: [{ id: `${id}-t`, type: 'collisionTiles', name: 'Tiles' }] }) as SceneNode
+
+  it('lists each Area with its tiles and shapes, the box around them all being the trigger box', () => {
+    const tri = { id: 's', type: 'collisionShape', name: '', closed: true, points: [{ x: 0, y: -64 }, { x: 16, y: -32 }, { x: -16, y: -32 }] } as SceneNode
+    const bag = componentsOfEntity(entity([tilesArea('a', { '0,0': {}, '1,0': {} }), { id: 'b', type: 'area', name: 'b', children: [tri] } as SceneNode]))
+    expect(bag.Collider).toMatchObject({ isSolid: false, width: 64, height: 64, offsetX: 16, offsetY: 0 })
+    expect((bag.Collider as { areas: unknown[] }).areas).toEqual([
+      { id: 'a', name: 'a', cells: [[0, 0], [1, 0]], shapes: [] },
+      { id: 'b', name: 'b', cells: [], shapes: [{ points: [{ x: 0, y: -64 }, { x: 16, y: -32 }, { x: -16, y: -32 }], closed: true }] },
+    ])
+  })
+
+  it('one Area of one shape stays the plain box it always was', () => {
+    const box = { id: 's', type: 'collisionShape', name: '', closed: true, points: [], box: { width: 32, height: 32, offsetX: 0, offsetY: 0 } } as SceneNode
+    const bag = componentsOfEntity(entity([{ id: 'a', type: 'area', name: 'Area', children: [box] } as SceneNode]))
+    expect(bag.Collider).toEqual({ width: 32, height: 32, offsetX: 0, offsetY: 0, isSolid: false })
+  })
+
+  it('writing the bag back keeps Areas of tiles as they are, and removing the Area takes them all', () => {
+    const node = entity([tilesArea('a', { '0,0': {} }), tilesArea('b', { '0,1': {} })])
+    const bag = componentsOfEntity(node)
+    expect(entityWithComponents(node, { ...bag, Event: { states: [] } }).children.filter((c) => c.type === 'area')).toEqual(node.children)
+    const { Collider: _gone, ...without } = bag
+    expect(entityWithComponents(node, without).children.some((c) => c.type === 'area')).toBe(false)
+  })
+})

@@ -4,7 +4,9 @@
 //   AnimatedSprite (`animatedSprite`)  -> Sprite      (props; `visible` is the node's eye)
 //   StaticBody (`body`) + its shape    -> Collider    (solid; nothing without a shape)
 //   Area (`area`) + its shape          -> Area        (where its events trigger; nothing without a shape), or the Collider (not solid) when the
-//                                                        entity has no body
+//                                                        entity has no body. Areas of painted tiles or several shapes (or several
+//                                                        Areas) also list each one in `areas` (engine/triggerAreas.ts), the box
+//                                                        around them all being the box
 //   Wander / PlayerController / Mover    -> Movement    (controller wander / player / none)
 //   Event (`event`)                      -> Event
 //
@@ -15,6 +17,7 @@ import type { AnimatedSpriteNode, AreaNode, BodyNode, CollisionShapeNode, Entity
 import { NODE_TYPES, childrenOf } from './sceneTree.ts'
 import { cloneJson, deepEqual, isRecord } from './engine/util.ts'
 import { isOffGrid } from './engine/placement.ts'
+import { triggerAreasBox, type TriggerAreaDef } from './engine/triggerAreas.ts'
 
 type Bag = Record<string, unknown>
 /** Component name -> props, as `EngineEntity.components`. */
@@ -60,6 +63,42 @@ const boxOnly = (g: Bag): Bag => {
   return box
 }
 
+/** The shapes of an Area (or a body). */
+const shapesIn = (node: SceneNode): CollisionShapeNode[] => childrenOf(node).filter((c): c is CollisionShapeNode => c.type === 'collisionShape')
+const cellCount = (area: AreaNode) => Object.keys(area.cells ?? {}).length
+
+/** An Area that is one shape and no painted tiles (or nothing yet): it stands for a plain box or polygon, as before Areas held tiles. */
+export function isSimpleArea(area: AreaNode): boolean {
+  return cellCount(area) === 0 && shapesIn(area).length <= 1
+}
+
+/** Whether an Area triggers anywhere: it has a shape or a painted tile. */
+export const areaHasContent = (area: AreaNode): boolean => cellCount(area) > 0 || shapesIn(area).length > 0
+
+/** One Area as the game reads it: its tiles (offsets from the anchor's tile) and its shapes (a box shape as its rectangle). */
+export function triggerAreaOf(area: AreaNode): TriggerAreaDef {
+  const cells: [number, number][] = []
+  for (const key of Object.keys(area.cells ?? {})) {
+    const [c, r] = key.split(',').map(Number)
+    if (Number.isInteger(c) && Number.isInteger(r)) cells.push([c, r])
+  }
+  const shapes = shapesIn(area).flatMap((s) => {
+    if (s.box) {
+      const { width: w, height: h, offsetX: ox, offsetY: oy } = s.box
+      return [{ points: [{ x: ox - w / 2, y: oy - h }, { x: ox + w / 2, y: oy - h }, { x: ox + w / 2, y: oy }, { x: ox - w / 2, y: oy }], closed: true }]
+    }
+    return s.points.length > 0 ? [{ points: cloneJson(s.points), closed: s.closed !== false }] : []
+  })
+  return { id: area.id, name: area.name, cells, shapes }
+}
+
+/** The Area props of several Areas (or one of tiles / shapes): the box around them all and each one in `areas`. */
+function areasBag(node: EntityNode, areas: readonly AreaNode[]): Bag {
+  const defs = areas.map(triggerAreaOf)
+  const box = triggerAreasBox(defs, node.x, node.y) ?? { width: 32, height: 32, offsetX: 0, offsetY: 0 }
+  return { ...box, areas: defs }
+}
+
 const bags = new WeakMap<EntityNode, ComponentBag>()
 
 /** The entity's components: its own (Transform, Tag, ...) and the ones its child nodes stand for. Cached per node. */
@@ -71,15 +110,20 @@ export function componentsOfEntity(node: EntityNode): ComponentBag {
   const sprite = firstOf<AnimatedSpriteNode>(children, (c) => c.type === 'animatedSprite')
   // A StaticBody or Area without a CollisionShape does nothing (as in Godot): it needs a shape to collide or trigger.
   const body = firstOf<BodyNode>(children, (c) => c.type === 'body' && shapeIn(c) !== undefined)
-  const area = firstOf<AreaNode>(children, (c) => c.type === 'area' && shapeIn(c) !== undefined)
+  const areas = children.filter((c): c is AreaNode => c.type === 'area' && areaHasContent(c))
+  // One Area of one shape is the plain box / polygon it always was; anything more lists its Areas.
+  const area = areas.length === 1 && isSimpleArea(areas[0]) ? areas[0] : undefined
   const movement = firstOf<MovementNode>(children, (c) => c.type === 'wander' || c.type === 'playerController' || c.type === 'mover')
   const event = firstOf<EventNode>(children, (c) => c.type === 'event')
   if (sprite) out.Sprite = { ...sprite.props, visible: sprite.visible !== false }
   if (body) {
     out.Collider = { ...shapeGeometry(shapeIn(body)), isSolid: true }
     if (area) out.Area = { width: 32, height: 32, offsetX: 0, offsetY: 0, ...boxOnly(shapeGeometry(shapeIn(area))) }
+    else if (areas.length > 0) out.Area = areasBag(node, areas)
   } else if (area) {
     out.Collider = { ...shapeGeometry(shapeIn(area)), isSolid: false }
+  } else if (areas.length > 0) {
+    out.Collider = { ...areasBag(node, areas), isSolid: false }
   }
   if (movement) out.Movement = { controller: CONTROLLER_OF[movement.type], ...movement.props }
   if (event) out.Event = event.props
@@ -197,7 +241,12 @@ export function entityWithComponents(node: EntityNode, components: ComponentBag,
   let children = before
   children = setChild(children, (c) => c.type === 'animatedSprite', (e) => spriteChild(e, components.Sprite, idFor))
   children = setChild(children, (c) => c.type === 'body', (e) => shapedChild('body', e, bodyGeometry, (g) => g, idFor))
-  children = setChild(children, (c) => c.type === 'area', (e) => shapedChild('area', e, areaGeometry, boxOnly, idFor))
+  // Areas of tiles or several shapes (or several Areas) are edited on the map, not through the bag: they stay as they
+  // are, unless the bag has no Area any more (then they all go).
+  const areaNodes = before.filter((c): c is AreaNode => c.type === 'area')
+  if (areaNodes.length > 1 || areaNodes.some((a) => !isSimpleArea(a))) {
+    if (!areaGeometry) children = children.filter((c) => c.type !== 'area')
+  } else children = setChild(children, (c) => c.type === 'area', (e) => shapedChild('area', e, areaGeometry, boxOnly, idFor))
   children = setChild(children, (c) => c.type === 'wander' || c.type === 'playerController' || c.type === 'mover', (e) => movementChild(e, components.Movement, idFor))
   children = setChild(children, (c) => c.type === 'event', (e) => eventChild(e, components.Event, idFor))
 

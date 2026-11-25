@@ -28,6 +28,8 @@ import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
 import { KonvaBodyAnchor } from './konva/KonvaBodyAnchor'
+import { ANCHOR_COLORS } from './konva/entityDraw'
+import { collisionTargetOf } from '@/lib/areaView'
 import { COMPONENT_SCHEMAS } from '../../../../../shared/engine/components'
 import type { ColliderPatch } from '@/lib/entityVisuals'
 import { useDrawPlan } from '@/hooks/editor/canvas/useDrawPlan'
@@ -290,6 +292,10 @@ export function MapCanvas({
   }, [])
 
   const activeLayer = useMemo(() => index.byId.get(activeLayerId ?? '')?.node ?? null, [index, activeLayerId])
+  // A sprite of a placed prefab drags its whole prefab (what it holds moves along).
+  const movePrefabNode = useCallback((id: string, x: number, y: number) => moveEntity?.(id, x, y, true), [moveEntity])
+  // The StaticBody, or the entity's Area, the collision tools work on.
+  const collisionTarget = useMemo(() => collisionTargetOf(index, activeLayerId, activeMap?.width ?? 0), [index, activeLayerId, activeMap?.width])
   // A Node is the "image layer" of the sprites inside it: while it is active they can be picked and placed.
   const activeImageLayer = activeLayer && isBranch(activeLayer) ? activeLayer : null
   const isImageLayerActive = activeImageLayer !== null
@@ -308,7 +314,8 @@ export function MapCanvas({
   const resizableEntity = useMemo(() => {
     const entity = !placingAnything ? entities.find((e) => e.id === selectedEntityId) : undefined
     // Entities listed here are the shown ones (the node and every group above it are visible).
-    return entity?.components.Collider ? entity : null
+    // Several Areas, or one of tiles or shapes, are edited as the Area itself (the box around them is not resized).
+    return entity?.components.Collider && !entity.components.Collider.areas ? entity : null
   }, [placingAnything, entities, selectedEntityId])
   const handleResizeEntity = useCallback(
     (entityId: string, patch: ColliderPatch) => {
@@ -443,6 +450,7 @@ export function MapCanvas({
                 dragRef={imageDrag}
                 resizingImageId={resizingImageId}
                 resizeImage={resizeImage}
+                moveNode={moveEntity ? movePrefabNode : undefined}
               />
 
               {/* What the entities listen to (picking, dragging, right-click): above the picture handles, so an entity over a picture is the one you get */}
@@ -509,7 +517,8 @@ export function MapCanvas({
 
               {/* The active StaticBody's move handle (Move tool): drags all its shapes and tiles together */}
               <KonvaBodyAnchor
-                layer={!placingAnything && !selectedEntityId && activeTool === 'move' && activeLayer?.type === 'collision' ? activeLayer : null}
+                layer={!placingAnything && !selectedEntityId && activeTool === 'move' ? collisionTarget : null}
+                color={activeLayer?.type === 'area' ? ANCHOR_COLORS.area : undefined}
                 mapWidth={activeMap.width}
                 snapToGrid={snapToGrid}
                 locked={!!activeLayer && lockedNode(index, activeLayer.id)}

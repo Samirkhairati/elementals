@@ -5,7 +5,8 @@ import { fitSelectionToLayer, partSelection, targetLayerIndex } from '@/lib/laye
 import { paintCollision } from '@/lib/sceneOps'
 import { lockedNode, shown, type SceneIndex } from '@/lib/sceneIndex'
 import { polygonEditStore } from '@/lib/polygonEditStore'
-import { isDataLayer, updateNode, type DataLayerNode, type SceneNode } from '../../../shared/sceneTree'
+import { findNode, isDataLayer, updateNode, type CollisionLayerNode, type DataLayerNode, type SceneNode } from '../../../shared/sceneTree'
+import { collisionTargetOf, editCollisionTarget } from '@/lib/areaView'
 
 const COLLISION_MARKER: TileSelection = { width: 1, height: 1, tiles: [{ tilesetId: '__collision__', x: 0, y: 0 }] }
 
@@ -44,9 +45,14 @@ interface UsePaintToolsProps {
 }
 
 /** The active layer if it can be painted, otherwise the reason it cannot. */
-function locatePaintableLayer(index: SceneIndex, layerId: string): string | DataLayerNode {
+function locatePaintableLayer(index: SceneIndex, layerId: string, mapWidth = 0): string | DataLayerNode {
   const node = index.byId.get(layerId)?.node
   if (!node) return 'Layer not found'
+  // An entity's Area paints like a StaticBody, through its collision-layer view.
+  if (node.type === 'area') {
+    if (lockedNode(index, layerId) || !shown(index, layerId)) return 'Layer locked/hidden'
+    return collisionTargetOf(index, layerId, mapWidth) ?? 'Only layers can be painted'
+  }
   if (node.type === 'group' || node.type === 'ySort') return 'Node hold nodes, not tiles'
   if (!isDataLayer(node)) return 'Only layers can be painted'
   if (lockedNode(index, layerId) || !shown(index, layerId)) return 'Layer locked/hidden'
@@ -104,13 +110,18 @@ export function usePaintTools({
     (updates: Map<string, TileMap>, withHistory: boolean) => {
       const apply = (prev: SceneNode[]) => {
         let next = prev
-        for (const [id, data] of updates) next = updateNode(next, id, (n) => (isDataLayer(n) ? withPaintedData(n, data) : n))
+        for (const [id, data] of updates) {
+          next =
+            findNode(next, id)?.type === 'area'
+              ? editCollisionTarget(next, id, mapWidth, (view) => withPaintedData(view, data) as CollisionLayerNode)
+              : updateNode(next, id, (n) => (isDataLayer(n) ? withPaintedData(n, data) : n))
+        }
         return next
       }
       if (withHistory) commit(apply)
       else commitView(apply)
     },
-    [commit, commitView]
+    [commit, commitView, mapWidth]
   )
 
   const publish = useCallback((layerId: string, data: TileMap, withHistory: boolean) => publishMany(new Map([[layerId, data]]), withHistory), [publishMany])
@@ -124,7 +135,8 @@ export function usePaintTools({
       const time = Date.now()
       if (!hasMap) { setDebugInfo({ action: 'paint', error: 'No active map', time }); return }
       if (!activeLayerId) { setDebugInfo({ action: 'paint', error: 'No active layer', time }); return }
-      const activeIsCollision = getIndex().byId.get(activeLayerId)?.node.type === 'collision'
+      const activeType = getIndex().byId.get(activeLayerId)?.node.type
+      const activeIsCollision = activeType === 'collision' || activeType === 'area'
       if (activeTool === 'brush' && !tileSelection && !activeIsCollision) { setDebugInfo({ action: 'paint', error: 'No tile selected', time }); return }
       if (gridX < 0 || gridX >= mapWidth || gridY < 0 || gridY >= mapHeight) {
         setDebugInfo({ action: 'paint', error: 'Out of bounds', x: gridX, y: gridY, time })
@@ -163,7 +175,7 @@ export function usePaintTools({
         return
       }
 
-      const layer = locatePaintableLayer(getIndex(), activeLayerId)
+      const layer = locatePaintableLayer(getIndex(), activeLayerId, mapWidth)
       if (typeof layer === 'string') { setDebugInfo({ action: 'paint', error: layer, time }); return }
 
       let data: TileMap | null = null
@@ -203,7 +215,7 @@ export function usePaintTools({
         return
       }
 
-      const layer = locatePaintableLayer(getIndex(), activeLayerId)
+      const layer = locatePaintableLayer(getIndex(), activeLayerId, mapWidth)
       if (typeof layer === 'string') return
       const fitted = selectionFor(layer, tileSelection)
       if (!fitted) return
@@ -228,7 +240,7 @@ export function usePaintTools({
         return
       }
 
-      const layer = locatePaintableLayer(getIndex(), activeLayerId)
+      const layer = locatePaintableLayer(getIndex(), activeLayerId, mapWidth)
       if (typeof layer === 'string') return
       const fitted = selectionFor(layer, tileSelection)
       if (!fitted) return

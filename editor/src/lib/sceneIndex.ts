@@ -130,7 +130,7 @@ export function entityOf(index: SceneIndex, id: string | null | undefined): Enti
   const parent = entry.ancestors[entry.ancestors.length - 1]
   if (isComponentNode(entry.node)) return parent?.type === 'entity' ? parent : undefined
   const owner = entry.ancestors[entry.ancestors.length - 2]
-  if (entry.node.type === 'collisionShape' && (parent?.type === 'body' || parent?.type === 'area')) return owner?.type === 'entity' ? owner : undefined
+  if ((entry.node.type === 'collisionShape' || entry.node.type === 'collisionTiles') && (parent?.type === 'body' || parent?.type === 'area')) return owner?.type === 'entity' ? owner : undefined
   return undefined
 }
 

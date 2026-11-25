@@ -7,6 +7,24 @@ import { colliderLocalRect, entityAreaLocal, entityBounds, normalizeCollider } f
 import { snapEntityAnchor } from '@/lib/entitySnap'
 import { drawResolvedSprite, resolveSprite, useSpriteImagesVersion } from '@/lib/spriteImages'
 import { drawAnchorCross, drawFootprint, drawLabel } from './entityDraw'
+import { drawMapScenery } from '@/lib/mapScenery'
+import { flippedItemBounds } from '@/lib/imageItems'
+import { unionRect } from '@/lib/entityVisuals'
+import type { PictureNode, SceneNode } from '../../../../../../shared/sceneTree'
+
+const NO_TILES = { get: () => undefined }
+
+/** The sprites of a prefab's tree (what the preview draws besides its root's AnimatedSprite). */
+function picturesIn(node: SceneNode | undefined): PictureNode[] {
+  const out: PictureNode[] = []
+  const visit = (n: SceneNode) => {
+    if (n.visible === false) return
+    if (n.type === 'picture') out.push(n)
+    if ('children' in n && Array.isArray(n.children)) n.children.forEach(visit)
+  }
+  if (node) visit(node)
+  return out
+}
 
 interface KonvaGhostEntityProps {
   pendingPlacement: PendingEntityPlacement | null
@@ -18,7 +36,10 @@ interface KonvaGhostEntityProps {
 
 const EMPTY: Record<string, SpriteAssetInfo> = {}
 
-/** Placement preview: the node's real sprite, its collider (if it has one) and its anchor, snapped like the click, semi-transparent. */
+/**
+ * Placement preview: the node's real sprite, a prefab's sprites, its collider (if it has one) and its anchor, snapped like
+ * the click, semi-transparent. Pictures still loading appear as soon as they arrive.
+ */
 export const KonvaGhostEntity = React.memo(function KonvaGhostEntity({
   pendingPlacement,
   pointerPos,
@@ -36,7 +57,8 @@ export const KonvaGhostEntity = React.memo(function KonvaGhostEntity({
     void imagesVersion
     if (!pendingPlacement) return null
     const entity = { name: pendingPlacement.name, x: 0, y: 0, components: { ...(components ?? {}), Transform: { ...(components?.Transform ?? {}) } } as Record<string, PropBag> }
-    const bounds = entityBounds(entity, asset?.meta)
+    const pictures = picturesIn(prefabNode)
+    const bounds = pictures.reduce((b, p) => unionRect(b, flippedItemBounds(p, spriteAssets)), entityBounds(entity, asset?.meta))
     const collider = components?.Collider ? normalizeCollider(components.Collider) : null
     return {
       bounds,
@@ -45,8 +67,9 @@ export const KonvaGhostEntity = React.memo(function KonvaGhostEntity({
       solid: collider ? collider.isSolid : true,
       resolved: sprite && asset ? resolveSprite(asset, sprite, 0) : null,
       rotation: prefabNode && 'rotation' in prefabNode && typeof prefabNode.rotation === 'number' ? prefabNode.rotation : 0,
+      scenery: pictures.length > 0 && prefabNode ? { width: 1, nodes: [prefabNode] } : null,
     }
-  }, [pendingPlacement, components, sprite, asset, imagesVersion, prefabNode])
+  }, [pendingPlacement, components, sprite, asset, imagesVersion, prefabNode, spriteAssets])
 
   if (!pendingPlacement || !pointerPos || !model) return null
 
@@ -62,6 +85,12 @@ export const KonvaGhostEntity = React.memo(function KonvaGhostEntity({
       sceneFunc={(context, shape) => {
         const ctx = context._context as CanvasRenderingContext2D
         const s = shape.getStage()?.scaleX() || 1
+        if (model.scenery) {
+          ctx.save()
+          ctx.globalAlpha = 0.7
+          drawMapScenery(ctx, model.scenery, { tileImages: NO_TILES, assets: spriteAssets })
+          ctx.restore()
+        }
         if (model.resolved) {
           ctx.save()
           ctx.globalAlpha = 0.7

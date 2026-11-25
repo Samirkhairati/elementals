@@ -201,6 +201,7 @@ function rowInfos(entries: readonly WalkEntry[]): RowInfo[] {
     lockedAbove: ancestors.some((a) => a.locked === true),
     ySort: isBranch(node) && effectiveYSort(node, []) ? 'own' : (isBranch(node) || node.type === 'picture') && effectiveYSort(node, ancestors) ? 'inherited' : false,
     pictureGroup: isBranch(node) && node.pickAsOne === true,
+    inArea: ancestors[ancestors.length - 1]?.type === 'area',
   }))
 }
 
@@ -320,7 +321,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
               <EntityGlyph entity={entity} />
             </span>
           ) : node.type === 'collisionTiles' || node.type === 'collisionShape' ? (
-            <CollisionItemIcon item={{ kind: node.type === 'collisionTiles' ? 'tiles' : 'shape', closed: node.type === 'collisionShape' ? node.closed : undefined }} className="text-red-300" />
+            <CollisionItemIcon item={{ kind: node.type === 'collisionTiles' ? 'tiles' : 'shape', closed: node.type === 'collisionShape' ? node.closed : undefined }} className={info.inArea ? 'text-sky-300' : 'text-red-300'} />
           ) : (
             <NodeIcon node={node} />
           )}
@@ -861,8 +862,8 @@ export function SceneTree() {
       onClick: (e, node) => {
         e.stopPropagation()
         if (node.type === 'collisionTiles' || node.type === 'collisionShape') {
-          // A collision item picks its layer and becomes the item the Collision panel paints into / edits.
-          const owner = sceneIndex(nodesRef.current).byId.get(node.id)?.ancestors.find((a) => a.type === 'collision')
+          // A collision item picks its StaticBody (or entity Area) and becomes the item the Collision panel paints into / edits.
+          const owner = sceneIndex(nodesRef.current).byId.get(node.id)?.ancestors.findLast((a) => a.type === 'collision' || a.type === 'area')
           if (owner) selectNode(owner.id)
           pickCollisionItem(
             node.type === 'collisionTiles'
