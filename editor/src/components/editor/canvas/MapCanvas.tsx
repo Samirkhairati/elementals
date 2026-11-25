@@ -1,7 +1,7 @@
 import { usePolygonEdit } from '@/lib/polygonEditStore'
 import type { SelectMode } from '@/lib/sceneSelection'
 import type { ImageDrag } from './konva/imageDrag'
-import React, { useCallback, useMemo, useRef } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef } from 'react'
 import type Konva from 'konva'
 import { useMapLookPass } from '@/lib/look/useMapLookPass'
 import type { ImagePick } from '@/lib/graphicAssets'
@@ -37,7 +37,7 @@ import { CanvasContextMenu } from './CanvasContextMenu'
 import { CanvasNavigator, type ViewportHandle } from './CanvasNavigator'
 import { PendingEntityPlacement } from '@/hooks/editor/useEntityPlacement'
 import { useCanvasView } from '@/hooks/editor/canvas/canvasView'
-import { isBranch, ownLook, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
+import { isBranch, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { useEditorSelector, type EditorContextValue } from '@/components/editor/layout/EditorContext'
@@ -257,6 +257,29 @@ export function MapCanvas({
   const entityVisuals = useRef<Visuals>({ hoverId: null, dragId: null, dragX: 0, dragY: 0 })
   // The image being dragged, drawn at the mouse by the image layer itself (see KonvaImageItems).
   const imageDrag = useRef<ImageDrag | null>(null)
+  // While a Node or an entity is dragged, the pictures and entities inside it are drawn moved by the same amount.
+  const carryIndex = useRef(index)
+  useEffect(() => {
+    carryIndex.current = index
+  }, [index])
+  const carried = useRef<{ id: string; entities: ReadonlySet<string>; pictures: readonly string[] } | null>(null)
+  const onCarry = useCallback((id: string | null, dx: number, dy: number) => {
+    if (id === null) {
+      carried.current = null
+      entityVisuals.current.carry = null
+      if (imageDrag.current?.id === '') imageDrag.current = null
+      return
+    }
+    if (carried.current?.id !== id) {
+      const node = carryIndex.current.byId.get(id)?.node
+      const inside = node ? walk([node]).slice(1).map((e) => e.node) : []
+      carried.current = { id, entities: new Set(inside.filter((n) => n.type === 'entity').map((n) => n.id)), pictures: inside.filter((n) => n.type === 'picture').map((n) => n.id) }
+    }
+    const { entities: ids, pictures } = carried.current
+    entityVisuals.current.carry = ids.size ? { ids, dx, dy } : null
+    // An empty id: no picture of its own is dragged, only these move along.
+    if (pictures.length) imageDrag.current = { id: '', x: 0, y: 0, along: { ids: pictures, dx, dy } }
+  }, [])
 
   const activeLayer = useMemo(() => index.byId.get(activeLayerId ?? '')?.node ?? null, [index, activeLayerId])
   // A Node is the "image layer" of the sprites inside it: while it is active they can be picked and placed.
@@ -423,6 +446,7 @@ export function MapCanvas({
               <KonvaEntities
                 part="hits"
                 visuals={entityVisuals}
+                onCarry={onCarry}
                 entities={entities}
                 selectedEntityId={selectedEntityId}
                 setSelectedEntityId={setSelectedEntityId || (() => {})}
@@ -441,6 +465,7 @@ export function MapCanvas({
                 locked={!!activeLayer && lockedNode(index, activeLayer.id)}
                 snapToGrid={snapToGrid}
                 moveNode={moveEntity || (() => {})}
+                onCarry={onCarry}
               />
 
               {/* The selected entity's area with its resize handles (above the entities' own handles, so a handle wins) */}

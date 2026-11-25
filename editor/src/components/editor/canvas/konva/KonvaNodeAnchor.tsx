@@ -1,5 +1,6 @@
 // The anchor of the active plain Node (a `group`) on the canvas, like Godot's origin handle: a cross to grab and drag.
-// Dragging moves the Node and everything inside it (Alt: only the anchor, the children stay where they are), snapped to
+// Dragging moves the Node and everything inside it (shown moving while the drag lasts; Alt: only the anchor, the children
+// stay where they are), snapped to
 // the tile anchor with the magnet on. Entities draw their own anchors (KonvaEntities); sprites are moved by their handles.
 
 import React from 'react'
@@ -7,7 +8,7 @@ import { Group, Shape } from 'react-konva'
 import type { GroupNode } from '../../../../../../shared/sceneTree'
 import { TILE_RECT_LOCAL } from '@/lib/entityVisuals'
 import { snapEntityAnchor } from '@/lib/entitySnap'
-import { setStageCursor } from '../canvasUtils'
+import { redrawStage, setStageCursor } from '../canvasUtils'
 import { drawAnchorCross, drawLabel } from './entityDraw'
 
 interface KonvaNodeAnchorProps {
@@ -15,9 +16,11 @@ interface KonvaNodeAnchorProps {
   snapToGrid: boolean
   locked: boolean
   moveNode: (id: string, x: number, y: number, carry: boolean) => void
+  /** Shows what the Node holds moving with it while it is dragged (`null` = the drag is over, or only the anchor moves). */
+  onCarry?: (id: string | null, dx: number, dy: number) => void
 }
 
-export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapToGrid, locked, moveNode }: KonvaNodeAnchorProps) {
+export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapToGrid, locked, moveNode, onCarry }: KonvaNodeAnchorProps) {
   if (!node) return null
   const x = node.x ?? 0
   const y = node.y ?? 0
@@ -35,12 +38,15 @@ export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapT
         e.cancelBubble = true
         const p = snap(e.target.x(), e.target.y())
         e.target.position(p)
+        onCarry?.(e.evt.altKey ? null : node.id, p.x - x, p.y - y)
+        redrawStage(e.target.getStage())
       }}
       onDragEnd={(e) => {
         e.cancelBubble = true
         const p = snap(e.target.x(), e.target.y())
         e.target.position(p)
         setStageCursor(e.target.getStage(), 'move')
+        onCarry?.(null, 0, 0)
         if (p.x !== x || p.y !== y) moveNode(node.id, p.x, p.y, !e.evt.altKey)
       }}
       onMouseEnter={(e) => setStageCursor(e.target.getStage(), locked ? 'not-allowed' : 'move')}

@@ -56,6 +56,8 @@ interface KonvaEntitiesProps {
   view: CanvasViewSettings
   /** Double-click on an entity that has an Event. */
   onOpenEvent?: (entityId: string) => void
+  /** Shows what a dragged entity holds moving with it (see KonvaEntityNode). */
+  onCarry?: (id: string | null, dx: number, dy: number) => void
   /**
    * The entities can be drawn in several places of the canvas: the sprites sit in the tree's draw order where the entities
    * are, the editing overlays (areas, selection, badges, labels) go on top of everything so they stay readable. The parts
@@ -122,6 +124,15 @@ export interface Visuals {
   dragId: string | null
   dragX: number
   dragY: number
+  /** What a dragged Node or entity carries (the entities inside it), moved by the same amount while the drag lasts. */
+  carry?: { ids: ReadonlySet<string>; dx: number; dy: number } | null
+}
+
+/** Where an entity is drawn right now: at the mouse while dragged, moved along while a Node or entity holding it is. */
+export function drawnAnchor(v: Visuals, id: string, x: number, y: number): { x: number; y: number } {
+  if (id === v.dragId) return { x: v.dragX, y: v.dragY }
+  if (v.carry?.ids.has(id)) return { x: x + v.carry.dx, y: y + v.carry.dy }
+  return { x, y }
 }
 
 // ── one entity ──────────────────────────────────────────────────────────────────────────────────
@@ -141,6 +152,8 @@ interface KonvaEntityNodeProps {
   moveEntity: (id: string, x: number, y: number, carry: boolean) => void
   onRightClickEntity?: (entity: EntityData, clientX: number, clientY: number) => void
   onOpenEvent?: (entityId: string) => void
+  /** Shows what the dragged entity holds moving with it (`null` = the drag is over, or only the anchor moves). */
+  onCarry?: (id: string | null, dx: number, dy: number) => void
 }
 
 const KonvaEntityNode = React.memo(function KonvaEntityNode({
@@ -156,6 +169,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
   moveEntity,
   onRightClickEntity,
   onOpenEvent,
+  onCarry,
 }: KonvaEntityNodeProps) {
   const { entity, bounds } = info
   const sprite = entity.components.Sprite
@@ -191,6 +205,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
         e.target.y(p.y)
         visuals.current.dragX = p.x
         visuals.current.dragY = p.y
+        onCarry?.(e.evt.altKey ? null : entity.id, p.x - entity.x, p.y - entity.y)
         redrawStage(e.target.getStage())
       }}
       onDragEnd={(e) => {
@@ -199,6 +214,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
         e.target.x(p.x)
         e.target.y(p.y)
         visuals.current.dragId = null
+        onCarry?.(null, 0, 0)
         setStageCursor(e.target.getStage(), 'move')
         moveEntity(entity.id, p.x, p.y, !e.evt.altKey)
       }}
@@ -258,9 +274,10 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
           const stage = shape.getStage()
           const parent = shape.getParent()
           // Drawn apart from its grab area, the sprite follows a drag through the shared visuals.
-          const dragging = mode === 'draw' && visuals.current.dragId === entity.id
-          const dx = dragging ? visuals.current.dragX - entity.x : 0
-          const dy = dragging ? visuals.current.dragY - entity.y : 0
+          const at = mode === 'draw' ? drawnAnchor(visuals.current, entity.id, entity.x, entity.y) : entity
+          const dx = at.x - entity.x
+          const dy = at.y - entity.y
+          const dragging = dx !== 0 || dy !== 0
           ctx.save()
           if (dragging) ctx.translate(dx, dy)
           if (stage && parent) {
@@ -307,6 +324,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
   onOpenEvent,
   part = 'all',
   visuals: sharedVisuals,
+  onCarry,
 }: KonvaEntitiesProps) {
   const imagesVersion = useSpriteImagesVersion()
   const ownVisuals = useRef<Visuals>({ hoverId: null, dragId: null, dragX: 0, dragY: 0 })
@@ -338,6 +356,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             moveEntity={moveEntity}
             onRightClickEntity={onRightClickEntity}
             onOpenEvent={onOpenEvent}
+            onCarry={onCarry}
           />
         )
       })}
@@ -362,8 +381,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
           for (let i = 0; i < infos.length; i++) {
             const info = infos[i]
             if (info.id === selectedEntityId) continue
-            const ax = info.id === v.dragId ? v.dragX : info.entity.x
-            const ay = info.id === v.dragId ? v.dragY : info.entity.y
+            const { x: ax, y: ay } = drawnAnchor(v, info.id, info.entity.x, info.entity.y)
             const f = info.area
             if (f && !(ax + f.x + f.w < left || ax + f.x > right || ay + f.y + f.h < top || ay + f.y > bottom)) {
               drawFootprint(ctx, ax + f.x, ay + f.y, f.w, f.h, info.rgb, s, false, info.poly && { ...info.poly, ax, ay })
@@ -379,8 +397,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
 
           // 3) selection: frame, prominent footprint, wander ring, anchor
           if (selected) {
-            const ax = v.dragId === selected.id ? v.dragX : selected.entity.x
-            const ay = v.dragId === selected.id ? v.dragY : selected.entity.y
+            const { x: ax, y: ay } = drawnAnchor(v, selected.id, selected.entity.x, selected.entity.y)
             if (selected.controller === 'wander') drawWanderRing(ctx, ax, ay, selected.wanderRadius, s)
             drawSelectionFrame(ctx, translateRect(selected.bounds, ax, ay), s)
             const f = selected.area
@@ -395,8 +412,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
               const isSel = info.id === selectedEntityId
               const showMove = isSel && info.controller !== null && info.controller !== 'none'
               if (!info.hasEvent && !showMove) continue
-              const ax = info.id === v.dragId ? v.dragX : info.entity.x
-              const ay = info.id === v.dragId ? v.dragY : info.entity.y
+              const { x: ax, y: ay } = drawnAnchor(v, info.id, info.entity.x, info.entity.y)
               const b = info.bounds
               if (ax + b.x + b.w < left || ax + b.x > right || ay + b.y + b.h < top || ay + b.y > bottom) continue
               let bx = ax + b.x + b.w - 12 / s
@@ -416,8 +432,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             const isSel = info.id === selectedEntityId
             const isHover = info.id === v.hoverId && v.dragId === null
             if (!isSel && !isHover && !labelAll) continue
-            const ax = info.id === v.dragId ? v.dragX : info.entity.x
-            const ay = info.id === v.dragId ? v.dragY : info.entity.y
+            const { x: ax, y: ay } = drawnAnchor(v, info.id, info.entity.x, info.entity.y)
             const b = info.bounds
             if (ax + b.x + b.w < left || ax + b.x > right || ay + b.y + b.h < top || ay + b.y > bottom) continue
             drawLabel(ctx, info.entity.name, ax + b.x + b.w / 2, ay + b.y, s, isSel ? 'selected' : isHover ? 'hover' : 'plain')
