@@ -346,7 +346,7 @@ export function PropertiesPanel() {
             </>
           )}
           {entity && (
-            <Field label="Depth" info="Game depth of its AnimatedSprite among the characters: higher draws on top; equal depths sort by y">
+            <Field label="Depth" info="Where this entity draws among the characters in the game (the player is 20): higher draws on top, equal depths sort by feet. It applies to its AnimatedSprite and, when it has none, to its y-sorted sprites. Plain Nodes use Z-index and YSort instead">
               <NumberField
                 value={typeof entity.components.Transform?.depth === 'number' ? entity.components.Transform.depth : 10}
                 integer

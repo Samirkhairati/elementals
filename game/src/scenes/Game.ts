@@ -159,7 +159,7 @@ export class Game extends Scene {
     this.world.addSystem(this.triggerSystem);
     this.world.addSystem(this.animationSystem);
     this.world.addSystem(this.renderBridgeSystem);
-    this.world.addSystem(new AttachedImagesSystem({ items: () => this.imageLayers.items, spriteDepth: (e) => this.renderBridgeSystem.getSprite(e)?.depth }));
+    this.world.addSystem(new AttachedImagesSystem({ items: () => this.imageLayers.items, spriteDepth: (e) => this.renderBridgeSystem.getSprite(e)?.depth, sortDepth: (d, y, box) => this.imageLayers.ySort.entityDepth(d, y, box) }));
 
     // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.
     this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins) });

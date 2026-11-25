@@ -1,6 +1,8 @@
 // Pictures inside an entity (the export gives them a `parent`) travel with it: each frame they keep the offset from
 // the entity's anchor they had when the map loaded, turn with the entity's sprite and hide while it is hidden. When the
 // entity has a sprite they draw just above it (in their own order), so a hat stays on the head however the NPC sorts.
+// An entity without a sprite (a building made an entity) has nothing to draw above: its y-sorted pictures then sort
+// among the characters by their own feet at the entity's depth, like a character standing there.
 
 import { System } from "@/ecs/System";
 import type { World } from "@/ecs/World";
@@ -9,6 +11,7 @@ import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { entitiesById, entityShown, rotateAround } from "@/ecs/systems/ParentFollowSystem";
 import type { ImageObject, ImageObjectDef } from "./imageLayers";
+import type { DepthRect } from "@/ecs/depth";
 
 /** Depth steps above the parent's sprite, one per attached picture (far below the gap between two depths in use). */
 const DEPTH_STEP = 1e-4;
@@ -29,6 +32,17 @@ export interface AttachedImagesOptions {
   items: () => readonly { image: ImageObject; def: ImageObjectDef }[];
   /** The depth of an entity's drawn sprite, when it has one (RenderBridgeSystem). */
   spriteDepth?: (entity: Entity) => number | undefined;
+  /** Depth of something at Transform `depth` standing at `y` among the characters (RenderBridgeSystem's y-sorting). */
+  sortDepth?: (depth: number, y: number, box: DepthRect) => number;
+}
+
+/** The box a picture covers with its origin at (x, y). */
+function imageBox(image: ImageObject, def: ImageObjectDef, x: number, y: number): DepthRect {
+  const w = image.width * def.scale;
+  const h = image.height * def.scale;
+  const left = x - (image.originX ?? def.originX) * w;
+  const top = y - (image.originY ?? def.originY) * h;
+  return { left, top, right: left + w, bottom: top + h };
 }
 
 /**
@@ -80,6 +94,9 @@ export class AttachedImagesSystem extends System {
       const base = this.options.spriteDepth?.(parent);
       if (base !== undefined) {
         const depth = base + DEPTH_STEP * (a.order + 1);
+        if (a.image.depth !== depth) a.image.setDepth(depth);
+      } else if (a.def.ySort && this.options.sortDepth) {
+        const depth = this.options.sortDepth(t.depth, p.y, imageBox(a.image, a.def, p.x, p.y)) + DEPTH_STEP * a.order;
         if (a.image.depth !== depth) a.image.setDepth(depth);
       }
     }

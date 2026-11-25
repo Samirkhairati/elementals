@@ -156,6 +156,30 @@ describe("entities and pictures travel with the entity they sit in", () => {
     expect(items[0].image.visible).toBe(false);
   });
 
+  it("an entity without a sprite y-sorts its pictures by their own feet at the entity's depth", () => {
+    const building = {
+      id: "gym",
+      type: "entity",
+      name: "Gym",
+      x: 80,
+      y: 96,
+      components: { Transform: { x: 80, y: 96, depth: 20 } },
+      children: [
+        { id: "gym-pic", type: "picture", name: "Gym", graphicId: "gym.png", x: 80, y: 128, children: [] },
+        { id: "ys", type: "ySort", name: "YSort" },
+      ],
+    };
+    const raw = exportMap([{ id: "g", type: "group", name: "Town", children: [building] }]);
+    const world = new World();
+    hydrateMapEntities(world, raw.entities, { sprites: testSprites(), warn: () => {} });
+    const items = readImageObjects(raw).map((def) => ({ image: new FakeImage(def.x, def.y), def }));
+    const asked: number[] = [];
+    world.addSystem(new AttachedImagesSystem({ items: () => items, sortDepth: (d, y) => (asked.push(y), d + y / 1000) }));
+    world.update(16);
+    expect(asked).toEqual([128]); // its own feet, not the entity's anchor
+    expect(items[0].image.depth).toBeCloseTo(20.128);
+  });
+
   it("a whole chain moves in one frame, parents first", () => {
     const deep = npc();
     (deep.children[2] as { children: object[] }).children.push({
