@@ -39,9 +39,11 @@ import { sceneIndex } from '@/lib/sceneIndex'
 import { NO_SELECTION, pruneSelection, selectNode, type SelectMode } from '@/lib/sceneSelection'
 import { collisionLayerLike, insertNode, isBranch, isContainer, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
 import { getCanvasViewRect } from '@/lib/look/lookView'
-import { nextTileGroupName } from '../../../../shared/collisionLayers'
+import { moveTileGroup, nextTileGroupName } from '../../../../shared/collisionLayers'
 import type { CollisionShape } from '../../../../shared/collisionShapes'
 import { useImageItems } from './useImageItems'
+import { canvasToolStore, toolContextOf, toolIn, useCanvasTools } from '@/lib/canvasTools'
+import { usePolygonEdit } from '@/lib/polygonEditStore'
 import type { SceneTreeApi } from './useSceneTree'
 
 const newId = () => crypto.randomUUID()
@@ -64,7 +66,6 @@ export function useLayerManager(tree: SceneTreeApi) {
   /** The node the last "new layer / group" made (and how many were made), so the list can open its name for typing. */
   const [justCreatedLayer, setJustCreatedLayer] = useState<{ id: string; n: number } | null>(null)
   const [tileSelection, setTileSelection] = useState<TileSelection | null>(null)
-  const [activeTool, setActiveTool] = useState<ActiveTool>('brush')
   const [paintMode, setPaintMode] = useState<PaintMode>('discontinuous')
   const [isPainting, setIsPainting] = useState(false)
   const [paintStartPos, setPaintStartPos] = useState<{ x: number; y: number } | null>(null)
@@ -73,6 +74,13 @@ export function useLayerManager(tree: SceneTreeApi) {
   const images = useImageItems(tree)
 
   const { activeLayerId, selectedLayerIds } = view
+
+  // ── Map tools: the selected node decides which tools there are, and each kind of node remembers its own ──
+  const colliderEditing = usePolygonEdit().colliderEntityId !== null
+  const toolContext = useMemo(() => toolContextOf(index, view.primaryId, activeLayerId, colliderEditing), [index, view.primaryId, activeLayerId, colliderEditing])
+  const activeTool = toolIn(useCanvasTools(), toolContext)
+  /** Uses `tool` for the selected kind of node; a tool that makes no sense for it (a brush on a Node) is ignored. */
+  const setActiveTool = useCallback((tool: ActiveTool) => canvasToolStore.set(toolContext, tool), [toolContext])
 
   /** Activating a layer drops the multi-selection (use `select` with a mode to extend it). `null` clears the selection. */
   const setActiveLayerId = useCallback(
@@ -269,6 +277,19 @@ export function useLayerManager(tree: SceneTreeApi) {
     [commit]
   )
 
+  /** Moves a tiles item of a collision layer by whole tiles (one undo step); the move stops at the map's edge. */
+  const moveCollisionTiles = useCallback(
+    (layerId: string, groupId: string, dCol: number, dRow: number, width: number, height: number) => {
+      commit((prev) => {
+        const layer = sceneIndex(prev).byId.get(layerId)?.node
+        if (layer?.type !== 'collision') return prev
+        const moved = moveTileGroup(collisionLayerLike(layer), groupId, dCol, dRow, width, height)
+        return moved.dCol === 0 && moved.dRow === 0 ? prev : patchNode(prev, layerId, { data: moved.data })
+      })
+    },
+    [commit]
+  )
+
   /** Deletes nodes and what is inside them in one undo step; selection ids that are gone are dropped. */
   const deleteNodesById = useCallback(
     (ids: readonly string[]) => {
@@ -413,6 +434,7 @@ export function useLayerManager(tree: SceneTreeApi) {
     setTileSelection,
     activeTool,
     setActiveTool,
+    toolContext,
     paintMode,
     setPaintMode,
     isPainting,
@@ -436,6 +458,7 @@ export function useLayerManager(tree: SceneTreeApi) {
     rotateNodeTo,
     setNodeTagOf,
     setCollisionShapes,
+    moveCollisionTiles,
     toggleNodeVisibility,
     toggleNodeLock,
     setNodeYSort,

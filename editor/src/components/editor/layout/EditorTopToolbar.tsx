@@ -18,7 +18,17 @@ import {
   Zap,
   Lock,
   LockOpen,
+  Move,
+  LocateFixed,
+  Hand,
+  PenTool,
+  MousePointer2,
+  Pipette,
 } from 'lucide-react'
+import type { ActiveTool } from '@/types/editor'
+import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
+import { describeBindings } from '@/lib/shortcuts'
+import { useBindings } from '@/store/shortcutStore'
 import { useEditorSelector, type EditorContextValue } from './EditorContext'
 import { ShortcutsDialog } from '../dialogs/ShortcutsDialog'
 import { GridSettingsPanel } from './GridSettingsPanel'
@@ -40,6 +50,7 @@ const selectToolbar = (c: EditorContextValue) => ({
   handleUndo: c.handleUndo,
   handleRedo: c.handleRedo,
   activeTool: c.activeTool,
+  toolContext: c.toolContext ?? 'tiles',
   setActiveTool: c.setActiveTool,
   paintMode: c.paintMode,
   setPaintMode: c.setPaintMode,
@@ -102,6 +113,22 @@ function ClipToMapIcon() {
   )
 }
 
+const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
+  move: <Move />,
+  anchor: <LocateFixed />,
+  hand: <Hand />,
+  pen: <PenTool />,
+  points: <MousePointer2 />,
+  picker: <Pipette />,
+  brush: <Brush />,
+  eraser: <Eraser />,
+  rectangle: <Square />,
+  bucket: <PaintBucket />,
+}
+
+/** Tools that sit together in the toolbar (a thin line between the runs): picking, shapes, painting, the view. */
+const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor'], ['points', 'pen'], ['brush', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
+
 const VIEW_TOGGLES: { key: Exclude<CanvasViewToggle, 'lockImages'>; title: string; icon: React.ReactNode }[] = [
   { key: 'sprites', title: 'Sprites: draw real graphics (off: placeholder tiles)', icon: <ImageIcon /> },
   { key: 'labels', title: 'Labels: names of all entities when zoomed in', icon: <Type /> },
@@ -112,6 +139,7 @@ const VIEW_TOGGLES: { key: Exclude<CanvasViewToggle, 'lockImages'>; title: strin
 function MapToolbar() {
   const ctx = useEditorSelector(selectToolbar)
   const view = useCanvasView()
+  const bindings = useBindings()
   const [infoOpen, setInfoOpen] = useState(false)
   const [gridPanel, setGridPanel] = useState<{ left: number; top: number } | null>(null)
 
@@ -119,11 +147,19 @@ function MapToolbar() {
   const canUndo = hasActiveMap && ctx.historyIndex > 0
   const canRedo = hasActiveMap && ctx.historyIndex < ctx.historyLength - 1
 
-  const tool = (t: Parameters<typeof ctx.setActiveTool>[0], title: string, icon: React.ReactNode) => (
-    <ToolButton title={title} disabled={!hasActiveMap} active={ctx.activeTool === t} onClick={() => ctx.setActiveTool(t)}>
-      {icon}
-    </ToolButton>
-  )
+  // Only the tools that make sense for the selected node (lib/canvasTools), in runs.
+  const offered = CONTEXT_TOOLS[ctx.toolContext]
+  const runs = TOOL_RUNS.map((run) => run.filter((t) => offered.includes(t))).filter((run) => run.length > 0)
+  const tool = (t: ActiveTool) => {
+    const info = TOOL_INFO[t]
+    const keys = describeBindings(info.shortcut, bindings)
+    return (
+      <ToolButton key={t} title={`${info.label}${keys ? ` (${keys})` : ''}: ${info.hint}`} label={`${info.label} Tool`} disabled={!hasActiveMap} active={ctx.activeTool === t} onClick={() => ctx.setActiveTool(t)}>
+        {TOOL_ICONS[t]}
+      </ToolButton>
+    )
+  }
+  const showPaintModes = ctx.toolContext === 'tiles' && usesPaintMode(ctx.activeTool)
 
   return (
     <div className="flex h-full w-full items-center justify-between gap-3 px-3">
@@ -155,16 +191,23 @@ function MapToolbar() {
 
         <Divider />
 
-        <ToolGroup label="Tools">
-          {tool('brush', 'Brush Tool (B)', <Brush />)}
-          {tool('eraser', 'Eraser Tool (E)', <Eraser />)}
-          {tool('rectangle', 'Rectangle Fill Tool (M)', <Square />)}
-          {tool('bucket', 'Paint Bucket Tool (G)', <PaintBucket />)}
-        </ToolGroup>
+        <div className="flex items-center gap-1.5">
+          <span className="text-ed-label uppercase tracking-wide text-muted-foreground" data-testid="tool-context">
+            {CONTEXT_LABELS[ctx.toolContext].replace(/ tools$/, '')}
+          </span>
+          <ToolGroup label={CONTEXT_LABELS[ctx.toolContext]}>
+            {runs.map((run, i) => (
+              <React.Fragment key={run[0]}>
+                {i > 0 && <div className="mx-0.5 h-4 w-px bg-border/60" />}
+                {run.map(tool)}
+              </React.Fragment>
+            ))}
+          </ToolGroup>
+        </div>
 
-        <Divider />
+        {showPaintModes && <Divider />}
 
-        <ToolGroup label="Paint mode">
+        {showPaintModes && <ToolGroup label="Paint mode">
           <ToolButton title="Discontinuous Mode (Single Stamp)" disabled={!hasActiveMap} active={ctx.paintMode === 'discontinuous'} onClick={() => ctx.setPaintMode('discontinuous')}>
             <Stamp />
           </ToolButton>
@@ -174,7 +217,7 @@ function MapToolbar() {
           <ToolButton title="Random Mode (Random Tile from Selection)" disabled={!hasActiveMap} active={ctx.paintMode === 'random'} onClick={() => ctx.setPaintMode('random')}>
             <Shuffle />
           </ToolButton>
-        </ToolGroup>
+        </ToolGroup>}
 
         <Divider />
 
@@ -207,9 +250,9 @@ function MapToolbar() {
           ))}
         </ToolGroup>
 
-        <Divider />
+        {ctx.toolContext === 'node' && <Divider />}
 
-        <ToolGroup label="Pictures">
+        {ctx.toolContext === 'node' && <ToolGroup label="Pictures">
           <ToolButton
             title={view.lockImages ? 'Pictures locked to their layer: a picture can only be picked while its own layer is selected. Click to allow picking any picture.' : 'Pictures unlocked: while no layer or a picture layer is selected, any picture can be picked. Click to lock them to their own layer.'}
             label="Lock pictures to their layer"
@@ -218,7 +261,7 @@ function MapToolbar() {
           >
             {view.lockImages ? <Lock /> : <LockOpen />}
           </ToolButton>
-        </ToolGroup>
+        </ToolGroup>}
 
         <Divider />
 

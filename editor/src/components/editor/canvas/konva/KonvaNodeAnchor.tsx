@@ -18,9 +18,11 @@ interface KonvaNodeAnchorProps {
   moveNode: (id: string, x: number, y: number, carry: boolean) => void
   /** Shows what the Node holds moving with it while it is dragged (`null` = the drag is over, or only the anchor moves). */
   onCarry?: (id: string | null, dx: number, dy: number) => void
+  /** The Move anchor tool: a drag moves only the anchor, as with Alt held. */
+  anchorOnly?: boolean
 }
 
-export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapToGrid, locked, moveNode, onCarry }: KonvaNodeAnchorProps) {
+export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapToGrid, locked, moveNode, onCarry, anchorOnly = false }: KonvaNodeAnchorProps) {
   if (!node) return null
   const x = node.x ?? 0
   const y = node.y ?? 0
@@ -38,7 +40,7 @@ export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapT
         e.cancelBubble = true
         const p = snap(e.target.x(), e.target.y())
         e.target.position(p)
-        onCarry?.(e.evt.altKey ? null : node.id, p.x - x, p.y - y)
+        onCarry?.(e.evt.altKey || anchorOnly ? null : node.id, p.x - x, p.y - y)
         redrawStage(e.target.getStage())
       }}
       onDragEnd={(e) => {
@@ -47,7 +49,7 @@ export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapT
         e.target.position(p)
         setStageCursor(e.target.getStage(), 'move')
         onCarry?.(null, 0, 0)
-        if (p.x !== x || p.y !== y) moveNode(node.id, p.x, p.y, !e.evt.altKey)
+        if (p.x !== x || p.y !== y) moveNode(node.id, p.x, p.y, !(e.evt.altKey || anchorOnly))
       }}
       onMouseEnter={(e) => setStageCursor(e.target.getStage(), locked ? 'not-allowed' : 'move')}
       onMouseLeave={(e) => setStageCursor(e.target.getStage(), '')}

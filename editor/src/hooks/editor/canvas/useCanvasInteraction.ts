@@ -1,4 +1,4 @@
-import { polygonEditStore } from '@/lib/polygonEditStore'
+import { isPaintTool } from '@/lib/canvasTools'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { createValueStore } from '@/lib/valueStore'
 import type { ImagePick } from '@/lib/graphicAssets'
@@ -336,8 +336,8 @@ export function useCanvasInteraction({
       shiftSecondaryRef.current = secondary && e.evt.button === 0
       const button = secondary ? 2 : e.evt.button
 
-      // Middle-click OR Space + Left-click pan start
-      if (e.evt.button === 1 || (e.evt.button === 0 && isSpaceDownRef.current)) {
+      // Middle-click, Space + left-click or the Hand tool: pan
+      if (e.evt.button === 1 || (e.evt.button === 0 && (isSpaceDownRef.current || activeToolRef.current === 'hand'))) {
         startPan(e.evt.clientX, e.evt.clientY)
         setIsPanning(true)
         return
@@ -435,8 +435,12 @@ export function useCanvasInteraction({
         return
       }
 
-      // A collision layer with the Shape brush: the shape editor (KonvaShapes) takes the clicks, nothing is painted.
-      if (activeLayer?.type === 'collision' && polygonEditStore.get().brush === 'shape') return
+      // Only the paint tools paint: the picker takes the tile under the pointer, Move / Pen / Edit points leave the tiles
+      // alone (on a collision layer the shape editor, KonvaShapes, takes their clicks).
+      if (!isPaintTool(activeToolRef.current)) {
+        if (button === 0 && activeToolRef.current === 'picker' && isInside) sampleSingleTile(x, y)
+        return
+      }
 
       // Left-click tools on tilemap
       if (button === 0) {
@@ -490,6 +494,7 @@ export function useCanvasInteraction({
       cancelImagePlacement,
       clearImageSelection,
       worldPixel,
+      sampleSingleTile,
     ]
   )
 

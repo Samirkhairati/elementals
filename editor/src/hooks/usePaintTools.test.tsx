@@ -78,7 +78,7 @@ describe('usePaintTools (StrictMode)', () => {
 
   it('on a collision layer new cells join the picked tiles item (a new one when none is picked); old cells keep theirs', () => {
     const marker = { tilesetId: '__collision__', x: 0, y: 0 }
-    polygonEditStore.set({ selectedShapeId: null, brush: 'tiles' })
+    polygonEditStore.set({ selectedShapeId: null })
     const { result } = setup({
       layer: { type: 'collision', data: { 0: marker }, children: [{ id: 'tiles', type: 'collisionTiles', name: 'Tiles' }] },
       selection: null,

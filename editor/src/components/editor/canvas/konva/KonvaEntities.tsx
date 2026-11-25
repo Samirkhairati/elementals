@@ -58,6 +58,8 @@ interface KonvaEntitiesProps {
   onOpenEvent?: (entityId: string) => void
   /** Shows what a dragged entity holds moving with it (see KonvaEntityNode). */
   onCarry?: (id: string | null, dx: number, dy: number) => void
+  /** The Move anchor tool: a drag moves only the anchor, as with Alt held. */
+  anchorOnly?: boolean
   /**
    * The entities can be drawn in several places of the canvas: the sprites sit in the tree's draw order where the entities
    * are, the editing overlays (areas, selection, badges, labels) go on top of everything so they stay readable. The parts
@@ -154,6 +156,8 @@ interface KonvaEntityNodeProps {
   onOpenEvent?: (entityId: string) => void
   /** Shows what the dragged entity holds moving with it (`null` = the drag is over, or only the anchor moves). */
   onCarry?: (id: string | null, dx: number, dy: number) => void
+  /** Drags move only the anchor (the Move anchor tool), as with Alt held. */
+  anchorOnly?: boolean
 }
 
 const KonvaEntityNode = React.memo(function KonvaEntityNode({
@@ -170,6 +174,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
   onRightClickEntity,
   onOpenEvent,
   onCarry,
+  anchorOnly = false,
 }: KonvaEntityNodeProps) {
   const { entity, bounds } = info
   const sprite = entity.components.Sprite
@@ -205,7 +210,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
         e.target.y(p.y)
         visuals.current.dragX = p.x
         visuals.current.dragY = p.y
-        onCarry?.(e.evt.altKey ? null : entity.id, p.x - entity.x, p.y - entity.y)
+        onCarry?.(e.evt.altKey || anchorOnly ? null : entity.id, p.x - entity.x, p.y - entity.y)
         redrawStage(e.target.getStage())
       }}
       onDragEnd={(e) => {
@@ -216,7 +221,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
         visuals.current.dragId = null
         onCarry?.(null, 0, 0)
         setStageCursor(e.target.getStage(), 'move')
-        moveEntity(entity.id, p.x, p.y, !e.evt.altKey)
+        moveEntity(entity.id, p.x, p.y, !(e.evt.altKey || anchorOnly))
       }}
       onMouseEnter={(e) => {
         visuals.current.hoverId = entity.id
@@ -325,6 +330,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
   part = 'all',
   visuals: sharedVisuals,
   onCarry,
+  anchorOnly = false,
 }: KonvaEntitiesProps) {
   const imagesVersion = useSpriteImagesVersion()
   const ownVisuals = useRef<Visuals>({ hoverId: null, dragId: null, dragX: 0, dragY: 0 })
@@ -357,6 +363,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             onRightClickEntity={onRightClickEntity}
             onOpenEvent={onOpenEvent}
             onCarry={onCarry}
+            anchorOnly={anchorOnly}
           />
         )
       })}

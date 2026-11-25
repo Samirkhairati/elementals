@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, createEvent, fireEvent, screen, within } from '@testing-library/react'
 import { useEditorClipboard } from '@/store/editorClipboard'
 import { polygonEditStore } from '@/lib/polygonEditStore'
+import { canvasToolStore } from '@/lib/canvasTools'
 import { makeEntity, makeGroup, makeImageLayer, makeLayer, makeMap, makePicture } from '@/test/helpers'
 import { renderWithScene } from '@/test/sceneHarness'
 import type { SceneNode } from '../../../../../shared/sceneTree'
@@ -47,7 +48,10 @@ function drag(fromId: string, toId: string, fraction: number) {
 }
 
 afterEach(() => {
-  act(() => polygonEditStore.set({ selectedShapeId: null, brush: 'tiles' }))
+  act(() => {
+    polygonEditStore.set({ selectedShapeId: null })
+    canvasToolStore.reset()
+  })
   useEditorClipboard.setState({ content: null } as never)
 })
 
@@ -163,8 +167,20 @@ describe('SceneTree: selection', () => {
   it('a collision item picks its layer and becomes the item the Collision panel works on', () => {
     setup([{ id: 'c', type: 'collision', name: 'Walls', data: {}, children: [{ id: 'g', type: 'collisionTiles', name: 'Houses' }] } as any])
     fireEvent.click(row('g'))
-    expect(polygonEditStore.get()).toMatchObject({ selectedShapeId: 'g', brush: 'tiles' })
+    expect(polygonEditStore.get()).toMatchObject({ selectedShapeId: 'g' })
     expect(row('g').dataset.selected).toBe('true')
+  })
+
+  it('picking a collision item keeps a tool that works on it and swaps one that does not for Move', () => {
+    setup([{ id: 'c', type: 'collision', name: 'Walls', data: {}, children: [{ id: 'g', type: 'collisionTiles', name: 'Houses' }, { id: 's', type: 'collisionShape', name: 'Hut', points: [{ x: 0, y: 0 }, { x: 9, y: 0 }, { x: 9, y: 9 }], closed: true }] } as any])
+    act(() => canvasToolStore.set('collision', 'brush'))
+    fireEvent.click(row('g'))
+    expect(canvasToolStore.get().collision).toBe('brush')
+    fireEvent.click(row('s'))
+    expect(canvasToolStore.get().collision).toBe('move')
+    act(() => canvasToolStore.set('collision', 'pen'))
+    fireEvent.click(row('g'))
+    expect(canvasToolStore.get().collision).toBe('move')
   })
 })
 

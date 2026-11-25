@@ -66,8 +66,39 @@ describe('EditorTopToolbar', () => {
     expect(getCanvasView().clip).toBe(false)
   })
 
+  it('shows only the tools that fit the selected node', () => {
+    const { unmount } = renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'tiles' }) as any)
+    const names = () => [...screen.getByRole('group', { name: /tools$/ }).querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))
+    expect(names()).toEqual(['Brush Tool', 'Eraser Tool', 'Rectangle fill Tool', 'Paint bucket Tool', 'Tile picker Tool', 'Hand Tool'])
+    expect(screen.getByRole('group', { name: 'Paint mode' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Lock pictures to their layer' })).toBeNull()
+    unmount()
+
+    const r2 = renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'collision', activeTool: 'move' }) as any)
+    expect(names()).toEqual(['Move Tool', 'Edit points Tool', 'Pen Tool', 'Brush Tool', 'Eraser Tool', 'Rectangle fill Tool', 'Paint bucket Tool', 'Hand Tool'])
+    expect(screen.getByRole('button', { name: 'Move Tool' })).toHaveAttribute('aria-pressed', 'true')
+    // Paint modes only matter for tiles from a tileset.
+    expect(screen.queryByRole('group', { name: 'Paint mode' })).toBeNull()
+    expect(screen.getByTestId('tool-context').textContent).toBe('Collision')
+    r2.unmount()
+
+    renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'node', activeTool: 'move' }) as any)
+    expect(names()).toEqual(['Move Tool', 'Move anchor Tool', 'Hand Tool'])
+    expect(screen.queryByRole('button', { name: /Brush Tool/ })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Paint mode' })).toBeNull()
+  })
+
+  it('a tool button asks for that tool, its shortcut in the tooltip', () => {
+    const setActiveTool = vi.fn()
+    renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'collision', activeTool: 'move', setActiveTool }) as any)
+    const pen = screen.getByRole('button', { name: 'Pen Tool' })
+    expect(pen.getAttribute('title')).toMatch(/^Pen \(P\): /)
+    fireEvent.click(pen)
+    expect(setActiveTool).toHaveBeenCalledWith('pen')
+  })
+
   it('has a lock that ties pictures to their own layer (on by default) and can be turned off', () => {
-    renderWithEditor(<EditorTopToolbar />, base() as any)
+    renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'node', activeTool: 'move' }) as any)
     const lock = screen.getByRole('button', { name: 'Lock pictures to their layer' })
     expect(lock).toHaveAttribute('aria-pressed', 'true')
     expect(getCanvasView().lockImages).toBe(true)

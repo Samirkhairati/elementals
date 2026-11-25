@@ -60,6 +60,7 @@ export interface EditorBaseContextValue
       LayerManager,
       | 'activeLayerType'
       | 'activeTool'
+      | 'toolContext'
       | 'paintMode'
       | 'setActiveTool'
       | 'setPaintMode'
@@ -88,6 +89,7 @@ export interface EditorBaseContextValue
       | 'setNodeTagOf'
       | 'addCollisionTiles'
       | 'setCollisionShapes'
+      | 'moveCollisionTiles'
       | 'toggleNodeVisibility'
       | 'toggleNodeLock'
       | 'setNodeYSort'

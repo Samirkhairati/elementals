@@ -1,4 +1,4 @@
-import { usePolygonEdit } from '@/lib/polygonEditStore'
+import { isPaintTool } from '@/lib/canvasTools'
 import type { SelectMode } from '@/lib/sceneSelection'
 import type { ImageDrag } from './konva/imageDrag'
 import React, { useCallback, useEffect, useMemo, useRef } from 'react'
@@ -113,6 +113,8 @@ interface MapCanvasProps {
   setCollisionShapes?: (layerId: string, shapes: readonly CollisionShape[]) => void
   /** Removes an item (tiles item or shape) of the active collision layer. */
   deleteCollisionItem?: (itemId: string) => void
+  /** Moves a tiles item of a collision layer by whole tiles (the Move tool). */
+  moveCollisionTiles?: (layerId: string, groupId: string, dCol: number, dRow: number, width: number, height: number) => void
 }
 
 /** The sprite hosts that are not inside another one of the list (picking a host's handles covers the hosts inside it). */
@@ -169,6 +171,7 @@ export function MapCanvas({
   moveImage,
   setCollisionShapes,
   deleteCollisionItem,
+  moveCollisionTiles,
 }: MapCanvasProps) {
   // Preload and cache tileset image textures
   const images = useTilesetImages(tilesets)
@@ -285,7 +288,8 @@ export function MapCanvas({
   // A Node is the "image layer" of the sprites inside it: while it is active they can be picked and placed.
   const activeImageLayer = activeLayer && isBranch(activeLayer) ? activeLayer : null
   const isImageLayerActive = activeImageLayer !== null
-  const { brush: collisionBrush } = usePolygonEdit()
+  const anchorOnly = activeTool === 'anchor'
+  const handTool = activeTool === 'hand'
   // Entity placement and image placement both need clicks to land on the map, not on pictures.
   const placingAnything = !!pendingImage || !!pendingPlacement
   // Toolbar lock off: while no layer or an image layer is active (never a tile layer: painting wins) any image can be picked.
@@ -337,9 +341,9 @@ export function MapCanvas({
         className={`flex-1 overflow-hidden relative min-w-0 min-h-0 bg-[#1a1a1a] ${
           isPanning
             ? 'cursor-grabbing'
-            : isSpaceDown
+            : isSpaceDown || handTool
               ? 'cursor-grab'
-              : pendingPlacement || pendingImage
+              : pendingPlacement || pendingImage || activeTool === 'picker'
                 ? 'cursor-crosshair'
                 : ''
         }`}
@@ -420,7 +424,7 @@ export function MapCanvas({
                 rectStart={rectStart}
                 rectCurrent={rectCurrent}
                 showGrid={showGrid}
-                paintingEnabled={!isImageLayerActive && !(activeLayer?.type === 'collision' && collisionBrush === 'shape')}
+                paintingEnabled={!isImageLayerActive && isPaintTool(activeTool)}
               />
 
               {/* Pick / drag handles of the active image layer (above the art; the entities' own handles are above these) */}
@@ -436,7 +440,7 @@ export function MapCanvas({
                 moveImage={moveImage || (() => {})}
                 snapToGrid={snapToGrid}
                 spriteAssets={spriteAssets}
-                placing={placingAnything}
+                placing={placingAnything || anchorOnly}
                 dragRef={imageDrag}
                 resizingImageId={resizingImageId}
                 resizeImage={resizeImage}
@@ -447,6 +451,7 @@ export function MapCanvas({
                 part="hits"
                 visuals={entityVisuals}
                 onCarry={onCarry}
+                anchorOnly={anchorOnly}
                 entities={entities}
                 selectedEntityId={selectedEntityId}
                 setSelectedEntityId={setSelectedEntityId || (() => {})}
@@ -466,6 +471,7 @@ export function MapCanvas({
                 snapToGrid={snapToGrid}
                 moveNode={moveEntity || (() => {})}
                 onCarry={onCarry}
+                anchorOnly={anchorOnly}
               />
 
               {/* The selected entity's area with its resize handles (above the entities' own handles, so a handle wins) */}
@@ -485,17 +491,20 @@ export function MapCanvas({
                 view={view}
               />
 
-              {/* Collision shapes of the collision layers, and their editor while one is active with the Shape brush (or an entity's polygon collider is drawn) */}
+              {/* Collision shapes of the collision layers, and their editor while one is active with a shape tool: Move, Edit points, Pen (or an entity's polygon collider is drawn) */}
               <KonvaShapes
                 index={index}
                 activeLayerId={activeLayerId}
                 entities={entities}
                 selectedEntityId={selectedEntityId}
                 mapWidth={activeMap.width}
+                mapHeight={activeMap.height}
+                tool={activeTool}
                 enabled={!!setCollisionShapes}
                 placing={placingAnything}
                 setShapes={setCollisionShapes}
                 deleteItem={deleteCollisionItem}
+                moveTiles={moveCollisionTiles && ((layerId, groupId, dCol, dRow) => moveCollisionTiles(layerId, groupId, dCol, dRow, activeMap.width, activeMap.height))}
                 updateComponentProps={updateComponentProps}
               />
 
@@ -518,6 +527,9 @@ export function MapCanvas({
                 snapToGrid={snapToGrid}
                 spriteAssets={spriteAssets}
               />
+
+              {/* The Hand tool: one cover over everything, so a drag anywhere pans (the stage's mouse-down starts the pan) */}
+              {handTool && <Rect name="hand-cover" x={-100000} y={-100000} width={200000} height={200000} fill="rgba(0,0,0,0)" />}
             </KonvaLayer>
           </Stage>
         ) : (

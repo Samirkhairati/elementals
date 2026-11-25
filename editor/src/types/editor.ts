@@ -118,7 +118,13 @@ export interface TilesetData {
   height?: number
 }
 
-export type ActiveTool = 'brush' | 'eraser' | 'rectangle' | 'bucket'
+/**
+ * What a left click / drag on the map does (lib/canvasTools.ts says which tools each kind of selected node offers):
+ * paint tools (`brush`, `eraser`, `rectangle`, `bucket`), `picker` (take the tile under the pointer), `move` (pick and drag
+ * nodes, shapes or collision tiles), `anchor` (drag a Node's anchor only), `pen` (draw a collision shape), `points`
+ * (edit a shape's points) and `hand` (pan the view).
+ */
+export type ActiveTool = 'brush' | 'eraser' | 'rectangle' | 'bucket' | 'picker' | 'move' | 'anchor' | 'pen' | 'points' | 'hand'
 export type PaintMode = 'discontinuous' | 'continuous' | 'random'
 
 export interface DebugInfo {

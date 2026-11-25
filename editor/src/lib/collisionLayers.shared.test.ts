@@ -5,6 +5,7 @@ import {
   collisionItems,
   hasNewCells,
   migrateCollisionLayers,
+  moveTileGroup,
   nextTileGroupName,
   removeCollisionItem,
   renameCollisionItem,
@@ -137,5 +138,29 @@ describe('exporting collision layers', () => {
     const tiled = convertEditorMapToTiled(map([{ id: 'p', name: 'Shapes', type: 'polygons', visible: true, shapes: [square] }]), [])
     expect(tiled.layers).toHaveLength(1)
     expect(tiled.layers[0].properties).toEqual([{ name: 'kind', type: 'string', value: 'collision' }])
+  })
+})
+
+describe('moveTileGroup', () => {
+  // A 4 x 3 map: item "a" at cells 0 and 1, item "b" at cell 6.
+  const layer = { tileGroups: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], data: { 0: { ...M, group: 'a' }, 1: { ...M, group: 'a' }, 6: { ...M, group: 'b' } } }
+
+  it('moves only the cells of the item by whole tiles', () => {
+    const moved = moveTileGroup(layer, 'a', 1, 1, 4, 3)
+    expect(moved).toMatchObject({ dCol: 1, dRow: 1 })
+    expect(Object.keys(moved.data).map(Number).sort((x, y) => x - y)).toEqual([5, 6])
+    // The moved cell took cell 6: it belongs to "a" now.
+    expect(moved.data[6].group).toBe('a')
+  })
+
+  it('stops at the edge of the map so no cell is lost', () => {
+    const moved = moveTileGroup(layer, 'a', 9, -4, 4, 3)
+    expect(moved).toMatchObject({ dCol: 2, dRow: 0 })
+    expect(Object.keys(moved.data).map(Number).sort((x, y) => x - y)).toEqual([2, 3, 6])
+  })
+
+  it('returns the same data when nothing moves', () => {
+    expect(moveTileGroup(layer, 'a', -1, 0, 4, 3).data).toBe(layer.data)
+    expect(moveTileGroup(layer, 'missing', 1, 0, 4, 3).data).toBe(layer.data)
   })
 })

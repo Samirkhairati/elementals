@@ -69,6 +69,9 @@ describe('EditorPage wiring', () => {
     expect(ctx.entities.map(e => e.name)).toEqual(['Hero'])
     expect(ctx.selectedEntityId).toBe(ctx.entities[0].id)
 
+    // Painting is for the tile layer (an entity selection offers the node tools, not the brush).
+    act(() => ctx.setActiveLayerId(ground().id))
+    expect(ctx.activeTool).toBe('brush')
     act(() => ctx.setTileSelection({ width: 1, height: 1, tiles: [{ tilesetId: 'ts', x: 1, y: 1 }] }))
     act(() => {
       ctx.handlePaint(2, 3)

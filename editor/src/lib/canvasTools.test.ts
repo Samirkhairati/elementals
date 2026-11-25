@@ -1,0 +1,57 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { sceneIndex } from './sceneIndex'
+import { CONTEXT_TOOLS, DEFAULT_TOOLS, canvasToolStore, isPaintTool, isShapeTool, toolContextOf, toolIn } from './canvasTools'
+import type { SceneNode } from '../../../shared/sceneTree'
+
+afterEach(() => canvasToolStore.reset())
+
+const nodes = [
+  { id: 'tiles', type: 'tile', name: 'Ground', data: {}, look: undefined },
+  { id: 'walls', type: 'collision', name: 'Walls', data: {}, children: [{ id: 'g', type: 'collisionTiles', name: 'Tiles' }] },
+  {
+    id: 'node',
+    type: 'group',
+    name: 'Houses',
+    children: [
+      { id: 'pic', type: 'picture', name: 'House', graphicId: 'house.png', x: 0, y: 0, children: [] },
+      { id: 'npc', type: 'entity', name: 'NPC', components: {}, children: [] },
+    ],
+  },
+] as unknown as SceneNode[]
+const index = sceneIndex(nodes)
+
+describe('toolContextOf', () => {
+  it('a tile layer gets the tile tools, a collision layer (or one of its items) the collision tools', () => {
+    expect(toolContextOf(index, 'tiles', 'tiles', false)).toBe('tiles')
+    expect(toolContextOf(index, 'walls', 'walls', false)).toBe('collision')
+    expect(toolContextOf(index, 'g', 'walls', false)).toBe('collision')
+  })
+
+  it('a Node, a sprite, an entity or nothing selected gets the node tools, whatever layer was active before', () => {
+    expect(toolContextOf(index, 'node', 'node', false)).toBe('node')
+    expect(toolContextOf(index, 'pic', 'node', false)).toBe('node')
+    // An entity keeps the last layer as the active one: its tools are still the node tools.
+    expect(toolContextOf(index, 'npc', 'tiles', false)).toBe('node')
+    expect(toolContextOf(index, null, null, false)).toBe('node')
+  })
+
+  it('a polygon collider drawn on the map wins', () => {
+    expect(toolContextOf(index, 'npc', 'tiles', true)).toBe('shape')
+  })
+})
+
+describe('the tools', () => {
+  it('each context starts on a tool it offers; a collision layer starts on Move, not a paint tool', () => {
+    for (const [context, tool] of Object.entries(DEFAULT_TOOLS)) expect(CONTEXT_TOOLS[context as keyof typeof CONTEXT_TOOLS]).toContain(tool)
+    expect(isPaintTool(DEFAULT_TOOLS.collision)).toBe(false)
+    expect(isShapeTool(DEFAULT_TOOLS.collision)).toBe(true)
+  })
+
+  it('remembers the tool per context and ignores a tool the context does not offer', () => {
+    canvasToolStore.set('collision', 'pen')
+    canvasToolStore.set('node', 'brush')
+    expect(toolIn(canvasToolStore.get(), 'collision')).toBe('pen')
+    expect(toolIn(canvasToolStore.get(), 'node')).toBe('move')
+    expect(toolIn(canvasToolStore.get(), 'tiles')).toBe('brush')
+  })
+})

@@ -99,6 +99,34 @@ export function hasNewCells(layer: Pick<CollisionLayerLike, 'data'>, data: Recor
   return Object.keys(data).some((key) => !before[key])
 }
 
+/**
+ * The cells of one tiles item moved by (dCol, dRow) whole tiles on a map `width` x `height` tiles: the move is shortened
+ * so no cell leaves the map, a moved cell takes the place of any cell already there (that cell now belongs to the moved
+ * item) and the other items' cells stay. Returns the move that was made and the new `data` (the same object when nothing moves).
+ */
+export function moveTileGroup<D extends Record<number | string, CollisionCell>>(
+  layer: Pick<CollisionLayerLike, 'tileGroups'> & { data?: D },
+  groupId: string,
+  dCol: number,
+  dRow: number,
+  width: number,
+  height: number
+): { data: D; dCol: number; dRow: number } {
+  const data = (layer.data ?? {}) as D
+  const own = Object.entries(data).filter(([, cell]) => cellGroupId(layer, cell) === groupId).map(([key, cell]) => ({ key: Number(key), cell }))
+  if (own.length === 0 || width <= 0 || height <= 0) return { data, dCol: 0, dRow: 0 }
+  const cols = own.map((c) => c.key % width)
+  const rows = own.map((c) => Math.floor(c.key / width))
+  const dc = Math.max(-Math.min(...cols), Math.min(width - 1 - Math.max(...cols), Math.round(dCol)))
+  const dr = Math.max(-Math.min(...rows), Math.min(height - 1 - Math.max(...rows), Math.round(dRow)))
+  // (`|| 0`: no -0 when the item sits on the edge it is pushed against)
+  if (dc === 0 && dr === 0) return { data, dCol: 0, dRow: 0 }
+  const out: Record<string, CollisionCell> = {}
+  for (const [key, cell] of Object.entries(data)) if (cellGroupId(layer, cell) !== groupId) out[key] = cell
+  for (const { key, cell } of own) out[(Math.floor(key / width) + dr) * width + (key % width) + dc] = { ...cell, group: groupId }
+  return { data: out as D, dCol: dc || 0, dRow: dr || 0 }
+}
+
 /** The layer without one item: a tiles item takes its cells with it; a shape is removed. */
 export function removeCollisionItem<L extends CollisionLayerLike>(layer: L, itemId: string): L {
   if (layer.tileGroups?.some((g) => g.id === itemId)) {

@@ -22,7 +22,7 @@ function selectionFor(layer: DataLayerNode, selection: TileSelection | null): Ti
 export function withPaintedData(layer: DataLayerNode, data: TileMap): DataLayerNode {
   if (layer.type !== 'collision') return { ...layer, data }
   const painted = paintCollision(layer, data, polygonEditStore.get().selectedShapeId, () => crypto.randomUUID())
-  if (painted.created && painted.tilesId) polygonEditStore.set({ selectedShapeId: painted.tilesId, brush: 'tiles' })
+  if (painted.created && painted.tilesId) polygonEditStore.set({ selectedShapeId: painted.tilesId })
   return painted.layer
 }
 
