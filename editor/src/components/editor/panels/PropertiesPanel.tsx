@@ -203,6 +203,8 @@ export function PropertiesPanel() {
 
   // A component node (AnimatedSprite, Area...) or its shape shows the node it belongs to, with its components.
   const owner = entityOf(index, entry.node.id)
+  // An Area (or one of its items) selected: the Signals card shows that Area's own signals.
+  const areaNode = entry.node.type === 'area' ? entry.node : entry.ancestors[entry.ancestors.length - 1]?.type === 'area' ? entry.ancestors[entry.ancestors.length - 1] : undefined
   const node: SceneNode = owner && owner.id !== entry.node.id ? owner : entry.node
   const nodeEntry = index.byId.get(node.id)!
   const locked = node.locked === true || nodeEntry.ancestors.some((a) => a.locked === true)
@@ -396,7 +398,7 @@ export function PropertiesPanel() {
       )}
 
       {/* signals: what it sends and who reacts */}
-      {entity && <SignalsCard entity={entity} entities={ctx.entities} disabled={locked} updateComponentProps={ctx.updateComponentProps} />}
+      {entity && <SignalsCard entity={entity} entities={ctx.entities} disabled={locked} area={areaNode ? { id: areaNode.id, name: areaNode.name } : undefined} updateComponentProps={ctx.updateComponentProps} />}
     </div>
   )
 }

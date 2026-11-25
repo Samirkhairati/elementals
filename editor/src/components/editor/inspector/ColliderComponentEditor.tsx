@@ -50,6 +50,20 @@ export function ColliderComponentEditor({ entityId, value, components, onChange,
   const drawingOnMap = colliderEntityId === entityId
   const polygon = collider.shape === 'polygon' && collider.points ? { points: collider.points, closed: collider.closed !== false } : null
 
+  // A trigger made of Areas (painted tiles, several shapes or several Areas): the Areas are what is edited, not a box.
+  const areaCount = Array.isArray(value.areas) ? value.areas.length : 0
+  if (areaCount > 0) {
+    return (
+      <div className="flex items-center gap-1.5 text-ed-label text-muted-foreground" data-testid="collider-areas">
+        Made of {areaCount === 1 ? 'an Area' : `${areaCount} Areas`} of tiles and shapes
+        <InfoTip label="Editing Areas">
+          Select an Area (or one of its items) in the Scene panel: the Collision panel and the collision tools edit its painted tiles and
+          shapes, drawn light blue on the map.
+        </InfoTip>
+      </div>
+    )
+  }
+
   const shapeField = (
     <Field label="Shape" info="Box: a rectangle on the anchor. Polygon: any shape, closed (a solid area) or open (a line that cannot be crossed), drawn on the map.">
       <Segmented<'box' | 'polygon'>

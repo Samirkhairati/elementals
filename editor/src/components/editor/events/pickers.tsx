@@ -661,6 +661,7 @@ export function TargetPicker({ value, onChange, id }: { value: CommandTarget | u
       groups={[
         { id: 'special', label: 'Special' },
         { id: 'entities', label: 'Entities on this map' },
+        { id: 'areas', label: 'Areas' },
       ]}
       display={display}
       invalid={missing}
@@ -751,16 +752,28 @@ export function SignalPicker({ value, onChange, id }: { value: string; onChange:
 /** Who must send a signal: anyone, this entity, or one entity of the map ('' / 'self' / an editor id). */
 export function SignalSenderPicker({ value, onChange, id }: { value: string; onChange: (from: string) => void; id?: string }) {
   const env = useEventEnv()
+  // Each Area of a Node with several (or of tiles / shapes) sends its own body signals: "Node › Area" listens to one.
+  const areas = useMemo(
+    () =>
+      (env.signalAreas ?? []).map((a) => {
+        const owner = a.entityId === env.entityId ? 'This entity' : env.entities.find((e) => e.id === a.entityId)?.name || a.entityId
+        return { id: a.id, label: `${owner} › ${a.name || 'Area'}` }
+      }),
+    [env.signalAreas, env.entities, env.entityId],
+  )
   const items = useMemo<PickerItem[]>(
     () => [
       { id: SIGNAL_FROM_ANY, label: 'Anyone', description: 'Any entity on this map that sends it.', group: 'special' },
       { id: SIGNAL_FROM_SELF, label: 'This entity', description: 'Only when this entity sends it (its own Area, its own Emit Signal).', group: 'special' },
       ...env.entities.filter((e) => e.id !== env.entityId).map((e) => ({ id: e.id, label: e.name || e.id, sub: 'on this map', group: 'entities' })),
+      ...areas.map((a) => ({ id: a.id, label: a.label, description: 'Only body_entered / body_exited of this Area.', group: 'areas' })),
     ],
-    [env.entities, env.entityId],
+    [env.entities, env.entityId, areas],
   )
-  const missing = value !== SIGNAL_FROM_ANY && value !== SIGNAL_FROM_SELF && !env.entities.some((e) => e.id === value)
-  const display = value === SIGNAL_FROM_ANY ? 'Anyone' : value === SIGNAL_FROM_SELF ? 'This entity' : missing ? `Missing: ${value}` : env.entities.find((e) => e.id === value)?.name || value
+  const area = areas.find((a) => a.id === value)
+  const missing = value !== SIGNAL_FROM_ANY && value !== SIGNAL_FROM_SELF && !env.entities.some((e) => e.id === value) && !area
+  const display =
+    value === SIGNAL_FROM_ANY ? 'Anyone' : value === SIGNAL_FROM_SELF ? 'This entity' : missing ? `Missing: ${value}` : (area?.label ?? (env.entities.find((e) => e.id === value)?.name || value))
   return (
     <PickerField
       id={id}

@@ -28,7 +28,8 @@ the entity node keeps `Transform`, `Tag` and unknown components in its `componen
 Collider), **Wander** / **PlayerController** / **Mover** the Movement (`controller` wander / player / none) and **Event** the Event.
 An entity holds one of each (one movement node). Code that wants the bag reads `componentsOfEntity` / `engineEntityOf` (the game,
 the exporter, the database) or `entityView` (the editor's entity code); writes go through `entityWithComponents`. In the game
-`triggerArea` (`game/src/events/footprint.ts`) is the Area when there is one, else the Collider.
+`triggerArea` (`game/src/events/footprint.ts`) is the Area when there is one, else the Collider. An entity may have several
+Area nodes, each of painted tiles and shapes; those export as `areas` and are tested exactly (`triggerCovers`), see docs/maps.md "Entity Areas".
 
 ### Why the old set was confusing
 * *SpriteView vs CharacterAnimation*: one drew a single frame, the other picked animations by name.
@@ -264,7 +265,11 @@ another character steps into / out of it. Any other name is sent by the `emitSig
 **Signals** card of the Properties panel lists what an entity sends, the states connected to each signal (click to open
 the event), and **Connect** adds a `signal` state to the entity chosen to react. The "When" picker offers
 **Signal is received** with a signal picker (built-in names, names sent or heard on the map, or a new one) and a sender
-picker. In the game the TriggerSystem dispatches them (docs/game-runtime.md). Not there yet: the sender as a command
+picker. Each Area of a Node with several Areas (or with an Area of painted tiles or several shapes, see `areas` in
+`shared/engine/triggerAreas.ts`) sends its own `body_entered` / `body_exited`: the game passes the Area's node id along
+(`via`) and a state whose `signalFrom` is that id hears only that Area, while one listening to the entity hears them all
+(`stateHearsSignal`, `signalAreasOf`). The Signals card lists the pair of each Area on the Node and, on an Area node,
+just its own pair; the sender picker offers "Node › Area". In the game the TriggerSystem dispatches them (docs/game-runtime.md). Not there yet: the sender as a command
 target ("the body that entered"), and signals across maps.
 
 ## Entities inside entities
