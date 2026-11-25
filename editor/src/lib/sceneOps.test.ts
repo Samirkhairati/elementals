@@ -26,6 +26,8 @@ import {
   moveNodesTo,
   movePictureStep,
   newNodeName,
+  siblingNames,
+  lookSwap,
   paintCollision,
   parentPathFor,
   pasteCopies,
@@ -65,13 +67,21 @@ describe('names', () => {
     expect(copyName('Wall', taken)).toBe('Wall Copy 3')
   })
 
-  it('newNodeName numbers tile layers and entities, and keeps the rest free among every name in the tree', () => {
-    const nodes = [makeLayer('a', { name: 'Layer 1' }), makeGroup('g', [makeEntity('e', { name: 'Entity 1' }), makeImageLayer('i', [], { ySort: true, name: 'YSort' })], { name: 'Node' })]
-    expect(newNodeName(nodes, 'tile')).toBe('Layer 2')
-    expect(newNodeName(nodes, 'entity')).toBe('Entity 2')
-    expect(newNodeName(nodes, 'ySort')).toBe('YSort 2')
-    expect(newNodeName(nodes, 'group')).toBe('Node 2')
-    expect(newNodeName(nodes, 'picture')).toBe('Sprite')
+  it('newNodeName numbers tile layers and entities, and keeps the rest free among the names beside it only', () => {
+    const nodes = [makeLayer('a', { name: 'Layer 1' }), makeGroup('g', [makeEntity('e', { name: 'Entity 1' }), makeImageLayer('i', [], { ySort: true, name: 'YSort' }), { id: 'l', type: 'look', name: 'Look', look: {} } as SceneNode], { name: 'Node' })]
+    const top = siblingNames(nodes, null)
+    const inG = siblingNames(nodes, 'g')
+    expect(newNodeName(top, 'tile')).toBe('Layer 2')
+    expect(newNodeName(inG, 'tile')).toBe('Layer 1')
+    expect(newNodeName(inG, 'entity')).toBe('Entity 2')
+    expect(newNodeName(top, 'entity')).toBe('Entity 1')
+    expect(newNodeName(inG, 'ySort')).toBe('YSort 2')
+    expect(newNodeName(top, 'group')).toBe('Node 2')
+    expect(newNodeName(inG, 'group')).toBe('Node')
+    // a Look in another Node is just "Look"
+    expect(newNodeName(top, 'look')).toBe('Look')
+    expect(newNodeName(siblingNames(nodes, 'a'), 'look')).toBe('Look')
+    expect(newNodeName(top, 'picture')).toBe('Sprite')
   })
 
   it('newNodeName gives component nodes their type name: an entity holds one of each', () => {
@@ -242,7 +252,7 @@ describe('copies', () => {
     expect(made).toHaveLength(2)
     expect(kids(next, 'town')).toEqual(['npc', 'roofs', ...made])
     const copies = made.map((id) => findNode(next, id) as any)
-    expect(copies.map((c) => c.name)).toEqual(['Ground Copy', 'Elder Copy'])
+    expect(copies.map((c) => c.name)).toEqual(['Ground', 'Elder Copy']) // no node beside the copy of Ground is called that
     expect(copies[1]).toMatchObject({ x: 48, y: 64 })
   })
 
@@ -387,5 +397,42 @@ describe('anchors: place, move, turn, tag', () => {
     expect((findNode(cleared, 'g') as any).components).not.toHaveProperty('Tag')
     const plain = town()
     expect(setNodeTag(plain, 'g', { tag: '' })).toBe(plain)
+  })
+})
+
+describe('moving Looks', () => {
+  const look = (id: string) => ({ id, type: 'look', name: 'Look', look: { default: { exposure: id === 'la' ? 1 : 2 } } }) as unknown as SceneNode
+  const tree = () => [makeGroup('a', [look('la'), makePicture('p')], { name: 'A' }), makeGroup('b', [makePicture('q')], { name: 'B' }), makeLayer('t', { name: 'Tiles' })]
+
+  it('a Look moves inside a Node or a TileMap that has none', () => {
+    expect(canDrop(tree(), ['la'], 'b', 'inside')).toBe(true)
+    expect(canDrop(tree(), ['la'], 't', 'inside')).toBe(true)
+    const moved = moveNodesTo(tree(), ['la'], 't', 'inside')
+    expect((findNode(moved, 't') as any).children.map((c: SceneNode) => c.id)).toEqual(['la'])
+    expect((findNode(moved, 'a') as any).children.map((c: SceneNode) => c.id)).toEqual(['p'])
+  })
+
+  it('dropped on a node that has its own Look, the two trade places', () => {
+    const start = [makeGroup('a', [look('la'), makePicture('p')]), makeGroup('b', [makePicture('q'), look('lb')])]
+    expect(lookSwap(start, ['la'], 'b', 'inside')).toEqual(['la', 'lb'])
+    const swapped = moveNodesTo(start, ['la'], 'b', 'inside')
+    expect((findNode(swapped, 'a') as any).children.map((c: SceneNode) => c.id)).toEqual(['lb', 'p'])
+    expect((findNode(swapped, 'b') as any).children.map((c: SceneNode) => c.id)).toEqual(['q', 'la'])
+    // not onto its own owner, and not into a locked node
+    expect(lookSwap(start, ['la'], 'a', 'inside')).toBeNull()
+    const locked = [start[0], { ...start[1], locked: true } as SceneNode]
+    expect(canDrop(locked, ['la'], 'b', 'inside')).toBe(false)
+  })
+})
+
+describe('naming pasted copies', () => {
+  it('a copy keeps its name where no node beside it has that name', () => {
+    let n = 0
+    const nodes = [makeGroup('a', [makeLayer('t', { name: 'Ground' })], { name: 'A' }), makeGroup('b', [], { name: 'B' })]
+    const copy = findNode(nodes, 't')!
+    const intoB = pasteCopies(nodes, [copy], 'b', () => `n${n++}`)
+    expect(findNode(intoB.nodes, intoB.ids[0])!.name).toBe('Ground')
+    const intoA = pasteCopies(nodes, [copy], 'a', () => `m${n++}`)
+    expect(findNode(intoA.nodes, intoA.ids[0])!.name).toBe('Ground Copy')
   })
 })

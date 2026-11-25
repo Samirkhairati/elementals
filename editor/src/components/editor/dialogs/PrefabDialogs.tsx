@@ -1,5 +1,5 @@
-// The prefab dialogs of the Scene panel: Save as Prefab (a Node and everything inside it, named; saving under the name of
-// an existing prefab, or from a node placed from one, updates that prefab) and Prefabs (the project's prefabs: place,
+// The prefab dialogs of the Scene panel: Save as New Prefab (a Node and everything inside it, under a name no prefab has),
+// Update Prefab (puts the node in place of the prefab it was placed from or saved as) and Prefabs (the project's prefabs: place,
 // rename, delete). Opened from anywhere through `openPrefabDialog`; `PrefabDialogs` is mounted once by the Scene panel.
 
 import { useState, useSyncExternalStore } from 'react'
@@ -16,7 +16,7 @@ import { RenameInput } from '../ui/RenameInput'
 import { NamedIcon } from '../ui/icons'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 
-type DialogState = { mode: 'save'; nodeId: string } | { mode: 'manage'; parentId: string | null } | null
+type DialogState = { mode: 'save'; nodeId: string } | { mode: 'update'; nodeId: string } | { mode: 'manage'; parentId: string | null } | null
 
 let dialog: DialogState = null
 const listeners = new Set<() => void>()
@@ -25,7 +25,7 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l)
 }
 
-/** Opens Save as Prefab for a node, or the prefab list (placing goes into `parentId`). */
+/** Opens Save as New Prefab or Update Prefab for a node, or the prefab list (placing goes into `parentId`). */
 export function openPrefabDialog(next: DialogState): void {
   dialog = next
   for (const l of listeners) l()
@@ -39,19 +39,35 @@ export function prefabNamed(prefabs: readonly NodePrefab[], name: string): NodeP
   return prefabs.find((p) => p.name.trim().toLowerCase() === key)
 }
 
+/** The prefab a node is linked to (placed from it, or saved as it), when it still exists. */
+export function linkedPrefab(prefabs: readonly NodePrefab[], node: SceneNode): NodePrefab | undefined {
+  return 'prefab' in node && typeof node.prefab === 'string' ? prefabs.find((p) => p.id === node.prefab) : undefined
+}
+
+/** `base`, else `base 2`, `base 3`...: the first name no prefab has (any case). */
+function freePrefabName(prefabs: readonly NodePrefab[], base: string): string {
+  const clean = base.trim() || 'Prefab'
+  if (!prefabNamed(prefabs, clean)) return clean
+  const stem = clean.replace(/ \d+$/, '')
+  for (let n = 2; ; n++) if (!prefabNamed(prefabs, `${stem} ${n}`)) return `${stem} ${n}`
+}
+
+const nodeSummary = (node: SceneNode) => {
+  const count = walk([node]).length
+  return `${NODE_TYPES[node.type].label} "${node.name}"${count > 1 ? ` and the ${count - 1} node${count === 2 ? '' : 's'} inside it` : ''}`
+}
+
 function SavePrefab({ node, onClose }: { node: SceneNode; onClose: () => void }) {
   const ctx = useEditorSelector(select)
   const lib = usePrefabLibrary()
-  const linked = 'prefab' in node && typeof node.prefab === 'string' ? lib.file.prefabs.find((p) => p.id === node.prefab) : undefined
-  const [name, setName] = useState(linked?.name ?? node.name)
-  const existing = prefabNamed(lib.file.prefabs, name)
-  const count = walk([node]).length
+  const [name, setName] = useState(() => freePrefabName(lib.file.prefabs, node.name))
+  const clash = prefabNamed(lib.file.prefabs, name)
 
   const save = () => {
     const clean = name.trim()
-    if (!clean) return
-    const id = existing?.id ?? prefabId(clean, lib.file.prefabs.map((p) => p.id))
-    savePrefab(prefabFromNode(node, id, clean, { description: existing?.description, icon: existing?.icon ?? 'package' }))
+    if (!clean || clash) return
+    const id = prefabId(clean, lib.file.prefabs.map((p) => p.id))
+    savePrefab(prefabFromNode(node, id, clean, { icon: 'package' }))
     ctx.editNode(node.id, { prefab: id })
     onClose()
   }
@@ -64,33 +80,54 @@ function SavePrefab({ node, onClose }: { node: SceneNode; onClose: () => void })
       }}
     >
       <DialogHeader>
-        <DialogTitle>Save as Prefab</DialogTitle>
-        <DialogDescription>
-          {NODE_TYPES[node.type].label} &quot;{node.name}&quot;{count > 1 ? ` and the ${count - 1} node${count === 2 ? '' : 's'} inside it` : ''}, with its anchor as the prefab&apos;s origin.
-        </DialogDescription>
+        <DialogTitle>Save as New Prefab</DialogTitle>
+        <DialogDescription>{nodeSummary(node)}, with its anchor as the prefab&apos;s origin.</DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-1.5 py-3">
         <label className="ed-label" htmlFor="prefab-name">
           Prefab name
         </label>
         <Input id="prefab-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus onFocus={(e) => e.currentTarget.select()} />
-        {existing ? (
-          <p className="text-ed-label text-amber-400" data-testid="prefab-replaces">
-            Replaces the prefab &quot;{existing.name}&quot;: nodes placed from it before keep what they have.
+        {clash && (
+          <p className="text-ed-label text-destructive" data-testid="prefab-clash">
+            There is a prefab &quot;{clash.name}&quot; already: pick another name, or use Update Prefab on a node placed from it.
           </p>
-        ) : (
-          <p className="text-ed-label text-muted-foreground">A new prefab: right-click a Node › Add Child Node › Prefab (or the map › Node › Prefab) to place it.</p>
         )}
       </div>
       <DialogFooter className="gap-2 sm:space-x-0">
         <button type="button" onClick={onClose} className="ed-btn">
           Cancel
         </button>
-        <button type="submit" className="ed-btn" data-variant="primary" data-dialog-confirm disabled={!name.trim()}>
-          {existing ? 'Update prefab' : 'Save prefab'}
+        <button type="submit" className="ed-btn" data-variant="primary" data-dialog-confirm disabled={!name.trim() || !!clash}>
+          Save prefab
         </button>
       </DialogFooter>
     </form>
+  )
+}
+
+function UpdatePrefab({ node, prefab, onClose }: { node: SceneNode; prefab: NodePrefab; onClose: () => void }) {
+  const update = () => {
+    savePrefab(prefabFromNode(node, prefab.id, prefab.name, { description: prefab.description, icon: prefab.icon ?? 'package' }))
+    onClose()
+  }
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Update Prefab</DialogTitle>
+        <DialogDescription>
+          Replace the prefab &quot;{prefab.name}&quot; with {nodeSummary(node)}. Nodes placed from it before keep what they have.
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter className="gap-2 sm:space-x-0">
+        <button type="button" onClick={onClose} className="ed-btn">
+          Cancel
+        </button>
+        <button type="button" onClick={update} className="ed-btn" data-variant="primary" data-dialog-confirm>
+          Update prefab
+        </button>
+      </DialogFooter>
+    </>
   )
 }
 
@@ -103,7 +140,7 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
     <>
       <DialogHeader>
         <DialogTitle>Prefabs</DialogTitle>
-        <DialogDescription>Saved node trees of this project. Save a Node as a prefab from its right-click menu; saving it under the same name updates the prefab.</DialogDescription>
+        <DialogDescription>Saved node trees of this project. Save a Node as a new prefab from its right-click menu; a node placed from a prefab can update it from there too.</DialogDescription>
       </DialogHeader>
       <div className="flex max-h-[50vh] flex-col gap-0.5 overflow-y-auto py-2" data-testid="prefab-list">
         {lib.file.prefabs.length === 0 && <div className="ed-empty">No prefabs yet</div>}
@@ -168,12 +205,20 @@ export function PrefabDialogs() {
   const state = useSyncExternalStore(subscribe, () => dialog)
   const ctx = useEditorSelector(select)
   const close = () => openPrefabDialog(null)
-  const node = state?.mode === 'save' && ctx.nodes ? sceneIndex(ctx.nodes).byId.get(state.nodeId)?.node : undefined
-  const open = state?.mode === 'manage' || !!node
+  const lib = usePrefabLibrary()
+  const node = state && state.mode !== 'manage' && ctx.nodes ? sceneIndex(ctx.nodes).byId.get(state.nodeId)?.node : undefined
+  const target = state?.mode === 'update' && node ? linkedPrefab(lib.file.prefabs, node) : undefined
+  const open = state?.mode === 'manage' || (state?.mode === 'save' && !!node) || !!target
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent>
-        {state?.mode === 'manage' ? <ManagePrefabs parentId={state.parentId} onClose={close} /> : node ? <SavePrefab key={node.id} node={node} onClose={close} /> : null}
+        {state?.mode === 'manage' ? (
+          <ManagePrefabs parentId={state.parentId} onClose={close} />
+        ) : node && target ? (
+          <UpdatePrefab key={node.id} node={node} prefab={target} onClose={close} />
+        ) : node && state?.mode === 'save' ? (
+          <SavePrefab key={node.id} node={node} onClose={close} />
+        ) : null}
       </DialogContent>
     </Dialog>
   )

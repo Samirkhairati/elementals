@@ -21,7 +21,7 @@ describe('prefab dialogs', () => {
     expect(prefabNamed(builtInPrefabs(), 'Castle')).toBeUndefined()
   })
 
-  it('Save as Prefab stores the node tree at the origin and links the node to it', () => {
+  it('Save as New Prefab stores the node tree at the origin and links the node to it', () => {
     const r = renderWithScene(<PrefabDialogs />, makeMap({ nodes: [house()] }))
     act(() => openPrefabDialog({ mode: 'save', nodeId: 'house' }))
     expect(screen.getByLabelText('Prefab name')).toHaveValue('House')
@@ -33,15 +33,27 @@ describe('prefab dialogs', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('saving under the name of an existing prefab says it replaces it, and does', () => {
-    renderWithScene(<PrefabDialogs />, makeMap({ nodes: [house()] }))
+  it('Save as New Prefab never replaces one: a taken name is refused, and the name it offers is free', () => {
+    const sign = makeGroup('house', [], { name: 'Sign', x: 0, y: 0 })
+    renderWithScene(<PrefabDialogs />, makeMap({ nodes: [sign] }))
     act(() => openPrefabDialog({ mode: 'save', nodeId: 'house' }))
+    expect(screen.getByLabelText('Prefab name')).toHaveValue('Sign 2')
     fireEvent.change(screen.getByLabelText('Prefab name'), { target: { value: 'sign' } })
-    expect(screen.getByTestId('prefab-replaces')).toHaveTextContent('Replaces the prefab "Sign"')
+    expect(screen.getByTestId('prefab-clash')).toHaveTextContent('There is a prefab "Sign" already')
+    expect(screen.getByRole('button', { name: 'Save prefab' })).toBeDisabled()
+  })
+
+  it('Update Prefab replaces the prefab the node is linked to, keeping its id and name', () => {
+    const linked = makeGroup('house', [makePicture('door', { x: 110, y: 200 })], { name: 'My house', x: 100, y: 200, prefab: 'sign' } as any)
+    renderWithScene(<PrefabDialogs />, makeMap({ nodes: [linked] }))
+    act(() => openPrefabDialog({ mode: 'update', nodeId: 'house' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('Replace the prefab "Sign"')
     fireEvent.click(screen.getByRole('button', { name: 'Update prefab' }))
-    const sign = getPrefabLibrary().file.prefabs.find((p) => p.id === 'sign')!
-    expect(sign.node.type).toBe('group')
-    expect(getPrefabLibrary().file.prefabs.filter((p) => p.name.toLowerCase() === 'sign')).toHaveLength(1)
+    const sign = getPrefabLibrary().file.prefabs.filter((p) => p.id === 'sign')
+    expect(sign).toHaveLength(1)
+    expect(sign[0].name).toBe('Sign')
+    expect(sign[0].node.type).toBe('group')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('the prefab list renames and deletes (asking first)', () => {

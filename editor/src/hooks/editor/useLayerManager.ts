@@ -17,6 +17,7 @@ import {
   groupNodes,
   makeNode,
   newNodeName,
+  siblingNames,
   pasteCopies,
   patchNode,
   placeNode,
@@ -36,7 +37,7 @@ import {
 } from '@/lib/sceneOps'
 import { sceneIndex } from '@/lib/sceneIndex'
 import { NO_SELECTION, pruneSelection, selectNode, type SelectMode } from '@/lib/sceneSelection'
-import { collisionLayerLike, insertNode, isBranch, isContainer, isLayerNode, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
+import { collisionLayerLike, insertNode, isBranch, isContainer, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
 import { getCanvasViewRect } from '@/lib/look/lookView'
 import { nextTileGroupName } from '../../../../shared/collisionLayers'
 import type { CollisionShape } from '../../../../shared/collisionShapes'
@@ -172,9 +173,10 @@ export function useLayerManager(tree: SceneTreeApi) {
           const anchor = anchorId === undefined ? home : anchorId
           const parentPath = parentPathFor(prev, type, anchor)
           const id = newId()
-          let made0 = makeNode(type, id, newNodeName(prev, type), parentPath[parentPath.length - 1]?.type)
+          const parent = parentPath[parentPath.length - 1]
+          let made0 = makeNode(type, id, newNodeName(siblingNames(prev, parent?.id ?? null), type), parent?.type)
           // A new Node gets an anchor: its parent's, else the middle of the map view (on a tile anchor), so it is on screen.
-          if (made0.type === 'group') made0 = { ...made0, ...newNodeAnchor(parentPath[parentPath.length - 1]) }
+          if (made0.type === 'group') made0 = { ...made0, ...newNodeAnchor(parent) }
           const result = addNode(prev, made0, anchor)
           if (!result.node) return prev
           made = result.node.id
@@ -350,7 +352,11 @@ export function useLayerManager(tree: SceneTreeApi) {
       let made: string | null = null
       commit(
         (prev) => {
-          const result = groupNodes(prev, ids, newId(), newNodeName(prev, 'group'))
+          const grouped = groupNodes(prev, ids, newId(), '')
+          // Named once it is in place: free among the nodes beside it.
+          const at = grouped.group ? locate(grouped.nodes, grouped.group.id) : null
+          const name = newNodeName(siblingNames(grouped.nodes, at?.parent?.id ?? null), 'group')
+          const result = grouped.group ? { nodes: updateNode(grouped.nodes, grouped.group.id, (n) => ({ ...n, name })), group: { ...grouped.group, name } } : grouped
           made = result.group?.id ?? null
           return result.nodes
         },

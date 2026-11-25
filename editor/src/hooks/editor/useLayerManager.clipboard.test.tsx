@@ -150,11 +150,11 @@ describe('several layers at once', () => {
     expect(copy.children.map((n) => n.id)).not.toContain('a')
   })
 
-  it('pasting on a group row puts the copy inside it', () => {
+  it('pasting on a group row puts the copy inside it, keeping its name (no node there has it)', () => {
     const { result } = setup([makeGroup('F', [makeLayer('a')], { name: 'F' }), makeLayer('x', { name: 'x' })])
     act(() => result.current.layers.copyNodes(['x']))
     act(() => result.current.layers.pasteNodes('F'))
-    expect((result.current.tree.nodes[0] as GroupNode).children.map((n) => n.name)).toEqual(['a', 'x Copy'])
+    expect((result.current.tree.nodes[0] as GroupNode).children.map((n) => n.name)).toEqual(['a', 'x'])
   })
 })
 
@@ -327,7 +327,7 @@ describe('groups of pictures', () => {
     const target = layer(hook.result, 'I2')
     const groups = target.children.filter((n): n is GroupNode => n.type === 'group')
     expect(groups).toHaveLength(1)
-    expect(groups[0].name).toBe('Node Copy')
+    expect(groups[0].name).toBe('Node') // nothing in I2 is called that
     expect(groups[0].children).toHaveLength(2)
     expect(drawOrderPictures(target)).toHaveLength(2)
   })

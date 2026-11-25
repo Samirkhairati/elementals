@@ -52,11 +52,19 @@ export function uniqueName(base: string, taken: Iterable<string>): string {
   for (let n = 2; ; n++) if (!used.has(`${stem} ${n}`)) return `${stem} ${n}`
 }
 
-const allNames = (nodes: readonly SceneNode[]): Set<string> => new Set(walk(nodes).map((e) => e.node.name))
+/** The names of the nodes beside a new one: the children of `parentId` (null = the top of the tree). */
+export function siblingNames(nodes: readonly SceneNode[], parentId: string | null): Set<string> {
+  const parent = parentId === null ? undefined : findNode(nodes as SceneNode[], parentId)
+  const list = parentId === null ? nodes : parent ? childrenOf(parent) : []
+  return new Set(list.map((n) => n.name))
+}
 
-/** The name a new node of `type` gets: "Layer 1", "Collision", "Images 2", "Group", "Entity 3"... (free among the tree's names). */
-export function newNodeName(nodes: readonly SceneNode[], type: SceneNodeType): string {
-  const taken = allNames(nodes)
+/**
+ * The name a new node of `type` gets: "Layer 1", "Collision", "Node", "Entity 3"... Names only need to be free among
+ * the nodes beside it (`siblings`, see `siblingNames`), like Godot: a Look in every Node is just "Look".
+ */
+export function newNodeName(siblings: Iterable<string>, type: SceneNodeType): string {
+  const taken = new Set(siblings)
   if (type === 'tile') {
     let n = 1
     while (taken.has(`Layer ${n}`)) n++
@@ -492,7 +500,6 @@ export function pasteCopies(nodes: SceneNode[], copies: readonly SceneNode[], ta
   const { at = null, mode = 'inside', offset = true } = options
   let tree = nodes
   const ids: string[] = []
-  const taken = allNames(nodes)
   const firstPicture = copies.map((c) => walk([c]).find((e) => e.node.type === 'picture')?.node as PictureNode | undefined).find((p) => !!p)
   // Copies of the same kind that fit in the same place stay together, in order.
   let last: { parentId: string | null; index: number } | null = null
@@ -504,13 +511,15 @@ export function pasteCopies(nodes: SceneNode[], copies: readonly SceneNode[], ta
     let dest = destinationFor(tree, fresh, targetId, mode)
     if (last && dest && (dest.parentId ?? null) === last.parentId) dest = { parentId: last.parentId, index: last.index + 1 }
     if (!dest) continue
-    // Names: a picture takes a free "Name 2" among the pictures of its layer, the rest a free "Name Copy".
+    // Names: a picture takes a free "Name 2" among the pictures of its layer; the rest keep theirs unless a node beside
+    // them has it, then take a free "Name Copy".
     if (fresh.type === 'picture') {
       const layer = dest.parentId ? findNode(tree, dest.parentId) : undefined
       const names = (layer ? drawOrderPictures(layer) : []).map((p) => p.name || imagePickName(p))
       fresh = { ...fresh, name: nextImageName(fresh.name || imagePickName(fresh), names) }
     } else {
-      fresh = { ...fresh, name: copyName(fresh.name, taken) }
+      const taken = siblingNames(tree, dest.parentId ?? null)
+      if (taken.has(fresh.name)) fresh = { ...fresh, name: copyName(fresh.name, taken) }
     }
     const next = insertNode(tree, dest.parentId, fresh, dest.index)
     if (next === tree) continue
@@ -551,8 +560,28 @@ export function dropPlace(nodes: readonly SceneNode[], targetId: string, where: 
   return { parentPath: at.ancestors, index: where === 'above' ? at.index + 1 : at.index }
 }
 
+/**
+ * The two Looks that trade places when one Look is dropped inside a node that already has its own (a node holds one
+ * Look): `[dragged, theirs]`, or null when that is not the case.
+ */
+export function lookSwap(nodes: readonly SceneNode[], ids: readonly string[], targetId: string, where: DropWhere): [string, string] | null {
+  if (where !== 'inside' || ids.length !== 1) return null
+  const from = locate(nodes as SceneNode[], ids[0])
+  if (!from || from.node.type !== 'look') return null
+  const owner = targetId === SCENE_ROOT_ID ? null : locate(nodes as SceneNode[], targetId)
+  if (targetId !== SCENE_ROOT_ID && !owner) return null
+  if ((from.parent?.id ?? null) === (owner?.node.id ?? null)) return null
+  const theirs = (owner ? childrenOf(owner.node) : nodes).find((c) => c.type === 'look')
+  if (!theirs) return null
+  const fromPath = [...from.ancestors]
+  const toPath = owner ? [...owner.ancestors, owner.node] : []
+  if (isLockedPlace(fromPath) || isLockedPlace(toPath) || from.node.locked || theirs.locked) return null
+  return [from.node.id, theirs.id]
+}
+
 /** Whether every one of `ids` (and what is inside them) may be dropped `where` on `targetId`. */
 export function canDrop(nodes: readonly SceneNode[], ids: readonly string[], targetId: string, where: DropWhere): boolean {
+  if (lookSwap(nodes, ids, targetId, where)) return true
   const place = dropPlace(nodes, targetId, where)
   if (!place) return false
   const tops = topLevelIds(nodes, ids)
@@ -570,9 +599,18 @@ export function canDrop(nodes: readonly SceneNode[], ids: readonly string[], tar
 
 /**
  * The nodes `ids` moved to where they are dropped on `targetId`, keeping their order among themselves; pictures settle
- * their `z` on the picture they land next to. The same tree when it is refused.
+ * their `z` on the picture they land next to; a Look dropped on a node that has one trades places with it (`lookSwap`).
+ * The same tree when it is refused.
  */
 export function moveNodesTo(nodes: SceneNode[], ids: readonly string[], targetId: string, where: DropWhere): SceneNode[] {
+  const swap = lookSwap(nodes, ids, targetId, where)
+  if (swap) {
+    // Each Look takes the other's place: the dragged one in the target, the target's where the dragged one was.
+    const [a, b] = swap
+    const nodeA = findNode(nodes, a)!
+    const nodeB = findNode(nodes, b)!
+    return mapTree(nodes, (n) => (n.id === a ? nodeB : n.id === b ? nodeA : n))
+  }
   if (!canDrop(nodes, ids, targetId, where)) return nodes
   const tops = topLevelIds(nodes, ids)
   let next = nodes

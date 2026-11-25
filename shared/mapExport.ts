@@ -186,6 +186,15 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[])
   const nextObjectId = () => objectId++
 
   let layerId = 0
+  // The game finds tile layers by name (Phaser's createLayer, the looks), so each needs its own: node names are only
+  // unique among siblings, and "collision" is the collision data's. A taken name becomes "Layer 1 (2)", "Layer 1 (3)"...
+  const tileLayerNames = new Set<string>(['collision'])
+  const tileLayerName = (name: string): string => {
+    let out = name
+    for (let n = 2; tileLayerNames.has(out); n++) out = `${name} (${n})`
+    tileLayerNames.add(out)
+    return out
+  }
   const exportLayers: TiledLayer[] = sceneTop.flatMap((entry): TiledLayer[] => {
     if (entry.kind === 'sprites') {
       const { host, hostAncestors } = entry
@@ -262,7 +271,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[])
       data,
       height: map.height,
       id: ++layerId,
-      name: layer.name,
+      name: tiledLayerType(layer) === 'tilelayer' ? tileLayerName(layer.name) : layer.name,
       opacity: 1,
       type: tiledLayerType(layer),
       visible,

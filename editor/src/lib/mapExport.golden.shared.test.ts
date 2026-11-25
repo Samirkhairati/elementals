@@ -33,11 +33,25 @@ function withoutEmptyImageLayers(tiled: any): any {
   return layers.length === tiled.layers.length ? tiled : { ...tiled, layers, nextlayerid: layers.length + 1 }
 }
 
+// Tile layers that shared a name (the folders fixture has two "Loose") now export with their own names, "Loose (2)": the
+// game creates and grades tile layers by name, so the second one was never drawn.
+function withUniqueTileLayerNames(tiled: any): any {
+  const taken = new Set<string>(['collision'])
+  const layers = tiled.layers.map((l: any) => {
+    if (l.type !== 'tilelayer' || l.name === 'collision') return l
+    let name = l.name
+    for (let n = 2; taken.has(name); n++) name = `${l.name} (${n})`
+    taken.add(name)
+    return name === l.name ? l : { ...l, name }
+  })
+  return { ...tiled, layers }
+}
+
 // Every fixture exports byte for byte as before (but for empty image layers): a group of pictures in an image layer became
 // a Node in a Node, which stays in its parent's run of sprites (shared/sceneLayers.ts), so it is still part of the one
 // object group.
 function expectSameExport(_name: string, out: any, golden: any) {
-  expect(serializeTiledMap(out)).toBe(JSON.stringify(withoutEmptyImageLayers(expected(golden)), null, 2))
+  expect(serializeTiledMap(out)).toBe(JSON.stringify(withUniqueTileLayerNames(withoutEmptyImageLayers(expected(golden))), null, 2))
 }
 
 describe('the tree exporter matches the schema 5 exporter', () => {

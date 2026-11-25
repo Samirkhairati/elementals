@@ -47,6 +47,7 @@ import {
   Unlock,
   Zap,
   type LucideIcon,
+  RefreshCw,
 } from 'lucide-react'
 import type { EntityData } from '@/types/editor'
 import {
@@ -75,7 +76,7 @@ import { openEventEditor } from '@/lib/openEventEditor'
 import { openPicturePicker } from '@/lib/picturePickerEvent'
 import { usePrefabLibrary } from '@/lib/prefabLibrary'
 import type { NodePrefab } from '../../../../../shared/prefabs'
-import { openPrefabDialog, PrefabDialogs } from '../dialogs/PrefabDialogs'
+import { linkedPrefab, openPrefabDialog, PrefabDialogs } from '../dialogs/PrefabDialogs'
 import { usePolygonEdit } from '@/lib/polygonEditStore'
 import { setLookView, useLookView } from '@/lib/look/lookView'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
@@ -524,11 +525,13 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
   const bindings = useBindings()
   const addNode = useAddNode()
   const canPaste = useEditorClipboard((s) => s.content?.kind === 'nodes')
+  const prefabs = usePrefabLibrary().file.prefabs
   const nodes = ctx.nodes ?? NO_NODES
   const index = sceneIndex(nodes)
   const entry = index.byId.get(id)
   if (!entry) return null
   const { node, ancestors } = entry
+  const linked = linkedPrefab(prefabs, node)
   const keys = {
     copy: describeBindings('edit.copy', bindings),
     paste: describeBindings('edit.paste', bindings),
@@ -632,10 +635,16 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
       {isBranch(node) && (
         <>
           <ContextMenuSeparator />
-          <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'save', nodeId: id }), 0)} title="Save this node and everything inside it as a prefab to place again" data-testid="save-prefab">
+          <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'save', nodeId: id }), 0)} title="Save this node and everything inside it as a new prefab to place again" data-testid="save-prefab">
             <Sparkles className="text-amber-400" />
-            {node.prefab ? 'Save as Prefab… (update)' : 'Save as Prefab…'}
+            Save as New Prefab…
           </ContextMenuItem>
+          {linked && (
+            <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'update', nodeId: id }), 0)} title={`Replace the prefab "${linked.name}" with this node`} data-testid="update-prefab">
+              <RefreshCw className="text-amber-400" />
+              Update Prefab &quot;{linked.name}&quot;…
+            </ContextMenuItem>
+          )}
         </>
       )}
       {(groupable || isBranch(node)) && <ContextMenuSeparator />}
@@ -884,7 +893,9 @@ export function SceneTree() {
         const ids = draggedRef.current
         if (!ids) return
         const rect = e.currentTarget.getBoundingClientRect()
-        const where = dropWhere(node, (e.clientY - rect.top) / rect.height)
+        // A Look goes inside whatever row it is dropped on that can take it (or trades places with that node's own Look).
+        const lookInside = ids.every((d) => sceneIndex(nodesRef.current).byId.get(d)?.node.type === 'look') && canDrop(nodesRef.current, ids, node.id, 'inside')
+        const where = lookInside ? 'inside' : dropWhere(node, (e.clientY - rect.top) / rect.height)
         if (!canDrop(nodesRef.current, ids, node.id, where)) {
           setDrop(null)
           return
