@@ -55,6 +55,7 @@ export function sceneContext(h: ReturnType<typeof useSceneHarness>): Partial<Edi
     addCollisionTiles: l.addCollisionTiles,
     setCollisionShapes: l.setCollisionShapes,
     moveCollisionTiles: l.moveCollisionTiles,
+    moveCollisionLayer: l.moveCollisionLayer,
     activeTool: l.activeTool,
     toolContext: l.toolContext,
     setActiveTool: l.setActiveTool,

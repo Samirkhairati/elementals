@@ -469,6 +469,7 @@ export function EditorPage() {
     addCollisionTiles: layerManager.addCollisionTiles,
     setCollisionShapes: layerManager.setCollisionShapes,
     moveCollisionTiles: layerManager.moveCollisionTiles,
+    moveCollisionLayer: layerManager.moveCollisionLayer,
     toggleNodeVisibility: layerManager.toggleNodeVisibility,
     toggleNodeLock: layerManager.toggleNodeLock,
     setNodeYSort: layerManager.setNodeYSort,

@@ -14,7 +14,11 @@ import {
   type CanvasView,
   type Size,
 } from '@/hooks/editor/canvas/viewMath'
-import { colorLookup, rasterizeMap } from '@/lib/minimapRaster'
+import { drawMapScenery } from '@/lib/mapScenery'
+import type { SpriteAssetInfo } from '../../../../../shared/engine/types'
+
+const MINIMAP_GROUND = '#222'
+const MINIMAP_ENTITY = '#fbbf24'
 
 const MINIMAP_MAX_W = 160
 const MINIMAP_MAX_H = 120
@@ -37,6 +41,8 @@ interface Props {
   mapHeight: number
   nodes: readonly SceneNode[]
   images: Record<string, HTMLImageElement>
+  /** Sprites and pictures (by image pick key), so the minimap shows them too. */
+  assets?: Record<string, SpriteAssetInfo>
 }
 
 function readOpen(): boolean {
@@ -55,6 +61,7 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
   mapHeight,
   nodes,
   images,
+  assets,
 }: Props) {
   const [open, setOpen] = useState(readOpen)
   const toggle = () =>
@@ -92,6 +99,7 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
             mapHeight={mapHeight}
             nodes={nodes}
             images={images}
+            assets={assets}
             onCenter={viewport.panToWorld}
           />
         )}
@@ -146,27 +154,47 @@ interface MinimapProps {
   mapHeight: number
   nodes: readonly SceneNode[]
   images: Record<string, HTMLImageElement>
+  assets?: Record<string, SpriteAssetInfo>
   onCenter: (wx: number, wy: number) => void
 }
 
-function Minimap({ view, dimensions, mapWidth, mapHeight, nodes, images, onCenter }: MinimapProps) {
+function Minimap({ view, dimensions, mapWidth, mapHeight, nodes, images, assets, onCenter }: MinimapProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const layout = useMemo(() => minimapLayout(mapWidth, mapHeight, MINIMAP_MAX_W, MINIMAP_MAX_H), [mapWidth, mapHeight])
 
-  // One pixel per tile, redrawn shortly after the map changes (painting would otherwise redraw it on every stroke).
+  // The map as the canvas shows it (tiles and sprites, through drawMapScenery) at the minimap's size, entities as amber
+  // dots, redrawn shortly after the map changes (painting would otherwise redraw it on every stroke) and again while
+  // pictures are still loading.
   const loaded = Object.values(images).filter((i) => i.complete && i.naturalWidth > 0).length
+  const [retry, setRetry] = useState(0)
   useEffect(() => {
     const timer = setTimeout(() => {
       const canvas = canvasRef.current
       const ctx = canvas?.getContext?.('2d')
       if (!canvas || !ctx) return
-      canvas.width = mapWidth
-      canvas.height = mapHeight
-      const pixels = rasterizeMap({ width: mapWidth, height: mapHeight, nodes }, drawPlan(sceneIndex(nodes)).entities, colorLookup(images))
-      ctx.putImageData(new ImageData(pixels, mapWidth, mapHeight), 0, 0)
-    }, 80)
+      const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+      canvas.width = Math.max(1, Math.round(layout.width * dpr))
+      canvas.height = Math.max(1, Math.round(layout.height * dpr))
+      const k = canvas.width / (mapWidth * TILE_SIZE)
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.fillStyle = MINIMAP_GROUND
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.setTransform(k, 0, 0, k, 0, 0)
+      ctx.imageSmoothingEnabled = true
+      const unresolved = drawMapScenery(ctx, { width: mapWidth, nodes: nodes as SceneNode[] }, { tileImages: { get: (id) => images[id] }, assets, bleed: 1 / k, smooth: true })
+      ctx.fillStyle = MINIMAP_ENTITY
+      const r = Math.max(1.5 * dpr, TILE_SIZE * k * 0.3) / k
+      for (const e of drawPlan(sceneIndex(nodes)).entities) {
+        ctx.beginPath()
+        ctx.arc(e.x, e.y - TILE_SIZE / 2, r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      if (unresolved.length > 0 && retry < 10) setRetry((n) => n + 1)
+    }, retry === 0 ? 80 : 500)
     return () => clearTimeout(timer)
-  }, [mapWidth, mapHeight, nodes, images, loaded])
+  }, [mapWidth, mapHeight, nodes, images, assets, loaded, layout, retry])
+  // A new map or a change starts the picture retries again.
+  useEffect(() => setRetry(0), [nodes, assets])
 
   const centerAt = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -201,9 +229,6 @@ function Minimap({ view, dimensions, mapWidth, mapHeight, nodes, images, onCente
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full"
-        style={{ imageRendering: layout.scale >= 2 ? 'pixelated' : 'auto' }}
-        width={mapWidth}
-        height={mapHeight}
       />
       <div
         data-testid="minimap-frame"

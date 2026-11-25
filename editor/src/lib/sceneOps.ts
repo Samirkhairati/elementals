@@ -33,7 +33,7 @@ import {
   type SceneNodeType,
 } from '../../../shared/sceneTree'
 import { ENTITIES_GROUP_ID } from '../../../shared/sceneTreeMigrate'
-import { assignNewCells, hasNewCells, nextTileGroupName } from '../../../shared/collisionLayers'
+import { assignNewCells, hasNewCells, nextTileGroupName, shiftCells } from '../../../shared/collisionLayers'
 import { cloneEntity, createDefaultComponent, createDefaultEventProps } from '../../../shared/engine/components'
 import { engineEntityOf, entityWithComponents, type ComponentBag } from '../../../shared/sceneEntity'
 import { withDerivedFree } from '../../../shared/engine/placement'
@@ -299,24 +299,44 @@ export function syncEntityTransforms(node: SceneNode): SceneNode {
   })[0]
 }
 
+/** The map's size in tiles: what moving painted collision cells needs. */
+export interface MapGrid {
+  width: number
+  height: number
+}
+
+/**
+ * Everything on a StaticBody moved by (dx, dy) pixels: its shapes by that much, its painted cells by the nearest whole
+ * tiles (cells pushed off the map are dropped). The same array comes back for no move.
+ */
+export function moveCollisionLayer(nodes: SceneNode[], id: string, dx: number, dy: number, grid: MapGrid): SceneNode[] {
+  if (dx === 0 && dy === 0) return nodes
+  return updateNode(nodes, id, (n) => {
+    if (n.type !== 'collision') return n
+    const children = n.children.map((c) => (c.type === 'collisionShape' ? { ...c, points: c.points.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })) } : c))
+    const data = n.data ? shiftCells(n.data, dx / 32, dy / 32, grid.width, grid.height) : n.data
+    return { ...n, children, ...(data ? { data } : {}) }
+  })
+}
+
 /**
  * The node `id` with its anchor at (x, y). With `carry` (the default) what is below it moves along, like a Godot
  * Node2D; without it only the anchor moves (setting a Node's origin). Sprites, Nodes and entities have anchors; the same
  * array comes back for anything else or no move.
  */
-export function placeNode(nodes: SceneNode[], id: string, x: number, y: number, carry = true): SceneNode[] {
+export function placeNode(nodes: SceneNode[], id: string, x: number, y: number, carry = true, grid?: MapGrid): SceneNode[] {
   return updateNode(nodes, id, (n) => {
     const at = nodeAnchor(n)
     if (!at || (at.x === x && at.y === y)) return n
-    const moved = carry ? translateSubtree(n, x - at.x, y - at.y) : ({ ...n, x, y } as SceneNode)
+    const moved = carry ? translateSubtree(n, x - at.x, y - at.y, grid) : ({ ...n, x, y } as SceneNode)
     return syncEntityTransforms(moved)
   })
 }
 
 /** Moves every node of `ids` (the top-level ones: a node carries what is below it) by (dx, dy). */
-export function translateNodes(nodes: SceneNode[], ids: readonly string[], dx: number, dy: number): SceneNode[] {
+export function translateNodes(nodes: SceneNode[], ids: readonly string[], dx: number, dy: number, grid?: MapGrid): SceneNode[] {
   if (dx === 0 && dy === 0) return nodes
-  return topLevelIds(nodes, ids).reduce((tree, id) => updateNode(tree, id, (n) => (nodeAnchor(n) ? syncEntityTransforms(translateSubtree(n, dx, dy)) : n)), nodes)
+  return topLevelIds(nodes, ids).reduce((tree, id) => updateNode(tree, id, (n) => (nodeAnchor(n) ? syncEntityTransforms(translateSubtree(n, dx, dy, grid)) : n)), nodes)
 }
 
 /**

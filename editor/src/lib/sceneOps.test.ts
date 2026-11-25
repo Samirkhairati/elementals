@@ -4,6 +4,7 @@ import { findNode, type CollisionLayerNode, type SceneNode } from '../../../shar
 import { ENTITIES_GROUP_ID } from '../../../shared/sceneTreeMigrate'
 import { makeEntity, makeGroup, makeImageLayer, makeLayer, makePicture } from '@/test/helpers'
 import {
+  moveCollisionLayer,
   placeNode,
   rotateNode,
   setNodeTag,
@@ -434,5 +435,34 @@ describe('naming pasted copies', () => {
     expect(findNode(intoB.nodes, intoB.ids[0])!.name).toBe('Ground')
     const intoA = pasteCopies(nodes, [copy], 'a', () => `m${n++}`)
     expect(findNode(intoA.nodes, intoA.ids[0])!.name).toBe('Ground Copy')
+  })
+})
+
+describe('moving a StaticBody and what it holds', () => {
+  const M = { tilesetId: '__collision__', x: 0, y: 0 }
+  const body = (): CollisionLayerNode => ({
+    id: 'c',
+    type: 'collision',
+    name: 'Walls',
+    // a 10 x 5 map: cells (1, 1) and (9, 1)
+    data: { 11: { ...M, group: 'g' }, 19: { ...M, group: 'g' } },
+    children: [
+      { id: 'g', type: 'collisionTiles', name: 'Tiles' },
+      { id: 's', type: 'collisionShape', name: '', closed: true, points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 10 }] },
+    ],
+  })
+
+  it('moves every shape by the pixels and every cell by whole tiles, dropping cells pushed off the map', () => {
+    const [moved] = moveCollisionLayer([body()], 'c', 32, 64, { width: 10, height: 5 }) as [CollisionLayerNode]
+    expect(Object.keys(moved.data ?? {})).toEqual(['32'])
+    expect((moved.children[1] as { points: { x: number; y: number }[] }).points[0]).toEqual({ x: 32, y: 64 })
+  })
+
+  it('a Node moved with the map size carries the painted cells of the StaticBody inside it', () => {
+    const node = { id: 'n', type: 'group', name: 'House', x: 16, y: 32, children: [body()] } as SceneNode
+    const [moved] = placeNode([node], 'n', 16 - 32, 32, true, { width: 10, height: 5 }) as [SceneNode & { children: CollisionLayerNode[] }]
+    expect(Object.keys(moved.children[0].data ?? {})).toEqual(['10', '18'])
+    const [kept] = placeNode([node], 'n', 16 - 32, 32) as [SceneNode & { children: CollisionLayerNode[] }]
+    expect(Object.keys(kept.children[0].data ?? {})).toEqual(['11', '19']) // without the size the cells stay
   })
 })

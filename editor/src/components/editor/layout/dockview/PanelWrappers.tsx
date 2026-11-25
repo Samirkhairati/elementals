@@ -174,6 +174,7 @@ const selectCanvas = (c: EditorContextValue) => ({
   updateImage: c.updateImage,
   setCollisionShapes: c.setCollisionShapes,
   moveCollisionTiles: c.moveCollisionTiles,
+  moveCollisionLayer: c.moveCollisionLayer,
   deleteNodes: c.deleteNodes,
 });
 
@@ -277,6 +278,7 @@ export function CanvasWrapper(props: IDockviewPanelProps) {
         resizeImage={isActive ? resizeImage : noop}
         setCollisionShapes={isActive ? ctx.setCollisionShapes : undefined}
         moveCollisionTiles={isActive ? ctx.moveCollisionTiles : undefined}
+        moveCollisionLayer={isActive ? ctx.moveCollisionLayer : undefined}
         deleteCollisionItem={isActive ? (id: string) => ctx.deleteNodes([id]) : undefined}
       />
     </div>

@@ -26,6 +26,9 @@ import {
 } from '@/lib/polygonEdit'
 import { polygonEditStore, usePolygonEdit } from '@/lib/polygonEditStore'
 import { setStageCursor } from '../canvasUtils'
+import { matchActions } from '@/lib/shortcuts'
+import { useBindings } from '@/store/shortcutStore'
+import { PEN_CLOSE_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
 
 /** Id of the one shape shown while an entity's polygon collider is edited. */
 const COLLIDER_SHAPE_ID = '__collider__'
@@ -79,7 +82,8 @@ const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isCon
  *    by whole tiles), arrow keys nudge it (Shift: a tile);
  *  * Edit points: drag a point, Alt+click a point to remove it, double-click an edge to add one;
  *  * Pen: click to place points (Shift keeps the new edge horizontal or vertical), click the first point to close the
- *    shape, double-click / Enter / right-click to finish an open line, Backspace removes the last point, Esc cancels.
+ *    shape, double-click / Enter / right-click to finish an open line, Backspace or Undo (Ctrl/Cmd+Z) removes the last
+ *    point and Redo puts it back, Esc cancels.
  * Delete removes the picked shape. Guides show while a point lines up with another collider's points; nothing snaps.
  */
 export const KonvaShapes = React.memo(function KonvaShapes({
@@ -99,7 +103,14 @@ export const KonvaShapes = React.memo(function KonvaShapes({
 }: Props) {
   const { selectedShapeId, colliderEntityId } = usePolygonEdit()
   const groupRef = useRef<Konva.Group>(null)
-  const [draft, setDraft] = useState<ShapePoint[]>([])
+  const [draft, setDraftPoints] = useState<ShapePoint[]>([])
+  // Points taken back with Undo while drawing, put back by Redo (cleared when another point is placed).
+  const redoPoints = useRef<ShapePoint[]>([])
+  const setDraft = useCallback((points: ShapePoint[]) => {
+    redoPoints.current = []
+    setDraftPoints(points)
+  }, [])
+  const bindings = useBindings()
   const [pointer, setPointer] = useState<ShapePoint | null>(null)
   const [shiftDown, setShiftDown] = useState(false)
   // Shapes moved by a drag, shown until the drag ends and is committed.
@@ -148,7 +159,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   // Only the Pen draws: another tool drops a shape that is half drawn.
   useEffect(() => {
     if (tool !== 'pen') setDraft([])
-  }, [tool])
+  }, [tool, setDraft])
 
   /** The shapes being edited, in map pixels. */
   const shapes = useMemo<CollisionShape[]>(() => {
@@ -205,7 +216,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       commit(colliderEntity ? [shape] : [...shapes, shape])
       polygonEditStore.set({ selectedShapeId: shape.id })
     },
-    [draft, colliderEntity, shapes, commit]
+    [draft, colliderEntity, shapes, commit, setDraft]
   )
 
   const scale = () => groupRef.current?.getStage()?.scaleX() || 1
@@ -230,9 +241,9 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   /** The cursor for what a click at `p` would do with the tool. */
   const cursorAt = (p: ShapePoint): string => {
     if (!editable) return 'not-allowed'
-    if (tool === 'pen') return 'crosshair'
+    if (tool === 'pen') return draft.length >= 3 && closesAt(draft, p, 8 / scale()) ? PEN_CLOSE_CURSOR : TOOL_CURSORS.pen
     const tol = 6 / scale()
-    if (tool === 'points') return hitVertex(shapes, p, tol) ? 'pointer' : 'default'
+    if (tool === 'points') return hitVertex(shapes, p, tol) ? 'grab' : hitEdge(shapes, p, tol) ? 'copy' : TOOL_CURSORS.points
     return hitVertex(shapes, p, tol) || hitShape(shapes, p, tol) || tilesItemAt(p) ? 'move' : 'default'
   }
   const cursorRef = useRef('')
@@ -372,7 +383,16 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       if (e.key === ' ') spaceDown.current = e.type === 'keydown'
       if (e.type !== 'keydown' || isTyping(e.target)) return
       let handled = true
-      if (draft.length && e.key === 'Enter') finish(false)
+      const actions = matchActions(e, bindings)
+      if (draft.length && actions.includes('edit.undo')) {
+        // Undo while drawing takes back the last point (the first one too, which ends the drawing).
+        redoPoints.current = [...redoPoints.current, draft[draft.length - 1]]
+        setDraftPoints(draft.slice(0, -1))
+      } else if (redoPoints.current.length && actions.includes('edit.redo')) {
+        const back = redoPoints.current[redoPoints.current.length - 1]
+        redoPoints.current = redoPoints.current.slice(0, -1)
+        setDraftPoints([...draft, back])
+      } else if (draft.length && e.key === 'Enter') finish(false)
       else if (draft.length && e.key === 'Escape') setDraft([])
       else if (draft.length && e.key === 'Backspace') setDraft(draft.slice(0, -1))
       else if (!draft.length && selectedShapeId && editable && (e.key === 'Delete' || e.key === 'Backspace')) {
@@ -400,7 +420,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('keyup', onKey, true)
     }
-  }, [active, draft, selectedShapeId, editable, shapes, commit, finish, colliderEntity, tool, collisionLayer, pickedTiles, moveTiles])
+  }, [active, draft, selectedShapeId, editable, shapes, commit, finish, colliderEntity, tool, collisionLayer, pickedTiles, moveTiles, bindings, setDraft])
 
   // The point the guides are for: the dragged point, or where the next click would put one.
   const d = drag.current

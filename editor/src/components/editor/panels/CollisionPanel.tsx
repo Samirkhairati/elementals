@@ -1,4 +1,5 @@
-import { Grid3x3, Pentagon, Plus, Spline, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Eye, EyeOff, Grid3x3, Pentagon, Plus, Spline, Trash2 } from 'lucide-react'
 import { minPoints } from '../../../../../shared/collisionShapes'
 import type { CollisionItem } from '../../../../../shared/collisionLayers'
 import { collisionItemsOf, collisionShapeNodes } from '../../../../../shared/sceneTree'
@@ -6,7 +7,8 @@ import { lockedNode, sceneIndex } from '@/lib/sceneIndex'
 import { polygonEditStore, usePolygonEdit } from '@/lib/polygonEditStore'
 import { canvasToolStore, isPaintTool, isShapeTool, TOOL_INFO } from '@/lib/canvasTools'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
-import { Card, EdButton, Field, Segmented } from '../ui/controls'
+import { Card, EdButton, Field, IconButton, Segmented } from '../ui/controls'
+import { RenameInput } from '../ui/RenameInput'
 import { ShapeEditorHelp } from './ShapeEditorHelp'
 
 const selectCollision = (c: EditorContextValue) => ({
@@ -15,6 +17,7 @@ const selectCollision = (c: EditorContextValue) => ({
   addCollisionTiles: c.addCollisionTiles,
   editNode: c.editNode,
   deleteNodes: c.deleteNodes,
+  toggleNodeVisibility: c.toggleNodeVisibility,
   selectedEntityId: c.selectedEntityId,
   activeTool: c.activeTool,
 })
@@ -38,12 +41,14 @@ export function pickCollisionItem(item: CollisionItem | null): void {
 }
 
 /**
- * The right sidebar while a collision layer is active (see useDockviewLayout): the brush, new items and the picked item
- * (the items themselves, sets of painted tiles and shapes, are rows of the Scene panel). What a click on the map does is
+ * The right sidebar while a collision layer is active (see useDockviewLayout): new items, the list of its items (sets of
+ * painted tiles and shapes, also rows of the Scene panel: click picks, double-click renames, eye hides in the editor) and
+ * the picked item. What a click on the map does is
  * the toolbar's tool: the paint tools paint the picked tiles item, Move / Edit points / Pen work on shapes (lib/canvasTools).
  */
 export function CollisionPanel() {
-  const { nodes, activeLayerId, addCollisionTiles, editNode, deleteNodes, selectedEntityId, activeTool } = useEditorSelector(selectCollision)
+  const { nodes, activeLayerId, addCollisionTiles, editNode, deleteNodes, toggleNodeVisibility, selectedEntityId, activeTool } = useEditorSelector(selectCollision)
+  const [renaming, setRenaming] = useState<string | null>(null)
   const { selectedShapeId, drawing } = usePolygonEdit()
   const index = sceneIndex(nodes ?? [])
   const node = index.byId.get(activeLayerId ?? '')?.node
@@ -54,6 +59,7 @@ export function CollisionPanel() {
   const picked = items.find((i) => i.id === selectedShapeId) ?? null
   const pickedShape = picked?.kind === 'shape' ? collisionShapeNodes(layer).find((s) => s.id === picked.id) ?? null : null
   const locked = lockedNode(index, layer.id)
+  const itemNodes = new Map(layer.children.map((c) => [c.id, c]))
 
   const addTiles = () => {
     const id = addCollisionTiles(layer.id)
@@ -122,7 +128,60 @@ export function CollisionPanel() {
           {status}
           {locked && ' · locked'}
         </div>
-        {items.length === 0 && <div className="text-xs text-muted-foreground">No items yet: paint tiles or draw a shape on the map.</div>}
+      </Card>
+      <Card caps title="Items" actions={<span className="ed-badge">{items.length}</span>} bodyClassName="flex flex-col gap-0.5" data-testid="collision-items">
+        {items.length === 0 && <div className="ed-empty">No items yet: paint tiles or draw a shape on the map</div>}
+        {items.map((item) => {
+          const hidden = itemNodes.get(item.id)?.visible === false
+          return (
+            <div
+              key={item.id}
+              className="ed-row group cursor-pointer"
+              data-selected={item.id === selectedShapeId}
+              data-dim={hidden}
+              data-testid={`collision-item-${item.id}`}
+              title={item.kind === 'tiles' ? 'Painted tiles: pick it, then paint to add tiles or drag it with Move' : 'Pick it to move it (Move) or edit its points (Edit points)'}
+              onClick={() => pickCollisionItem(item.id === selectedShapeId ? null : item)}
+              onDoubleClick={() => setRenaming(item.id)}
+            >
+              <CollisionItemIcon item={item} />
+              {renaming === item.id ? (
+                <RenameInput initial={item.name} label="Item name" onRename={(name) => editNode(item.id, { name })} onClose={() => setRenaming(null)} />
+              ) : (
+                <span className="ed-row-label">{item.name}</span>
+              )}
+              <span className="ed-badge" title={item.kind === 'tiles' ? 'Tiles' : 'Points'}>
+                {item.count}
+                {item.kind === 'tiles' ? ' tiles' : ' pts'}
+              </span>
+              <div className="ed-row-actions">
+                <IconButton
+                  className={hidden ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}
+                  title={hidden ? 'Show (in the editor)' : 'Hide (in the editor only; it still collides)'}
+                  aria-label={hidden ? `Show ${item.name}` : `Hide ${item.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    toggleNodeVisibility(item.id)
+                  }}
+                >
+                  {hidden ? <EyeOff className="text-amber-400/90" /> : <Eye />}
+                </IconButton>
+                <IconButton
+                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                  title="Delete"
+                  aria-label={`Delete ${item.name}`}
+                  disabled={locked}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    remove(item)
+                  }}
+                >
+                  <Trash2 />
+                </IconButton>
+              </div>
+            </div>
+          )
+        })}
       </Card>
       {picked && (
         <Card caps icon={<CollisionItemIcon item={picked} />} title={picked.name} bodyClassName="flex flex-col gap-2" data-testid="collision-picked">

@@ -12,7 +12,7 @@
 import type { ShapePoint } from './collisionShapes.ts'
 import type { LookSet } from './look/types.ts'
 import type { EditorImageCrop, EditorTile } from './mapTypes.ts'
-import { cellGroupId, collisionItems } from './collisionLayers.ts'
+import { cellGroupId, collisionItems, shiftCells } from './collisionLayers.ts'
 import type { CollisionItem, CollisionLayerLike } from './collisionLayers.ts'
 import { cloneJson } from './engine/util.ts'
 import { isOffGrid } from './engine/placement.ts'
@@ -1031,16 +1031,21 @@ const round3 = (v: number) => Math.round(v * 1000) / 1000
 
 /**
  * A node and everything below it moved by (dx, dy): Nodes, entities and sprites move their anchors, the shapes of the
- * map's StaticBody their points; painted layers stay on their grid and an entity's own shapes are already relative to
- * it. The same node comes back for a zero move.
+ * map's StaticBody their points and, given the map's `grid` size, its painted cells (by whole tiles); TileMaps stay on
+ * their grid and an entity's own shapes are already relative to it. The same node comes back for a zero move.
  */
-export function translateSubtree<T extends SceneNode>(node: T, dx: number, dy: number): T {
+export function translateSubtree<T extends SceneNode>(node: T, dx: number, dy: number, grid?: { width: number; height: number }): T {
   if (dx === 0 && dy === 0) return node
   const go = (n: SceneNode, inBody: boolean): SceneNode => {
     let out: SceneNode = n
     if (n.type === 'entity' || n.type === 'picture') out = { ...n, x: round3(n.x + dx), y: round3(n.y + dy) }
     else if (n.type === 'group') out = { ...n, x: round3((n.x ?? 0) + dx), y: round3((n.y ?? 0) + dy) }
     else if (n.type === 'collisionShape' && !inBody) out = { ...n, points: n.points.map((p) => ({ ...p, x: round3(p.x + dx), y: round3(p.y + dy) })) }
+    // The painted cells of a StaticBody go along by the nearest whole number of tiles (they need the map's size).
+    if (out.type === 'collision' && grid && out.data && Object.keys(out.data).length > 0) {
+      const data = shiftCells(out.data, dx / 32, dy / 32, grid.width, grid.height)
+      if (data !== out.data) out = { ...out, data }
+    }
     if (!isContainer(out)) return out
     const body = inBody || n.type === 'body' || n.type === 'area'
     const children = kids(out).map((c) => go(c, body))

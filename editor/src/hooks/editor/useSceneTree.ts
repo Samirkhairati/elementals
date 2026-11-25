@@ -124,9 +124,16 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
     [getIndex, setSelection]
   )
 
+  /** The map's size in tiles (moving painted collision cells needs it). */
+  const getGrid = useCallback(() => {
+    const map = getActiveMap()
+    return map ? { width: map.width, height: map.height } : undefined
+  }, [getActiveMap])
+
   return {
     nodes,
     getNodes,
+    getGrid,
     index,
     getIndex,
     commit,

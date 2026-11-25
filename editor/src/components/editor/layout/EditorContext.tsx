@@ -90,6 +90,7 @@ export interface EditorBaseContextValue
       | 'addCollisionTiles'
       | 'setCollisionShapes'
       | 'moveCollisionTiles'
+      | 'moveCollisionLayer'
       | 'toggleNodeVisibility'
       | 'toggleNodeLock'
       | 'setNodeYSort'

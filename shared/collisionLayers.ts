@@ -127,6 +127,44 @@ export function moveTileGroup<D extends Record<number | string, CollisionCell>>(
   return { data: out as D, dCol: dc || 0, dRow: dr || 0 }
 }
 
+/**
+ * Every cell moved by whole tiles (`dCol`, `dRow`) on a map `width` x `height` tiles; cells pushed off the map are
+ * dropped. The same object comes back for no move.
+ */
+export function shiftCells<D extends Record<number | string, unknown>>(data: D, dCol: number, dRow: number, width: number, height: number): D {
+  const dc = Math.round(dCol) || 0
+  const dr = Math.round(dRow) || 0
+  if ((dc === 0 && dr === 0) || width <= 0 || height <= 0) return data
+  const out: Record<string, unknown> = {}
+  for (const [key, cell] of Object.entries(data)) {
+    const k = Number(key)
+    const col = (k % width) + dc
+    const row = Math.floor(k / width) + dr
+    if (col < 0 || row < 0 || col >= width || row >= height) continue
+    out[row * width + col] = cell
+  }
+  return out as D
+}
+
+/** The box (map pixels) around every shape and painted cell of a layer, or null when it has none. */
+export function collisionBounds(layer: Pick<CollisionLayerLike, 'data' | 'shapes'>, width: number): { left: number; top: number; right: number; bottom: number } | null {
+  const xs: number[] = []
+  const ys: number[] = []
+  for (const s of layer.shapes ?? []) for (const p of s.points) {
+    xs.push(p.x)
+    ys.push(p.y)
+  }
+  if (width > 0) for (const key of Object.keys(layer.data ?? {})) {
+    const k = Number(key)
+    const col = k % width
+    const row = Math.floor(k / width)
+    xs.push(col * 32, col * 32 + 32)
+    ys.push(row * 32, row * 32 + 32)
+  }
+  if (xs.length === 0) return null
+  return { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) }
+}
+
 /** The layer without one item: a tiles item takes its cells with it; a shape is removed. */
 export function removeCollisionItem<L extends CollisionLayerLike>(layer: L, itemId: string): L {
   if (layer.tileGroups?.some((g) => g.id === itemId)) {

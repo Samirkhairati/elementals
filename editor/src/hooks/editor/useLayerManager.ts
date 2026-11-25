@@ -21,6 +21,7 @@ import {
   pasteCopies,
   patchNode,
   placeNode,
+  moveCollisionLayer,
   rotateNode,
   setNodeTag,
   translateNodes,
@@ -59,7 +60,7 @@ function newNodeAnchor(parent: SceneNode | undefined): { x: number; y: number } 
 }
 
 export function useLayerManager(tree: SceneTreeApi) {
-  const { commit, commitView, getNodes, getIndex, getSelection, setSelection, view, index, select, selectMany } = tree
+  const { commit, commitView, getNodes, getIndex, getGrid, getSelection, setSelection, view, index, select, selectMany } = tree
 
   /** Pinned: a right-drag samples every selected layer (not just the active one) and painting writes back to all of them. */
   const [pinSelection, setPinSelection] = useState(false)
@@ -249,9 +250,17 @@ export function useLayerManager(tree: SceneTreeApi) {
   const editNode = useCallback((id: string, patch: Record<string, unknown>) => commit((prev) => patchNode(prev, id, patch)), [commit])
 
   /** Puts a node's anchor at (x, y), what is below it moving along unless `carry` is false (its origin moves alone). */
-  const placeNodeAt = useCallback((id: string, x: number, y: number, carry = true) => commit((prev) => placeNode(prev, id, x, y, carry)), [commit])
+  const placeNodeAt = useCallback((id: string, x: number, y: number, carry = true) => commit((prev) => placeNode(prev, id, x, y, carry, getGrid())), [commit, getGrid])
   /** Moves several nodes (and what is below them) by (dx, dy) in one undo step. */
-  const translateNodesBy = useCallback((ids: readonly string[], dx: number, dy: number) => commit((prev) => translateNodes(prev, ids, dx, dy)), [commit])
+  const translateNodesBy = useCallback((ids: readonly string[], dx: number, dy: number) => commit((prev) => translateNodes(prev, ids, dx, dy, getGrid())), [commit, getGrid])
+  /** Moves everything on a StaticBody (its shapes and painted cells) by (dx, dy) pixels, in one undo step. */
+  const moveCollisionLayerBy = useCallback(
+    (id: string, dx: number, dy: number) => {
+      const grid = getGrid()
+      if (grid) commit((prev) => moveCollisionLayer(prev, id, dx, dy, grid))
+    },
+    [commit, getGrid]
+  )
   /** Turns a node to `degrees`; a Node turns what is below it around its anchor unless `carry` is false. */
   const rotateNodeTo = useCallback((id: string, degrees: number, carry = true) => commit((prev) => rotateNode(prev, id, degrees, carry)), [commit])
   /** Sets the tag (and its colour) of a Node: a plain Node becomes an entity. */
@@ -459,6 +468,7 @@ export function useLayerManager(tree: SceneTreeApi) {
     setNodeTagOf,
     setCollisionShapes,
     moveCollisionTiles,
+    moveCollisionLayer: moveCollisionLayerBy,
     toggleNodeVisibility,
     toggleNodeLock,
     setNodeYSort,

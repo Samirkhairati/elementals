@@ -27,6 +27,7 @@ import { KonvaEntities, type Visuals } from './konva/KonvaEntities'
 import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
+import { KonvaBodyAnchor } from './konva/KonvaBodyAnchor'
 import { COMPONENT_SCHEMAS } from '../../../../../shared/engine/components'
 import type { ColliderPatch } from '@/lib/entityVisuals'
 import { useDrawPlan } from '@/hooks/editor/canvas/useDrawPlan'
@@ -44,6 +45,7 @@ import { useEditorSelector, type EditorContextValue } from '@/components/editor/
 import { useDropShadow } from '@/components/editor/look/DropShadowMenuItem'
 import { hasShadow } from '@/lib/look/lookEdit'
 import { openEventEditor } from '@/lib/openEventEditor'
+import { TOOL_CURSORS } from '@/lib/toolCursors'
 
 const selectCanvasContext = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
@@ -115,6 +117,8 @@ interface MapCanvasProps {
   deleteCollisionItem?: (itemId: string) => void
   /** Moves a tiles item of a collision layer by whole tiles (the Move tool). */
   moveCollisionTiles?: (layerId: string, groupId: string, dCol: number, dRow: number, width: number, height: number) => void
+  /** Moves everything on a StaticBody by (dx, dy) pixels (its anchor on the map). */
+  moveCollisionLayer?: (layerId: string, dx: number, dy: number) => void
 }
 
 /** The sprite hosts that are not inside another one of the list (picking a host's handles covers the hosts inside it). */
@@ -172,6 +176,7 @@ export function MapCanvas({
   setCollisionShapes,
   deleteCollisionItem,
   moveCollisionTiles,
+  moveCollisionLayer,
 }: MapCanvasProps) {
   // Preload and cache tileset image textures
   const images = useTilesetImages(tilesets)
@@ -338,15 +343,9 @@ export function MapCanvas({
       <div
         ref={containerRef}
         onContextMenu={(e) => e.preventDefault()}
-        className={`flex-1 overflow-hidden relative min-w-0 min-h-0 bg-[#1a1a1a] ${
-          isPanning
-            ? 'cursor-grabbing'
-            : isSpaceDown || handTool
-              ? 'cursor-grab'
-              : pendingPlacement || pendingImage || activeTool === 'picker'
-                ? 'cursor-crosshair'
-                : ''
-        }`}
+        className="flex-1 overflow-hidden relative min-w-0 min-h-0 bg-[#1a1a1a]"
+        // The tool's cursor (lib/toolCursors); what is under the pointer can set its own on the stage (move, resize...).
+        style={{ cursor: isPanning ? 'grabbing' : isSpaceDown || handTool ? 'grab' : pendingPlacement || pendingImage ? 'crosshair' : TOOL_CURSORS[activeTool] }}
       >
         {activeMap ? (
           <Stage
@@ -508,6 +507,15 @@ export function MapCanvas({
                 updateComponentProps={updateComponentProps}
               />
 
+              {/* The active StaticBody's move handle (Move tool): drags all its shapes and tiles together */}
+              <KonvaBodyAnchor
+                layer={!placingAnything && !selectedEntityId && activeTool === 'move' && activeLayer?.type === 'collision' ? activeLayer : null}
+                mapWidth={activeMap.width}
+                snapToGrid={snapToGrid}
+                locked={!!activeLayer && lockedNode(index, activeLayer.id)}
+                move={moveCollisionLayer || (() => {})}
+              />
+
               {/* Handles of the look mask component being edited in the Look panel (brush components paint here) */}
               <KonvaMaskEditor map={activeMap} nodes={activeMap.nodes} spriteAssets={spriteAssets} viewStore={viewStore} setLook={setLook} />
 
@@ -546,6 +554,7 @@ export function MapCanvas({
             mapHeight={activeMap.height}
             nodes={activeMap.nodes}
             images={images}
+            assets={spriteAssets}
           />
         )}
       </div>

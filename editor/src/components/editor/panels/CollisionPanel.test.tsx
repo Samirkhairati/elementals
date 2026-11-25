@@ -33,7 +33,7 @@ afterEach(() =>
 )
 
 describe('CollisionPanel', () => {
-  it('shows the picked item (the items themselves are rows of the Scene panel): its count, and for a shape its kind', () => {
+  it('shows the picked item: its count, and for a shape its kind', () => {
     setup()
     expect(screen.queryByTestId('collision-picked')).toBeNull()
     act(() => polygonEditStore.set({ selectedShapeId: 'g' }))
@@ -71,6 +71,23 @@ describe('CollisionPanel', () => {
     expect(current().children.map((c) => c.type)).toEqual(['collisionShape'])
     expect(current().data).toEqual({})
     expect(polygonEditStore.get().selectedShapeId).toBeNull()
+  })
+
+  it('lists the items: a click picks one, the eye hides it, double-click renames it', () => {
+    const { current } = setup()
+    const list = screen.getByTestId('collision-items')
+    expect(list.textContent).toContain('Tiles')
+    expect(list.textContent).toContain('Polygon 1')
+    fireEvent.click(screen.getByTestId('collision-item-s'))
+    expect(polygonEditStore.get().selectedShapeId).toBe('s')
+    expect(screen.getByTestId('collision-item-s')).toHaveAttribute('data-selected', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Tiles' }))
+    expect(current().children.find((c) => c.id === 'g')?.visible).toBe(false)
+    fireEvent.doubleClick(screen.getByTestId('collision-item-g'))
+    const field = screen.getByLabelText('Item name')
+    fireEvent.change(field, { target: { value: 'Fence' } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(current().children.find((c) => c.id === 'g')?.name).toBe('Fence')
   })
 
   it('says so while an entity is selected (the map edits the entity then)', () => {
