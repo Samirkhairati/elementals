@@ -13,12 +13,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { DropShadowDropdownItem } from '../look/DropShadowMenuItem'
 import { Plus, Sparkles, Copy, CopyPlus, Trash2, Pipette, Palette, CircleDot } from 'lucide-react'
-import { NamedIcon } from '../ui/icons'
 import { OVERLAY_COLORS } from '@/hooks/editor/canvas/canvasView'
 import { usePrefabLibrary } from '@/lib/prefabLibrary'
+import { PrefabMenuItems, type PrefabMenuParts } from '../ui/PrefabMenuItems'
 import { placePrefab } from '../../../../../shared/prefabs'
 import type { SceneNode } from '../../../../../shared/sceneTree'
 import { EntityData, ComponentType, type PropBag } from '@/types/editor'
+
+const DROPDOWN_PARTS: PrefabMenuParts = { Item: DropdownMenuItem, Sub: DropdownMenuSub, SubTrigger: DropdownMenuSubTrigger, SubContent: DropdownMenuSubContent, Separator: DropdownMenuSeparator }
 
 export interface CanvasContextMenuTarget {
   type: 'tile' | 'entity'
@@ -226,21 +228,15 @@ export function CanvasContextMenu({
                         <Sparkles className="text-amber-400" />
                         Prefab
                       </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent>
-                        {prefabs.map((prefab) => (
-                          <DropdownMenuItem
-                            key={prefab.id}
-                            title={prefab.description}
-                            onClick={() => {
-                              if (onPlaceNode) onPlaceNode((newId) => placePrefab(prefab, at.x, at.y, newId))
-                              onClose()
-                            }}
-                          >
-                            <NamedIcon name={prefab.icon ?? 'package'} className="text-muted-foreground" />
-                            {prefab.name}
-                          </DropdownMenuItem>
-                        ))}
-                        {prefabs.length === 0 && <DropdownMenuItem disabled>No prefabs yet</DropdownMenuItem>}
+                      <DropdownMenuSubContent className="w-60">
+                        <PrefabMenuItems
+                          prefabs={prefabs}
+                          parts={DROPDOWN_PARTS}
+                          onPick={(prefab) => {
+                            if (onPlaceNode) onPlaceNode((newId) => placePrefab(prefab, at.x, at.y, newId))
+                            onClose()
+                          }}
+                        />
                       </DropdownMenuSubContent>
                     </DropdownMenuSub>
                   </DropdownMenuSubContent>

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- loose node fixtures */
 import { describe, expect, it } from 'vitest'
-import { builtInPrefabs, cleanPrefabsFile, placePrefab, prefabFromNode, prefabId } from '../../../shared/prefabs'
+import { builtInPrefabs, cleanFolder, cleanPrefabsFile, movePrefabFolder, placePrefab, prefabFolders, prefabFromNode, prefabId, prefabTree, searchPrefabs } from '../../../shared/prefabs'
 import { componentsOfEntity } from '../../../shared/sceneEntity'
 import { walk, type SceneNode } from '../../../shared/sceneTree'
 
@@ -50,5 +50,40 @@ describe('prefabs', () => {
     expect(placed).toMatchObject({ type: 'group', x: 32, y: 64, prefab: 'house', name: 'House' })
     expect(placed.children[0]).toMatchObject({ x: 42, y: 64 })
     expect(walk([placed]).map((e) => e.node.id)).toEqual(['id1', 'id2'])
+  })
+})
+
+describe('prefab folders and search', () => {
+  const p = (id: string, folder?: string, description?: string) => ({ id, name: id, ...(folder ? { folder } : {}), ...(description ? { description } : {}), node: { id, type: 'group', name: id, children: [] } as SceneNode })
+
+  it('cleans folder paths and keeps them through the file', () => {
+    expect(cleanFolder(' Buildings / /Poke/ ')).toBe('Buildings/Poke')
+    expect(cleanFolder('  ')).toBeUndefined()
+    expect(cleanPrefabsFile({ prefabs: [{ ...p('a'), folder: 'X/ Y' }] }).prefabs[0].folder).toBe('X/Y')
+    expect(prefabFromNode(p('a').node, 'a', 'a', { folder: '/' })).not.toHaveProperty('folder')
+  })
+
+  it('builds a sorted folder tree and the list of folders', () => {
+    const list = [p('mart', 'Buildings/Poke'), p('house 10', 'Buildings'), p('house 2', 'Buildings'), p('sign'), p('gym', 'Buildings/Poke')]
+    const tree = prefabTree(list)
+    expect(tree.prefabs.map((x) => x.id)).toEqual(['sign'])
+    expect(tree.folders.map((f) => f.path)).toEqual(['Buildings'])
+    expect(tree.folders[0].prefabs.map((x) => x.id)).toEqual(['house 2', 'house 10'])
+    expect(tree.folders[0].folders[0]).toMatchObject({ name: 'Poke', path: 'Buildings/Poke' })
+    expect(tree.folders[0].folders[0].prefabs.map((x) => x.id)).toEqual(['gym', 'mart'])
+    expect(prefabFolders(list)).toEqual(['Buildings', 'Buildings/Poke'])
+  })
+
+  it('searches name, folder and description, name hits first', () => {
+    const list = [p('door', 'Entities', 'a warp to a poke centre'), p('poke centre', 'Buildings/Poke'), p('gym', 'Buildings/Poke')]
+    expect(searchPrefabs(list, 'poke').map((x) => x.id)).toEqual(['poke centre', 'door', 'gym'])
+    expect(searchPrefabs(list, 'POKE gym').map((x) => x.id)).toEqual(['gym'])
+    expect(searchPrefabs(list, '')).toHaveLength(3)
+  })
+
+  it('moves a folder with what is below it', () => {
+    const list = [p('a', 'Old'), p('b', 'Old/Sub'), p('c', 'Older')]
+    expect(movePrefabFolder(list, 'Old', 'New/Place').map((x) => x.folder)).toEqual(['New/Place', 'New/Place/Sub', 'Older'])
+    expect(movePrefabFolder(list, 'Old', '').map((x) => x.folder)).toEqual([undefined, 'Sub', 'Older'])
   })
 })

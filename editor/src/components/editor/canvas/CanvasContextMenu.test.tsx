@@ -93,9 +93,19 @@ describe('CanvasContextMenu creating nodes', () => {
   it('Node › Prefab places a copy of the prefab tree there, linked to the prefab', () => {
     const place = vi.fn()
     open(place, true, true)
+    // the built-in prefabs are in their folder
+    fireEvent.keyDown(screen.getByTestId('prefab-folder-Entities'), { key: 'ArrowRight' })
     fireEvent.click(screen.getByRole('menuitem', { name: 'NPC' }))
     const node = made(place) as SceneNode & { x: number; y: number; prefab?: string }
     expect(node).toMatchObject({ type: 'entity', name: 'NPC', x: 112, y: 96, prefab: 'npc' })
     expect(node.id).toMatch(/^n\d+$/)
+  })
+
+  it('Node › Prefab searches every folder', () => {
+    const place = vi.fn()
+    open(place, true, true)
+    fireEvent.change(screen.getByLabelText('Search prefabs'), { target: { value: 'sign' } })
+    fireEvent.click(screen.getByTestId('prefab-sign'))
+    expect(made(place)).toMatchObject({ name: 'Sign', prefab: 'sign' })
   })
 })

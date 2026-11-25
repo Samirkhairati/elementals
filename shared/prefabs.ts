@@ -16,6 +16,8 @@ export interface NodePrefab {
   description?: string
   /** lucide icon name (kebab-case). */
   icon?: string
+  /** Where it is listed: a folder path such as "Buildings/Poke" (none: the top level). */
+  folder?: string
   /** The tree, its anchor at (0, 0). */
   node: SceneNode
 }
@@ -24,13 +26,16 @@ export interface PrefabsFile {
   prefabs: NodePrefab[]
 }
 
+/** The folder the built-in prefabs are listed in. */
+export const BUILT_IN_FOLDER = 'Entities'
+
 /** The built-in prefabs as node trees: an entity whose collider became a StaticBody or Area with a CollisionShape. */
 export function builtInPrefabs(): NodePrefab[] {
   return ENGINE_PREFABS.map((p) => {
     const components = cloneJson(p.components) as ComponentBag
     if (isRecord(components.Transform)) components.Transform = { ...components.Transform, x: 0, y: 0 }
     const node: EntityNode = entityNodeFrom({ id: `prefab-${p.id}`, name: p.name, x: 0, y: 0 }, components)
-    return { id: p.id, name: p.name, description: p.description, icon: p.icon, node }
+    return { id: p.id, name: p.name, description: p.description, icon: p.icon, folder: BUILT_IN_FOLDER, node }
   })
 }
 
@@ -47,6 +52,7 @@ export function cleanPrefabsFile(raw: unknown): PrefabsFile {
       name: typeof p.name === 'string' && p.name ? p.name : p.id,
       ...(typeof p.description === 'string' ? { description: p.description } : {}),
       ...(typeof p.icon === 'string' ? { icon: p.icon } : {}),
+      ...(cleanFolder(p.folder) ? { folder: cleanFolder(p.folder) } : {}),
       node: p.node as unknown as SceneNode,
     })
   }
@@ -65,11 +71,98 @@ export function prefabId(name: string, taken: Iterable<string>): string {
  * A node tree as a prefab: a copy moved so its anchor is at (0, 0), without the link to the prefab it was placed from
  * and without its lock or open / closed state.
  */
-export function prefabFromNode(node: SceneNode, id: string, name: string, extra: { description?: string; icon?: string } = {}): NodePrefab {
+export function prefabFromNode(node: SceneNode, id: string, name: string, extra: { description?: string; icon?: string; folder?: string } = {}): NodePrefab {
   const at = nodeAnchor(node) ?? { x: 0, y: 0 }
   const moved = translateSubtree(cloneJson(node), -at.x, -at.y) as SceneNode & { prefab?: string }
   const { prefab: _link, locked: _locked, collapsed: _collapsed, ...root } = moved as SceneNode & { prefab?: string; collapsed?: boolean }
-  return { id, name, ...extra, node: { ...root, name } as SceneNode }
+  const { folder, ...rest } = extra
+  const clean = cleanFolder(folder)
+  return { id, name, ...rest, ...(clean ? { folder: clean } : {}), node: { ...root, name } as SceneNode }
+}
+
+/** A folder path cleaned: parts trimmed, empty parts dropped, joined by "/" (undefined: the top level). */
+export function cleanFolder(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  const path = raw
+    .split('/')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join('/')
+  return path || undefined
+}
+
+/** A folder of the prefab list: its sub-folders and prefabs, both sorted by name. */
+export interface PrefabFolder {
+  /** Last part of the path ("" for the top level). */
+  name: string
+  /** Full path ("" for the top level). */
+  path: string
+  folders: PrefabFolder[]
+  prefabs: NodePrefab[]
+}
+
+const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+
+/** The prefabs as a tree of folders (from their `folder` paths). */
+export function prefabTree(prefabs: readonly NodePrefab[]): PrefabFolder {
+  const root: PrefabFolder = { name: '', path: '', folders: [], prefabs: [] }
+  const folderAt = (path: string | undefined): PrefabFolder => {
+    let at = root
+    for (const part of path ? path.split('/') : []) {
+      const sub = at.path ? `${at.path}/${part}` : part
+      let next = at.folders.find((f) => f.path === sub)
+      if (!next) {
+        next = { name: part, path: sub, folders: [], prefabs: [] }
+        at.folders.push(next)
+      }
+      at = next
+    }
+    return at
+  }
+  for (const p of prefabs) folderAt(cleanFolder(p.folder)).prefabs.push(p)
+  const sort = (f: PrefabFolder) => {
+    f.folders.sort(byName)
+    f.prefabs.sort(byName)
+    f.folders.forEach(sort)
+  }
+  sort(root)
+  return root
+}
+
+/** Every folder path in use, parents included, sorted. */
+export function prefabFolders(prefabs: readonly NodePrefab[]): string[] {
+  const all = new Set<string>()
+  for (const p of prefabs) {
+    const parts = cleanFolder(p.folder)?.split('/') ?? []
+    for (let i = 1; i <= parts.length; i++) all.add(parts.slice(0, i).join('/'))
+  }
+  return [...all].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+}
+
+/** The prefabs matching every word of `query` in their name, folder or description (any case), best first: name hits, then by name. */
+export function searchPrefabs(prefabs: readonly NodePrefab[], query: string): NodePrefab[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return [...prefabs].sort(byName)
+  const hits = prefabs.filter((p) => {
+    const text = `${p.name} ${p.folder ?? ''} ${p.description ?? ''}`.toLowerCase()
+    return words.every((w) => text.includes(w))
+  })
+  const inName = (p: NodePrefab) => words.every((w) => p.name.toLowerCase().includes(w))
+  return hits.sort((a, b) => Number(inName(b)) - Number(inName(a)) || byName(a, b))
+}
+
+/** Moves the folder `from` (and what is below it) to `to` ("" = the top level). */
+export function movePrefabFolder(prefabs: readonly NodePrefab[], from: string, to: string): NodePrefab[] {
+  const src = cleanFolder(from)
+  if (!src) return [...prefabs]
+  const dest = cleanFolder(to)
+  return prefabs.map((p) => {
+    const f = cleanFolder(p.folder)
+    if (!f || (f !== src && !f.startsWith(`${src}/`))) return p
+    const moved = cleanFolder([dest, f.slice(src.length)].filter(Boolean).join('/'))
+    const { folder: _old, ...rest } = p
+    return moved ? { ...rest, folder: moved } : rest
+  })
 }
 
 /**

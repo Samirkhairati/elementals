@@ -320,7 +320,11 @@ still a `group` and a Node with components is still an `entity`, so the export a
   `lib/prefabLibrary.ts`): a prefab is a saved node tree with its anchor at (0, 0). Right-click a Node › Save as
   Prefab… (saving under an existing name, or from a node placed from it, updates it); Add Child Node › Prefab and the
   canvas menu › Node › Prefab place one (`placePrefab`: new ids, linked through `prefab`). A project without the file
-  shows the built-in prefabs (`shared/engine/prefabs.ts` as node trees) and writes them out on the first change.
+  shows the built-in prefabs (`shared/engine/prefabs.ts` as node trees, in the folder "Entities") and writes them out on
+  the first change. A prefab has an optional `folder` path ("Buildings/Poke"): the menus list folders as sub-menus with
+  a search field on top (`ui/PrefabMenuItems.tsx`, `prefabTree` / `searchPrefabs`), Save as New Prefab asks for the
+  folder, and the Prefabs dialog groups by folder, searches, moves a prefab to another folder and renames or moves a
+  whole folder (`movePrefabFolder`).
 * **Properties** (dock panel `inspector`, titled PROPERTIES) is always at the top of the right sidebar: the node (name,
   type, eye, lock, tag), Transform (position, rotation, a Sprite's origin and flips), Drawing (depth, z, opacity, pick
   as one) and an entity's components. A Look node shows the look editor there; the map's look opens from its Look row

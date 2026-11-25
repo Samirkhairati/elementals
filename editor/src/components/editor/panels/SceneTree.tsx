@@ -75,6 +75,7 @@ import { summarizeEntity } from '@/lib/entityVisuals'
 import { openEventEditor } from '@/lib/openEventEditor'
 import { openPicturePicker } from '@/lib/picturePickerEvent'
 import { usePrefabLibrary } from '@/lib/prefabLibrary'
+import { PrefabMenuItems, type PrefabMenuParts } from '../ui/PrefabMenuItems'
 import type { NodePrefab } from '../../../../../shared/prefabs'
 import { linkedPrefab, openPrefabDialog, PrefabDialogs } from '../dialogs/PrefabDialogs'
 import { usePolygonEdit } from '@/lib/polygonEditStore'
@@ -440,6 +441,8 @@ const selectMenu = (c: EditorContextValue) => ({
 
 const NO_NODES: SceneNode[] = []
 
+const CONTEXT_PARTS: PrefabMenuParts = { Item: ContextMenuItem, Sub: ContextMenuSub, SubTrigger: ContextMenuSubTrigger, SubContent: ContextMenuSubContent, Separator: ContextMenuSeparator }
+
 const CATEGORY_LABELS: Record<NodeCategory, string> = { scene: 'Scene', drawing: 'Drawing', collision: 'Collision', entity: 'Entity', component: 'Components' }
 
 /** Types kept for old maps only, or made another way: never offered as such (an entity is a Node given a component). */
@@ -481,18 +484,18 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
                 <Sparkles className="text-amber-400" />
                 Prefab
               </ContextMenuSubTrigger>
-              <ContextMenuSubContent>
-                {prefabs.map((prefab) => (
-                  <ContextMenuItem key={prefab.id} onClick={() => onPrefab(prefab)} title={prefab.description ?? 'Click the map where its anchor goes'}>
-                    <NamedIcon name={prefab.icon ?? 'package'} className="text-muted-foreground" />
-                    {prefab.name}
-                  </ContextMenuItem>
-                ))}
-                {prefabs.length > 0 && <ContextMenuSeparator />}
-                <ContextMenuItem onClick={onManage} data-testid="manage-prefabs">
-                  <Pencil />
-                  Manage prefabs…
-                </ContextMenuItem>
+              <ContextMenuSubContent className="w-60">
+                <PrefabMenuItems
+                  prefabs={prefabs}
+                  parts={CONTEXT_PARTS}
+                  onPick={onPrefab}
+                  footer={
+                    <ContextMenuItem onClick={onManage} data-testid="manage-prefabs">
+                      <Pencil />
+                      Manage prefabs…
+                    </ContextMenuItem>
+                  }
+                />
               </ContextMenuSubContent>
             </ContextMenuSub>
           )}
