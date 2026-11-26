@@ -2,6 +2,11 @@ import { Scene, GameObjects } from 'phaser';
 import { settingsStore } from '@/core/SettingsStore';
 import { gameState } from '@/core/GameState';
 
+// The debug text is kept small so it covers little of the view (the font's native line is 72).
+const FONT_SIZE = 16;
+const MARGIN = 4;
+const PADDING = 3;
+
 export class DebugHUD {
     private text: GameObjects.BitmapText;
     private background: GameObjects.Graphics;
@@ -15,7 +20,7 @@ export class DebugHUD {
         this.background.setScrollFactor(0);
         this.background.setDepth(1001);
 
-        this.text = scene.add.bitmapText(30, 30, 'PokemonFont', '', 72);
+        this.text = scene.add.bitmapText(MARGIN + PADDING, MARGIN + PADDING, 'PokemonFont', '', FONT_SIZE);
         this.text.setScrollFactor(0);
         this.text.setDepth(1002);
 
@@ -52,25 +57,25 @@ export class DebugHUD {
 
         if (settingsStore.debug.showKeys) {
             const keysString = Array.from(this.pressedKeys).join(', ') || 'None';
-            lines.push(`DEBUG: Keys: ${keysString}`);
+            lines.push(`Keys: ${keysString}`);
         }
 
         if (settingsStore.debug.showCoords) {
             const pos = gameState.playerPosition;
-            lines.push(`DEBUG: Pos: (${Math.round(pos.worldX)}, ${Math.round(pos.worldY)}) [${pos.gridX}, ${pos.gridY}]`);
+            lines.push(`Pos: (${Math.round(pos.worldX)}, ${Math.round(pos.worldY)}) [${pos.gridX}, ${pos.gridY}]`);
         }
 
         if (settingsStore.debug.showGrid) {
-            lines.push(`DEBUG: Grid: ON`);
+            lines.push(`Grid: ON`);
         }
 
-        lines.push(`DEBUG: Movement: ${settingsStore.tileBasedMovement ? 'Tile-Based' : 'Continuous'} (Press 'T' to toggle)`);
+        lines.push(`Movement: ${settingsStore.tileBasedMovement ? 'Tile-Based' : 'Continuous'} (Press 'T' to toggle)`);
 
         this.text.setText(lines.join('\n'));
         
         // Redraw background
         this.background.clear();
-        this.background.fillStyle(0xffffff, 0.9);
-        this.background.fillRect(20, 20, this.text.width + 20, this.text.height + 20);
+        this.background.fillStyle(0xffffff, 0.75);
+        this.background.fillRect(MARGIN, MARGIN, this.text.width + PADDING * 2, this.text.height + PADDING * 2);
     }
 }
