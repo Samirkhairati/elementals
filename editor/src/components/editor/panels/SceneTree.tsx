@@ -56,6 +56,7 @@ import {
   childTypesOf,
   collisionItemsOf,
   effectiveYSort,
+  effectiveZ,
   isBranch,
   isContainer,
   isLayerNode,
@@ -187,6 +188,13 @@ const isCollisionItem = (t: SceneNodeType) => t === 'collisionTiles' || t === 'c
 
 /** Everything a row shows and reacts to: plain values, so a row only redraws when something about it changed. */
 
+/** The z badge's tooltip: a z adds to the z of the Nodes above it, so it says where the node really draws. */
+function zTitle(node: SceneNode, above: number): string {
+  const own = (node as { z?: number }).z ?? 0
+  const what = isBranch(node) ? 'its sprites and layers draw' : 'the layer draws'
+  return above === 0 ? `z-index: higher draws on top in the game; ${what} at ${own}` : `z-index ${own} + ${above} from the Nodes above: ${what} at ${own + above} in the game`
+}
+
 function rowInfos(entries: readonly WalkEntry[]): RowInfo[] {
   // The panel lists a container's children last first: the one listed last is the first child (index 0).
   const lastById = new Map<string, boolean>()
@@ -202,6 +210,7 @@ function rowInfos(entries: readonly WalkEntry[]): RowInfo[] {
     ySort: isBranch(node) && effectiveYSort(node, []) ? 'own' : (isBranch(node) || node.type === 'picture') && effectiveYSort(node, ancestors) ? 'inherited' : false,
     pictureGroup: isBranch(node) && node.pickAsOne === true,
     inArea: ancestors[ancestors.length - 1]?.type === 'area',
+    zAbove: effectiveZ(undefined, ancestors) ?? 0,
   }))
 }
 
@@ -368,7 +377,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
               </span>
             )}
             {(isLayerNode(node) && node.type !== 'collision') || (isBranch(node) && node.z !== undefined) ? (
-              <span className="ed-badge" data-tone="z" title={isBranch(node) ? 'z-index of the sprites inside in the game: higher draws on top' : "z-index, the layer's draw order in the game: higher draws on top"} data-testid="layer-z">
+              <span className="ed-badge" data-tone="z" title={zTitle(node, info.zAbove ?? 0)} data-testid="layer-z">
                 z {(node as { z?: number }).z ?? 0}
               </span>
             ) : null}

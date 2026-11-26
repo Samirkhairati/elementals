@@ -326,6 +326,27 @@ describe('convertEditorMapToTiled: structure', () => {
   })
 })
 
+describe('convertEditorMapToTiled: relative z (schema 9)', () => {
+  const pic = (id: string) => ({ id, type: 'picture', name: id, graphicId: `${id}.png`, x: 0, y: 0 })
+  const zOfLayer = (t: ReturnType<typeof convertEditorMapToTiled>, name: string) => t.layers.find((l) => l.name === name)?.properties?.find((p) => p.name === 'z')?.value
+  const nodes = [
+    { id: 'dam', type: 'group', name: 'dam', z: 31, children: [{ id: 'wall', type: 'group', name: 'wall', z: 2, children: [pic('a'), pic('b')] }] },
+    { id: 'n', type: 'group', name: 'n', z: 5, children: [{ id: 't', type: 'tile', name: 'floor', z: 1, data: {} }] },
+  ]
+
+  it('adds the z of every Node above a layer to its own, like Godot', () => {
+    const tiled = convertEditorMapToTiled({ name: 'm', width: 2, height: 2, schemaVersion: SCHEMA_VERSION, nodes } as any, [])
+    expect(zOfLayer(tiled, 'wall')).toBe(33)
+    expect(zOfLayer(tiled, 'floor')).toBe(6)
+  })
+
+  it('draws a schema 8 map (where the nearest z won and a TileMap kept its own) at the depths it had', () => {
+    const tiled = convertEditorMapToTiled({ name: 'm', width: 2, height: 2, schemaVersion: 8, nodes } as any, [])
+    expect(zOfLayer(tiled, 'wall')).toBe(2)
+    expect(zOfLayer(tiled, 'floor')).toBe(1)
+  })
+})
+
 describe('readPngSize', () => {
   it('reads the real tileset sizes', () => {
     const size = readPngSize(fs.readFileSync(path.join(REPO, 'project/tilesets/Outside/grass.png')))

@@ -19,7 +19,7 @@ Editing a map in the editor does **not** update the game by itself.
 
 - `shared/mapExport.ts` - `convertEditorMapToTiled(map, tilesets)` and `serializeTiledMap` (2-space JSON, no trailing newline).
   The map is migrated first (`migrateMap`, so a schema 5 map and a schema 6 map export the same file) and the output carries the
-  current `schemaVersion` (8). It walks the node tree (see "Map format, schema 8").
+  current `schemaVersion` (9). It walks the node tree (see "Map format, schema 9" and "Map format, schema 8").
 - `shared/mapSchema.ts` - `validateEditorMap` (schema 6 `nodes`, or the older `layers`; also validates entities/events via `shared/engine`) and `validateTiledMap` (hand-written, no dependencies).
 - `shared/sceneTree.ts` - the node types and the pure tree operations; `shared/sceneTreeMigrate.ts` - schema 5 <-> 6 and 6 -> 7 (`typedNodes`); `shared/sceneEntity.ts` - entity node <-> component bag; `shared/sceneLayers.ts` - the layers a tree draws as.
 - `shared/png.ts` - `readPngSize`. `shared/mapTypes.ts` - types only.
@@ -27,6 +27,26 @@ Editing a map in the editor does **not** update the game by itself.
 The editor imports it from `src/hooks/useExportMap.ts` (relative path, no extension); Node imports it with explicit `.ts`
 paths (type stripping). Keep the files free of enums, namespaces, parameter properties and DOM/Node imports.
 **Export to Game** (Maps panel context menu) validates the editor map and the converted map, then writes `game/public/data/maps/<id>.json` atomically with no dialog (`export-map-to-game` channel, `mapStore.exportMapToGame`; the id is the editor file name slugified, see below). It refuses to write (notice with the first errors) when either is invalid. **Export as File…** is the old save dialog. Run against a project copy (`ELEMENTALS_PROJECT_DIR`), the game folder is the one *beside that copy*, so the real game is never touched. Export to Game also runs the asset sync (what `npm run assets:sync` does: pictures, tilesets, sprites and manifests are copied into `game/public`, `electron/ipc/gameAssets.ts`), so the pictures and tilesets a map uses reach the game with it, and the notice says how many files were copied. It needs the repo's `scripts/lib/assets.mjs` next to the project; for a project copy (the harness) or a packaged editor it is skipped, the notice says so, and you run `npm run assets:sync` yourself. A failed sync never fails the export. `npm run dev` also syncs at start.
+
+## Map format, schema 9: z is relative to the parent
+
+Schema 9 keeps the schema 8 tree and makes **z add up down the tree**, like Godot's `z_index` (relative by default): a
+Node's or TileMap's z is added to the z of every Node above it (`effectiveZ` in `shared/sceneTree.ts`), so a whole branch
+moves up or down by changing the z of the Node it sits in, and the children's z only orders things inside it. The
+exporter writes that sum as the layer's `z` (the game is unchanged). Before, the nearest z replaced the ones above it
+(sprites took the nearest Node z, a TileMap only its own), so a Node's z did nothing to children that had their own:
+`dam` z 31 holding `wall` z 25 drew at 25, under decorations at 30.
+
+* Not part of it: a **Sprite's** own z (it only orders the sprites of its run), the **StaticBody** (never drawn), an
+  entity's Transform `depth` and the map's `playerZ` (both absolute, compared with the layer sums).
+* **Migration** (`relativeZ` in `shared/sceneTreeMigrate.ts`, run by `migrateMap` only for maps older than 9): every z
+  becomes its difference from the nearest z above it, and a TileMap-like layer without z inside a Node with one gets
+  minus that z, so every layer keeps the depth it had (`dam` 31 / `wall` 25 becomes 31 / -6). Nothing is written back
+  until the author edits the map.
+* The Scene panel's z badge shows the node's own z; its tooltip and the Properties panel's Z-index info say where it
+  draws in all. Moving a node into another Node keeps its own z, so it draws relative to the new parent (as in Godot).
+* Prefabs keep their trees as saved (their z is relative to the Node they are placed in). `project/prefabs.json` had no
+  nested z when this changed, so it has no version of its own.
 
 ## Map format, schema 8: YSort is a child node
 

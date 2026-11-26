@@ -11,7 +11,7 @@ import { isUsableShape } from './collisionShapes.ts'
 import { cleanLookSet } from './look/schema.ts'
 import type { LookSet } from './look/types.ts'
 import type { CollisionLayerNode, LayerNode, SceneNode } from './sceneTree.ts'
-import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, inheritedZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
+import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
 import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
@@ -112,8 +112,8 @@ function imageObjects(run: SpriteRun, nextId: () => number): TiledObject[] {
 /**
  * Converts an editor map (schema 6, or any older one: it is migrated first) to a Tiled-format map object.
  * The tree's layers (`sceneLayers`: layer nodes and runs of sprites, each run one image object group) are written top
- * first, each with what its ancestors pass down: a hidden node hides what is below it, the z and look of a Node or
- * YSort go to the sprites below it, y-sort and opacity are resolved per sprite. Entities are flattened into the game's
+ * first, each with what its ancestors pass down: a hidden node hides what is below it, the z of the Nodes above a layer adds up,
+ * the look of a Node or YSort goes to the sprites below it, y-sort and opacity are resolved per sprite. Entities are flattened into the game's
  * entities (their child nodes become their components, shared/sceneEntity.ts).
  * `tilesets` must contain size info for every tileset the map uses; tilesets that are unknown or
  * have a zero size are skipped (their tiles become empty), exactly like the historic export hook.
@@ -211,7 +211,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[])
         y: 0,
         properties: [{ name: 'kind', type: 'string', value: 'image' }],
       }
-      const z = inheritedZ(host, hostAncestors)
+      const z = effectiveZ(host, hostAncestors)
       if (z !== undefined) imageLayer.properties!.push({ name: 'z', type: 'int', value: Number(z) })
       imageLayer.properties!.push(...lookProperty(effectiveLook(host, hostAncestors)))
       return [imageLayer]
@@ -281,9 +281,9 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[])
     }
 
     const props: TiledProperty[] = []
-    if (layer.z !== undefined) {
-      props.push({ name: 'z', type: 'int', value: Number(layer.z) })
-    }
+    // Its own z added to the Nodes' above it (schema 9).
+    const z = effectiveZ(layer, ancestors)
+    if (z !== undefined) props.push({ name: 'z', type: 'int', value: Number(z) })
     if (layer.type === 'tile') props.push(...lookProperty(effectiveLook(layer, ancestors)))
     if (props.length > 0) {
       exportLayer.properties = props

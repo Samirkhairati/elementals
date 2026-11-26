@@ -25,11 +25,12 @@
 //   schemaVersion 6: a map is one tree of nodes (`nodes`) instead of `layers` + `entities` + `entityFolders` + `entitiesIndex`;
 //   see sceneTreeMigrate.ts. `migrateMap` produces it; `migrateFlatMap` is its first step (the entity and layer migrations
 //   of a map that is not a tree yet), which stops at the schema 5 shape.
+//   schemaVersion 9: z is relative, a node's z adds to the z of the Nodes above it (sceneTreeMigrate.ts `relativeZ`).
 
 import { migrateCollisionLayers } from '../collisionLayers.ts';
-import { FLAT_SCHEMA_VERSION, hasNodeTree, migrateToNodeTree, typedNodes } from '../sceneTreeMigrate.ts';
+import { FLAT_SCHEMA_VERSION, RELATIVE_Z_SCHEMA_VERSION, hasNodeTree, migrateToNodeTree, relativeZ, typedNodes } from '../sceneTreeMigrate.ts';
 import { mapTree } from '../sceneTree.ts';
-import type { EntityNode } from '../sceneTree.ts';
+import type { EntityNode, SceneNode } from '../sceneTree.ts';
 import { engineEntityOf, entityWithComponents } from '../sceneEntity.ts';
 import type { Command, EngineEntity, EventState, LegacyComponentType } from './types.ts';
 import { SCHEMA_VERSION } from './types.ts';
@@ -307,14 +308,20 @@ export function migrateFlatMap<T extends object>(map: T): MigrateResult<T> {
 }
 
 /**
- * Migrates a map to the current schema (8: typed nodes, YSort a modifier, see sceneTreeMigrate.ts `typedNodes`): every entity becomes canonical, old `polygons` layers become collision layers,
+ * Migrates a map to the current schema (9: typed nodes, YSort a modifier, see sceneTreeMigrate.ts `typedNodes`; z relative to
+ * the Nodes above, `relativeZ`): every entity becomes canonical, old `polygons` layers become collision layers,
  * and `layers`, `entities`, `entityFolders` and `entitiesIndex` become the node tree `nodes` (`migrateToNodeTree`).
  * A map that already is a tree only has the entities in it migrated and its `schemaVersion` stamped (maps at a newer
  * version keep theirs). Idempotent; returns the same object when nothing changed.
  */
 export function migrateMap<T extends object>(map: T): MigrateResult<T> {
   if (!isRecord(map)) return { value: map, changed: false };
-  if (!hasNodeTree(map)) return migrateToNodeTree(migrateFlatMap(map).value);
+  // Schema 8 -> 9 (relative z) runs once: only for maps saved before it (decided before anything is stamped).
+  const absoluteZ = typeof map.schemaVersion !== 'number' || map.schemaVersion < RELATIVE_Z_SCHEMA_VERSION;
+  if (!hasNodeTree(map)) {
+    const tree = migrateToNodeTree(migrateFlatMap(map).value);
+    return absoluteZ ? withRelativeZ(tree) : tree;
+  }
 
   const out: Record<string, unknown> = { ...map };
   let changed = false;
@@ -326,8 +333,9 @@ export function migrateMap<T extends object>(map: T): MigrateResult<T> {
     const { components, ...fields } = r.value as unknown as { components: Record<string, Record<string, unknown> | undefined> } & Record<string, unknown>;
     return entityWithComponents({ ...node, ...fields, type: 'entity', children: node.children } as EntityNode, components);
   });
-  if (nodes !== map.nodes) {
-    out.nodes = nodes;
+  const zNodes = absoluteZ ? relativeZ(nodes) : nodes;
+  if (zNodes !== map.nodes) {
+    out.nodes = zNodes;
     changed = true;
   }
   if (typeof map.schemaVersion !== 'number' || map.schemaVersion < SCHEMA_VERSION) {
@@ -335,4 +343,11 @@ export function migrateMap<T extends object>(map: T): MigrateResult<T> {
     changed = true;
   }
   return changed ? { value: out as T, changed: true } : { value: map, changed: false };
+}
+
+function withRelativeZ<T>(r: MigrateResult<T>): MigrateResult<T> {
+  const map = r.value as unknown as { nodes?: unknown };
+  if (!Array.isArray(map.nodes)) return r;
+  const nodes = relativeZ(map.nodes as SceneNode[]);
+  return nodes === map.nodes ? r : { value: { ...map, nodes } as unknown as T, changed: true };
 }

@@ -28,9 +28,10 @@ export type LegacyComponentType =
 /**
  * Version written to `map.schemaVersion`. Maps without it are legacy (1). 6 = one tree of nodes (`map.nodes`,
  * shared/sceneTree.ts); 7 = typed nodes (Node, YSort, Sprite, Look, StaticBody, Area; entity components as nodes); 8 = YSort is a modifier
- * child of a Node instead of a container.
+ * child of a Node instead of a container; 9 = z is relative: a node's z adds to the z of the Nodes above it (Godot's
+ * z_index), see sceneTreeMigrate.ts `relativeZ`.
  */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 // ── Component props ─────────────────────────────────────────────────────────────────────────────
 // Positions are pixels in map space. A tile is 32px. The Transform position is the entity's

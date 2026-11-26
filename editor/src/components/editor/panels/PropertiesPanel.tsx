@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { EntityData, ComponentType, type PropBag } from '@/types/editor'
-import { NODE_TYPES, isBranch, isLayerNode, nodeAnchor, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
+import { NODE_TYPES, effectiveZ, isBranch, isLayerNode, nodeAnchor, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
 import { entityOf, sceneIndex } from '@/lib/sceneIndex'
 import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
 import { COMPONENT_TYPES } from '../../../../../shared/engine/components'
@@ -208,6 +208,8 @@ export function PropertiesPanel() {
   const node: SceneNode = owner && owner.id !== entry.node.id ? owner : entry.node
   const nodeEntry = index.byId.get(node.id)!
   const locked = node.locked === true || nodeEntry.ancestors.some((a) => a.locked === true)
+  // Where it draws in the game: its z added to the z of the Nodes above it.
+  const zTotal = effectiveZ(node, nodeEntry.ancestors) ?? 0
   const kind = NODE_TYPES[node.type]
   const anchor = nodeAnchor(node)
   const entity = node.type === 'entity' ? ctx.entities.find((e) => e.id === node.id) : undefined
@@ -333,7 +335,7 @@ export function PropertiesPanel() {
       {(isBranch(node) || picture || hasLayerZ) && (
         <Card caps title="Drawing">
           {hasLayerZ && (
-            <Field label="Z-index" info="Draw order of the layer in the game: higher draws on top, equal keeps the list order">
+            <Field label="Z-index" info={`Draw order of the layer in the game: higher draws on top, equal keeps the list order. It adds to the z of the Nodes above it (like Godot): this layer draws at ${zTotal}`}>
               <NumberField value={(node as { z?: number }).z ?? 0} integer disabled={locked} aria-label="Layer z-index" onCommit={(z) => ctx.editNode(node.id, { z })} />
             </Field>
           )}
@@ -360,7 +362,7 @@ export function PropertiesPanel() {
           )}
           {isBranch(node) && (
             <>
-              <Field label="Z-index" info="Game depth of the sprites inside that have no nearer z: higher draws on top">
+              <Field label="Z-index" info={`Game depth of what is inside: higher draws on top. It adds to the z of the Nodes above it, and the z of the Nodes and layers inside adds to it (like Godot): this Node draws at ${zTotal}`}>
                 <NumberField value={node.z ?? 0} integer disabled={locked} aria-label="Node z-index" onCommit={(z) => ctx.editNode(node.id, { z })} />
               </Field>
               <Field label="Opacity" info="Multiplies the opacity of the sprites inside (1 = opaque)">

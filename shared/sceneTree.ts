@@ -1022,11 +1022,20 @@ export function effectiveLook(node: SceneNode | undefined, ancestors: readonly S
   return undefined
 }
 
-const zOf = (node: SceneNode): number | undefined => (isBranch(node) ? node.z : undefined)
+/** The z a node adds to what it holds: a Node's or a TileMap-like layer's own (a Sprite's z only orders its run). */
+export const zOf = (node: SceneNode): number | undefined => (isBranch(node) || isCellLayer(node) ? node.z : undefined)
 
-/** The game depth of the sprites directly under `parent` (path `ancestors` above it): the nearest z of a Node. */
-export function inheritedZ(parent: SceneNode | undefined, ancestors: readonly SceneNode[]): number | undefined {
-  return inheritedValue(parent, ancestors, zOf)
+/**
+ * The game depth of `node` (path `ancestors` above it): its z added to the z of every Node above it, like Godot's
+ * relative z_index (schema 9). For a run of sprites pass their parent as `node`. undefined when no z is set on the path.
+ */
+export function effectiveZ(node: SceneNode | undefined, ancestors: readonly SceneNode[]): number | undefined {
+  let sum: number | undefined
+  for (const n of node ? [...ancestors, node] : ancestors) {
+    const z = zOf(n)
+    if (z !== undefined) sum = (sum ?? 0) + z
+  }
+  return sum
 }
 
 // ── one kind of Node: promotion and transforms ─────────────────────────────────────────────────────

@@ -21,6 +21,8 @@ export interface RowInfo {
   pictureGroup: boolean
   /** A tiles item or shape of an entity's Area (tinted light blue, like the Area on the map). */
   inArea?: boolean
+  /** The z of the Nodes above it, which its own z adds to (schema 9). */
+  zAbove?: number
 }
 
 /** A row's info is the same as before (the row can skip rendering). Nodes keep their identity while unchanged. */
@@ -34,6 +36,7 @@ function sameRowInfo(a: RowInfo, b: RowInfo): boolean {
     a.ySort === b.ySort &&
     a.pictureGroup === b.pictureGroup &&
     a.inArea === b.inArea &&
+    a.zAbove === b.zAbove &&
     a.through.length === b.through.length &&
     a.through.every((t, i) => t === b.through[i])
   )

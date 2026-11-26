@@ -36,7 +36,7 @@ import type {
   PictureNode,
   SceneNode,
 } from './sceneTree.ts'
-import { allEntities, allPictures, isContainer } from './sceneTree.ts'
+import { allEntities, allPictures, isBranch, isCellLayer, isContainer } from './sceneTree.ts'
 import { NODE_COMPONENTS, componentsOfEntity, engineEntityOf, entityWithComponents } from './sceneEntity.ts'
 
 // The schema 6 shapes the v5 -> v6 step builds (`typedNodes` then makes them schema 7).
@@ -424,4 +424,42 @@ export function typedNodes(nodes: readonly unknown[]): SceneNode[] {
   const out = needsTyping(nodes) ? typedList(nodes, TOP) : (nodes as SceneNode[])
   typedCache.set(nodes, out)
   return out
+}
+
+/** The schema whose z is relative (Godot's z_index): maps older than it go through `relativeZ`. */
+export const RELATIVE_Z_SCHEMA_VERSION = 9
+
+/**
+ * Schema 8 -> 9: z adds up down the tree, like Godot's relative z_index. Before, the nearest z replaced the ones above
+ * it (sprites took the nearest Node z, a TileMap only its own), so every z becomes its difference from the nearest z
+ * above it, and a TileMap-like layer without z inside a Node with one gets minus that z: every layer keeps the depth it
+ * had. A Sprite's z (its order in its run) and a StaticBody's (never drawn) are not part of it. Pure; the same array
+ * comes back when nothing changes. Run it once per map: `migrateMap` only does so for maps older than schema 9.
+ */
+export function relativeZ(nodes: SceneNode[]): SceneNode[] {
+  const visit = (list: SceneNode[], near: number): SceneNode[] => {
+    let changed = false
+    const out = list.map((node) => {
+      let next = node
+      let below = near
+      if (isBranch(node) || isCellLayer(node)) {
+        const z = node.z
+        if (z !== undefined) {
+          below = z
+          if (near !== 0) next = { ...node, z: z - near } as SceneNode
+        } else if (isCellLayer(node) && near !== 0) {
+          next = { ...node, z: -near } as SceneNode
+        }
+      }
+      const children = (next as { children?: SceneNode[] }).children
+      if (Array.isArray(children)) {
+        const kids = visit(children, below)
+        if (kids !== children) next = { ...next, children: kids } as SceneNode
+      }
+      if (next !== node) changed = true
+      return next
+    })
+    return changed ? out : list
+  }
+  return visit(nodes, 0)
 }

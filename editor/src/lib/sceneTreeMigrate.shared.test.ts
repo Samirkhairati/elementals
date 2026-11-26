@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { migrateMap, migrateFlatMap } from '../../../shared/engine/migrate'
+import { relativeZ } from '../../../shared/sceneTreeMigrate'
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
 import { componentsOfEntity } from '../../../shared/sceneEntity'
 import { deterministicId } from '../../../shared/engine/ids'
@@ -343,7 +344,7 @@ describe('migrateMap (schema 6)', () => {
     expect(r.changed).toBe(true)
     const v: any = r.value
     expect(v.schemaVersion).toBe(SCHEMA_VERSION)
-    expect(SCHEMA_VERSION).toBe(8)
+    expect(SCHEMA_VERSION).toBe(9)
     const [sign] = allEntities(v.nodes)
     expect(Object.keys(componentsOfEntity(sign))).toEqual(['Transform', 'Event'])
     expect(sign.children.map((c) => c.type)).toEqual(['event'])
@@ -555,5 +556,41 @@ describe('random legacy maps', () => {
 describe('ids', () => {
   it('generated ids are deterministic', () => {
     expect(ENTITIES_GROUP_ID).toBe(deterministicId('node-tree/entities-group'))
+  })
+})
+
+describe('relativeZ (schema 8 -> 9)', () => {
+  const pic = (id: string): SceneNode => ({ id, type: 'picture', name: id, graphicId: `${id}.png`, x: 0, y: 0 }) as SceneNode
+  const group = (id: string, z: number | undefined, children: SceneNode[]): SceneNode => ({ id, type: 'group', name: id, ...(z !== undefined ? { z } : {}), children }) as SceneNode
+  const zs = (nodes: SceneNode[]) => Object.fromEntries([...walk(nodes)].map(({ node }) => [node.id, (node as { z?: number }).z]))
+
+  it('makes every z its difference from the nearest z above, so nothing draws at another depth', () => {
+    const tree = [group('dam', 31, [group('wall', 25, [pic('p')])]), group('deco', 30, [group('grass', 30, [pic('g')]), group('loose', undefined, [group('props', 31, [pic('q')])])])]
+    const out = zs(relativeZ(tree))
+    expect(out).toMatchObject({ dam: 31, wall: -6, deco: 30, grass: 0, loose: undefined, props: 1 })
+  })
+
+  it('gives a TileMap without z inside a Node with one minus that z (it ignored the Node before), and leaves sprites and StaticBodies alone', () => {
+    const tile = { id: 't', type: 'tile', name: 't', data: {} } as SceneNode
+    const body = { id: 'b', type: 'collision', name: 'b', data: {}, children: [] } as unknown as SceneNode
+    const sprite = { ...pic('s'), z: 3 } as SceneNode
+    const out = zs(relativeZ([group('n', 5, [tile, body, sprite])]))
+    expect(out).toMatchObject({ n: 5, t: -5, b: undefined, s: 3 })
+  })
+
+  it('returns the same array when there is nothing to change', () => {
+    const tree = [group('a', 4, [pic('p')]), group('b', undefined, [group('c', 2, [])])]
+    expect(relativeZ(tree)).toBe(tree)
+  })
+
+  it('runs once: migrateMap converts a schema 8 map and leaves a schema 9 map as it is', () => {
+    const nodes = [group('dam', 31, [group('wall', 25, [pic('p')])])]
+    const v8: any = migrateMap({ name: 'm', width: 1, height: 1, schemaVersion: 8, nodes }).value
+    expect(zs(v8.nodes)).toMatchObject({ dam: 31, wall: -6 })
+    expect(v8.schemaVersion).toBe(9)
+    const again: any = migrateMap(v8).value
+    expect(zs(again.nodes)).toMatchObject({ dam: 31, wall: -6 })
+    const v9: any = migrateMap({ name: 'm', width: 1, height: 1, schemaVersion: 9, nodes }).value
+    expect(zs(v9.nodes)).toMatchObject({ dam: 31, wall: 25 })
   })
 })
