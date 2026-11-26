@@ -40,14 +40,15 @@ import { CanvasContextMenu } from './CanvasContextMenu'
 import { CanvasNavigator, type ViewportHandle } from './CanvasNavigator'
 import { PendingEntityPlacement } from '@/hooks/editor/useEntityPlacement'
 import { useCanvasView } from '@/hooks/editor/canvas/canvasView'
-import { isBranch, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
+import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
+import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { useEditorSelector, type EditorContextValue } from '@/components/editor/layout/EditorContext'
 import { useDropShadow } from '@/components/editor/look/DropShadowMenuItem'
 import { hasShadow } from '@/lib/look/lookEdit'
 import { openEventEditor } from '@/lib/openEventEditor'
-import { TOOL_CURSORS } from '@/lib/toolCursors'
+import { GRABBING_CURSOR, HAND_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
 
 const selectCanvasContext = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
@@ -272,8 +273,9 @@ export function MapCanvas({
   useEffect(() => {
     carryIndex.current = index
   }, [index])
-  const carried = useRef<{ id: string; entities: ReadonlySet<string>; pictures: readonly string[] } | null>(null)
-  const onCarry = useCallback((id: string | null, dx: number, dy: number) => {
+  const carried = useRef<{ id: string; entities: ReadonlySet<string>; layers: ReadonlySet<string>; pictures: readonly string[] } | null>(null)
+  // `self`: the node itself is drawn moved too (a placed prefab dragged by one of its sprites, not by its own handle).
+  const onCarry = useCallback((id: string | null, dx: number, dy: number, self = false) => {
     if (id === null) {
       carried.current = null
       entityVisuals.current.carry = null
@@ -282,13 +284,19 @@ export function MapCanvas({
     }
     if (carried.current?.id !== id) {
       const node = carryIndex.current.byId.get(id)?.node
-      const inside = node ? walk([node]).slice(1).map((e) => e.node) : []
-      carried.current = { id, entities: new Set(inside.filter((n) => n.type === 'entity').map((n) => n.id)), pictures: inside.filter((n) => n.type === 'picture').map((n) => n.id) }
+      const inside = node ? walk([node]).slice(self ? 0 : 1).map((e) => e.node) : []
+      carried.current = {
+        id,
+        // With `self` the node is in it whatever its type (a plain Node's anchor is drawn moved too).
+        entities: new Set([...(self ? [id] : []), ...inside.filter((n) => n.type === 'entity').map((n) => n.id)]),
+        layers: new Set(inside.filter((n) => n.type === 'collision').map((n) => n.id)),
+        pictures: inside.filter((n) => n.type === 'picture').map((n) => n.id),
+      }
     }
-    const { entities: ids, pictures } = carried.current
-    entityVisuals.current.carry = ids.size ? { ids, dx, dy } : null
-    // An empty id: no picture of its own is dragged, only these move along.
-    if (pictures.length) imageDrag.current = { id: '', x: 0, y: 0, along: { ids: pictures, dx, dy } }
+    const { entities: ids, layers, pictures } = carried.current
+    entityVisuals.current.carry = ids.size || layers.size ? { ids, layers, dx, dy } : null
+    // An empty id: no picture of its own is dragged, only these move along (the StaticBodies' painted tiles too).
+    if (pictures.length || layers.size) imageDrag.current = { id: '', x: 0, y: 0, along: { ids: [...pictures, ...layers], dx, dy } }
   }, [])
 
   const activeLayer = useMemo(() => index.byId.get(activeLayerId ?? '')?.node ?? null, [index, activeLayerId])
@@ -303,6 +311,30 @@ export function MapCanvas({
   const handTool = activeTool === 'hand'
   // Entity placement and image placement both need clicks to land on the map, not on pictures.
   const placingAnything = !!pendingImage || !!pendingPlacement
+
+  // Move + arrow keys: the selected entity or Node steps one pixel (Shift: a tile), carrying what it holds. A picked
+  // picture has its own nudge (useImageItems) and so do collision shapes and bodies (KonvaShapes, which stops the key).
+  const nudge = useRef({ index, activeTool, selectedEntityId, activeLayer, selectedImageId, placingAnything, moveEntity })
+  nudge.current = { index, activeTool, selectedEntityId, activeLayer, selectedImageId, placingAnything, moveEntity }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const delta = ARROW_DELTAS[e.key]
+      const n = nudge.current
+      if (!delta || e.ctrlKey || e.metaKey || e.altKey || n.activeTool !== 'move' || n.placingAnything || !n.moveEntity) return
+      const target = e.target as HTMLElement | null
+      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="slider"]')) return
+      if (n.selectedImageId && n.index.byId.get(n.selectedImageId)?.node.type === 'picture') return
+      const id = n.selectedEntityId ?? (n.activeLayer?.type === 'group' ? n.activeLayer.id : null)
+      const node = id ? n.index.byId.get(id)?.node : undefined
+      const at = node ? nodeAnchor(node) : null
+      if (!node || !at || lockedNode(n.index, node.id)) return
+      e.preventDefault()
+      const step = e.shiftKey ? 32 : 1
+      n.moveEntity(node.id, at.x + delta.dx * step, at.y + delta.dy * step, true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   // Toolbar lock off: while no layer or an image layer is active (never a tile layer: painting wins) any image can be picked.
   const otherImageLayers = useMemo(
     () => (!view.lockImages && !placingAnything && (activeLayer === null || isImageLayerActive) ? outermostHosts(index.spriteHosts, index) : []),
@@ -352,7 +384,7 @@ export function MapCanvas({
         onContextMenu={(e) => e.preventDefault()}
         className="flex-1 overflow-hidden relative min-w-0 min-h-0 bg-[#1a1a1a]"
         // The tool's cursor (lib/toolCursors); what is under the pointer can set its own on the stage (move, resize...).
-        style={{ cursor: isPanning ? 'grabbing' : isSpaceDown || handTool ? 'grab' : pendingPlacement || pendingImage ? 'crosshair' : TOOL_CURSORS[activeTool] }}
+        style={{ cursor: isPanning ? GRABBING_CURSOR : isSpaceDown || handTool ? HAND_CURSOR : pendingPlacement || pendingImage ? 'crosshair' : TOOL_CURSORS[activeTool] }}
       >
         {activeMap ? (
           <Stage
@@ -451,6 +483,7 @@ export function MapCanvas({
                 resizingImageId={resizingImageId}
                 resizeImage={resizeImage}
                 moveNode={moveEntity ? movePrefabNode : undefined}
+                onCarry={onCarry}
               />
 
               {/* What the entities listen to (picking, dragging, right-click): above the picture handles, so an entity over a picture is the one you get */}
@@ -479,6 +512,7 @@ export function MapCanvas({
                 moveNode={moveEntity || (() => {})}
                 onCarry={onCarry}
                 anchorOnly={anchorOnly}
+                visuals={entityVisuals}
               />
 
               {/* The selected entity's area with its resize handles (above the entities' own handles, so a handle wins) */}
@@ -513,6 +547,9 @@ export function MapCanvas({
                 deleteItem={deleteCollisionItem}
                 moveTiles={moveCollisionTiles && ((layerId, groupId, dCol, dRow) => moveCollisionTiles(layerId, groupId, dCol, dRow, activeMap.width, activeMap.height))}
                 updateComponentProps={updateComponentProps}
+                moveLayer={moveCollisionLayer}
+                snapToGrid={snapToGrid}
+                visuals={entityVisuals}
               />
 
               {/* The active StaticBody's move handle (Move tool): drags all its shapes and tiles together */}

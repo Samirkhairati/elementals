@@ -9,7 +9,9 @@ import type { GroupNode } from '../../../../../../shared/sceneTree'
 import { TILE_RECT_LOCAL } from '@/lib/entityVisuals'
 import { snapEntityAnchor } from '@/lib/entitySnap'
 import { redrawStage, setStageCursor } from '../canvasUtils'
+import { GRABBING_CURSOR, MOVE_CURSOR } from '@/lib/toolCursors'
 import { ANCHOR_RADIUS, drawAnchorCross, drawLabel } from './entityDraw'
+import type { Visuals } from './KonvaEntities'
 
 interface KonvaNodeAnchorProps {
   node: GroupNode | null
@@ -20,9 +22,11 @@ interface KonvaNodeAnchorProps {
   onCarry?: (id: string | null, dx: number, dy: number) => void
   /** The Move anchor tool: a drag moves only the anchor, as with Alt held. */
   anchorOnly?: boolean
+  /** The shared drag state: while the Node is dragged by one of its sprites, its anchor is drawn moved along. */
+  visuals?: React.MutableRefObject<Visuals>
 }
 
-export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapToGrid, locked, moveNode, onCarry, anchorOnly = false }: KonvaNodeAnchorProps) {
+export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapToGrid, locked, moveNode, onCarry, anchorOnly = false, visuals }: KonvaNodeAnchorProps) {
   if (!node) return null
   const x = node.x ?? 0
   const y = node.y ?? 0
@@ -34,7 +38,7 @@ export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapT
       draggable={!locked}
       onDragStart={(e) => {
         e.cancelBubble = true
-        setStageCursor(e.target.getStage(), 'grabbing')
+        setStageCursor(e.target.getStage(), GRABBING_CURSOR)
       }}
       onDragMove={(e) => {
         e.cancelBubble = true
@@ -47,11 +51,11 @@ export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapT
         e.cancelBubble = true
         const p = snap(e.target.x(), e.target.y())
         e.target.position(p)
-        setStageCursor(e.target.getStage(), 'move')
+        setStageCursor(e.target.getStage(), MOVE_CURSOR)
         onCarry?.(null, 0, 0)
         if (p.x !== x || p.y !== y) moveNode(node.id, p.x, p.y, !(e.evt.altKey || anchorOnly))
       }}
-      onMouseEnter={(e) => setStageCursor(e.target.getStage(), locked ? 'not-allowed' : 'move')}
+      onMouseEnter={(e) => setStageCursor(e.target.getStage(), locked ? 'not-allowed' : MOVE_CURSOR)}
       onMouseLeave={(e) => setStageCursor(e.target.getStage(), '')}
       onMouseDown={(e) => {
         if (e.evt.button === 0) e.cancelBubble = true
@@ -64,8 +68,10 @@ export const KonvaNodeAnchor = React.memo(function KonvaNodeAnchor({ node, snapT
         sceneFunc={(context, shape) => {
           const ctx = context._context as CanvasRenderingContext2D
           const s = shape.getStage()?.scaleX() || 1
-          drawAnchorCross(ctx, 0, 0, s, true)
-          drawLabel(ctx, node.name, 0, -(ANCHOR_RADIUS + 6) / s, s, 'selected')
+          const carry = visuals?.current.carry
+          const [dx, dy] = carry?.ids.has(node.id) ? [carry.dx, carry.dy] : [0, 0]
+          drawAnchorCross(ctx, dx, dy, s, true)
+          drawLabel(ctx, node.name, dx, dy - (ANCHOR_RADIUS + 6) / s, s, 'selected')
         }}
         hitFunc={(context, shape) => {
           const s = shape.getStage()?.scaleX() || 1

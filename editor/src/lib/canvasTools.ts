@@ -14,7 +14,7 @@ export type ToolContext = 'tiles' | 'collision' | 'shape' | 'node'
 /** The tools each context offers, in toolbar order. */
 export const CONTEXT_TOOLS: Record<ToolContext, readonly ActiveTool[]> = {
   tiles: ['brush', 'eraser', 'rectangle', 'bucket', 'picker', 'hand'],
-  collision: ['move', 'points', 'pen', 'brush', 'eraser', 'rectangle', 'bucket', 'hand'],
+  collision: ['move', 'points', 'pen', 'rectShape', 'brush', 'eraser', 'rectangle', 'bucket', 'hand'],
   shape: ['move', 'points', 'pen', 'hand'],
   node: ['move', 'anchor', 'hand'],
 }
@@ -31,7 +31,7 @@ export const CONTEXT_LABELS: Record<ToolContext, string> = {
 }
 
 const PAINT_TOOLS: ReadonlySet<ActiveTool> = new Set(['brush', 'eraser', 'rectangle', 'bucket'])
-const SHAPE_TOOLS: ReadonlySet<ActiveTool> = new Set(['move', 'points', 'pen'])
+const SHAPE_TOOLS: ReadonlySet<ActiveTool> = new Set(['move', 'points', 'pen', 'rectShape'])
 
 /** Tools that write tiles into the active layer. */
 export const isPaintTool = (tool: ActiveTool): boolean => PAINT_TOOLS.has(tool)
@@ -104,10 +104,11 @@ export interface ToolInfo {
 }
 
 export const TOOL_INFO: Record<ActiveTool, ToolInfo> = {
-  move: { label: 'Move', shortcut: 'tool.move', hint: 'Pick and drag what you click (Shift: keep to one axis; arrow keys nudge a picked shape or tiles item)' },
+  move: { label: 'Move', shortcut: 'tool.move', hint: 'Pick and drag what you click (Shift: keep to one axis); arrow keys move the picked thing (Shift: further)' },
   anchor: { label: 'Move anchor', shortcut: 'tool.anchor', hint: 'Drag a Node or entity anchor without moving what it holds (the same as Alt + drag)' },
   pen: { label: 'Pen', shortcut: 'tool.pen', hint: 'Draw a shape: click to add points, click the first point to close it, double-click or Enter to end a line' },
   points: { label: 'Edit points', shortcut: 'tool.points', hint: 'Drag a point to move it, Alt+click a point to remove it, double-click an edge to add one' },
+  rectShape: { label: 'Rectangle shape', shortcut: 'tool.rectShape', hint: 'Drag to draw a rectangle shape (Shift: a square; the magnet puts its corners on grid lines)' },
   brush: { label: 'Brush', shortcut: 'tool.brush', hint: 'Paint the picked tiles' },
   eraser: { label: 'Eraser', shortcut: 'tool.eraser', hint: 'Erase tiles' },
   rectangle: { label: 'Rectangle fill', shortcut: 'tool.rectangle', hint: 'Drag a rectangle to fill it' },

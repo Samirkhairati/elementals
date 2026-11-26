@@ -136,13 +136,13 @@ export function editCollisionTarget(nodes: SceneNode[], id: string, mapWidth: nu
   })
 }
 
-/** One shown Area of the map, as the canvas draws it. */
+/** One shown Area of the map, as the canvas draws it (light blue, always: the entity draws no box of its own for it). */
 export interface ShownArea {
   id: string
   entityId: string
+  /** The anchor of its entity (a drag of the entity moves the Area with it). */
+  anchor: Anchor
   view: CollisionLayerNode
-  /** One shape and no tiles on an entity without a StaticBody: the entity's own area box already shows it. */
-  simple: boolean
 }
 
 const shownAreasCache = new WeakMap<SceneIndex, { mapWidth: number; list: ShownArea[] }>()
@@ -158,10 +158,7 @@ export function shownAreas(index: SceneIndex, mapWidth: number, isShown: (index:
       if (node.type !== 'area') continue
       const parent = entry.ancestors[entry.ancestors.length - 1]
       if (parent?.type !== 'entity' || !isShown(index, node.id)) continue
-      const shapes = node.children.filter((c) => c.type === 'collisionShape').length
-      const body = parent.children.some((c) => c.type === 'body' && c.children.some((k) => k.type === 'collisionShape'))
-      const areaCount = parent.children.filter((c) => c.type === 'area').length
-      list.push({ id: node.id, entityId: parent.id, view: areaView(node, parent, mapWidth), simple: !body && areaCount === 1 && shapes <= 1 && Object.keys(node.cells ?? {}).length === 0 })
+      list.push({ id: node.id, entityId: parent.id, anchor: { x: parent.x, y: parent.y }, view: areaView(node, parent, mapWidth) })
     }
   }
   shownAreasCache.set(index, { mapWidth, list })

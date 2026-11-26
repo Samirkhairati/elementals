@@ -63,8 +63,9 @@ const boxOnly = (g: Bag): Bag => {
   return box
 }
 
-/** The shapes of an Area (or a body). */
-const shapesIn = (node: SceneNode): CollisionShapeNode[] => childrenOf(node).filter((c): c is CollisionShapeNode => c.type === 'collisionShape')
+/** The shapes of an Area that have something to them (a box or points): an Area's new shape is empty until it is drawn. */
+const shapesIn = (node: SceneNode): CollisionShapeNode[] =>
+  childrenOf(node).filter((c): c is CollisionShapeNode => c.type === 'collisionShape' && (!!c.box || (c.points?.length ?? 0) > 0))
 const cellCount = (area: AreaNode) => Object.keys(area.cells ?? {}).length
 
 /** An Area that is one shape and no painted tiles (or nothing yet): it stands for a plain box or polygon, as before Areas held tiles. */
@@ -118,10 +119,10 @@ export function componentsOfEntity(node: EntityNode): ComponentBag {
   if (sprite) out.Sprite = { ...sprite.props, visible: sprite.visible !== false }
   if (body) {
     out.Collider = { ...shapeGeometry(shapeIn(body)), isSolid: true }
-    if (area) out.Area = { width: 32, height: 32, offsetX: 0, offsetY: 0, ...boxOnly(shapeGeometry(shapeIn(area))) }
+    if (area) out.Area = { width: 32, height: 32, offsetX: 0, offsetY: 0, ...boxOnly(shapeGeometry(shapesIn(area)[0])) }
     else if (areas.length > 0) out.Area = areasBag(node, areas)
   } else if (area) {
-    out.Collider = { ...shapeGeometry(shapeIn(area)), isSolid: false }
+    out.Collider = { ...shapeGeometry(shapesIn(area)[0]), isSolid: false }
   } else if (areas.length > 0) {
     out.Collider = { ...areasBag(node, areas), isSolid: false }
   }

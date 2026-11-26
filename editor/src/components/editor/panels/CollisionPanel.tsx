@@ -40,7 +40,9 @@ export function pickCollisionItem(item: CollisionItem | null): void {
   polygonEditStore.set({ selectedShapeId: item?.id ?? null })
   if (!item) return
   const tool = canvasToolStore.get().collision
-  const fits = item.kind === 'tiles' ? isPaintTool(tool) || tool === 'move' : tool === 'move' || tool === 'points'
+  // An empty shape (just added, nothing drawn yet) keeps the Pen or Rectangle shape: the drawing fills it.
+  const drawTool = tool === 'pen' || tool === 'rectShape'
+  const fits = item.kind === 'tiles' ? isPaintTool(tool) || tool === 'move' : tool === 'move' || tool === 'points' || (item.count === 0 && drawTool)
   if (!fits) canvasToolStore.set('collision', 'move')
 }
 
@@ -71,9 +73,18 @@ export function CollisionPanel() {
     if (id) polygonEditStore.set({ selectedShapeId: id })
     canvasToolStore.set('collision', 'brush')
   }
+  // A picked shape that is still empty (just added in the Scene panel) is the one the drawing fills.
+  const keepEmpty = () => {
+    const empty = pickedShape && pickedShape.points.length === 0
+    if (!empty) polygonEditStore.set({ selectedShapeId: null })
+  }
   const addShape = () => {
-    polygonEditStore.set({ selectedShapeId: null })
+    keepEmpty()
     canvasToolStore.set('collision', 'pen')
+  }
+  const addRect = () => {
+    keepEmpty()
+    canvasToolStore.set('collision', 'rectShape')
   }
   const remove = (item: CollisionItem) => {
     deleteNodes([item.id])
@@ -91,7 +102,9 @@ export function CollisionPanel() {
           ? drawing
             ? 'Pen: drawing a shape…'
             : 'Pen: click on the map to draw a shape'
-          : activeTool === 'points'
+          : activeTool === 'rectShape'
+            ? 'Rectangle shape: drag on the map to draw one'
+            : activeTool === 'points'
             ? 'Edit points: drag a point of a shape'
             : isShapeTool(activeTool)
               ? picked
@@ -111,14 +124,14 @@ export function CollisionPanel() {
               An Area is where its entity&apos;s events trigger and where its signals (body entered / exited) come from;
               it never blocks movement. Its items are sets of painted tiles and single shapes, drawn light blue, and they
               move with the entity. The tools are the collision ones: Move picks and drags items (or the whole Area with
-              the round handle), Edit points moves points, Pen draws a shape and the paint tools paint tiles into the
+              the round handle), Edit points moves points, Pen draws a shape, Rectangle shape drags one out and the paint tools paint tiles into the
               picked tiles item. An entity can have several Areas.
             </>
           ) : (
           <>
             Everything on a collision layer blocks movement in the game, shown or hidden. Its items are sets of painted
             tiles and single shapes. The top toolbar has the tools: Move picks and drags whole shapes and tiles items, Edit
-            points moves the points of a shape, Pen draws a new shape, and the paint tools (brush, eraser, rectangle,
+            points moves the points of a shape, Pen draws a new shape, Rectangle shape drags out a rectangle, and the paint tools (brush, eraser, rectangle,
             bucket) paint tiles into the picked tiles item. A map can have several collision layers.
           </>
           )
@@ -137,6 +150,9 @@ export function CollisionPanel() {
           </EdButton>
           <EdButton size="sm" disabled={locked} onClick={addShape} title="Draw a new polygon or line on the map" aria-label="New shape">
             <Plus /> Shape
+          </EdButton>
+          <EdButton size="sm" disabled={locked} onClick={addRect} title="Drag a new rectangle on the map" aria-label="New rectangle">
+            <Plus /> Rect
           </EdButton>
         </div>
         <div className="text-xs text-muted-foreground" data-testid="collision-status">

@@ -29,7 +29,9 @@ import { polygonEditStore, usePolygonEdit } from '@/lib/polygonEditStore'
 import { setStageCursor } from '../canvasUtils'
 import { matchActions } from '@/lib/shortcuts'
 import { useBindings } from '@/store/shortcutStore'
-import { PEN_CLOSE_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
+import { MOVE_CURSOR, PEN_CLOSE_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
+import { anchorTileOf } from '../../../../../../shared/engine/triggerAreas'
+import { drawnAnchor, type Visuals } from './KonvaEntities'
 
 /** Id of the one shape shown while an entity's polygon collider is edited. */
 const COLLIDER_SHAPE_ID = '__collider__'
@@ -67,12 +69,19 @@ interface Props {
   /** Moves a tiles item of the active collision layer by whole tiles (one undo step). */
   moveTiles?: (layerId: string, groupId: string, dCol: number, dRow: number) => void
   updateComponentProps?: (entityId: string, type: 'Collider', props: Record<string, unknown>) => void
+  /** Moves the whole active StaticBody or Area (its shapes and tiles) by (dx, dy) pixels: Move + arrow keys with nothing picked. */
+  moveLayer?: (layerId: string, dx: number, dy: number) => void
+  /** The magnet: on, a rectangle drawn with the Rectangle shape tool has its corners on grid lines; off, on whole pixels. */
+  snapToGrid?: boolean
+  /** Where the entities are drawn while one is dragged: an entity's Areas move with it. */
+  visuals?: React.MutableRefObject<Visuals>
 }
 
 type Drag =
   | { kind: 'vertex'; shapeId: string; index: number; start: ShapePoint; moved: boolean }
   | { kind: 'shape'; shapeId: string; start: ShapePoint; moved: boolean }
   | { kind: 'tiles'; groupId: string; start: ShapePoint; dCol: number; dRow: number; moved: boolean }
+  | { kind: 'rect'; start: ShapePoint }
 
 /** Arrow keys as a direction (the Move tool nudges the picked shape or tiles item). */
 const ARROWS: Record<string, [number, number] | undefined> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
@@ -88,7 +97,10 @@ const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isCon
  *  * Edit points: drag a point, Alt+click a point to remove it, double-click an edge to add one;
  *  * Pen: click to place points (Shift keeps the new edge horizontal or vertical), click the first point to close the
  *    shape, double-click / Enter / right-click to finish an open line, Backspace or Undo (Ctrl/Cmd+Z) removes the last
- *    point and Redo puts it back, Esc cancels.
+ *    point and Redo puts it back, Esc cancels;
+ *  * Rectangle shape: drag a rectangle (Shift: a square; the magnet puts its corners on grid lines), Esc cancels.
+ * A new shape fills an empty shape of the layer (a CollisionShape just added to an Area; the picked one first), else it
+ * is a new item. With Move and nothing picked, the arrow keys move the whole StaticBody or Area.
  * Delete removes the picked shape. Guides show while a point lines up with another collider's points; nothing snaps.
  */
 export const KonvaShapes = React.memo(function KonvaShapes({
@@ -105,6 +117,9 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   deleteItem,
   moveTiles,
   updateComponentProps,
+  moveLayer,
+  snapToGrid = false,
+  visuals,
 }: Props) {
   const { selectedShapeId, colliderEntityId } = usePolygonEdit()
   const groupRef = useRef<Konva.Group>(null)
@@ -120,6 +135,8 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   const [shiftDown, setShiftDown] = useState(false)
   // Shapes moved by a drag, shown until the drag ends and is committed.
   const [preview, setPreview] = useState<CollisionShape | null>(null)
+  // The rectangle being dragged out with the Rectangle shape tool (map pixels).
+  const [rectDraft, setRectDraft] = useState<{ a: ShapePoint; b: ShapePoint } | null>(null)
   // How far a dragged tiles item has moved (whole tiles), shown until the drag ends.
   const [tileShift, setTileShift] = useState<{ dCol: number; dRow: number } | null>(null)
   const drag = useRef<Drag | null>(null)
@@ -166,6 +183,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   // Only the Pen draws: another tool drops a shape that is half drawn.
   useEffect(() => {
     if (tool !== 'pen') setDraft([])
+    if (tool !== 'rectShape') setRectDraft(null)
   }, [tool, setDraft])
 
   /** The shapes being edited, in map pixels. */
@@ -213,18 +231,42 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     [colliderEntity, activeLayer, setShapes, updateComponentProps]
   )
 
+  /** Adds a drawn shape: an entity's one collider replaces the old one; the picked shape is filled while it is empty. */
+  const addShape = useCallback(
+    (points: ShapePoint[], closed: boolean) => {
+      if (colliderEntity) {
+        commit([{ id: COLLIDER_SHAPE_ID, points, closed }])
+        polygonEditStore.set({ selectedShapeId: COLLIDER_SHAPE_ID })
+        return
+      }
+      // The picked shape while it is empty, else the first empty one (a CollisionShape just added in the Scene panel).
+      const empty = shapes.find((x) => x.id === selectedShapeId && x.points.length === 0) ?? shapes.find((x) => x.points.length === 0)
+      const shape: CollisionShape = { ...(empty ?? {}), id: empty?.id ?? newShapeId(), points, closed }
+      commit(empty ? shapes.map((x) => (x.id === empty.id ? shape : x)) : [...shapes, shape])
+      polygonEditStore.set({ selectedShapeId: shape.id })
+    },
+    [colliderEntity, shapes, selectedShapeId, commit]
+  )
+
   const finish = useCallback(
     (closed: boolean, points: ShapePoint[] = draft) => {
       const pts = dedupePoints(points)
       setDraft([])
       if (pts.length < (closed ? 3 : 2)) return
-      const shape: CollisionShape = { id: colliderEntity ? COLLIDER_SHAPE_ID : newShapeId(), points: pts, closed }
-      // An entity has one collider: a new polygon replaces the old one.
-      commit(colliderEntity ? [shape] : [...shapes, shape])
-      polygonEditStore.set({ selectedShapeId: shape.id })
+      addShape(pts, closed)
     },
-    [draft, colliderEntity, shapes, commit, setDraft]
+    [draft, addShape, setDraft]
   )
+
+  /** A corner of a rectangle being drawn: on grid lines with the magnet, else whole pixels. */
+  const rectPoint = (p: ShapePoint): ShapePoint => (snapToGrid ? { x: Math.round(p.x / 32) * 32, y: Math.round(p.y / 32) * 32 } : roundPoint(p))
+  /** The far corner from `a` for the pointer at `p` (Shift: a square). */
+  const rectEnd = (a: ShapePoint, p: ShapePoint, square: boolean): ShapePoint => {
+    const b = rectPoint(p)
+    if (!square) return b
+    const size = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))
+    return { x: a.x + Math.sign(b.x - a.x || 1) * size, y: a.y + Math.sign(b.y - a.y || 1) * size }
+  }
 
   const scale = () => groupRef.current?.getStage()?.scaleX() || 1
   const worldPointer = (): ShapePoint | null => {
@@ -249,9 +291,10 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   const cursorAt = (p: ShapePoint): string => {
     if (!editable) return 'not-allowed'
     if (tool === 'pen') return draft.length >= 3 && closesAt(draft, p, 8 / scale()) ? PEN_CLOSE_CURSOR : TOOL_CURSORS.pen
+    if (tool === 'rectShape') return TOOL_CURSORS.rectShape
     const tol = 6 / scale()
-    if (tool === 'points') return hitVertex(shapes, p, tol) ? 'grab' : hitEdge(shapes, p, tol) ? 'copy' : TOOL_CURSORS.points
-    return hitVertex(shapes, p, tol) || hitShape(shapes, p, tol) || tilesItemAt(p) ? 'move' : 'default'
+    if (tool === 'points') return hitVertex(shapes, p, tol) ? TOOL_CURSORS.hand : hitEdge(shapes, p, tol) ? 'copy' : TOOL_CURSORS.points
+    return hitVertex(shapes, p, tol) || hitShape(shapes, p, tol) || tilesItemAt(p) ? MOVE_CURSOR : TOOL_CURSORS.move
   }
   const cursorRef = useRef('')
   const setCursor = (stage: Konva.Stage | null, cursor: string) => {
@@ -274,6 +317,12 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       if (!draft.length) setDraft([roundPoint(raw)])
       else if (closesAt(draft, raw, 8 / s)) finish(true)
       else setDraft([...draft, placeAt(raw, e.evt.shiftKey, draft[draft.length - 1])])
+      return
+    }
+    if (tool === 'rectShape') {
+      const a = rectPoint(raw)
+      drag.current = { kind: 'rect', start: a }
+      setRectDraft({ a, b: a })
       return
     }
     const v = hitVertex(shapes, raw, tol)
@@ -318,6 +367,10 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       setCursor(e.target.getStage(), cursorAt(raw))
       return
     }
+    if (d.kind === 'rect') {
+      setRectDraft({ a: d.start, b: rectEnd(d.start, raw, e.evt.shiftKey) })
+      return
+    }
     if (d.kind === 'tiles') {
       const to = e.evt.shiftKey ? lockAxis(d.start, raw) : raw
       const dCol = Math.floor(to.x / 32) - Math.floor(d.start.x / 32)
@@ -352,6 +405,16 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     const up = () => {
       const d = drag.current
       drag.current = null
+      if (d?.kind === 'rect') {
+        setRectDraft(null)
+        const r = rectDraft
+        if (r && r.a.x !== r.b.x && r.a.y !== r.b.y) {
+          const [x0, x1] = [Math.min(r.a.x, r.b.x), Math.max(r.a.x, r.b.x)]
+          const [y0, y1] = [Math.min(r.a.y, r.b.y), Math.max(r.a.y, r.b.y)]
+          addShape([{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }], true)
+        }
+        return
+      }
       if (d?.kind === 'tiles') {
         if (d.moved && (d.dCol || d.dRow) && collisionLayer) moveTiles?.(collisionLayer.id, d.groupId, d.dCol, d.dRow)
         setTileShift(null)
@@ -362,7 +425,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     }
     window.addEventListener('mouseup', up)
     return () => window.removeEventListener('mouseup', up)
-  }, [active, preview, shapes, commit, collisionLayer, moveTiles])
+  }, [active, preview, shapes, commit, collisionLayer, moveTiles, rectDraft, addShape])
 
   const onDblClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
     if (!editable || e.evt.button !== 0 || tool === 'move') return
@@ -401,6 +464,10 @@ export const KonvaShapes = React.memo(function KonvaShapes({
         setDraftPoints([...draft, back])
       } else if (draft.length && e.key === 'Enter') finish(false)
       else if (draft.length && e.key === 'Escape') setDraft([])
+      else if (rectDraft && e.key === 'Escape') {
+        drag.current = null
+        setRectDraft(null)
+      }
       else if (draft.length && e.key === 'Backspace') setDraft(draft.slice(0, -1))
       else if (!draft.length && selectedShapeId && editable && (e.key === 'Delete' || e.key === 'Backspace')) {
         commit(shapes.filter((s) => s.id !== selectedShapeId))
@@ -413,6 +480,12 @@ export const KonvaShapes = React.memo(function KonvaShapes({
           commit(shapes.map((x) => (x.id === shape.id ? { ...x, points: translatePoints(x.points, ax * step, ay * step) } : x)))
         } else if (collisionLayer && pickedTiles) moveTiles?.(collisionLayer.id, pickedTiles, ax, ay)
         else handled = false
+      } else if (!draft.length && tool === 'move' && !selectedShapeId && editable && ARROWS[e.key] && collisionLayer && moveLayer) {
+        // Nothing picked: the whole StaticBody / Area (by whole tiles when it has painted tiles, so they stay with the shapes).
+        const [ax, ay] = ARROWS[e.key] ?? [0, 0]
+        const hasTiles = Object.keys(collisionLayer.data ?? {}).length > 0
+        const step = hasTiles || e.shiftKey ? 32 : 1
+        moveLayer(collisionLayer.id, ax * step, ay * step)
       } else if (!draft.length && e.key === 'Escape' && selectedShapeId) polygonEditStore.set({ selectedShapeId: null })
       else if (!draft.length && e.key === 'Escape' && colliderEntity) polygonEditStore.set({ colliderEntityId: null })
       else handled = false
@@ -427,7 +500,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('keyup', onKey, true)
     }
-  }, [active, draft, selectedShapeId, editable, shapes, commit, finish, colliderEntity, tool, collisionLayer, pickedTiles, moveTiles, bindings, setDraft])
+  }, [active, draft, rectDraft, selectedShapeId, editable, shapes, commit, finish, colliderEntity, tool, collisionLayer, pickedTiles, moveTiles, moveLayer, bindings, setDraft])
 
   // The point the guides are for: the dragged point, or where the next click would put one.
   const d = drag.current
@@ -441,7 +514,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   }, [live?.x, live?.y, anchors, draft, d]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const otherLayers = useMemo(() => index.layers.filter((l): l is CollisionLayerNode => l.type === 'collision' && shown(index, l.id) && (!layerMode || l.id !== activeLayerId)), [index, activeLayerId, layerMode])
-  // Every shown Area: its tiles always, its shapes unless it is the one being edited (or a plain box the entity draws).
+  // Every shown Area: its tiles always, its shapes unless it is the one being edited.
   const areas = useMemo(() => shownAreas(index, mapWidth, shown), [index, mapWidth])
   const pickedCells = useMemo(() => (collisionLayer && pickedTiles && mapWidth > 0 ? tileGroupCells(collisionLayerLike(collisionLayer), pickedTiles) : []), [collisionLayer, pickedTiles, mapWidth])
 
@@ -495,17 +568,28 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             ctx.strokeRect(p.x - h / 2, p.y - h / 2, h, h)
           }
 
+          // How far an Area is drawn from where it is: its entity (or a Node holding it) is being dragged. Shapes follow
+          // the anchor to the pixel, tiles by the whole tiles the anchor's tile moves.
+          const v = visuals?.current
+          const areaShift = (a: (typeof areas)[number]) => {
+            const at = v ? drawnAnchor(v, a.entityId, a.anchor.x, a.anchor.y) : a.anchor
+            if (at.x === a.anchor.x && at.y === a.anchor.y) return { dx: 0, dy: 0, dc: 0, dr: 0 }
+            const from = anchorTileOf(a.anchor.x, a.anchor.y)
+            const to = anchorTileOf(at.x, at.y)
+            return { dx: at.x - a.anchor.x, dy: at.y - a.anchor.y, dc: to.col - from.col, dr: to.row - from.row }
+          }
           // The Areas' painted tiles: light blue with a dot in the middle.
           if (mapWidth > 0) {
             ctx.save()
             for (const a of areas) {
               const cells = shownCollisionCells(a.view)
               if (!cells) continue
+              const { dc, dr } = areaShift(a)
               ctx.globalAlpha = active && !(layerMode && a.id === activeLayerId) ? 0.5 : 1
               for (const key of Object.keys(cells)) {
                 const idx = Number(key)
-                const x = (idx % mapWidth) * 32
-                const y = Math.floor(idx / mapWidth) * 32
+                const x = ((idx % mapWidth) + dc) * 32
+                const y = (Math.floor(idx / mapWidth) + dr) * 32
                 ctx.fillStyle = AREA_FILL
                 ctx.fillRect(x, y, 32, 32)
                 ctx.lineWidth = 1 / s
@@ -534,10 +618,21 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             }
             ctx.restore()
           }
-          for (const l of otherLayers) for (const shape of collisionShapeNodes(l)) if (shape.visible !== false) drawShape(shape, active ? 0.45 : 1, !layerMode && shape.id === selectedShapeId)
+          // A StaticBody inside a Node that is being dragged goes along with it.
+          for (const l of otherLayers) {
+            const carried = v?.carry?.layers?.has(l.id) ? v.carry : null
+            ctx.save()
+            if (carried) ctx.translate(carried.dx, carried.dy)
+            for (const shape of collisionShapeNodes(l)) if (shape.visible !== false) drawShape(shape, active ? 0.45 : 1, !layerMode && shape.id === selectedShapeId)
+            ctx.restore()
+          }
           for (const a of areas) {
-            if (a.simple || (layerMode && a.id === activeLayerId)) continue
+            if (layerMode && a.id === activeLayerId) continue
+            const { dx, dy } = areaShift(a)
+            ctx.save()
+            if (dx || dy) ctx.translate(dx, dy)
             for (const shape of collisionShapeNodes(a.view)) if (shape.visible !== false) drawShape(shape, active ? 0.45 : 1, false, true)
+            ctx.restore()
           }
           for (const shape of layerMode && !activeShown ? [] : shownShapes) {
             const sel = shape.id === selectedShapeId
@@ -575,6 +670,32 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             }
             ctx.restore()
             draft.forEach((p, i) => handle(p, i === 0 ? (closable ? 11 : 8) : 6, i === 0 ? (closable ? '#4ade80' : SELECTED) : '#fff'))
+          }
+
+          // The rectangle being dragged out, with its size.
+          if (rectDraft) {
+            const { a, b } = rectDraft
+            ctx.save()
+            ctx.fillStyle = activeIsArea ? AREA_FILL : FILL
+            ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y))
+            ctx.lineWidth = 2 / s
+            ctx.strokeStyle = SELECTED
+            ctx.setLineDash([6 / s, 4 / s])
+            ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y))
+            ctx.setLineDash([])
+            const label = `${Math.abs(b.x - a.x)} × ${Math.abs(b.y - a.y)}`
+            ctx.font = `${11 / s}px sans-serif`
+            const tw = ctx.measureText(label).width
+            const lx = Math.max(a.x, b.x) + 6 / s
+            const ly = Math.max(a.y, b.y) + 6 / s
+            ctx.fillStyle = 'rgba(0,0,0,0.75)'
+            ctx.fillRect(lx, ly, tw + 8 / s, 16 / s)
+            ctx.fillStyle = '#fff'
+            ctx.textBaseline = 'middle'
+            ctx.fillText(label, lx + 4 / s, ly + 8 / s)
+            ctx.restore()
+            handle(a, 6, SELECTED)
+            handle(b, 6, '#fff')
           }
 
           // Alignment guides: from the collider point to the live point, solid when exactly in line.
@@ -621,7 +742,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
           onDblClick={onDblClick}
           onMouseEnter={(e) => {
             const p = worldPointer()
-            setCursor(e.target.getStage(), p ? cursorAt(p) : 'default')
+            setCursor(e.target.getStage(), p ? cursorAt(p) : TOOL_CURSORS[tool])
           }}
           onMouseLeave={(e) => {
             setPointer(null)

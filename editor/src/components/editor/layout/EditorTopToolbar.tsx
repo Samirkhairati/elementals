@@ -23,6 +23,7 @@ import {
   Hand,
   PenTool,
   MousePointer2,
+  SquareDashed,
   Pipette,
 } from 'lucide-react'
 import type { ActiveTool } from '@/types/editor'
@@ -119,6 +120,7 @@ const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
   hand: <Hand />,
   pen: <PenTool />,
   points: <MousePointer2 />,
+  rectShape: <SquareDashed />,
   picker: <Pipette />,
   brush: <Brush />,
   eraser: <Eraser />,
@@ -127,7 +129,7 @@ const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
 }
 
 /** Tools that sit together in the toolbar (a thin line between the runs): picking, shapes, painting, the view. */
-const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor'], ['points', 'pen'], ['brush', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
+const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor'], ['points', 'pen', 'rectShape'], ['brush', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
 
 const VIEW_TOGGLES: { key: Exclude<CanvasViewToggle, 'lockImages'>; title: string; icon: React.ReactNode }[] = [
   { key: 'sprites', title: 'Sprites: draw real graphics (off: placeholder tiles)', icon: <ImageIcon /> },

@@ -124,7 +124,7 @@ export interface TilesetData {
  * nodes, shapes or collision tiles), `anchor` (drag a Node's anchor only), `pen` (draw a collision shape), `points`
  * (edit a shape's points) and `hand` (pan the view).
  */
-export type ActiveTool = 'brush' | 'eraser' | 'rectangle' | 'bucket' | 'picker' | 'move' | 'anchor' | 'pen' | 'points' | 'hand'
+export type ActiveTool = 'brush' | 'eraser' | 'rectangle' | 'bucket' | 'picker' | 'move' | 'anchor' | 'pen' | 'points' | 'rectShape' | 'hand'
 export type PaintMode = 'discontinuous' | 'continuous' | 'random'
 
 export interface DebugInfo {

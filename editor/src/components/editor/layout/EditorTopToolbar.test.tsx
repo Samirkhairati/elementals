@@ -75,7 +75,7 @@ describe('EditorTopToolbar', () => {
     unmount()
 
     const r2 = renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'collision', activeTool: 'move' }) as any)
-    expect(names()).toEqual(['Move Tool', 'Edit points Tool', 'Pen Tool', 'Brush Tool', 'Eraser Tool', 'Rectangle fill Tool', 'Paint bucket Tool', 'Hand Tool'])
+    expect(names()).toEqual(['Move Tool', 'Edit points Tool', 'Pen Tool', 'Rectangle shape Tool', 'Brush Tool', 'Eraser Tool', 'Rectangle fill Tool', 'Paint bucket Tool', 'Hand Tool'])
     expect(screen.getByRole('button', { name: 'Move Tool' })).toHaveAttribute('aria-pressed', 'true')
     // Paint modes only matter for tiles from a tileset.
     expect(screen.queryByRole('group', { name: 'Paint mode' })).toBeNull()

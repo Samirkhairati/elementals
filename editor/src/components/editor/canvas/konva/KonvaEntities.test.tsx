@@ -80,16 +80,13 @@ describe('KonvaEntities', () => {
     expect(nodes()).toHaveLength(0)
   })
 
-  it('draws an area only where there is a collider, and the anchor of every visible entity, but nothing for hidden ones (those are not handed in)', () => {
+  it('draws a box only where there is a solid collider (an Area draws itself), and the anchor of every visible entity, but nothing for hidden ones (those are not handed in)', () => {
     const entities = [entity('a', 16, 32, { Collider: { width: 32, height: 32, offsetX: 0, offsetY: 0, isSolid: true } }), entity('b', 48, 32, { Collider: { width: 16, height: 8, isSolid: false } }), entity('c', 80, 32)]
     renderEntities(entities)
     runOverlay()
-    expect(drawn.footprint).toHaveBeenCalledTimes(2)
-    // (ctx, x, y, w, h, rgb, scale, strong): the collider's box and the 16x8 trigger; the Node without a collider has no box
-    expect(drawn.footprint.mock.calls.map((c) => c.slice(1, 5))).toEqual([
-      [0, 0, 32, 32],
-      [40, 24, 16, 8],
-    ])
+    expect(drawn.footprint).toHaveBeenCalledTimes(1)
+    // (ctx, x, y, w, h, rgb, scale, strong): the StaticBody's box; the 16x8 Area is drawn light blue by KonvaShapes, the Node without a collider has no box
+    expect(drawn.footprint.mock.calls.map((c) => c.slice(1, 5))).toEqual([[0, 0, 32, 32]])
     // (ctx, x, y, scale, strong): a faint cross on every anchor
     expect(drawn.anchor.mock.calls.map((c) => [c[1], c[2], c[4]])).toEqual([
       [16, 32, false],
@@ -100,7 +97,7 @@ describe('KonvaEntities', () => {
 
     drawn.footprint.mockClear()
     // a hidden entity is not handed in at all (the draw plan leaves it out)
-    renderEntities([entities[1]])
+    renderEntities([entities[0]])
     runOverlay()
     expect(drawn.footprint).toHaveBeenCalledTimes(1)
   })

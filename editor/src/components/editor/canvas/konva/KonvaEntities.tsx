@@ -38,6 +38,7 @@ import {
 } from './entityDraw'
 import { snapEntityAnchor } from '@/lib/entitySnap'
 import { redrawStage, setStageCursor } from '../canvasUtils'
+import { GRABBING_CURSOR, MOVE_CURSOR } from '@/lib/toolCursors'
 
 const EMPTY_ASSETS: Record<string, SpriteAssetInfo> = {}
 
@@ -109,8 +110,8 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     asset,
     bounds: translateRect(abs, -entity.x, -entity.y),
     foot: entityAreaLocal(entity),
-    // A collider made of Areas (tiles, several shapes, several Areas) is drawn by the Areas themselves (KonvaShapes, light blue).
-    area: collider && !entity.components.Collider?.areas ? colliderLocalRect(collider) : null,
+    // Only a solid one (a StaticBody): an Area (a non-solid Collider) is drawn by the Areas themselves (KonvaShapes, light blue).
+    area: collider && collider.isSolid && !entity.components.Collider?.areas ? colliderLocalRect(collider) : null,
     solid: collider ? collider.isSolid : true,
     rotation: typeof entity.rotation === 'number' && Number.isFinite(entity.rotation) ? entity.rotation : 0,
     poly: collider?.points ? { points: collider.points, closed: collider.closed !== false } : null,
@@ -127,8 +128,11 @@ export interface Visuals {
   dragId: string | null
   dragX: number
   dragY: number
-  /** What a dragged Node or entity carries (the entities inside it), moved by the same amount while the drag lasts. */
-  carry?: { ids: ReadonlySet<string>; dx: number; dy: number } | null
+  /**
+   * What a dragged Node or entity carries, moved by the same amount while the drag lasts: the entities inside it (`ids`)
+   * and the StaticBodies (`collision` nodes) inside it (`layers`, drawn by KonvaShapes).
+   */
+  carry?: { ids: ReadonlySet<string>; layers?: ReadonlySet<string>; dx: number; dy: number } | null
 }
 
 /** Where an entity is drawn right now: at the mouse while dragged, moved along while a Node or entity holding it is. */
@@ -202,7 +206,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
         visuals.current.dragId = entity.id
         visuals.current.dragX = entity.x
         visuals.current.dragY = entity.y
-        setStageCursor(e.target.getStage(), 'grabbing')
+        setStageCursor(e.target.getStage(), GRABBING_CURSOR)
       }}
       onDragMove={(e) => {
         e.cancelBubble = true
@@ -221,12 +225,12 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
         e.target.y(p.y)
         visuals.current.dragId = null
         onCarry?.(null, 0, 0)
-        setStageCursor(e.target.getStage(), 'move')
+        setStageCursor(e.target.getStage(), MOVE_CURSOR)
         moveEntity(entity.id, p.x, p.y, !(e.evt.altKey || anchorOnly))
       }}
       onMouseEnter={(e) => {
         visuals.current.hoverId = entity.id
-        setStageCursor(e.target.getStage(), draggable ? 'move' : 'pointer')
+        setStageCursor(e.target.getStage(), draggable ? MOVE_CURSOR : 'pointer')
         e.target.getLayer()?.batchDraw()
       }}
       onMouseLeave={(e) => {

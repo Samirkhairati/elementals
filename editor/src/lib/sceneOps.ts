@@ -116,8 +116,8 @@ function movementProps(): Record<string, unknown> {
 
 /**
  * An empty node of a type (no id clash is checked here). `parentType` is the type of the node it goes into: a
- * CollisionShape of an entity's body or area is a one-tile box, one of the map's StaticBody a polygon to draw. A new
- * StaticBody or Area holds nothing: its box comes with the CollisionShape added to it.
+ * CollisionShape of an entity's StaticBody is a one-tile box; one of an Area or of the map's StaticBody is an empty
+ * polygon, drawn with the Pen or the Rectangle shape tool. A new StaticBody or Area holds nothing.
  */
 export function makeNode(type: NewNodeType, id: string, name: string, parentType?: SceneNodeType): SceneNode {
   switch (type) {
@@ -133,7 +133,7 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
     case 'collision':
       return { id, type, name, data: {}, children: [] }
     case 'collisionShape':
-      return parentType === 'body' || parentType === 'area'
+      return parentType === 'body'
         ? { id, type, name: '', points: [], closed: true, box: { width: 32, height: 32, offsetX: 0, offsetY: 0 } }
         : { id, type, name: '', points: [], closed: true }
     case 'body':

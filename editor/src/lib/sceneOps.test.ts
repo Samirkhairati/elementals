@@ -102,7 +102,8 @@ describe('making nodes', () => {
   it('makeNode gives a body or an area no shape (its box comes with a CollisionShape), and a shape a box only inside them', () => {
     const body = makeNode('body', 'b', 'StaticBody') as { children: SceneNode[] }
     expect(body.children).toEqual([])
-    expect(makeNode('collisionShape', 's', '', 'area')).toMatchObject({ box: { width: 32, height: 32 } })
+    expect(makeNode('collisionShape', 's', '', 'body')).toMatchObject({ box: { width: 32, height: 32 } })
+    expect(makeNode('collisionShape', 's', '', 'area')).not.toHaveProperty('box')
     expect(makeNode('collisionShape', 's', '', 'collision')).not.toHaveProperty('box')
     expect(makeNode('wander', 'w', 'Wander')).toMatchObject({ type: 'wander', props: expect.any(Object) })
     expect((makeNode('wander', 'w', 'Wander') as { props: Record<string, unknown> }).props).not.toHaveProperty('controller')

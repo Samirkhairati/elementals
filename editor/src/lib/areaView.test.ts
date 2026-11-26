@@ -83,9 +83,7 @@ describe('editing an Area through the collision tools', () => {
     expect((findNode(next, 'e1') as EntityNode).x).toBe(80)
   })
 
-  it('lists the shown Areas, a plain one-shape Area as simple', () => {
-    const plain = area({ cells: undefined, children: [{ id: 's1', type: 'collisionShape', name: '', points: [], closed: true, box: { width: 32, height: 32, offsetX: 0, offsetY: 0 } }] })
-    expect(shownAreas(sceneIndex(tree(plain)), MAP_W, shown).map((a) => a.simple)).toEqual([true])
-    expect(shownAreas(sceneIndex(tree()), MAP_W, shown).map((a) => a.simple)).toEqual([false])
+  it('lists the shown Areas with their entity and its anchor', () => {
+    expect(shownAreas(sceneIndex(tree()), MAP_W, shown).map((a) => [a.id, a.entityId, a.anchor])).toEqual([['a1', 'e1', { x: 80, y: 128 }]])
   })
 })

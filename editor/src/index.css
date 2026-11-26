@@ -120,6 +120,13 @@
   }
 }
 
+/* Konva makes these at runtime, so Tailwind would drop the rule from a layer (it keeps only classes it finds in the
+   source): outside any layer it stays, and the map tools' cursors set on the stage reach the canvas. */
+.konvajs-content,
+.konvajs-content canvas {
+  cursor: inherit;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -129,10 +136,6 @@
      (values in inputs, ids, coordinates, sizes, shortcuts). Use .ed-mono for any other literal value. */
   button, input, select, textarea {
     font-family: inherit;
-  }
-  .konvajs-content,
-  .konvajs-content canvas {
-    cursor: inherit;
   }
   button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], summary, select, label {
     cursor: default;

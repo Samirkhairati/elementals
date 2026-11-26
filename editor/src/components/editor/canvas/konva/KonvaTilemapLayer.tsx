@@ -211,6 +211,15 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, (c) => drawTiles(c, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY), cacheAs)) return
             }
 
+            // A StaticBody inside a Node being dragged: its painted tiles go along by the whole tiles the Node has moved.
+            const along = layer.type === 'collision' ? dragRef?.current?.along : undefined
+            if (along?.ids.includes(layer.id)) {
+              ctx.save()
+              ctx.translate(Math.round(along.dx / 32) * 32, Math.round(along.dy / 32) * 32)
+              drawTiles(ctx, data, images, mapWidth, 0, 0, mapWidth - 1, mapHeight - 1)
+              ctx.restore()
+              return
+            }
             drawTiles(ctx, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY)
           }}
         />

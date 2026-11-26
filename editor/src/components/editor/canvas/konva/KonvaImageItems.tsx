@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { Group, Line, Rect, Shape } from 'react-konva'
 import type { ImageItem } from '@/types/editor'
-import { isBranch, nodeAnchor, type BranchNode } from '../../../../../../shared/sceneTree'
+import { isBranch, nodeAnchor, walk, type BranchNode } from '../../../../../../shared/sceneTree'
 import { pictureIdsBelow } from '@/lib/sceneOps'
 import { lockedNode, pictureLocked, shown, visiblePictures, type SceneIndex } from '@/lib/sceneIndex'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
@@ -13,6 +13,7 @@ import type { SelectMode } from '@/lib/sceneSelection'
 import type { ImageDrag } from './imageDrag'
 import { applyAxisLock, guideLines, type Axis, type AxisLock } from '@/lib/axisLock'
 import { redrawStage, setStageCursor } from '../canvasUtils'
+import { GRABBING_CURSOR, MOVE_CURSOR } from '@/lib/toolCursors'
 import { KonvaImageResize } from './KonvaImageResize'
 import { ANCHOR_COLORS, drawAnchor } from './entityDraw'
 
@@ -59,6 +60,8 @@ interface KonvaImageItemsProps {
   resizeImage?: (layerId: string, imageId: string, change: { scale: number; x: number; y: number }) => void
   /** Moves a Node (and what is below it) to (x, y): a sprite of a placed prefab drags its whole prefab. */
   moveNode?: (id: string, x: number, y: number) => void
+  /** While a prefab is dragged by a sprite, draws the prefab and what it holds moved by (dx, dy) (`null` ends it). */
+  onCarry?: (id: string | null, dx: number, dy: number, self?: boolean) => void
 }
 
 /** A placed prefab a sprite belongs to (the outermost one), picked and dragged as a whole by a click on the sprite. */
@@ -66,6 +69,7 @@ interface InstanceOwner {
   id: string
   x: number
   y: number
+  /** Its sprites and StaticBodies: drawn moved along while it is dragged (the image layer reads them from the drag). */
   pictures: string[]
 }
 
@@ -77,7 +81,9 @@ function instanceOwner(index: SceneIndex, pictureId: string, picked: readonly st
   if (picked.includes(pictureId)) return null
   const root = index.byId.get(pictureId)?.ancestors.find((a) => isBranch(a) && typeof a.prefab === 'string' && a.prefab !== '')
   const at = root ? nodeAnchor(root) : null
-  return root && at ? { id: root.id, x: at.x, y: at.y, pictures: pictureIdsBelow(root) } : null
+  if (!root || !at) return null
+  const bodies = walk([root]).filter((e) => e.node.type === 'collision').map((e) => e.node.id)
+  return { id: root.id, x: at.x, y: at.y, pictures: [...pictureIdsBelow(root), ...bodies] }
 }
 
 /** Pick/drag handles and the selection frame for the images of the active image layer (and of the other image layers when the toolbar lock is off). */
@@ -98,6 +104,7 @@ export const KonvaImageItems = React.memo(function KonvaImageItems({
   resizingImageId = null,
   resizeImage,
   moveNode,
+  onCarry,
 }: KonvaImageItemsProps) {
   // Other layers first (bottom-up), the active layer last: what is on top is picked first, and the active layer wins.
   const layers = useMemo(
@@ -132,6 +139,7 @@ export const KonvaImageItems = React.memo(function KonvaImageItems({
           resizingImageId={l.id === layer?.id ? resizingImageId : null}
           resizeImage={resizeImage}
           moveNode={moveNode}
+          onCarry={onCarry}
         />
       ))}
     </Group>
@@ -155,6 +163,7 @@ function ImageLayerHandles({
   resizingImageId,
   resizeImage,
   moveNode,
+  onCarry,
 }: {
   index: SceneIndex
   layer: BranchNode
@@ -172,6 +181,7 @@ function ImageLayerHandles({
   resizingImageId?: string | null
   resizeImage?: (layerId: string, imageId: string, change: { scale: number; x: number; y: number }) => void
   moveNode?: (id: string, x: number, y: number) => void
+  onCarry?: (id: string | null, dx: number, dy: number, self?: boolean) => void
 }) {
   const items = useMemo(() => visiblePictures(layer), [layer])
   const resizing = active && interactive && resizingImageId && resizeImage ? items.find((i) => i.id === resizingImageId) : undefined
@@ -200,6 +210,7 @@ function ImageLayerHandles({
           dragRef={dragRef}
           owner={moveNode ? instanceOwner(index, item.id, picked) : null}
           moveNode={moveNode}
+          onCarry={onCarry}
         />
       ))}
       {resizing && resizeImage && <KonvaImageResize key={resizing.id} item={resizing} assets={assets} dragRef={dragRef} onResize={(change) => resizeImage(layer.id, resizing.id, change)} />}
@@ -221,6 +232,7 @@ function ImageHandle({
   dragRef,
   owner = null,
   moveNode,
+  onCarry,
 }: {
   item: ImageItem
   layerId: string
@@ -237,6 +249,7 @@ function ImageHandle({
   /** The placed prefab this sprite belongs to: a click picks it and a drag moves all of it. */
   owner?: InstanceOwner | null
   moveNode?: (id: string, x: number, y: number) => void
+  onCarry?: (id: string | null, dx: number, dy: number, self?: boolean) => void
 }) {
   // Without the picture (deleted or still loading) itemBounds falls back to a tile-sized box so the item can still be picked.
   const bounds = flippedItemBounds(item, assets)
@@ -266,7 +279,7 @@ function ImageHandle({
         else if (!selected) pick(item.id)
         lockRef.current = null
         if (dragRef) dragRef.current = { id: item.id, x: item.x, y: item.y }
-        setStageCursor(e.target.getStage(), 'grabbing')
+        setStageCursor(e.target.getStage(), GRABBING_CURSOR)
       }}
       onDragMove={(e) => {
         e.cancelBubble = true
@@ -278,6 +291,8 @@ function ImageHandle({
         const p = place(item, locked.x, locked.y)
         e.target.x(p.x)
         e.target.y(p.y)
+        // The whole prefab moves along: its entities, their bodies and Areas (the pictures are set just below).
+        if (owner) onCarry?.(owner.id, p.x - item.x, p.y - item.y, true)
         // The picture is drawn by its layer: tell it where the mouse has the image (Konva redraws while dragging).
         const along = owner ? owner.pictures : together
         if (dragRef) dragRef.current = { id: item.id, x: p.x, y: p.y, ...(along ? { along: { ids: along, dx: p.x - item.x, dy: p.y - item.y } } : {}) }
@@ -288,16 +303,17 @@ function ImageHandle({
         const p = place(item, e.target.x(), e.target.y())
         e.target.x(p.x)
         e.target.y(p.y)
-        setStageCursor(e.target.getStage(), 'move')
+        setStageCursor(e.target.getStage(), MOVE_CURSOR)
         if (owner && moveNode) {
           if (p.x !== item.x || p.y !== item.y) moveNode(owner.id, owner.x + p.x - item.x, owner.y + p.y - item.y)
         } else if (together && moveTogether) moveTogether(layerId, together, p.x - item.x, p.y - item.y)
         else moveImage(layerId, item.id, p.x, p.y)
         lockRef.current = null
         setAxis(null)
+        if (owner) onCarry?.(null, 0, 0)
         if (dragRef) dragRef.current = null
       }}
-      onMouseEnter={(e) => interactive && setStageCursor(e.target.getStage(), 'move')}
+      onMouseEnter={(e) => interactive && setStageCursor(e.target.getStage(), MOVE_CURSOR)}
       onMouseLeave={(e) => setStageCursor(e.target.getStage(), '')}
       onContextMenu={(e) => {
         e.evt.preventDefault()

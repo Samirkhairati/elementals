@@ -157,4 +157,12 @@ describe('Areas of tiles and shapes, and several Areas', () => {
     const { Collider: _gone, ...without } = bag
     expect(entityWithComponents(node, without).children.some((c) => c.type === 'area')).toBe(false)
   })
+
+  it('ignores a shape that is still empty (just added, nothing drawn): it triggers nowhere and leaves a drawn one alone', () => {
+    const empty = { id: 's0', type: 'collisionShape', name: '', points: [], closed: true } as SceneNode
+    const drawn = { id: 's1', type: 'collisionShape', name: '', points: [{ x: -16, y: -32 }, { x: 16, y: -32 }, { x: 16, y: 0 }], closed: true } as SceneNode
+    const withArea = (children: SceneNode[]): EntityNode => ({ ...blank(), children: [{ id: 'a', type: 'area', name: 'Area', children }] }) as EntityNode
+    expect(componentsOfEntity(withArea([empty])).Collider).toBeUndefined()
+    expect(componentsOfEntity(withArea([empty, drawn])).Collider).toMatchObject({ isSolid: false, shape: 'polygon', width: 32, height: 32 })
+  })
 })

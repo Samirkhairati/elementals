@@ -7,6 +7,7 @@ import { Group, Rect, Shape } from 'react-konva'
 import { collisionBounds } from '../../../../../../shared/collisionLayers'
 import { collisionLayerLike, type CollisionLayerNode } from '../../../../../../shared/sceneTree'
 import { redrawStage, setStageCursor } from '../canvasUtils'
+import { GRABBING_CURSOR, MOVE_CURSOR } from '@/lib/toolCursors'
 import { ANCHOR_COLORS, ANCHOR_RADIUS, drawAnchor, drawLabel } from './entityDraw'
 
 interface KonvaBodyAnchorProps {
@@ -52,7 +53,7 @@ export const KonvaBodyAnchor = React.memo(function KonvaBodyAnchor({ layer, mapW
         draggable={!locked}
         onDragStart={(e) => {
           e.cancelBubble = true
-          setStageCursor(e.target.getStage(), 'grabbing')
+          setStageCursor(e.target.getStage(), GRABBING_CURSOR)
         }}
         onDragMove={(e) => {
           e.cancelBubble = true
@@ -66,10 +67,10 @@ export const KonvaBodyAnchor = React.memo(function KonvaBodyAnchor({ layer, mapW
           const d = { dx: snap(e.target.x() - cx), dy: snap(e.target.y() - cy) }
           e.target.position({ x: cx, y: cy })
           setShift(null)
-          setStageCursor(e.target.getStage(), 'move')
+          setStageCursor(e.target.getStage(), MOVE_CURSOR)
           if (d.dx !== 0 || d.dy !== 0) move(layer.id, d.dx, d.dy)
         }}
-        onMouseEnter={(e) => setStageCursor(e.target.getStage(), locked ? 'not-allowed' : 'move')}
+        onMouseEnter={(e) => setStageCursor(e.target.getStage(), locked ? 'not-allowed' : MOVE_CURSOR)}
         onMouseLeave={(e) => setStageCursor(e.target.getStage(), '')}
         onMouseDown={(e) => {
           if (e.evt.button === 0) e.cancelBubble = true
