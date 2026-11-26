@@ -1,9 +1,72 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router'
+import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
 import { ViewShortcuts } from "@/components/ViewShortcuts"
 import { useThemeStore } from '@/store/themeStore'
-import { useEffect } from 'react'
+import { Activity, Fragment, useEffect, useState, type ComponentType, type CSSProperties } from 'react'
+import { IndexPage } from '@/routes/index'
+import { EditorPage } from '@/routes/editor'
+import { DatabasePage } from '@/components/editor/database/DatabasePage'
+import { SettingsPage } from '@/routes/settings'
+import { GameSettingsPage } from '@/routes/game-settings'
+import { PluginsPage } from '@/routes/plugins'
+import { rememberViewSearch } from '@/lib/viewMemory'
+import { ViewActiveContext } from '@/lib/viewActive'
+
+/**
+ * The main views, kept alive once visited: switching from the Map Editor to the Database and back finds every view as
+ * it was. The Map Editor is only hidden (it keeps its size and takes no clicks or focus: `inert`), so its dock, canvas
+ * and panels stay exactly as they were; its window key handlers check `ViewActiveContext` (lib/viewActive) and it
+ * reloads what another view may have changed when it is shown again. The other views are kept by React's <Activity>:
+ * their state stays, their effects stop while hidden and run again (reloading their data) when shown.
+ */
+const KEPT_VIEWS: Record<string, ComponentType> = {
+  '/': IndexPage,
+  '/editor': EditorPage,
+  '/database': DatabasePage,
+  '/game-settings': GameSettingsPage,
+  '/plugins': PluginsPage,
+  '/settings': SettingsPage,
+}
+
+/** Views hidden by CSS only (their effects keep running): a dock layout would be rebuilt by <Activity>. */
+const HIDDEN_BY_STYLE: ReadonlySet<string> = new Set(['/editor'])
+
+const HIDDEN_STYLE: CSSProperties = { visibility: 'hidden', position: 'absolute', inset: 0, pointerEvents: 'none' }
+
+/** The route component of a kept view: the root draws the view itself (see KEPT_VIEWS). */
+export const KeptView = () => null
+
+function KeptViews() {
+  const { pathname, search } = useRouterState({ select: (s) => ({ pathname: s.location.pathname, search: s.location.search }), structuralSharing: true })
+  const [visited, setVisited] = useState<readonly string[]>(() => [pathname])
+  if (KEPT_VIEWS[pathname] && !visited.includes(pathname)) setVisited([...visited, pathname])
+  useEffect(() => {
+    rememberViewSearch(pathname, search as Record<string, unknown>)
+  }, [pathname, search])
+  return (
+    <>
+      {visited.map((path) => {
+        const View = KEPT_VIEWS[path]
+        const shown = path === pathname
+        const body = (
+          <ViewActiveContext.Provider value={shown}>
+            <div className="flex-1 overflow-hidden flex flex-col relative" style={shown ? undefined : HIDDEN_STYLE} inert={!shown} aria-hidden={!shown || undefined}>
+              <View />
+            </div>
+          </ViewActiveContext.Provider>
+        )
+        return HIDDEN_BY_STYLE.has(path) ? (
+          <Fragment key={path}>{body}</Fragment>
+        ) : (
+          <Activity key={path} mode={shown ? 'visible' : 'hidden'}>
+            {body}
+          </Activity>
+        )
+      })}
+    </>
+  )
+}
 
 export function RootComponent() {
   const mode = useThemeStore(state => state.mode)
@@ -40,9 +103,8 @@ export function RootComponent() {
         <AppSidebar />
         <ViewShortcuts />
         <main className="flex-1 flex flex-col relative overflow-hidden">
-          <div className="flex-1 overflow-hidden flex flex-col relative">
-            <Outlet />
-          </div>
+          <KeptViews />
+          <Outlet />
         </main>
       </div>
     </SidebarProvider>

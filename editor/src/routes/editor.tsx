@@ -1,8 +1,11 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { useViewActive } from '@/lib/viewActive'
+import { loadPrefabLibrary } from '@/lib/prefabLibrary'
 import { graphicAssets } from '@/lib/graphicAssets'
 import type { MapData } from '@/types/editor'
 import { mapSize, type HistorySnapshot } from '@/lib/history'
-import { mapSaveQueue } from '@/lib/saveQueue'
+import { mapKey, mapSaveQueue } from '@/lib/saveQueue'
+import { takeMapsWrittenElsewhere } from '@/lib/externalMapWrites'
 
 // Hooks
 import { useHistory } from '@/hooks/useHistory'
@@ -13,7 +16,7 @@ import { useMapAutosave } from '@/hooks/useMapAutosave'
 import { useStableCallback } from '@/hooks/useStableCallback'
 import { useShallowStable } from '@/hooks/useShallowStable'
 import { useTilesetManager } from '@/hooks/editor/useTilesetManager'
-import { useMapManager } from '@/hooks/editor/useMapManager'
+import { migrateLoadedMap, useMapManager } from '@/hooks/editor/useMapManager'
 import { useSceneTree } from '@/hooks/editor/useSceneTree'
 import { useLayerManager } from '@/hooks/editor/useLayerManager'
 import { useEntityManager } from '@/hooks/editor/useEntityManager'
@@ -149,16 +152,46 @@ export function EditorPage() {
   })
 
   // ── Data Loading Coordinator ─────────────────────────────────────────────
+  // Runs on mount and again each time the editor is shown after another view (the views stay alive: routes/__root.tsx).
   const loadData = useStableCallback(async () => {
     const [, loadedMaps] = await Promise.all([tilesetManager.loadTilesets(), mapManager.loadMaps()])
-    if (loadedMaps && loadedMaps.length > 0 && !mapManager.getActiveMap()) {
+    const active = mapManager.getActiveMap()
+    if (loadedMaps && loadedMaps.length > 0 && !active) {
       mapManager.onSelectMap(loadedMaps[0])
+    }
+    // The open map was rewritten by another view (a rename in the Database): take the file's version, so the next
+    // autosave cannot put the old references back. The selection stays (node ids are the same); undo starts afresh.
+    const elsewhere = takeMapsWrittenElsewhere()
+    const onDisk = active && elsewhere.has(mapKey(active)) ? loadedMaps?.find((m) => mapKey(m) === mapKey(active)) : undefined
+    if (onDisk) {
+      const fresh = migrateLoadedMap(onDisk)
+      mapManager.setActiveMap(fresh)
+      tree.pruneToTree(true)
+      historyState.resetHistory({ nodes: fresh.nodes, size: { width: fresh.width, height: fresh.height }, look: fresh.look ?? null })
     }
   })
 
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  // The editor stays alive while another view is shown (routes/__root.tsx). Leaving it saves what is pending, so the
+  // other view reads the maps as they are; coming back reloads what that view may have changed (tilesets, sprites, the
+  // database, prefabs, and an open map a rename rewrote), as opening the editor afresh used to.
+  const shown = useViewActive()
+  const wasShown = useRef(shown)
+  useEffect(() => {
+    if (shown === wasShown.current) return
+    wasShown.current = shown
+    if (!shown) {
+      void mapSaveQueue.flushAll()
+      return
+    }
+    void loadData()
+    void sprites.reload()
+    void db.reload()
+    void loadPrefabLibrary(true)
+  }, [shown, loadData, sprites, db])
 
   // ── Dialogs Hook ─────────────────────────────────────────────────────────
   const dialogs = useEditorDialogs({

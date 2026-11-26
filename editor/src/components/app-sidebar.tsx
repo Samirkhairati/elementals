@@ -1,5 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router"
 import { Database, Gamepad2, Home, Map, Puzzle, Settings } from "lucide-react"
+import { viewSearch } from "@/lib/viewMemory"
 import {
   Sidebar,
   SidebarContent,
@@ -47,7 +48,7 @@ export function AppSidebar() {
                       tooltip={item.title}
                       className={`rounded-lg px-3 py-4 transition-colors ${isActive ? 'bg-primary/30 text-primary-foreground font-medium border border-primary/30' : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'}`}
                     >
-                      <Link to={item.url}>
+                      <Link to={item.url} search={viewSearch(item.url) as never}>
                         <item.icon className="h-4 w-4 opacity-80" />
                         <span className="text-xs font-medium">{item.title}</span>
                       </Link>
@@ -65,7 +66,7 @@ export function AppSidebar() {
              <SidebarMenu>
                <SidebarMenuItem>
                   <SidebarMenuButton asChild tooltip="Settings" className="rounded-lg px-3 py-4 text-sidebar-foreground hover:bg-sidebar-accent/50">
-                    <Link to="/settings">
+                    <Link to="/settings" search={viewSearch("/settings") as never}>
                       <Settings className="h-4 w-4 opacity-70" />
                       <span className="text-xs font-medium">Settings</span>
                     </Link>

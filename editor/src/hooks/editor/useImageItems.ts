@@ -11,6 +11,7 @@ import { hostOf, lockedNode, pictureLocked, sceneIndex, shown } from '@/lib/scen
 import { insertNode, findNode, isBranch, type PictureNode, type SceneNode } from '../../../../shared/sceneTree'
 import type { ImageItem } from '@/types/editor'
 import type { SceneTreeApi } from './useSceneTree'
+import { useViewActiveRef } from '@/lib/viewActive'
 
 export function useImageItems(tree: SceneTreeApi) {
   const { commit, getIndex, getSelection, selectMany, view } = tree
@@ -105,8 +106,10 @@ export function useImageItems(tree: SceneTreeApi) {
   // Arrow keys move the picked picture (see lib/imageNudge). Not while typing, in a dialog, or while placing a new image.
   const nudgeRef = useRef({ view, pendingImage })
   nudgeRef.current = { view, pendingImage }
+  const shownRef = useViewActiveRef()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!shownRef.current) return
       const delta = ARROW_DELTAS[e.key]
       const { view: v, pendingImage: placing } = nudgeRef.current
       if (!delta || e.ctrlKey || e.metaKey || e.altKey || placing || !v.selectedImageId) return
@@ -122,7 +125,7 @@ export function useImageItems(tree: SceneTreeApi) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [getIndex, updateImage])
+  }, [getIndex, updateImage, shownRef])
 
   /** Start placing copies of a picture: it comes back as the placement preview with its crop, scale, flips and opacity, and each click adds one (Esc or a right-click ends it). */
   const placeMultiple = useCallback(

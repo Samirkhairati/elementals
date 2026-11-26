@@ -10,6 +10,7 @@ import { UsedByTab } from './UsedByTab'
 import { SetupTab } from './SetupTab'
 import { SheetsTab } from './SheetsTab'
 import { EmptyDetail } from '../parts'
+import { saveMapFile } from '../mapIo'
 
 type Tab = 'animations' | 'sheets' | 'setup' | 'used-by'
 const TAB_LABELS: Record<Tab, string> = { animations: 'Animations', sheets: 'Sheets', setup: 'Setup', 'used-by': 'Used by' }
@@ -46,8 +47,8 @@ export function CharacterEditor({ data, id, tab: tabParam, onSelect }: { data: D
     // renamed animations: every map that named the old one is rewritten
     const failed: string[] = []
     for (const m of planClipRenames(data.maps, id, renames)) {
-      const w = await window.electronAPI?.saveMap(m.folderPath, m.fileName, m)
-      if (!w?.success) failed.push(m.name || m.fileName)
+      const w = await saveMapFile(m)
+      if (!w.ok) failed.push(m.name || m.fileName)
     }
     setRenames([])
     setError(failed.length ? `Saved, but these maps could not be updated: ${failed.join(', ')}` : '')

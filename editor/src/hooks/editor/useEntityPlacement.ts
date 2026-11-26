@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { ComponentType, type PropBag } from '@/types/editor'
 import type { NodePrefab } from '../../../../shared/prefabs'
 import { componentsOfEntity } from '../../../../shared/sceneEntity'
+import { useViewActiveRef } from '@/lib/viewActive'
 
 /** What the next click on the map places: an entity from components, a prefab's node tree, or a plain Node. */
 export interface PendingEntityPlacement {
@@ -45,15 +46,16 @@ export function useEntityPlacement(): EntityPlacementManager {
   }, [])
 
   // Cancel placement on Escape
+  const shownRef = useViewActiveRef()
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && pendingPlacement) {
+      if (e.key === 'Escape' && pendingPlacement && shownRef.current) {
         cancelPlacement()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [pendingPlacement, cancelPlacement])
+  }, [pendingPlacement, cancelPlacement, shownRef])
 
   return {
     pendingPlacement,

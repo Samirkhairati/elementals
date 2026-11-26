@@ -27,6 +27,7 @@ import { pastedFolder } from '@/lib/pictureTree'
 import { CropImageDialog } from '../dialogs/CropImageDialog'
 import { useShortcuts } from '@/hooks/useShortcuts'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
+import { useViewActiveRef } from '@/lib/viewActive'
 
 const selectImages = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
@@ -80,17 +81,18 @@ export function ImagesPanel() {
   }, [])
   // Enter or Esc finishes resizing (the handles go away), unless a field is being typed in.
   const { resizingImageId, setResizingImageId } = ctx
+  const shownRef = useViewActiveRef()
   useEffect(() => {
     if (!resizingImageId) return
     const stop = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' && e.key !== 'Enter') return
+      if (!shownRef.current || (e.key !== 'Escape' && e.key !== 'Enter')) return
       const t = e.target as HTMLElement | null
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return
       setResizingImageId(null)
     }
     window.addEventListener('keydown', stop)
     return () => window.removeEventListener('keydown', stop)
-  }, [resizingImageId, setResizingImageId])
+  }, [resizingImageId, setResizingImageId, shownRef])
   // The scale being typed, shown in the preview before Enter applies it (belongs to one item).
   const [scaleDraft, setScaleDraft] = useState<{ id: string; scale: number } | null>(null)
   const assets = ctx.spriteAssets ?? NO_ASSETS

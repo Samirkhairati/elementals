@@ -32,6 +32,7 @@ import { useBindings } from '@/store/shortcutStore'
 import { MOVE_CURSOR, PEN_CLOSE_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
 import { anchorTileOf } from '../../../../../../shared/engine/triggerAreas'
 import { drawnAnchor, type Visuals } from './KonvaEntities'
+import { useViewActiveRef } from '@/lib/viewActive'
 
 /** Id of the one shape shown while an entity's polygon collider is edited. */
 const COLLIDER_SHAPE_ID = '__collider__'
@@ -131,6 +132,8 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     setDraftPoints(points)
   }, [])
   const bindings = useBindings()
+  // The editor stays alive behind other views: its keys only work while it is on screen.
+  const shownRef = useViewActiveRef()
   const [pointer, setPointer] = useState<ShapePoint | null>(null)
   const [shiftDown, setShiftDown] = useState(false)
   // Shapes moved by a drag, shown until the drag ends and is committed.
@@ -449,6 +452,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   useEffect(() => {
     if (!active) return
     const onKey = (e: KeyboardEvent) => {
+      if (!shownRef.current) return
       if (e.key === 'Shift') setShiftDown(e.type === 'keydown')
       if (e.key === ' ') spaceDown.current = e.type === 'keydown'
       if (e.type !== 'keydown' || isTyping(e.target)) return
@@ -500,7 +504,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('keyup', onKey, true)
     }
-  }, [active, draft, rectDraft, selectedShapeId, editable, shapes, commit, finish, colliderEntity, tool, collisionLayer, pickedTiles, moveTiles, moveLayer, bindings, setDraft])
+  }, [active, draft, rectDraft, selectedShapeId, editable, shapes, commit, finish, colliderEntity, tool, collisionLayer, pickedTiles, moveTiles, moveLayer, bindings, setDraft, shownRef])
 
   // The point the guides are for: the dragged point, or where the next click would put one.
   const d = drag.current
@@ -522,7 +526,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   useEffect(() => {
     if (!collisionLayer || !pickedTiles || activeLocked) return
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target) || (e.key !== 'Delete' && e.key !== 'Backspace')) return
+      if (!shownRef.current || isTyping(e.target) || (e.key !== 'Delete' && e.key !== 'Backspace')) return
       e.preventDefault()
       e.stopImmediatePropagation()
       deleteItem?.(pickedTiles)
@@ -530,7 +534,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [collisionLayer, pickedTiles, activeLocked, deleteItem])
+  }, [collisionLayer, pickedTiles, activeLocked, deleteItem, shownRef])
   const closable = draft.length >= 3 && pointer !== null && closesAt(draft, pointer, 8 / (groupRef.current?.getStage()?.scaleX() || 1))
 
   return (

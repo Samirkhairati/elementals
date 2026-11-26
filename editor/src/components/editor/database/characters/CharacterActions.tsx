@@ -5,6 +5,7 @@ import { groupReferences } from '@/lib/referenceIndex'
 import { TextField } from '../../ui/controls'
 import { ConfirmFooter, DangerHeader } from '../../dialogs/ConfirmParts'
 import type { DatabaseData } from '../useDatabaseData'
+import { saveMapFile } from '../mapIo'
 
 const summarize = (refs: { source: { table: string; mapName?: string } }[]): string => {
   const maps = new Set(refs.filter((r) => r.source.table === 'map').map((r) => r.source.mapName))
@@ -31,10 +32,7 @@ export function CharacterActions({ data, id, mode, onClose, onDone }: Props) {
   const rename = async () => {
     const result = await applyCharacterRename(plan, id, to, {
       renameCharacter: (a, b) => data.sprites.rename(a, b),
-      saveMap: async (m) => {
-        const r = await window.electronAPI?.saveMap(m.folderPath, m.fileName, m)
-        return r?.success ? { ok: true as const } : { ok: false as const, error: r?.error ?? 'not saved' }
-      },
+      saveMap: saveMapFile,
     })
     await data.reload()
     if (!result.ok) return setError(result.error)

@@ -49,6 +49,7 @@ import { useDropShadow } from '@/components/editor/look/DropShadowMenuItem'
 import { hasShadow } from '@/lib/look/lookEdit'
 import { openEventEditor } from '@/lib/openEventEditor'
 import { GRABBING_CURSOR, HAND_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
+import { useViewActiveRef } from '@/lib/viewActive'
 
 const selectCanvasContext = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
@@ -316,8 +317,10 @@ export function MapCanvas({
   // picture has its own nudge (useImageItems) and so do collision shapes and bodies (KonvaShapes, which stops the key).
   const nudge = useRef({ index, activeTool, selectedEntityId, activeLayer, selectedImageId, placingAnything, moveEntity })
   nudge.current = { index, activeTool, selectedEntityId, activeLayer, selectedImageId, placingAnything, moveEntity }
+  const shownRef = useViewActiveRef()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!shownRef.current) return
       const delta = ARROW_DELTAS[e.key]
       const n = nudge.current
       if (!delta || e.ctrlKey || e.metaKey || e.altKey || n.activeTool !== 'move' || n.placingAnything || !n.moveEntity) return
@@ -334,7 +337,7 @@ export function MapCanvas({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [shownRef])
   // Toolbar lock off: while no layer or an image layer is active (never a tile layer: painting wins) any image can be picked.
   const otherImageLayers = useMemo(
     () => (!view.lockImages && !placingAnything && (activeLayer === null || isImageLayerActive) ? outermostHosts(index.spriteHosts, index) : []),

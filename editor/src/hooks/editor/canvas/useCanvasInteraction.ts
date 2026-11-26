@@ -27,6 +27,7 @@ import { PendingEntityPlacement, placementComponents } from '@/hooks/editor/useE
 import {
   CanvasContextMenuState,
 } from '@/components/editor/canvas/CanvasContextMenu'
+import { useViewActiveRef } from '@/lib/viewActive'
 
 const samePos = (a: Pos | null, b: Pos | null): boolean => a === b || (!!a && !!b && a.x === b.x && a.y === b.y)
 
@@ -173,8 +174,10 @@ export function useCanvasInteraction({
   const shiftSecondaryRef = useRef(false)
 
   // ── Keyboard Listeners for Spacebar Pan Mode ─────────────────────────────
+  const shownRef = useViewActiveRef()
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!shownRef.current) return
       const target = e.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
         return
@@ -213,7 +216,7 @@ export function useCanvasInteraction({
       window.removeEventListener('keyup', handleKeyUp)
       window.removeEventListener('blur', handleBlur)
     }
-  }, [endPan, isPanningRef])
+  }, [endPan, isPanningRef, shownRef])
 
   // ── Sync Refs for Listeners ──────────────────────────────────────────────
   const isPaintingRef = useRef(isPainting)

@@ -1,28 +1,23 @@
 import { createRouter, createRoute, createHashHistory, redirect } from '@tanstack/react-router'
-import { rootRoute } from '@/routes/__root'
-import { IndexPage } from '@/routes/index'
-import { EditorPage } from '@/routes/editor'
-import { DatabasePage } from '@/components/editor/database/DatabasePage'
-import { SettingsPage } from '@/routes/settings'
-import { GameSettingsPage } from '@/routes/game-settings'
-import { PluginsPage } from '@/routes/plugins'
+import { KeptView, rootRoute } from '@/routes/__root'
 
+// The main views are drawn by the root, which keeps them alive while you switch (routes/__root.tsx KEPT_VIEWS).
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: IndexPage,
+  component: KeptView,
 })
 
 const editorRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/editor',
-  component: EditorPage,
+  component: KeptView,
 })
 
 const databaseRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/database',
-  component: DatabasePage,
+  component: KeptView,
   validateSearch: (s: Record<string, unknown>) => ({
     table: typeof s.table === 'string' ? s.table : undefined,
     id: typeof s.id === 'string' ? s.id : undefined,
@@ -42,19 +37,19 @@ const assetsRoute = createRoute({
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/settings',
-  component: SettingsPage,
+  component: KeptView,
 })
 
 const gameSettingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/game-settings',
-  component: GameSettingsPage,
+  component: KeptView,
 })
 
 const pluginsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/plugins',
-  component: PluginsPage,
+  component: KeptView,
 })
 
 const routeTree = rootRoute.addChildren([indexRoute, editorRoute, databaseRoute, gameSettingsRoute, pluginsRoute, assetsRoute, settingsRoute])

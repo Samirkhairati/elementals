@@ -4,6 +4,7 @@ import type { SerializedDockview } from 'dockview-core';
 import { ALL_PANELS, PanelId, getMapPanelId, isMapPanelId, parseMapPanelId } from './types';
 import { MapData } from '@/types/editor';
 import { PANEL_PLACEMENT, panelPosition } from './panelPlacement';
+import { useViewActiveRef } from '@/lib/viewActive';
 
 // The layout survives leaving the Map view (the page unmounts) and a reload: it is kept in memory and in
 // localStorage, written whenever dockview reports a layout change, and read back when the dock is ready.
@@ -58,6 +59,7 @@ const RENAMED_PANELS: Record<string, string> = { layers: 'SCENE', inspector: 'PR
 
 export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
   const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, entityFocus = false, imageFocus = false, collisionFocus = false } = options;
+  const shownRef = useViewActiveRef();
 
   const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : 'tiles';
   const optionsRef = useRef({ maps, activeMap, onSelectMap, onClearActiveMap, rightFocus });
@@ -615,7 +617,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     // Alt+<letter> toggles the panel that lists that shortcut (see ALL_PANELS). Uses `code`, because Alt
     // changes `key` on macOS, and runs before the editor's single-key tool shortcuts.
     const handleShortcut = (e: KeyboardEvent) => {
-      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (!shownRef.current || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
       const info = ALL_PANELS.find(
@@ -638,7 +640,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       window.removeEventListener('editor:reset-layout', handleCustomReset);
       window.removeEventListener('keydown', handleShortcut, true);
     };
-  }, [togglePanel, resetLayout]);
+  }, [togglePanel, resetLayout, shownRef]);
 
   return {
     apiRef,
