@@ -32,7 +32,12 @@ const KEPT_VIEWS: Record<string, ComponentType> = {
 /** Views hidden by CSS only (their effects keep running): a dock layout would be rebuilt by <Activity>. */
 const HIDDEN_BY_STYLE: ReadonlySet<string> = new Set(['/editor'])
 
-const HIDDEN_STYLE: CSSProperties = { visibility: 'hidden', position: 'absolute', inset: 0, pointerEvents: 'none' }
+/**
+ * `visibility: hidden` alone is not enough: anything inside that sets `visibility: visible` (Dockview's sashes, the
+ * canvas zoom bar...) would still show through the view on top. `opacity: 0` hides the whole subtree whatever it sets,
+ * and z-index -1 keeps it under the shown view.
+ */
+const HIDDEN_STYLE: CSSProperties = { visibility: 'hidden', opacity: 0, zIndex: -1, position: 'absolute', inset: 0, pointerEvents: 'none' }
 
 /** The route component of a kept view: the root draws the view itself (see KEPT_VIEWS). */
 export const KeptView = () => null
