@@ -195,7 +195,31 @@ describe("ImageLayerRenderer", () => {
     expect(b.depth).toBe(5);
   });
 
-  it("y-sorted pictures keep the layer's draw order, whatever their y: only the characters move between them", () => {
+  it("y-sorted pictures that overlap keep the layer's draw order, whatever their y: only the characters move between them", () => {
+    const { scene, added } = fakeScene({ [key]: sky });
+    const r = new ImageLayerRenderer(scene, realSprites);
+    // 64 x 32 pictures stacked so each overlaps the next: boxes 168-200, 148-180, 188-220.
+    r.show(
+      exported([
+        { id: "a", graphicId: "images/sky.png", x: 0, y: 200 },
+        { id: "b", graphicId: "images/sky.png", x: 0, y: 180 },
+        { id: "c", graphicId: "images/sky.png", x: 0, y: 220 },
+      ], { ySort: true }),
+      { ySortDepth: 20 },
+    );
+    const [a, b, c] = added.map((i) => i.depth);
+    expect(a).toBeLessThan(b);
+    expect(b).toBeLessThan(c);
+    expect(a).toBeGreaterThan(20);
+    expect(c).toBeLessThan(21);
+    // A character stands in front of / behind each picture by comparing its own y with that picture's.
+    expect(r.ySort.entityDepth(20, 210)).toBeGreaterThan(b); // below a (200) and b (180), behind c (220)
+    expect(r.ySort.entityDepth(20, 210)).toBeLessThan(c);
+    expect(r.ySort.entityDepth(20, 190)).toBeLessThan(a); // behind a (200), so behind b too
+    expect(r.ySort.entityDepth(20, 300)).toBeGreaterThan(c);
+  });
+
+  it("y-sorted pictures that do not overlap draw by anchor y, so a character between them is right for both", () => {
     const { scene, added } = fakeScene({ [key]: sky });
     const r = new ImageLayerRenderer(scene, realSprites);
     r.show(
@@ -207,15 +231,11 @@ describe("ImageLayerRenderer", () => {
       { ySortDepth: 20 },
     );
     const [a, b, c] = added.map((i) => i.depth);
-    expect(a).toBeLessThan(b);
-    expect(b).toBeLessThan(c);
-    expect(a).toBeGreaterThan(20);
-    expect(c).toBeLessThan(21);
-    // A character stands in front of / behind each picture by comparing its own y with that picture's.
-    expect(r.ySort.entityDepth(20, 250)).toBeGreaterThan(b); // below a (200) and b (50), above... behind c (300)
-    expect(r.ySort.entityDepth(20, 250)).toBeLessThan(c);
-    expect(r.ySort.entityDepth(20, 120)).toBeLessThan(a); // behind a (200), so behind b too
-    expect(r.ySort.entityDepth(20, 400)).toBeGreaterThan(c);
+    expect(b).toBeLessThan(a);
+    expect(a).toBeLessThan(c);
+    // Between b (50) and a (200): in front of b, behind a.
+    expect(r.ySort.entityDepth(20, 120)).toBeGreaterThan(b);
+    expect(r.ySort.entityDepth(20, 120)).toBeLessThan(a);
   });
 
   it("crops are frames of the one picture texture: each distinct crop is added once, never a copy of the picture", () => {

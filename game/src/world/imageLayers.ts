@@ -6,7 +6,7 @@
 import { normalizeProps } from "@shared/engine/index.ts";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { buildSpriteComponents } from "@/sprites/spriteState";
-import { YSortField, layerDepth, type DepthRect } from "@/ecs/depth";
+import { YSortField, layerDepth, ySortDrawOrder, type DepthRect } from "@/ecs/depth";
 import { finiteOr as num, isRecord, rawLayers, tiledProps } from "./tiledRaw";
 import { parseLookProp } from "@/look/readLooks";
 import type { LookSet } from "@shared/look/types.ts";
@@ -181,7 +181,8 @@ export class ImageLayerRenderer {
 
   /**
    * Draws a map's image layers. `ySortDepth` is the depth the characters stand at (the map's player depth). Every
-   * picture keeps its place in the draw order of its layer (and of the layers, by z); y-sorting only decides, per
+   * picture keeps its place in the draw order of its layer (and of the layers, by z) against the pictures it overlaps
+   * (others go by anchor y, see `ySortDrawOrder`); y-sorting only decides, per
    * picture, whether a character is in front of it or behind it, by comparing the character's y with that picture's
    * anchor y (see `YSortField`).
    */
@@ -213,11 +214,13 @@ export class ImageLayerRenderer {
       this.shown.push(image);
       this.drawn.push({ image, def });
     }
-    // The y-sorted pictures in the order the layers draw them (`depth`: z, then the editor's order), each at a fixed depth in the
-    // characters' band, so only the characters move between them.
+    // The y-sorted pictures in the order the layers draw them (`depth`: z, then the editor's order), where they overlap;
+    // the ones that do not overlap go by anchor y (`ySortDrawOrder`). Each gets a fixed depth in the characters' band,
+    // so only the characters move between them.
     sorted.sort((a, b) => a.def.depth - b.def.depth);
-    this.ySort.set(ySortDepth, sorted.map((s) => s.def.y), sorted.map((s) => s.box));
-    sorted.forEach((s, i) => s.image.setDepth(this.ySort.pictureDepth(i)));
+    const order = ySortDrawOrder(sorted.map((s) => s.def.y), sorted.map((s) => s.box)).map((k) => sorted[k]);
+    this.ySort.set(ySortDepth, order.map((s) => s.def.y), order.map((s) => s.box));
+    order.forEach((s, i) => s.image.setDepth(this.ySort.pictureDepth(i)));
   }
 
   private picture(def: ImageObjectDef): ImageObject | null {

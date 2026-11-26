@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { YSortField, layerDepth, sortDepth } from "./depth";
+import { YSortField, layerDepth, sortDepth, ySortDrawOrder } from "./depth";
 
 describe("YSortField", () => {
   it("without pictures (or at another depth) a character sorts by its y like any sprite", () => {
@@ -76,6 +76,39 @@ describe("YSortField", () => {
     expect(f.entityDepth(20, 450, { left: 50, top: 418, right: 80, bottom: 450 })).toBeLessThan(p[0]);
     // Touching neither: plain y order against all of them, as without boxes.
     expect(f.entityDepth(20, 450, { left: 250, top: 418, right: 280, bottom: 450 })).toBe(f.entityDepth(20, 450));
+  });
+});
+
+describe("ySortDrawOrder", () => {
+  const box = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom });
+
+  it("puts pictures that do not overlap in anchor y order", () => {
+    // The city: building a (anchor 618) is listed before the mart (anchor 370) right above it, touching it nowhere.
+    const ys = [618, 370];
+    const rects = [box(1274, 378, 1405, 618), box(1214, 129, 1379, 370)];
+    expect(ySortDrawOrder(ys, rects)).toEqual([1, 0]);
+    // So a character at the mart door, overlapping both boxes, is in front of the mart and behind building a.
+    const f = new YSortField();
+    const order = ySortDrawOrder(ys, rects);
+    f.set(20, order.map((k) => ys[k]), order.map((k) => rects[k]));
+    const player = box(1280, 352, 1312, 400);
+    expect(f.entityDepth(20, 400, player)).toBeGreaterThan(f.pictureDepth(0));
+    expect(f.entityDepth(20, 400, player)).toBeLessThan(f.pictureDepth(1));
+  });
+
+  it("keeps the given order of pictures that overlap, whatever their ys", () => {
+    // A sign drawn over a building, standing higher than the building's anchor.
+    expect(ySortDrawOrder([300, 250], [box(0, 0, 100, 300), box(40, 200, 60, 250)])).toEqual([0, 1]);
+  });
+
+  it("keeps a chain of overlaps in order and slots the others in by y", () => {
+    // 0 and 2 overlap (0 first); 1 stands apart and highest of all.
+    const order = ySortDrawOrder([500, 100, 400], [box(0, 0, 100, 500), box(300, 0, 400, 100), box(50, 300, 150, 400)]);
+    expect(order).toEqual([1, 0, 2]);
+  });
+
+  it("without boxes leaves the order alone", () => {
+    expect(ySortDrawOrder([300, 100], [])).toEqual([0, 1]);
   });
 });
 
