@@ -352,7 +352,9 @@ export function useCanvasInteraction({
 
       // Check if user clicked on an entity, collider shape, transformer handle
       // (A picture handle is neither: right-clicking over a picture still opens the tile menu.)
-      const isEntityOrTransformer = e.target !== e.target.getStage() && !isPictureHandle(e.target)
+      // While something is being placed nothing under the pointer counts: the click places it (or right-click cancels).
+      const placing = !!pendingPlacement || !!pendingImage
+      const isEntityOrTransformer = !placing && e.target !== e.target.getStage() && !isPictureHandle(e.target)
 
       // If an interactive entity or collider transformer was clicked
       if (isEntityOrTransformer) {

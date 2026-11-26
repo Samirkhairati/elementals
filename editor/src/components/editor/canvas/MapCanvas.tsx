@@ -398,8 +398,9 @@ export function MapCanvas({
             onMouseDown={handleStageMouseDown}
             onMouseMove={handleStageMouseMove}
           >
-            {/* The map content: graded with the map's look (when it has one) right after it draws, see lookMapPass */}
-            <KonvaLayer ref={contentLayerRef}>
+            {/* The map content: graded with the map's look (when it has one) right after it draws, see lookMapPass.
+                While a prefab, entity or picture is being placed neither layer listens, so every click lands on the stage and places it. */}
+            <KonvaLayer ref={contentLayerRef} listening={!placingAnything}>
               {/* Map background */}
               <Rect
                 x={0}
@@ -453,7 +454,7 @@ export function MapCanvas({
             </KonvaLayer>
 
             {/* Grid, handles and overlays: above the map content and never graded by the map's look */}
-            <KonvaLayer>
+            <KonvaLayer listening={!placingAnything}>
               {/* Grid and tool previews */}
               <KonvaOverlays
                 activeMap={activeMap}
