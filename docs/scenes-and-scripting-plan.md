@@ -1,6 +1,6 @@
 # Scenes, signals, behaviours and scripts: the plan
 
-Status: **phase 1 implemented** (event nodes, Areas detect, bodies collide, groups). Phases 2–6 are open; each has a
+Status: **phase 1 implemented** (event nodes, Areas detect, bodies collide, groups), and **typed variables** (schema 11). Phases 2–6 are open; each has a
 GitHub issue (label `roadmap`), linked from the tracking issue "Scenes, signals, behaviours and scripts".
 Phase 1's demo is the **Trigger Gallery** map (`demo-triggers`: one signed station per event node, reached from the pad in
 the Pokécentre; rebuilt by `npm run demo:gallery`, `scripts/demos/trigger-gallery.mjs`).
@@ -74,6 +74,43 @@ Also: **On Near** (comes within N tiles, optional line of sight), **On Activated
 * **Demo**: the *Trigger Gallery* map (`demo-triggers`), one labelled station per event node, reached from the
   Poke Centre's teleport pad.
 
+## Variables, Godot-style (schema 11; before and in phase 2)
+
+Self switches, global switches, variables and stages copied RPG Maker: four kinds of flag, each with its own command
+and condition, and an event's local flags only ever on / off. Godot has one idea instead: a node has **typed variables**
+(`@export var opened := false`), a scene has its own, and autoloads hold the global ones; scripts and the inspector read
+and write them all the same way. The model:
+
+* **A variable** has a name, a **type** (`bool`, `number`, `text`, `stage` = one of an ordered list of named values,
+  `node` = a reference to an entity) and an initial value. It lives in one of three **scopes**:
+  * **node**: declared on an entity node (`vars` on the node, the Properties panel's *Variables* card, like Godot's
+    exported variables); every placed entity has its own values, kept per map and entity for the whole game (as self
+    switches were). A node may also use a name it did not declare: it starts at the type's default (off, 0, '').
+  * **map**: declared on the map (`vars` on the map); one value per map, kept for the whole game.
+  * **game**: the database's lists (`switches` = bool, `variables` = number, `stages` = stage, and `texts` = text).
+* **One reference, one condition, one command.** A `VarRef` is `{ scope, type, name, node? }` (`node`: '' = this node,
+  else an entity id: a node can read and write another node's variables). The condition **Variable** compares any of
+  them (`==`, `!=`, and `<`... for numbers and stages, by order), and the command **Set Variable** writes any of them
+  (bool: set / toggle; number: set, add, subtract, multiply, divide, modulo, from a constant, another variable or a
+  random number; text: set / append; stage: set / advance; node: set). No scripts needed.
+* **Self switch is a preset**: one click adds the condition or command for a `bool` named A (B, C, D) on this node; the
+  Variables card's *+ Self switch* declares one. Nothing else about self switches is special any more.
+* **The type travels with the reference**, so the game never guesses: a `bool` game variable reads the switches,
+  a `number` the variables (a switch and a variable may still share a name). Saves keep their shape: node `bool`
+  variables are the self switches (`map/entity/name`), new maps hold the rest.
+* **Migration (schema 11, `shared/engine/variables.ts` `migrateVariables`)**: `switch`, `variable`, `stage` and
+  `selfSwitch` conditions (a state's conditions, the Conditional command, On Game State) become **Variable** conditions,
+  and Set Switch / Set Variable / Set Stage / Set Self Switch nodes become **Set Variable** nodes, with the same ids, so
+  wires stay. Maps, saved prefabs and common events migrate on load; nothing is written back until the author edits,
+  and the game migrates defensively. The old kinds keep working in the game.
+* **Phase 4 (scripts)** reads and writes the very same variables: `node.vars.opened = true`, `map.vars.visits += 1`,
+  `game.vars.badges`, with the declared variables of a node being a script's exported properties (a script may declare
+  more; the editor shows them in the same card). **Phase 5** adds data pins: *Get Variable* as a wire into any param.
+
+Why now: phase 2's behaviours (Sight, Patrol, the Trainer prefab) need per-node state beyond on / off ("has this
+trainer battled?", "which patrol point is next?"), and every graph written before the change has to migrate once, so the
+earlier the better.
+
 ## Phase 2: characters and behaviours
 
 * **CharacterBody**: an entity that moves is a character; NPCs block the player and each other while walking, and
@@ -114,8 +151,8 @@ Also: **On Near** (comes within N tiles, optional line of sight), **On Activated
 
 ## Phase 5: visual scripting data
 
-* **Variables** on nodes and scenes (number, text, on/off, position, node), beside the global switches / variables /
-  stages and local flags.
+* **Variables** on nodes, maps and the game exist since schema 11 (see "Variables, Godot-style"); phase 5 adds
+  positions and lists to the types and lets a pin take a variable's value.
 * **Data nodes and pins**: a param can take a value from a wire (Get Variable, math, compare, random, position of a
   node, ...); value nodes for numbers, text, booleans, positions.
 * **Functions**: common events with parameters and a return value (On Called); For Each in a group; Parallel /
