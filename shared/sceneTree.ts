@@ -49,6 +49,7 @@ export type SceneNodeType =
   | 'mover'
   | 'patrol'
   | 'follow'
+  | 'platform'
   | 'sight'
   | 'event'
 
@@ -230,7 +231,7 @@ export type AreaCells = Record<string, { group?: string }>
 
 /** Movement of an entity: the controller is the type (wander, player, or `mover` = moved by events only); `props` the rest. */
 export interface MovementNode extends NodeBase {
-  type: 'wander' | 'playerController' | 'mover' | 'patrol' | 'follow'
+  type: 'wander' | 'playerController' | 'mover' | 'patrol' | 'follow' | 'platform'
   props: Record<string, unknown>
 }
 
@@ -354,6 +355,7 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   mover: info('mover', 'Mover', 'Moves only when an event moves it (its speed)', 'move', '#4ade80', false, 'component'),
   patrol: info('patrol', 'Patrol', 'Walks a path of points: round and round, or there and back, waiting at each', 'route', '#4ade80', false, 'component'),
   follow: info('follow', 'Follow', 'Walks after the player or another node, keeping a distance', 'user-round', '#4ade80', false, 'component'),
+  platform: info('platform', 'Platform', 'Moves along a path (or when an event moves it) and carries what stands on its Area: a bridge, an elevator', 'cable-car', '#4ade80', false, 'component'),
   sight: info('sight', 'Sight', 'Sees a number of tiles in the way it faces (walls and bodies block): sends spotted / lost', 'eye', '#facc15', false, 'component'),
   event: info('event', 'Event', 'States and graphs: what happens when it is triggered', 'zap', '#fbbf24', false, 'component'),
 }
@@ -380,6 +382,7 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'mover',
   'patrol',
   'follow',
+  'platform',
   'sight',
   'event',
 ]
@@ -387,7 +390,7 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
 // ── type guards ────────────────────────────────────────────────────────────────────────────────────
 
 const CONTAINER_TYPES: ReadonlySet<SceneNodeType> = new Set(Object.values(NODE_TYPES).filter((t) => t.container).map((t) => t.type))
-const MOVEMENT_TYPES: readonly SceneNodeType[] = ['wander', 'playerController', 'mover', 'patrol', 'follow']
+const MOVEMENT_TYPES: readonly SceneNodeType[] = ['wander', 'playerController', 'mover', 'patrol', 'follow', 'platform']
 const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area', ...MOVEMENT_TYPES, 'sight', 'event']
 
 export const isContainer = (node: SceneNode): node is ContainerNode => CONTAINER_TYPES.has(node.type)
@@ -544,7 +547,7 @@ function slotOf(parent: SceneNode | undefined, type: SceneNodeType): string | nu
   if (parent.type === 'body' && type === 'collisionShape') return 'shape'
   return null
 }
-/** A movement node type (one per entity): Wander, PlayerController, Mover, Patrol, Follow. */
+/** A movement node type (one per entity): Wander, PlayerController, Mover, Patrol, Follow, Platform. */
 export const isMovementType = (type: SceneNodeType) => MOVEMENT_TYPES.includes(type)
 
 /** The types a node at the end of `parentPath` may hold at all (the map root when it is empty), in Add Node menu order. */

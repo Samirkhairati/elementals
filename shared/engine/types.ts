@@ -119,7 +119,7 @@ export interface AreaProps {
   areas?: TriggerAreaDef[];
 }
 
-export type Controller = 'none' | 'player' | 'wander' | 'patrol' | 'follow';
+export type Controller = 'none' | 'player' | 'wander' | 'patrol' | 'follow' | 'platform';
 
 /** A point of a Patrol path: tiles from the tile the entity starts on. */
 export interface PathPoint {
@@ -138,7 +138,7 @@ export interface MovementProps {
   wanderRadius: number;
   /** wander controller only: ms between wander decisions. */
   wanderInterval: number;
-  /** patrol controller only: the points it walks to in turn (tiles from its start tile; the start itself is the first stop). */
+  /** patrol and platform controllers: the points it walks to in turn (tiles from its start tile; the start itself is the first stop). */
   path: PathPoint[];
   /** patrol controller only: back to the start after the last point (`loop`), or the way it came (`pingpong`). */
   pathMode: 'loop' | 'pingpong';
@@ -148,6 +148,10 @@ export interface MovementProps {
   followTarget: string;
   /** follow controller only: how many tiles it keeps between them (at least 1). */
   followDistance: number;
+  /** platform controller only: it walks its path by itself; off = only a Move Route moves it (an elevator called by an event). */
+  platformAuto: boolean;
+  /** platform controller only: the tiles of its Area can be walked on while it stands still (a bridge over water, an elevator floor). */
+  opensTiles: boolean;
 }
 
 /** Sight: sees `range` tiles in the way it faces; walls (non-walkable tiles) and other bodies block. */

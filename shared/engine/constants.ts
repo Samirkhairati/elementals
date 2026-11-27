@@ -10,7 +10,7 @@ export const RUN_SPEED_MULTIPLIER = 1.5;
 
 /** Sheet row order of character sprites: down, left, right, up. */
 export const FACINGS: readonly Facing[] = ['down', 'left', 'right', 'up'];
-export const CONTROLLERS: readonly Controller[] = ['none', 'player', 'wander', 'patrol', 'follow'];
+export const CONTROLLERS: readonly Controller[] = ['none', 'player', 'wander', 'patrol', 'follow', 'platform'];
 export const EVENT_TRIGGERS: readonly EventTrigger[] = [
   'interact',
   'playerEnter',

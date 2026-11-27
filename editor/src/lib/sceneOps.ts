@@ -148,6 +148,7 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
     case 'playerController':
     case 'mover':
     case 'patrol':
+    case 'platform':
     case 'follow':
       return { id, type, name, props: movementProps() }
     case 'sight':

@@ -182,7 +182,7 @@ describe('canHold', () => {
   })
 
   it('lets a Node hold the scene nodes, Sprites, a Look, a YSort and components, at any depth', () => {
-    const components = ['animatedSprite', 'area', 'body', 'event', 'follow', 'mover', 'patrol', 'playerController', 'sight', 'wander']
+    const components = ['animatedSprite', 'area', 'body', 'event', 'follow', 'mover', 'patrol', 'platform', 'playerController', 'sight', 'wander']
     const branch = ['collision', 'encounters', 'entity', 'group', 'look', 'objects', 'picture', 'terrain', 'tile', 'ySort', ...components].sort()
     expect(holds([group('g')]).sort()).toEqual(branch)
     expect(holds([group('outer'), image('i'), group('g'), group('h')]).sort()).toEqual(branch)

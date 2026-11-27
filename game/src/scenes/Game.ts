@@ -27,6 +27,7 @@ import {
   AIWanderSystem,
   AIPathSystem,
   EmoteSystem,
+  PlatformSystem,
   RouteSystem,
   AnimationSystem,
   RenderBridgeSystem,
@@ -161,6 +162,8 @@ export class Game extends Scene {
     this.world.addSystem(new AIPathSystem(this.spatialSystem));
     this.world.addSystem(this.routeSystem);
     this.world.addSystem(this.movementSystem);
+    // Platforms carry who stands on them (after movement, before entities inside entities follow theirs).
+    this.world.addSystem(new PlatformSystem());
     // Entities and pictures inside an entity travel with it (moved after movement, drawn after the bridge).
     this.world.addSystem(new ParentFollowSystem());
     this.world.addSystem(this.triggerSystem);

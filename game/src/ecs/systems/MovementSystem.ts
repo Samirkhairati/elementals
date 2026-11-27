@@ -8,6 +8,8 @@ import { FreeMovementComponent } from "../components/FreeMovementComponent";
 import { PlayerControlComponent } from "../components/PlayerControlComponent";
 import { MoveRouteComponent } from "../components/MoveRouteComponent";
 import { SpatialSystem } from "./SpatialSystem";
+import { CarriedComponent, PlatformComponent } from "../components/PlatformComponent";
+import { startPlatformStep } from "./PlatformSystem";
 import { Direction, MovementType } from "@/utils/Direction";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { settingsStore } from "@/core/SettingsStore";
@@ -62,6 +64,8 @@ export class MovementSystem extends System {
     // Grid movement runs in tile mode for everyone. In free mode it still runs for entities that have
     // no free movement (NPCs) and for entities walking a move route (the route needs tile steps).
     for (const [entity, transform, grid] of world.view(TransformComponent, GridMovementComponent)) {
+      // A body a platform carries does not walk until the platform stops (PlatformSystem moves it).
+      if (world.hasComponent(entity, CarriedComponent)) continue;
       const routed = this.isRouted(world, entity);
       if (isTileBased || routed || !world.hasComponent(entity, FreeMovementComponent)) {
         this.updateGridMovement(entity, transform, grid, delta, world, routed);
@@ -70,7 +74,7 @@ export class MovementSystem extends System {
 
     if (!isTileBased) {
       for (const [entity, transform, free] of world.view(TransformComponent, FreeMovementComponent)) {
-        if (this.isRouted(world, entity)) continue;
+        if (this.isRouted(world, entity) || world.hasComponent(entity, CarriedComponent)) continue;
         this.updateFreeMovement(entity, transform, free, delta, world);
       }
     }
@@ -149,6 +153,23 @@ export class MovementSystem extends System {
   ): void {
     const { TILE_SIZE } = GAME_CONSTANTS;
     const { dx, dy } = MOVE_OFFSETS[direction];
+
+    // A platform goes through anything, but waits while someone steps on or off it (it carries who stands on it).
+    const platform = world.getComponent(entity, PlatformComponent);
+    if (platform) {
+      grid.held = !startPlatformStep(world, entity, platform);
+      if (grid.held) {
+        grid.isMoving = false;
+        return;
+      }
+      grid.isMoving = true;
+      grid.startX = transform.x;
+      grid.startY = transform.y;
+      grid.targetX = transform.x + dx * TILE_SIZE;
+      grid.targetY = transform.y + dy * TILE_SIZE;
+      grid.progress = 0;
+      return;
+    }
 
     // Ensure alignment to tile grid before stepping
     this.snapTransformToGrid(transform, entity, world);

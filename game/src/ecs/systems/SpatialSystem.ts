@@ -4,6 +4,8 @@ import type { Entity } from "../Entity";
 import { TransformComponent } from "../components/TransformComponent";
 import { ColliderComponent } from "../components/ColliderComponent";
 import { GridMovementComponent } from "../components/GridMovementComponent";
+import { PlatformComponent } from "../components/PlatformComponent";
+import { platformCovers } from "./PlatformSystem";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { CollisionSystem } from "@/world/CollisionSystem";
 import { isUsableShape, pointInShape, shapeBlocksMove, translatePoints } from "@shared/collisionShapes.ts";
@@ -57,12 +59,13 @@ export class SpatialSystem extends System {
   }
 
   public isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean {
-    // 1. Static tilemap collision
-    if (!this.collisionSystem.isWalkable(x, y)) {
+    const world = worldOverride ?? this.currentWorld;
+
+    // 1. Static tilemap collision (a platform standing still may open its tiles: a bridge over water)
+    if (!this.collisionSystem.isWalkable(x, y) && !(world && this.platformFloor(world, x, y))) {
       return false;
     }
 
-    const world = worldOverride ?? this.currentWorld;
     if (!world) return true;
 
     // 2. Dynamic entity collision (a character against another character: see `characterBlocks`)
@@ -90,6 +93,17 @@ export class SpatialSystem extends System {
     }
 
     return true;
+  }
+
+  /** Whether a platform that opens its tiles and stands still covers the tile of the point (x, y). */
+  private platformFloor(world: World, x: number, y: number): boolean {
+    const tile = GAME_CONSTANTS.TILE_SIZE;
+    const at = { col: Math.floor(x / tile), row: Math.floor((y - 1) / tile) };
+    for (const [entity, platform] of world.view(PlatformComponent)) {
+      if (!platform.opensTiles || world.getComponent(entity, GridMovementComponent)?.isMoving) continue;
+      if (platformCovers(world, entity, at)) return true;
+    }
+    return false;
   }
 
   public canMoveTo(

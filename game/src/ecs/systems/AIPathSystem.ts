@@ -8,6 +8,7 @@ import { MoveRouteComponent } from "../components/MoveRouteComponent";
 import { EntityInfoComponent } from "../components/EntityInfoComponent";
 import { AIPatrolComponent } from "../components/AIPatrolComponent";
 import { AIFollowComponent } from "../components/AIFollowComponent";
+import { PlatformComponent } from "../components/PlatformComponent";
 import { MovementType } from "@/utils/Direction";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { gameState } from "@/core/GameState";
@@ -44,7 +45,7 @@ export function stepAllowed(query: StepQuery, world: World, mover: Entity, from:
 }
 
 /**
- * Drives the Patrol and Follow movement nodes. Like the wander AI it writes the movement intent
+ * Drives the Patrol and Follow movement nodes (and a Platform's path, which goes through anything). Like the wander AI it writes the movement intent
  * (`GridMovement.pendingDirection` / `holdDuration`) and the MovementSystem takes the step, so collision, easing and
  * animation are the player's. The next step is chosen while the current one is still under way (from the tile it
  * steps to), so a walk does not stop at every tile.
@@ -173,7 +174,9 @@ export class AIPathSystem extends System {
   }
 
   private firstStep(world: World, entity: Entity, from: GridTile, isGoal: (t: GridTile) => boolean): Facing | null {
-    const steps = findPath(from, isGoal, (a, b) => stepAllowed(this.query, world, entity, a, b), SEARCH_TILES);
+    // A platform goes straight through anything (water, walls): only the shortest way counts.
+    const through = world.hasComponent(entity, PlatformComponent);
+    const steps = findPath(from, isGoal, (a, b) => through || stepAllowed(this.query, world, entity, a, b), SEARCH_TILES);
     return steps && steps.length > 0 ? steps[0] : null;
   }
 }

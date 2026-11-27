@@ -7,7 +7,7 @@
 //                                                        shape). Areas of painted tiles or several shapes (or several Areas) also
 //                                                        list each one in `areas` (engine/triggerAreas.ts), the box around them
 //                                                        all being the box
-//   Wander / PlayerController / Mover / Patrol / Follow -> Movement (controller wander / player / none / patrol / follow)
+//   Wander / PlayerController / Mover / Patrol / Follow / Platform -> Movement (controller wander / player / none / patrol / follow / platform)
 //   Sight (`sight`)                      -> Sight
 //   Event (`event`)                      -> Event
 //
@@ -27,8 +27,8 @@ export type ComponentBag = Record<string, Bag | undefined>
 /** The components that are child nodes; every other one stays in the entity node's own `components`. */
 export const NODE_COMPONENTS = ['Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event'] as const
 
-const CONTROLLER_OF: Record<MovementNode['type'], string> = { wander: 'wander', playerController: 'player', mover: 'none', patrol: 'patrol', follow: 'follow' }
-const MOVEMENT_TYPE_OF: Record<string, MovementNode['type']> = { wander: 'wander', player: 'playerController', none: 'mover', patrol: 'patrol', follow: 'follow' }
+const CONTROLLER_OF: Record<MovementNode['type'], string> = { wander: 'wander', playerController: 'player', mover: 'none', patrol: 'patrol', follow: 'follow', platform: 'platform' }
+const MOVEMENT_TYPE_OF: Record<string, MovementNode['type']> = { wander: 'wander', player: 'playerController', none: 'mover', patrol: 'patrol', follow: 'follow', platform: 'platform' }
 
 const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback)
 const firstOf = <T extends SceneNode>(list: readonly SceneNode[], test: (n: SceneNode) => boolean): T | undefined => list.find(test) as T | undefined

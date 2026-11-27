@@ -17,6 +17,7 @@ import {
   Footprints,
   Route,
   UserRound,
+  CableCar,
   Gamepad2,
   Grid2x2,
   Move,
@@ -141,6 +142,7 @@ const ICONS: Record<string, LucideIcon> = {
   zap: Zap,
   route: Route,
   'user-round': UserRound,
+  'cable-car': CableCar,
   eye: Eye,
 }
 

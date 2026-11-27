@@ -1,5 +1,5 @@
 import React from 'react'
-import { Gamepad2, Pause, Plus, Route, Shuffle, Trash2, UserRound } from 'lucide-react'
+import { CableCar, Gamepad2, Pause, Plus, Route, Shuffle, Trash2, UserRound } from 'lucide-react'
 import type { Controller } from '../../../../../shared/engine/types'
 import { CONTROLLERS } from '../../../../../shared/engine/constants'
 import { EdButton, Field, IconButton, InfoTip, NumberField, Segmented, TextField, Toggle } from '../ui/controls'
@@ -11,6 +11,7 @@ export const CONTROLLER_INFO: Record<Controller, { label: string; icon: React.Re
   wander: { label: 'Wander', icon: <Shuffle />, description: 'Roams randomly around where it was placed.' },
   patrol: { label: 'Patrol', icon: <Route />, description: 'Walks its path of points (round and round, or there and back), waiting at each.' },
   follow: { label: 'Follow', icon: <UserRound />, description: 'Walks after the player or another node, keeping a distance.' },
+  platform: { label: 'Platform', icon: <CableCar />, description: 'Moves along its path (or when an event moves it) and carries whoever stands on its Area: a bridge, an elevator.' },
 }
 
 /** Preview of the roaming area: the tile the entity starts on and every tile within `radius` tiles. */
@@ -155,9 +156,20 @@ export function MovementComponentEditor({ value, onChange }: CustomEditorProps) 
         </>
       )}
 
-      {controller === 'patrol' && (
+      {controller === 'platform' && (
         <>
-          <Field label="Path" info="The tiles it walks to in turn, counted from the tile it was placed on (x right, y down). It walks around what blocks it, and waits when the way is taken. The path shows on the map while the node is selected.">
+          <Field label="Moves by itself" info="On: it moves along its path on its own. Off: it stays until a Move Route moves it (an elevator an event calls).">
+            <Toggle checked={value.platformAuto !== false} onChange={(v) => onChange('platformAuto', v)} aria-label="Moves by itself" />
+          </Field>
+          <Field label="Opens its tiles" info="While it stands still, the tiles of its Area can be walked on even where the map blocks them: a bridge over water, an elevator floor over a shaft. It carries whoever stands on its Area when it moves, and waits for anyone stepping on or off.">
+            <Toggle checked={value.opensTiles !== false} onChange={(v) => onChange('opensTiles', v)} aria-label="Opens its tiles" />
+          </Field>
+        </>
+      )}
+
+      {(controller === 'patrol' || (controller === 'platform' && value.platformAuto !== false)) && (
+        <>
+          <Field label="Path" info={controller === 'platform' ? 'The tiles it moves to in turn, counted from the tile it was placed on (x right, y down). It goes straight through anything (water, walls); give it an Area for the tiles it carries. The path shows on the map while the node is selected.' : 'The tiles it walks to in turn, counted from the tile it was placed on (x right, y down). It walks around what blocks it, and waits when the way is taken. The path shows on the map while the node is selected.'}>
             <PathEditor path={pathOf(value.path)} onChange={(path) => onChange('path', path)} />
           </Field>
           <Field label="Mode">

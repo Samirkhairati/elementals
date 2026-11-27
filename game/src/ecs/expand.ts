@@ -20,6 +20,7 @@ import { AIWanderComponent } from "./components/AIWanderComponent";
 import { AIPatrolComponent } from "./components/AIPatrolComponent";
 import { AIFollowComponent } from "./components/AIFollowComponent";
 import { SightComponent } from "./components/SightComponent";
+import { PlatformComponent } from "./components/PlatformComponent";
 import { GroupsComponent } from "./components/GroupsComponent";
 import { EntityInfoComponent } from "./components/EntityInfoComponent";
 import { EventComponent } from "./components/EventComponent";
@@ -54,6 +55,12 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
       return [grid, new AIPatrolComponent({ path: props.path, mode: props.pathMode, wait: props.pathWait, speed: props.speed })];
     case "follow":
       return [grid, new AIFollowComponent({ target: props.followTarget, distance: props.followDistance, speed: props.speed })];
+    case "platform":
+      return [
+        grid,
+        new PlatformComponent(props.opensTiles !== false),
+        ...(props.platformAuto !== false ? [new AIPatrolComponent({ path: props.path, mode: props.pathMode, wait: props.pathWait, speed: props.speed })] : []),
+      ];
     default:
       return [grid];
   }
@@ -67,7 +74,7 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
  *                 graphic, an unknown asset warns and means no graphic
  *  - Collider  -> ColliderComponent
  *  - Area      -> AreaComponent (where it detects others: its event nodes about places)
- *  - Movement  -> GridMovement (+ FreeMovement + PlayerControl for `player`, + AIWander / AIPatrol / AIFollow)
+ *  - Movement  -> GridMovement (+ FreeMovement + PlayerControl for `player`, + AIWander / AIPatrol / AIFollow, + Platform)
  *  - Sight     -> SightComponent (the TriggerSystem sends spotted / lost)
  *  - Event     -> EventComponent (states; the state selector applies state overrides later)
  *  - `groups`  -> GroupsComponent

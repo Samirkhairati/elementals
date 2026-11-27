@@ -357,7 +357,7 @@ export interface EntitySummary {
   hasCollider: boolean
   /** true = solid collider, false = trigger zone, null = no collider */
   solid: boolean | null
-  controller: 'none' | 'player' | 'wander' | 'patrol' | 'follow' | null
+  controller: 'none' | 'player' | 'wander' | 'patrol' | 'follow' | 'platform' | null
   wanderRadius: number
   /** Patrol path (tile offsets from the start tile) and whether it loops. */
   path: { x: number; y: number }[]

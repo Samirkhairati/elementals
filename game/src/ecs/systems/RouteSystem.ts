@@ -69,6 +69,12 @@ export class RouteSystem extends System {
         // The MovementSystem ran after us last frame: the step started (isMoving) or was refused.
         grid.pendingDirection = null;
         grid.holdDuration = 0;
+        if (grid.held && !grid.isMoving) {
+          // A platform waits for someone stepping on or off it: the same step is asked for again next frame.
+          grid.held = false;
+          req.phase = "idle";
+          return false;
+        }
         if (grid.isMoving) {
           req.phase = "moving";
         } else {

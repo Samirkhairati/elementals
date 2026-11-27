@@ -424,7 +424,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
           if (selected) {
             const { x: ax, y: ay } = drawnAnchor(v, selected.id, selected.entity.x, selected.entity.y)
             if (selected.controller === 'wander') drawWanderRing(ctx, ax, ay, selected.wanderRadius, s)
-            if (selected.controller === 'patrol') drawPatrolPath(ctx, ax, ay, selected.path, selected.pathLoop, s)
+            if (selected.controller === 'patrol' || selected.controller === 'platform') drawPatrolPath(ctx, ax, ay, selected.path, selected.pathLoop, s)
             if (selected.sightRange !== null) drawSightRange(ctx, ax, ay, selected.facing, selected.sightRange, s, selected.sightCone)
             drawSelectionFrame(ctx, translateRect(selected.bounds, ax, ay), s)
             const f = selected.area

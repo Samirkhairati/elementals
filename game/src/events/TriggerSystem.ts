@@ -30,6 +30,7 @@ import { MoveRouteComponent } from "@/ecs/components/MoveRouteComponent";
 import { GroupsComponent } from "@/ecs/components/GroupsComponent";
 import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
 import { SightComponent } from "@/ecs/components/SightComponent";
+import { PlatformComponent } from "@/ecs/components/PlatformComponent";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
 import { EventBus, Events } from "@/utils/EventBus";
@@ -517,10 +518,10 @@ export class TriggerSystem extends System {
 
   // ── bodies: enter / exit / while inside / bump ────────────────────────────────────────────────
 
-  /** Everything that walks: the player and the characters. */
+  /** Everything that walks: the player and the characters (a platform is not one). */
   private bodies(world: World): Entity[] {
     const out = new Set<Entity>();
-    for (const e of world.query(GridMovementComponent)) if (world.hasComponent(e, TransformComponent)) out.add(e);
+    for (const e of world.query(GridMovementComponent)) if (world.hasComponent(e, TransformComponent) && !world.hasComponent(e, PlatformComponent)) out.add(e);
     for (const e of world.query(FreeMovementComponent)) if (world.hasComponent(e, TransformComponent)) out.add(e);
     return [...out];
   }
