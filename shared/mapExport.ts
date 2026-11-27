@@ -13,10 +13,14 @@ import type { LookSet } from './look/types.ts'
 import type { CollisionLayerNode, LayerNode, SceneNode } from './sceneTree.ts'
 import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
 import { nodesOfMap } from './sceneTreeMigrate.ts'
+import { expandedNodes, type SceneResolver } from './sceneInstance.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
+
+/** No scenes at all: every instance is a missing one (an empty Node). */
+const NO_SCENES: SceneResolver = () => undefined
 
 export const TILE_SIZE = 32
 export const COLLISION_TILESET_ID = '__collision__'
@@ -32,9 +36,10 @@ export function lookProperty(look: LookSet | undefined): TiledProperty[] {
  * Tileset file names referenced by the layers that hold painted tiles (not collision or image layers), in first-use
  * order (the layer list, top first). Takes a map of any schema.
  */
-export function collectUsedTilesetIds(map: Pick<EditorMap, 'layers' | 'nodes'>): string[] {
+export function collectUsedTilesetIds(map: Pick<EditorMap, 'layers' | 'nodes'>, scenes?: SceneResolver): string[] {
   const used = new Set<string>()
-  for (const { node } of walkPanel(nodesOfMap(map))) {
+  const nodes = nodesOfMap(map)
+  for (const { node } of walkPanel(scenes ? expandedNodes(nodes, scenes) : nodes)) {
     if (!isCellLayer(node)) continue
     for (const tile of Object.values(node.data || {})) {
       used.add(tile.tilesetId)
@@ -121,11 +126,13 @@ function imageObjects(run: SpriteRun, nextId: () => number): TiledObject[] {
  * have a zero size are skipped (their tiles become empty), exactly like the historic export hook.
  * Run validateEditorMap first to turn those cases into explicit errors.
  */
-export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[]): TiledMap {
+export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[], scenes: SceneResolver = NO_SCENES): TiledMap {
   // Legacy entities (SpriteView, Interactable, ...) are converted so the game only ever sees the
   // canonical components; the exported map is always stamped with the schema version.
-  const migrated = migrateMap(map).value
-  const nodes = migrated.nodes ?? []
+  const migratedMap = migrateMap(map).value
+  // Instances are flattened first: the game never sees one (it gets the scene's nodes, overrides applied).
+  const nodes = expandedNodes(migratedMap.nodes ?? [], scenes)
+  const migrated = nodes === migratedMap.nodes ? migratedMap : { ...migratedMap, nodes }
   // Nodes only organise the tree; the game gets the layers themselves, top first.
   const sceneTop = sceneLayers(nodes).reverse()
   const layers = sceneTop.filter((l): l is Extract<typeof l, { kind: 'layer' }> => l.kind === 'layer')

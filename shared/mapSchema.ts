@@ -9,10 +9,11 @@ import type { EntityLike } from './engine/migrate.ts'
 import { validateEntity } from './engine/validate.ts'
 import { isRecord } from './engine/util.ts'
 import { minPoints } from './collisionShapes.ts'
-import { NODE_TYPES, canHold } from './sceneTree.ts'
+import { NODE_TYPES, canHold, walk } from './sceneTree.ts'
 import type { EntityNode, SceneNode, SceneNodeType } from './sceneTree.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
+import { expandTree, type SceneResolver } from './sceneInstance.ts'
 
 /** Mirrors `LayerType` in editor/src/types/editor.ts (checked at compile time by the editor tests). */
 export const LAYER_TYPES = ['tile', 'collision', 'terrain', 'objects', 'encounters', 'image', 'folder'] as const
@@ -109,6 +110,12 @@ function checkFinite(value: unknown, path: string, errors: string[], depth = 0):
 }
 
 export interface ValidateEditorMapOptions {
+  /**
+   * The scenes instances point at. When given, instances are expanded before the nodes are checked (the entities of a scene
+   * are validated like the map's own) and an instance of a missing scene (warning) or of a scene that instances itself
+   * (error) is reported. Without it instances are only checked for their own fields.
+   */
+  scenes?: SceneResolver
   /**
    * Tilesets that exist. When given, every tilesetId used by a tile must be one of their `fileName`s
    * (or `__collision__`), and tile coordinates are bounds-checked against the image size when known.
@@ -340,6 +347,24 @@ function validateShapeNode(node: Rec, label: string, errors: string[], warnings:
   if (node.points.length < minPoints(node.closed !== false)) warnings.push(`${label}: too few points to collide; it is dropped on export`)
 }
 
+/** The Instance nodes of a tree: their own fields, and with a scene list the scenes they point at. */
+function validateInstances(nodes: readonly SceneNode[], options: ValidateEditorMapOptions, errors: string[], warnings: string[]): void {
+  for (const { node } of walk(nodes)) {
+    if (node.type !== 'instance') continue
+    const label = `instance "${node.name}"`
+    const rec = node as unknown as Rec
+    if (typeof node.scene !== 'string' || node.scene.length === 0) errors.push(`${label}: scene must be a scene id`)
+    if (rec.overrides !== undefined && !isRecord(rec.overrides)) errors.push(`${label}: overrides must be an object`)
+    if (rec.added !== undefined && !isRecord(rec.added)) errors.push(`${label}: added must be an object`)
+    if (Array.isArray(rec.children) && rec.children.length > 0) warnings.push(`${label}: an instance holds no children of its own; they are ignored`)
+  }
+  if (!options.scenes) return
+  for (const p of expandTree(nodes, options.scenes).problems) {
+    if (p.code === 'scene-cycle') errors.push(`scene-cycle: ${p.message} (instance ${p.nodeId})`)
+    else warnings.push(`missing-scene: ${p.message} (instance ${p.nodeId}); it is exported as an empty Node`)
+  }
+}
+
 /**
  * The `nodes` of a schema 7 map: every node has a unique id, a name and a known type, sits where the placement rules allow
  * (`canHold` in shared/sceneTree.ts) and has the fields of its type in the right shape.
@@ -452,7 +477,9 @@ export function validateEditorMap(data: unknown, options: ValidateEditorMapOptio
   // ── layers ──
   if (Array.isArray(data.nodes)) {
     // A schema 6 tree is checked as the schema 7 tree it loads as (the editor and the exporter both type it first).
-    validateNodes(typedNodes(data.nodes, typeof data.schemaVersion === 'number' ? data.schemaVersion : undefined), cellCtx, options, errors, warnings)
+    const typed = typedNodes(data.nodes, typeof data.schemaVersion === 'number' ? data.schemaVersion : undefined)
+    validateInstances(typed, options, errors, warnings)
+    validateNodes(options.scenes ? expandTree(typed, options.scenes).nodes : typed, cellCtx, options, errors, warnings)
   } else if (!Array.isArray(data.layers)) {
     errors.push('map.layers must be an array')
   } else {

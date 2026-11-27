@@ -10,7 +10,7 @@ import { SCHEMA_VERSION } from './engine/types.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
 import { migrateEntityNodes } from './engine/migrate.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
-import { cleanFolder } from './prefabs.ts'
+import { builtInPrefabs, cleanFolder, cleanPrefabsFile, type NodePrefab } from './prefabs.ts'
 
 export interface SceneFile {
   /** The map schema the tree is written in (`SCHEMA_VERSION`); an older file is migrated when read. */
@@ -88,4 +88,61 @@ export function instanceOf(sceneId: string, id: string, name: string, x = 0, y =
 /** The scene that inherits `sceneId`: its root is an Instance of it (Godot's New Inherited Scene). */
 export function inheritedScene(sceneId: string, rootId: string, name: string): SceneFile {
   return { schemaVersion: SCHEMA_VERSION, kind: 'node', root: instanceOf(sceneId, rootId, name) }
+}
+
+// ── the library: scene files, legacy prefabs, built-ins ─────────────────────────────────────────────
+
+/** The scene id of a legacy prefab (`project/prefabs.json`, or a built-in one). */
+export const legacyPrefabSceneId = (prefabId: string): string => `prefabs/${prefabId}`
+
+/** Where a library scene comes from: a file under project/scenes, an entry of the legacy prefabs.json, or a built-in. */
+export type SceneSource = 'file' | 'legacy' | 'builtin'
+
+/** One scene of the library as the menus list it. `id` is the scene id; `node` is its root (what a prefab's was). */
+export interface SceneEntry extends NodePrefab {
+  source: SceneSource
+  file: SceneFile
+}
+
+/** A legacy prefab as a scene file (its tree, its description and icon). */
+export function sceneFileOfPrefab(p: NodePrefab): SceneFile {
+  return { schemaVersion: SCHEMA_VERSION, kind: 'node', root: p.node, ...(p.description ? { description: p.description } : {}), ...(p.icon ? { icon: p.icon } : {}) }
+}
+
+/** The library entry of a scene file. */
+export function sceneEntryOf(id: string, file: SceneFile): SceneEntry {
+  const { folder, name } = splitSceneId(id)
+  return { id, name: file.root.name || name, ...(file.description ? { description: file.description } : {}), ...(file.icon ? { icon: file.icon } : {}), ...(folder ? { folder } : {}), node: file.root, source: 'file', file }
+}
+
+/**
+ * The scene library from what is on disk: `files` (every `project/scenes/**.json`, id -> raw content), then the legacy
+ * `prefabs.json` entries as scenes `prefabs/<id>` (null = the project has no such file: the built-in prefabs stand in),
+ * all as one list. A scene file wins over a legacy entry of the same id. Unusable files are left out. Pure: the editor and
+ * `scripts/export-maps.mjs` both read the library through it.
+ */
+export function collectScenes(files: ReadonlyArray<{ id: string; raw: unknown }>, prefabsRaw: unknown): SceneEntry[] {
+  const out: SceneEntry[] = []
+  const seen = new Set<string>()
+  for (const { id, raw } of files) {
+    const file = cleanSceneFile(raw)
+    if (!file || !isValidSceneId(id) || seen.has(id)) continue
+    seen.add(id)
+    out.push(sceneEntryOf(id, file))
+  }
+  const stored = prefabsRaw !== null && prefabsRaw !== undefined
+  const source: SceneSource = stored ? 'legacy' : 'builtin'
+  for (const prefab of stored ? cleanPrefabsFile(prefabsRaw).prefabs : builtInPrefabs()) {
+    const id = legacyPrefabSceneId(prefab.id)
+    if (seen.has(id)) continue
+    seen.add(id)
+    out.push({ ...prefab, id, source, file: sceneFileOfPrefab(prefab) })
+  }
+  return out
+}
+
+/** A resolver over a list of entries. */
+export function resolverOf(entries: readonly SceneEntry[]): (id: string) => SceneFile | undefined {
+  const byId = new Map(entries.map((e) => [e.id, e.file] as const))
+  return (id) => byId.get(id)
 }

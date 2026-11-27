@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { convertEditorMapToTiled, serializeTiledMap } from '../../shared/mapExport.ts'
 import { validateEditorMap, validateTiledMap } from '../../shared/mapSchema.ts'
 import { readPngSize } from '../../shared/png.ts'
+import { collectScenes, resolverOf } from '../../shared/scenes.ts'
 import { atomicWriteFile } from './atomicWrite.mjs'
 
 // Re-exported: the writes below go through it, and the tests exercise it from here.
@@ -86,6 +87,34 @@ export function loadTilesets(dir) {
   })
 }
 
+/**
+ * The scenes instances point at (shared/scenes.ts `collectScenes`): every `<scenesDir>/**.json` (id = the path without
+ * `.json`), then the legacy `prefabs.json` as scenes `prefabs/<id>`, then the built-in prefabs when there is no such file.
+ * Returns a resolver `id -> SceneFile | undefined`. Unreadable files are left out.
+ */
+export function loadScenes(scenesDir, prefabsFile) {
+  const files = []
+  if (scenesDir && fs.existsSync(scenesDir)) {
+    for (const file of listFiles(scenesDir, '.json')) {
+      const id = path.relative(scenesDir, file).split(path.sep).join('/').replace(/\.json$/i, '')
+      try {
+        files.push({ id, raw: JSON.parse(fs.readFileSync(file, 'utf8')) })
+      } catch {
+        /* not a scene: left out */
+      }
+    }
+  }
+  let prefabs = null
+  if (prefabsFile && fs.existsSync(prefabsFile)) {
+    try {
+      prefabs = JSON.parse(fs.readFileSync(prefabsFile, 'utf8'))
+    } catch {
+      prefabs = null
+    }
+  }
+  return resolverOf(collectScenes(files, prefabs))
+}
+
 // ── comparison ─────────────────────────────────────────────────────────────
 
 /** Deep copy with object keys sorted, so two JSON values compare equal regardless of key order. */
@@ -149,8 +178,10 @@ export function describeDrift(converted, existing) {
  * Converts and validates every map under mapsDir and compares it with `<gameDir>/<slug>.json`.
  * Returns { results, gameOnly } (both sorted); never writes anything.
  */
-export function checkMaps({ mapsDir, tilesetsDir, gameDir }) {
+export function checkMaps({ mapsDir, tilesetsDir, gameDir, scenesDir, prefabsFile }) {
   const tilesets = loadTilesets(tilesetsDir)
+  // Instances are flattened with the project's scenes (beside the maps unless told otherwise).
+  const scenes = loadScenes(scenesDir ?? path.join(path.dirname(mapsDir), 'scenes'), prefabsFile ?? path.join(path.dirname(mapsDir), 'prefabs.json'))
   const sources = listFiles(mapsDir, '.json')
   const results = []
   const bySlug = new Map()
@@ -173,12 +204,12 @@ export function checkMaps({ mapsDir, tilesetsDir, gameDir }) {
       result.errors.push('file name produces an empty game map name')
       continue
     }
-    const editorCheck = validateEditorMap(editorMap, { tilesets })
+    const editorCheck = validateEditorMap(editorMap, { tilesets, scenes })
     result.errors.push(...editorCheck.errors)
     result.warnings.push(...editorCheck.warnings)
     if (!editorCheck.ok) continue
 
-    const tiled = convertEditorMapToTiled(editorMap, tilesets)
+    const tiled = convertEditorMapToTiled(editorMap, tilesets, scenes)
     const tiledCheck = validateTiledMap(tiled)
     result.warnings.push(...tiledCheck.warnings)
     if (!tiledCheck.ok) {
