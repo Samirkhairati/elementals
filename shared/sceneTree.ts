@@ -42,6 +42,7 @@ export type SceneNodeType =
   | 'animatedSprite'
   | 'body'
   | 'area'
+  | 'instance'
 
 /** Cells of a layer node: the map cell index -> the tile (a collision layer's cells are `__collision__` markers). */
 export type NodeCells = Record<number | string, EditorTile>
@@ -216,6 +217,28 @@ export interface AreaNode extends NodeBase, ContainerFields {
 /** The painted tiles of an Area, keyed "column offset,row offset" from the tile of its entity's anchor. */
 export type AreaCells = Record<string, { group?: string }>
 
+/**
+ * Instance (schema 13): a placed copy of a scene (`project/scenes/<scene>.json`), Godot's "instanced scene". It stores only
+ * what differs from the scene: its anchor, `overrides` (a sparse deep patch per scene node id) and the nodes `added`
+ * under the scene's nodes. It holds no children of its own: `expandInstance` (shared/sceneInstance.ts) builds the subtree
+ * the map draws, validates and exports.
+ */
+export interface InstanceNode extends NodeBase {
+  type: 'instance'
+  /** The scene's id: its path under project/scenes without `.json` (`npcs/villager`). */
+  scene: string
+  x?: number
+  y?: number
+  /** Degrees, clockwise (absent = 0). */
+  rotation?: number
+  /** Scene node id -> the properties that differ from the scene (`null` = the property is removed). */
+  overrides?: Record<string, Record<string, unknown>>
+  /** The scene's nodes are shown under it and editable (each edit becomes an override). */
+  editable?: true
+  /** Scene node id -> nodes the author added under that node (in the expanded namespace: their ids are the map's own). */
+  added?: Record<string, SceneNode[]>
+}
+
 export type SceneNode =
   | GroupNode
   | TileLayerNode
@@ -231,6 +254,7 @@ export type SceneNode =
   | AnimatedSpriteNode
   | BodyNode
   | AreaNode
+  | InstanceNode
 
 export interface TerrainNode extends NodeBase {
   type: 'terrain'
@@ -313,6 +337,7 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   entity: info('entity', 'Node', 'A Node with components: a character, object or trigger', 'circle-dot', '#60a5fa', true, 'entity', true, true),
   animatedSprite: info('animatedSprite', 'AnimatedSprite', 'What the entity looks like: a sprite asset and its animations', 'clapperboard', '#c084fc', false, 'component'),
   body: info('body', 'StaticBody', 'Makes the entity solid: nothing walks through its shape', 'brick-wall', '#f87171', true, 'component'),
+  instance: info('instance', 'Instance', 'A placed copy of a scene: it keeps only what you change; editing the scene updates every instance', 'package', '#2dd4bf', false, 'scene', true),
   area: info('area', 'Area', 'Where the entity\'s events trigger and its body signals come from: painted tiles and shapes, like a StaticBody (a Node can have several)', 'scan', '#38bdf8', true, 'component'),
 }
 
@@ -332,6 +357,7 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'animatedSprite',
   'body',
   'area',
+  'instance',
 ]
 
 // ── type guards ────────────────────────────────────────────────────────────────────────────────────
@@ -348,6 +374,7 @@ export const isLayerNode = (node: SceneNode): node is LayerNode =>
 export const isDataLayer = (node: SceneNode): node is DataLayerNode => isCellLayer(node) || node.type === 'collision'
 export const isCellLayer = (node: SceneNode): node is CellLayerNode => node.type === 'tile' || node.type === 'terrain' || node.type === 'encounters' || node.type === 'objects'
 export const isEntityNode = (node: SceneNode): node is EntityNode => node.type === 'entity'
+export const isInstanceNode = (node: SceneNode): node is InstanceNode => node.type === 'instance'
 export const isPictureNode = (node: SceneNode): node is PictureNode => node.type === 'picture'
 export const isComponentNode = (node: SceneNode): node is ComponentNode => COMPONENT_TYPES.includes(node.type)
 
@@ -470,7 +497,7 @@ export function nodeIds(nodes: readonly SceneNode[]): Set<string> {
 
 // ── placement rules ────────────────────────────────────────────────────────────────────────────────
 
-const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'encounters', 'objects', 'collision', 'entity']
+const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'encounters', 'objects', 'collision', 'entity', 'instance']
 const BRANCH_CHILDREN: readonly SceneNodeType[] = [...ROOT_CHILDREN, 'picture', 'look', ...COMPONENT_TYPES]
 const HOLDS: Partial<Record<SceneNodeType, readonly SceneNodeType[]>> = {
   group: BRANCH_CHILDREN,
@@ -1031,7 +1058,7 @@ export function entityFromGroup(node: GroupNode, components: EntityNode['compone
 /** Where a node's anchor is: a Node's or entity's position (a Node without one is at the map's origin), a sprite's anchor. */
 export function nodeAnchor(node: SceneNode): { x: number; y: number } | null {
   if (node.type === 'entity' || node.type === 'picture') return { x: node.x, y: node.y }
-  if (node.type === 'group') return { x: node.x ?? 0, y: node.y ?? 0 }
+  if (node.type === 'group' || node.type === 'instance') return { x: node.x ?? 0, y: node.y ?? 0 }
   return null
 }
 
@@ -1050,7 +1077,7 @@ export function translateSubtree<T extends SceneNode>(node: T, dx: number, dy: n
   const go = (n: SceneNode, inBody: boolean): SceneNode => {
     let out: SceneNode = n
     if (n.type === 'entity' || n.type === 'picture') out = { ...n, x: round3(n.x + dx), y: round3(n.y + dy) }
-    else if (n.type === 'group') out = { ...n, x: round3((n.x ?? 0) + dx), y: round3((n.y ?? 0) + dy) }
+    else if (n.type === 'group' || n.type === 'instance') out = { ...n, x: round3((n.x ?? 0) + dx), y: round3((n.y ?? 0) + dy) }
     else if (n.type === 'collisionShape' && !inBody) out = { ...n, points: n.points.map((p) => ({ ...p, x: round3(p.x + dx), y: round3(p.y + dy) })) }
     // The painted cells of a StaticBody go along by the nearest whole number of tiles (they need the map's size).
     if (out.type === 'collision' && grid && out.data && Object.keys(out.data).length > 0) {
@@ -1083,7 +1110,7 @@ export function rotateSubtree<T extends SceneNode>(node: T, degrees: number): T 
   }
   const go = (n: SceneNode, top: boolean): SceneNode => {
     let out: SceneNode = n
-    if (n.type === 'entity' || n.type === 'picture' || n.type === 'group') {
+    if (n.type === 'entity' || n.type === 'picture' || n.type === 'group' || n.type === 'instance') {
       const a = nodeAnchor(n)!
       const p = top ? a : turnPoint(a.x, a.y)
       const r = angle(n.rotation)
