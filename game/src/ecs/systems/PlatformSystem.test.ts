@@ -1,13 +1,14 @@
 // Phase 2 of the scenes plan: moving platforms (the Platform movement node): a bridge over water that carries the player,
 // opens its tiles while it stands still and waits for someone stepping on or off; an elevator a Move Route moves.
-import { describe, it, expect, beforeEach } from 'vitest';
-import { tileToAnchor } from '@shared/engine/index.ts';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { EVENT_NODE_DEFS, commandsToGraph, tileToAnchor, type Command, type EventState, type GraphNode } from '@shared/engine/index.ts';
 import { makeRig, cmd, flush, state, type Rig } from '@/test/rig';
 import { SpatialSystem } from './SpatialSystem';
 import { MovementSystem } from './MovementSystem';
 import { RouteSystem } from './RouteSystem';
 import { AIPathSystem } from './AIPathSystem';
 import { PlatformSystem } from './PlatformSystem';
+import { TriggerSystem } from '@/events/TriggerSystem';
 import { TransformComponent } from '../components/TransformComponent';
 import { GridMovementComponent } from '../components/GridMovementComponent';
 import { CarriedComponent } from '../components/PlatformComponent';
@@ -135,5 +136,83 @@ describe('Platform', () => {
     expect(tileOf(lift)).toEqual([5, 5]);
     expect(tileOf(player)).toEqual([5, 5]);
     expect(rig.world.hasComponent(player, CarriedComponent)).toBe(false);
+  });
+});
+
+describe('Platform riders', () => {
+  it('a rider who stepped on by a pixel only (walking freely) slides onto the middle of its tile as it rides', async () => {
+    const player = rig.addPlayer(5, 8, 'down');
+    const pt = rig.world.getComponent(player, TransformComponent)!;
+    pt.y -= 31; // the feet 1 px into the lift's tile
+    const lift = rig.add({
+      id: 'lift',
+      col: 5,
+      row: 8,
+      sprite: false,
+      collider: false,
+      area: {},
+      movement: { controller: 'platform', platformAuto: false, speed: 64 },
+      states: [state([cmd('moveRoute', { target: 'self', steps: [{ type: 'down' }, { type: 'down' }], wait: true })])],
+    });
+    const done = rig.runCommands([], lift);
+    await frames(8);
+    const lt = rig.world.getComponent(lift, TransformComponent)!;
+    const gap = lt.y - pt.y;
+    expect(gap).toBeGreaterThan(0); // still sliding: no jump
+    expect(gap).toBeLessThan(31);
+    await frames(80);
+    await done;
+    expect(tileOf(lift)).toEqual([5, 10]);
+    expect([pt.x, pt.y]).toEqual([lt.x, lt.y]);
+  });
+});
+
+describe('Platform and its own Areas', () => {
+  let n = 0;
+  let triggers: TriggerSystem | null = null;
+  afterEach(() => {
+    triggers?.detach();
+    triggers = null;
+  });
+
+  function when(type: string, params: Record<string, unknown>, commands: Command[]): GraphNode[] {
+    const id = `w${++n}`;
+    const graph = commandsToGraph(commands, () => id, { layout: false });
+    return graph.nodes.map((node) => (node.type === 'start' ? { ...node, type, params: { ...EVENT_NODE_DEFS[type].defaultParams, ...params } } : node));
+  }
+  const nodes = (entries: GraphNode[][], extra: Partial<EventState> = {}): EventState => ({ id: `s${++n}`, name: 'S', conditions: [], graph: { nodes: entries.flat(), frames: [] }, solid: null, appearance: {}, ...extra });
+  const ride = (dir: 'up' | 'down', on: boolean) => [cmd('moveRoute', { target: 'self', steps: [{ type: dir }, { type: dir }, { type: dir }], wait: true }), cmd('setSelfSwitch', { key: 'A', value: on })];
+
+  it('an elevator ridden by its On Enter: the rider does not step into its Area again at the top, so it stays there', async () => {
+    triggers = new TriggerSystem(rig.runtime);
+    rig.world.addSystem(triggers);
+    const player = rig.addPlayer(5, 9, 'up');
+    const lift = rig.add({
+      id: 'lift',
+      col: 5,
+      row: 8,
+      sprite: false,
+      collider: false,
+      area: {},
+      movement: { controller: 'platform', platformAuto: false, speed: 320 },
+      states: [
+        nodes([when('onEnter', { who: 'player', blocks: true }, ride('up', true))]),
+        nodes([when('onEnter', { who: 'player', blocks: true }, ride('down', false))], { conditions: [{ kind: 'selfSwitch', key: 'A', value: true }] }),
+      ],
+    });
+    triggers.resetTouchState(rig.world);
+    await walk(player, 'up', 12);
+    expect(tileOf(player)).toEqual([5, 8]);
+    await frames(150);
+    expect(tileOf(lift)).toEqual([5, 5]);
+    expect(tileOf(player)).toEqual([5, 5]);
+    // and it stays up until the player steps off and on again
+    await frames(150);
+    expect(tileOf(lift)).toEqual([5, 5]);
+    await walk(player, 'up', 12);
+    await walk(player, 'down', 12);
+    await frames(150);
+    expect(tileOf(lift)).toEqual([5, 8]);
+    expect(tileOf(player)).toEqual([5, 8]);
   });
 });

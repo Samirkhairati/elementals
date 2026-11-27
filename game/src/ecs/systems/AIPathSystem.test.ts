@@ -5,7 +5,7 @@ vi.mock('phaser', async () => {
   return { Events: { EventEmitter } };
 });
 
-import { AIPathSystem } from './AIPathSystem';
+import { AIPathSystem, WAIT_FOR_CHARACTER_MS } from './AIPathSystem';
 import { MovementSystem } from './MovementSystem';
 import { SpatialSystem } from './SpatialSystem';
 import { World } from '../World';
@@ -107,6 +107,24 @@ describe('Patrol', () => {
     gameState.setInputLocked(false);
     run(world, 1500);
     expect(tile(world, e)).toEqual([5, 1]);
+    movement.destroy(world);
+  });
+
+  it('walks into a character in its way and waits (a bump), then goes around them', () => {
+    const { world, movement } = setup();
+    const e = character(world, 1, 1);
+    character(world, 3, 1); // someone standing on its path
+    world.addComponent(e, new AIPatrolComponent({ path: [{ x: 4, y: 0 }], wait: 10000, speed: 320 }));
+    const grid = world.getComponent(e, GridMovementComponent)!;
+    let bumped = 0;
+    for (let t = 0; t < 1000; t += 16) {
+      world.update(16);
+      if (grid.bumped?.col === 3 && grid.bumped.row === 1) bumped++;
+    }
+    expect(tile(world, e)).toEqual([2, 1]); // waits beside them, pushing
+    expect(bumped).toBeGreaterThan(10);
+    run(world, WAIT_FOR_CHARACTER_MS + 1500);
+    expect(tile(world, e)).toEqual([5, 1]); // went around
     movement.destroy(world);
   });
 

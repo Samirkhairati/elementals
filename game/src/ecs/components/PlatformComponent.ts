@@ -7,8 +7,11 @@ import type { Entity } from "../Entity";
  */
 export class PlatformComponent {
   public opensTiles: boolean;
-  /** Who it carries, each with where it stands on it (from the platform's anchor), while it moves. */
-  public readonly riders = new Map<Entity, { dx: number; dy: number }>();
+  /**
+   * Who it carries, each with where it stands on it (from the platform's anchor), while it moves. `tx`/`ty` is where it
+   * settles: the middle of the tile it stands on (a rider that walks freely slides there; one on the grid is there).
+   */
+  public readonly riders = new Map<Entity, { dx: number; dy: number; tx: number; ty: number }>();
 
   constructor(opensTiles = true) {
     this.opensTiles = opensTiles;

@@ -29,20 +29,24 @@ const SEARCH_TILES = 600;
 const RETRY_MS = 400;
 /** Failed looks before a patrol gives up on a point it cannot reach and walks on to the next. */
 const GIVE_UP_TRIES = 8;
+/** ms a patrol pushes against a character standing in its way (On Bump, both ways) before it walks around them. */
+export const WAIT_FOR_CHARACTER_MS = 2500;
 
 export const tileOfAnchor = (x: number, y: number, size = GAME_CONSTANTS.TILE_SIZE): GridTile => ({ col: Math.floor(x / size), row: Math.floor((y - 1) / size) });
 export const anchorOfTile = (t: GridTile, size = GAME_CONSTANTS.TILE_SIZE) => ({ x: t.col * size + size / 2, y: (t.row + 1) * size });
 
 /** Whether `mover` may step from one tile to the next: the same tests MovementSystem makes when it starts a step. */
-export function stepAllowed(query: StepQuery, world: World, mover: Entity, from: GridTile, to: GridTile): boolean {
+export function stepAllowed(query: StepQuery, world: World, mover: Entity, from: GridTile, to: GridTile, characters = true): boolean {
   const a = anchorOfTile(from);
   const b = anchorOfTile(to);
   return (
     query.isWalkable(b.x, b.y, mover, world) &&
     !(query.stepBlocked?.(a.x, a.y, b.x, b.y, mover, world) ?? false) &&
-    !(query.characterBlocks?.(mover, b.x, b.y, world, a.x, a.y) ?? false)
+    !(characters && (query.characterBlocks?.(mover, b.x, b.y, world, a.x, a.y) ?? false))
   );
 }
+
+const STEP: Record<Facing, { dc: number; dr: number }> = { up: { dc: 0, dr: -1 }, down: { dc: 0, dr: 1 }, left: { dc: -1, dr: 0 }, right: { dc: 1, dr: 0 } };
 
 /**
  * Drives the Patrol and Follow movement nodes (and a Platform's path, which goes through anything). Like the wander AI it writes the movement intent
@@ -51,8 +55,10 @@ export function stepAllowed(query: StepQuery, world: World, mover: Entity, from:
  * steps to), so a walk does not stop at every tile.
  *
  *  - Patrol: walks to each point of [start, ...path] in turn (loop: back to the start and round again; there and
- *    back: the points backwards), waits `wait` ms at each, goes around what blocks it (a shortest walk on the tile
- *    grid) and waits while the way is taken; a point it cannot reach for a while is skipped.
+ *    back: the points backwards), waits `wait` ms at each and goes around walls (a shortest walk on the tile grid).
+ *    A character in its way (the player standing on its path) is not walked around at once: like an NPC of the GBA
+ *    games it walks into them (a bump: On Bump fires both ways) and waits, and only after WAIT_FOR_CHARACTER_MS
+ *    takes a way around them. A point it cannot reach for a while is skipped.
  *  - Follow: walks after the player or a node until it is `distance` tiles from it (steps along the grid), then turns
  *    to face it.
  *
@@ -63,6 +69,8 @@ export class AIPathSystem extends System {
   public priority = 250;
   private readonly query: StepQuery;
   private readonly fails = new Map<Entity, number>();
+  /** How long (ms) each patrol has been pushing against a character in its way. */
+  private readonly waits = new Map<Entity, number>();
 
   constructor(query: StepQuery) {
     super();
@@ -71,6 +79,7 @@ export class AIPathSystem extends System {
 
   public onEntityDestroyed(_world: World, entity: Entity): void {
     this.fails.delete(entity);
+    this.waits.delete(entity);
   }
 
   public update(world: World, delta: number): void {
@@ -108,14 +117,28 @@ export class AIPathSystem extends System {
     if (at.col === goal.col && at.row === goal.row) {
       this.nextPoint(patrol, points.length);
       this.fails.delete(entity);
+      this.waits.delete(entity);
       if (patrol.wait > 0) {
         patrol.timer = patrol.wait;
         return null;
       }
       return this.patrolStep(world, entity, patrol, at, 0, moving, depth + 1);
     }
-    if (moving) return this.firstStep(world, entity, at, (t) => t.col === goal.col && t.row === goal.row);
-    const dir = this.firstStep(world, entity, at, (t) => t.col === goal.col && t.row === goal.row);
+    const isGoal = (t: GridTile) => t.col === goal.col && t.row === goal.row;
+    // The way past the walls only: a character on it is walked into (a bump) and waited for, for a while. Having
+    // waited that long once, it goes around the characters until it reaches the point.
+    const waited = this.waits.get(entity) ?? 0;
+    const own = waited < WAIT_FOR_CHARACTER_MS ? this.firstStep(world, entity, at, isGoal, false) : null;
+    if (own && this.characterAhead(world, entity, at, own)) {
+      this.waits.set(entity, waited + (moving ? 0 : delta));
+      return own;
+    }
+    if (own) {
+      this.fails.delete(entity);
+      return own;
+    }
+    if (moving) return this.firstStep(world, entity, at, isGoal);
+    const dir = this.firstStep(world, entity, at, isGoal);
     if (dir) {
       this.fails.delete(entity);
       return dir;
@@ -173,10 +196,19 @@ export class AIPathSystem extends System {
     return byName;
   }
 
-  private firstStep(world: World, entity: Entity, from: GridTile, isGoal: (t: GridTile) => boolean): Facing | null {
+  /** The first step of a shortest way to a goal tile; `characters` false = other characters are not in the way. */
+  private firstStep(world: World, entity: Entity, from: GridTile, isGoal: (t: GridTile) => boolean, characters = true): Facing | null {
     // A platform goes straight through anything (water, walls): only the shortest way counts.
     const through = world.hasComponent(entity, PlatformComponent);
-    const steps = findPath(from, isGoal, (a, b) => through || stepAllowed(this.query, world, entity, a, b), SEARCH_TILES);
+    const steps = findPath(from, isGoal, (a, b) => through || stepAllowed(this.query, world, entity, a, b, characters), SEARCH_TILES);
     return steps && steps.length > 0 ? steps[0] : null;
+  }
+
+  /** Whether a character stands where a step from `from` towards `dir` goes. */
+  private characterAhead(world: World, entity: Entity, from: GridTile, dir: Facing): boolean {
+    if (world.hasComponent(entity, PlatformComponent) || !this.query.characterBlocks) return false;
+    const a = anchorOfTile(from);
+    const b = anchorOfTile({ col: from.col + STEP[dir].dc, row: from.row + STEP[dir].dr });
+    return this.query.characterBlocks(entity, b.x, b.y, world, a.x, a.y);
   }
 }

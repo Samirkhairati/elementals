@@ -30,7 +30,7 @@ import { MoveRouteComponent } from "@/ecs/components/MoveRouteComponent";
 import { GroupsComponent } from "@/ecs/components/GroupsComponent";
 import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
 import { SightComponent } from "@/ecs/components/SightComponent";
-import { PlatformComponent } from "@/ecs/components/PlatformComponent";
+import { CarriedComponent, PlatformComponent } from "@/ecs/components/PlatformComponent";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
 import { EventBus, Events } from "@/utils/EventBus";
@@ -122,8 +122,11 @@ export class TriggerSystem extends System {
   private inputs: InputKey[] = [];
   /** The tile each body stands on, as far as enter / exit have been handled. */
   private readonly bodyTiles = new Map<Entity, Tile>();
+  /** The platform carrying each body, kept until the tile change of its ride has been looked at: a rider never steps into
+   * or out of the Areas of the platform it stands on (an elevator's On Enter does not fire again at the top). */
+  private readonly carriers = new Map<Entity, Entity>();
   /** Steps whose enter half waits for a blocking exit run to end. */
-  private pendingEnters: Array<{ body: Entity; from: Tile; to: Tile }> = [];
+  private pendingEnters: Array<{ body: Entity; from: Tile; to: Tile; carrier?: Entity }> = [];
   /** The tile each body last bumped into (a bump fires once per push). */
   private readonly bumps = new Map<Entity, string>();
   private readonly activated = new Map<string, EventState>();
@@ -203,6 +206,7 @@ export class TriggerSystem extends System {
   /** Forget where the bodies stand (call after a map load or a same-map warp so the spawn tile does not fire). */
   public resetTouchState(world: World): void {
     this.bodyTiles.clear();
+    this.carriers.clear();
     this.pendingEnters = [];
     this.bumps.clear();
     this.actionQueued = false;
@@ -231,6 +235,8 @@ export class TriggerSystem extends System {
   public onEntityDestroyed(_world: World, entity: Entity): void {
     this.runtime.cancel(entity);
     this.bodyTiles.delete(entity);
+    this.carriers.delete(entity);
+    for (const [body, by] of [...this.carriers]) if (by === entity) this.carriers.delete(body);
     this.bumps.delete(entity);
     const mine = `${entity}:`;
     for (const map of [this.activated, this.repeatRestarts, this.timers, this.near, this.gameStates]) {
@@ -531,22 +537,29 @@ export class TriggerSystem extends System {
     if (this.pendingEnters.length > 0 && !this.runtime.isBlocking) {
       const pending = this.pendingEnters;
       this.pendingEnters = [];
-      for (const p of pending) this.startAll(this.crossing(world, "onEnter", p.body, p.from, p.to));
+      for (const p of pending) this.startAll(this.crossing(world, "onEnter", p.body, p.from, p.to, p.carrier));
     }
     for (const body of this.bodies(world)) {
+      const carried = world.getComponent(body, CarriedComponent);
+      if (carried) this.carriers.set(body, carried.by);
       const tile = this.settledTile(world, body);
       const prev = this.bodyTiles.get(body);
-      if (prev && prev.col === tile.col && prev.row === tile.row) continue;
+      if (prev && prev.col === tile.col && prev.row === tile.row) {
+        if (!carried) this.carriers.delete(body);
+        continue;
+      }
       if (!prev) {
         this.bodyTiles.set(body, tile); // first seen: where it stands does not count as stepping in
         continue;
       }
       if (this.runtime.isBlocking) continue; // handled once the running cutscene has ended
       this.bodyTiles.set(body, tile);
-      this.sendBodySignals(world, body, prev, tile);
-      this.startAll(this.crossing(world, "onExit", body, prev, tile));
-      if (this.runtime.isBlocking) this.pendingEnters.push({ body, from: prev, to: tile }); // an exit runs: enter after it
-      else this.startAll(this.crossing(world, "onEnter", body, prev, tile));
+      const carrier = this.carriers.get(body);
+      if (!carried) this.carriers.delete(body);
+      this.sendBodySignals(world, body, prev, tile, carrier);
+      this.startAll(this.crossing(world, "onExit", body, prev, tile, carrier));
+      if (this.runtime.isBlocking) this.pendingEnters.push({ body, from: prev, to: tile, carrier }); // an exit runs: enter after it
+      else this.startAll(this.crossing(world, "onEnter", body, prev, tile, carrier));
       this.startAll(this.terrainSteps(world, body, prev, tile));
     }
   }
@@ -578,10 +591,10 @@ export class TriggerSystem extends System {
   }
 
   /** On Enter (`to` inside, `from` not) or On Exit (the other way round) nodes that `body` sets off by its step. */
-  private crossing(world: World, type: "onEnter" | "onExit", body: Entity, from: Tile, to: Tile): Match[] {
+  private crossing(world: World, type: "onEnter" | "onExit", body: Entity, from: Tile, to: Tile, carrier?: Entity): Match[] {
     const [inside, outside] = type === "onEnter" ? [to, from] : [from, to];
     return this.entries(world, type)
-      .filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.covers(world, m, inside) && !this.covers(world, m, outside))
+      .filter((m) => m.entity !== carrier && this.counts(world, m.node, body, m.entity) && !this.running(m) && this.covers(world, m, inside) && !this.covers(world, m, outside))
       .map((m) => ({ ...m, other: body }));
   }
 
@@ -871,11 +884,11 @@ export class TriggerSystem extends System {
    * sends `body_entered` / `body_exited`, once per Area entered or left when its Areas are listed (saying which one).
    * Only looked at while something listens.
    */
-  private sendBodySignals(world: World, body: Entity, from: Tile, to: Tile): void {
+  private sendBodySignals(world: World, body: Entity, from: Tile, to: Tile, carrier?: Entity): void {
     const listened = this.listenedSignals(world);
     if (!listened.has("body_entered") && !listened.has("body_exited")) return;
     for (const [entity, area, transform] of world.view(AreaComponent, TransformComponent)) {
-      if (entity === body) continue;
+      if (entity === body || entity === carrier) continue;
       if (area.areas.length > 0) {
         for (const a of area.areas) {
           const was = areaCoversTile(a, transform.x, transform.y, from.col, from.row, this.tileSize);

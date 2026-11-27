@@ -11,6 +11,12 @@ import { GAME_CONSTANTS } from "@/constants/game";
 import { gameState } from "@/core/GameState";
 import { areaCovers, tileOfAnchor, type Tile } from "@/events/footprint";
 
+/** How fast (px/s) a rider slides onto the middle of its tile on a platform. */
+const SETTLE_SPEED = 160;
+const tileToAnchor = (tile: Tile) => ({ x: tile.col * GAME_CONSTANTS.TILE_SIZE + GAME_CONSTANTS.TILE_SIZE / 2, y: (tile.row + 1) * GAME_CONSTANTS.TILE_SIZE });
+
+const clampStep = (d: number, max: number) => Math.max(-max, Math.min(max, d));
+
 /** Whether the platform covers the tile: its Areas (any of them), or its own tile without an Area. */
 export function platformCovers(world: World, platform: Entity, tile: Tile): boolean {
   const t = world.getComponent(platform, TransformComponent);
@@ -50,7 +56,9 @@ export function startPlatformStep(world: World, platform: Entity, comp: Platform
   }
   for (const body of standing) {
     const t = world.getComponent(body, TransformComponent)!;
-    comp.riders.set(body, { dx: t.x - pt.x, dy: t.y - pt.y });
+    // It settles on the middle of its tile: a body that walks freely may have stepped on by a pixel only.
+    const at = tileToAnchor(tileOfAnchor(t.x, t.y));
+    comp.riders.set(body, { dx: t.x - pt.x, dy: t.y - pt.y, tx: at.x - pt.x, ty: at.y - pt.y });
     world.addComponent(body, new CarriedComponent(platform));
     const free = world.getComponent(body, FreeMovementComponent);
     if (free) free.isMoving = false;
@@ -59,14 +67,15 @@ export function startPlatformStep(world: World, platform: Entity, comp: Platform
 }
 
 /**
- * Keeps the riders on their platform: after the movement of the frame each rider stands where it stood on it, and when
- * the platform has stopped they are let go (they can walk again; the player's position is told to the game state).
+ * Keeps the riders on their platform: after the movement of the frame each rider stands where it stood on it (sliding to
+ * the middle of its tile if it stepped on off-centre, walking freely), and when the platform has stopped they are let go (they can walk again; the player's position is told to the game state).
  * Priority 310: after the MovementSystem (300), before entities inside entities follow theirs (320).
  */
 export class PlatformSystem extends System {
   public priority = 310;
 
-  public update(world: World, _delta: number): void {
+  public update(world: World, delta: number): void {
+    const settle = (SETTLE_SPEED * delta) / 1000;
     for (const [platform, t, comp] of world.view(TransformComponent, PlatformComponent)) {
       if (comp.riders.size === 0) continue;
       const moving = world.getComponent(platform, GridMovementComponent)?.isMoving ?? false;
@@ -75,6 +84,12 @@ export class PlatformSystem extends System {
         if (!rt || !world.isAlive(rider)) {
           comp.riders.delete(rider);
           continue;
+        }
+        at.dx += clampStep(at.tx - at.dx, settle);
+        at.dy += clampStep(at.ty - at.dy, settle);
+        if (!moving) {
+          at.dx = at.tx;
+          at.dy = at.ty;
         }
         rt.x = t.x + at.dx;
         rt.y = t.y + at.dy;
