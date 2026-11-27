@@ -1868,6 +1868,37 @@
       }
     },
     {
+      "id": "objects/lift",
+      "def": {
+        "version": 2,
+        "name": "Lift",
+        "tags": [],
+        "pivot": {
+          "x": 0.5,
+          "y": 1
+        },
+        "facing": "none",
+        "sheets": {
+          "sheet": {
+            "image": "sprites/objects/lift/sheet.png",
+            "frameWidth": 32,
+            "frameHeight": 32,
+            "margin": 0,
+            "spacing": 0
+          }
+        },
+        "clips": {},
+        "bindings": {},
+        "still": {
+          "sheet": "sheet",
+          "frame": 0
+        }
+      },
+      "files": {
+        "sheet": "graphics/sprites/objects/lift/sheet.png"
+      }
+    },
+    {
       "id": "objects/mart-door",
       "def": {
         "version": 2,
@@ -1975,6 +2006,37 @@
       },
       "files": {
         "sheet": "graphics/sprites/objects/pokeball/pokeball.png"
+      }
+    },
+    {
+      "id": "objects/raft",
+      "def": {
+        "version": 2,
+        "name": "Raft",
+        "tags": [],
+        "pivot": {
+          "x": 0.5,
+          "y": 1
+        },
+        "facing": "none",
+        "sheets": {
+          "sheet": {
+            "image": "sprites/objects/raft/sheet.png",
+            "frameWidth": 32,
+            "frameHeight": 32,
+            "margin": 0,
+            "spacing": 0
+          }
+        },
+        "clips": {},
+        "bindings": {},
+        "still": {
+          "sheet": "sheet",
+          "frame": 0
+        }
+      },
+      "files": {
+        "sheet": "graphics/sprites/objects/raft/sheet.png"
       }
     },
     {

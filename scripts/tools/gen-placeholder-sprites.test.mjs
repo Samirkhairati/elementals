@@ -28,6 +28,8 @@ describe('placeholder sprite generator', () => {
       'objects/door',
       'objects/flower',
       'objects/item-ball',
+      'objects/lift',
+      'objects/raft',
       'objects/sign',
     ])
   })

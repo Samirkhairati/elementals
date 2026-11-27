@@ -515,6 +515,44 @@ export const NPC_SCHEMES = {
   'npc-green': { name: 'NPC Green', primary: { hue: 120, sat: 0.85, light: 0.95 }, secondary: { hue: 40, sat: 0.9, light: 1 } },
 }
 
+/** A raft of planks lying flat on the water (a moving Platform carries what stands on it). */
+function drawRaft() {
+  const c = canvas(SIZE, SIZE)
+  for (let i = 0; i < 4; i++) {
+    const y0 = 3 + i * 7
+    rect(c, 2, y0, 29, y0 + 5, WOOD.m)
+    rect(c, 2, y0, 29, y0, WOOD.h)
+    rect(c, 2, y0 + 1, 29, y0 + 1, WOOD.l)
+    rect(c, 2, y0 + 5, 29, y0 + 5, WOOD.d)
+  }
+  // two cross beams with nails
+  for (const x of [7, 24]) {
+    rect(c, x, 3, x + 1, 29, WOOD.d)
+    for (let i = 0; i < 4; i++) put(c, x, 5 + i * 7, WOOD.dk)
+  }
+  outline(c)
+  return c
+}
+
+/** A lift's floor plate: a stone slab in a metal frame with rivets (the Platform of an elevator). */
+function drawLift() {
+  const c = canvas(SIZE, SIZE)
+  rect(c, 1, 1, 30, 30, STONE.d)
+  rect(c, 3, 3, 28, 28, STONE.m)
+  rect(c, 3, 3, 28, 3, STONE.l)
+  rect(c, 3, 3, 3, 28, STONE.l)
+  for (let y = 7; y <= 25; y += 6) rect(c, 6, y, 25, y, STONE.d)
+  for (const [x, y] of [[2, 2], [29, 2], [2, 29], [29, 29], [16, 2], [16, 29]]) put(c, x, y, GOLD.l)
+  // an arrow up and down in the middle
+  rect(c, 15, 10, 16, 21, GOLD.m)
+  for (let i = 0; i < 4; i++) {
+    rect(c, 15 - i, 10 + i, 16 + i, 10 + i, GOLD.m)
+    rect(c, 15 - i, 21 - i, 16 + i, 21 - i, GOLD.m)
+  }
+  outline(c)
+  return c
+}
+
 // ── asset table ─────────────────────────────────────────────────────────────────────────────────
 
 const objectMeta = (name, extra = {}) => ({
@@ -548,6 +586,8 @@ export function buildAssets(readPlayerSheet) {
   add('objects/chest', objectMeta('Chest'), { 'sheet.png': strip([drawChest(false), drawChest(true)]) })
   add('objects/item-ball', objectMeta('Item Ball'), { 'sheet.png': drawItemBall() })
   add('objects/door', objectMeta('Door'), { 'sheet.png': strip([drawDoor(false), drawDoor(true)]) })
+  add('objects/raft', objectMeta('Raft'), { 'sheet.png': drawRaft() })
+  add('objects/lift', objectMeta('Lift'), { 'sheet.png': drawLift() })
   add(
     'objects/flower',
     objectMeta('Flower', {

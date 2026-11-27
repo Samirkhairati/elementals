@@ -2,7 +2,7 @@
   "name": "pokecentre",
   "width": 12,
   "height": 10,
-  "schemaVersion": 10,
+  "schemaVersion": 11,
   "nodes": [
     {
       "id": "6bc219c2-d37d-49e0-a493-099a0c0eea7d",
@@ -840,6 +840,11 @@
               "x": 11,
               "y": 9
             },
+            "104": {
+              "tilesetId": "interior.png",
+              "x": 3,
+              "y": 9
+            },
             "106": {
               "tilesetId": "interior.png",
               "x": 3,
@@ -1027,6 +1032,94 @@
                             "y": 15,
                             "free": false,
                             "facing": "up",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3",
+          "type": "entity",
+          "name": "To the Behaviour Park",
+          "x": 272,
+          "y": 288,
+          "components": {
+            "Transform": {
+              "x": 272,
+              "y": 288,
+              "depth": 20
+            }
+          },
+          "children": [
+            {
+              "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3:event",
+              "type": "event",
+              "name": "Event",
+              "props": {
+                "states": [
+                  {
+                    "id": "b2eab844-febd-49f9-90c4-6f91b8e0f3ed",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "9b42e396-452d-4106-830e-8b1018619f1f",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-behaviours",
+                            "x": 17,
+                            "y": 9,
+                            "free": false,
+                            "facing": "down",
                             "fade": true
                           },
                           "out": {},

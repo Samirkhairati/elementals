@@ -1,9 +1,11 @@
 # Scenes, signals, behaviours and scripts: the plan
 
-Status: **phase 1 implemented** (event nodes, Areas detect, bodies collide, groups), and **typed variables** (schema 11). Phases 2–6 are open; each has a
+Status: **phase 1 implemented** (event nodes, Areas detect, bodies collide, groups), **typed variables** (schema 11) and
+**phase 2 implemented** except the Path edited by dragging points on the map (see below). Phases 3–6 are open; each has a
 GitHub issue (label `roadmap`), linked from the tracking issue "Scenes, signals, behaviours and scripts".
 Phase 1's demo is the **Trigger Gallery** map (`demo-triggers`: one signed station per event node, reached from the pad in
-the Pokécentre; rebuilt by `npm run demo:gallery`, `scripts/demos/trigger-gallery.mjs`).
+the Pokécentre; rebuilt by `npm run demo:gallery`, `scripts/demos/trigger-gallery.mjs`). Phase 2's is the **Behaviour
+Park** (`demo-behaviours`, the pad beside it in the Pokécentre; `npm run demo:behaviours`, `scripts/demos/behaviours.mjs`).
 
 The goal: everything a Pokémon-like game needs can be built **without code** (node settings, prefabs, event graphs),
 **reused** after a one-time setup (prefabs and scenes, script nodes in graphs), and **scripted in TypeScript** only for
@@ -120,6 +122,15 @@ trainer battled?", "which patrol point is next?"), and every graph written befor
 earlier the better.
 
 ## Phase 2: characters and behaviours
+
+Implemented: On Bump both ways and On Area Entered / Exited (`game/src/events/TriggerSystem.ts`), the Patrol, Follow,
+Sight and Platform nodes (`AIPathSystem`, `PlatformSystem`, `SightComponent`), the Approach and Emote commands, On
+Spotted, the Trainer prefab, terrain kinds named on the Terrain node with On Terrain (`shared/terrain.ts`), and the
+Behaviour Park demo. A patrol walks into a character standing on its path (a bump) and waits for them
+(`WAIT_FOR_CHARACTER_MS`) before it walks around, like an NPC of the GBA games. A platform's riders slide onto the middle
+of their tile, and a rider never steps into or out of the Areas of the platform it stands on (an elevator's On Enter does
+not fire again when it arrives). Still open: the Path's points are edited as a list in the Movement node (and drawn on
+the map), not yet dragged on the canvas like a shape's points.
 
 * **CharacterBody**: an entity that moves is a character; NPCs block the player and each other while walking, and
   push events (On Bump) both ways. Area-vs-Area overlap (**On Area Entered / Exited**) for moving Areas.

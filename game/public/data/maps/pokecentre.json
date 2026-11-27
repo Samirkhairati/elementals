@@ -242,7 +242,7 @@
         0,
         0,
         0,
-        0,
+        112,
         0,
         112,
         0,
@@ -712,6 +712,72 @@
                       "y": 15,
                       "free": false,
                       "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3",
+      "name": "To the Behaviour Park",
+      "x": 272,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 272,
+          "y": 288,
+          "depth": 20
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b2eab844-febd-49f9-90c4-6f91b8e0f3ed",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "9b42e396-452d-4106-830e-8b1018619f1f",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-behaviours",
+                      "x": 17,
+                      "y": 9,
+                      "free": false,
+                      "facing": "down",
                       "fade": true
                     },
                     "out": {},

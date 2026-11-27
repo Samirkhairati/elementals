@@ -21,6 +21,7 @@
     "maps:export": "node scripts/export-maps.mjs --write",
     "maps:check": "node scripts/export-maps.mjs --check",
     "demo:gallery": "node scripts/demos/trigger-gallery.mjs",
+    "demo:behaviours": "node scripts/demos/behaviours.mjs",
     "assets:sync": "node scripts/sync-assets.mjs --write",
     "assets:check": "node scripts/sync-assets.mjs --check",
     "assets:migrate": "node scripts/migrate-characters.mjs",

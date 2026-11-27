@@ -245,6 +245,9 @@ function galleryMap() {
 
 // ── the Pokécentre's pad ────────────────────────────────────────────────────────────────────────
 
+/** The pad replaced where it is, or added last: running the other demo script then leaves this pad's place alone. */
+const withPad = (children, padId, pad) => (children.some((c) => c.id === padId) ? children.map((c) => (c.id === padId ? pad : c)) : [...children, pad])
+
 function withGalleryPad(pokecentre) {
   const map = migrateMap(pokecentre).value
   const padId = idOf('pokecentre/pad')
@@ -253,7 +256,7 @@ function withGalleryPad(pokecentre) {
     Event: { states: [state('pokecentre/pad', 'Teleport', [['onEnter', { who: 'player' }, ['warp', { map: MAP_ID, x: 14, y: 15, facing: 'up', fade: true }]]])] },
   })
   const nodes = map.nodes.map((n) => {
-    if (n.type === 'group' && n.name === 'Entities') return { ...n, children: [...(n.children ?? []).filter((c) => c.id !== padId), pad] }
+    if (n.type === 'group' && n.name === 'Entities') return { ...n, children: withPad(n.children ?? [], padId, pad) }
     if (n.type === 'group' && n.name === 'room') {
       return { ...n, children: (n.children ?? []).map((c) => (c.type === 'tile' && c.name === 'furniture' ? { ...c, data: { ...c.data, [String(8 * map.width + 10)]: tile(3, 9) } } : c)) }
     }
