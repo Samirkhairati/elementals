@@ -497,7 +497,7 @@ export function validateGraph(graph: unknown, ctx: ValidationContext = {}, optio
     for (const extra of starts.slice(1)) add(extra.id, 'error', 'multiple-start', 'The graph has more than one Start node');
     if (ctx.hasArea === false) {
       for (const e of events) {
-        if (AREA_EVENT_TYPES.includes(e.type)) add(e.id, 'warning', 'needs-area', 'This node has no Area, so this never fires: add an Area node (Add Child Node › Area), or use the node\'s Fix button');
+        if (AREA_EVENT_TYPES.includes(e.type)) add(e.id, 'warning', 'needs-area', 'This node has no Area, so this never fires: press Add an Area, or add one with Add Child Node › Area');
       }
     }
   }

@@ -80,6 +80,11 @@ describe('validateEntity', () => {
     expect(codes({ ...good(), components: { ...good().components, Collider: 5 } })).toEqual(['error:bad-component'])
   })
 
+  it('an Area of painted tiles lists them in `areas` (not an unknown prop)', () => {
+    const areas = [{ id: 'a1', cells: [[0, 0], [1, 0]] }]
+    expect(validateEntity({ id: 'a', name: 'a', x: 16, y: 32, components: { Transform: { x: 16, y: 32 }, Area: { width: 64, height: 32, areas } } })).toEqual([])
+  })
+
   it('partial props are fine (defaults fill the gaps)', () => {
     expect(validateEntity({ id: 'a', name: 'a', x: 16, y: 32, components: { Transform: { x: 16, y: 32 }, Collider: { width: 32 } } })).toEqual([])
   })

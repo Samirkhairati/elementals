@@ -182,7 +182,7 @@ export const EVENT_NODE_DEFS: Record<string, CommandDef> = {
     description: 'The player presses a key while the state is active, wherever they stand.',
     icon: 'keyboard',
     params: [
-      { key: 'input', label: 'Key', kind: 'select', options: opts(['action', 'Action (Space / Enter / E / Z)'], ['cancel', 'Cancel (Escape / Backspace)']), help: 'Which of the game\'s keys. Pressed while the player can move (not during a cutscene or a dialogue).' },
+      { key: 'input', label: 'Key', kind: 'select', options: opts(['action', 'Action (Space / E / Z)'], ['cancel', 'Cancel (Escape / Backspace)']), help: 'Which of the game\'s keys. Pressed while the player can move (not during a cutscene or a dialogue).' },
       BLOCKS_FIELD,
     ],
     defaultParams: { input: 'action', blocks: true },
