@@ -56,6 +56,9 @@ import { loadedShaders } from "@/look/shaderManifest";
 import { MANIFEST_KEYS } from "@/data/gameData";
 import { INSTALLED_PLUGINS } from "@shared/plugins/index.ts";
 import { GAME_PLUGINS, PluginHost, eventBusPort, phaserScenes } from "@/plugins";
+import { ScriptHost, readAutoloads, readResourceIndex, readResourceRecords } from "@/scripting";
+import { projectRegistry } from "@/scripting/projectScripts";
+import { resourceKey } from "@/data/gameData";
 
 const FADE_MS = 250;
 
@@ -66,6 +69,7 @@ export interface GameDebugHandle {
   runtime: EventRuntime;
   triggers: TriggerSystem;
   plugins: PluginHost;
+  scripts: ScriptHost;
   spawn(defs: unknown[]): Entity[];
   switchMap(mapId: string, spawn?: SpawnAt): void;
 }
@@ -105,6 +109,8 @@ export class Game extends Scene {
   private looks: LookRuntime | null = null;
   /** The project's enabled plugins (game/src/plugins): their commands, conditions, systems and hooks. */
   private gamePlugins!: PluginHost;
+  /** The project's scripts (game/src/scripting): one instance per node with a Script, and the autoloads. */
+  private scripts!: ScriptHost;
 
   constructor() {
     super("Game");
@@ -183,6 +189,21 @@ export class Game extends Scene {
     this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins) });
     this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem });
 
+    // Scripts: after the plugins, before the first map, so the autoloads exist and the scripts of the map start with it.
+    this.spatialSystem.setTerrain((col, row) => this.mapSystem.terrain.kindAt(col, row));
+    const resources = new Map(readResourceIndex(this.cache.json.get(MANIFEST_KEYS.resources)).map((id) => [id, readResourceRecords(this.cache.json.get(resourceKey(id)))] as const));
+    this.scripts = new ScriptHost({
+      world: this.world,
+      runtime: this.runtime,
+      registry: projectRegistry,
+      triggers: this.triggerSystem,
+      terrainAt: (col, row) => this.mapSystem.terrain.kindAt(col, row),
+      resources,
+      autoloads: readAutoloads(this.cache.json.get(MANIFEST_KEYS.autoloads)),
+    });
+    this.scripts.activate();
+    this.world.addSystem(this.scripts.system);
+
     // Wire up events
     this.switchMap = this.switchMap.bind(this);
     this.handleResize = this.handleResize.bind(this);
@@ -253,6 +274,7 @@ export class Game extends Scene {
       this.input.off('pointerdown');
       this.triggerSystem?.detach();
       this.gamePlugins?.destroy();
+      this.scripts?.destroy();
       this.runtime?.destroy();
       this.world?.destroy();
       this.looks?.destroy();
@@ -519,6 +541,7 @@ export class Game extends Scene {
       runtime: this.runtime,
       triggers: this.triggerSystem,
       plugins: this.gamePlugins,
+      scripts: this.scripts,
       spawn: (defs) => {
         const result = hydrateMapEntities(this.world, defs);
         this.runtime.markDirty();

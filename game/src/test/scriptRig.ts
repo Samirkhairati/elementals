@@ -1,0 +1,113 @@
+// A rig for the scripting tests: the event rig plus movement, routes, platforms, triggers and a ScriptHost, with a map made of
+// a wall predicate and a terrain function, and the collision stub the other system tests use.
+import { commandsToGraph, getCommandDef, type Command, type EventState, type GraphNode } from "@shared/engine/index.ts";
+import type { ResourceRecord, ScriptDef } from "@shared/script/index.ts";
+import { makeRig, flush, type Rig } from "./rig";
+import { SpatialSystem } from "@/ecs/systems/SpatialSystem";
+import { MovementSystem } from "@/ecs/systems/MovementSystem";
+import { RouteSystem } from "@/ecs/systems/RouteSystem";
+import { PlatformSystem } from "@/ecs/systems/PlatformSystem";
+import { TriggerSystem } from "@/events/TriggerSystem";
+import { settingsStore } from "@/core/SettingsStore";
+import { gameState } from "@/core/GameState";
+import type { CollisionSystem } from "@/world/CollisionSystem";
+import { ScriptHost } from "@/scripting/ScriptHost";
+import { ScriptRegistry } from "@/scripting/registry";
+import { ScriptErrors } from "@/scripting/errors";
+import type { AutoloadEntry } from "@/scripting/data";
+
+export interface ScriptRigOptions {
+  /** Scripts by id. */
+  scripts?: Record<string, ScriptDef>;
+  autoloads?: AutoloadEntry[];
+  resources?: Map<string, readonly ResourceRecord[]>;
+  /** Tiles the map's collision blocks. */
+  wall?: (col: number, row: number) => boolean;
+  /** The kind of ground of a tile. */
+  terrain?: (col: number, row: number) => string;
+  /** The host is made but not activated (a test that wants to do it itself). */
+  manual?: boolean;
+  /** A player far from everything: the TriggerSystem looks at events only while there is one. */
+  player?: boolean;
+}
+
+export function makeScriptRig(options: ScriptRigOptions = {}) {
+  const rig = makeRig();
+  settingsStore.tileBasedMovement = true;
+  gameState.setInputLocked(false);
+  const wall = options.wall ?? (() => false);
+  const terrain = options.terrain ?? (() => "");
+  const tileOf = (x: number, y: number) => ({ col: Math.floor(x / 32), row: Math.floor((y - 1) / 32) });
+  const collision = {
+    isWalkable: (x: number, y: number, ignoreTiles = false) => {
+      const t = tileOf(x, y);
+      return ignoreTiles || !wall(t.col, t.row);
+    },
+    shapesBlockMove: () => false,
+    setMap: () => {},
+  } as unknown as CollisionSystem;
+  const spatial = new SpatialSystem(collision);
+  spatial.setTerrain(terrain);
+  const movement = new MovementSystem(spatial);
+  const triggers = new TriggerSystem(rig.runtime);
+  triggers.setTerrain(terrain);
+  rig.world.addSystem(spatial);
+  rig.world.addSystem(new RouteSystem());
+  rig.world.addSystem(movement);
+  rig.world.addSystem(new PlatformSystem());
+  rig.world.addSystem(triggers);
+  rig.runtime.ops.setStepQuery(spatial);
+
+  const registry = new ScriptRegistry();
+  for (const [id, def] of Object.entries(options.scripts ?? {})) registry.register(id, def);
+  const errors = new ScriptErrors();
+  errors.log = () => {};
+  const host = new ScriptHost({ world: rig.world, runtime: rig.runtime, registry, triggers, terrainAt: terrain, resources: options.resources, autoloads: options.autoloads, errors, warn: (m) => rig.warnings.push(m) });
+  rig.world.addSystem(host.system);
+  if (!options.manual) host.activate();
+
+  const scriptRig = {
+    ...rig,
+    registry,
+    errors,
+    host,
+    spatial,
+    triggers,
+    /** Runs `n` frames of `ms` (the world updates, promises settle). */
+    async frames(n = 1, ms = 16) {
+      for (let i = 0; i < n; i++) {
+        rig.world.update(ms);
+        await flush();
+      }
+    },
+    /** Frames until `done()` holds (at most `max`). */
+    async until(done: () => boolean, max = 600) {
+      for (let i = 0; i < max && !done(); i++) await scriptRig.frames(1);
+    },
+    dispose() {
+      host.destroy();
+      triggers.detach();
+      movement.destroy(rig.world);
+      gameState.setInputLocked(false);
+    },
+  };
+  if (options.player) scriptRig.addPlayer(40, 40);
+  return scriptRig;
+}
+
+export type ScriptRig = ReturnType<typeof makeScriptRig>;
+export type { Rig };
+
+let n = 0;
+
+/** An event node of `type` (its defaults, then `params`) leading into `commands`. */
+export function when(type: string, params: Record<string, unknown>, commands: Command[]): GraphNode[] {
+  const id = `sw${++n}`;
+  const graph = commandsToGraph(commands, () => id, { layout: false });
+  return graph.nodes.map((node) => (node.type === "start" ? { ...node, type, params: { ...(getCommandDef(type)?.defaultParams ?? {}), ...params } } : node));
+}
+
+/** A state made of event nodes and what they lead to. */
+export function nodes(...entries: GraphNode[][]): EventState {
+  return { id: `ss${++n}`, name: "S", conditions: [], graph: { nodes: entries.flat(), frames: [] }, solid: null, appearance: {} };
+}

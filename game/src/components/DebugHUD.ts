@@ -1,6 +1,7 @@
 import { Scene, GameObjects } from 'phaser';
 import { settingsStore } from '@/core/SettingsStore';
 import { gameState } from '@/core/GameState';
+import { scriptErrors } from '@/scripting/errors';
 
 // The debug text is kept small so it covers little of the view (the font's native line is 72).
 const FONT_SIZE = 16;
@@ -70,6 +71,13 @@ export class DebugHUD {
         }
 
         lines.push(`Movement: ${settingsStore.tileBasedMovement ? 'Tile-Based' : 'Continuous'} (Press 'T' to toggle)`);
+
+        // Errors of project scripts (caught per call; the game goes on): the last few
+        const problems = scriptErrors.list();
+        if (problems.length > 0) {
+            lines.push(`Script errors: ${problems.length}`);
+            for (const p of problems.slice(-3)) lines.push(`${p.script}: ${p.where}: ${p.message}`.slice(0, 64) + (p.count > 1 ? ` x${p.count}` : ''));
+        }
 
         this.text.setText(lines.join('\n'));
         

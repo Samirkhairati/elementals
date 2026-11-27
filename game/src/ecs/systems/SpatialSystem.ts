@@ -11,6 +11,7 @@ import { settingsStore } from "@/core/SettingsStore";
 import { platformCovers } from "./PlatformSystem";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { CollisionSystem } from "@/world/CollisionSystem";
+import { WalkOnComponent } from "../components/WalkOnComponent";
 import { isUsableShape, pointInShape, shapeBlocksMove, translatePoints } from "@shared/collisionShapes.ts";
 
 /** The world-space polygon of a solid polygon collider, or null for a box / an unusable shape. */
@@ -47,6 +48,8 @@ export class SpatialSystem extends System {
   public priority = 100;
   private collisionSystem: CollisionSystem;
   private currentWorld: World | null = null;
+  /** The kind of ground of a tile (the map's Terrain kinds): what `WalkOnComponent` is matched against. */
+  private terrainAt: ((col: number, row: number) => string) | null = null;
 
   constructor(collisionSystem?: CollisionSystem) {
     super();
@@ -59,6 +62,20 @@ export class SpatialSystem extends System {
     }
   }
 
+  /** Tells the kind of ground of each tile, so an entity that may walk on a kind (`WalkOnComponent`) can step onto it. */
+  public setTerrain(fn: ((col: number, row: number) => string) | null): void {
+    this.terrainAt = fn;
+  }
+
+  /** Whether the map's tile collision does not stop `entity` here: it may walk on this tile's terrain kind. */
+  private mayWalkOn(world: World, entity: Entity | undefined, x: number, y: number): boolean {
+    if (entity === undefined || !this.terrainAt) return false;
+    const walkOn = world.getComponent(entity, WalkOnComponent);
+    if (!walkOn || walkOn.kinds.size === 0) return false;
+    const tile = GAME_CONSTANTS.TILE_SIZE;
+    return walkOn.kinds.has(this.terrainAt(Math.floor(x / tile), Math.floor((y - 1) / tile)));
+  }
+
   public update(world: World, _delta: number): void {
     this.currentWorld = world;
   }
@@ -67,7 +84,7 @@ export class SpatialSystem extends System {
     const world = worldOverride ?? this.currentWorld;
 
     // 1. Static tilemap collision (a platform standing still may open its tiles: a bridge over water)
-    if (!this.collisionSystem.isWalkable(x, y) && !(world && this.platformFloor(world, x, y))) {
+    if (!this.collisionSystem.isWalkable(x, y) && !(world && (this.platformFloor(world, x, y) || (this.mayWalkOn(world, ignoreEntityId, x, y) && this.collisionSystem.isWalkable(x, y, true))))) {
       return false;
     }
 

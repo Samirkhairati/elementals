@@ -156,6 +156,14 @@ export interface EntityOptions {
   sight?: Record<string, unknown>;
   /** Schema 9 states (`state(...)`, migrated) or current ones. */
   states?: Array<EventState | LegacyTriggerState>;
+  /** A project script runs on it (the Script component: its id and the values of its exported properties). */
+  script?: { script: string; props?: Record<string, unknown> };
+  /** Groups the node is in. */
+  groups?: string[];
+  /** Display name (default: the id). */
+  name?: string;
+  /** Editor id of the entity it sits in. */
+  parent?: string;
   tag?: string;
 }
 
@@ -171,7 +179,9 @@ export function makeEntityDef(o: EntityOptions = {}): EngineEntity {
   if (o.movement) components.Movement = createDefaultComponent("Movement", o.movement);
   if (o.sight) components.Sight = createDefaultComponent("Sight", o.sight);
   if (o.states) components.Event = { states: o.states };
-  return migrateEntity({ id, name: id, x, y, ...(o.tag ? { groups: [o.tag] } : {}), components }).value;
+  if (o.script) components.Script = { script: o.script.script, props: o.script.props ?? {} };
+  const groups = [...(o.tag ? [o.tag] : []), ...(o.groups ?? [])];
+  return migrateEntity({ id, name: o.name ?? id, x, y, ...(groups.length > 0 ? { groups } : {}), ...(o.parent ? { parent: o.parent } : {}), components }).value;
 }
 
 /** A World + EventRuntime with fake UI / maps and the test sprite registry. */
