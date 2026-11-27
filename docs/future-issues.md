@@ -121,17 +121,31 @@ Left for later:
   (`ParentFollowSystem`), but the editor's drag of a child entity does not show the parent's later moves until export.
 - **Pictures attached to one entity across several image layers** draw above it in file order (layers are exported top
   first), not strictly in the tree's draw order; rare (one entity's sprites are normally one run).
-- **Signals have no payload yet**: a listener cannot target "the body that entered" or "the sender" (needs a new
-  `CommandTarget`), and signals do not cross maps.
+- **Signals carry no data and do not cross maps**: the body that entered is the run's `other` target (schema 10), but a
+  signal has no payload (a value, a message) and a listener cannot name the sender separately from `other`.
 - **An entity row's eye is editor-only** (as before schema 6), while a hidden Node hides its sprites in the game too;
   to start an entity hidden, turn off its AnimatedSprite's eye. Worth unifying once maps rely on it.
 - **A plain Node's anchor has a drag handle only while it is the active node**; entities can always be grabbed.
 
 
+## Event nodes (schema 10)
+
+- **Wandering NPCs stand still while movement is continuous** (the default here): `AIWanderSystem` only runs in tile-based
+  mode (there is a test for it). A Move Route on an On Timer works in both modes (the Trigger Gallery's walker does that);
+  a free-movement wander would make Wander useful again.
+- **The TriggerSystem looks at every active event node every frame** (one index per update, then a pass per kind). Fine for
+  a map of a few hundred entities; a big map with many While Inside / On Near nodes would want a spatial index of the Areas.
+- **On Near is a square around the Areas' box** and line of sight is tile-based (a solid thing on a tile hides it); a
+  trainer that sees only straight ahead (a cone or a line in its facing) is a phase-2 node or a setting.
+- **An Area's box is resized on the map only when the entity has no body**: the handles resize the StaticBody when there
+  is one, so an NPC's talk Area larger than its body is edited by selecting the Area node (collision tools) or in Properties.
+- **On Input knows Action and Cancel only**: the game has no input map yet (named actions, rebinding), so custom keys
+  (menu, run) cannot start events.
+
 ## Plugins
 
 - **Plugins cannot add map node types or entity components yet**: a plugin's data lives in its collections and its event
-  commands. A wild-encounter zone or a "trainer sees you" component would need `NODE_TYPES` / the seven-component bag to
+  commands (and their own event nodes, `TriggerSystem.fire`). A wild-encounter zone or a "trainer sees you" component would need `NODE_TYPES` / the six-component bag to
   accept namespaced plugin types (and the exporter / `expand.ts` to pass them to the plugin).
 - **The `encounters` map layer is creature-specific core data**: it belongs to the Creatures plugin. Move it there once
   plugins can add node types (keep reading old maps).

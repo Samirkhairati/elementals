@@ -9,27 +9,36 @@ disagree, fix the types first, then this document.
 
 ## 1. Entities and components
 
-An entity is a bag of components. A map holds a list of entities. There are **seven** components; each one
+An entity is a bag of components. A map holds a list of entities. There are **six** components; each one
 answers one question about the entity:
 
 | Component | Question it answers | Replaces (schemaVersion 1) |
 |---|---|---|
 | **Transform** | Where is it, and what draws on top of what? | Transform |
 | **Sprite** | What does it look like (and how does it animate)? | SpriteView + CharacterAnimation |
-| **Collider** | What space does it occupy / what area does it cover? | Collider |
-| **Area** | Where do its events trigger, when that is not its Collider? (a box like the Collider's) | — (new in schema 7) |
+| **Collider** | What space does its body occupy (what blocks movement)? | Collider |
+| **Area** | Where does it detect others (who steps in or out, who presses Action at it)? | — (new in schema 7) |
 | **Movement** | Does it move, and who drives it? | GridMovement + FreeMovement + PlayerControl + AIWander |
-| **Event** | What happens when the player interacts with it? | Interactable |
-| **Tag** | Free-form label for lookups (`npc`, `chest`) | Tag |
+| **Event** | What happens, and when (event nodes start its graphs)? | Interactable |
+
+Since schema 10 a node's **groups** (`node.groups`, Godot's groups: `npc`, `guards`, `walker`) replace the old `Tag` component;
+event nodes count "someone in a group" by them (Properties › Groups in the editor; `groupsInTree` lists the map's groups).
+`migrateEntity` turns a Tag's value into a group.
+
+**Areas detect, StaticBodies only block** (schema 10). On Interact / On Enter / On Exit / While Inside / On Near use the
+entity's Areas only, never its body; the body (a solid Collider) stops movement and gives **On Bump**. A non-solid Collider
+of an older map becomes an Area, and an event that is about places gets an Area (the body's shape, or one tile) when it
+is migrated, so old maps behave as before.
 
 **In a map (schema 7) the components are nodes** of the entity, as in Godot (`shared/sceneEntity.ts`, docs/node-tree-plan.md):
-the entity node keeps `Transform`, `Tag` and unknown components in its `components`; **AnimatedSprite** is the Sprite,
-**StaticBody** + CollisionShape the solid Collider, **Area** + CollisionShape the Area (or, without a body, a non-solid
-Collider), **Wander** / **PlayerController** / **Mover** the Movement (`controller` wander / player / none) and **Event** the Event.
+the entity node keeps `Transform` and unknown components in its `components`; **AnimatedSprite** is the Sprite,
+**StaticBody** + CollisionShape the Collider, **Area** + CollisionShape the Area, **Wander** / **PlayerController** /
+**Mover** the Movement (`controller` wander / player / none) and **Event** the Event.
 An entity holds one of each (one movement node). Code that wants the bag reads `componentsOfEntity` / `engineEntityOf` (the game,
 the exporter, the database) or `entityView` (the editor's entity code); writes go through `entityWithComponents`. In the game
-`triggerArea` (`game/src/events/footprint.ts`) is the Area when there is one, else the Collider. An entity may have several
-Area nodes, each of painted tiles and shapes; those export as `areas` and are tested exactly (`triggerCovers`), see docs/maps.md "Entity Areas".
+`triggerArea` (`game/src/events/footprint.ts`) is the Area; an entity without one is never found by the event nodes about places
+(the editor warns `needs-area` and offers **Add an Area**). An entity may have several Area nodes, each of painted tiles and
+shapes; those export as `areas` and are tested exactly (`triggerCovers`), see docs/maps.md "Entity Areas".
 
 ### Why the old set was confusing
 * *SpriteView vs CharacterAnimation*: one drew a single frame, the other picked animations by name.
@@ -57,10 +66,10 @@ component nodes; every Node has an anchor, and moving or turning one carries wha
   collision shape (`SpatialSystem.canMove` / `stepBlocked`); an entity's own movement still uses its 16 × 4 feet box.
 * Sprite is drawn with its pivot (asset `pivotX/pivotY`, default bottom-centre) on the anchor, then shifted
   by the Sprite `offsetX/offsetY`.
-* **One kind of entity.** There is no tile entity and free entity: an entity's *area* is its Collider box (a rect, any size 1-4096 px,
-  bottom-centred on the anchor and shifted by `offsetX/offsetY`), or one tile when it has no Collider (`entityAreaLocal` in
-  `editor/src/lib/entityVisuals.ts`). The author resizes it on the map (eight handles on the selected entity, `KonvaEntityResize`,
-  maths in `lib/entityResize.ts`; an entity without a Collider gets a non-solid one, which is what it behaves like in the game) and
+* **One kind of entity.** There is no tile entity and free entity: an entity's *box* is its Collider box (a rect, any size 1-4096 px,
+  bottom-centred on the anchor and shifted by `offsetX/offsetY`), else its Area box (a trigger zone has only an Area), else one tile
+  (`entityAreaLocal` / `resizedComponent` in `editor/src/lib/entityVisuals.ts`). The author resizes it on the map (eight handles on the
+  selected entity, `KonvaEntityResize`, maths in `lib/entityResize.ts`; they resize the body, or the Area when there is no body) and
   the top-toolbar magnet (`snapToGrid`) snaps it the way it snaps pictures: on, the edges of the area land on grid lines
   (`snapImageAnchor` on the grid in force, `lib/entitySnap.ts`), so the default one-tile area lands on the tile anchor
   (`x = col*32+16`, `y = (row+1)*32`); off, on whole pixels. Placing, dragging and resizing all use this rule; the inspector's numbers never snap.
@@ -90,7 +99,8 @@ its first step, `migrateFlatMap`, brings older maps to the schema 5 shape. Rules
 | `SpriteView` + `CharacterAnimation` | `Sprite`. `asset`: `characterKey` -> `characters/<key>`; else texture `<key>-walk` / `<key>-run` -> `characters/<key>`; any other texture -> `objects/<texture>`. `facing` = `CharacterAnimation.direction` (else Grid/FreeMovement direction, else `down`). `frame`, `flipX`, `visible` kept; `alpha` -> `opacity`; numeric `tint` -> `#rrggbb` (white = none). `originX/Y` and `movementType` are dropped. |
 | `GridMovement`, `FreeMovement`, `PlayerControl`, `AIWander` | `Movement`. `controller`: PlayerControl -> `player`, else AIWander -> `wander`, else `none`. `speed`: AIWander's own speed for `wander`, else Grid/FreeMovement speed (default 100). Wander radius/interval come from AIWander. `isMovementLocked` is dropped. |
 | `Interactable` | `Event` with one state. `on_step` -> trigger `playerEnter`, anything else -> `interact`. Commands, in this order and only when set: `message` -> `showText`; `targetMap` -> `warp` (`targetX/targetY` are tile coordinates, a trailing `.json` is removed from the map id); `eventKey` -> `emit`. |
-| `Transform`, `Collider`, `Tag`, unknown components | kept untouched. A missing `Transform` is created from `entity.x/y`; if both exist the Transform position wins and `entity.x/y` follow it. |
+| `Transform`, `Collider`, unknown components | kept untouched. A missing `Transform` is created from `entity.x/y`; if both exist the Transform position wins and `entity.x/y` follow it. |
+| `Tag` (schema 10) | its value becomes one of the entity's `groups`. A non-solid `Collider` becomes an `Area`. |
 
 Generated ids (state, commands) are deterministic (`deterministicId(entityId/...)`), so exporting the same legacy map
 twice gives byte-identical output and `npm run maps:check` has no spurious drift. Existing user data is never
@@ -129,21 +139,38 @@ animation to create. `buildSpriteManifest(assets)` produces `data/sprites.json`
 ## 3. Events
 
 An **Event** component holds **states** (RPG Maker calls them pages). The active state is the *last* state whose
-conditions all hold. A state has: conditions, a trigger, optional appearance override, and a **node graph**
-(`graph`) that runs when it is triggered.
+conditions all hold. A state has: conditions, optional appearance override, and a **node graph** (`graph`) whose
+**event nodes** say when it runs.
 
-* Start kinds (`trigger`, schemaVersion 5, see event-triggers-proposal.md): `interact`, `playerEnter`, `playerLeave`, `playerNear`,
-  `eventEnter`, `eventLeave`, `onActive`, `timer`, `mapEnter`, `mapLeave`. Settings on the state: `blocks` (cutscene or background; each
-  kind has a default), `range`, `mustFace`, `lineOfSight`, `interval`, `priority`. Old names are upgraded on load by `upgradeLegacyTrigger`
-  (`shared/engine/triggers.ts`): `action` -> `interact`, `playerTouch` -> `playerEnter`, `eventTouch` -> `eventEnter`, `autorun` -> `onActive`
-  (blocks, `repeat`), `parallel` -> `onActive` (background, `repeat`). `repeat` exists only for those migrated states; new ones loop in the graph.
+* **Event nodes** (schema 10, `shared/engine/eventNodes.ts`, the "When" category of the palette, `entry: true` in the catalog) start
+  the graph: each one starts its own run along its wires, so one state can react to several things (talk to it, and every 3 s, and
+  when a switch turns on). Runs are keyed per (entity, event node): the same node does not start twice at once, two different ones
+  can. The fourteen: **On Interact** (Action at one of its Areas: `range` = reach, `mustFace`, `side`, `face` = turn to the player),
+  **On Enter** / **On Exit** / **While Inside** (someone steps into / out of one of its Areas, or stays in it every `interval` s;
+  `who` = player / character / any / a `group`, `area` = one Area or all), **On Near** (the player comes within `range` tiles of its
+  Areas, once per approach, optionally with a `lineOfSight`), **On Bump** (someone walks into its body), **On Timer** (after
+  `interval` s, `repeat`), **On Input** (Action or Cancel pressed anywhere while the player can move), **On Animation** (its sprite
+  finishes `clip`, or shows `frame`), **On Game State** (`conditions` become true, on the false → true edge), **On Activated** (the
+  state becomes active; `repeat` = the old autorun / parallel), **On Map Enter**, **On Map Leave** (the warp waits for it) and
+  **On Signal** (`signal`, `from`). Every one has `blocks` ("Lock the player": a cutscene, one at a time, or a background run) and
+  most a `priority` (several could start from one key press or one step: the highest wins, then the nearest).
+  `AREA_EVENT_TYPES` are the ones about places; without an Area they never fire and validation warns `needs-area`.
+  A state with no event node never runs (warning `no-event-node`). Plugins add their own (`myPlugin.onSomething`) and start them
+  with `TriggerSystem.fire`.
+* Command targets: `'self'`, `'player'`, `'other'` (whoever started the run: the one who stepped in, bumped, or the player who
+  interacted; else the player) or `{ entity: <editor id> }`.
+* Before schema 10 a state had one start kind (`trigger`: `interact`, `playerEnter`, `playerLeave`, `playerNear`, `eventEnter`,
+  `eventLeave`, `onActive`, `timer`, `mapEnter`, `mapLeave`, `signal`) and its settings (`blocks`, `range`, ...) on the state, and the graph
+  began at a `start` node. `migrateEntity` (`triggerToEventNode`) replaces that `start` with the matching event node (same id and
+  place, the settings as its params); a solid `playerEnter` also gets an **On Bump** (walking into a solid door used to count as
+  entering it). Older names (`action`, `playerTouch`, `autorun`, `parallel`, ...) are upgraded first by `upgradeLegacyTrigger`
+  (`shared/engine/triggers.ts`). Common events keep their `start` node.
 * Conditions: `switch`, `variable`, `stage`, `selfSwitch`, `hasItem`. A `stage` condition compares the stage's current value with
   another value of the same stage by the ORDER of the stage's values (`>=` "Found" holds from Found onwards).
-* Targets (`CommandTarget`): `'self'`, `'player'` or `{ entity: <editor id> }`.
-* The graph (schemaVersion 4): `EventGraph { nodes, frames }`. A node is `{ id, type, params, out, x, y }`: a
-  command from the catalog (or the structural `start` / `end` / `junction`), its canvas position, and `out`, a map
-  from output port to the id of the next node. Every graph has exactly one `start`; a port with no wire ends the
-  run. `conditional` has ports `then` / `else`, `showChoices` one port per option (+ `cancel`), `branchStage` one per
+* The graph (schemaVersion 4): `EventGraph { nodes, frames }`. A node is `{ id, type, params, out, x, y }`: an
+  event node or a command from the catalog (or the structural `start` / `end` / `junction`), its canvas position, and `out`, a map
+  from output port to the id of the next node. A state's graph starts at its event nodes (a common event's at its one `start`,
+  `normalizeGraph(raw, idFn, { requireStart: true })`); a port with no wire ends the run. `conditional` has ports `then` / `else`, `showChoices` one port per option (+ `cancel`), `branchStage` one per
   chosen stage value (+ `default`); every other command has a single `next` port. A loop is a wire back to an
   earlier node (validation rejects a loop that never waits). `frames` are comment boxes, ignored by the game.
   Before schemaVersion 4 a state stored a command TREE (`commands`, with nested `branches`); it is converted on
@@ -219,10 +246,10 @@ Game implementation notes (where the runtime is more specific than the catalog; 
 * `warp`: same map = teleport (no reload); other map = load it, which cancels every running event (commands after the warp do not run). A fade
   is faded back in on the new map. Unknown maps are skipped with a warning.
 * An event with no active state is hidden and not solid. State overrides are applied when the active state changes, so a `changeSprite` lasts until then.
-* Trigger rules (`interact` lookup order and range, enter/leave on step end/bump, `onActive` / `timer` / `playerNear`, map enter/leave) are listed in game-runtime.md.
+* Event node rules (On Interact lookup order and reach, enter / exit on step end, bumps, timers, On Near, map enter / leave) are listed in game-runtime.md.
 
-Defaults for convenience (prefabs, `shared/engine/prefabs.ts`): NPC (wanders optionally, one action state with `showText`), Sign,
-Chest (two states + self switch A), Door/Warp (`playerEnter` + `warp`), Trigger Zone (non-solid `playerEnter`),
+Defaults for convenience (prefabs, `shared/engine/prefabs.ts`): NPC (wanders optionally, On Interact + `showText`, group `npc`), Sign,
+Chest (two states + self switch A), Door/Warp (an Area, On Enter + `warp`), Trigger Zone (an Area, On Enter),
 Item Ball (`giveItem`, then hidden by state 2), Trainer (placeholder `creatures.startBattle`). Prefabs use the sprite assets
 `characters/player`, `objects/sign`, `objects/chest` (frame 1 = open) and `objects/item-ball`; without those assets the
 entity simply has no graphic until one is picked. `instantiatePrefab(prefab, { x, y })` gives fresh entity/state/command ids.
@@ -231,8 +258,8 @@ entity simply has no graphic until one is picked. `instantiatePrefab(prefab, { x
 * Every placed thing is visible and legible on the canvas: real sprite preview, a clear footprint
   (collider) outline, a label on hover/selection, an icon badge for entities with an Event or Movement,
   distinct colours for solid colliders vs trigger zones, handles only on the selected entity.
-* One kind of entity: its area is its Collider box (one tile without a Collider). On the map the magnet snaps placing, dragging and
-  resizing (the area's edges land on grid lines; off, whole pixels); the handles on the selected entity resize the area. The inspector's
+* One kind of entity: its box is its Collider box, else its Area box (one tile without either). On the map the magnet snaps placing,
+  dragging and resizing (the box's edges land on grid lines; off, whole pixels); the handles on the selected entity resize the box. The inspector's
   numbers (position, collider) take any value and the collider diagram snaps to 4px (Shift = single pixels). New entities come from
   right-click › Entity › New / Prefab (the Scene panel and the map), and are placed with the same snapping. Duplicate and paste put
   the copy one whole tile down-right, so an entity on the grid stays on it.
@@ -257,20 +284,19 @@ entity simply has no graphic until one is picked. `instantiatePrefab(prefab, { x
 
 ## Signals (`shared/engine/signals.ts`)
 
-Godot-style signals connect what happens to one entity with events of another. A state whose start (`trigger`) is
-`signal` names the signal (`signal`) and who must send it (`signalFrom`: `'self'`, an entity's editor id, or absent for
-anyone). Two signals are built in: an entity with an Area (an Area node with a CollisionShape; alone it exports as a
-Collider that is not solid, which counts too, `hasSignalArea`) sends `body_entered` / `body_exited` when the player or
-another character steps into / out of it. Any other name is sent by the `emitSignal` command. In the editor the
+Godot-style signals connect what happens to one entity with events of another. An **On Signal** event node names the
+signal (`signal`) and who must send it (`from`: `'self'`, an entity's or an Area's editor id, or empty for anyone; before
+schema 10 a state's `signal` start with `signalFrom`). Two signals are built in: an entity with an Area (an Area node with
+a CollisionShape, `hasSignalArea`) sends `body_entered` / `body_exited` when the player or another character steps into /
+out of it. Any other name is sent by the `emitSignal` command. In the editor the
 **Signals** card of the Properties panel lists what an entity sends, the states connected to each signal (click to open
-the event), and **Connect** adds a `signal` state to the entity chosen to react. The "When" picker offers
-**Signal is received** with a signal picker (built-in names, names sent or heard on the map, or a new one) and a sender
-picker. Each Area of a Node with several Areas (or with an Area of painted tiles or several shapes, see `areas` in
+the event), and **Connect** adds a state with an On Signal node to the entity chosen to react. The On Signal node has a signal
+picker (built-in names, names sent or heard on the map, or a new one) and a sender picker. Each Area of a Node with several Areas (or with an Area of painted tiles or several shapes, see `areas` in
 `shared/engine/triggerAreas.ts`) sends its own `body_entered` / `body_exited`: the game passes the Area's node id along
-(`via`) and a state whose `signalFrom` is that id hears only that Area, while one listening to the entity hears them all
-(`stateHearsSignal`, `signalAreasOf`). The Signals card lists the pair of each Area on the Node and, on an Area node,
-just its own pair; the sender picker offers "Node › Area". In the game the TriggerSystem dispatches them (docs/game-runtime.md). Not there yet: the sender as a command
-target ("the body that entered"), and signals across maps.
+(`via`) and an On Signal node whose `from` is that id hears only that Area, while one listening to the entity hears them all
+(`nodeHearsSignal`, `signalAreasOf`). The Signals card lists the pair of each Area on the Node and, on an Area node,
+just its own pair; the sender picker offers "Node › Area". In the game the TriggerSystem dispatches them (docs/game-runtime.md); the
+body that entered is the run's `other` target. Not there yet: signals across maps.
 
 ## Entities inside entities
 
@@ -278,6 +304,6 @@ An entity can hold sprites and other entities (any node the placement rules allo
 entity it sits in (`EngineEntity.parent`, the image object property `parent`), and the game keeps their offset from it:
 they move by however much it moves, turn around its anchor when its sprite turns and hide while it is hidden
 (`ParentFollowSystem`, `world/attachedImages.ts`). A child entity still moves on its own on top of that. Plain Nodes
-stay baked into the scenery (their visibility, z, opacity and look fold into the sprites inside them); give a Node a tag
-(or any component) and it becomes an entity whose contents travel with it. The eye of an entity row hides it in the
+stay baked into the scenery (their visibility, z, opacity and look fold into the sprites inside them); give a Node any
+component and it becomes an entity whose contents travel with it. The eye of an entity row hides it in the
 editor only; whether it starts shown in the game is its AnimatedSprite's eye.

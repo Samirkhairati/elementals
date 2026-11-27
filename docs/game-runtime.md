@@ -30,9 +30,10 @@ How the game (`game/src`) runs the data the editor writes. The data contract is 
 | Transform | `TransformComponent` (+ always an `EntityInfoComponent` with the editor id/name, used by `{entity: id}` targets and self switches) |
 | Sprite | `SpriteComponent` + `AnimatorComponent` (the character's v2 definition, facing, mode, explicit clip, `animSpeed`). Empty asset = no graphic; unknown asset = warning and no graphic |
 | Collider | `ColliderComponent` (32x32 default, bottom-centred on the anchor + offsets; the top edge is exclusive in `SpatialSystem`) |
-| Movement | `GridMovement`; `player` adds `FreeMovement` + `PlayerControl{canRun}`; `wander` adds `AIWander` |
+| Movement | `GridMovement`; `player` adds `FreeMovement` + `PlayerControl{canRun}`; `wander` adds `AIWander` (wanders only while movement is tile-based; a Move Route works in both modes) |
 | Event | `EventComponent` (states, authored sprite/solid for state overrides) |
-| Tag | `TagComponent` |
+| Area | `AreaComponent` (the box, or each Area of `areas`; where the entity detects others) |
+| `groups` (on the node) | `GroupsComponent` (On Enter / Exit / While Inside / Bump with `who: group`) |
 | `parent` (set by the export for an entity inside an entity) | `ParentComponent`: the `ParentFollowSystem` moves it by its parent's moves, turns it with the parent's sprite and sets `SpriteComponent.hiddenByParent` while the parent is hidden |
 
 Legacy Tiled `interactables` object layers become entities with an `Interactable` and are migrated like any legacy entity
@@ -54,26 +55,40 @@ AttachedImagesSystem ECS system (priority 1010, world/attachedImages.ts): pictur
 RouteSystem       ECS system (priority 260): runs moveRoute steps through GridMovement.pendingDirection
 BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UIScene); CameraEffects does fade/shake
 ```
-* Rules: one interpreter per entity; one **blocking** interpreter at a time (holds `gameState` lock reason `event`); a state with `blocks: false` runs in
-  the background (several at once). A map switch cancels everything (`runtime.onMapLoaded`). Global switches/variables/inventory and self switches
-  persist across maps; the new map's entities select their states from them.
-* **Triggers** (`TriggerSystem`; every start kind honours the state's `blocks`, and when several events could start from the same
-  input the highest `priority` wins, then the nearest, then entity order). `interact`: player tile, the tiles in front up to the state's `range`,
-  then (unless `mustFace`) the other three neighbours, against each entity's live footprint (a wandering NPC keeps its dialogue); presses
-  made while input is locked are dropped. `playerEnter`: the player's step ends on the tile (also when chaining into the next step) or
-  bumps into a solid trigger; the spawn/warp tile never fires. `playerLeave`: the player's step moved off every tile the entity covers (a
-  blocking leave event holds the enter events of the new tile back until it ends). `eventEnter` / `eventLeave`: the same for another walking
-  entity. `playerNear`: fires once each time the player comes within `range` tiles (a square around the entity; with `lineOfSight` a solid tile
-  between hides the player). `onActive`: once when the state becomes active (restarts while active only when the state carries `repeat`,
-  i.e. migrated from autorun / parallel); a background run is cancelled when its state is no longer active. `timer`: every `interval` seconds
-  while the state is active; the count restarts when the state changes. `mapEnter`: once after the map was loaded (`TriggerSystem.onMapEntered`).
-  `mapLeave`: before a warp to another map (not a same-map warp) `Game.warpPlayer` awaits `EventRuntime.runMapLeave()`, which runs the active
-  `mapLeave` states with input locked, before the fade-out. Repeating is done in the graph (wire the last node back; a loop needs a wait).
-  `signal`: `EventRuntime.sendSignal(sender, name)` queues a signal (the `emitSignal` command, or an entity with an Area or a non-solid
-  Collider sending `body_entered` / `body_exited` when the player or another character's settled tile enters / leaves its box; only looked
-  at while some active state listens to them). Each update the TriggerSystem starts the active `signal` states that hear it
-  (`stateHearsSignal`: the name, and `signalFrom` = anyone / `self` / an editor id), by priority; a listener already running misses it, a
-  blocking one waits for the running cutscene to end. Signals of a map are dropped when another one loads.
+* Rules: one run per (entity, event node) at a time; one **blocking** run at a time (holds `gameState` lock reason `event`); an event
+  node with `blocks: false` ("Lock the player" off) runs in the background (several at once). A map switch cancels everything
+  (`runtime.onMapLoaded`). Global switches/variables/inventory and self switches persist across maps; the new map's entities select
+  their states from them. A run knows who started it (`other`: the body that stepped in or bumped, the sender of a body signal, the
+  player who interacted); the command target `'other'` resolves to it (else the player).
+* **Event nodes** (`TriggerSystem`, schema 10; see the comment at the top of `TriggerSystem.ts` and `shared/engine/eventNodes.ts`): every
+  run honours its node's `blocks`, and when several could start from the same thing (one key press, one step) the highest `priority`
+  wins, then the nearest, then entity order. **Areas detect, bodies collide**: the nodes about places (`AREA_EVENT_TYPES`) look at the
+  entity's Areas only (all of them, or the one the node's `area` names), never at its StaticBody. A *body* is anything that walks (grid
+  or free movement): the player and the characters; `who` filters them (player / character / any / a group, `GroupsComponent`).
+  * On Interact: the queued action key / tap looks at the player's tile, the tiles in front up to the node's reach, then (unless
+    `mustFace` or a `side`) the other three neighbours, against each entity's live Areas (a wandering NPC keeps its dialogue); `face`
+    turns a solid NPC to the player first. Presses made while input is locked are dropped.
+  * On Enter / On Exit: a body's step ends on / has left a tile of the Areas (also when chaining into the next step); the spawn / warp
+    tile never fires; a blocking exit run holds the enter runs of the new tile back until it ends.
+  * While Inside: when a body is in the Areas, then every `interval` seconds while it stays.
+  * On Near: the player comes within `range` tiles of the Areas' box (a square; with `lineOfSight` a solid tile between hides the
+    player); once per approach.
+  * On Bump: a body tried to step into the entity's solid body and was stopped; once per push.
+  * On Timer: after `interval` seconds of the state being active, again with `repeat`; the count restarts when the state changes.
+  * On Input: the action / cancel key pressed while the player can move (`InputManager` -> `INPUT_ACTION` / `INPUT_CANCEL`).
+  * On Animation: the sprite finished `clip` or showed `frame` (marks left on the `AnimatorComponent` by the RenderBridgeSystem).
+  * On Game State: its conditions became true (false -> true, checked every frame; a blocked one waits while they still hold).
+  * On Activated: once when the state becomes active (again whenever it ends while `repeat`, the old autorun / parallel; a run of a
+    blocking repeating node that restarts instantly hundreds of times warns once).
+  * On Map Enter: once after the map was loaded (`TriggerSystem.onMapEntered`). On Map Leave: before a warp to another map (not a
+    same-map warp) `Game.warpPlayer` awaits `EventRuntime.runMapLeave()`, which runs them with input locked, before the fade-out.
+  * On Signal: `EventRuntime.sendSignal(sender, name, via?, cause?)` queues a signal (the `emitSignal` command, or an Area sending
+    `body_entered` / `body_exited` when a body's settled tile enters / leaves it; only looked at while some active node listens). Each
+    update the TriggerSystem starts the active On Signal nodes that hear it (`nodeHearsSignal`: the name, and `from` = anyone / `self` /
+    an editor id, or an Area's id for one Area), by priority; a listener already running misses it, a blocking one waits for the running
+    cutscene to end. Signals of a map are dropped when another one loads.
+  * Background runs of On Activated, On Timer and While Inside stop when their state is no longer active. Repeating is done in the
+    graph (wire the last node back; a loop needs a wait). Plugins start their own event nodes with `TriggerSystem.fire(world, type, options)`.
 * **Inactive events.** No active state = hidden and not solid (RPG Maker behaviour).
 * **Movement routes.** Steps use the normal movement intent (collision applies, blocked steps are skipped). `back` turns the character
   around (the movement system sets the facing from the intent). `speed` persists. Routed entities ignore the input lock, wander AI and player input

@@ -9,6 +9,13 @@ This is the detailed version of the direction in [`roadmaps/event-editor.md`](..
 [`engine-design.md` §3](engine-design.md). Where this spec and the roadmap disagree, this spec wins for
 the event system; the roadmap stays the long-term wish list.
 
+> **Schema 10 (phase 1 of [scenes-and-scripting-plan.md](scenes-and-scripting-plan.md)).** A state's graph no longer starts at a
+> `start` node with the trigger on the state: it starts at its **event nodes** ("When" category: On Interact, On Enter, On Exit,
+> While Inside, On Near, On Bump, On Timer, On Input, On Animation, On Game State, On Activated, On Map Enter, On Map Leave,
+> On Signal; `shared/engine/eventNodes.ts`), any number of them, each starting its own run with its own settings (`blocks`,
+> `priority`, ...). `start` remains only in **common events**. Where this spec says "the `start` node" of a state, read "its event
+> nodes"; where it says "the state's trigger", read "the event node". The rules are in engine-design.md §3 and game-runtime.md.
+
 Contents
 
 1. [Goals and non-goals](#1-goals-and-non-goals)
@@ -94,10 +101,8 @@ export interface EventState {
   id: string
   name: string                 // shown on the tab; '' falls back to "State N"
   conditions: Condition[]      // unchanged name: "active when these all hold"
-  trigger: EventTrigger        // start kind; since schemaVersion 5 (was action / playerTouch / ... until 4)
-  blocks: boolean              // cutscene (locks input, one at a time) or background
-  range?, mustFace?, lineOfSight?, interval?, priority?, repeat?   // see engine-design.md §3
-  faceOnInteract: boolean
+  // schema 5–9: trigger (the start kind), blocks, range, mustFace, lineOfSight, interval, priority, repeat, faceOnInteract;
+  // since schema 10 those are the params of the graph's event nodes (migrated by triggerToEventNode)
   solid: boolean | null
   appearance: PageAppearance   // renamed StateAppearance
   graph: EventGraph
@@ -130,8 +135,10 @@ export interface GraphFrame {
 
 Rules:
 
-* **Exactly one `start` node** per graph. It has no input, a single `next` output, cannot be deleted or
-  duplicated. It is the only entry point; the *trigger* lives on the state, not in the graph.
+* **Entries.** A common event has exactly one `start` node (no input, a single `next` output, cannot be deleted or
+  duplicated). A state's graph (schema 10) starts at its event nodes: no input, a single `next` output, any number of
+  them; each says when it runs and carries its own settings. (Until schema 9 a state also had one `start` and its
+  *trigger* lived on the state.)
 * Every other node has **one input** (conceptually; any number of wires may arrive at it) and its
   catalog-defined outputs.
 * **At most one wire per output port**, by construction (`out` is a map). Fan-in is free, fan-out is
@@ -412,11 +419,14 @@ export interface GraphIssue {
 
 | Code | Severity | Rule |
 |---|---|---|
-| `no-start` / `multiple-start` | error | Exactly one `start`. |
+| `no-start` / `multiple-start` | error | A common event has exactly one `start` (a state's graph: at most one, from old data). |
+| `no-event-node` | warning | A state's graph has neither an event node nor a `start`: nothing ever runs it. |
+| `event-node-in-common` | error | Event nodes belong in an entity's event, not in a common event. |
+| `needs-area` | warning | An event node about places (On Interact / Enter / Exit / While Inside / Near) on a node without an Area: it never fires. The editor offers **Add an Area**. |
 | `dangling-edge` | error | `out[port]` points at a node that does not exist. |
 | `unknown-port` | error | `out` has a key the node's `getPortDefs` does not offer. |
 | `unknown-command` | error | Existing check. |
-| `unreachable` | warning | Not reachable from `start`. |
+| `unreachable` | warning | Not reachable from an entry (`start` or an event node). |
 | `cycle-without-wait` | error | A cycle contains no node that waits. "Waits" = a catalog flag `yields: true` on `wait`, `showText`, `showChoices`, `moveRoute`, `fadeScreen`, `shakeScreen`, `warp`, `creatures.startBattle`, etc. Replaces the old silent frame-yield. |
 | `dangling-switch` / `-variable` / `-stage` / `-stage-value` / `-entity` / `-common` | error | Existing reference checks, plus stages and common events. |
 | `missing-param`, `bad-param`, `out-of-range` | warn/error | Existing field validation, unchanged. |

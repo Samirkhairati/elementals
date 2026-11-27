@@ -19,7 +19,7 @@ Editing a map in the editor does **not** update the game by itself.
 
 - `shared/mapExport.ts` - `convertEditorMapToTiled(map, tilesets)` and `serializeTiledMap` (2-space JSON, no trailing newline).
   The map is migrated first (`migrateMap`, so a schema 5 map and a schema 6 map export the same file) and the output carries the
-  current `schemaVersion` (9). It walks the node tree (see "Map format, schema 9" and "Map format, schema 8").
+  current `schemaVersion` (10). It walks the node tree (see "Map format, schema 10", "schema 9" and "schema 8").
 - `shared/mapSchema.ts` - `validateEditorMap` (schema 6 `nodes`, or the older `layers`; also validates entities/events via `shared/engine`) and `validateTiledMap` (hand-written, no dependencies).
 - `shared/sceneTree.ts` - the node types and the pure tree operations; `shared/sceneTreeMigrate.ts` - schema 5 <-> 6 and 6 -> 7 (`typedNodes`); `shared/sceneEntity.ts` - entity node <-> component bag; `shared/sceneLayers.ts` - the layers a tree draws as.
 - `shared/png.ts` - `readPngSize`. `shared/mapTypes.ts` - types only.
@@ -27,6 +27,22 @@ Editing a map in the editor does **not** update the game by itself.
 The editor imports it from `src/hooks/useExportMap.ts` (relative path, no extension); Node imports it with explicit `.ts`
 paths (type stripping). Keep the files free of enums, namespaces, parameter properties and DOM/Node imports.
 **Export to Game** (Maps panel context menu) validates the editor map and the converted map, then writes `game/public/data/maps/<id>.json` atomically with no dialog (`export-map-to-game` channel, `mapStore.exportMapToGame`; the id is the editor file name slugified, see below). It refuses to write (notice with the first errors) when either is invalid. **Export as File…** is the old save dialog. Run against a project copy (`ELEMENTALS_PROJECT_DIR`), the game folder is the one *beside that copy*, so the real game is never touched. Export to Game also runs the asset sync (what `npm run assets:sync` does: pictures, tilesets, sprites and manifests are copied into `game/public`, `electron/ipc/gameAssets.ts`), so the pictures and tilesets a map uses reach the game with it, and the notice says how many files were copied. It needs the repo's `scripts/lib/assets.mjs` next to the project; for a project copy (the harness) or a packaged editor it is skipped, the notice says so, and you run `npm run assets:sync` yourself. A failed sync never fails the export. `npm run dev` also syncs at start.
+
+## Map format, schema 10: event nodes, Areas detect, groups
+
+Schema 10 keeps the schema 9 tree and changes what is inside an entity's Event and how its nodes are read
+(docs/scenes-and-scripting-plan.md phase 1, engine-design.md §1 and §3):
+
+* **Event nodes start a state's graph** (On Interact, On Enter, ..., On Signal; `shared/engine/eventNodes.ts`). The state loses
+  `trigger`, `blocks`, `range`, `mustFace`, `lineOfSight`, `interval`, `priority`, `repeat`, `faceOnInteract`, `signal`, `signalFrom`:
+  they are the params of the event node that replaced the graph's `start` (same id and place, `triggerToEventNode`). Common
+  events keep their `start`.
+* **Areas detect, StaticBodies only block.** An Area node is read as the `Area` component (`componentsOfEntity` no longer returns
+  a non-solid Collider for it). Migration gives an entity whose events are about places an Area (its body's shape, or one tile)
+  and turns a solid `playerEnter` into On Enter + On Bump, so old maps keep working.
+* **Groups replace the Tag**: a node's `groups` (string list, Godot's groups); a Tag's value becomes a group.
+* Migration is `migrateEntity` per entity, run by `migrateMap` for older maps (pure, idempotent; nothing is written back until the
+  author edits). The game also migrates exported entities on spawn, so game maps exported before schema 10 still play.
 
 ## Map format, schema 9: z is relative to the parent
 
@@ -64,9 +80,10 @@ Schema 7 keeps the schema 6 tree (below) and makes everything in it a node (full
   `kind=image` objectgroup named after that host (`shared/sceneLayers.ts`), so the game reads them as it read image layers. A
   Node without a z or Look of its own inside a Node that holds sprites stays in that run (as a picture group did).
 * **Looks are nodes**: a `look` child of a TileMap, Sprite, Node (one per node) holds what the `look` field held.
-* **Entities hold their components as nodes**: AnimatedSprite (Sprite), StaticBody with a CollisionShape (solid Collider),
-  Area with a CollisionShape (where events trigger: the `Area` component, or a non-solid Collider without a body), one
-  movement node (Wander / PlayerController / Mover = Movement) and Event. `Transform` and `Tag` stay in the entity's `components`.
+* **Entities hold their components as nodes**: AnimatedSprite (Sprite), StaticBody with a CollisionShape (Collider),
+  Area with a CollisionShape (where the entity detects others: the `Area` component; until schema 10 a lone Area read as a
+  non-solid Collider), one movement node (Wander / PlayerController / Mover = Movement) and Event. `Transform` stays in the
+  entity's `components` (until schema 10 also `Tag`, now the node's `groups`).
 * **Lock** always freezes; a Node picked and dragged as one has `pickAsOne`.
 * Migration from schema 6 is `typedNodes` (pure, idempotent): image layer -> Node, sorted branch -> YSort (a Node when
   something below opts out, its sorting children YSorts), sorted lone picture -> wrapped in a YSort, `look` -> Look child, locked
@@ -188,7 +205,7 @@ The exporter writes the painted cells of **every** collision layer into the one 
 
 ### Entity Areas
 
-An entity's **Area** node holds the same kinds of items as a StaticBody: painted tiles (`collisionTiles` children; the cells are the Area's `cells`, keyed `"dc,dr"` from the tile of the entity's anchor, `anchorTileOf` in `shared/engine/triggerAreas.ts`) and any number of shapes (points relative to the anchor), so it travels with its entity. A Node may have several Areas. One Area of one shape is still the plain box or polygon it always was; anything more is exported as `areas` on the entity's Area (or non-solid Collider) and the game tests each tile and shape exactly (`areaCoversTile`), sending body signals per Area.
+An entity's **Area** node holds the same kinds of items as a StaticBody: painted tiles (`collisionTiles` children; the cells are the Area's `cells`, keyed `"dc,dr"` from the tile of the entity's anchor, `anchorTileOf` in `shared/engine/triggerAreas.ts`) and any number of shapes (points relative to the anchor), so it travels with its entity. A Node may have several Areas. One Area of one shape is still the plain box or polygon it always was; anything more is exported as `areas` on the entity's Area and the game tests each tile and shape exactly (`areaCoversTile`), sending body signals per Area.
 
 Selecting an Area (or one of its items) makes it the active "layer" of the collision tools (`areaAt` in `lib/sceneSelection.ts`): the Collision panel, Move, Edit points, Pen, the paint tools and the move handle all work on it through a collision-layer view in map pixels (`lib/areaView.ts`: `areaView` / `areaFromView`, `editCollisionTarget`; tiles left of, above or right of the map are kept untouched). Areas draw light blue with a dot in each tile (a StaticBody is red with crosses), always by the shape layer: the entity's own box is drawn only for a solid Collider (an entity StaticBody). A shape added to an Area starts empty and counts for nothing until it is drawn (`shapesIn` in `shared/sceneEntity.ts`). While a Node is dragged (by its anchor, as an entity, or as a placed prefab by one of its sprites) everything in it is drawn moving: sprites, entities, their Areas, the StaticBodies inside it (shapes, and painted tiles by whole tiles) and the Node's anchor (`onCarry` in `MapCanvas.tsx`, `Visuals.carry`). The **Tile Event** prefab is a Node with an Area of one painted tile under its anchor and an event that starts when the player steps on it.
 
