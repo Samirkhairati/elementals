@@ -1,6 +1,6 @@
 # One node tree for maps: migration plan
 
-Status: **phases 1–4 implemented on `feat/node-tree`, and the tree is fully node based (schema 7, YSort a child node since schema 8)**: see "Implementation decisions", "Schema 7: Godot-style nodes" and "Schema 8" at the end, which win where they differ from the text above (the later section wins over the earlier). Phase 5 (generalised properties) and phase 6 (game node paths) are not started. Goal: replace the map's mix of layers, folders, picture groups, the
+Status: **phases 1–4 implemented on `feat/node-tree`, and the tree is fully node based (schema 7, YSort a child node since schema 8, only what draws or has a shape a node since schema 12)**: see "Implementation decisions", "Schema 7: Godot-style nodes", "Schema 8" and "Schema 12" at the end, which win where they differ from the text above (the later section wins over the earlier). Phase 5 (generalised properties) and phase 6 (game node paths) are not started. Goal: replace the map's mix of layers, folders, picture groups, the
 Entities row, entity folders and collision items with **one tree of nodes**, the way Godot's scene tree works. Every
 node type gets the same treatment: one row, one menu, one inspector, one selection, and the same inherited properties.
 
@@ -330,3 +330,43 @@ still a `group` and a Node with components is still an `entity`, so the export a
   as one) and an entity's components. A Look node shows the look editor there; the map's look opens from its Look row
   in the Scene panel. The old left `properties` and right `look` panels are retired (`RETIRED_PANELS`).
 
+
+## Schema 12: component-like nodes leave the tree
+
+The Scene panel was cluttered by rows that are settings, not things on the map. Schema 12 (`SCHEMA_VERSION = 12`) keeps as
+nodes **only what draws or has a shape**: Node (`group` / `entity`), TileMap, Sprite (`picture`), AnimatedSprite,
+StaticBody (`body`, the map's `collision`), Area, CollisionShape, Collision Tiles, Terrain, Encounters, Objects (and the
+Look, see below). What works like a component is stored on the Node it belongs to and edited in the **Properties panel**
+(Components section: **Add component**, one card per component):
+
+| Schema 11 node | Schema 12 |
+|---|---|
+| `wander` / `playerController` / `mover` / `patrol` / `follow` / `platform` (one per entity) | `components.Movement` of the entity: `{ controller, ...props }` with controller `wander` / `player` / `none` / `patrol` / `follow` / `platform` (the bag `componentsOfEntity` produced) |
+| `sight` | `components.Sight` |
+| `event` | `components.Event` |
+| `ySort` (shown) | `ySort: true` on its `group` or `entity` (`CanvasFields`); a hidden YSort was switched off: no field |
+
+* **Reading and writing**: `componentsOfEntity` reads Movement / Sight / Event straight from `node.components`;
+  `entityWithComponents` writes them there and keeps writing Sprite / Collider / Area as child nodes (`NODE_COMPONENTS` is
+  now those three). `sortsBelow` / `effectiveYSort` / `inheritedYSort` read the field; `isModifier` is only Look.
+  `NODE_TYPES`, `NODE_TYPE_LIST`, the placement rules (`HOLDS`, slots) and `isMovementNode` / `isMovementType` lost the
+  types. `engineEntityOf` leaves `ySort` out of the game's entity.
+* **Migration** (pure, idempotent, `componentNodesToFields` in `shared/sceneTreeMigrate.ts`, run by `typedNodes` for maps
+  (`migrateMap`, `nodesOfMap`, validation, references), saved prefabs (`cleanPrefabsFile`) and pasted trees): the first
+  movement child, the Sight, the Event and a shown YSort of a Node or entity become the fields above and their nodes go
+  (ids of the removed nodes are gone; nothing refers to them: event graphs name entities). A plain Node that held a
+  Movement, Sight or Event node becomes an entity at its anchor (`entityFromGroup`, as `promoteNodes` does). `typedNodes`
+  takes the map's `schemaVersion`: below 8 a boolean `ySort` is the old field of schema 6 and 7 (turned into a y-sorting
+  Node as before); from 8 on, `ySort: true` on a Node or entity is the new field. Play is unchanged: the golden test
+  (`shared/fixtures/schema11`, written by the schema 11 exporter) exports the same file apart from the stamped version.
+  One edge differs: a Node wrapping one sprite that held a *hidden* YSort used to count as that sprite for the run of
+  sprites (`sceneLayers`), now it is an ordinary Node (its sprite exports in its own object group, drawing the same).
+* **Editor**: the Scene panel no longer lists or offers these types (the filter list drops them, a stale hidden type or
+  selection id resolves to nothing). The Properties panel shows Components for every Node: giving a plain Node a
+  Movement, Sight or Event makes it an entity (`useEntityManager.editEntity`), YSort is offered in the same menu as a
+  small card (what it does in an info tip, a remove button) and only sets the field (it never promotes). Removing the
+  last component leaves an entity as it was. Selection ids that pointed at removed nodes show nothing.
+* **Not done (stage B)**: the Look node is still a node. Moving it into a `look` field of its owner touches the look
+  editor's subjects (`lookSubjects`, `LookPanel`), the dock layout (`entityFocus` for a selected Look), the toolbar's open
+  Look, the drop shadow menu, the Scene panel's Look swap and drag, the exporter's `effectiveLook` and the migration of
+  schema 7's `look` fields: a separate, larger change.
