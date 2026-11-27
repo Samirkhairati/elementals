@@ -67,9 +67,12 @@ component nodes; every Node has an anchor, and moving or turning one carries wha
 * **Characters keep a tile apart** (as in the GBA games): between two *characters* (entities that walk: grid movement, so
   the player and every entity with a Movement node) the bodies are whole tiles (the Collider box, at least 32 × 32,
   `SpatialSystem.characterBlocks`), so one stops exactly a tile away from the other on every side, in tile and continuous
-  movement, and they never overlap. A character mid-step holds the tile it steps from and the one it steps to. Walls and
-  objects still stop a character by its feet. Continuous movement goes up to what is in the way (no frame's step short of
-  it), and a character in the way is bumped on its own tile (On Bump fires even off-axis).
+  movement, and they never overlap. A character mid-step holds the tile it steps from and the one it steps to. The box of
+  any other solid body (an NPC without a Movement node, a sign, a chest: its own Collider box) stops a character's whole
+  tile the same way, so nothing is walked into from the front or the sides. Only the map's walls (collision tiles and
+  shapes) and polygon colliders stop a character by its feet, so it can walk behind what is drawn in perspective.
+  Continuous movement goes up to what is in the way (no frame's step short of it), and a body in the way is bumped on its
+  own tile (On Bump fires even off-axis).
 * **Footprints** (`game/src/events/footprint.ts`: the tiles a box blocks for bumps and triggers for Areas): a box must
   reach more than a quarter tile into a tile for it to count, so a box drawn off the grid (a door to the pixel) does not
   bump or trigger from the tile beside it; a box smaller than that covers the tile of its middle.

@@ -20,7 +20,8 @@ import type { Facing } from "@shared/engine/index.ts";
 export interface StepQuery {
   isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean;
   stepBlocked?(fromX: number, fromY: number, toX: number, toY: number, ignoreEntityId?: Entity, worldOverride?: World): boolean;
-  characterBlocks?(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number): boolean;
+  /** Another character in the way, or (unless `objects` is false) a solid body that does not walk. */
+  characterBlocks?(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number, objects?: boolean): boolean;
 }
 
 /** How far a search looks (tiles) before it gives up: paths are short, a map is not searched whole every step. */
@@ -209,6 +210,6 @@ export class AIPathSystem extends System {
     if (world.hasComponent(entity, PlatformComponent) || !this.query.characterBlocks) return false;
     const a = anchorOfTile(from);
     const b = anchorOfTile({ col: from.col + STEP[dir].dc, row: from.row + STEP[dir].dr });
-    return this.query.characterBlocks(entity, b.x, b.y, world, a.x, a.y);
+    return this.query.characterBlocks(entity, b.x, b.y, world, a.x, a.y, false);
   }
 }

@@ -26,9 +26,11 @@ interface Box {
 }
 
 /**
- * A character is an entity that walks (it has grid movement: the player, NPCs, anything with a Movement node). Between
- * two characters the bodies are whole tiles, as in the GBA games: one stops exactly a tile away from the other on every
- * side and they never overlap. Walls and objects still stop a character by its feet.
+ * A character is an entity that walks (it has grid movement: the player, NPCs, anything with a Movement node). A
+ * character's body is a whole tile, as in the GBA games: it stops exactly a tile away from another character, and from
+ * the box of any other solid body (an NPC that stands still, a sign, a chest), on every side, and never overlaps them.
+ * Only the map's own walls (collision tiles and shapes) and polygon bodies stop it by its feet, so it can walk behind
+ * what is drawn in perspective (the top of a tree, a roof).
  */
 export function isCharacter(world: World, entity: Entity | undefined): boolean {
   return entity !== undefined && world.hasComponent(entity, GridMovementComponent);
@@ -156,6 +158,13 @@ export class SpatialSystem extends System {
     return { left: cx - w / 2, right: cx + w / 2, top: by - h, bottom: by };
   }
 
+  /** A solid body's own Collider box, bottom-centred on its anchor. */
+  private colliderBox(transform: TransformComponent, collider: ColliderComponent): Box {
+    const cx = transform.x + collider.offsetX;
+    const by = transform.y + collider.offsetY;
+    return { left: cx - collider.width / 2, right: cx + collider.width / 2, top: by - collider.height, bottom: by };
+  }
+
   /** Where another character's body is: where it stands, and while it steps, the tiles it steps from and to. */
   private characterBoxes(world: World, entity: Entity, transform: TransformComponent): Box[] {
     const boxes = [this.characterBox(world, entity, transform.x, transform.y)];
@@ -169,19 +178,26 @@ export class SpatialSystem extends System {
    * `isCharacter`), so it stops exactly a tile away on every side. A character already overlapping another (placed on
    * it) may still walk away from it. Not a character, or no world: never.
    */
-  public characterBlocks(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number): boolean {
-    return this.characterBlocker(mover, toX, toY, worldOverride, fromX, fromY) !== undefined;
+  public characterBlocks(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number, objects = true): boolean {
+    return this.characterBlocker(mover, toX, toY, worldOverride, fromX, fromY, objects) !== undefined;
   }
 
-  /** The character that `characterBlocks` finds in the way, if any. */
-  public characterBlocker(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number): Entity | undefined {
+  /**
+   * The body that `characterBlocks` finds in the way, if any: another character, or (unless `objects` is false) the box
+   * of a solid body that does not walk (an NPC standing still, a sign).
+   */
+  public characterBlocker(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number, objects = true): Entity | undefined {
     const world = worldOverride ?? this.currentWorld;
     if (!world || !isCharacter(world, mover)) return undefined;
     const to = this.characterBox(world, mover, toX, toY);
     const from = fromX !== undefined && fromY !== undefined ? this.characterBox(world, mover, fromX, fromY) : null;
     for (const [entity, transform, collider] of world.view(TransformComponent, ColliderComponent)) {
-      if (entity === mover || !collider.isSolid || !isCharacter(world, entity)) continue;
-      for (const box of this.characterBoxes(world, entity, transform)) {
+      if (entity === mover || !collider.isSolid) continue;
+      let boxes: Box[];
+      if (isCharacter(world, entity)) boxes = this.characterBoxes(world, entity, transform);
+      else if (objects && collider.shape !== "polygon" && !world.hasComponent(entity, PlatformComponent)) boxes = [this.colliderBox(transform, collider)];
+      else continue;
+      for (const box of boxes) {
         if (!overlaps(to, box)) continue;
         if (from && overlaps(from, box) && gap(to, box) > gap(from, box)) continue;
         return entity;

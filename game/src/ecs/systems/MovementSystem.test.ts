@@ -382,10 +382,12 @@ describe('MovementSystem polyline walls', () => {
 });
 
 describe('characters keep exactly one tile apart (GBA style)', () => {
-  // The player as spawned (a 16x8 feet collider, grid + free movement) and an NPC with a one-tile StaticBody.
-  function scene() {
+  // The player as spawned (a 16x8 feet collider, grid + free movement) and an NPC with a one-tile StaticBody; `walks`
+  // false = it has no Movement node (an NPC standing still, a sign): its body stops the player's whole body all the same.
+  function scene(walks = true) {
     const { world, spatial } = makeSystems();
     const npc = addGridEntity(world, 10, 10);
+    if (!walks) world.removeComponent(npc.e, GridMovementComponent);
     world.addComponent(npc.e, new ColliderComponent({ width: 32, height: 32 }));
     const player = world.createEntity();
     const t = world.addComponent(player, new TransformComponent({ x: px(10), y: py(10) }));
@@ -402,33 +404,35 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
     { name: 'from the right', start: [3, 0], v: [-1, 0], dir: Direction.LEFT },
   ] as const;
 
-  for (const side of SIDES) {
-    it(`continuous movement stops a tile away ${side.name}, and bumps the NPC's tile`, () => {
-      const { world, t, free } = scene();
-      settingsStore.tileBasedMovement = false;
-      t.x = px(10 + side.start[0]);
-      t.y = py(10 + side.start[1]);
-      free.vx = side.v[0];
-      free.vy = side.v[1];
-      free.direction = side.dir;
-      for (let i = 0; i < 200; i++) world.update(16);
-      // Exactly one tile between the anchors on the axis it walked, never overlapping.
-      expect(Math.abs(t.x - px(10)) + Math.abs(t.y - py(10))).toBeCloseTo(TS, 0);
-      expect(Math.abs(t.x - px(10)) >= TS - 0.01 || Math.abs(t.y - py(10)) >= TS - 0.01).toBe(true);
-      expect(free.bumped).toEqual({ col: 10, row: 10 });
-    });
+  for (const [walks, what] of [[true, 'an NPC that walks'], [false, 'a body that does not walk']] as const) {
+    for (const side of SIDES) {
+      it(`continuous movement stops a tile away from ${what} ${side.name}, and bumps its tile`, () => {
+        const { world, t, free } = scene(walks);
+        settingsStore.tileBasedMovement = false;
+        t.x = px(10 + side.start[0]);
+        t.y = py(10 + side.start[1]);
+        free.vx = side.v[0];
+        free.vy = side.v[1];
+        free.direction = side.dir;
+        for (let i = 0; i < 200; i++) world.update(16);
+        // Exactly one tile between the anchors on the axis it walked, never overlapping.
+        expect(Math.abs(t.x - px(10)) + Math.abs(t.y - py(10))).toBeCloseTo(TS, 0);
+        expect(Math.abs(t.x - px(10)) >= TS - 0.01 || Math.abs(t.y - py(10)) >= TS - 0.01).toBe(true);
+        expect(free.bumped).toEqual({ col: 10, row: 10 });
+      });
 
-    it(`tile movement stops on the next tile ${side.name}`, () => {
-      const { world, t, grid } = scene();
-      settingsStore.tileBasedMovement = true;
-      t.x = px(10 + side.start[0]);
-      t.y = py(10 + side.start[1]);
-      grid.pendingDirection = side.dir;
-      grid.holdDuration = 1000;
-      for (let i = 0; i < 200; i++) world.update(16);
-      expect([t.x, t.y]).toEqual([px(10 + Math.sign(side.start[0])), py(10 + Math.sign(side.start[1]))]);
-      expect(grid.bumped).toEqual({ col: 10, row: 10 });
-    });
+      it(`tile movement stops on the next tile before ${what} ${side.name}`, () => {
+        const { world, t, grid } = scene(walks);
+        settingsStore.tileBasedMovement = true;
+        t.x = px(10 + side.start[0]);
+        t.y = py(10 + side.start[1]);
+        grid.pendingDirection = side.dir;
+        grid.holdDuration = 1000;
+        for (let i = 0; i < 200; i++) world.update(16);
+        expect([t.x, t.y]).toEqual([px(10 + Math.sign(side.start[0])), py(10 + Math.sign(side.start[1]))]);
+        expect(grid.bumped).toEqual({ col: 10, row: 10 });
+      });
+    }
   }
 
   it('a character off to one side still stops the player and is the one bumped', () => {
