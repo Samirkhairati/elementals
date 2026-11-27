@@ -294,6 +294,27 @@ entity simply has no graphic until one is picked. `instantiatePrefab(prefab, { x
 * `game/src/events/*` — event runtime (interpreter, state selection, state, triggers).
 * `scripts/sync-assets.mjs`, `scripts/export-maps.mjs` — project → game pipelines.
 
+## Sight (`shared/engine/sight.ts`)
+
+What an entity sees, in **map pixels**, with one geometry for the game and the editor. `SightProps` (defaults in `DEFAULT_SIGHT`, read with `normalizeSight`):
+`range` (tiles, decimals, 4), `width` (tiles at the eye, 1), `spread` (degrees, the cone's full angle, 0 = a straight beam), `offsetX` / `offsetY` (the **eye**,
+pixels from the anchor, default `0, -16` = the middle of its tile), `directions` (any of `front`, `back`, `left`, `right` relative to its facing, `['front']`; left / right turn
+on the screen, up -> left), `facing` (`own` or a fixed `up` / `down` / `left` / `right`), `blockedBy` (`walls and bodies`, `walls`, `nothing`), `who` (`player` or `character`, never itself) and
+`group` (only nodes in it; empty = anyone). `sightPolygons(props, anchorX, anchorY, facing)` gives one trapezoid per direction: `width` tiles at the eye, `range` tiles long,
+wider on each side by `tan(spread / 2)` per pixel. The editor draws those polygons (`drawSightRange`) and the game tests them, so what you see is what it sees.
+
+**Old data needs no migration:** `normalizeSight` still reads `shape`: `line` = `width 1, spread 0`; `cone` = `width 0, spread 89` (a point eye opening by a tile on each side per
+tile; just under 90 so tile centres on the edge stay out). An explicit `width` / `spread` wins over it, and `shape` is not kept when the data is written again.
+
+In the game (`TriggerSystem.checkSight`) a target is **seen** when the middle of its tile (anchor, 16 px up) is inside one of the polygons and the straight line from the eye to it meets
+no wall (`SpatialSystem.isWall`: collision tiles, closed shapes, the map's edge; the tiles at the two ends do not count) and, with `walls and bodies`, no other solid collider
+(its box or polygon; never the Sight's own entity or the target). The line is sampled every 4 px. It works the same in tile and free movement because positions are pixels.
+Each Sight keeps the set of who it sees (`SightComponent.seen`) and sends `spotted` / `lost` **per target** (Other = that target) and starts On Spotted. A Sight whose box holds no target is skipped.
+
+On the map, with the node tools (Move / Anchor) and one entity with a Sight selected, `KonvaSightHandles` shows handles on the front polygon: the middle of the far edge (range), a far
+corner (spread), a near corner (width) and the eye. They snap to half a tile (range, width), 5 degrees (spread) and 4 px (eye) while the magnet is on; the maths is `editor/src/lib/sightHandles.ts`.
+A release is one history step through `updateComponentProps(id, 'Sight', patch)`.
+
 ## Signals (`shared/engine/signals.ts`)
 
 Godot-style signals connect what happens to one entity with events of another. An **On Signal** event node names the

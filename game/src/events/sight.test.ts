@@ -73,6 +73,7 @@ function withMovement(walls: Array<[number, number]> = []) {
   rig.world.addSystem(movement);
   rig.runtime.ops.setStepQuery(spatial);
   triggers.setSightBlocker((col, row, ignore) => !spatial.isWalkable((col + 0.5) * 32, (row + 1) * 32, ignore));
+  triggers.setSightWalls((x, y) => !collision.isWalkable(x, Math.max(y, 32)));
   return spatial;
 }
 

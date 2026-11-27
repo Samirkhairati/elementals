@@ -101,7 +101,7 @@ describe('PREFABS', () => {
 
   it('Trainer: a Sight, spotted or talked to it walks up, talks and starts the Creatures plugin\'s planned battle', () => {
     const e = instantiatePrefab(getPrefab('trainer')!, { x: 16, y: 32 })
-    expect(e.components.Sight).toEqual({ range: 4, shape: 'line' })
+    expect(e.components.Sight).toMatchObject({ range: 4, width: 1, spread: 0 })
     expect(commandTypes(e)).toEqual(['emote', 'approach', 'showText', 'creatures.startBattle', 'setVar', 'showText'])
     const challenge = e.components.Event!.states[0]
     const entries = entryNodes(challenge.graph)

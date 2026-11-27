@@ -121,7 +121,7 @@ const FACTORIES: { [K in ComponentTypeName]: Factory<ComponentTypeMap[K]> } = {
 
   Sight: (d) => {
     const sight = normalizeProps("Sight", d);
-    return new SightComponent(sight.range, sight.shape);
+    return new SightComponent(sight);
   },
 
   Event: (d) => new EventComponent(normalizeProps("Event", d).states),

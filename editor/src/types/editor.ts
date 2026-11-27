@@ -54,7 +54,7 @@ export interface ComponentFieldDef {
   key: string
   label: string
   /** Shared `FieldKind`s are mapped onto the primitive editors: text -> string, facing -> select, ... */
-  type: 'number' | 'string' | 'boolean' | 'select' | 'textarea'
+  type: 'number' | 'string' | 'boolean' | 'select' | 'textarea' | 'flags'
   /** The original shared kind (sprite, color, facing ...) for editors that want to specialise. */
   kind: FieldKind
   options?: { label: string; value: string }[]

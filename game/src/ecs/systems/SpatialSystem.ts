@@ -100,6 +100,17 @@ export class SpatialSystem extends System {
     return true;
   }
 
+  /**
+   * Whether the map's own collision (tiles, closed shapes, the map's edge) is at the point (x, y) in map pixels:
+   * no bodies. What Sight looks through. A point above the first tile row counts as that row.
+   */
+  public isWall(x: number, y: number, worldOverride?: World): boolean {
+    const world = worldOverride ?? this.currentWorld;
+    const tile = GAME_CONSTANTS.TILE_SIZE;
+    if (this.collisionSystem.isWalkable(x, Math.max(y, tile))) return false;
+    return !(world && this.platformFloor(world, x, y));
+  }
+
   /** Whether a platform that opens its tiles and stands still covers the tile of the point (x, y). */
   private platformFloor(world: World, x: number, y: number): boolean {
     const tile = GAME_CONSTANTS.TILE_SIZE;

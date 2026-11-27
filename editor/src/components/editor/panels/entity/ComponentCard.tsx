@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { ComponentType, type PropBag } from '@/types/editor'
 import { COMPONENT_REGISTRY, isFieldVisible } from '@/lib/componentRegistry'
+import { normalizeSight } from '../../../../../../shared/engine/sight'
 import { ComponentFieldEditor } from './ComponentFieldEditor'
 import { CUSTOM_EDITORS } from '../../inspector/customEditors'
 import { TransformFields } from '../../inspector/TransformFields'
@@ -38,8 +39,10 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
   }
 }
 
-export function ComponentCard({ type, props, onUpdateProp, onUpdateProps, entityId = '', components = {}, onRemove }: ComponentCardProps) {
+export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps, entityId = '', components = {}, onRemove }: ComponentCardProps) {
   const [isExpanded, setIsExpanded] = useState(true)
+  // A Sight shows what the game reads: old data (a line / a cone) fills the new fields the way the game takes it.
+  const props = type === 'Sight' ? (normalizeSight(saved) as unknown as PropBag) : saved
   const schema = COMPONENT_REGISTRY[type]
   const CustomEditor = CUSTOM_EDITORS[type]
 

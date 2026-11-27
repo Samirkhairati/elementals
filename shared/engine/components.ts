@@ -22,6 +22,7 @@ import { deterministicId, newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
 import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
+import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 
 export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event'] as const satisfies readonly ComponentType[];
@@ -189,24 +190,65 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
   Sight: {
     type: 'Sight',
     label: 'Sight',
-    description: 'Sees a number of tiles in the way it faces, in a line or a cone; walls and bodies block. Sends spotted when the player comes into view and lost when they leave it (On Spotted).',
+    description: 'Sees a shape in front of it (or behind, beside): how far, how wide, how spread out, from an eye you can move. Sends spotted when someone comes into view and lost when they leave it (On Spotted).',
     icon: 'eye',
     accent: 'amber',
     category: 'behavior',
     singleton: true,
-    defaultProps: { range: 4, shape: 'line' },
+    defaultProps: { ...DEFAULT_SIGHT, directions: [...DEFAULT_SIGHT.directions] },
     fields: [
-      { key: 'range', label: 'Range', kind: 'number', unit: 'tiles', min: 1, max: 15, step: 1, help: 'How far it sees in front of it.' },
+      { key: 'range', label: 'Range', kind: 'number', unit: 'tiles', min: SIGHT_RANGE_MIN, max: SIGHT_RANGE_MAX, step: 0.5, help: 'How far it sees from the eye. Decimals are fine.' },
+      { key: 'width', label: 'Width', kind: 'number', unit: 'tiles', min: 0, max: SIGHT_WIDTH_MAX, step: 0.5, help: 'How wide the beam is at the eye. 1 = one tile wide, like a GBA trainer.' },
+      { key: 'spread', label: 'Spread', kind: 'number', unit: 'deg', min: 0, max: SIGHT_SPREAD_MAX, step: 5, help: 'The full angle the beam opens by, further away. 0 = a straight beam; about 90 with width 0 = one tile wider on each side per tile.' },
+      { key: 'offsetX', label: 'Eye X', kind: 'number', unit: 'px', min: -SIGHT_OFFSET_MAX, max: SIGHT_OFFSET_MAX, step: 1, help: "Where it looks from, in pixels from the node's anchor. Default: the middle of its tile (0, -16). Drag the dot on the map." },
+      { key: 'offsetY', label: 'Eye Y', kind: 'number', unit: 'px', min: -SIGHT_OFFSET_MAX, max: SIGHT_OFFSET_MAX, step: 1, help: 'Up is negative: -16 is the middle of the tile above the anchor.' },
       {
-        key: 'shape',
-        label: 'Shape',
+        key: 'directions',
+        label: 'Looks',
+        kind: 'flags',
+        options: [
+          { label: 'Front', value: 'front' },
+          { label: 'Back', value: 'back' },
+          { label: 'Left', value: 'left' },
+          { label: 'Right', value: 'right' },
+        ],
+        help: 'Which ways it looks, relative to the way it faces. Each one is its own beam.',
+      },
+      {
+        key: 'facing',
+        label: 'Faces',
         kind: 'select',
         options: [
-          { label: 'Line (straight ahead, like a GBA trainer)', value: 'line' },
-          { label: 'Cone (wider further away)', value: 'cone' },
+          { label: 'Its own way (turns with it)', value: 'own' },
+          { label: 'Always up', value: 'up' },
+          { label: 'Always down', value: 'down' },
+          { label: 'Always left', value: 'left' },
+          { label: 'Always right', value: 'right' },
         ],
-        help: 'Line: only the tiles straight in front. Cone: one tile wider on each side for every tile further away; walls and bodies still hide the player.',
+        help: 'What "front" is: the way the node faces, or a fixed way (a camera that never turns).',
       },
+      {
+        key: 'blockedBy',
+        label: 'Blocked by',
+        kind: 'select',
+        options: [
+          { label: 'Walls and bodies', value: 'walls and bodies' },
+          { label: 'Walls only', value: 'walls' },
+          { label: 'Nothing', value: 'nothing' },
+        ],
+        help: "What hides someone in view: the map's collision, and other solid things standing in between.",
+      },
+      {
+        key: 'who',
+        label: 'Sees',
+        kind: 'select',
+        options: [
+          { label: 'The player', value: 'player' },
+          { label: 'Any character (NPC)', value: 'character' },
+        ],
+        help: 'Who it spots. A character is anything that walks, but never this node itself.',
+      },
+      { key: 'group', label: 'Group', kind: 'group', help: 'Only nodes in this group are spotted. Empty = anyone the setting above allows.' },
     ],
   },
   Event: {
@@ -254,6 +296,11 @@ export function coerceFieldValue(field: FieldDef, value: unknown, fallback: unkn
       return fallback;
     case 'facing':
       return isFacing(value) ? value : fallback;
+    case 'flags': {
+      if (!Array.isArray(value)) return fallback;
+      const all = (field.options ?? []).map((o) => o.value);
+      return all.filter((v) => value.includes(v));
+    }
     case 'color': {
       if (value === '') return '';
       if (typeof value === 'string') return expandHex(value) ?? fallback;
@@ -401,6 +448,8 @@ export function normalizeEventProps(props: unknown): EventProps {
 export function normalizeProps<T extends ComponentType>(type: T, props: unknown): ComponentPropsMap[T];
 export function normalizeProps(type: ComponentType, props: unknown): ComponentPropsMap[ComponentType] {
   if (type === 'Event') return normalizeEventProps(props);
+  // Sight reads the old `shape` too (a line / a cone) and has list fields.
+  if (type === 'Sight') return normalizeSight(props);
   const schema = COMPONENT_SCHEMAS[type];
   const input = isRecord(props) ? props : {};
   const out: Record<string, unknown> = {};
@@ -436,6 +485,8 @@ export function createDefaultComponent<T extends ComponentType>(type: T, overrid
     const base = createDefaultEventProps() as unknown as Record<string, unknown>;
     return normalizeProps(type, overrides ? { ...base, ...(overrides as Record<string, unknown>) } : base);
   }
+  // A Sight's old `shape` has to meet the defaults inside normalizeSight, not after them.
+  if (type === 'Sight') return normalizeSight(overrides) as unknown as ComponentPropsMap[T];
   return normalizeProps(type, { ...cloneJson(COMPONENT_SCHEMAS[type].defaultProps), ...(overrides as Record<string, unknown> | undefined) });
 }
 

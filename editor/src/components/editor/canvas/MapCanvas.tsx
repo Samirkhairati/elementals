@@ -26,6 +26,7 @@ import { KonvaOverlays } from './konva/KonvaOverlays'
 import { KonvaEntities, type Visuals } from './konva/KonvaEntities'
 import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
+import { KonvaSightHandles } from './konva/KonvaSightHandles'
 import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
 import { KonvaBodyAnchor } from './konva/KonvaBodyAnchor'
 import { ANCHOR_COLORS } from './konva/entityDraw'
@@ -42,6 +43,7 @@ import { useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
 import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
+import type { SightProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { useEditorSelector, type EditorContextValue } from '@/components/editor/layout/EditorContext'
 import { useDropShadow } from '@/components/editor/look/DropShadowMenuItem'
@@ -364,6 +366,17 @@ export function MapCanvas({
     [index, updateComponentProps, updateComponentProp]
   )
 
+  // The selected node's Sight gets handles (range, spread, width, the eye) with the node tools (Move, Anchor), see KonvaSightHandles.
+  const sightEntity = useMemo(() => {
+    if (placingAnything || (activeTool !== 'move' && activeTool !== 'anchor') || !selectedEntityId || lockedNode(index, selectedEntityId)) return null
+    const entity = entities.find((e) => e.id === selectedEntityId)
+    return entity?.components.Sight ? entity : null
+  }, [placingAnything, activeTool, entities, selectedEntityId, index])
+  const handleSightChange = useCallback(
+    (entityId: string, patch: Partial<SightProps>) => updateComponentProps?.(entityId, 'Sight', patch as unknown as PropBag),
+    [updateComponentProps]
+  )
+
   // The map's real size: pixels when it is not a whole number of tiles (the tile grid covers it).
   const mapPx = activeMap ? mapPixelSize(activeMap) : { width: 0, height: 0 }
   const mapWidthPx = mapPx.width
@@ -514,6 +527,9 @@ export function MapCanvas({
 
               {/* The selected entity's area with its resize handles (above the entities' own handles, so a handle wins) */}
               <KonvaEntityResize entity={resizableEntity} snapToGrid={snapToGrid} onResize={handleResizeEntity} />
+
+              {/* The selected Sight's handles: range, spread, width and the eye (above everything else that can be grabbed) */}
+              <KonvaSightHandles entity={sightEntity} snapToGrid={snapToGrid} onChange={handleSightChange} />
 
               {/* Entity areas, selection, badges and labels stay on top of every layer so they remain readable */}
               <KonvaEntities

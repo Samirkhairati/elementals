@@ -9,7 +9,8 @@
 import { cleanPoints, minPoints } from '../../../shared/collisionShapes'
 import type { PropBag } from '@/types/editor'
 import { ICON_PATHS } from '@/lib/iconPaths'
-import type { ColliderProps, SpriteAssetMeta, SpriteProps } from '../../../shared/engine/types'
+import type { ColliderProps, SightProps, SpriteAssetMeta, SpriteProps } from '../../../shared/engine/types'
+import { normalizeSight } from '../../../shared/engine/sight'
 import { TILE_SIZE, anchorToTile, tileToAnchor } from '../../../shared/engine/constants'
 import { previewFrame, type PreviewFrame } from '../../../shared/engine/sprites'
 
@@ -362,9 +363,8 @@ export interface EntitySummary {
   /** Patrol path (tile offsets from the start tile) and whether it loops. */
   path: { x: number; y: number }[]
   pathLoop: boolean
-  /** Sight range in tiles (null = no Sight) and the way the sprite faces. */
-  sightRange: number | null
-  sightCone: boolean
+  /** The Sight, normalised (null = no Sight), and the way the sprite faces. */
+  sight: SightProps | null
   facing: string
   /** Sprite component says it is not drawn in the game. */
   spriteHidden: boolean
@@ -384,8 +384,7 @@ export function summarizeEntity(entity: EntityLike): EntitySummary {
     wanderRadius: num(c.Movement?.wanderRadius, 3),
     path: Array.isArray(c.Movement?.path) ? (c.Movement.path as { x: number; y: number }[]) : [],
     pathLoop: c.Movement?.pathMode !== 'pingpong',
-    sightRange: c.Sight ? num(c.Sight.range, 4) : null,
-    sightCone: c.Sight?.shape === 'cone',
+    sight: c.Sight ? normalizeSight(c.Sight) : null,
     facing: typeof c.Sprite?.facing === 'string' ? c.Sprite.facing : 'down',
     spriteHidden: c.Sprite?.visible === false,
     depth: num(c.Transform?.depth, 10),

@@ -5,6 +5,8 @@
 
 import { ICON_PATHS } from '@/lib/iconPaths'
 import type { Rect } from '@/lib/entityVisuals'
+import type { Facing, SightProps } from '../../../../../../shared/engine/types'
+import { sightEye, sightPolygons } from '../../../../../../shared/engine/sight'
 
 export const TRIGGER_RGB = '45,212,191'
 export const EVENT_RGB = '96,165,250'
@@ -282,27 +284,28 @@ export function drawPatrolPath(ctx: CanvasRenderingContext2D, anchorX: number, a
   })
 }
 
-const FACING_STEP: Record<string, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }
-
 /**
- * The tiles a Sight sees while its entity is selected: `range` tiles in the way it faces, straight ahead or (`cone`) one
- * tile wider on each side per tile further away (walls are not checked here).
+ * What a Sight sees while its entity is selected: one polygon per direction (the shared geometry the game uses, in map
+ * pixels; walls and bodies are not checked here) and the eye as a small dot.
  */
-export function drawSightRange(ctx: CanvasRenderingContext2D, anchorX: number, anchorY: number, facing: string, range: number, scale: number, cone = false) {
-  const d = FACING_STEP[facing] ?? FACING_STEP.down
-  const across = { x: d.y, y: d.x }
+export function drawSightRange(ctx: CanvasRenderingContext2D, sight: SightProps, anchorX: number, anchorY: number, facing: Facing, scale: number) {
   ctx.fillStyle = 'rgba(250,204,21,0.14)'
   ctx.strokeStyle = 'rgba(250,204,21,0.8)'
   ctx.lineWidth = 1 / scale
-  for (let i = 1; i <= range; i++) {
-    const width = cone ? i - 1 : 0
-    for (let j = -width; j <= width; j++) {
-      const x = anchorX - 16 + (d.x * i + across.x * j) * 32
-      const y = anchorY - 32 + (d.y * i + across.y * j) * 32
-      ctx.fillRect(x, y, 32, 32)
-      ctx.strokeRect(x + 0.5 / scale, y + 0.5 / scale, 32 - 1 / scale, 32 - 1 / scale)
-    }
+  for (const poly of sightPolygons(sight, anchorX, anchorY, facing)) {
+    ctx.beginPath()
+    poly.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
   }
+  const eye = sightEye(sight, anchorX, anchorY)
+  ctx.beginPath()
+  ctx.arc(eye.x, eye.y, 3 / scale, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(250,204,21,1)'
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(15,23,42,0.9)'
+  ctx.stroke()
 }
 
 /** Resize handle square (8 screen px) centred on (x, y). */
