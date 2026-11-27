@@ -105,6 +105,6 @@ describe('plain Node (no bundler)', () => {
       console.log(JSON.stringify({ v: t.schemaVersion, c: Object.keys(t.entities[0].components), ok: validateEditorMap(m).ok, p: PREFABS.length, issues: validateEntity(t.entities[0]).length, changed: migrateMap(m).changed }));
     `
     const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: REPO, encoding: 'utf8' })
-    expect(JSON.parse(out.trim())).toEqual({ v: SCHEMA_VERSION, c: ['Transform', 'Area', 'Event'], ok: true, p: 7, issues: 0, changed: true })
+    expect(JSON.parse(out.trim())).toEqual({ v: SCHEMA_VERSION, c: ['Transform', 'Area', 'Event'], ok: true, p: 8, issues: 0, changed: true })
   })
 })
