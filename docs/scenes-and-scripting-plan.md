@@ -136,7 +136,9 @@ the map), not yet dragged on the canvas like a shape's points.
   push events (On Bump) both ways. Area-vs-Area overlap (**On Area Entered / Exited**) for moving Areas.
 * **Movement nodes**: Wander (exists), **Patrol** (a Path: loop, ping-pong, wait at points), **Follow** (a node or
   the player, keep a distance), Mover (routes, exists). A **Path** node (points on the map, edited like shapes).
-* **Sight** node: a line or cone of N tiles in the facing direction, blocked by bodies; signals **spotted** / **lost**.
+* **Sight** node: a general sight in map pixels (`shared/engine/sight.ts`): `range`, `width`, `spread`, an eye offset, any of front / back / left / right,
+  a fixed or own facing, blocked by walls and bodies / walls / nothing, and who it sees (the player, or characters of a group); one geometry for the game and the editor, with
+  handles on the map for range, spread, width and the eye. The old line / cone are read as width 1 / spread 0 and width 0 / spread 89. Signals **spotted** / **lost** per target.
   The *Trainer* prefab: Sight → "!" → walk up to the player (new command **Approach**) → talk → battle (Creatures).
 * **Moving platforms**: a **Platform** node moves its entity along a Path (or on command) and carries the bodies
   standing on its Area; it can open tiles to walking (a bridge over water, an elevator floor).
