@@ -8,6 +8,7 @@ import { MovementSystem } from '@/ecs/systems/MovementSystem';
 import { SpatialSystem } from '@/ecs/systems/SpatialSystem';
 import { TransformComponent } from '@/ecs/components/TransformComponent';
 import { GridMovementComponent } from '@/ecs/components/GridMovementComponent';
+import { FreeMovementComponent } from '@/ecs/components/FreeMovementComponent';
 import { AnimatorComponent } from '@/ecs/components/AnimatorComponent';
 import { ColliderComponent } from '@/ecs/components/ColliderComponent';
 import { gameState } from '@/core/GameState';
@@ -189,6 +190,23 @@ describe('On Bump', () => {
     await step();
     expect(rig.runtime.flags.getVariable('v1')).toBe(2);
     movement.destroy(rig.world);
+  });
+
+  it('free movement: stopped short of the body (still in its own tile), the tile it faces counts', async () => {
+    settingsStore.tileBasedMovement = false;
+    const player = rig.addPlayer(5, 5, 'up');
+    rig.add({ id: 'door', col: 5, row: 4, sprite: false, states: [nodes(when('onBump', { blocks: false }, [cmd('setVariable', { id: 'v1', op: 'add', operand: 'const', value: 1 })]))] });
+    triggers.resetTouchState(rig.world);
+    // The city door: the body stops the player 12 px below the door's tile, so the spot past its feet is its own tile.
+    const t = rig.world.getComponent(player, TransformComponent)!;
+    t.y -= 20;
+    const free = rig.world.getComponent(player, FreeMovementComponent)!;
+    free.direction = 'up';
+    free.bumped = { col: 5, row: 5 };
+    await step();
+    expect(rig.runtime.flags.getVariable('v1')).toBe(1);
+    await step(); // still pushing the same body: once per push
+    expect(rig.runtime.flags.getVariable('v1')).toBe(1);
   });
 });
 

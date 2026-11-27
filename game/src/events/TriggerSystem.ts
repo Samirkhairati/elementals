@@ -577,9 +577,16 @@ export class TriggerSystem extends System {
         this.bumps.delete(body);
         continue;
       }
-      const k = `${bumped.col},${bumped.row}`;
+      // A freely moving body is stopped a few pixels short of a body's edge, so the spot just past its feet can still be
+      // in its own tile: the tile beside its own in the way it faces counts too (what tile-based bumps always used).
+      const own = this.settledTile(world, body);
+      const o = OFFSETS[this.facingOf(world, body)];
+      const beside = { col: own.col + o.dc, row: own.row + o.dr };
+      const hit = (tile: Tile) => (m: Match) => this.bodyCovers(world, m.entity, tile);
+      const tile = !nodes.some(hit(bumped)) && nodes.some(hit(beside)) ? beside : bumped;
+      const k = `${tile.col},${tile.row}`;
       if (this.bumps.get(body) === k) continue;
-      const found = nodes.filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.bodyCovers(world, m.entity, bumped));
+      const found = nodes.filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.bodyCovers(world, m.entity, tile));
       // Nothing to start, or it started: this push is done. Refused (a cutscene runs): tried again next frame.
       if (found.length === 0 || this.startFirst(found.map((m) => ({ ...m, other: body })))) this.bumps.set(body, k);
     }
