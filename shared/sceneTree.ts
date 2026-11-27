@@ -22,15 +22,13 @@ import { isOffGrid } from './engine/placement.ts'
 //
 // Scene nodes sit in the map root or a Node (`group`): Node, TileMap (`tile`), Terrain, Encounters, Objects, StaticBody
 // (`collision`, the map's collision: painted tiles and shapes) and Entity; a Sprite (`picture`) sits in a Node.
-// Modifier nodes change their parent: a Look grades it, a YSort (in a Node) makes the sprites below it draw sorted by
-// their feet among the characters. An entity is an ECS entity whose components are its child nodes: AnimatedSprite
-// (Sprite), StaticBody (`body`: a solid Collider) and Area (`area`: where its events trigger), each with a
-// CollisionShape, a movement node (Wander, PlayerController or Mover: Movement) and an Event (Event); see
-// shared/sceneEntity.ts. `canHold` says what may sit where.
+// A Look is a modifier node that grades its parent. Only what draws or has a shape is a node (schema 12): an entity's
+// AnimatedSprite (Sprite), StaticBody (`body`: a solid Collider) and Area (`area`: where its events trigger), each with a
+// CollisionShape. What works like a component (Movement, Sight, Event) is stored in the entity's own `components`, and
+// y-sorting is the `ySort` field of a Node; see shared/sceneEntity.ts. `canHold` says what may sit where.
 
 export type SceneNodeType =
   | 'group'
-  | 'ySort'
   | 'tile'
   | 'terrain'
   | 'encounters'
@@ -44,14 +42,6 @@ export type SceneNodeType =
   | 'animatedSprite'
   | 'body'
   | 'area'
-  | 'wander'
-  | 'playerController'
-  | 'mover'
-  | 'patrol'
-  | 'follow'
-  | 'platform'
-  | 'sight'
-  | 'event'
 
 /** Cells of a layer node: the map cell index -> the tile (a collision layer's cells are `__collision__` markers). */
 export type NodeCells = Record<number | string, EditorTile>
@@ -83,6 +73,8 @@ interface CanvasFields {
   opacity?: number
   /** A click on a sprite below it on the canvas picks every sprite below it (until it is opened from the list). */
   pickAsOne?: boolean
+  /** The sprites below it draw sorted by their feet among the characters (schema 12; before, a YSort child node). Absent = off. */
+  ySort?: true
 }
 
 /**
@@ -101,16 +93,11 @@ interface TransformFields {
 
 /**
  * Node: holds any scene node (the folders, picture groups, image layers and entity folders of old maps). A Node that is
- * given a component (AnimatedSprite, StaticBody, Area, a movement node, Event) becomes an Entity (`promoteNodes`): the
+ * given a component (AnimatedSprite, StaticBody, Area, Movement, Sight, Event) becomes an Entity (`promoteNodes`): the
  * editor shows both as one kind of node.
  */
 export interface GroupNode extends NodeBase, ContainerFields, CanvasFields, TransformFields {
   type: 'group'
-}
-
-/** YSort: a modifier of the Node it sits in; while shown, the sprites below that Node draw sorted by their feet among the characters. */
-export interface YSortNode extends NodeBase {
-  type: 'ySort'
 }
 
 /** TileMap: painted tiles. May hold a Look. */
@@ -229,27 +216,8 @@ export interface AreaNode extends NodeBase, ContainerFields {
 /** The painted tiles of an Area, keyed "column offset,row offset" from the tile of its entity's anchor. */
 export type AreaCells = Record<string, { group?: string }>
 
-/** Movement of an entity: the controller is the type (wander, player, or `mover` = moved by events only); `props` the rest. */
-export interface MovementNode extends NodeBase {
-  type: 'wander' | 'playerController' | 'mover' | 'patrol' | 'follow' | 'platform'
-  props: Record<string, unknown>
-}
-
-/** Sight: the entity's Sight component (how far it sees in the way it faces; it sends `spotted` / `lost`). */
-export interface SightNode extends NodeBase {
-  type: 'sight'
-  props: Record<string, unknown>
-}
-
-/** Event: the entity's Event component (its states and graphs). */
-export interface EventNode extends NodeBase {
-  type: 'event'
-  props: Record<string, unknown>
-}
-
 export type SceneNode =
   | GroupNode
-  | YSortNode
   | TileLayerNode
   | PictureNode
   | LookNode
@@ -263,9 +231,6 @@ export type SceneNode =
   | AnimatedSpriteNode
   | BodyNode
   | AreaNode
-  | MovementNode
-  | SightNode
-  | EventNode
 
 export interface TerrainNode extends NodeBase {
   type: 'terrain'
@@ -298,7 +263,7 @@ export type CellLayerNode = TileLayerNode | TerrainNode | EncountersNode | Objec
 /** Layers that hold painted cells (`data`): the cell layers and the static body. */
 export type DataLayerNode = CellLayerNode | CollisionLayerNode
 /** The nodes that are components of an entity. */
-export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode | MovementNode | SightNode | EventNode
+export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode
 
 // ── the type table ─────────────────────────────────────────────────────────────────────────────────
 
@@ -336,7 +301,6 @@ const info = (type: SceneNodeType, label: string, description: string, icon: str
 /** One entry per node type; data only. */
 export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   group: info('group', 'Node', 'An anchor you place on the map; holds other nodes and components (add an Area with a CollisionShape to make it trigger events). Its z, opacity, look and y-sort pass down to what is inside', 'circle-dot', '#60a5fa', true, 'scene', true, true),
-  ySort: info('ySort', 'YSort', 'Makes the sprites inside its Node draw sorted by their feet among the characters (hide it to switch it off)', 'arrow-down-wide-narrow', '#38bdf8', false, 'drawing'),
   tile: info('tile', 'TileMap', 'Tiles painted from a tileset', 'grid-2x2', '#cbd5e1', true, 'drawing', true, true),
   terrain: info('terrain', 'Terrain', 'Water, ice and other ground kinds the game reads (one per map)', 'droplet', '#60a5fa', false, 'drawing', true),
   encounters: info('encounters', 'Encounters', 'Where wild encounters happen (one per map)', 'leaf', '#4ade80', false, 'drawing', true),
@@ -350,14 +314,6 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   animatedSprite: info('animatedSprite', 'AnimatedSprite', 'What the entity looks like: a sprite asset and its animations', 'clapperboard', '#c084fc', false, 'component'),
   body: info('body', 'StaticBody', 'Makes the entity solid: nothing walks through its shape', 'brick-wall', '#f87171', true, 'component'),
   area: info('area', 'Area', 'Where the entity\'s events trigger and its body signals come from: painted tiles and shapes, like a StaticBody (a Node can have several)', 'scan', '#38bdf8', true, 'component'),
-  wander: info('wander', 'Wander', 'Walks around on its own near where it starts', 'footprints', '#4ade80', false, 'component'),
-  playerController: info('playerController', 'PlayerController', 'The player drives it with the keys', 'gamepad-2', '#4ade80', false, 'component'),
-  mover: info('mover', 'Mover', 'Moves only when an event moves it (its speed)', 'move', '#4ade80', false, 'component'),
-  patrol: info('patrol', 'Patrol', 'Walks a path of points: round and round, or there and back, waiting at each', 'route', '#4ade80', false, 'component'),
-  follow: info('follow', 'Follow', 'Walks after the player or another node, keeping a distance', 'user-round', '#4ade80', false, 'component'),
-  platform: info('platform', 'Platform', 'Moves along a path (or when an event moves it) and carries what stands on its Area: a bridge, an elevator', 'cable-car', '#4ade80', false, 'component'),
-  sight: info('sight', 'Sight', 'Sees a number of tiles in the way it faces (walls and bodies block): sends spotted / lost', 'eye', '#facc15', false, 'component'),
-  event: info('event', 'Event', 'States and graphs: what happens when it is triggered', 'zap', '#fbbf24', false, 'component'),
 }
 
 /** Every node type, in the order the Add Node menu lists them. */
@@ -366,7 +322,6 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'tile',
   'picture',
   'look',
-  'ySort',
   'terrain',
   'encounters',
   'objects',
@@ -377,21 +332,12 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'animatedSprite',
   'body',
   'area',
-  'wander',
-  'playerController',
-  'mover',
-  'patrol',
-  'follow',
-  'platform',
-  'sight',
-  'event',
 ]
 
 // ── type guards ────────────────────────────────────────────────────────────────────────────────────
 
 const CONTAINER_TYPES: ReadonlySet<SceneNodeType> = new Set(Object.values(NODE_TYPES).filter((t) => t.container).map((t) => t.type))
-const MOVEMENT_TYPES: readonly SceneNodeType[] = ['wander', 'playerController', 'mover', 'patrol', 'follow', 'platform']
-const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area', ...MOVEMENT_TYPES, 'sight', 'event']
+const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area']
 
 export const isContainer = (node: SceneNode): node is ContainerNode => CONTAINER_TYPES.has(node.type)
 export const isBranch = (node: SceneNode): node is BranchNode => node.type === 'group' || node.type === 'entity'
@@ -403,7 +349,6 @@ export const isDataLayer = (node: SceneNode): node is DataLayerNode => isCellLay
 export const isCellLayer = (node: SceneNode): node is CellLayerNode => node.type === 'tile' || node.type === 'terrain' || node.type === 'encounters' || node.type === 'objects'
 export const isEntityNode = (node: SceneNode): node is EntityNode => node.type === 'entity'
 export const isPictureNode = (node: SceneNode): node is PictureNode => node.type === 'picture'
-export const isMovementNode = (node: SceneNode): node is MovementNode => MOVEMENT_TYPES.includes(node.type)
 export const isComponentNode = (node: SceneNode): node is ComponentNode => COMPONENT_TYPES.includes(node.type)
 
 /** The children of a node, in draw order (none for a leaf). */
@@ -526,7 +471,7 @@ export function nodeIds(nodes: readonly SceneNode[]): Set<string> {
 // ── placement rules ────────────────────────────────────────────────────────────────────────────────
 
 const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'encounters', 'objects', 'collision', 'entity']
-const BRANCH_CHILDREN: readonly SceneNodeType[] = [...ROOT_CHILDREN, 'picture', 'look', 'ySort', ...COMPONENT_TYPES]
+const BRANCH_CHILDREN: readonly SceneNodeType[] = [...ROOT_CHILDREN, 'picture', 'look', ...COMPONENT_TYPES]
 const HOLDS: Partial<Record<SceneNodeType, readonly SceneNodeType[]>> = {
   group: BRANCH_CHILDREN,
   tile: ['look'],
@@ -540,15 +485,13 @@ const SINGLETON_TYPES: readonly SceneNodeType[] = ['terrain', 'encounters']
 
 /** The slot a child takes in its parent when a parent holds at most one of it (one look, one sprite, one movement...). */
 function slotOf(parent: SceneNode | undefined, type: SceneNodeType): string | null {
-  if (type === 'look' || type === 'ySort') return type
+  if (type === 'look') return type
   if (!parent) return null
-  // Every component once per entity (one movement node), except Areas: a Node may have several.
-  if (isBranch(parent) && COMPONENT_TYPES.includes(type) && type !== 'area') return isMovementType(type) ? 'movement' : type
+  // Every component once per entity, except Areas: a Node may have several.
+  if (isBranch(parent) && COMPONENT_TYPES.includes(type) && type !== 'area') return type
   if (parent.type === 'body' && type === 'collisionShape') return 'shape'
   return null
 }
-/** A movement node type (one per entity): Wander, PlayerController, Mover, Patrol, Follow, Platform. */
-export const isMovementType = (type: SceneNodeType) => MOVEMENT_TYPES.includes(type)
 
 /** The types a node at the end of `parentPath` may hold at all (the map root when it is empty), in Add Node menu order. */
 export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] {
@@ -561,17 +504,17 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  * Whether a node of `childType` may sit directly under the node at the end of `parentPath` (the path from the root; empty
  * = the map root):
  *
- *  - the root holds the scene nodes (Node, YSort, TileMap, Terrain, Encounters, Objects, the map's StaticBody,
+ *  - the root holds the scene nodes (Node, TileMap, Terrain, Encounters, Objects, the map's StaticBody,
  *    Entity); a Node hold them too, and Sprites (every sprite sits in one: its z, look and y-sort come
  *    from there) and a Look;
  *  - a TileMap and a Sprite hold only a Look (a sprite inside a sprite makes no sense);
  *  - the map's StaticBody holds collision tiles and shapes;
- *  - a Node (with or without components) also holds components: AnimatedSprite, StaticBody, Area, one movement
- *    node and Event (a Node given one becomes an entity, see `promoteNodes`);
+ *  - a Node (with or without components) also holds components: AnimatedSprite, StaticBody and Area (a Node given
+ *    one becomes an entity, see `promoteNodes`);
  *  - an entity's StaticBody holds a CollisionShape, an Area collision tiles and shapes like the map's StaticBody;
  *  - every other node holds nothing.
  *
- * A parent holds at most one Look, an entity at most one of each component but Area (one movement node) and its body
+ * A parent holds at most one Look, an entity at most one of each component but Area and its body
  * one shape (an Area holds any number of shapes and tiles items). With `nodes` given, a map also has at most one `terrain` and one `encounters` node. `movingId` is a node
  * that is being moved: it (and what is below it) does not count against itself.
  */
@@ -994,29 +937,23 @@ export function isLocked(node: SceneNode, ancestors: readonly SceneNode[]): bool
   return node.locked === true || ancestors.some((a) => a.locked === true)
 }
 
-/** The YSort modifier a node holds (its first one), if any. */
-export function ySortNodeOf(node: SceneNode | undefined): YSortNode | undefined {
-  return node ? (childrenOf(node).find((c) => c.type === 'ySort') as YSortNode | undefined) : undefined
-}
-
-/** A Node that y-sorts what is below it: it holds a shown YSort. */
+/** A Node that y-sorts what is below it: its `ySort` is on. */
 export function sortsBelow(node: SceneNode): boolean {
-  const y = isBranch(node) ? ySortNodeOf(node) : undefined
-  return y !== undefined && y.visible !== false
+  return isBranch(node) && node.ySort === true
 }
 
-/** Whether a node draws y-sorted among the characters: it is a Node holding a shown YSort, or sits below one. */
+/** Whether a node draws y-sorted among the characters: it is a Node with y-sort on, or sits below one. */
 export function effectiveYSort(node: SceneNode, ancestors: readonly SceneNode[]): boolean {
   return sortsBelow(node) || inheritedYSort(ancestors)
 }
 
-/** Whether what sits below `ancestors` is y-sorted (one of them holds a shown YSort). */
+/** Whether what sits below `ancestors` is y-sorted (one of them has y-sort on). */
 export function inheritedYSort(ancestors: readonly SceneNode[]): boolean {
   return ancestors.some(sortsBelow)
 }
 
-/** Modifier nodes change their parent instead of drawing: Look and YSort. */
-export const isModifier = (node: SceneNode): boolean => node.type === 'look' || node.type === 'ySort'
+/** Modifier nodes change their parent instead of drawing: Look. */
+export const isModifier = (node: SceneNode): boolean => node.type === 'look'
 
 const opacityOf = (node: SceneNode): number => ((node.type === 'picture' || node.type === 'group') && node.opacity !== undefined ? node.opacity : 1)
 
@@ -1070,20 +1007,25 @@ export function effectiveZ(node: SceneNode | undefined, ancestors: readonly Scen
 
 /**
  * The tree with every plain Node that holds a component node turned into an entity (same id, name, children, anchor;
- * empty own components), so a Node given an AnimatedSprite, StaticBody, Area, movement node or Event is an entity of the
+ * empty own components), so a Node given an AnimatedSprite, StaticBody or Area is an entity of the
  * game. The same array comes back when there is nothing to promote. Pure and idempotent; the editor runs it on every
  * change of the tree.
  */
 export function promoteNodes(nodes: SceneNode[]): SceneNode[] {
   return mapTree(nodes, (node) => {
     if (node.type !== 'group' || !kids(node).some(isComponentNode)) return node
-    const { type: _t, x, y, rotation, ...rest } = node
-    // Its anchor is where the entity stands: the Transform says so (depth: the default one).
-    const at = { x: x ?? 0, y: y ?? 0 }
-    const entity: EntityNode = { ...rest, type: 'entity', ...at, components: { Transform: { ...at, depth: 20, ...(isOffGrid(at.x, at.y) ? { free: true } : {}) } } }
-    if (rotation) entity.rotation = rotation
-    return entity
+    return entityFromGroup(node)
   })
+}
+
+/** A plain Node as an entity (same id, name, children, anchor; its own components are the Transform), the step promotion takes. */
+export function entityFromGroup(node: GroupNode, components: EntityNode['components'] = {}): EntityNode {
+  const { type: _t, x, y, rotation, ...rest } = node
+  // Its anchor is where the entity stands: the Transform says so (depth: the default one).
+  const at = { x: x ?? 0, y: y ?? 0 }
+  const entity: EntityNode = { ...rest, type: 'entity', ...at, components: { Transform: { ...at, depth: 20, ...(isOffGrid(at.x, at.y) ? { free: true } : {}) }, ...components } }
+  if (rotation) entity.rotation = rotation
+  return entity
 }
 
 /** Where a node's anchor is: a Node's or entity's position (a Node without one is at the map's origin), a sprite's anchor. */

@@ -43,12 +43,13 @@ export interface RefMap {
   layers?: RefLayer[];
   entities?: RefEntity[];
   nodes?: SceneNode[];
+  schemaVersion?: number;
 }
 
 /** The layers of a map as the layer list shows them (top first), whichever schema it is. */
 function refLayers(map: RefMap): RefLayer[] {
   if (!map.nodes) return map.layers ?? [];
-  const nodes = typedNodes(map.nodes);
+  const nodes = typedNodes(map.nodes, map.schemaVersion);
   const layers: RefLayer[] = layerNodesInListOrder(nodes).map((n) => ({
     name: n.name,
     type: n.type,
@@ -73,7 +74,7 @@ function refLayers(map: RefMap): RefLayer[] {
 
 /** Every entity of a map, whichever schema it is. */
 function refEntities(map: RefMap): RefEntity[] {
-  return map.nodes ? allEntities(typedNodes(map.nodes)).map(engineEntityOf) : (map.entities ?? []);
+  return map.nodes ? allEntities(typedNodes(map.nodes, map.schemaVersion)).map(engineEntityOf) : (map.entities ?? []);
 }
 
 export interface RefPrefab {
@@ -225,7 +226,7 @@ export function buildReferenceIndex(input: ReferenceInput): ReferenceIndex {
 function rewriteEntities<M extends RefMap>(map: M, fn: (entity: RefEntity, self: Map<string, RefEntity>) => RefEntity): { map: M; changed: boolean } {
   if (map.nodes) {
     // Each entity is rewritten as its bag of components; what changed goes back into its child nodes.
-    const typed = typedNodes(map.nodes);
+    const typed = typedNodes(map.nodes, map.schemaVersion);
     const views = new Map(allEntities(typed).map((e) => [e.id, engineEntityOf(e) as RefEntity]));
     const nodes = mapTree(typed, (node) => {
       if (node.type !== 'entity') return node;
@@ -276,7 +277,7 @@ function mapNodes(state: Record<string, unknown>, fn: (node: Record<string, unkn
 /** Maps the items of every image layer through `fn` (same item back = unchanged); the map object is kept when nothing changed. */
 function rewriteImageItems<M extends RefMap>(map: M, fn: (item: { id: string; assetId?: string; graphicId?: string }) => { id: string; assetId?: string; graphicId?: string }): { map: M; changed: boolean } {
   if (map.nodes) {
-    const typed = typedNodes(map.nodes);
+    const typed = typedNodes(map.nodes, map.schemaVersion);
     const nodes = mapTree(typed, (node) => (node.type === 'picture' ? (fn(node) as unknown as SceneNode) : node));
     return nodes === typed ? { map, changed: false } : { map: { ...map, nodes }, changed: true };
   }
@@ -309,7 +310,7 @@ export function rewriteTilesetId<M extends RefMap>(map: M, from: string, to: str
     return { ...layer, data: Object.fromEntries(Object.entries(layer.data).map(([k, t]) => [k, t.tilesetId === from ? { ...t, tilesetId: to } : t])) };
   };
   if (map.nodes) {
-    const typed = typedNodes(map.nodes);
+    const typed = typedNodes(map.nodes, map.schemaVersion);
     const nodes = mapTree(typed, (node) => (node.type === 'tile' || node.type === 'terrain' || node.type === 'encounters' || node.type === 'objects' || node.type === 'collision' ? retile(node as never) : node));
     return nodes === typed ? { map, changed: false } : { map: { ...map, nodes }, changed: true };
   }

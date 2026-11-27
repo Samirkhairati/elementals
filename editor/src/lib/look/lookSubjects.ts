@@ -11,7 +11,7 @@ import { sceneIndex } from '../sceneIndex'
 import type { LookSubjectRef } from './lookView'
 
 /** Nodes graded as a layer by their Look child: TileMaps, and Nodes (their Look grades the sprites below them). */
-export const layerHasLook = (l: Pick<SceneNode, 'type'>): boolean => l.type === 'tile' || l.type === 'group' || l.type === 'ySort'
+export const layerHasLook = (l: Pick<SceneNode, 'type'>): boolean => l.type === 'tile' || l.type === 'group'
 
 const subjectNode = (nodes: readonly SceneNode[], ref: Exclude<LookSubjectRef, { kind: 'map' }>): SceneNode | undefined =>
   sceneIndex(nodes).byId.get(ref.kind === 'layer' ? ref.layerId : ref.imageId)?.node

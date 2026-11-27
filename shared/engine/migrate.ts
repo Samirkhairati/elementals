@@ -32,6 +32,8 @@
 //   a non-solid Collider (an Area alone) becomes the Area; the Tag component becomes the entity's `groups`.
 //   schemaVersion 11 (variables.ts): switch / variable / stage / self switch conditions become Variable conditions and
 //   Set Switch / Variable / Stage / Self Switch nodes become Set Variable nodes (same ids); common events too.
+//   schemaVersion 12: Movement / Sight / Event entity child nodes become the entity's own components and YSort a `ySort` field
+//   (sceneTreeMigrate.ts `componentNodesToFields`, run by `typedNodes`).
 
 import { migrateCollisionLayers } from '../collisionLayers.ts';
 import { FLAT_SCHEMA_VERSION, RELATIVE_Z_SCHEMA_VERSION, hasNodeTree, migrateToNodeTree, relativeZ, typedNodes } from '../sceneTreeMigrate.ts';
@@ -378,7 +380,7 @@ export function migrateFlatMap<T extends object>(map: T): MigrateResult<T> {
 }
 
 /**
- * Migrates a map to the current schema (9: typed nodes, YSort a modifier, see sceneTreeMigrate.ts `typedNodes`; z relative to
+ * Migrates a map to the current schema (12; 9: typed nodes, YSort a modifier, see sceneTreeMigrate.ts `typedNodes`; z relative to
  * the Nodes above, `relativeZ`): every entity becomes canonical, old `polygons` layers become collision layers,
  * and `layers`, `entities`, `entityFolders` and `entitiesIndex` become the node tree `nodes` (`migrateToNodeTree`).
  * A map that already is a tree only has the entities in it migrated and its `schemaVersion` stamped (maps at a newer
@@ -396,7 +398,7 @@ export function migrateMap<T extends object>(map: T): MigrateResult<T> {
   const out: Record<string, unknown> = { ...map };
   let changed = false;
   // Schema 6 -> 7 (typed nodes), then every entity migrated as the game sees it (its whole bag of components).
-  const nodes = migrateEntityNodes(typedNodes(map.nodes as unknown[]));
+  const nodes = migrateEntityNodes(typedNodes(map.nodes as unknown[], typeof map.schemaVersion === 'number' ? map.schemaVersion : undefined));
   const zNodes = absoluteZ ? relativeZ(nodes) : nodes;
   if (zNodes !== map.nodes) {
     out.nodes = zNodes;
