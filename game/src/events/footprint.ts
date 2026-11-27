@@ -19,10 +19,17 @@ export interface Tile {
 
 const EPS = 0.001;
 
+/** A box must reach more than this far into a tile (a quarter tile) for that tile to count, unless the box is smaller than that. */
+const SLIVER = 1 / 4;
+
 /**
  * Tiles an entity covers right now: its collider box (bottom-centred on the anchor, shifted by the
  * offsets) or, without a collider, the single tile of the anchor. Computed from the LIVE transform so a
  * wandering NPC keeps its events while it walks (mid-step it covers two tiles).
+ *
+ * A box placed off the tile grid (a door drawn to the pixel) may reach a few pixels into the tile beside
+ * it: a sliver thinner than a quarter tile does not count, so the door does not block or trigger from the
+ * neighbouring tile. A box smaller than that covers the tile of its middle.
  */
 export function footprint(
   transform: Pick<TransformComponent, "x" | "y">,
@@ -38,12 +45,17 @@ export function footprint(
   const right = transform.x + offsetX + width / 2;
   const top = transform.y + offsetY - height;
   const bottom = transform.y + offsetY;
+  // How far in from each edge a tile must start to count (half the box when the box is smaller).
+  const sx = Math.min(tileSize * SLIVER, width / 2);
+  const sy = Math.min(tileSize * SLIVER, height / 2);
 
+  const minCol = Math.floor((left + sx) / tileSize);
+  const minRow = Math.floor((top + sy) / tileSize);
   return {
-    minCol: Math.floor(left / tileSize),
-    maxCol: Math.floor((right - EPS) / tileSize),
-    minRow: Math.floor(top / tileSize),
-    maxRow: Math.floor((bottom - EPS) / tileSize),
+    minCol,
+    maxCol: Math.max(minCol, Math.floor((right - sx - EPS) / tileSize)),
+    minRow,
+    maxRow: Math.max(minRow, Math.floor((bottom - sy - EPS) / tileSize)),
   };
 }
 
