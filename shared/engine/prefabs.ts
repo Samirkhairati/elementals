@@ -12,6 +12,7 @@ import { commandsToGraph } from './graph.ts';
 import { triggerToEventNode } from './eventNodes.ts';
 import { newId, deterministicId } from './ids.ts';
 import { cloneJson } from './util.ts';
+import { selfSwitchRef } from './variables.ts';
 
 function builder(prefabId: string) {
   let n = 0;
@@ -92,9 +93,9 @@ function buildChest(): Prefab {
       Area: createDefaultComponent('Area'),
       Event: {
         states: [
-          state('Closed', [cmd('showText', { text: 'You found a potion!' }), cmd('setSelfSwitch', { key: 'A', value: true })]),
+          state('Closed', [cmd('showText', { text: 'You found a potion!' }), cmd('setVar', { ref: selfSwitchRef('A'), op: 'set', operand: 'const', value: true })]),
           state('Open', [cmd('showText', { text: 'The chest is empty.' })], {
-            conditions: [{ kind: 'selfSwitch', key: 'A', value: true }],
+            conditions: [{ kind: 'var', ref: selfSwitchRef('A'), op: '==', value: true }],
             appearance: { frame: 1 },
           }),
         ],
@@ -178,10 +179,10 @@ function buildItemBall(): Prefab {
           state('Pick up', [
             cmd('giveItem', { item: 'potion', qty: 1 }),
             cmd('showText', { text: 'You found a Potion!' }),
-            cmd('setSelfSwitch', { key: 'A', value: true }),
+            cmd('setVar', { ref: selfSwitchRef('A'), op: 'set', operand: 'const', value: true }),
           ]),
           state('Taken', [], {
-            conditions: [{ kind: 'selfSwitch', key: 'A', value: true }],
+            conditions: [{ kind: 'var', ref: selfSwitchRef('A'), op: '==', value: true }],
             solid: false,
             appearance: { visible: false },
           }),
@@ -210,10 +211,10 @@ function buildTrainer(): Prefab {
           state('Challenge', [
             cmd('showText', { text: 'Let\'s battle!' }),
             cmd('creatures.startBattle', { kind: 'trainer', trainer: '' }),
-            cmd('setSelfSwitch', { key: 'A', value: true }),
+            cmd('setVar', { ref: selfSwitchRef('A'), op: 'set', operand: 'const', value: true }),
           ]),
           state('Defeated', [cmd('showText', { text: 'You beat me fair and square.' })], {
-            conditions: [{ kind: 'selfSwitch', key: 'A', value: true }],
+            conditions: [{ kind: 'var', ref: selfSwitchRef('A'), op: '==', value: true }],
           }),
         ],
       },

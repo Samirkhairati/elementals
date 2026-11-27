@@ -63,10 +63,10 @@ describe('PREFABS', () => {
   it('Chest: closed state sets self switch A, open state reacts to it and shows frame 1', () => {
     const e = instantiatePrefab(getPrefab('chest')!, { x: 16, y: 32 })
     const [closed, open] = e.components.Event!.states
-    expect(commandNodes(closed.graph).map((c) => c.type)).toEqual(['showText', 'setSelfSwitch'])
-    expect(commandNodes(closed.graph)[1].params).toMatchObject({ key: 'A', value: true })
+    expect(commandNodes(closed.graph).map((c) => c.type)).toEqual(['showText', 'setVar'])
+    expect(commandNodes(closed.graph)[1].params).toMatchObject({ ref: { scope: 'node', type: 'bool', name: 'A' }, op: 'set', value: true })
     expect(closed.conditions).toEqual([])
-    expect(open.conditions).toEqual([{ kind: 'selfSwitch', key: 'A', value: true }])
+    expect(open.conditions).toEqual([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true }])
     expect(open.appearance).toEqual({ frame: 1 })
     expect(e.components.Sprite).toMatchObject({ frame: 0 })
   })
@@ -93,15 +93,15 @@ describe('PREFABS', () => {
   it('Item Ball: giveItem then hide through self switch A', () => {
     const e = instantiatePrefab(getPrefab('item-ball')!, { x: 16, y: 32 })
     const [pick, taken] = e.components.Event!.states
-    expect(commandNodes(pick.graph).map((c) => c.type)).toEqual(['giveItem', 'showText', 'setSelfSwitch'])
+    expect(commandNodes(pick.graph).map((c) => c.type)).toEqual(['giveItem', 'showText', 'setVar'])
     expect(taken.appearance).toEqual({ visible: false })
     expect(taken.solid).toBe(false)
-    expect(taken.conditions).toEqual([{ kind: 'selfSwitch', key: 'A', value: true }])
+    expect(taken.conditions).toEqual([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true }])
   })
 
   it('Trainer: dialogue + the Creatures plugin\'s planned Start Battle', () => {
     const e = instantiatePrefab(getPrefab('trainer')!, { x: 16, y: 32 })
-    expect(commandTypes(e)).toEqual(['showText', 'creatures.startBattle', 'setSelfSwitch', 'showText'])
+    expect(commandTypes(e)).toEqual(['showText', 'creatures.startBattle', 'setVar', 'showText'])
     expect(COMMAND_CATALOG['creatures.startBattle'].status).toBe('planned')
   })
 })
