@@ -1,4 +1,4 @@
-import type { GameDatabase, SelfSwitchKey, StageDef } from "@shared/engine/index.ts";
+import { coerceVarValue, defaultVarValue, type GameDatabase, type SelfSwitchKey, type StageDef, type VarDecl, type VarRef, type VarValue } from "@shared/engine/index.ts";
 import { EventBus, Events } from "@/utils/EventBus";
 
 export type FlagChange =
@@ -7,6 +7,8 @@ export type FlagChange =
   /** `value` is the id of the stage value now current. */
   | { kind: "stage"; id: string; value: string }
   | { kind: "selfSwitch"; id: string; value: boolean }
+  /** A node, map or game text variable; `id` is its key (`<mapId>/<entityId>/<name>`, `<mapId>/<name>`, `text:<name>`). */
+  | { kind: "var"; id: string; value: VarValue }
   | { kind: "reset"; id: "" };
 
 /** Serialisable snapshot (JSON-safe) for a future save system. */
@@ -17,10 +19,16 @@ export interface GameFlagsSnapshot {
   stages: Record<string, string>;
   /** Keys are `<mapId>/<entityId>/<key>` (key = a local flag name, classically A-D). */
   selfSwitches: Record<string, boolean>;
+  /** Node variables that are not bools, `<mapId>/<entityId>/<name>` -> value. */
+  nodeVars?: Record<string, VarValue>;
+  /** Map variables, `<mapId>/<name>` -> value. */
+  mapVars?: Record<string, VarValue>;
+  /** Game text variables, name -> value. */
+  texts?: Record<string, string>;
 }
 
 /** What GameFlags needs from the database. */
-type FlagsDatabase = Pick<GameDatabase, "switches" | "variables"> & { stages?: StageDef[] };
+type FlagsDatabase = Pick<GameDatabase, "switches" | "variables"> & Pick<Partial<GameDatabase>, "texts"> & { stages?: StageDef[] };
 
 export function selfSwitchKey(mapId: string, entityId: string, key: SelfSwitchKey): string {
   return `${mapId}/${entityId}/${key}`;
@@ -44,6 +52,11 @@ export class GameFlags {
   private variables = new Map<string, number>();
   private stages = new Map<string, string>();
   private selfSwitches = new Map<string, boolean>();
+  private nodeVars = new Map<string, VarValue>();
+  private mapVars = new Map<string, VarValue>();
+  private texts = new Map<string, string>();
+  /** Declared initial values of node and map variables (`declare`), by key; they are not saved. */
+  private initials = new Map<string, VarValue>();
   private listeners = new Set<Listener>();
   private database: FlagsDatabase = { switches: [], variables: [], stages: [] };
 
@@ -58,6 +71,10 @@ export class GameFlags {
     this.variables.clear();
     this.stages.clear();
     this.selfSwitches.clear();
+    this.nodeVars.clear();
+    this.mapVars.clear();
+    this.texts.clear();
+    for (const t of this.database.texts ?? []) this.texts.set(t.id, t.initial);
     for (const s of this.database.switches) this.switches.set(s.id, false);
     for (const v of this.database.variables) this.variables.set(v.id, v.initial);
     for (const st of this.database.stages ?? []) {
@@ -144,15 +161,91 @@ export class GameFlags {
   // ── self switches ─────────────────────────────────────────────────────────────────────────────
 
   public getSelfSwitch(mapId: string, entityId: string, key: SelfSwitchKey): boolean {
-    return this.selfSwitches.get(selfSwitchKey(mapId, entityId, key)) ?? false;
+    const k = selfSwitchKey(mapId, entityId, key);
+    return this.selfSwitches.get(k) ?? this.initials.get(k) === true;
   }
 
   public setSelfSwitch(mapId: string, entityId: string, key: SelfSwitchKey, value: boolean): void {
     const k = selfSwitchKey(mapId, entityId, key);
     if (this.getSelfSwitch(mapId, entityId, key) === value) return;
-    if (value) this.selfSwitches.set(k, true);
-    else this.selfSwitches.delete(k);
+    // Back at its initial value it is forgotten (the initial is the declaration's, not the save's).
+    if (value === (this.initials.get(k) === true)) this.selfSwitches.delete(k);
+    else this.selfSwitches.set(k, value);
     this.emit({ kind: "selfSwitch", id: k, value });
+  }
+
+  // ── typed variables (docs/scenes-and-scripting-plan.md "Variables") ───────────────────────────
+
+  /**
+   * The initial values of the variables a node (`entityId`) or the map (`entityId` null) declares. Values already set
+   * keep theirs; declaring again replaces the initials (a map entered again).
+   */
+  public declare(mapId: string, entityId: string | null, decls: readonly VarDecl[] | undefined): void {
+    for (const d of decls ?? []) {
+      const key = entityId === null ? `${mapId}/${d.name}` : selfSwitchKey(mapId, entityId, d.name);
+      this.initials.set(key, coerceVarValue(d.type, d.initial));
+    }
+  }
+
+  /** The value of a variable; `mapId` / `entityId` say whose "self" and "map" it is. Unknown ones have their type's default. */
+  public getVar(ref: VarRef, mapId: string, entityId: string): VarValue {
+    switch (ref.scope) {
+      case "game":
+        if (ref.type === "bool") return this.getSwitch(ref.name);
+        if (ref.type === "number") return this.getVariable(ref.name);
+        if (ref.type === "stage") return this.getStage(ref.name);
+        return this.texts.get(ref.name) ?? "";
+      case "map": {
+        const key = `${mapId}/${ref.name}`;
+        return this.fit(ref, this.mapVars.get(key) ?? this.initials.get(key));
+      }
+      default: {
+        const owner = ref.node || entityId;
+        if (ref.type === "bool") return this.getSelfSwitch(mapId, owner, ref.name);
+        const key = selfSwitchKey(mapId, owner, ref.name);
+        return this.fit(ref, this.nodeVars.get(key) ?? this.initials.get(key));
+      }
+    }
+  }
+
+  /**
+   * Writes a variable (the value is made to fit its type). A game stage takes a value id of that stage (false and
+   * unchanged when it has no such value); everything else always succeeds.
+   */
+  public setVar(ref: VarRef, mapId: string, entityId: string, value: VarValue): boolean {
+    const v = coerceVarValue(ref.type, value);
+    switch (ref.scope) {
+      case "game":
+        if (ref.type === "bool") this.setSwitch(ref.name, v === true);
+        else if (ref.type === "number") this.setVariable(ref.name, v as number);
+        else if (ref.type === "stage") return this.setStage(ref.name, v as string);
+        else if (this.texts.get(ref.name) !== v) {
+          this.texts.set(ref.name, v as string);
+          this.emit({ kind: "var", id: `text:${ref.name}`, value: v });
+        }
+        return true;
+      case "map":
+        return this.store(this.mapVars, `${mapId}/${ref.name}`, ref, v);
+      default: {
+        const owner = ref.node || entityId;
+        if (ref.type === "bool") {
+          this.setSelfSwitch(mapId, owner, ref.name, v === true);
+          return true;
+        }
+        return this.store(this.nodeVars, selfSwitchKey(mapId, owner, ref.name), ref, v);
+      }
+    }
+  }
+
+  private fit(ref: VarRef, value: VarValue | undefined): VarValue {
+    return value === undefined ? defaultVarValue(ref.type) : coerceVarValue(ref.type, value);
+  }
+
+  private store(map: Map<string, VarValue>, key: string, ref: VarRef, value: VarValue): boolean {
+    if (this.fit(ref, map.get(key) ?? this.initials.get(key)) === value) return true;
+    map.set(key, value);
+    this.emit({ kind: "var", id: key, value });
+    return true;
   }
 
   // ── persistence ───────────────────────────────────────────────────────────────────────────────
@@ -163,6 +256,9 @@ export class GameFlags {
       variables: Object.fromEntries(this.variables),
       stages: Object.fromEntries(this.stages),
       selfSwitches: Object.fromEntries(this.selfSwitches),
+      nodeVars: Object.fromEntries(this.nodeVars),
+      mapVars: Object.fromEntries(this.mapVars),
+      texts: Object.fromEntries(this.texts),
     };
   }
 
@@ -173,7 +269,11 @@ export class GameFlags {
     for (const [k, v] of Object.entries(snapshot?.variables ?? {})) if (typeof v === "number" && Number.isFinite(v)) this.variables.set(k, v);
     // A saved value the database no longer has keeps the stage's initial value.
     for (const [k, v] of Object.entries(snapshot?.stages ?? {})) if (typeof v === "string" && this.stageValueIndex(k, v) >= 0) this.stages.set(k, v);
-    for (const [k, v] of Object.entries(snapshot?.selfSwitches ?? {})) if (v === true) this.selfSwitches.set(k, true);
+    for (const [k, v] of Object.entries(snapshot?.selfSwitches ?? {})) if (typeof v === "boolean") this.selfSwitches.set(k, v);
+    const value = (v: unknown): v is VarValue => typeof v === "boolean" || typeof v === "string" || (typeof v === "number" && Number.isFinite(v));
+    for (const [k, v] of Object.entries(snapshot?.nodeVars ?? {})) if (value(v)) this.nodeVars.set(k, v);
+    for (const [k, v] of Object.entries(snapshot?.mapVars ?? {})) if (value(v)) this.mapVars.set(k, v);
+    for (const [k, v] of Object.entries(snapshot?.texts ?? {})) if (typeof v === "string") this.texts.set(k, v);
     this.emit({ kind: "reset", id: "" });
   }
 

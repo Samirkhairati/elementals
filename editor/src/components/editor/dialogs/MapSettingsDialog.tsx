@@ -5,6 +5,9 @@ import type { MapData, MapSettings } from '@/types/editor'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { InfoTip, NumberField } from '../ui/controls'
 import { mapPixelSize } from '../../../../../shared/mapSize'
+import { allEntities } from '../../../../../shared/sceneTree'
+import type { VarDecl } from '../../../../../shared/engine/variables'
+import { VariablesCard } from '../panels/entity/VariablesCard'
 
 /** The player's draw depth when a map does not set one (the game's character depth). */
 export const DEFAULT_PLAYER_Z = 20
@@ -13,7 +16,8 @@ interface Props {
   /** The map whose settings are open; null keeps the dialog closed. */
   map: MapData | null
   onClose: () => void
-  onSave: (settings: MapSettings) => void
+  /** `vars`: the map's variables (undefined = none). */
+  onSave: (settings: MapSettings, vars: VarDecl[] | undefined) => void
   /** Opens Resize… for this map. */
   onResize?: () => void
 }
@@ -21,8 +25,12 @@ interface Props {
 /** Right-click a map › Settings…: what the game should know about this map. */
 export function MapSettingsDialog({ map, onClose, onSave, onResize }: Props) {
   const [playerZ, setPlayerZ] = useState(DEFAULT_PLAYER_Z)
+  const [vars, setVars] = useState<VarDecl[] | undefined>(undefined)
   useEffect(() => {
-    if (map) setPlayerZ(map.settings?.playerZ ?? DEFAULT_PLAYER_Z)
+    if (map) {
+      setPlayerZ(map.settings?.playerZ ?? DEFAULT_PLAYER_Z)
+      setVars(map.vars)
+    }
   }, [map])
   if (!map) return <Dialog open={false} />
   const px = mapPixelSize(map)
@@ -32,7 +40,7 @@ export function MapSettingsDialog({ map, onClose, onSave, onResize }: Props) {
   const above = drawn.filter((l) => (l.z ?? 0) > playerZ).length
   const save = () => {
     const { playerZ: _old, ...rest } = map.settings ?? {}
-    onSave(playerZ === DEFAULT_PLAYER_Z ? rest : { ...rest, playerZ })
+    onSave(playerZ === DEFAULT_PLAYER_Z ? rest : { ...rest, playerZ }, vars)
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -68,6 +76,7 @@ export function MapSettingsDialog({ map, onClose, onSave, onResize }: Props) {
                 </button>
               )}
             </div>
+            <VariablesCard scope="map" vars={vars} onChange={setVars} entities={allEntities(map.nodes).map((e) => ({ id: e.id, name: e.name }))} />
           </div>
           <DialogFooter className="gap-2 sm:space-x-0">
             <button type="button" className="ed-btn" onClick={onClose}>Cancel</button>

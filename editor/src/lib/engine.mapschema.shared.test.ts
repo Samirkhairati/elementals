@@ -63,7 +63,7 @@ describe('validateEditorMap + engine validation', () => {
     expect(validateEditorMap(m).ok).toBe(true)
     const res = validateEditorMap(m, { context: { switchIds: ['s1'] } })
     expect(res.ok).toBe(false)
-    expect(res.errors.join()).toMatch(/switch "ghost" does not exist/)
+    expect(res.errors.join()).toMatch(/game variable "ghost" does not exist/)
   })
 
   it('unset command parameters are only warnings', () => {

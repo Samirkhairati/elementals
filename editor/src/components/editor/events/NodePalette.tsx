@@ -28,7 +28,7 @@ export function paletteEntries(enabledPlugins?: readonly string[], eventNodes = 
   const out: PaletteEntry[] = []
   for (const cat of COMMAND_CATEGORIES) {
     for (const d of Object.values(COMMAND_CATALOG)) {
-      if (d.category !== cat.id || TREE_ONLY_TYPES.includes(d.type)) continue
+      if (d.category !== cat.id || TREE_ONLY_TYPES.includes(d.type) || d.hidden) continue
       if (d.entry && !eventNodes) continue
       if (d.plugin && enabledPlugins && !enabledPlugins.includes(d.plugin)) continue
       out.push({ type: d.type, label: d.label, description: d.description, icon: d.icon, category: d.category, group: cat.label, planned: d.status === 'planned' })

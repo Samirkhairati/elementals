@@ -1,5 +1,5 @@
 import { Scene } from "phaser";
-import { anchorToTile, tileToAnchor } from "@shared/engine/index.ts";
+import { anchorToTile, isRecord, normalizeVarDecls, tileToAnchor } from "@shared/engine/index.ts";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
@@ -283,6 +283,11 @@ export class Game extends Scene {
       ...legacyInteractableEntities(rawMapData),
     ];
     hydrateMapEntities(this.world, entityDefs);
+    // The variables the map and its nodes declare start at their initial values (values already set keep theirs).
+    this.runtime.flags.declare(mapKey, null, normalizeVarDecls(rawMapData?.vars));
+    for (const def of entityDefs) {
+      if (isRecord(def) && typeof def.id === "string") this.runtime.flags.declare(mapKey, def.id, normalizeVarDecls(def.vars));
+    }
 
     // Events of the new map: states, then no touch event fires for the tile we arrive on.
     this.runtime.onMapLoaded(mapKey);

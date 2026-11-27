@@ -3,6 +3,7 @@
 import type { EventGraph, GraphIssue, ValidationContext } from './types.ts';
 import { normalizeGraph, validateGraph } from './graph.ts';
 import { isRecord } from './util.ts';
+import { migrateGraphVariables } from './variables.ts';
 
 export const COMMON_EVENT_NODE = 'callCommonEvent';
 /** Nested `callCommonEvent` calls beyond this depth stop the run with a warning. */
@@ -39,7 +40,8 @@ export function normalizeCommonEvent(raw: unknown): CommonEvent | null {
     id: raw.id,
     name: typeof raw.name === 'string' && raw.name !== '' ? raw.name : raw.id,
     ...(folder ? { folder } : {}),
-    graph: normalizeGraph(raw.graph, undefined, { requireStart: true }),
+    // Schema 11: switches, variables, stages and self switches in it are typed variables (variables.ts).
+    graph: normalizeGraph(migrateGraphVariables(raw.graph), undefined, { requireStart: true }),
   };
 }
 

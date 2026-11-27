@@ -14,6 +14,7 @@ import type { CollisionLayerNode, LayerNode, SceneNode } from './sceneTree.ts'
 import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
 import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
+import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 
 export const TILE_SIZE = 32
@@ -320,6 +321,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[])
     width: map.width,
     schemaVersion: typeof migrated.schemaVersion === 'number' ? migrated.schemaVersion : SCHEMA_VERSION,
     entities: exportEntities(nodes),
+    ...(map.vars && map.vars.length > 0 ? { vars: normalizeVarDecls(map.vars) } : {}),
   }
 }
 

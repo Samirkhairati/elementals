@@ -21,10 +21,8 @@ describe('ConditionsEditor', () => {
   it('adds each kind of condition from the menu with sensible defaults', () => {
     const { onChange } = setup([])
     const kinds: [string, Condition][] = [
-      ['Switch', { kind: 'switch', id: '', value: true }],
-      ['Variable', { kind: 'variable', id: '', op: '==', value: 0 }],
-      ['Stage', { kind: 'stage', id: '', op: '>=', value: '' }],
-      ['Self switch', { kind: 'selfSwitch', key: 'A', value: true }],
+      ['Variable', { kind: 'var', ref: { scope: 'game', type: 'bool', name: '' }, op: '==', value: true }],
+      ['Self switch', { kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true }],
       ['Has item', { kind: 'hasItem', item: '', qty: 1 }],
     ]
     for (const [label, expected] of kinds) {
@@ -39,8 +37,8 @@ describe('ConditionsEditor', () => {
     const existing: Condition[] = [{ kind: 'selfSwitch', key: 'B', value: false }]
     const { onChange } = setup(existing)
     fireEvent.click(screen.getByRole('button', { name: 'Add condition' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: /^Switch/ }))
-    expect(onChange).toHaveBeenCalledWith([existing[0], defaultCondition('switch')])
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Variable/ }))
+    expect(onChange).toHaveBeenCalledWith([existing[0], defaultCondition('var')])
   })
 
   it('removes a condition', () => {
@@ -151,8 +149,34 @@ describe('ConditionsEditor', () => {
 
   it('changing the kind replaces the row with that kind default', () => {
     const { onChange } = setup([{ kind: 'switch', id: 'met', value: false }])
-    chooseOption(screen.getByRole('combobox', { name: 'Condition 1 type' }), 'variable')
-    expect(onChange).toHaveBeenCalledWith([{ kind: 'variable', id: '', op: '==', value: 0 }])
+    chooseOption(screen.getByRole('combobox', { name: 'Condition 1 type' }), 'var')
+    expect(onChange).toHaveBeenCalledWith([defaultCondition('var')])
+  })
+
+  it('variable row: scope, node, type and name, then a comparison and a value of that type', () => {
+    const { onChange } = setup([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true }])
+    const row = document.querySelector('[data-condition-kind="var"]') as HTMLElement
+    // A bool compares only for equality.
+    fireEvent.click(within(row).getByRole('combobox', { name: 'Condition 1 comparison' }))
+    expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(2)
+    fireEvent.click(within(row).getByRole('combobox', { name: 'Condition 1 comparison' }))
+    // Another type resets the value to fit it.
+    chooseOption(within(row).getByRole('combobox', { name: 'Condition 1 variable type' }), 'number')
+    expect(onChange).toHaveBeenLastCalledWith([{ kind: 'var', ref: { scope: 'node', type: 'number', name: 'A' }, op: '==', value: 0 }])
+    // Game scope picks from the database.
+    chooseOption(within(row).getByRole('combobox', { name: 'Condition 1 variable scope' }), 'game')
+    expect(onChange).toHaveBeenLastCalledWith([{ kind: 'var', ref: { scope: 'game', type: 'bool', name: '' }, op: '==', value: true }])
+    chooseOption(within(row).getByRole('combobox', { name: 'Condition 1 value' }), 'off')
+    expect(onChange).toHaveBeenLastCalledWith([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: false }])
+  })
+
+  it('variable row: the self switch names are offered for a node bool, and a new name can be typed', () => {
+    const { onChange } = setup([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: '' }, op: '==', value: true }])
+    fireEvent.click(screen.getByRole('button', { name: /Choose a variable|Name…/ }))
+    expect(screen.getAllByRole('option').map((o) => o.textContent?.slice(0, 1))).toEqual(['A', 'B', 'C', 'D'])
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'opened' } })
+    fireEvent.click(screen.getByRole('button', { name: /Use “opened”/ }))
+    expect(onChange).toHaveBeenLastCalledWith([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'opened' }, op: '==', value: true }])
   })
 
   it('explains AND semantics when there are several conditions', () => {

@@ -252,7 +252,7 @@ describe('changeSprite persistence (AppearanceOverrides, not GameFlags)', () => 
     const e = rig.add({ id: 'npc', sprite: { asset: HERO } });
     await swap(e, 'forever');
     expect(JSON.stringify(rig.runtime.flags.toJSON())).toBe(before);
-    expect(Object.keys(rig.runtime.flags.toJSON()).sort()).toEqual(['selfSwitches', 'stages', 'switches', 'variables']);
+    expect(Object.keys(rig.runtime.flags.toJSON()).sort()).toEqual(['mapVars', 'nodeVars', 'selfSwitches', 'stages', 'switches', 'texts', 'variables']);
     expect(rig.runtime.appearance.size).toBe(1);
   });
 });

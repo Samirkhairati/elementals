@@ -72,15 +72,15 @@ describe('GraphCanvas', () => {
       render(<Harness initial={sample()} onChange={onChange} />)
       fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
       const dialog = screen.getByRole('dialog', { name: 'Add a node' })
-      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Search nodes' }), { target: { value: 'switch' } })
+      fireEvent.change(within(dialog).getByRole('textbox', { name: 'Search nodes' }), { target: { value: 'set variable' } })
       const options = within(dialog).getAllByRole('option').map((o) => o.textContent)
-      expect(options.some((t) => t?.includes('Set Switch'))).toBe(true)
-      expect(options.every((t) => /switch/i.test(t ?? ''))).toBe(true)
-      fireEvent.click(within(dialog).getByRole('option', { name: /Set Switch/ }))
+      expect(options.some((t) => t?.includes('Set Variable'))).toBe(true)
+      expect(options.some((t) => t?.includes('Set Switch'))).toBe(false)
+      fireEvent.click(within(dialog).getByRole('option', { name: /Set Variable/ }))
       expect(onChange).toHaveBeenCalledTimes(1)
       const [graph, select] = onChange.mock.calls[0] as [EventGraph, string]
       const added = graph.nodes.find((n) => n.id === select)!
-      expect(added.type).toBe('setSwitch')
+      expect(added.type).toBe('setVar')
       expect(added.out).toEqual({}) // unconnected: it was added from the toolbar
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })

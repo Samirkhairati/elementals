@@ -22,6 +22,7 @@ import { deterministicId, newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
 import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
+import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 
 export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event'] as const satisfies readonly ComponentType[];
 
@@ -250,6 +251,14 @@ function normalizeCondition(c: unknown): Condition | null {
       };
     case 'hasItem':
       return { kind: 'hasItem', item: typeof c.item === 'string' ? c.item : '', qty: Math.max(1, int(c.qty, 1)) };
+    case 'var': {
+      // A Variable condition keeps an unfinished reference (no name yet) so the editor can show it; validation warns.
+      const raw = isRecord(c.ref) ? c.ref : {};
+      const type = isVarType(raw.type) ? raw.type : 'bool';
+      const ref = normalizeVarRef(raw) ?? { scope: isVarScope(raw.scope) ? raw.scope : 'node', type, name: '' };
+      const op = (opsOfType(ref.type) as readonly unknown[]).includes(c.op) ? (c.op as ComparisonOp) : '==';
+      return { kind: 'var', ref, op, value: coerceVarValue(ref.type, c.value) };
+    }
     default:
       // A plugin's condition (`<pluginId>.<name>`) is kept as it is, also while that plugin is off or not installed:
       // its params belong to the plugin, and the author's data is never thrown away.

@@ -37,6 +37,23 @@ describe('scanDatabaseUsage', () => {
     expect(Object.keys(usage.switches)).toEqual(['met'])
   })
 
+  it('finds game variables (schema 11): Variable conditions read, Set Variable writes its variable and reads its source', () => {
+    const state = createDefaultEventState('Typed')
+    state.conditions = [
+      { kind: 'var', ref: { scope: 'game', type: 'bool', name: 'met' }, op: '==', value: true },
+      { kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true },
+    ]
+    state.graph = commandsToGraph([
+      createCommand('setVar', { ref: { scope: 'game', type: 'number', name: 'steps' }, op: 'add', operand: 'var', source: { scope: 'game', type: 'number', name: 'bonus' } }),
+      createCommand('setVar', { ref: { scope: 'game', type: 'stage', name: 'cat' }, op: 'advance' }),
+    ])
+    const usage = scanDatabaseUsage([mapWith('town.json', [entityWith('e1', 'Guard', [state])])])
+    expect(Object.keys(usage.switches)).toEqual(['met'])
+    expect(usage.variables.steps[0]).toMatchObject({ access: 'write' })
+    expect(usage.variables.bonus[0]).toMatchObject({ access: 'read' })
+    expect(usage.stages.cat[0]).toMatchObject({ access: 'write' })
+  })
+
   it('finds command parameters, including nested branches and conditionals', () => {
     const set = createCommand('setSwitch', { id: 'met', value: true })
     const setVar = createCommand('setVariable', { id: 'steps', operand: 'variable', sourceId: 'badges' })

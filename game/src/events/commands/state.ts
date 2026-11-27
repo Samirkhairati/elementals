@@ -1,6 +1,75 @@
-import { SELF_SWITCH_KEYS, type SelfSwitchKey } from "@shared/engine/index.ts";
+import { SELF_SWITCH_KEYS, normalizeVarRef, varRefLabel, type SelfSwitchKey, type VarValue } from "@shared/engine/index.ts";
 import { registerCommandHandler } from "./registry";
 import { bool, num, str } from "./params";
+
+/**
+ * setVar (Set Variable): writes a node, map or game variable. Bools `set` / `toggle`; numbers do maths with a value,
+ * another variable or a random integer (inclusive `min`..`max`; `div` truncates, `div`/`mod` by zero is ignored with a
+ * warning); texts `set` / `append`; stages `set` (a value id) / `advance`. The value is made to fit the variable's type.
+ */
+registerCommandHandler("setVar", (cmd, rt) => {
+  const { ctx } = rt;
+  const p = cmd.params;
+  const ref = normalizeVarRef(p.ref);
+  if (!ref) return ctx.warn("[Event] Set Variable without a variable; skipped");
+  const mapId = ctx.getMapId();
+  const label = varRefLabel(ref);
+  const set = (value: VarValue) => {
+    if (!ctx.flags.setVar(ref, mapId, ctx.entityId, value)) ctx.warn(`[Event] Set Variable ${label}: no value "${String(value)}"; skipped`);
+  };
+  const op = str(p, "op", "set");
+  if (ref.scope === "game") {
+    const known = ref.type === "bool" ? ctx.flags.hasSwitch(ref.name) : ref.type === "number" ? ctx.flags.hasVariable(ref.name) : ref.type === "stage" ? ctx.flags.hasStage(ref.name) : true;
+    if (!known) ctx.warnOnce(`var:${label}`, `[Event] game variable "${ref.name}" is not in the database${ref.type === "stage" ? "; skipped" : ""}`);
+    // A stage the database does not have has no values to move through.
+    if (!known && ref.type === "stage") return;
+  }
+  const current = ctx.flags.getVar(ref, mapId, ctx.entityId);
+  if (ref.type === "bool" && op === "toggle") return set(current !== true);
+  if (ref.type === "stage" && op === "advance") {
+    if (ref.scope === "game") ctx.flags.advanceStage(ref.name);
+    return;
+  }
+
+  let operand: VarValue;
+  switch (str(p, "operand", "const")) {
+    case "var": {
+      const source = normalizeVarRef(p.source);
+      operand = source ? ctx.flags.getVar(source, mapId, ctx.entityId) : 0;
+      break;
+    }
+    case "random": {
+      let min = Math.trunc(num(p, "min", 0));
+      let max = Math.trunc(num(p, "max", 10));
+      if (min > max) [min, max] = [max, min];
+      operand = min + Math.floor(ctx.random() * (max - min + 1));
+      break;
+    }
+    default:
+      operand = (p.value ?? "") as VarValue;
+  }
+
+  if (ref.type === "text" && op === "append") return set(String(current) + String(operand));
+  if (ref.type !== "number" || op === "set") return set(ref.type === "text" ? String(operand) : operand);
+  const a = current as number;
+  const b = typeof operand === "number" ? operand : Number(operand) || 0;
+  switch (op) {
+    case "add":
+      return set(a + b);
+    case "sub":
+      return set(a - b);
+    case "mul":
+      return set(a * b);
+    case "div":
+      if (b === 0) return ctx.warn(`[Event] Set Variable ${label}: division by zero ignored`);
+      return set(Math.trunc(a / b));
+    case "mod":
+      if (b === 0) return ctx.warn(`[Event] Set Variable ${label}: modulo by zero ignored`);
+      return set(a % b);
+    default:
+      return set(b);
+  }
+});
 
 registerCommandHandler("setSwitch", (cmd, rt) => {
   const id = str(cmd.params, "id");

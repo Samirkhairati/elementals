@@ -14453,7 +14453,7 @@
   "type": "map",
   "version": "1.10",
   "width": 41,
-  "schemaVersion": 10,
+  "schemaVersion": 11,
   "entities": [
     {
       "id": "7d0c2856-b933-4516-a790-b2b3bf78f4d6",

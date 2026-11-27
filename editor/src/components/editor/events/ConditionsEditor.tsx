@@ -14,16 +14,28 @@ import { buildValidationContext } from './eventModel'
 import { ParamFields } from './ParamForm'
 import { INSTALLED_PLUGINS, findConditionDef } from '../../../../../shared/plugins'
 import { cloneJson } from '../../../../../shared/engine/util'
+import { defaultVarValue, opsOfType, selfSwitchRef, type VarCondition, type VarRef } from '../../../../../shared/engine/variables'
+import { VarRefPicker, VarValueInput } from './VariablePickers'
 
 export type ConditionKind = Condition['kind']
 
 /** The engine's condition kinds; `conditionKinds` adds those of the plugins. */
 export const CONDITION_KINDS: { kind: ConditionKind; label: string; description: string; plugin?: string }[] = [
-  { kind: 'switch', label: 'Switch', description: 'A global switch is ON or OFF' },
-  { kind: 'variable', label: 'Variable', description: 'A global variable compared with a number' },
-  { kind: 'stage', label: 'Stage', description: 'Progress of a quest or story stage, compared with one of its values' },
-  { kind: 'selfSwitch', label: 'Self switch', description: 'One of this event\'s own switches A-D' },
+  { kind: 'var', label: 'Variable', description: 'A variable of this node, another node, the map or the game, compared with a value' },
   { kind: 'hasItem', label: 'Has item', description: 'The player carries at least some of an item' },
+]
+
+/** Schema 10 kinds (migrated to Variable on load): still shown when a row has one, never offered. */
+const OLD_KINDS: typeof CONDITION_KINDS = [
+  { kind: 'switch', label: 'Switch (old)', description: '' },
+  { kind: 'variable', label: 'Variable (old)', description: '' },
+  { kind: 'stage', label: 'Stage (old)', description: '' },
+  { kind: 'selfSwitch', label: 'Self switch (old)', description: '' },
+]
+
+/** The quick picks of the Add menu that are a ready-made Variable condition (the Self switch preset). */
+const PRESETS: { id: string; label: string; description: string; make: () => Condition; after: ConditionKind }[] = [
+  { id: 'selfSwitch', label: 'Self switch', description: 'This node\'s own on/off A (a bool variable of the node)', make: () => ({ kind: 'var', ref: selfSwitchRef('A'), op: '==', value: true }), after: 'var' },
 ]
 
 /** Every condition kind that can be added: the engine's, then those of the plugins that are on (all installed ones when `enabled` is not known). */
@@ -38,6 +50,8 @@ export function defaultCondition(kind: ConditionKind): Condition {
   const plugin = findConditionDef(INSTALLED_PLUGINS, kind)
   if (plugin) return { ...cloneJson(plugin.defaultParams), kind: plugin.kind as `${string}.${string}` }
   switch (kind) {
+    case 'var':
+      return { kind: 'var', ref: { scope: 'game', type: 'bool', name: '' }, op: '==', value: true }
     case 'switch':
       return { kind: 'switch', id: '', value: true }
     case 'variable':
@@ -49,8 +63,14 @@ export function defaultCondition(kind: ConditionKind): Condition {
     case 'hasItem':
       return { kind: 'hasItem', item: '', qty: 1 }
     default:
-      return { kind: 'switch', id: '', value: true }
+      return defaultCondition('var')
   }
+}
+
+/** A Variable condition pointing at another variable: the op and value kept while they still fit its type. */
+function withRef(c: VarCondition, ref: VarRef): VarCondition {
+  const op = opsOfType(ref.type).includes(c.op) ? c.op : '=='
+  return { ...c, ref, op, value: ref.type === c.ref.type && (ref.type !== 'stage' || ref.name === c.ref.name) ? c.value : ref.type === 'bool' ? true : defaultVarValue(ref.type) }
 }
 
 const OP_LABELS: Record<ComparisonOp, string> = {
@@ -72,7 +92,8 @@ function ConditionRow({ condition, index, onChange, onRemove, problem, kinds }: 
   const n = index + 1
   const plugin = findConditionDef(INSTALLED_PLUGINS, condition.kind)
   // A condition of a plugin that is off (or gone) stays selectable as it is.
-  const options = kinds.some((k) => k.kind === condition.kind) ? kinds : [...kinds, { kind: condition.kind, label: plugin ? `${plugin.label} (plugin off)` : `${condition.kind} (not installed)`, description: '' }]
+  const old = OLD_KINDS.find((k) => k.kind === condition.kind)
+  const options = kinds.some((k) => k.kind === condition.kind) ? kinds : old ? [...kinds, old] : [...kinds, { kind: condition.kind, label: plugin ? `${plugin.label} (plugin off)` : `${condition.kind} (not installed)`, description: '' }]
   // Rows stack (kind + remove on top, the controls below) because the editor lives in narrow columns.
   return (
     <li className="space-y-1 rounded border border-border/60 bg-background/40 p-1.5" data-condition-kind={condition.kind} title={problem}>
@@ -83,6 +104,13 @@ function ConditionRow({ condition, index, onChange, onRemove, problem, kinds }: 
         </IconButton>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
+        {condition.kind === 'var' && (
+          <>
+            <VarRefPicker label={`Condition ${n} variable`} value={condition.ref} onChange={(ref) => onChange(withRef(condition, ref))} />
+            <Select aria-label={`Condition ${n} comparison`} value={condition.op} options={opsOfType(condition.ref.type).map((op) => ({ value: op, label: OP_LABELS[op] }))} onChange={(v) => onChange({ ...condition, op: v as ComparisonOp })} className="min-w-[7rem] flex-1" />
+            <VarValueInput label={`Condition ${n} value`} varRef={condition.ref} value={condition.value} onChange={(value) => onChange({ ...condition, value })} />
+          </>
+        )}
         {condition.kind === 'switch' && (
           <>
             <div className="min-w-[8rem] flex-1">
@@ -130,7 +158,7 @@ function ConditionRow({ condition, index, onChange, onRemove, problem, kinds }: 
         )}
       </div>
       {plugin && plugin.params.length > 0 && (
-        <ParamFields fields={plugin.params} params={condition} defaults={plugin.defaultParams} onPatch={(patch) => onChange({ ...condition, ...patch } as Condition)} />
+        <ParamFields fields={plugin.params} params={condition as unknown as Record<string, unknown>} defaults={plugin.defaultParams} onPatch={(patch) => onChange({ ...condition, ...patch } as Condition)} />
       )}
       {problem && <p className="text-[10px] text-amber-400">{problem}</p>}
     </li>
@@ -179,19 +207,22 @@ export function ConditionsEditor({ conditions, onChange, emptyHint = 'No conditi
       </SmallButton>
       <Popover open={menuOpen} onClose={() => setMenuOpen(false)} anchorRef={addRef} width={260} label="Add a condition">
         <div role="menu" className="py-1">
-          {kinds.map((k) => (
+          {kinds.flatMap((k) => [
+            { id: k.kind, label: k.label, description: k.description, make: () => defaultCondition(k.kind) },
+            ...PRESETS.filter((p) => p.after === k.kind),
+          ]).map((item) => (
             <button
-              key={k.kind}
+              key={item.id}
               type="button"
               role="menuitem"
               onClick={() => {
-                onChange([...list, defaultCondition(k.kind)])
+                onChange([...list, item.make()])
                 setMenuOpen(false)
               }}
               className="block w-full px-3 py-1 text-left hover:bg-accent"
             >
-              <span className="block text-xs">{k.label}</span>
-              <span className="block text-[10px] text-muted-foreground">{k.description}</span>
+              <span className="block text-xs">{item.label}</span>
+              <span className="block text-[10px] text-muted-foreground">{item.description}</span>
             </button>
           ))}
         </div>

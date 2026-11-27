@@ -30,6 +30,8 @@
 //   (`playerEnter` on a solid entity also an On Bump node); an entity whose converted events are about places (interact,
 //   enter, leave, near) and has no Area gets one the shape of its body, or of its tile, so it detects where it did before;
 //   a non-solid Collider (an Area alone) becomes the Area; the Tag component becomes the entity's `groups`.
+//   schemaVersion 11 (variables.ts): switch / variable / stage / self switch conditions become Variable conditions and
+//   Set Switch / Variable / Stage / Self Switch nodes become Set Variable nodes (same ids); common events too.
 
 import { migrateCollisionLayers } from '../collisionLayers.ts';
 import { FLAT_SCHEMA_VERSION, RELATIVE_Z_SCHEMA_VERSION, hasNodeTree, migrateToNodeTree, relativeZ, typedNodes } from '../sceneTreeMigrate.ts';
@@ -46,6 +48,7 @@ import { deterministicId } from './ids.ts';
 import { upgradeLegacyTrigger } from './triggers.ts';
 import { isLegacyTriggerState, triggerToEventNode } from './eventNodes.ts';
 import { deepEqual, isRecord } from './util.ts';
+import { migrateEventVariables } from './variables.ts';
 
 export const LEGACY_COMPONENT_TYPES = [
   'SpriteView',
@@ -279,6 +282,8 @@ export function migrateEntity(entity: EntityLike): MigrateResult<EngineEntity> {
     const converted = eventNodesOf(out.Event, solid);
     out.Event = converted.value;
     if (converted.needsArea && out.Area === undefined) out.Area = solid ? areaOfBody(collider) : { width: 32, height: 32, offsetX: 0, offsetY: 0 };
+    // Schema 11: switches, variables, stages and self switches become typed variables (variables.ts).
+    out.Event = migrateEventVariables(out.Event);
   }
   const groups = groupsWithTag(entity, rec(src.Tag));
 

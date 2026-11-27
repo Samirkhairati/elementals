@@ -30,6 +30,7 @@ import { exportMap, exportMapToGame } from '@/hooks/useExportMap'
 import { applyResize, mapPixelSize, type ResizeEdges } from '@/lib/mapResize'
 import { ResizeMapDialog } from '@/components/editor/dialogs/ResizeMapDialog'
 import { MapSettingsDialog } from '@/components/editor/dialogs/MapSettingsDialog'
+import type { VarDecl } from '../../../shared/engine/variables'
 import type { MapSettings } from '@/types/editor'
 import type { LookSet } from '../../../shared/look/types'
 import { setLookView, type LookSubjectRef } from '@/lib/look/lookView'
@@ -409,13 +410,13 @@ export function EditorPage() {
     mapManager.onSelectMap(m)
     setSettingsTarget(m)
   })
-  const handleSaveMapSettings = useStableCallback((settings: MapSettings) => {
+  const handleSaveMapSettings = useStableCallback((settings: MapSettings, vars: VarDecl[] | undefined) => {
     const active = mapManager.getActiveMap()
     const target = settingsTarget
     setSettingsTarget(null)
     if (!active || !sameMap(active, target)) return
-    const { settings: _old, ...rest } = active
-    mapManager.setActiveMap(Object.keys(settings).length > 0 ? { ...rest, settings } : rest)
+    const { settings: _old, vars: _oldVars, ...rest } = active
+    mapManager.setActiveMap({ ...rest, ...(Object.keys(settings).length > 0 ? { settings } : {}), ...(vars && vars.length > 0 ? { vars } : {}) })
     setNotice({ kind: 'info', text: `Saved the settings of "${active.name}".` })
   })
 

@@ -19,6 +19,8 @@ import { cloneJson, isRecord } from './util.ts';
 import { INSTALLED_PLUGINS } from '../plugins/installed.ts';
 import { EVENT_NODE_DEFS } from './eventNodes.ts';
 import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
+import { VAR_TYPE_LABELS, coerceVarValue, normalizeVarRef, opsOfType, varRefLabel } from './variables.ts';
+import type { VarType } from './variables.ts';
 
 // ── summary helpers ─────────────────────────────────────────────────────────────────────────────
 
@@ -52,10 +54,44 @@ function onOff(v: unknown): string {
   return v === false ? 'OFF' : 'ON';
 }
 
+/** A variable reference as the summaries show it: "self.A", "game.badges" (a game variable by its database name). */
+function describeVar(raw: unknown, ctx?: SummaryContext): string {
+  const ref = normalizeVarRef(raw);
+  if (!ref) return '(no variable)';
+  if (ref.scope === 'game') {
+    const lookup = ref.type === 'bool' ? ctx?.switchName : ref.type === 'number' ? ctx?.variableName : ref.type === 'stage' ? ctx?.stageName : undefined;
+    return `game."${lookup?.(ref.name) ?? ref.name}"`;
+  }
+  return varRefLabel(ref, ctx?.entityName);
+}
+
+/** A variable's value as the summaries show it (a stage value by its name). */
+function describeVarValue(raw: unknown, value: unknown, ctx?: SummaryContext): string {
+  const ref = normalizeVarRef(raw);
+  if (!ref) return String(value ?? '');
+  if (ref.type === 'bool') return onOff(value);
+  if (ref.type === 'number') return String(num(value));
+  if (ref.type === 'stage') return ctx?.stageValueName?.(ref.name, str(value)) ?? (str(value) || '(none)');
+  if (ref.type === 'node') return str(value) ? `"${ctx?.entityName?.(str(value)) ?? str(value)}"` : '(none)';
+  return `"${str(value)}"`;
+}
+
+function summarizeSetVar(p: Record<string, unknown>, ctx?: SummaryContext): string {
+  const target = describeVar(p.ref, ctx);
+  const op = str(p.op, 'set');
+  if (op === 'toggle') return `Toggle ${target}`;
+  if (op === 'advance') return `${target} advances`;
+  const symbol: Record<string, string> = { set: '=', add: '+=', sub: '-=', mul: '*=', div: '/=', mod: '%=', append: '+=' };
+  const rhs = p.operand === 'var' ? describeVar(p.source, ctx) : p.operand === 'random' ? `random ${num(p.min)}..${num(p.max, 10)}` : describeVarValue(p.ref, p.value, ctx);
+  return `${target} ${symbol[op] ?? '='} ${rhs}`;
+}
+
 /** Human-readable one-liner for a state/conditional condition. */
 export function describeCondition(c: unknown, ctx?: SummaryContext): string {
   if (!isRecord(c)) return '(invalid condition)';
   switch (c.kind) {
+    case 'var':
+      return `${describeVar(c.ref, ctx)} ${str(c.op, '==')} ${describeVarValue(c.ref, c.value, ctx)}`;
     case 'switch':
       return `Switch ${named(ctx?.switchName, str(c.id))} is ${onOff(c.value)}`;
     case 'variable':
@@ -307,6 +343,25 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
   }),
 
   // State
+  setVar: def({
+    type: 'setVar',
+    label: 'Set Variable',
+    category: 'state',
+    description: 'Change a variable of a node, of the map or of the game: set it, toggle it, do maths on it, append to it or advance it.',
+    icon: 'variable',
+    params: [
+      { key: 'ref', label: 'Variable', kind: 'varRef', required: true },
+      { key: 'op', label: 'Operation', kind: 'select', options: opts(['set', 'Set'], ['toggle', 'Toggle'], ['add', 'Add'], ['sub', 'Subtract'], ['mul', 'Multiply'], ['div', 'Divide'], ['mod', 'Modulo'], ['append', 'Append'], ['advance', 'Advance to the next value']) },
+      { key: 'operand', label: 'From', kind: 'select', options: opts(['const', 'A value'], ['var', 'Another variable'], ['random', 'A random number']) },
+      { key: 'value', label: 'Value', kind: 'varValue', refKey: 'ref', visibleWhen: { key: 'operand', in: ['const'] } },
+      { key: 'source', label: 'Source variable', kind: 'varRef', required: true, visibleWhen: { key: 'operand', in: ['var'] } },
+      { key: 'min', label: 'Minimum', kind: 'number', step: 1, visibleWhen: { key: 'operand', in: ['random'] } },
+      { key: 'max', label: 'Maximum', kind: 'number', step: 1, visibleWhen: { key: 'operand', in: ['random'] } },
+    ],
+    defaultParams: { ref: { scope: 'node', type: 'bool', name: 'A' }, op: 'set', operand: 'const', value: true, source: { scope: 'game', type: 'number', name: '' }, min: 0, max: 10 },
+    status: 'implemented',
+    summarize: (p, ctx) => summarizeSetVar(p, ctx),
+  }),
   setSwitch: def({
     type: 'setSwitch',
     label: 'Set Switch',
@@ -319,6 +374,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     ],
     defaultParams: { id: '', value: true },
     status: 'implemented',
+    hidden: true,
     summarize: (p, ctx) => `Switch ${named(ctx?.switchName, str(p.id))} = ${onOff(p.value)}`,
   }),
   setVariable: def({
@@ -348,6 +404,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     ],
     defaultParams: { id: '', op: 'set', operand: 'const', value: 0, sourceId: '', min: 0, max: 10 },
     status: 'implemented',
+    hidden: true,
     summarize: (p, ctx) => {
       const opSymbol: Record<string, string> = { set: '=', add: '+=', sub: '-=', mul: '*=', div: '/=', mod: '%=' };
       const symbol = opSymbol[str(p.op, 'set')] ?? '=';
@@ -371,6 +428,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     ],
     defaultParams: { id: '', mode: 'set', value: '' },
     status: 'implemented',
+    hidden: true,
     summarize: (p, ctx) => {
       const stage = named(ctx?.stageName, str(p.id));
       if (p.mode === 'advance') return `Stage ${stage} advances`;
@@ -389,6 +447,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     ],
     defaultParams: { key: 'A', value: true },
     status: 'implemented',
+    hidden: true,
     summarize: (p) => `Self switch ${str(p.key, 'A')} = ${onOff(p.value)}`,
   }),
 
@@ -911,6 +970,13 @@ export function validateConditions(conditions: unknown, ctx: ValidationContext =
         if (typeof c.key !== 'string' || c.key.trim() === '') add('error', 'bad-condition', 'Self switch needs a name');
         if (typeof c.value !== 'boolean') add('error', 'bad-condition', 'Self switch condition needs an on/off value');
         break;
+      case 'var': {
+        const ref = normalizeVarRef(c.ref);
+        validateVarRef(c.ref, 'Condition', ctx, (severity, code, message) => add(severity, code, message));
+        if (ref && !(opsOfType(ref.type) as readonly unknown[]).includes(c.op)) add('error', 'bad-condition', `A ${VAR_TYPE_LABELS[ref.type].toLowerCase()} variable cannot be compared with "${String(c.op)}"`);
+        if (ref && coerceVarValue(ref.type, c.value) !== c.value) add('error', 'bad-condition', 'The value does not fit the variable\'s type');
+        break;
+      }
       case 'hasItem':
         if (typeof c.item !== 'string' || c.item === '') add('warning', 'missing-param', 'Condition has no item selected');
         if (typeof c.qty !== 'number' || !Number.isFinite(c.qty) || c.qty < 1) add('error', 'bad-condition', 'Item condition needs a quantity of at least 1');
@@ -1018,6 +1084,14 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
       const code = field.kind === 'commonEvent' ? 'dangling-common' : field.kind === 'character' ? 'unknown-character' : `dangling-${field.kind}`;
       const what = field.kind === 'character' ? 'sprite' : field.kind;
       if (list && !list.includes(v)) report('error', code, `${field.label}: ${what} "${v}" does not exist`);
+      return;
+    }
+    case 'varRef':
+      validateVarRef(v, field.label, ctx, report);
+      return;
+    case 'varValue': {
+      const ref = normalizeVarRef(params[field.refKey ?? 'ref']);
+      if (ref && coerceVarValue(ref.type, v) !== v) bad(`must be ${ref.type === 'bool' ? 'on or off' : ref.type === 'number' ? 'a number' : 'text'}`);
       return;
     }
     case 'clip':
@@ -1225,4 +1299,20 @@ export function validateCommands(commands: Command[], ctx: ValidationContext = {
 
   visitList(commands, [], false);
   return issues;
+}
+
+/**
+ * A variable reference: it needs a name; a game variable must exist in the database (bools = switches, numbers =
+ * variables, stages = stages; texts are not listed, so not checked) and another node must exist.
+ */
+function validateVarRef(v: unknown, label: string, ctx: ValidationContext, report: Report): void {
+  const ref = normalizeVarRef(v);
+  if (!ref) return report('warning', 'missing-param', `${label}: no variable picked`);
+  if (ref.scope === 'game') {
+    const lists: Partial<Record<VarType, string[] | undefined>> = { bool: ctx.switchIds, number: ctx.variableIds, stage: ctx.stageIds };
+    const list = lists[ref.type];
+    if (list && !list.includes(ref.name)) report('error', 'dangling-var', `${label}: game variable "${ref.name}" does not exist`);
+  } else if (ref.scope === 'node' && ref.node && ctx.entityIds && !ctx.entityIds.includes(ref.node)) {
+    report('error', 'dangling-var', `${label}: the node of "${ref.name}" is no longer on the map`);
+  }
 }

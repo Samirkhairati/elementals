@@ -60,6 +60,20 @@ export function evaluateCondition(condition: Condition, ctx: ConditionContext): 
       return ctx.flags.getSelfSwitch(ctx.mapId, ctx.entityId, condition.key) === condition.value;
     case "hasItem":
       return ctx.inventory.get(condition.item) >= condition.qty;
+    case "var": {
+      const { ref, op, value } = condition;
+      const current = ctx.flags.getVar(ref, ctx.mapId, ctx.entityId);
+      if (ref.type === "number") return typeof value === "number" && compareNumbers(current as number, op, value);
+      if (ref.scope === "game" && ref.type === "stage") {
+        // Compared by the order of the stage's values; an unknown stage or value never holds.
+        const at = ctx.flags.stageIndex(ref.name);
+        const wanted = ctx.flags.stageValueIndex(ref.name, String(value));
+        return at >= 0 && wanted >= 0 && compareNumbers(at, op, wanted);
+      }
+      if (op === "==") return current === value;
+      if (op === "!=") return current !== value;
+      return false;
+    }
     default:
       return false;
   }

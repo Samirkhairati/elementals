@@ -28,7 +28,7 @@ describe('MapSettingsDialog', () => {
     fireEvent.blur(input)
     expect(screen.getByTestId('player-z-layers')).toHaveTextContent('0 of 2')
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(onSave).toHaveBeenCalledWith({ playerZ: 35 })
+    expect(onSave).toHaveBeenCalledWith({ playerZ: 35 }, undefined)
   })
 
   it('a map with a setting opens with it; going back to 20 clears it', () => {
@@ -39,6 +39,17 @@ describe('MapSettingsDialog', () => {
     fireEvent.change(input, { target: { value: '20' } })
     fireEvent.blur(input)
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(onSave).toHaveBeenCalledWith({})
+    expect(onSave).toHaveBeenCalledWith({}, undefined)
+  })
+
+  it('declares map variables: + Variable adds a number, and Save hands them over', () => {
+    const onSave = vi.fn()
+    render(<MapSettingsDialog map={map()} onClose={vi.fn()} onSave={onSave} />)
+    expect(screen.getByText('No variables yet.')).toBeInTheDocument()
+    // A map has no self switches.
+    expect(screen.queryByRole('button', { name: /Self switch/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Variable/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onSave).toHaveBeenCalledWith({}, [{ name: 'value', type: 'number', initial: 0 }])
   })
 })

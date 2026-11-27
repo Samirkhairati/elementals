@@ -8,6 +8,9 @@ import type { ChoiceOption, Command, CommandTarget, Condition, FieldDef, RouteSt
 import { getCommandDef, isFieldVisible } from '../../../../../shared/engine/commands'
 import { anchorToTile, tileToAnchor } from '../../../../../shared/engine/constants'
 import { cleanSignalName } from '../../../../../shared/engine/signals'
+import { isRecord } from '../../../../../shared/engine/util'
+import { defaultVarValue, normalizeVarRef, setOpsOfType, type SetVarOp, type VarRef } from '../../../../../shared/engine/variables'
+import { VarRefPicker, VarValueInput } from './VariablePickers'
 import { ConditionsEditor } from './ConditionsEditor'
 import { ChoicesEditor, RouteEditor } from './RouteChoicesEditors'
 import { WarpTilePicker } from './WarpTilePicker'
@@ -154,9 +157,30 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
       return <DraftTextarea id={id} value={asString(raw)} placeholder={field.placeholder} onCommit={set} />
     case 'boolean':
       return <CheckRow checked={raw !== false && raw !== undefined && raw !== null && raw !== 0} onChange={set} label="Enabled" />
+    case 'varRef':
+      return (
+        <VarRefPicker
+          label={field.label}
+          value={normalizeVarRef(raw) ?? (isRecord(raw) ? (raw as unknown as VarRef) : null)}
+          onChange={(ref) => {
+            // The value and the operation of the old variable may not fit the new one's type.
+            const patch: Record<string, unknown> = { [field.key]: ref }
+            const before = normalizeVarRef(raw)
+            for (const f of fields) if (f.kind === 'varValue' && (f.refKey ?? 'ref') === field.key && before?.type !== ref.type) patch[f.key] = defaultVarValue(ref.type)
+            if (commandType === 'setVar' && field.key === 'ref' && !setOpsOfType(ref.type).includes(asString(params.op) as SetVarOp)) patch.op = 'set'
+            onPatch(patch)
+          }}
+        />
+      )
+    case 'varValue':
+      return <VarValueInput label={field.label} varRef={normalizeVarRef(params[field.refKey ?? 'ref'])} value={raw} onChange={set} />
     case 'select': {
       const value = asString(raw)
-      const options = field.options ?? []
+      // Set Variable offers only what the picked variable's type can do.
+      const ref = commandType === 'setVar' ? normalizeVarRef(params.ref) : null
+      const options = (field.options ?? []).filter((o) =>
+        !ref ? true : field.key === 'op' ? setOpsOfType(ref.type).includes(o.value as SetVarOp) : field.key === 'operand' ? o.value !== 'random' || ref.type === 'number' : true,
+      )
       return (
         <Select id={id} value={value} options={[...(options.some((o) => o.value === value) ? [] : [{ value, label: value === '' ? '(none)' : `${value} (invalid)` }]), ...options.map((o) => ({ value: o.value, label: o.label }))]} onChange={set} />
       )

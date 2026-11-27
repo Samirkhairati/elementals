@@ -2,6 +2,7 @@ import type { ComponentSchema, ComponentType as EngineComponentType, FieldKind }
 import type { LookSet } from '../../../shared/look/types'
 import type { EditorImageCrop } from '../../../shared/mapTypes'
 import type { EntityNode, LayerNode, PictureNode, SceneNode } from '../../../shared/sceneTree'
+import type { VarDecl } from '../../../shared/engine/variables'
 export type { CollisionShape, ShapePoint } from '../../../shared/collisionShapes'
 export type { CollisionTileGroup } from '../../../shared/collisionLayers'
 export type { EntityNode, GroupNode, LayerNode, PictureNode, SceneNode, SceneNodeType } from '../../../shared/sceneTree'
@@ -96,6 +97,8 @@ export interface MapData {
   settings?: MapSettings
   /** The whole map's look (colour grading, masks, shaders), per profile (docs/looks.md). */
   look?: LookSet
+  /** The map's variables (Map scope): name, type, initial value. */
+  vars?: VarDecl[]
   /** The scene tree: the children of the map root, in draw order (the first one draws first). Schema 6. */
   nodes: SceneNode[]
   /** 6 = one tree of nodes. Set when the map is loaded/migrated. */

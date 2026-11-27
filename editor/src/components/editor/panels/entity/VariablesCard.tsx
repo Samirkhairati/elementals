@@ -1,0 +1,114 @@
+// The Variables card of the Properties panel, like Godot's exported vars: the variables a node declares (name, type,
+// initial value). Its events read and write them with the Variable condition and Set Variable; a self switch is a bool
+// here. A variable an event uses without declaring it starts at its type's default (off, 0, empty).
+
+import { Plus, Trash2, Variable } from 'lucide-react'
+import { Card, EdButton, IconButton, InfoTip, NumberField, TextField } from '../../ui/controls'
+import { Select } from '../../ui/fields'
+import { SELF_SWITCH_NAMES, VAR_TYPE_LABELS, coerceVarValue, defaultVarValue, typesOfScope, type VarDecl, type VarType, type VarValue } from '../../../../../../shared/engine/variables'
+
+/** A name not used yet: `base`, else base2, base3... */
+function freeName(base: string, taken: readonly string[]): string {
+  if (!taken.includes(base)) return base
+  for (let i = 2; ; i++) if (!taken.includes(`${base}${i}`)) return `${base}${i}`
+}
+
+function InitialInput({ decl, onChange, disabled, entities }: { decl: VarDecl; onChange: (v: VarValue) => void; disabled?: boolean; entities: readonly { id: string; name: string }[] }) {
+  const label = `${decl.name} initial value`
+  switch (decl.type) {
+    case 'bool':
+      return <Select aria-label={label} disabled={disabled} value={decl.initial === true ? 'on' : 'off'} options={[{ value: 'on', label: 'ON' }, { value: 'off', label: 'OFF' }]} onChange={(v) => onChange(v === 'on')} className="w-16 shrink-0" />
+    case 'number':
+      return <NumberField aria-label={label} disabled={disabled} value={typeof decl.initial === 'number' ? decl.initial : 0} onCommit={onChange} className="w-20 shrink-0" />
+    case 'node':
+      return (
+        <Select
+          aria-label={label}
+          disabled={disabled}
+          value={typeof decl.initial === 'string' ? decl.initial : ''}
+          options={[{ value: '', label: '(none)' }, ...entities.map((e) => ({ value: e.id, label: e.name }))]}
+          onChange={onChange}
+          className="min-w-0 flex-1"
+        />
+      )
+    default:
+      return <TextField aria-label={label} disabled={disabled} value={typeof decl.initial === 'string' ? decl.initial : ''} onCommit={onChange} className="min-w-0 flex-1" />
+  }
+}
+
+export interface VariablesCardProps {
+  vars: readonly VarDecl[] | undefined
+  onChange: (vars: VarDecl[] | undefined) => void
+  /** Whose variables: "node" (an entity) or "map". */
+  scope: 'node' | 'map'
+  /** Nodes of the map, for the initial value of a Node variable. */
+  entities: readonly { id: string; name: string }[]
+  disabled?: boolean
+}
+
+export function VariablesCard({ vars, onChange, scope, entities, disabled }: VariablesCardProps) {
+  const list = vars ?? []
+  const names = list.map((d) => d.name)
+  const write = (next: VarDecl[]) => onChange(next.length > 0 ? next : undefined)
+  const patch = (i: number, p: Partial<VarDecl>) => write(list.map((d, j) => (j === i ? { ...d, ...p } : d)))
+  const add = (decl: VarDecl) => write([...list, decl])
+  const nextSelfSwitch = SELF_SWITCH_NAMES.find((n) => !names.includes(n))
+  return (
+    <Card
+      title="Variables"
+      icon={<Variable />}
+      summary={list.length > 0 ? `${list.length}` : undefined}
+      data-testid="variables-card"
+      actions={
+        <InfoTip label="About variables">
+          {scope === 'node'
+            ? 'Variables of this node, like Godot\'s exported vars: its events read them with the Variable condition and change them with Set Variable (Node › Self), other nodes reach them by picking this node. A self switch is an on/off variable named A-D. Values are kept per map in the save.'
+            : 'Variables of this map: every event on it reads and writes them (Variable › Map). They start at their initial value and are kept in the save.'}
+        </InfoTip>
+      }
+    >
+      {list.length === 0 ? (
+        <p className="text-ed-label text-muted-foreground">No variables yet.</p>
+      ) : (
+        <ul className="flex flex-col gap-1">
+          {list.map((d, i) => (
+            <li key={`${i}-${d.name}`} className="flex items-center gap-1" data-testid="variable-row">
+              <TextField
+                aria-label={`Variable ${i + 1} name`}
+                disabled={disabled}
+                value={d.name}
+                onCommit={(name) => {
+                  const n = name.trim()
+                  if (n && n !== d.name && !names.includes(n)) patch(i, { name: n })
+                }}
+                className="w-24 shrink-0"
+              />
+              <Select
+                aria-label={`${d.name} type`}
+                disabled={disabled}
+                value={d.type}
+                options={typesOfScope(scope).map((t) => ({ value: t, label: VAR_TYPE_LABELS[t] }))}
+                onChange={(t) => patch(i, { type: t as VarType, initial: coerceVarValue(t as VarType, d.initial) })}
+                className="w-24 shrink-0"
+              />
+              <InitialInput decl={d} disabled={disabled} entities={entities} onChange={(initial) => patch(i, { initial: coerceVarValue(d.type, initial) })} />
+              <IconButton aria-label={`Remove ${d.name}`} disabled={disabled} onClick={() => write(list.filter((_, j) => j !== i))}>
+                <Trash2 />
+              </IconButton>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-1 flex flex-wrap gap-1">
+        <EdButton disabled={disabled} onClick={() => add({ name: freeName('value', names), type: 'number', initial: defaultVarValue('number') })}>
+          <Plus /> Variable
+        </EdButton>
+        {scope === 'node' && nextSelfSwitch && (
+          <EdButton disabled={disabled} onClick={() => add({ name: nextSelfSwitch, type: 'bool', initial: false })} title="An on/off variable of this node (a classic self switch)">
+            <Plus /> Self switch {nextSelfSwitch}
+          </EdButton>
+        )}
+      </div>
+    </Card>
+  )
+}

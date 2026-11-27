@@ -344,7 +344,7 @@ describe('migrateMap (schema 6)', () => {
     expect(r.changed).toBe(true)
     const v: any = r.value
     expect(v.schemaVersion).toBe(SCHEMA_VERSION)
-    expect(SCHEMA_VERSION).toBe(10)
+    expect(SCHEMA_VERSION).toBe(11)
     const [sign] = allEntities(v.nodes)
     // reading it is about its place: it gets a one-tile Area (schema 10)
     expect(Object.keys(componentsOfEntity(sign))).toEqual(['Transform', 'Area', 'Event'])

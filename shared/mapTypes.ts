@@ -2,6 +2,7 @@
 // No runtime code lives here so it can be imported with `import type` everywhere.
 
 import type { EngineEntity } from './engine/types.ts'
+import type { VarDecl } from './engine/variables.ts'
 import type { CollisionShape, ShapePoint } from './collisionShapes.ts'
 import type { LookSet } from './look/types.ts'
 import type { CollisionTileGroup } from './collisionLayers.ts'
@@ -117,6 +118,8 @@ export interface EditorMap {
   settings?: { playerZ?: number }
   /** Colour grading, masks and shaders of the whole map (everything drawn, characters too), per profile. */
   look?: LookSet
+  /** The map's variables (Map scope, docs/scenes-and-scripting-plan.md "Variables"): name, type, initial value. */
+  vars?: VarDecl[]
   /**
    * Schema 6: the map's tree of nodes (the children of the map root, in draw order), see shared/sceneTree.ts. It replaces
    * `layers`, `entities`, `entityFolders` and `entitiesIndex`; `migrateMap` turns older maps into it.
@@ -220,6 +223,8 @@ export interface TiledMap {
   /** Always written by the exporter; entities are canonical (migrated) engine entities. */
   schemaVersion: number
   entities: EngineEntity[]
+  /** The map's variables (schema 11, Map scope), when it declares any. */
+  vars?: VarDecl[]
 }
 
 export interface ValidationResult {

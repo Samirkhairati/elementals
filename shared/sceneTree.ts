@@ -10,6 +10,7 @@
 // syntax type-strippable (no enums, namespaces or parameter properties).
 
 import type { ShapePoint } from './collisionShapes.ts'
+import type { VarDecl } from './engine/variables.ts'
 import type { LookSet } from './look/types.ts'
 import type { EditorImageCrop, EditorTile } from './mapTypes.ts'
 import { cellGroupId, collisionItems, shiftCells } from './collisionLayers.ts'
@@ -194,6 +195,8 @@ export interface EntityNode extends NodeBase, ContainerFields, CanvasFields {
   rotation?: number
   /** The id of the prefab it was placed from. */
   prefab?: string
+  /** Its variables (Node scope; a self switch is a bool here), Godot's exported vars. Absent = none. */
+  vars?: VarDecl[]
   components: Record<string, Record<string, unknown> | undefined>
 }
 

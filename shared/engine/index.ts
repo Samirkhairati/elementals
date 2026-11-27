@@ -22,3 +22,4 @@ export * from './references.ts';
 export * from './signals.ts';
 export * from './triggerAreas.ts';
 export * from './eventNodes.ts';
+export * from './variables.ts';

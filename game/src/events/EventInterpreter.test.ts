@@ -197,7 +197,8 @@ describe('state commands', () => {
     expect(await run.done).toBe('completed');
     expect(rig.runtime.flags.getStage('cat')).toBe('none');
     expect(rig.runtime.flags.getSwitch('s1')).toBe(true);
-    expect(rig.warnings.filter((w) => w.includes('setStage') || w.includes('stage "'))).toHaveLength(3);
+    // Old Set Stage nodes run as Set Variable (schema 11).
+    expect(rig.warnings.filter((w) => w.includes('Set Variable') || w.includes('game variable'))).toHaveLength(3);
   });
 
   it('branchStage follows the path of the current value, else Default', async () => {
@@ -237,7 +238,7 @@ describe('state commands', () => {
     const run = rig.runCommands([cmd('setSelfSwitch', { key: 'opened', value: true }), cmd('setSelfSwitch', { key: '  ', value: true })])!;
     await run.done;
     expect(rig.runtime.flags.getSelfSwitch(rig.runtime.mapId, run.entityId, 'opened')).toBe(true);
-    expect(rig.warnings.filter((w) => w.includes('without a name'))).toHaveLength(1);
+    expect(rig.warnings.filter((w) => w.includes('without a variable'))).toHaveLength(1);
   });
 
   it('setSwitch on/off', async () => {

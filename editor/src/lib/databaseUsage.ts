@@ -4,6 +4,7 @@
 import type { Command, Condition, EventState } from '../../../shared/engine/types'
 import { getCommandDef, isFieldVisible } from '../../../shared/engine/commands'
 import { entitiesOfMap } from '../../../shared/sceneTreeMigrate'
+import { normalizeVarRef } from '../../../shared/engine/variables'
 
 /** The slice of a map this scanner needs (a `MapData` fits): the entities are read from its scene tree. */
 export interface UsageMap {
@@ -93,8 +94,22 @@ function conditionRefs(conditions: unknown): FoundRef[] {
     if ((c.kind === 'switch' || c.kind === 'variable' || c.kind === 'stage') && typeof c.id === 'string' && c.id !== '') {
       out.push({ kind: c.kind, id: c.id, access: 'read' })
     }
+    // A Variable condition (an interface, so narrowed apart from the record check above).
+    const v = c as unknown as { kind?: unknown; ref?: unknown }
+    if (v.kind === 'var') {
+      const found = gameVarRef(v.ref, 'read')
+      if (found) out.push(found)
+    }
   }
   return out
+}
+
+/** A game variable reference (schema 11) as the switch / variable / stage it is in the database. */
+function gameVarRef(raw: unknown, access: FoundRef['access']): FoundRef | null {
+  const ref = normalizeVarRef(raw)
+  if (!ref || ref.scope !== 'game') return null
+  const kind = ref.type === 'bool' ? 'switch' : ref.type === 'number' ? 'variable' : ref.type === 'stage' ? 'stage' : null
+  return kind ? { kind, id: ref.name, access } : null
 }
 
 /** Commands whose own `id` parameter is changed (not just read) by running them. */
@@ -110,6 +125,9 @@ function commandRefs(cmd: Command): FoundRef[] {
     const v = cmd.params[field.key]
     if ((field.kind === 'switch' || field.kind === 'variable' || field.kind === 'stage') && typeof v === 'string' && v !== '') {
       out.push({ kind: field.kind, id: v, access: field.key === 'id' && WRITING_COMMANDS.has(cmd.type) ? 'write' : 'read' })
+    } else if (field.kind === 'varRef') {
+      const found = gameVarRef(v, field.key === 'ref' && cmd.type === 'setVar' ? 'write' : 'read')
+      if (found) out.push(found)
     } else if (field.kind === 'conditions') {
       out.push(...conditionRefs(v))
     }

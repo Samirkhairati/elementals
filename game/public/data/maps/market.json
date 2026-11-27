@@ -1789,7 +1789,7 @@
   "type": "map",
   "version": "1.10",
   "width": 18,
-  "schemaVersion": 10,
+  "schemaVersion": 11,
   "entities": [
     {
       "id": "e41e2972-0204-45d2-885a-866dc195464a",
@@ -1983,8 +1983,13 @@
                     "params": {
                       "conditions": [
                         {
-                          "kind": "switch",
-                          "id": "intro_done",
+                          "kind": "var",
+                          "ref": {
+                            "scope": "game",
+                            "type": "bool",
+                            "name": "intro_done"
+                          },
+                          "op": "==",
                           "value": true
                         }
                       ]

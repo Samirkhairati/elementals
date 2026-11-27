@@ -7,6 +7,7 @@
 // See docs/engine-design.md for the model these types describe.
 
 import type { TriggerAreaDef } from './triggerAreas.ts';
+import type { VarCondition, VarDecl } from './variables.ts';
 
 // ── Basics ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -32,9 +33,10 @@ export type LegacyComponentType =
  * shared/sceneTree.ts); 7 = typed nodes (Node, YSort, Sprite, Look, StaticBody, Area; entity components as nodes); 8 = YSort is a modifier
  * child of a Node instead of a container; 9 = z is relative: a node's z adds to the z of the Nodes above it (Godot's
  * z_index), see sceneTreeMigrate.ts `relativeZ`; 10 = event graphs start from event nodes (a state's `trigger` became one), Areas
- * alone detect (an entity whose events used its body got an Area), groups replace the Tag component (eventNodes.ts, migrate.ts).
+ * alone detect (an entity whose events used its body got an Area), groups replace the Tag component (eventNodes.ts, migrate.ts);
+ * 11 = typed variables: switch / variable / stage / self switch conditions and commands became Variable ones (variables.ts).
  */
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 // ── Component props ─────────────────────────────────────────────────────────────────────────────
 // Positions are pixels in map space. A tile is 32px. The Transform position is the entity's
@@ -168,8 +170,12 @@ export type ComparisonOp = '==' | '!=' | '>' | '>=' | '<' | '<=';
  */
 export type SelfSwitchKey = string;
 
-/** Conditions are AND-ed. A state is active when ALL its conditions hold. */
+/**
+ * Conditions are AND-ed. A state is active when ALL its conditions hold. `var` (schema 11) compares any typed variable;
+ * switch / variable / stage / selfSwitch are the schema 10 kinds it replaced (migrated on load, still understood).
+ */
 export type Condition =
+  | VarCondition
   | { kind: 'switch'; id: string; value: boolean }
   | { kind: 'variable'; id: string; op: ComparisonOp; value: number }
   /** Compares a stage by the order of its values: `op` between the current value and `value` (a value id). */
@@ -323,6 +329,8 @@ export type FieldKind =
   | 'switch' // global switch picker
   | 'variable' // global variable picker
   | 'stage' // global stage picker
+  | 'varRef' // a typed variable of a node, the map or the game (`VarRef`, variables.ts)
+  | 'varValue' // a value of the type of the variable in the param named by `refKey`
   | 'commonEvent' // common event picker
   | 'signal' // a signal name (built-in or sent by an Emit Signal somewhere)
   | 'signalSender' // who must send a signal: '' anyone, 'self', or a node id (an entity or one of its Areas)
@@ -366,6 +374,8 @@ export interface FieldDef {
   multiple?: boolean;
   /** `stageValue` fields: the param holding the stage id whose values are offered. */
   stageKey?: string;
+  /** `varValue` fields: the key of the `varRef` param whose type the value has (default `ref`). */
+  refKey?: string;
   /** `clip` fields: the param holding the character whose clips are offered (default: the character of the command's `target`). */
   characterKey?: string;
   /** `record` fields: the collection the id belongs to, `<pluginId>.<collectionId>` (see shared/plugins). */
@@ -442,6 +452,8 @@ export interface CommandDef {
    * (until the matching system exists). The editor shows a badge for planned commands.
    */
   status: 'implemented' | 'planned';
+  /** Kept so old data still runs, but no longer offered in the palette (schema 11 replaced it). */
+  hidden?: boolean;
   /** Set on the commands a plugin adds (its id): the command only runs, and is only offered, while that plugin is enabled. */
   plugin?: string;
   /**
@@ -639,6 +651,16 @@ export interface GameDatabase {
   switches: SwitchDef[];
   variables: VariableDef[];
   stages: StageDef[];
+  /** Game-scope text variables (schema 11); absent in older files. */
+  texts?: TextVarDef[];
+}
+
+/** A game-scope text variable. */
+export interface TextVarDef {
+  id: string;
+  name: string;
+  initial: string;
+  folder?: string;
 }
 
 // ── Entities and maps (editor format) ───────────────────────────────────────────────────────────
@@ -668,6 +690,8 @@ export interface EngineEntity {
   parent?: string;
   /** Groups the entity is in (Godot's groups): event nodes and commands find entities by them. */
   groups?: string[];
+  /** Its own declared variables (node scope, variables.ts); each placed entity has its own values. */
+  vars?: VarDecl[];
   components: EntityComponents;
 }
 

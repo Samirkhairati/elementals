@@ -9,6 +9,8 @@ import { useEditorSelector, type EditorContextValue } from '../layout/EditorCont
 import { knownSignals, signalAreasOf } from '../../../../../shared/engine/signals'
 import { groupsInTree } from '@/lib/sceneOps'
 import { usePluginProject } from '@/plugins/pluginProject'
+import type { VarDecl } from '../../../../../shared/engine/variables'
+import { walk } from '../../../../../shared/sceneTree'
 
 export interface EventEnv {
   /** Editor id of the entity that owns the event ("this event"). */
@@ -27,6 +29,10 @@ export interface EventEnv {
   signals?: string[]
   /** Entities of the active map (the owner included; pickers leave it out). */
   entities: { id: string; name: string }[]
+  /** Variables declared on the nodes of the active map, by entity id (Node scope). */
+  nodeVars?: Record<string, VarDecl[]>
+  /** Variables the active map declares (Map scope). */
+  mapVars?: VarDecl[]
   /** Areas that send their own body signals (a Node's several Areas, or one of tiles / shapes), by node id. */
   signalAreas?: { id: string; name: string; entityId: string }[]
   /** The owner's Areas that have their own id (a Node with several); an event node's `area` picks one of them. */
@@ -87,6 +93,7 @@ const selectEnvInputs = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
   entities: c.entities,
   nodes: c.activeMap?.nodes,
+  mapVars: c.activeMap?.vars,
   addAreaOf: c.addAreaOf,
   commonEvents: c.commonEvents,
   spriteList: c.spriteList,
@@ -131,6 +138,8 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       areas: owner ? signalAreasOf(owner.components) : [],
       hasArea: owner ? !!owner.components.Area : undefined,
       groups: c.nodes ? groupsInTree(c.nodes) : [],
+      nodeVars: Object.fromEntries(walk(c.nodes ?? []).flatMap(({ node }) => (node.type === 'entity' && node.vars?.length ? [[node.id, node.vars]] : []))),
+      mapVars: c.mapVars,
       addArea: () => c.addAreaOf(entityId),
       commonEvents: (c.commonEvents ?? []).map((e) => ({ id: e.id, name: e.name })),
       addSwitch: (name) => c.addSwitch(name),

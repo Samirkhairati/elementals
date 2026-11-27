@@ -86,7 +86,8 @@ and write them all the same way. The model:
   * **node**: declared on an entity node (`vars` on the node, the Properties panel's *Variables* card, like Godot's
     exported variables); every placed entity has its own values, kept per map and entity for the whole game (as self
     switches were). A node may also use a name it did not declare: it starts at the type's default (off, 0, '').
-  * **map**: declared on the map (`vars` on the map); one value per map, kept for the whole game.
+  * **map**: declared on the map (`vars` on the map, right-click a map › Settings…); one value per map, kept for the
+    whole game.
   * **game**: the database's lists (`switches` = bool, `variables` = number, `stages` = stage, and `texts` = text).
 * **One reference, one condition, one command.** A `VarRef` is `{ scope, type, name, node? }` (`node`: '' = this node,
   else an entity id: a node can read and write another node's variables). The condition **Variable** compares any of
@@ -98,7 +99,7 @@ and write them all the same way. The model:
 * **The type travels with the reference**, so the game never guesses: a `bool` game variable reads the switches,
   a `number` the variables (a switch and a variable may still share a name). Saves keep their shape: node `bool`
   variables are the self switches (`map/entity/name`), new maps hold the rest.
-* **Migration (schema 11, `shared/engine/variables.ts` `migrateVariables`)**: `switch`, `variable`, `stage` and
+* **Migration (schema 11, `shared/engine/variables.ts` `migrateEventVariables` / `migrateGraphVariables`)**: `switch`, `variable`, `stage` and
   `selfSwitch` conditions (a state's conditions, the Conditional command, On Game State) become **Variable** conditions,
   and Set Switch / Set Variable / Set Stage / Set Self Switch nodes become **Set Variable** nodes, with the same ids, so
   wires stay. Maps, saved prefabs and common events migrate on load; nothing is written back until the author edits,
@@ -106,6 +107,13 @@ and write them all the same way. The model:
 * **Phase 4 (scripts)** reads and writes the very same variables: `node.vars.opened = true`, `map.vars.visits += 1`,
   `game.vars.badges`, with the declared variables of a node being a script's exported properties (a script may declare
   more; the editor shows them in the same card). **Phase 5** adds data pins: *Get Variable* as a wire into any param.
+
+**Implemented** (schema 11): the contract (`variables.ts`, `VarRef`, the `var` condition, `setVar` with `varRef` /
+`varValue` fields, the old commands `hidden` in the palette), the migration, the game (`GameFlags.getVar` / `setVar` /
+`declare`, snapshots with `nodeVars` / `mapVars` / `texts`), and the editor (Variable condition + Self switch preset,
+`VarRefPicker` / `VarValueInput`, the Properties panel's Variables card, map variables in Map Settings, game-variable
+usage in the Database). Not yet: a Database page for game `texts` (a text game variable is used by name), and the
+`node` type has no command that uses its value yet (phase 4 / 5).
 
 Why now: phase 2's behaviours (Sight, Patrol, the Trainer prefab) need per-node state beyond on / off ("has this
 trainer battled?", "which patrol point is next?"), and every graph written before the change has to migrate once, so the

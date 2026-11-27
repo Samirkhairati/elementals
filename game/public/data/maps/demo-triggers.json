@@ -2254,7 +2254,7 @@
   "type": "map",
   "version": "1.10",
   "width": 30,
-  "schemaVersion": 10,
+  "schemaVersion": 11,
   "entities": [
     {
       "id": "98d3b53d-1f44-47f9-b54e-55f93a9ad265",
@@ -4331,9 +4331,15 @@
                   },
                   {
                     "id": "08236991-df73-4fcc-8819-073de0d78aa7",
-                    "type": "setSwitch",
+                    "type": "setVar",
                     "params": {
-                      "id": "gallery_light",
+                      "ref": {
+                        "scope": "game",
+                        "type": "bool",
+                        "name": "gallery_light"
+                      },
+                      "op": "set",
+                      "operand": "const",
                       "value": true
                     },
                     "out": {},
@@ -4351,8 +4357,13 @@
               "name": "On",
               "conditions": [
                 {
-                  "kind": "switch",
-                  "id": "gallery_light",
+                  "kind": "var",
+                  "ref": {
+                    "scope": "game",
+                    "type": "bool",
+                    "name": "gallery_light"
+                  },
+                  "op": "==",
                   "value": true
                 }
               ],
@@ -4378,9 +4389,15 @@
                   },
                   {
                     "id": "f694deff-54a3-42d6-9d7f-d10ae49443df",
-                    "type": "setSwitch",
+                    "type": "setVar",
                     "params": {
-                      "id": "gallery_light",
+                      "ref": {
+                        "scope": "game",
+                        "type": "bool",
+                        "name": "gallery_light"
+                      },
+                      "op": "set",
+                      "operand": "const",
                       "value": false
                     },
                     "out": {},
@@ -4443,8 +4460,13 @@
                     "params": {
                       "conditions": [
                         {
-                          "kind": "switch",
-                          "id": "gallery_light",
+                          "kind": "var",
+                          "ref": {
+                            "scope": "game",
+                            "type": "bool",
+                            "name": "gallery_light"
+                          },
+                          "op": "==",
                           "value": true
                         }
                       ],
@@ -4473,8 +4495,13 @@
                     "params": {
                       "conditions": [
                         {
-                          "kind": "switch",
-                          "id": "gallery_light",
+                          "kind": "var",
+                          "ref": {
+                            "scope": "game",
+                            "type": "bool",
+                            "name": "gallery_light"
+                          },
+                          "op": "==",
                           "value": false
                         }
                       ],
@@ -4671,9 +4698,15 @@
                   },
                   {
                     "id": "bfadfaed-2ebe-477d-9ef9-b1a5b6af30f3",
-                    "type": "setSelfSwitch",
+                    "type": "setVar",
                     "params": {
-                      "key": "A",
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "set",
+                      "operand": "const",
                       "value": true
                     },
                     "out": {},
@@ -4691,8 +4724,13 @@
               "name": "Just opened",
               "conditions": [
                 {
-                  "kind": "selfSwitch",
-                  "key": "A",
+                  "kind": "var",
+                  "ref": {
+                    "scope": "node",
+                    "type": "bool",
+                    "name": "A"
+                  },
+                  "op": "==",
                   "value": true
                 }
               ],
@@ -4726,9 +4764,15 @@
                   },
                   {
                     "id": "7534807d-7a7d-4039-a184-d0b823ae877f",
-                    "type": "setSelfSwitch",
+                    "type": "setVar",
                     "params": {
-                      "key": "A",
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "set",
+                      "operand": "const",
                       "value": false
                     },
                     "out": {},
@@ -4924,9 +4968,15 @@
                   },
                   {
                     "id": "3f0091bf-754e-40a9-acb5-73153671cc0e",
-                    "type": "setSelfSwitch",
+                    "type": "setVar",
                     "params": {
-                      "key": "B",
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "B"
+                      },
+                      "op": "set",
+                      "operand": "const",
                       "value": true
                     },
                     "out": {},
@@ -4944,8 +4994,13 @@
               "name": "Listening",
               "conditions": [
                 {
-                  "kind": "selfSwitch",
-                  "key": "B",
+                  "kind": "var",
+                  "ref": {
+                    "scope": "node",
+                    "type": "bool",
+                    "name": "B"
+                  },
+                  "op": "==",
                   "value": true
                 }
               ],
@@ -5008,9 +5063,15 @@
                   },
                   {
                     "id": "84e368c8-0aae-4857-9a3b-5a3f6a76d075",
-                    "type": "setSelfSwitch",
+                    "type": "setVar",
                     "params": {
-                      "key": "B",
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "B"
+                      },
+                      "op": "set",
+                      "operand": "const",
                       "value": false
                     },
                     "out": {},
