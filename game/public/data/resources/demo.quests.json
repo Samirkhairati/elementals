@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "description": "Push every boulder of the Script Lab onto a switch.",
+      "reward": 50,
+      "repeatable": false,
+      "id": "boulders",
+      "name": "Boulders on switches"
+    },
+    {
+      "description": "Ride the elevator to its top floor.",
+      "reward": 20,
+      "repeatable": true,
+      "id": "elevator",
+      "name": "Top floor"
+    }
+  ]
+}

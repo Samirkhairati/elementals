@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "autoloads": [
+    {
+      "name": "clock",
+      "script": "autoload/clock"
+    }
+  ]
+}
