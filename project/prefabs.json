@@ -1,0 +1,2038 @@
+{
+  "prefabs": [
+    {
+      "id": "npc",
+      "name": "NPC",
+      "description": "A character who says something when spoken to. Add wandering in the Movement component.",
+      "icon": "user",
+      "node": {
+        "id": "prefab-npc",
+        "name": "NPC",
+        "x": 0,
+        "y": 0,
+        "type": "entity",
+        "components": {
+          "Transform": {
+            "x": 0,
+            "y": 0,
+            "depth": 20,
+            "free": false
+          },
+          "Tag": {
+            "tag": "npc",
+            "icon": "",
+            "color": ""
+          }
+        },
+        "children": [
+          {
+            "id": "prefab-npc:sprite",
+            "type": "animatedSprite",
+            "name": "AnimatedSprite",
+            "props": {
+              "asset": "characters/player",
+              "facing": "down",
+              "animation": "",
+              "animSpeed": 1,
+              "frame": 0,
+              "offsetX": 0,
+              "offsetY": 0,
+              "scale": 1,
+              "flipX": false,
+              "tint": "",
+              "opacity": 1
+            }
+          },
+          {
+            "id": "prefab-npc:body",
+            "type": "body",
+            "name": "StaticBody",
+            "children": [
+              {
+                "id": "prefab-npc:body-shape",
+                "type": "collisionShape",
+                "name": "",
+                "points": [],
+                "closed": true,
+                "box": {
+                  "width": 32,
+                  "height": 32,
+                  "offsetX": 0,
+                  "offsetY": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "prefab-npc:movement",
+            "type": "mover",
+            "name": "Mover",
+            "props": {
+              "speed": 80,
+              "canRun": true,
+              "wanderRadius": 3,
+              "wanderInterval": 4000
+            }
+          },
+          {
+            "id": "prefab-npc:event",
+            "type": "event",
+            "name": "Event",
+            "props": {
+              "states": [
+                {
+                  "id": "9c599bf7-1a50-4d09-9a5a-8419c1be5de3",
+                  "name": "State 1",
+                  "conditions": [],
+                  "trigger": "interact",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "d21e4ec9-9fad-48da-a05b-da3a0cd78b46",
+                        "type": "start",
+                        "params": {},
+                        "out": {
+                          "next": "0c3c13e0-ad70-4252-a72a-273e80624f24"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "0c3c13e0-ad70-4252-a72a-273e80624f24",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "",
+                          "text": "Hello traveler!"
+                        },
+                        "out": {},
+                        "x": 260,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "folder": "Entities"
+    },
+    {
+      "id": "sign",
+      "name": "Sign",
+      "description": "A readable sign.",
+      "icon": "signpost",
+      "node": {
+        "id": "prefab-sign",
+        "name": "Sign",
+        "x": 0,
+        "y": 0,
+        "type": "entity",
+        "components": {
+          "Transform": {
+            "x": 0,
+            "y": 0,
+            "depth": 10,
+            "free": false
+          },
+          "Tag": {
+            "tag": "sign",
+            "icon": "",
+            "color": ""
+          }
+        },
+        "children": [
+          {
+            "id": "prefab-sign:sprite",
+            "type": "animatedSprite",
+            "name": "AnimatedSprite",
+            "props": {
+              "asset": "objects/sign",
+              "facing": "down",
+              "animation": "",
+              "animSpeed": 1,
+              "frame": 0,
+              "offsetX": 0,
+              "offsetY": 0,
+              "scale": 1,
+              "flipX": false,
+              "tint": "",
+              "opacity": 1
+            }
+          },
+          {
+            "id": "prefab-sign:body",
+            "type": "body",
+            "name": "StaticBody",
+            "children": [
+              {
+                "id": "prefab-sign:body-shape",
+                "type": "collisionShape",
+                "name": "",
+                "points": [],
+                "closed": true,
+                "box": {
+                  "width": 32,
+                  "height": 32,
+                  "offsetX": 0,
+                  "offsetY": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "prefab-sign:event",
+            "type": "event",
+            "name": "Event",
+            "props": {
+              "states": [
+                {
+                  "id": "ba12281d-3f2e-4f01-943d-fe7fb93b8020",
+                  "name": "State 1",
+                  "conditions": [],
+                  "trigger": "interact",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "b7d13127-dcb5-46ad-8f53-c29a9295d106",
+                        "type": "start",
+                        "params": {},
+                        "out": {
+                          "next": "b00773d5-2161-4a2d-bec3-51527b15fb3e"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "b00773d5-2161-4a2d-bec3-51527b15fb3e",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "",
+                          "text": "The ancient sign is faded..."
+                        },
+                        "out": {},
+                        "x": 260,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "folder": "Entities"
+    },
+    {
+      "id": "chest",
+      "name": "Chest",
+      "description": "A chest that can be opened once (state 2 uses self switch A).",
+      "icon": "package",
+      "node": {
+        "id": "prefab-chest",
+        "name": "Chest",
+        "x": 0,
+        "y": 0,
+        "type": "entity",
+        "components": {
+          "Transform": {
+            "x": 0,
+            "y": 0,
+            "depth": 10,
+            "free": false
+          },
+          "Tag": {
+            "tag": "chest",
+            "icon": "",
+            "color": ""
+          }
+        },
+        "children": [
+          {
+            "id": "prefab-chest:sprite",
+            "type": "animatedSprite",
+            "name": "AnimatedSprite",
+            "props": {
+              "asset": "objects/chest",
+              "facing": "down",
+              "animation": "",
+              "animSpeed": 1,
+              "frame": 0,
+              "offsetX": 0,
+              "offsetY": 0,
+              "scale": 1,
+              "flipX": false,
+              "tint": "",
+              "opacity": 1
+            }
+          },
+          {
+            "id": "prefab-chest:body",
+            "type": "body",
+            "name": "StaticBody",
+            "children": [
+              {
+                "id": "prefab-chest:body-shape",
+                "type": "collisionShape",
+                "name": "",
+                "points": [],
+                "closed": true,
+                "box": {
+                  "width": 32,
+                  "height": 32,
+                  "offsetX": 0,
+                  "offsetY": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "prefab-chest:event",
+            "type": "event",
+            "name": "Event",
+            "props": {
+              "states": [
+                {
+                  "id": "8e3d83d3-e14f-45c9-8cda-4eb118854f0a",
+                  "name": "Closed",
+                  "conditions": [],
+                  "trigger": "interact",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "3212aaf2-1794-4795-b147-5e188bb92e68",
+                        "type": "start",
+                        "params": {},
+                        "out": {
+                          "next": "c9bd4da3-678a-4d44-92f8-6e0cc09e59ec"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "c9bd4da3-678a-4d44-92f8-6e0cc09e59ec",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "",
+                          "text": "You found a potion!"
+                        },
+                        "out": {
+                          "next": "283f36f6-9eef-45bc-bb28-bb6e4c130164"
+                        },
+                        "x": 260,
+                        "y": 0
+                      },
+                      {
+                        "id": "283f36f6-9eef-45bc-bb28-bb6e4c130164",
+                        "type": "setSelfSwitch",
+                        "params": {
+                          "key": "A",
+                          "value": true
+                        },
+                        "out": {},
+                        "x": 520,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                },
+                {
+                  "id": "96d1bab9-9021-40e9-9534-8e8fc5c49bca",
+                  "name": "Open",
+                  "conditions": [
+                    {
+                      "kind": "selfSwitch",
+                      "key": "A",
+                      "value": true
+                    }
+                  ],
+                  "trigger": "interact",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "8f8425f2-c6a1-451e-b63a-72a12e2fcb9e",
+                        "type": "start",
+                        "params": {},
+                        "out": {
+                          "next": "268218f9-3d74-4f3d-8958-03f1c387c2dd"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "268218f9-3d74-4f3d-8958-03f1c387c2dd",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "",
+                          "text": "The chest is empty."
+                        },
+                        "out": {},
+                        "x": 260,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {
+                    "frame": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "folder": "Entities"
+    },
+    {
+      "id": "door",
+      "name": "Door / Warp",
+      "description": "Walk onto it to be taken to another map. Pick the destination in the warp command.",
+      "icon": "door-open",
+      "node": {
+        "id": "prefab-door",
+        "name": "Door / Warp",
+        "x": 0,
+        "y": 0,
+        "type": "entity",
+        "components": {
+          "Transform": {
+            "x": 0,
+            "y": 0,
+            "depth": 5,
+            "free": false
+          },
+          "Tag": {
+            "tag": "warp",
+            "icon": "",
+            "color": ""
+          }
+        },
+        "children": [
+          {
+            "id": "prefab-door:area",
+            "type": "area",
+            "name": "Area",
+            "children": [
+              {
+                "id": "prefab-door:area-shape",
+                "type": "collisionShape",
+                "name": "",
+                "points": [],
+                "closed": true,
+                "box": {
+                  "width": 32,
+                  "height": 32,
+                  "offsetX": 0,
+                  "offsetY": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "prefab-door:event",
+            "type": "event",
+            "name": "Event",
+            "props": {
+              "states": [
+                {
+                  "id": "e3d6d344-c2b4-4719-acdf-4884987c5783",
+                  "name": "State 1",
+                  "conditions": [],
+                  "trigger": "playerEnter",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "50cdfe37-78be-42fc-8fe5-faeb51a9884e",
+                        "type": "start",
+                        "params": {},
+                        "out": {
+                          "next": "b00d9435-a1f1-4384-8efc-69c3ea62d65f"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "b00d9435-a1f1-4384-8efc-69c3ea62d65f",
+                        "type": "warp",
+                        "params": {
+                          "map": "",
+                          "x": 0,
+                          "y": 0,
+                          "free": false,
+                          "facing": "",
+                          "fade": true
+                        },
+                        "out": {},
+                        "x": 260,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "folder": "Entities"
+    },
+    {
+      "id": "trigger",
+      "name": "Trigger Zone",
+      "description": "An invisible, non-solid area that runs commands when the player walks into it.",
+      "icon": "square-dashed",
+      "node": {
+        "id": "prefab-trigger",
+        "name": "Trigger Zone",
+        "x": 0,
+        "y": 0,
+        "type": "entity",
+        "components": {
+          "Transform": {
+            "x": 0,
+            "y": 0,
+            "depth": 5,
+            "free": false
+          },
+          "Tag": {
+            "tag": "trigger",
+            "icon": "",
+            "color": ""
+          }
+        },
+        "children": [
+          {
+            "id": "prefab-trigger:area",
+            "type": "area",
+            "name": "Area",
+            "children": [
+              {
+                "id": "prefab-trigger:area-shape",
+                "type": "collisionShape",
+                "name": "",
+                "points": [],
+                "closed": true,
+                "box": {
+                  "width": 32,
+                  "height": 32,
+                  "offsetX": 0,
+                  "offsetY": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "prefab-trigger:event",
+            "type": "event",
+            "name": "Event",
+            "props": {
+              "states": [
+                {
+                  "id": "6038b523-aec4-49d7-8c8a-64c5c5b9e884",
+                  "name": "State 1",
+                  "conditions": [],
+                  "trigger": "playerEnter",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "3a46fc8d-5f62-4855-bfcb-e6a8ff4a5525",
+                        "type": "start",
+                        "params": {},
+                        "out": {},
+                        "x": 0,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "folder": "Entities"
+    },
+    {
+      "id": "tile-event",
+      "name": "Tile Event",
+      "description": "One painted tile that runs its event when the player steps on it (paint more tiles into its Area).",
+      "icon": "square-dot",
+      "folder": "Entities",
+      "node": {
+        "id": "prefab-tile-event",
+        "name": "Tile Event",
+        "x": 0,
+        "y": 0,
+        "type": "entity",
+        "components": {
+          "Transform": {
+            "x": 0,
+            "y": 0,
+            "depth": 5,
+            "free": false
+          },
+          "Tag": {
+            "tag": "tile-event",
+            "icon": "",
+            "color": ""
+          }
+        },
+        "children": [
+          {
+            "id": "prefab-tile-event-area",
+            "type": "area",
+            "name": "Area",
+            "cells": {
+              "0,0": {
+                "group": "prefab-tile-event-tiles"
+              }
+            },
+            "children": [
+              {
+                "id": "prefab-tile-event-tiles",
+                "type": "collisionTiles",
+                "name": "Tiles"
+              }
+            ]
+          },
+          {
+            "id": "prefab-tile-event-event",
+            "type": "event",
+            "name": "Event",
+            "props": {
+              "states": [
+                {
+                  "id": "6038b523-aec4-49d7-8c8a-64c5c5b9e884",
+                  "name": "State 1",
+                  "conditions": [],
+                  "trigger": "playerEnter",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "3a46fc8d-5f62-4855-bfcb-e6a8ff4a5525",
+                        "type": "start",
+                        "params": {},
+                        "out": {},
+                        "x": 0,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "item-ball",
+      "name": "Item Ball",
+      "description": "An item lying on the ground; picking it up hides it for good (self switch A).",
+      "icon": "circle-dot",
+      "node": {
+        "id": "prefab-item-ball",
+        "name": "Item Ball",
+        "x": 0,
+        "y": 0,
+        "type": "entity",
+        "components": {
+          "Transform": {
+            "x": 0,
+            "y": 0,
+            "depth": 10,
+            "free": false
+          },
+          "Tag": {
+            "tag": "item",
+            "icon": "",
+            "color": ""
+          }
+        },
+        "children": [
+          {
+            "id": "prefab-item-ball:sprite",
+            "type": "animatedSprite",
+            "name": "AnimatedSprite",
+            "props": {
+              "asset": "objects/item-ball",
+              "facing": "down",
+              "animation": "",
+              "animSpeed": 1,
+              "frame": 0,
+              "offsetX": 0,
+              "offsetY": 0,
+              "scale": 1,
+              "flipX": false,
+              "tint": "",
+              "opacity": 1
+            }
+          },
+          {
+            "id": "prefab-item-ball:body",
+            "type": "body",
+            "name": "StaticBody",
+            "children": [
+              {
+                "id": "prefab-item-ball:body-shape",
+                "type": "collisionShape",
+                "name": "",
+                "points": [],
+                "closed": true,
+                "box": {
+                  "width": 32,
+                  "height": 32,
+                  "offsetX": 0,
+                  "offsetY": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "prefab-item-ball:event",
+            "type": "event",
+            "name": "Event",
+            "props": {
+              "states": [
+                {
+                  "id": "10f3ed22-88e2-4f1c-8e3d-6558295478e5",
+                  "name": "Pick up",
+                  "conditions": [],
+                  "trigger": "interact",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "dc31ca84-8779-4e0c-9ea1-c664a5a0e89c",
+                        "type": "start",
+                        "params": {},
+                        "out": {
+                          "next": "7f04c885-4fbb-4df4-b36a-8b712b49ed53"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "7f04c885-4fbb-4df4-b36a-8b712b49ed53",
+                        "type": "giveItem",
+                        "params": {
+                          "item": "potion",
+                          "qty": 1
+                        },
+                        "out": {
+                          "next": "93f5d375-3c83-49c6-bb07-4ed410f593ac"
+                        },
+                        "x": 260,
+                        "y": 0
+                      },
+                      {
+                        "id": "93f5d375-3c83-49c6-bb07-4ed410f593ac",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "",
+                          "text": "You found a Potion!"
+                        },
+                        "out": {
+                          "next": "2e98c1a9-36a9-45c7-8e04-1176ccbd63a4"
+                        },
+                        "x": 520,
+                        "y": 0
+                      },
+                      {
+                        "id": "2e98c1a9-36a9-45c7-8e04-1176ccbd63a4",
+                        "type": "setSelfSwitch",
+                        "params": {
+                          "key": "A",
+                          "value": true
+                        },
+                        "out": {},
+                        "x": 780,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                },
+                {
+                  "id": "70c0665a-f163-42d9-9207-c4a6341db55a",
+                  "name": "Taken",
+                  "conditions": [
+                    {
+                      "kind": "selfSwitch",
+                      "key": "A",
+                      "value": true
+                    }
+                  ],
+                  "trigger": "interact",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "cba773cc-da2d-40fc-993f-e9b9b8dbe9b1",
+                        "type": "start",
+                        "params": {},
+                        "out": {},
+                        "x": 0,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": false,
+                  "appearance": {
+                    "visible": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "folder": "Entities"
+    },
+    {
+      "id": "trainer",
+      "name": "Trainer",
+      "description": "A trainer who challenges the player (battles are a placeholder until the battle system exists).",
+      "icon": "swords",
+      "node": {
+        "id": "prefab-trainer",
+        "name": "Trainer",
+        "x": 0,
+        "y": 0,
+        "type": "entity",
+        "components": {
+          "Transform": {
+            "x": 0,
+            "y": 0,
+            "depth": 20,
+            "free": false
+          },
+          "Tag": {
+            "tag": "trainer",
+            "icon": "",
+            "color": ""
+          }
+        },
+        "children": [
+          {
+            "id": "prefab-trainer:sprite",
+            "type": "animatedSprite",
+            "name": "AnimatedSprite",
+            "props": {
+              "asset": "characters/player",
+              "facing": "down",
+              "animation": "",
+              "animSpeed": 1,
+              "frame": 0,
+              "offsetX": 0,
+              "offsetY": 0,
+              "scale": 1,
+              "flipX": false,
+              "tint": "",
+              "opacity": 1
+            }
+          },
+          {
+            "id": "prefab-trainer:body",
+            "type": "body",
+            "name": "StaticBody",
+            "children": [
+              {
+                "id": "prefab-trainer:body-shape",
+                "type": "collisionShape",
+                "name": "",
+                "points": [],
+                "closed": true,
+                "box": {
+                  "width": 32,
+                  "height": 32,
+                  "offsetX": 0,
+                  "offsetY": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "prefab-trainer:movement",
+            "type": "mover",
+            "name": "Mover",
+            "props": {
+              "speed": 80,
+              "canRun": true,
+              "wanderRadius": 3,
+              "wanderInterval": 4000
+            }
+          },
+          {
+            "id": "prefab-trainer:event",
+            "type": "event",
+            "name": "Event",
+            "props": {
+              "states": [
+                {
+                  "id": "b71c76bb-61b7-463e-ac9e-ce22c08050e6",
+                  "name": "Challenge",
+                  "conditions": [],
+                  "trigger": "interact",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "747f1dae-ec03-41ba-86b5-30639f1132ba",
+                        "type": "start",
+                        "params": {},
+                        "out": {
+                          "next": "1b90a2a9-e0ec-4924-bb30-1c5c933473d2"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "1b90a2a9-e0ec-4924-bb30-1c5c933473d2",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "",
+                          "text": "Let's battle!"
+                        },
+                        "out": {
+                          "next": "5a722ea1-ef66-4908-9009-fedb2b9acdba"
+                        },
+                        "x": 260,
+                        "y": 0
+                      },
+                      {
+                        "id": "5a722ea1-ef66-4908-9009-fedb2b9acdba",
+                        "type": "creatures.startBattle",
+                        "params": {
+                          "kind": "trainer",
+                          "trainer": "",
+                          "species": "",
+                          "level": 5,
+                          "canLose": false
+                        },
+                        "out": {
+                          "won": "d2a56298-d640-4ca5-8ca5-5a89866f87a1",
+                          "lost": "d2a56298-d640-4ca5-8ca5-5a89866f87a1"
+                        },
+                        "x": 520,
+                        "y": 0
+                      },
+                      {
+                        "id": "d2a56298-d640-4ca5-8ca5-5a89866f87a1",
+                        "type": "setSelfSwitch",
+                        "params": {
+                          "key": "A",
+                          "value": true
+                        },
+                        "out": {},
+                        "x": 780,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                },
+                {
+                  "id": "dd4fafca-1309-4c61-bf19-f13205c5ed18",
+                  "name": "Defeated",
+                  "conditions": [
+                    {
+                      "kind": "selfSwitch",
+                      "key": "A",
+                      "value": true
+                    }
+                  ],
+                  "trigger": "interact",
+                  "blocks": true,
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "67675057-afc6-47d4-bde2-6bbb2595f215",
+                        "type": "start",
+                        "params": {},
+                        "out": {
+                          "next": "ba0792b0-dcac-4762-820a-f80c87fcf9c4"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "ba0792b0-dcac-4762-820a-f80c87fcf9c4",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "",
+                          "text": "You beat me fair and square."
+                        },
+                        "out": {},
+                        "x": 260,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "faceOnInteract": true,
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "folder": "Entities"
+    },
+    {
+      "id": "poke-centre",
+      "name": "poke centre",
+      "icon": "house",
+      "node": {
+        "id": "c7726c8b-8b35-4fa5-b353-56a32e0d0193",
+        "type": "group",
+        "name": "poke centre",
+        "children": [
+          {
+            "graphicId": "images/city-exports/new-buildings/poke/centre.png",
+            "x": -2,
+            "y": 115,
+            "id": "d41d2b28-9ae3-4d0d-a094-56f18cd05801",
+            "type": "picture",
+            "name": "centre",
+            "children": []
+          },
+          {
+            "id": "db513f71-9ebd-4219-acf6-c1969f76328e",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "09a7f62f-2895-4777-b111-32805b876f8c",
+                "type": "collisionShape",
+                "name": "",
+                "points": [
+                  {
+                    "x": 62,
+                    "y": 112
+                  },
+                  {
+                    "x": 62,
+                    "y": 46
+                  },
+                  {
+                    "x": -57,
+                    "y": 46
+                  },
+                  {
+                    "x": -57,
+                    "y": 70
+                  },
+                  {
+                    "x": -65,
+                    "y": 70
+                  },
+                  {
+                    "x": -65,
+                    "y": 114
+                  },
+                  {
+                    "x": 62,
+                    "y": 114
+                  }
+                ],
+                "closed": true
+              }
+            ],
+            "collapsed": true
+          },
+          {
+            "id": "2b3d3434-8f2c-4a88-9711-55cda7a837af",
+            "type": "ySort",
+            "name": "YSort 2"
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "z": 25
+      },
+      "folder": "Buildings/Poke"
+    },
+    {
+      "id": "poke-mart",
+      "name": "poke mart",
+      "icon": "house",
+      "node": {
+        "id": "70dc33bd-9233-46b6-8547-6f74e835d517",
+        "type": "group",
+        "name": "poke mart",
+        "children": [
+          {
+            "id": "2825874a-8e86-47dc-b920-11bb7c729923",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "86f4d9f7-dd8b-463c-9cb2-06ad1a3997e9",
+                "type": "collisionShape",
+                "name": "",
+                "points": [
+                  {
+                    "x": -86,
+                    "y": 100
+                  },
+                  {
+                    "x": 71,
+                    "y": 100
+                  },
+                  {
+                    "x": 71,
+                    "y": 40
+                  },
+                  {
+                    "x": 71,
+                    "y": 32
+                  },
+                  {
+                    "x": -86,
+                    "y": 32
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          },
+          {
+            "graphicId": "images/city-exports/new-buildings/poke/mart.png",
+            "x": -7,
+            "y": 101,
+            "id": "6ae14f5f-c1de-44bb-a4e9-31e195af3886",
+            "type": "picture",
+            "name": "mart",
+            "children": []
+          },
+          {
+            "id": "38612bb3-30e7-496a-8f28-a1101fd05698",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "z": 25
+      },
+      "folder": "Buildings/Poke"
+    },
+    {
+      "id": "berry-mart",
+      "name": "berry mart",
+      "icon": "house",
+      "node": {
+        "id": "9023da5d-b6ef-46a1-b95c-4262ef7d53bd",
+        "type": "group",
+        "name": "berry mart",
+        "children": [
+          {
+            "id": "f09f1ada-4f2f-4273-bf5a-33d9b99be4b1",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "c400b466-083f-4273-b8f4-eb3a014897df",
+                "type": "collisionShape",
+                "name": "",
+                "points": [
+                  {
+                    "x": -64,
+                    "y": 108
+                  },
+                  {
+                    "x": 68,
+                    "y": 108
+                  },
+                  {
+                    "x": 68,
+                    "y": 40
+                  },
+                  {
+                    "x": -64,
+                    "y": 40
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          },
+          {
+            "id": "dab476fd-5c21-4b92-a9cc-54d7313ef72a",
+            "type": "ySort",
+            "name": "YSort"
+          },
+          {
+            "graphicId": "images/city-exports/new-buildings/poke/berry.png",
+            "x": 2,
+            "y": 109,
+            "id": "1d20e3c0-4e16-410e-9752-6dffbe21d19f",
+            "type": "picture",
+            "name": "berry",
+            "children": []
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "z": 25
+      },
+      "folder": "Buildings/Poke"
+    },
+    {
+      "id": "gym",
+      "name": "gym",
+      "icon": "house",
+      "node": {
+        "id": "807ba14d-f829-4b8e-8572-3ab2c4610bab",
+        "type": "group",
+        "name": "gym",
+        "children": [
+          {
+            "graphicId": "images/city-exports/new-buildings/poke/gym.png",
+            "x": 6,
+            "y": 116,
+            "id": "9be531ae-1f8d-4dcb-a5f7-c727e4e2d7e4",
+            "type": "picture",
+            "name": "gym",
+            "children": []
+          },
+          {
+            "id": "7aca031a-d59c-466c-8dae-53c9a54ec075",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "4b9ab774-d3a0-4b94-bc65-0b6e9077d4a8",
+                "type": "collisionShape",
+                "name": "",
+                "points": [
+                  {
+                    "x": -74,
+                    "y": 115
+                  },
+                  {
+                    "x": 91,
+                    "y": 115
+                  },
+                  {
+                    "x": 91,
+                    "y": 47
+                  },
+                  {
+                    "x": -74,
+                    "y": 47
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          },
+          {
+            "id": "dcf71685-8d94-4476-8b97-94e75645ec09",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "z": 25
+      },
+      "folder": "Buildings/Poke"
+    },
+    {
+      "id": "day-care",
+      "name": "day care",
+      "icon": "house",
+      "folder": "Buildings/Poke",
+      "node": {
+        "id": "9ce8d2bf-fb71-447b-b9a0-788643c17ea5",
+        "type": "group",
+        "name": "day care",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "adc1865c-8d28-4505-b0c1-2e4aa4dffa8c",
+            "type": "picture",
+            "name": "care",
+            "graphicId": "images/city-exports/new-buildings/poke/care.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "9c22fba2-a330-4fd9-99ad-0391b82a96b9",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "3a621dcc-ce4e-421e-a5a8-8cc79a8b1720",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -83,
+                    "y": -1
+                  },
+                  {
+                    "x": 84,
+                    "y": -1
+                  },
+                  {
+                    "x": 84,
+                    "y": -69
+                  },
+                  {
+                    "x": -83,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fbd39aae-c618-48dc-b204-3ba782711578",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lab",
+      "name": "lab",
+      "icon": "house",
+      "folder": "Buildings/Poke",
+      "node": {
+        "id": "2eb56add-d58a-4f0a-9838-709a840b2a9f",
+        "type": "group",
+        "name": "lab",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "08127ba2-abc3-47d2-a73b-3e601f783114",
+            "type": "picture",
+            "name": "lab",
+            "graphicId": "images/city-exports/new-buildings/poke/lab.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "94515c41-580a-4ae0-b7ef-54f7d6ff7191",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "bd7e01d6-66eb-4373-9d09-814286eb8d8f",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -74,
+                    "y": -1
+                  },
+                  {
+                    "x": 74,
+                    "y": -1
+                  },
+                  {
+                    "x": 74,
+                    "y": -69
+                  },
+                  {
+                    "x": -74,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4002ad7e-4468-4315-8333-cedf0a6b2029",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-a",
+      "name": "building a",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "54539e2b-8e92-483d-92ea-aaa4c12bec2e",
+        "type": "group",
+        "name": "building a",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "517072a0-a00b-4f7e-a96c-050c65d4eb64",
+            "type": "picture",
+            "name": "a",
+            "graphicId": "images/city-exports/new-buildings/other/a.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "3b0e2076-782d-452b-b115-880569975d98",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "c3299936-7d82-45fc-b135-2223fbfe1cc1",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -58,
+                    "y": -1
+                  },
+                  {
+                    "x": 64,
+                    "y": -1
+                  },
+                  {
+                    "x": 64,
+                    "y": -69
+                  },
+                  {
+                    "x": -58,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "88e31454-75ba-4cec-bfb6-c098f3478232",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-b",
+      "name": "building b",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "97d18be7-4dcd-4496-b70d-ff79f50b245e",
+        "type": "group",
+        "name": "building b",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "d9793fcc-0fb9-4805-b902-fefe970efdc5",
+            "type": "picture",
+            "name": "b",
+            "graphicId": "images/city-exports/new-buildings/other/b.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "1bc7b2e5-9b69-42fe-921d-58d9009a7eb4",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "6827b95c-d1ec-4c38-9fdf-9e88373e3ddb",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -65,
+                    "y": -1
+                  },
+                  {
+                    "x": 63,
+                    "y": -1
+                  },
+                  {
+                    "x": 63,
+                    "y": -69
+                  },
+                  {
+                    "x": -65,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2e5e7645-0010-44fe-a079-8ea48bbb043c",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-c",
+      "name": "building c",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "7d055e44-32c7-4fe8-a5e4-12c0acd98aa6",
+        "type": "group",
+        "name": "building c",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "d2535c31-2388-46bf-8301-b742a7e68d51",
+            "type": "picture",
+            "name": "c",
+            "graphicId": "images/city-exports/new-buildings/other/c.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "82cbb8d2-f9fc-4d8a-bc89-560f039e06cd",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "530baea4-2c3a-448b-856d-177e39507a54",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -64,
+                    "y": -1
+                  },
+                  {
+                    "x": 64,
+                    "y": -1
+                  },
+                  {
+                    "x": 64,
+                    "y": -69
+                  },
+                  {
+                    "x": -64,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ce46b9ae-be57-45c6-ac30-b5e112799ce8",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-d",
+      "name": "building d",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "8f252785-df12-4ff8-88ba-eab33d0681ba",
+        "type": "group",
+        "name": "building d",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "7bfa299d-010e-4499-82c8-9558966e859a",
+            "type": "picture",
+            "name": "d",
+            "graphicId": "images/city-exports/new-buildings/other/d.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "2f08bafa-c817-4e8d-8cc2-723b48fdbcb0",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "b3b19c33-fe32-4ccd-bd4c-685835bd4793",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -64,
+                    "y": -1
+                  },
+                  {
+                    "x": 67,
+                    "y": -1
+                  },
+                  {
+                    "x": 67,
+                    "y": -69
+                  },
+                  {
+                    "x": -64,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e5dd9161-952d-4dd0-9c62-a22361c0e5be",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-e",
+      "name": "building e",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "83a3b91a-63cc-4e43-9491-e4cd7ee55ea9",
+        "type": "group",
+        "name": "building e",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "0036749f-8b8e-4141-9a67-f121978fe54a",
+            "type": "picture",
+            "name": "e",
+            "graphicId": "images/city-exports/new-buildings/other/e.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "b076cc71-cf1b-4f0b-889e-36879dffd1cc",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "bb9fb1fa-9cf9-44c3-83d0-712ad1671c5b",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -62,
+                    "y": -1
+                  },
+                  {
+                    "x": 63,
+                    "y": -1
+                  },
+                  {
+                    "x": 63,
+                    "y": -69
+                  },
+                  {
+                    "x": -62,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fc31d36a-3439-466f-ba9a-7df6d2514bf5",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-f",
+      "name": "building f",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "36de21b7-599a-421e-a3e3-185b9368ab70",
+        "type": "group",
+        "name": "building f",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "064e4e92-43e6-4a20-bf9f-30cd9441da25",
+            "type": "picture",
+            "name": "f",
+            "graphicId": "images/city-exports/new-buildings/other/f.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "c15775a6-bd1e-4649-b96a-f40bce2c07ea",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "6bbb16ad-c884-4436-ba0d-26f1e5f96519",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -60,
+                    "y": -1
+                  },
+                  {
+                    "x": 61,
+                    "y": -1
+                  },
+                  {
+                    "x": 61,
+                    "y": -69
+                  },
+                  {
+                    "x": -60,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d6359d54-6622-4738-a5d4-127d2377f2c1",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-g",
+      "name": "building g",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "f8b07c6b-2bd0-4865-b384-53bd72a277e0",
+        "type": "group",
+        "name": "building g",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "209cadfc-7732-4a6e-bf77-c3b86c3e4a8a",
+            "type": "picture",
+            "name": "g",
+            "graphicId": "images/city-exports/new-buildings/other/g.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "cbb943ad-2be0-4f1f-8e77-3117d514ef75",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "92a43482-5369-44e2-80a6-a1e50a9929f7",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -71,
+                    "y": -1
+                  },
+                  {
+                    "x": 68,
+                    "y": -1
+                  },
+                  {
+                    "x": 68,
+                    "y": -69
+                  },
+                  {
+                    "x": -71,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b715da9e-6af8-4de2-b902-9692a41fc321",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-h",
+      "name": "building h",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "98fc0dfd-7786-4cb1-b8db-15bda0558a48",
+        "type": "group",
+        "name": "building h",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "667f4976-f32a-4519-b7f2-0c47a77f5579",
+            "type": "picture",
+            "name": "h",
+            "graphicId": "images/city-exports/new-buildings/other/h.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "9b081132-54c6-4cc1-8cb1-8592737d5c51",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "6f05242d-815e-4dc4-b5cd-285d3245095b",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -72,
+                    "y": -1
+                  },
+                  {
+                    "x": 72,
+                    "y": -1
+                  },
+                  {
+                    "x": 72,
+                    "y": -69
+                  },
+                  {
+                    "x": -72,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5e04f091-710c-43b1-9d22-a62bb0aa9a19",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-i",
+      "name": "building i",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "bef5fef3-5389-4ca0-b070-d63b055d36d0",
+        "type": "group",
+        "name": "building i",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "eb75571d-db13-4d15-b0e5-e9c282fca619",
+            "type": "picture",
+            "name": "i",
+            "graphicId": "images/city-exports/new-buildings/other/i.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "dfe75022-55c7-4998-9e13-9594ceb3a8d4",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "d4abd219-384b-42f5-ac11-28f82a414a7c",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -64,
+                    "y": -1
+                  },
+                  {
+                    "x": 63,
+                    "y": -1
+                  },
+                  {
+                    "x": 63,
+                    "y": -69
+                  },
+                  {
+                    "x": -64,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0596a71a-be45-491b-8070-5670908cf89d",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    },
+    {
+      "id": "building-j",
+      "name": "building j",
+      "icon": "house",
+      "folder": "Buildings/Other",
+      "node": {
+        "id": "52254a01-fbef-4131-8c3b-0e8ea5aaf234",
+        "type": "group",
+        "name": "building j",
+        "x": 0,
+        "y": 0,
+        "z": 25,
+        "children": [
+          {
+            "id": "2b1908db-ecbb-4638-b72c-b42235a6e1ab",
+            "type": "picture",
+            "name": "j",
+            "graphicId": "images/city-exports/new-buildings/other/j.png",
+            "x": 0,
+            "y": 0,
+            "children": []
+          },
+          {
+            "id": "25058cb1-3fd8-4451-9760-19e1eb3233cb",
+            "type": "collision",
+            "name": "Collision",
+            "data": {},
+            "children": [
+              {
+                "id": "2472560c-69a2-4748-9ece-35447644836d",
+                "type": "collisionShape",
+                "name": "",
+                "closed": true,
+                "points": [
+                  {
+                    "x": -58,
+                    "y": -1
+                  },
+                  {
+                    "x": 64,
+                    "y": -1
+                  },
+                  {
+                    "x": 64,
+                    "y": -69
+                  },
+                  {
+                    "x": -58,
+                    "y": -69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a0de9c07-cb3a-4b04-95c3-d13d127441d8",
+            "type": "ySort",
+            "name": "YSort"
+          }
+        ]
+      }
+    }
+  ]
+}

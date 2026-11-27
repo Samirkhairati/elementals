@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "enabled": [
+    "creatures"
+  ],
+  "settings": {
+    "creatures": {
+      "partySize": 12,
+      "levelCap": 100,
+      "wildEncounters": true
+    }
+  }
+}
