@@ -34,7 +34,7 @@ export const PlayerPrefab = definePrefab<PlayerPrefabProps>({
         Sprite: createDefaultComponent("Sprite", { asset: PLAYER_ASSET_ID, facing: props.facing ?? "down" }),
         Collider: createDefaultComponent("Collider", { width: 16, height: 8 }),
         Movement: createDefaultComponent("Movement", { controller: "player", speed: props.speed ?? settingsStore.movement.playerSpeed }),
-        Tag: createDefaultComponent("Tag", { tag: "player" }),
       },
+      groups: ["player"],
     }),
 });

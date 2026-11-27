@@ -36,6 +36,7 @@ import {
 import { legacyInteractableEntities } from "@/ecs/legacyInteractables";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
+import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { EventComponent } from "@/ecs/components/EventComponent";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { setEntityFacing } from "@/sprites/spriteState";
@@ -163,7 +164,7 @@ export class Game extends Scene {
 
     // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.
     this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins) });
-    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort });
+    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem });
 
     // Wire up events
     this.switchMap = this.switchMap.bind(this);
@@ -451,15 +452,40 @@ export class Game extends Scene {
     };
   }
 
-  /** Footprints of event entities (yellow = solid, magenta = walkable trigger, grey = no active state). */
+  /**
+   * Bodies and Areas of event entities, in the editor's colours: a solid body red, an Area blue (its painted tiles one by
+   * one), grey while the entity has no active state.
+   */
   private redrawDebugOverlay() {
     const g = this.debugGraphics;
     if (!g) return;
     g.clear();
-    for (const [, transform, ev, collider] of this.world.view(TransformComponent, EventComponent, ColliderComponent)) {
-      const color = ev.state ? (collider.isSolid ? 0xffff00 : 0xff00ff) : 0x888888;
-      g.lineStyle(2, color, 0.8);
-      g.strokeRect(transform.x + collider.offsetX - collider.width / 2, transform.y + collider.offsetY - collider.height, collider.width, collider.height);
+    const ts = GAME_CONSTANTS.TILE_SIZE;
+    const box = (t: TransformComponent, b: { width: number; height: number; offsetX: number; offsetY: number }) =>
+      g.strokeRect(t.x + b.offsetX - b.width / 2, t.y + b.offsetY - b.height, b.width, b.height);
+    for (const [entity, transform, ev] of this.world.view(TransformComponent, EventComponent)) {
+      const active = !!ev.state;
+      const collider = this.world.getComponent(entity, ColliderComponent);
+      if (collider?.isSolid) {
+        g.lineStyle(2, active ? 0xf87171 : 0x888888, 0.8);
+        box(transform, collider);
+      }
+      const area = this.world.getComponent(entity, AreaComponent);
+      if (!area) continue;
+      g.lineStyle(2, active ? 0x38bdf8 : 0x888888, 0.8);
+      if (area.areas.length === 0) {
+        box(transform, area);
+        continue;
+      }
+      const col = Math.floor(transform.x / ts);
+      const row = Math.floor((transform.y - 1) / ts);
+      for (const a of area.areas) {
+        for (const [dc, dr] of a.cells) g.strokeRect((col + dc) * ts + 2, (row + dr) * ts + 2, ts - 4, ts - 4);
+        for (const shape of a.shapes) {
+          const pts = shape.points.map((p) => ({ x: transform.x + p.x, y: transform.y + p.y }));
+          if (pts.length > 1) g.strokePoints(pts, shape.closed);
+        }
+      }
     }
   }
 

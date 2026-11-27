@@ -8,6 +8,7 @@ import { TransformComponent } from '@/ecs/components/TransformComponent';
 import { GridMovementComponent } from '@/ecs/components/GridMovementComponent';
 import { AnimatorComponent } from '@/ecs/components/AnimatorComponent';
 import { ColliderComponent } from '@/ecs/components/ColliderComponent';
+import { AreaComponent } from '@/ecs/components/AreaComponent';
 import { gameState } from '@/core/GameState';
 import { settingsStore } from '@/core/SettingsStore';
 import { legacyInteractableEntities } from '@/ecs/legacyInteractables';
@@ -107,7 +108,7 @@ describe('action trigger', () => {
     rig.runtime.cancelAll();
     await flush();
     const proud = rig.add({ id: 'proud', col: 4, row: 5, movement: { controller: 'none' }, sprite: { facing: 'left' }, states: [state([say('p')], { faceOnInteract: false })] });
-    rig.world.getComponent(zone, ColliderComponent)!.offsetX = 500; // move the zone out of the way
+    rig.world.getComponent(zone, AreaComponent)!.offsetX = 500; // move the zone out of the way
     rig.world.getComponent(rig.world.query(GridMovementComponent)[0], GridMovementComponent)!.direction = 'left';
     triggers.requestAction();
     await step();
@@ -338,7 +339,12 @@ describe('playerEnter', () => {
     movement.destroy(rig.world);
   });
 
-  it('bumping into a SOLID playerEnter event triggers it; walkable ones wait for arrival', async () => {
+  it('bumping into a SOLID playerEnter event triggers it (migrated to On Enter + On Bump); walkable ones wait for arrival', async () => {
+    const collision = { isWalkable: () => true, shapesBlockMove: () => false, setMap: () => {} } as unknown as CollisionSystem;
+    const spatial = new SpatialSystem(collision);
+    const movement = new MovementSystem(spatial);
+    rig.world.addSystem(spatial);
+    rig.world.addSystem(movement);
     const player = rig.addPlayer(5, 5, 'right');
     rig.add({ id: 'guard', col: 6, row: 5, states: [state([cmd('setSwitch', { id: 's1', value: true })], { trigger: 'playerEnter' })] });
     triggers.resetTouchState(rig.world);
@@ -346,11 +352,13 @@ describe('playerEnter', () => {
     grid.pendingDirection = 'right';
     grid.holdDuration = 10;
     await step();
-    expect(rig.runtime.flags.getSwitch('s1')).toBe(false); // hold threshold not reached
+    expect(rig.runtime.flags.getSwitch('s1')).toBe(false); // hold threshold not reached: only turning
     grid.holdDuration = 100;
     await step();
     await step();
+    expect(grid.bumped).toEqual({ col: 6, row: 5 });
     expect(rig.runtime.flags.getSwitch('s1')).toBe(true);
+    movement.destroy(rig.world);
   });
 });
 

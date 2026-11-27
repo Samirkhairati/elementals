@@ -1,6 +1,7 @@
 // The Signals card of the Properties panel, like Godot's Node › Signals tab: the signals an entity sends (body_entered /
 // body_exited when it has an Area with a shape, plus the names its own Emit Signal nodes send), the event states of
-// the map that start on each, and Connect, which adds a "Signal is received" state to the entity chosen to react.
+// the map whose On Signal nodes start on each, and Connect, which adds a state starting from an On Signal node to the
+// entity chosen to react.
 // A Node with several Areas (or an Area of tiles or shapes) lists the body signals of each Area on its own; an Area
 // node shows just its own pair.
 
@@ -17,6 +18,7 @@ import {
 import type { EntityData, PropBag } from '@/types/editor'
 import type { EventState } from '../../../../../../shared/engine/types'
 import { createDefaultEventState } from '../../../../../../shared/engine/components'
+import { entryNodes, updateNodeParams } from '../../../../../../shared/engine/graph'
 import { BUILT_IN_SIGNALS, SIGNAL_FROM_SELF, connectionsTo, eventStatesOf, hasSignalArea, signalAreasOf, signalsEmittedBy } from '../../../../../../shared/engine/signals'
 import { openEventEditor } from '@/lib/openEventEditor'
 import { Card, EdButton } from '../../ui/controls'
@@ -36,16 +38,16 @@ export interface SignalVia {
   name: string
 }
 
-/** A new state of `receiver` that starts on `signal` sent by `sender` (by its Area `via` only, when given). */
+/** A new state of `receiver` whose On Signal node starts on `signal` sent by `sender` (by its Area `via` only, when given). */
 export function connectState(receiver: EntityData, sender: EntityData, signal: string, via?: SignalVia): EventState {
   const n = statesOf(receiver).length
   const from = [receiver.id === sender.id ? '' : sender.name || 'entity', via?.name ?? ''].filter(Boolean).join(' › ')
+  const state = createDefaultEventState(`On ${signal}${from ? ` (${from})` : ''}`.slice(0, 48) || `State ${n + 1}`, 'onSignal')
+  const entry = entryNodes(state.graph)[0]
+  if (!entry) return state
   return {
-    ...createDefaultEventState(`On ${signal}${from ? ` (${from})` : ''}`.slice(0, 48) || `State ${n + 1}`),
-    trigger: 'signal',
-    signal,
-    signalFrom: via ? via.id : receiver.id === sender.id ? SIGNAL_FROM_SELF : sender.id,
-    blocks: true,
+    ...state,
+    graph: updateNodeParams(state.graph, entry.id, { signal, from: via ? via.id : receiver.id === sender.id ? SIGNAL_FROM_SELF : sender.id, blocks: true }),
   }
 }
 

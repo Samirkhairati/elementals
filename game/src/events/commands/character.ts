@@ -13,7 +13,7 @@ function resolveTarget(p: Params, key: string, rt: CommandRuntime, commandType: 
     rt.ctx.warn(`[Event] ${commandType}: invalid ${key}; skipped`);
     return undefined;
   }
-  const entity = rt.ctx.ops.resolve(t, rt.ctx.entity);
+  const entity = rt.ctx.ops.resolve(t, rt.ctx.entity, rt.ctx.other);
   if (entity === undefined) {
     const label = typeof t === "string" ? t : `entity ${t.entity}`;
     rt.ctx.warnOnce(`target:${commandType}:${label}`, `[Event] ${commandType}: ${label} not found; skipped`);

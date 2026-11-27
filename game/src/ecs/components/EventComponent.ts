@@ -1,4 +1,8 @@
-import type { EventState, SpriteProps } from "@shared/engine/index.ts";
+import { entryNodes, type EventState, type GraphNode, type SpriteProps } from "@shared/engine/index.ts";
+
+/** Event nodes of each state's graph, by type (states do not change while a map runs). */
+const ENTRIES = new WeakMap<EventState, Map<string, GraphNode[]>>();
+const NONE: readonly GraphNode[] = [];
 
 /**
  * The Event component at runtime: the authored states plus what the state selector needs to apply and
@@ -23,5 +27,18 @@ export class EventComponent {
 
   public get state(): EventState | undefined {
     return this.activeState >= 0 ? this.states[this.activeState] : undefined;
+  }
+
+  /** The event nodes of that state's graph (of one type when given), in graph order. */
+  public entriesOf(stateIndex: number, type?: string): readonly GraphNode[] {
+    const state = this.states[stateIndex];
+    if (!state) return NONE;
+    let byType = ENTRIES.get(state);
+    if (!byType) {
+      byType = new Map([["*", entryNodes(state.graph)]]);
+      for (const n of byType.get("*")!) byType.set(n.type, [...(byType.get(n.type) ?? []), n]);
+      ENTRIES.set(state, byType);
+    }
+    return byType.get(type ?? "*") ?? NONE;
   }
 }

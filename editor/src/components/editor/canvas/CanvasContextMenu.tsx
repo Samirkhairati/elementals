@@ -12,8 +12,7 @@ import {
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { DropShadowDropdownItem } from '../look/DropShadowMenuItem'
-import { Plus, Sparkles, Copy, CopyPlus, Trash2, Pipette, Palette, CircleDot } from 'lucide-react'
-import { OVERLAY_COLORS } from '@/hooks/editor/canvas/canvasView'
+import { Plus, Sparkles, Copy, CopyPlus, Trash2, Pipette, CircleDot } from 'lucide-react'
 import { usePrefabLibrary } from '@/lib/prefabLibrary'
 import { PrefabMenuItems, type PrefabMenuParts } from '../ui/PrefabMenuItems'
 import { placePrefab } from '../../../../../shared/prefabs'
@@ -57,7 +56,6 @@ interface CanvasContextMenuProps {
   onDuplicateEntity?: (id: string) => void
   onDeleteEntity?: (id: string) => void
   /** Sets the tint of an entity's area outline ('' = white). */
-  onSetAreaColor?: (id: string, color: string) => void
   onSampleTile?: (tileX: number, tileY: number) => void
   /** "Place multiple" on the picture that was right-clicked. */
   onPlaceMultiple?: (imageId: string) => void
@@ -74,7 +72,6 @@ export function CanvasContextMenu({
   onPlaceNode,
   onDuplicateEntity,
   onDeleteEntity,
-  onSetAreaColor,
   onSampleTile,
   onPlaceMultiple,
   pictureShadow,
@@ -123,31 +120,6 @@ export function CanvasContextMenu({
             <DropdownMenuLabel className="truncate text-foreground">
               {target.entity.name}
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {/* Inline swatches: a submenu did not open reliably from this canvas menu. */}
-            <div role="group" aria-label="Area colour" className="px-2 py-1.5">
-              <div className="mb-1.5 flex items-center gap-2 text-ed-label text-muted-foreground">
-                <Palette className="h-3.5 w-3.5" />
-                Area colour
-              </div>
-              <div className="flex items-center gap-1.5">
-                {OVERLAY_COLORS.map((c) => (
-                  <button
-                    key={c.id || 'white'}
-                    type="button"
-                    aria-label={`Area colour ${c.label}`}
-                    aria-pressed={(target.entity!.components.Tag?.color ?? '') === c.id}
-                    title={c.label}
-                    onClick={() => {
-                      onSetAreaColor?.(target.entity!.id, c.id)
-                      onClose()
-                    }}
-                    className="h-5 w-5 rounded-full border border-black/40 hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-1 aria-pressed:ring-offset-background"
-                    style={{ background: `rgb(${c.rgb})` }}
-                  />
-                ))}
-              </div>
-            </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => {

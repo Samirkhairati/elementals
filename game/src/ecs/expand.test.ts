@@ -16,7 +16,7 @@ import { PlayerControlComponent } from './components/PlayerControlComponent';
 import { AIWanderComponent } from './components/AIWanderComponent';
 import { EventComponent } from './components/EventComponent';
 import { EntityInfoComponent } from './components/EntityInfoComponent';
-import { TagComponent } from './components/TagComponent';
+import { GroupsComponent } from './components/GroupsComponent';
 import { PlayerPrefab } from './prefabs/PlayerPrefab';
 import { PlayerControl } from './components/PlayerControlComponent';
 import { InputSystem } from './systems/InputSystem';
@@ -96,9 +96,9 @@ describe('expandEntity', () => {
     const empty = expand({ Sprite: createDefaultComponent('Sprite', { asset: '' }) });
     expect(empty.find(SpriteComponent)).toBeUndefined();
     expect(warnings).toEqual([]);
-    const missing = expand({ Sprite: createDefaultComponent('Sprite', { asset: 'objects/ghost' }), Tag: { tag: 'x' } });
+    const missing = expand({ Sprite: createDefaultComponent('Sprite', { asset: 'objects/ghost' }), Collider: createDefaultComponent('Collider', {}) });
     expect(missing.find(SpriteComponent)).toBeUndefined();
-    expect(missing.find(TagComponent)).toBeDefined(); // the rest of the entity survives
+    expect(missing.find(ColliderComponent)).toBeDefined(); // the rest of the entity survives
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('objects/ghost');
   });
@@ -143,16 +143,25 @@ describe('expandEntity', () => {
     });
     const ev = find(EventComponent)!;
     expect(ev.states).toHaveLength(1);
-    expect(ev.states[0].trigger).toBe('playerEnter');
+    expect(ev.states[0].graph.nodes[0].type).toBe('onEnter');
     expect(ev.baseSprite?.asset).toBe('objects/chest');
     expect(ev.baseSolid).toBe(false);
     expect(ev.activeState).toBe(-1);
   });
 
-  it('Event with no states gets the default empty action state; Tag falls back to "entity"', () => {
-    const { find } = expand({ Event: {}, Tag: { tag: '' } });
+  it('Event with no states gets the default state, which starts from On Interact', () => {
+    const { find } = expand({ Event: {} });
     expect(find(EventComponent)!.states).toHaveLength(1);
-    expect(find(TagComponent)!.tag).toBe('entity');
+    expect(find(EventComponent)!.states[0].graph.nodes[0].type).toBe('onInteract');
+  });
+
+  it('groups -> GroupsComponent (none without groups)', () => {
+    const w = new World();
+    const { entities } = hydrateMapEntities(w, [{ id: 'g', name: 'g', x: 16, y: 32, groups: ['npc', 'guards'], components: { Transform: { x: 16, y: 32 } } }], ctx);
+    expect(w.getComponent(entities[0], GroupsComponent)?.has('guards')).toBe(true);
+    expect(w.getComponent(entities[0], GroupsComponent)?.has('sign')).toBe(false);
+    const { entities: plain } = hydrateMapEntities(w, [{ id: 'p', name: 'p', x: 16, y: 32, components: { Transform: { x: 16, y: 32 } } }], ctx);
+    expect(w.getComponent(plain[0], GroupsComponent)).toBeUndefined();
   });
 
   it('bad props are normalised, unknown components are reported', () => {
@@ -214,7 +223,7 @@ describe('PlayerPrefab', () => {
     expect(w.getComponent(p, GridMovementComponent)).toMatchObject({ speed: 200, direction: 'up' });
     expect(w.getComponent(p, FreeMovementComponent)).toMatchObject({ speed: 200 });
     expect(w.hasComponent(p, PlayerControlComponent)).toBe(true);
-    expect(w.getComponent(p, TagComponent)!.tag).toBe('player');
+    expect(w.getComponent(p, GroupsComponent)!.has('player')).toBe(true);
     expect(w.getComponent(p, EntityInfoComponent)!.editorId).toBe('player');
     expect(PlayerPrefab.name).toBe('Player');
     spriteRegistry.clear();

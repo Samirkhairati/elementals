@@ -7,7 +7,8 @@ import type { Command, EventState, SpriteAssetInfo } from '../../../../../shared
 import { createSequentialIdGenerator, setIdGenerator } from '../../../../../shared/engine/ids'
 import { createCommand } from '../../../../../shared/engine/commands'
 import { createDefaultEventState } from '../../../../../shared/engine/components'
-import { commandsToGraph } from '../../../../../shared/engine/graph'
+import { commandsToGraph, graphWithEntry, updateNodeParams } from '../../../../../shared/engine/graph'
+import { DEFAULT_EVENT_NODE } from '../../../../../shared/engine/eventNodes'
 import { EventEnvProvider, type EventEnv } from './eventEnv'
 import { PortalContainerProvider } from './primitives'
 
@@ -88,9 +89,19 @@ export function cmd(id: string, type: string, params?: Record<string, unknown>, 
   return c
 }
 
-/** A state whose graph is built from a command list (flow commands nest their branches). */
-export function state(id: string, commands: Command[] = [], extra: Partial<EventState> = {}): EventState {
-  return { ...createDefaultEventState(), id, name: '', graph: commandsToGraph(commands, () => `start-${id}`), ...extra }
+export interface TestStateExtra extends Partial<EventState> {
+  /** The event node the commands hang off (default On Interact); its id is `start-<state id>`. */
+  entry?: string
+  entryParams?: Record<string, unknown>
+}
+
+/** A state whose graph is built from a command list (flow commands nest their branches), started by one event node. */
+export function state(id: string, commands: Command[] = [], extra: TestStateExtra = {}): EventState {
+  const { entry = DEFAULT_EVENT_NODE, entryParams, ...rest } = extra
+  const entryId = `start-${id}`
+  let graph = graphWithEntry(commandsToGraph(commands, () => entryId), undefined, entry, () => entryId)
+  if (entryParams) graph = updateNodeParams(graph, entryId, entryParams)
+  return { ...createDefaultEventState(), id, name: '', graph, ...rest }
 }
 
 /** Flat list of `type` (or `type:id`) in depth-first order, for tree assertions. */

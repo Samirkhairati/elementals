@@ -19,14 +19,15 @@ import {
   commandNodes,
   commandsToGraph,
   validateGraph,
+  getCommandDef,
 } from '../../../shared/engine/index'
 import type { ComponentType, EngineEntity } from '../../../shared/engine/index'
 
 afterEach(() => setIdGenerator(null))
 
 describe('COMPONENT_TYPES / schemas', () => {
-  it('lists the seven components and a schema for each', () => {
-    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event', 'Tag'])
+  it('lists the six components (the Tag became groups in schema 10) and a schema for each', () => {
+    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event'])
     for (const type of COMPONENT_TYPES) {
       const s = COMPONENT_SCHEMAS[type]
       expect(s.type).toBe(type)
@@ -84,7 +85,6 @@ describe('defaults', () => {
       asset: '', facing: 'down', animation: '', animSpeed: 1, frame: 0, offsetX: 0, offsetY: 0, scale: 1, flipX: false, tint: '', opacity: 1, visible: true,
     })
     expect(createDefaultComponent('Movement')).toMatchObject({ controller: 'none', speed: 100 })
-    expect(createDefaultComponent('Tag')).toEqual({ tag: 'entity', icon: '', color: '' })
   })
 
   it('Event defaults to one action state with an empty graph and gets fresh ids', () => {
@@ -96,10 +96,7 @@ describe('defaults', () => {
       id: 'p-1',
       name: 'State 1',
       conditions: [],
-      trigger: 'interact',
-      blocks: true,
-      graph: { nodes: [{ id: 'p-2', type: 'start', params: {}, out: {}, x: 0, y: 0 }], frames: [] },
-      faceOnInteract: true,
+      graph: { nodes: [{ id: 'p-2', type: 'onInteract', params: getCommandDef('onInteract')!.defaultParams, out: {}, x: 0, y: 0 }], frames: [] },
       solid: null,
       appearance: {},
     })
@@ -151,7 +148,6 @@ describe('normalizeProps: event conditions', () => {
 describe('normalizeProps', () => {
   it('fills missing keys and drops unknown ones', () => {
     expect(normalizeProps('Collider', { width: 48, bogus: 1 })).toEqual({ width: 48, height: 32, offsetX: 0, offsetY: 0, isSolid: true })
-    expect(normalizeProps('Tag', undefined)).toEqual({ tag: 'entity', icon: '', color: '' })
     expect(normalizeProps('Transform', null)).toEqual({ x: 0, y: 0, depth: 20, free: false })
     expect(normalizeProps('Transform', [1, 2])).toEqual({ x: 0, y: 0, depth: 20, free: false })
   })
@@ -163,7 +159,6 @@ describe('normalizeProps', () => {
     expect(normalizeProps('Sprite', { asset: 5, flipX: 'true', frame: NaN }).asset).toBe('')
     expect(normalizeProps('Sprite', { flipX: 'true' }).flipX).toBe(true)
     expect(normalizeProps('Sprite', { frame: Infinity }).frame).toBe(0)
-    expect(normalizeProps('Tag', { tag: 7 }).tag).toBe('entity')
   })
 
   it('clamps to min/max and rounds integer steps', () => {
@@ -217,18 +212,19 @@ describe('normalizeProps', () => {
       ],
     })
     const state = ev.states[0]
-    expect(state.id).toBe('n-1')
+    expect(state.id).toMatch(/^n-\d+$/)
     expect(state.name).toBe('State 1')
-    expect(state.trigger).toBe('interact')
     expect(state.conditions).toEqual([{ kind: 'switch', id: 's', value: true }, { kind: 'hasItem', item: 'potion', qty: 1 }])
     // the legacy command tree becomes a graph: the loop is a reroute head, the old ids are kept
     expect(commandNodes(state.graph).map((n) => n.type)).toEqual(['showText', 'wait'])
     expect(state.graph.nodes.find((n) => n.id === 'keep')?.type).toBe('junction')
-    expect(state.graph.nodes.filter((n) => n.type === 'start')).toHaveLength(1)
+    // the old trigger is now the event node the graph starts from
+    expect(state.graph.nodes.filter((n) => n.type === 'start')).toHaveLength(0)
+    expect(state.graph.nodes.filter((n) => n.type === 'onInteract')).toHaveLength(1)
+    expect(state.graph.nodes.find((n) => n.type === 'onInteract')?.params).toMatchObject({ face: true, blocks: true })
     expect(validateGraph(state.graph).filter((i) => i.severity === 'error')).toEqual([])
     expect(state.appearance).toEqual({ frame: 2, visible: false })
     expect(state.solid).toBeNull()
-    expect(state.faceOnInteract).toBe(true)
     expect(normalizeProps('Event', { states: [] }).states).toHaveLength(1)
     expect(normalizeProps('Event', 'x').states).toHaveLength(1)
   })
@@ -310,5 +306,5 @@ describe('cloneEntity', () => {
 })
 
 // compile-time: the schema record is keyed by every component type
-const _all: Record<ComponentType, true> = { Transform: true, Sprite: true, Collider: true, Movement: true, Event: true, Tag: true, Area: true }
+const _all: Record<ComponentType, true> = { Transform: true, Sprite: true, Collider: true, Movement: true, Event: true, Area: true }
 void _all

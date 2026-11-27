@@ -5,7 +5,6 @@ import { COMPONENT_SCHEMAS, isComponentType } from './components.ts';
 import { validateCommands, validateConditions } from './commands.ts';
 import { validateGraph } from './graph.ts';
 import { isFacing } from './constants.ts';
-import { isEventTrigger, isLegacyTrigger } from './triggers.ts';
 import { isLegacyComponentType } from './migrate.ts';
 import { isRecord } from './util.ts';
 
@@ -112,7 +111,7 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
       add('warning', 'dangling-sprite', `Sprite asset "${props.asset}" does not exist`, `${base}.asset`);
     }
 
-    if (type === 'Event') validateEvent(props, base, ctx, add);
+    if (type === 'Event') validateEvent(props, base, ctx.hasArea === undefined ? { ...ctx, hasArea: isRecord(components.Area) } : ctx, add);
   }
 
   return issues;
@@ -139,28 +138,7 @@ function validateEvent(
     else if (stateIds.has(state.id)) add('error', 'duplicate-state-id', `State id "${state.id}" is used more than once`, `${pp}.id`);
     else stateIds.add(state.id);
 
-    // Old trigger names (schemaVersion 4) are still fine: they are upgraded on load.
-    if (!isEventTrigger(state.trigger) && !isLegacyTrigger(state.trigger)) {
-      add('error', 'bad-trigger', `State ${i + 1}: unknown trigger "${String(state.trigger)}"`, `${pp}.trigger`);
-    }
-    if (state.trigger === 'signal' && (typeof state.signal !== 'string' || !state.signal.trim())) {
-      add('warning', 'missing-signal', `State ${i + 1}: choose the signal it starts on`, `${pp}.signal`);
-    }
-    if (state.blocks !== undefined && typeof state.blocks !== 'boolean') {
-      add('error', 'bad-state', `State ${i + 1}: blocks must be true or false`, `${pp}.blocks`);
-    }
-    for (const key of ['range', 'interval', 'priority'] as const) {
-      const v = state[key];
-      if (v !== undefined && (typeof v !== 'number' || !Number.isFinite(v))) {
-        add('error', 'bad-state', `State ${i + 1}: ${key} must be a number`, `${pp}.${key}`);
-      }
-    }
-    if (typeof state.interval === 'number' && state.interval <= 0) {
-      add('error', 'bad-state', `State ${i + 1}: interval must be more than 0 seconds`, `${pp}.interval`);
-    }
-    if (state.faceOnInteract !== undefined && typeof state.faceOnInteract !== 'boolean') {
-      add('error', 'bad-state', `State ${i + 1}: faceOnInteract must be true or false`, `${pp}.faceOnInteract`);
-    }
+    // A schema 9 state (its `trigger`) is converted into an event node on load; nothing to check here.
     if (state.solid !== undefined && state.solid !== null && typeof state.solid !== 'boolean') {
       add('error', 'bad-state', `State ${i + 1}: solid must be true, false or null`, `${pp}.solid`);
     }

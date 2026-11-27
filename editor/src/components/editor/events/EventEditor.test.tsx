@@ -35,17 +35,17 @@ function setup(initial: EventState[], env: EventEnv = makeEnv()) {
 const tab = (name: RegExp | string) => screen.getByRole('tab', { name })
 
 describe('EventEditor: state tabs', () => {
-  it('lists states with trigger and node count and marks the start state', () => {
+  it('lists states with their event nodes and node count and marks the start state', () => {
     setup([
       state('p1', [cmd('a', 'wait')], { name: 'Intro' }),
-      state('p2', [], { name: 'Later', trigger: 'playerEnter', conditions: [{ kind: 'switch', id: 'met', value: true }] }),
+      state('p2', [], { name: 'Later', entry: 'onEnter', conditions: [{ kind: 'switch', id: 'met', value: true }] }),
     ])
     const first = tab(/Intro/)
-    expect(within(first).getByText('Player presses Action')).toBeInTheDocument()
+    expect(within(first).getByText('On Interact')).toBeInTheDocument()
     expect(within(first).getByText('1 node')).toBeInTheDocument()
     expect(first.querySelector('[data-start-dot]')).toBeTruthy()
     const second = tab(/Later/)
-    expect(within(second).getByText('Player steps onto it')).toBeInTheDocument()
+    expect(within(second).getByText('On Enter')).toBeInTheDocument()
     expect(within(second).getByText('0 nodes')).toBeInTheDocument()
     expect(within(second).getByText('1 cond')).toBeInTheDocument()
     expect(second.querySelector('[data-start-dot]')).toBeFalsy()
@@ -148,83 +148,37 @@ describe('EventEditor: state tabs', () => {
 })
 
 describe('EventEditor: state header', () => {
-  it('changes the start kind and explains it in plain language', () => {
-    const { onChange, last } = setup([state('p1')])
-    const when = screen.getByRole('combobox', { name: 'When' })
-    fireEvent.click(when)
-    expect(within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)).toEqual([
-      'Player presses Action',
-      'Player steps onto it',
-      'Player steps off it',
-      'Player comes near',
-      'Character steps onto it',
-      'Character steps off it',
-      'State becomes active',
-      'Every few seconds',
-      'Map is entered',
-      'Map is left',
-      'Signal is received',
-    ])
-    fireEvent.click(when)
-    // the explanation sits behind the "i" beside the label, and covers every start kind with the chosen one first
-    expect(screen.queryByText(/presses the action button next to this entity/)).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'About When' }))
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/Player presses Action: Runs when the player presses the action button next to this entity/)
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/Map is left: Runs once just before the player leaves the map/)
-    chooseOption(when, 'onActive')
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(last()[0].trigger).toBe('onActive')
-    expect(screen.getByText(/wire the last node back/)).toBeInTheDocument()
-    chooseOption(when, 'playerLeave')
-    expect(screen.getByText(/doors that close behind the player/)).toBeInTheDocument()
-    chooseOption(when, 'mapEnter')
-    expect(screen.getByText(/intro scenes/)).toBeInTheDocument()
-  })
-
-  it('shows the settings that belong to the chosen start kind', () => {
+  it('lists the event nodes of the state; a click selects one and shows its settings', () => {
     const { last } = setup([state('p1')])
-    const when = screen.getByRole('combobox', { name: 'When' })
-    expect(screen.getByLabelText('Reach (tiles)')).toBeInTheDocument()
-    expect(screen.getByLabelText('Only when facing it')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Every (seconds)')).toBeNull()
-
-    chooseOption(when, 'timer')
-    expect(screen.getByLabelText('Every (seconds)')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Reach (tiles)')).toBeNull()
-    expect(last()[0]).toMatchObject({ trigger: 'timer', blocks: false }) // a timer runs in the background unless told otherwise
-    expect(screen.getByLabelText('Blocks the player')).not.toBeChecked()
-
-    chooseOption(when, 'playerNear')
-    expect(screen.getByLabelText('Distance (tiles)')).toBeInTheDocument()
-    expect(screen.getByLabelText('Needs a line of sight')).toBeInTheDocument()
-
-    chooseOption(when, 'mapLeave')
-    expect(screen.queryByLabelText('Blocks the player')).toBeNull() // the warp always waits for it
-  })
-
-  it('edits blocking, reach, facing, interval and priority', () => {
-    const { last } = setup([state('p1')])
-    fireEvent.click(screen.getByLabelText('Blocks the player'))
-    expect(last()[0].blocks).toBe(false)
-    fireEvent.click(screen.getByLabelText('Only when facing it'))
-    expect(last()[0].mustFace).toBe(true)
-    const reach = screen.getByLabelText('Reach (tiles)')
+    const list = screen.getByTestId('event-node-list')
+    expect(within(list).getByText('On Interact')).toBeInTheDocument()
+    expect(within(list).getByText('Player interacts')).toBeInTheDocument()
+    // what event nodes are sits behind the "i"
+    fireEvent.click(screen.getByRole('button', { name: 'About event nodes' }))
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/each one runs the nodes wired after it/)
+    fireEvent.click(within(list).getByText('On Interact'))
+    const reach = screen.getByLabelText(/^Reach/)
     fireEvent.change(reach, { target: { value: '3' } })
     fireEvent.blur(reach)
-    expect(last()[0].range).toBe(3)
-    const priority = screen.getByLabelText('Priority')
-    fireEvent.change(priority, { target: { value: '2' } })
-    fireEvent.blur(priority)
-    expect(last()[0].priority).toBe(2)
+    expect(getNode(last()[0].graph, 'start-p1')?.params.range).toBe(3)
+    expect(within(screen.getByTestId('event-node-list')).getByText('Player interacts (reach 3)')).toBeInTheDocument()
   })
 
-  it('offers "starts again when finished" only on a state that carries it from the old Autorun / Parallel', () => {
-    const { last } = setup([state('p1', [], { repeat: true })])
-    const box = screen.getByLabelText('Starts again when finished')
-    expect(box).toBeChecked()
-    fireEvent.click(box)
-    expect(last()[0].repeat).toBeUndefined()
-    expect(screen.queryByLabelText('Starts again when finished')).toBeNull()
+  it('adds an event node from the state settings and selects it', () => {
+    const { last } = setup([state('p1')])
+    chooseOption(screen.getByRole('combobox', { name: 'Add event node' }), 'onTimer')
+    const entries = last()[0].graph.nodes.filter((n) => n.type === 'onInteract' || n.type === 'onTimer').map((n) => n.type)
+    expect(entries).toEqual(['onInteract', 'onTimer'])
+    // both show in the list and on the state tab, and the new one is selected in the Node tab
+    expect(within(screen.getByTestId('event-node-list')).getByText('On Timer')).toBeInTheDocument()
+    expect(within(tab(/State 1|p1/)).getByText('On Interact + On Timer')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^After/)).toBeInTheDocument()
+  })
+
+  it('warns when a state has no event node', () => {
+    const bare = { ...state('p1'), graph: { nodes: [], frames: [] } }
+    setup([bare])
+    expect(within(screen.getByTestId('event-node-list')).getByText(/No event node: nothing starts this state/)).toBeInTheDocument()
   })
 
   it('edits the state name on blur', () => {
@@ -235,19 +189,17 @@ describe('EventEditor: state header', () => {
     expect(last()[0].name).toBe('After quest')
   })
 
-  it('toggles "face player" and the solid override', () => {
+  it('toggles the solid override', () => {
     const { onChange, last } = setup([state('p1')])
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Face player when triggered' }))
-    expect(last()[0].faceOnInteract).toBe(false)
     const solid = screen.getByRole('combobox', { name: 'Solid' })
-    expect(solid).toHaveTextContent('Inherit from Collider')
+    expect(solid).toHaveTextContent('Inherit from the StaticBody')
     chooseOption(solid, 'nonsolid')
     expect(last()[0].solid).toBe(false)
     chooseOption(solid, 'solid')
     expect(last()[0].solid).toBe(true)
     chooseOption(solid, 'inherit')
     expect(last()[0].solid).toBeNull()
-    expect(onChange).toHaveBeenCalledTimes(4)
+    expect(onChange).toHaveBeenCalledTimes(3)
   })
 
   it('has a conditions builder with AND explanation', () => {
@@ -340,13 +292,29 @@ describe('EventEditor: canvas and inspector', () => {
     expect(screen.queryByTestId('node-a')).not.toBeInTheDocument()
   })
 
-  it('explains the start and end nodes in the inspector', () => {
+  it('shows an event node\'s settings and explains the end node in the inspector', () => {
     setup([state('p1', [cmd('x', 'exitEvent')])])
-    fireEvent.click(document.querySelector('[data-node-type="start"]') as HTMLElement)
-    expect(within(screen.getByTestId('node-inspector')).getByRole('heading', { name: 'Start' })).toBeInTheDocument()
-    expect(within(screen.getByTestId('node-inspector')).queryByTestId('param-form')).toBeNull()
+    fireEvent.click(document.querySelector('[data-node-type="onInteract"]') as HTMLElement)
+    expect(within(screen.getByTestId('node-inspector')).getByRole('heading', { name: 'On Interact' })).toBeInTheDocument()
+    expect(within(screen.getByTestId('node-inspector')).getByTestId('param-form')).toBeInTheDocument()
     fireEvent.click(document.querySelector('[data-node-type="end"]') as HTMLElement)
     expect(within(screen.getByTestId('node-inspector')).getByRole('heading', { name: 'End' })).toBeInTheDocument()
+  })
+
+  it('an event node about places on a node without an Area warns and offers to add one', () => {
+    const addArea = vi.fn()
+    setup([state('p1', [cmd('a', 'wait')])], makeEnv({ hasArea: false, areas: [], addArea }))
+    fireEvent.click(document.querySelector('[data-node-type="onInteract"]') as HTMLElement)
+    const issues = screen.getByTestId('node-issues')
+    expect(issues).toHaveTextContent(/This node has no Area, so this never fires/)
+    fireEvent.click(within(issues).getByRole('button', { name: 'Add an Area' }))
+    expect(addArea).toHaveBeenCalledTimes(1)
+  })
+
+  it('no Area warning when the node has one, or for event nodes that need none', () => {
+    setup([state('p1', [], { entry: 'onTimer' })], makeEnv({ hasArea: false, areas: [] }))
+    fireEvent.click(document.querySelector('[data-node-type="onTimer"]') as HTMLElement)
+    expect(screen.queryByTestId('node-issues')).toBeNull()
   })
 
   it('shows a planned note for planned commands', () => {
@@ -505,9 +473,9 @@ describe('EventEditor: robustness', () => {
   it('consecutive edits in one tick compose instead of overwriting each other', () => {
     const { last } = setup([state('p1', [], { name: 'One' })])
     const solid = screen.getByRole('combobox', { name: 'Solid' })
-    const when = screen.getByRole('combobox', { name: 'When' })
     chooseOption(solid, 'solid')
-    chooseOption(when, 'timer')
-    expect(last()[0]).toMatchObject({ solid: true, trigger: 'timer' })
+    chooseOption(screen.getByRole('combobox', { name: 'Add event node' }), 'onTimer')
+    expect(last()[0].solid).toBe(true)
+    expect(last()[0].graph.nodes.some((n) => n.type === 'onTimer')).toBe(true)
   })
 })

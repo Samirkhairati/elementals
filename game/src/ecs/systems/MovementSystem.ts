@@ -21,6 +21,9 @@ const MOVE_OFFSETS = {
   [Direction.DOWN]: { dx: 0, dy: 1 },
 } as const;
 
+/** The tile holding an anchor point (the anchor sits on the bottom edge of its tile). */
+const tileOf = (x: number, y: number) => ({ col: Math.floor(x / GAME_CONSTANTS.TILE_SIZE), row: Math.floor((y - 1) / GAME_CONSTANTS.TILE_SIZE) });
+
 export class MovementSystem extends System {
   public priority = 300;
   private spatialSystem: SpatialSystem;
@@ -52,6 +55,9 @@ export class MovementSystem extends System {
 
   public update(world: World, delta: number): void {
     const isTileBased = settingsStore.tileBasedMovement;
+    // A bump lasts one frame: it is set again for as long as the walker keeps pushing.
+    for (const [, grid] of world.view(GridMovementComponent)) grid.bumped = null;
+    for (const [, free] of world.view(FreeMovementComponent)) free.bumped = null;
 
     // Grid movement runs in tile mode for everyone. In free mode it still runs for entities that have
     // no free movement (NPCs) and for entities walking a move route (the route needs tile steps).
@@ -162,6 +168,7 @@ export class MovementSystem extends System {
       grid.progress = 0;
     } else {
       grid.isMoving = false;
+      grid.bumped = tileOf(nextX, nextY);
     }
   }
 
@@ -207,6 +214,11 @@ export class MovementSystem extends System {
 
     if (moved && isPlayer) {
       this.syncPlayerGameState(transform.x, transform.y, free.direction);
+    }
+    if (!moved) {
+      // What it walks against: just past its feet (8 px wide, 4 px tall) in the way it faces.
+      const { dx, dy } = MOVE_OFFSETS[free.direction];
+      free.bumped = tileOf(transform.x + dx * 10, transform.y + (dy > 0 ? 2 : dy < 0 ? -6 : 0));
     }
   }
 

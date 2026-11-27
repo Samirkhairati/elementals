@@ -5,10 +5,11 @@
 // simply invisible until the author picks a sprite): characters/player, objects/sign, objects/chest,
 // objects/item-ball. The chest asset is expected to have frame 0 = closed and frame 1 = open.
 
-import type { Command, Condition, EngineEntity, EntityComponents, EventState, StateAppearance, Prefab } from './types.ts';
+import type { Command, Condition, EngineEntity, EntityComponents, EventState, EventTrigger, StateAppearance, Prefab } from './types.ts';
 import { cloneEntity, createDefaultComponent } from './components.ts';
 import { createCommand } from './commands.ts';
 import { commandsToGraph } from './graph.ts';
+import { triggerToEventNode } from './eventNodes.ts';
 import { newId, deterministicId } from './ids.ts';
 import { cloneJson } from './util.ts';
 
@@ -19,18 +20,23 @@ function builder(prefabId: string) {
   const state = (
     name: string,
     commands: Command[],
-    extra: { conditions?: Condition[]; trigger?: EventState['trigger']; solid?: boolean | null; appearance?: StateAppearance } = {},
-  ): EventState => ({
-    id: idFn(),
-    name,
-    conditions: extra.conditions ?? [],
-    trigger: extra.trigger ?? 'interact',
-    blocks: true,
-    graph: commandsToGraph(commands, idFn),
-    faceOnInteract: true,
-    solid: extra.solid ?? null,
-    appearance: extra.appearance ?? {},
-  });
+    extra: { conditions?: Condition[]; trigger?: EventTrigger; solid?: boolean | null; appearance?: StateAppearance } = {},
+  ): EventState =>
+    // Written the old way (one trigger per state) and turned into an event node, as the migration does.
+    triggerToEventNode(
+      {
+        id: idFn(),
+        name,
+        conditions: extra.conditions ?? [],
+        trigger: extra.trigger ?? 'interact',
+        blocks: true,
+        graph: commandsToGraph(commands, idFn),
+        faceOnInteract: true,
+        solid: extra.solid ?? null,
+        appearance: extra.appearance ?? {},
+      },
+      { solid: false },
+    ) as EventState;
   return { cmd, state };
 }
 
@@ -45,10 +51,11 @@ function buildNpc(): Prefab {
       Transform: createDefaultComponent('Transform', { depth: 20 }),
       Sprite: createDefaultComponent('Sprite', { asset: 'characters/player', facing: 'down' }),
       Collider: createDefaultComponent('Collider'),
+      Area: createDefaultComponent('Area'),
       Movement: createDefaultComponent('Movement', { controller: 'none', speed: 80 }),
       Event: { states: [state('State 1', [cmd('showText', { text: 'Hello traveler!' })])] },
-      Tag: createDefaultComponent('Tag', { tag: 'npc' }),
     },
+    groups: ['npc'],
   };
 }
 
@@ -63,9 +70,10 @@ function buildSign(): Prefab {
       Transform: createDefaultComponent('Transform', { depth: 10 }),
       Sprite: createDefaultComponent('Sprite', { asset: 'objects/sign' }),
       Collider: createDefaultComponent('Collider'),
+      Area: createDefaultComponent('Area'),
       Event: { states: [state('State 1', [cmd('showText', { text: 'The ancient sign is faded...' })])] },
-      Tag: createDefaultComponent('Tag', { tag: 'sign' }),
     },
+    groups: ['sign'],
   };
 }
 
@@ -80,6 +88,7 @@ function buildChest(): Prefab {
       Transform: createDefaultComponent('Transform', { depth: 10 }),
       Sprite: createDefaultComponent('Sprite', { asset: 'objects/chest', frame: 0 }),
       Collider: createDefaultComponent('Collider'),
+      Area: createDefaultComponent('Area'),
       Event: {
         states: [
           state('Closed', [cmd('showText', { text: 'You found a potion!' }), cmd('setSelfSwitch', { key: 'A', value: true })]),
@@ -89,8 +98,8 @@ function buildChest(): Prefab {
           }),
         ],
       },
-      Tag: createDefaultComponent('Tag', { tag: 'chest' }),
     },
+    groups: ['chest'],
   };
 }
 
@@ -103,10 +112,10 @@ function buildDoor(): Prefab {
     icon: 'door-open',
     components: {
       Transform: createDefaultComponent('Transform', { depth: 5 }),
-      Collider: createDefaultComponent('Collider', { isSolid: false }),
+      Area: createDefaultComponent('Area'),
       Event: { states: [state('State 1', [cmd('warp')], { trigger: 'playerEnter' })] },
-      Tag: createDefaultComponent('Tag', { tag: 'warp' }),
     },
+    groups: ['warp'],
   };
 }
 
@@ -119,10 +128,10 @@ function buildTrigger(): Prefab {
     icon: 'square-dashed',
     components: {
       Transform: createDefaultComponent('Transform', { depth: 5 }),
-      Collider: createDefaultComponent('Collider', { isSolid: false }),
+      Area: createDefaultComponent('Area'),
       Event: { states: [state('State 1', [], { trigger: 'playerEnter' })] },
-      Tag: createDefaultComponent('Tag', { tag: 'trigger' }),
     },
+    groups: ['trigger'],
   };
 }
 
@@ -137,6 +146,7 @@ function buildItemBall(): Prefab {
       Transform: createDefaultComponent('Transform', { depth: 10 }),
       Sprite: createDefaultComponent('Sprite', { asset: 'objects/item-ball' }),
       Collider: createDefaultComponent('Collider'),
+      Area: createDefaultComponent('Area'),
       Event: {
         states: [
           state('Pick up', [
@@ -151,8 +161,8 @@ function buildItemBall(): Prefab {
           }),
         ],
       },
-      Tag: createDefaultComponent('Tag', { tag: 'item' }),
     },
+    groups: ['item'],
   };
 }
 
@@ -167,6 +177,7 @@ function buildTrainer(): Prefab {
       Transform: createDefaultComponent('Transform', { depth: 20 }),
       Sprite: createDefaultComponent('Sprite', { asset: 'characters/player', facing: 'down' }),
       Collider: createDefaultComponent('Collider'),
+      Area: createDefaultComponent('Area'),
       Movement: createDefaultComponent('Movement', { controller: 'none', speed: 80 }),
       Event: {
         states: [
@@ -180,8 +191,8 @@ function buildTrainer(): Prefab {
           }),
         ],
       },
-      Tag: createDefaultComponent('Tag', { tag: 'trainer' }),
     },
+    groups: ['trainer'],
   };
 }
 
@@ -211,6 +222,7 @@ export function instantiatePrefab(prefab: Prefab, options: InstantiateOptions): 
       y: options.y,
       visible: true,
       folder: options.folder ?? null,
+      ...(prefab.groups && prefab.groups.length > 0 ? { groups: [...prefab.groups] } : {}),
       components: cloneJson(prefab.components) as EntityComponents,
     } satisfies EngineEntity,
     true,

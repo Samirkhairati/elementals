@@ -28,7 +28,6 @@ describe('COMPONENT_REGISTRY (adapter over shared schemas)', () => {
     expect(sprite.facing.options?.map((o) => o.value)).toEqual(['down', 'left', 'right', 'up'])
     expect(sprite.flipX.type).toBe('boolean')
     expect(sprite.opacity).toMatchObject({ type: 'number', min: 0, max: 1, step: 0.05 })
-    expect(byKey('Tag').tag.type).toBe('string')
     expect(byKey('Movement').controller.type).toBe('select')
     expect(byKey('Movement').speed).toMatchObject({ unit: 'px/s', min: 10 })
     expect(toEditorField({ key: 'k', label: 'K', kind: 'textarea' }).type).toBe('textarea')

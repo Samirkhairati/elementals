@@ -15,14 +15,15 @@ import type {
   StateAppearance,
 } from './types.ts';
 import { COMPARISON_OPS, SELF_SWITCH_KEYS, isFacing } from './constants.ts';
-import { defaultBlocks, isEventTrigger, normalizeRange, upgradeLegacyTrigger } from './triggers.ts';
-import { cloneGraph, commandsToGraph, createGraph, normalizeGraph } from './graph.ts';
+import { upgradeLegacyTrigger } from './triggers.ts';
+import { cloneGraph, commandsToGraph, createStateGraph, normalizeGraph } from './graph.ts';
+import { isLegacyTriggerState, triggerToEventNode } from './eventNodes.ts';
 import { deterministicId, newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
 import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
 
-export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event', 'Tag'] as const satisfies readonly ComponentType[];
+export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event'] as const satisfies readonly ComponentType[];
 
 export function isComponentType(value: unknown): value is ComponentType {
   return typeof value === 'string' && (COMPONENT_TYPES as readonly string[]).includes(value);
@@ -30,21 +31,19 @@ export function isComponentType(value: unknown): value is ComponentType {
 
 // ── event defaults ──────────────────────────────────────────────────────────────────────────────
 
-export function createDefaultEventState(name = 'State 1'): EventState {
+/** A new state: no conditions, and a graph holding one event node (`type`, default On Interact). */
+export function createDefaultEventState(name = 'State 1', type?: string): EventState {
   return {
     id: newId(),
     name,
     conditions: [],
-    trigger: 'interact',
-    blocks: true,
-    graph: createGraph(),
-    faceOnInteract: true,
+    graph: createStateGraph(newId, type),
     solid: null,
     appearance: {},
   };
 }
 
-/** One `interact` state with an empty graph. */
+/** One state whose graph starts from an On Interact node. */
 export function createDefaultEventProps(): EventProps {
   return { states: [createDefaultEventState()] };
 }
@@ -121,13 +120,13 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       // Half pixels: the box is centred on the anchor, so an odd width needs a half-pixel offset to put its edges on whole pixels.
       { key: 'offsetX', label: 'Offset X', kind: 'number', unit: 'px', step: 0.5, help: 'The box is bottom-centred on the anchor, then shifted.' },
       { key: 'offsetY', label: 'Offset Y', kind: 'number', unit: 'px', step: 1 },
-      { key: 'isSolid', label: 'Solid', kind: 'boolean', help: 'Solid colliders block movement; non-solid ones only trigger events.' },
+      { key: 'isSolid', label: 'Solid', kind: 'boolean', help: 'A body blocks movement. Events never use it: they use the Areas.' },
     ],
   },
   Area: {
     type: 'Area',
-    label: 'Trigger area',
-    description: 'Where the entity\'s events trigger, when that is not its solid Collider.',
+    label: 'Area',
+    description: 'Where the entity detects others: who steps in or out, who presses the action key at it.',
     icon: 'scan',
     accent: 'emerald',
     category: 'physics',
@@ -178,27 +177,6 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
     // `states` is created fresh by createDefaultComponent / createDefaultEventProps; this value is only a shape hint.
     defaultProps: { states: [] },
     fields: [],
-  },
-  Tag: {
-    type: 'Tag',
-    label: 'Tag',
-    description: 'A free-form label for finding the entity (npc, chest, ...).',
-    icon: 'tag',
-    accent: 'zinc',
-    category: 'core',
-    singleton: true,
-    defaultProps: { tag: 'entity', icon: '', color: '' },
-    fields: [
-      { key: 'tag', label: 'Tag', kind: 'text', placeholder: 'e.g. npc, chest, warp' },
-      { key: 'icon', label: 'Icon', kind: 'text', help: 'Editor-only icon for the map marker and the entity lists.' },
-      {
-        key: 'color',
-        label: 'Area colour',
-        kind: 'select',
-        help: 'Editor-only tint of the entity area on the map.',
-        options: [{ label: 'White', value: '' }, ...['pink', 'peach', 'yellow', 'mint', 'sky', 'lavender'].map((v) => ({ label: v, value: v }))],
-      },
-    ],
   },
 };
 
@@ -308,7 +286,7 @@ function normalizeStateGraph(state: Record<string, unknown>): EventState['graph'
     const stateId = typeof state.id === 'string' && state.id ? state.id : 'state';
     return commandsToGraph(normalizeCommandList(state.commands), () => deterministicId(`${stateId}/start`));
   }
-  return createGraph();
+  return createStateGraph();
 }
 
 function normalizeAppearance(a: unknown): StateAppearance {
@@ -322,32 +300,26 @@ function normalizeAppearance(a: unknown): StateAppearance {
   return out;
 }
 
+/**
+ * A state read from JSON. A schema 9 state (with a `trigger`) is converted on the way: its trigger becomes an event node
+ * (eventNodes.ts `triggerToEventNode`; the map migration does it first, knowing whether the entity is solid).
+ */
 export function normalizeEventState(state: unknown, index = 0): EventState {
-  const p = upgradeLegacyTrigger(isRecord(state) ? state : {}) as Record<string, unknown>;
-  const trigger: EventState['trigger'] = isEventTrigger(p.trigger) ? p.trigger : 'interact';
-  const out: EventState = {
+  let p = upgradeLegacyTrigger(isRecord(state) ? state : {}) as Record<string, unknown>;
+  if (isLegacyTriggerState(p)) {
+    const withGraph = isRecord(p.graph) ? p : { ...p, graph: normalizeStateGraph(p) };
+    p = triggerToEventNode(withGraph, { solid: false }) as Record<string, unknown>;
+  }
+  return {
     id: typeof p.id === 'string' && p.id ? p.id : newId(),
     name: typeof p.name === 'string' ? p.name : `State ${index + 1}`,
     conditions: Array.isArray(p.conditions)
       ? p.conditions.map(normalizeCondition).filter((c): c is Condition => c !== null)
       : [],
-    trigger,
-    blocks: typeof p.blocks === 'boolean' ? p.blocks : defaultBlocks(trigger),
     graph: normalizeStateGraph(p),
-    faceOnInteract: typeof p.faceOnInteract === 'boolean' ? p.faceOnInteract : true,
     solid: typeof p.solid === 'boolean' ? p.solid : null,
     appearance: normalizeAppearance(p.appearance),
   };
-  // Optional start settings are only written when they differ from the default, so saved data stays small.
-  if (typeof p.range === 'number' && Number.isFinite(p.range)) out.range = normalizeRange(p.range, 1);
-  if (p.mustFace === true) out.mustFace = true;
-  if (p.lineOfSight === true) out.lineOfSight = true;
-  if (typeof p.interval === 'number' && Number.isFinite(p.interval) && p.interval > 0) out.interval = p.interval;
-  if (typeof p.priority === 'number' && Number.isFinite(p.priority) && p.priority !== 0) out.priority = Math.round(p.priority);
-  if (p.repeat === true) out.repeat = true;
-  if (typeof p.signal === 'string' && p.signal.trim()) out.signal = p.signal.trim();
-  if (typeof p.signalFrom === 'string' && p.signalFrom) out.signalFrom = p.signalFrom;
-  return out;
 }
 
 export function normalizeEventProps(props: unknown): EventProps {
@@ -374,7 +346,7 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
     const fallback = schema.defaultProps[field.key];
     out[field.key] = Object.hasOwn(input, field.key) ? coerceFieldValue(field, input[field.key], fallback) : fallback;
   }
-  if (type === 'Collider') Object.assign(out, colliderShape(input));
+  if (type === 'Collider' || type === 'Area') Object.assign(out, colliderShape(input));
   // Area nodes made of tiles and shapes (or several of them): where events trigger, see triggerAreas.ts.
   if ((type === 'Collider' || type === 'Area') && Array.isArray(input.areas)) {
     const areas = cleanTriggerAreas(input.areas);

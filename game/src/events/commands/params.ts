@@ -31,7 +31,7 @@ export function facing(p: Params, key: string): Facing | undefined {
 export function target(p: Params, key: string, fallback: CommandTarget = "self"): CommandTarget | null {
   const v = p[key];
   if (v === undefined) return fallback;
-  if (v === "self" || v === "player") return v;
+  if (v === "self" || v === "player" || v === "other") return v;
   if (v !== null && typeof v === "object" && typeof (v as { entity?: unknown }).entity === "string") {
     return { entity: (v as { entity: string }).entity };
   }

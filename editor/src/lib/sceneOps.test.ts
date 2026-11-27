@@ -7,7 +7,9 @@ import {
   moveCollisionLayer,
   placeNode,
   rotateNode,
-  setNodeTag,
+  setNodeGroups,
+  groupsInTree,
+  addAreaTo,
   translateNodes,
   addEntity,
   addNode,
@@ -364,6 +366,16 @@ describe('anchors: place, move, turn, tag', () => {
     makeGroup('g', [makePicture('p', { x: 40, y: 40 }), makeEntity('e', { x: 48, y: 64, components: { Transform: { x: 48, y: 64, depth: 10 } } })], { x: 32, y: 32 }),
   ]
 
+  const updateBody = (nodes: SceneNode[], shape: object): SceneNode[] =>
+    nodes.map((g) =>
+      g.id !== 'g'
+        ? g
+        : ({
+            ...g,
+            children: (g as any).children.map((c: any) => (c.id === 'e' ? { ...c, children: [...(c.children ?? []), { id: 'body', type: 'body', name: 'StaticBody', children: [shape] }] } : c)),
+          } as SceneNode),
+    )
+
   it('placeNode moves a node and what it holds, keeping an entity\'s Transform in step; without carry only the anchor', () => {
     const moved = placeNode(town(), 'g', 64, 32)
     expect(findNode(moved, 'g')).toMatchObject({ x: 64, y: 32 })
@@ -390,15 +402,38 @@ describe('anchors: place, move, turn, tag', () => {
     expect(findNode(rotateNode(sprite, 'p', 0), 'p')).not.toHaveProperty('rotation')
   })
 
-  it('setNodeTag gives a plain Node a Tag (it becomes an entity), changes an entity\'s, and drops an emptied one', () => {
-    const tagged = setNodeTag(town(), 'g', { tag: 'house' })
-    expect(findNode(tagged, 'g')).toMatchObject({ type: 'entity', x: 32, y: 32, components: { Tag: { tag: 'house' } } })
-    const recoloured = setNodeTag(tagged, 'g', { color: 'mint' })
-    expect((findNode(recoloured, 'g') as any).components.Tag).toMatchObject({ tag: 'house', color: 'mint' })
-    const cleared = setNodeTag(setNodeTag(recoloured, 'g', { color: '' }), 'g', { tag: '' })
-    expect((findNode(cleared, 'g') as any).components).not.toHaveProperty('Tag')
-    const plain = town()
-    expect(setNodeTag(plain, 'g', { tag: '' })).toBe(plain)
+  it('setNodeGroups sets, cleans and clears a node\'s groups; groupsInTree lists every group once', () => {
+    const grouped = setNodeGroups(town(), 'g', [' npc ', 'guards', 'npc', ''])
+    expect(findNode(grouped, 'g')?.groups).toEqual(['npc', 'guards'])
+    // a plain Node stays a Node: groups are not a component
+    expect(findNode(grouped, 'g')?.type).toBe('group')
+    expect(setNodeGroups(grouped, 'g', ['npc', 'guards'])).toBe(grouped)
+    const both = setNodeGroups(grouped, 'e', ['pushable', 'npc'])
+    expect(groupsInTree(both)).toEqual(['guards', 'npc', 'pushable'])
+    const cleared = setNodeGroups(both, 'g', [])
+    expect(findNode(cleared, 'g')).not.toHaveProperty('groups')
+  })
+
+  it('addAreaTo gives an entity an Area the shape of its StaticBody, or one tile', () => {
+    let k = 0
+    const ids = () => `new${++k}`
+    const plain = addAreaTo(town(), 'e', ids)
+    expect(plain.id).toBe('new1')
+    const area = (findNode(plain.nodes, 'e') as any).children.find((c: SceneNode) => c.type === 'area')
+    expect(area).toMatchObject({ id: 'new1', name: 'Area', children: [{ type: 'collisionShape', box: { width: 32, height: 32 } }] })
+    // a second one gets a free name
+    const again = addAreaTo(plain.nodes, 'e', ids)
+    expect((findNode(again.nodes, 'e') as any).children.filter((c: SceneNode) => c.type === 'area').map((c: SceneNode) => c.name)).toEqual(['Area', 'Area2'])
+    // with a StaticBody, its shape is copied
+    const shape = { id: 'cs', type: 'collisionShape', name: '', points: [], closed: true, box: { width: 64, height: 48, offsetX: 0, offsetY: 0 } }
+    const bodied = updateBody(town(), shape)
+    const withArea = addAreaTo(bodied, 'e', ids)
+    const copied = (findNode(withArea.nodes, 'e') as any).children.find((c: SceneNode) => c.type === 'area').children[0]
+    expect(copied).toMatchObject({ type: 'collisionShape', box: { width: 64, height: 48 } })
+    expect(copied.id).not.toBe('cs')
+    // not an entity: nothing happens
+    const tree = town()
+    expect(addAreaTo(tree, 'g', ids)).toEqual({ nodes: tree, id: null })
   })
 })
 

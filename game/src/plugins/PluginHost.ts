@@ -4,6 +4,7 @@ import type { World } from "@/ecs/World";
 import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
 import type { EventRuntime } from "@/events/EventRuntime";
+import type { TriggerSystem } from "@/events/TriggerSystem";
 import { registerCommandHandler, unregisterCommandHandler } from "@/events/commands/registry";
 import type { CommandHandler } from "@/events/types";
 import type { GamePlugin, GamePluginContext, GamePluginInstance, PluginBus, PluginScenes } from "./types";
@@ -22,6 +23,8 @@ export interface PluginHostPorts {
   runtime: Pick<EventRuntime, "flags" | "inventory" | "markDirty" | "setPluginConditions">;
   scenes: PluginScenes;
   bus: PluginBus;
+  /** Starts event nodes (`fireEventNode`); none = they never start. */
+  triggers?: Pick<TriggerSystem, "fire">;
 }
 
 /** A plugin's part of a saved game. */
@@ -227,6 +230,7 @@ export class PluginHost {
       flags: ports.runtime.flags,
       inventory: ports.runtime.inventory,
       refreshStates: () => ports.runtime.markDirty(),
+      fireEventNode: (type, options) => ports.triggers?.fire(ports.world, type, options) ?? 0,
       scenes: ports.scenes,
       bus: {
         on: (event, listener) => {

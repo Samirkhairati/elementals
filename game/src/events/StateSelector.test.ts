@@ -192,7 +192,7 @@ describe('StateSelector: applying states', () => {
     expect(collider.isSolid).toBe(true);
 
     const passable = rig.add({ collider: { isSolid: false }, states: [state([], { solid: null })] });
-    expect(rig.world.getComponent(passable, ColliderComponent)!.isSolid).toBe(false);
+    expect(rig.world.getComponent(passable, ColliderComponent)?.isSolid ?? false).toBe(false);
   });
 
   it('a state can make an entity solid that was not (solid: true)', () => {

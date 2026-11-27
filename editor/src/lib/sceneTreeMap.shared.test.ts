@@ -194,7 +194,7 @@ describe('convertEditorMapToTiled: trees', () => {
 
   it('migrates legacy entities inside a tree on export', () => {
     const m = tree([ent('a', { components: { Transform: { x: 0, y: 0 }, Interactable: { message: 'hi' } } })])
-    expect(Object.keys(convertEditorMapToTiled(m, tilesets).entities[0].components)).toEqual(['Transform', 'Event'])
+    expect(Object.keys(convertEditorMapToTiled(m, tilesets).entities[0].components)).toEqual(['Transform', 'Area', 'Event'])
   })
 
   it('collects the tilesets of every layer that holds tiles, in list order, in a tree or a legacy map', () => {

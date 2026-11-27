@@ -356,25 +356,57 @@ export function rotateNode(nodes: SceneNode[], id: string, degrees: number, carr
   })
 }
 
+/** A list of group names as stored: trimmed, without empties and repeats, in the order given. */
+export function cleanGroups(groups: readonly string[]): string[] {
+  return [...new Set(groups.map((g) => g.trim()).filter(Boolean))]
+}
+
 /**
- * The Tag of a Node set (`tag`, `color`): a plain Node becomes an entity with a Tag component, an entity's Tag is
- * changed (and dropped when both are empty). The same array comes back when nothing changed.
+ * The groups a node is in (Godot's groups; any node may have them, an entity's go to the game). An empty list removes the
+ * field. The same array comes back when nothing changed.
  */
-export function setNodeTag(nodes: SceneNode[], id: string, patch: { tag?: string; color?: string }): SceneNode[] {
+export function setNodeGroups(nodes: SceneNode[], id: string, groups: readonly string[]): SceneNode[] {
+  const next = cleanGroups(groups)
   return updateNode(nodes, id, (n) => {
-    if (n.type !== 'group' && n.type !== 'entity') return n
-    const before = n.type === 'entity' && isRecord(n.components?.Tag) ? n.components.Tag : undefined
-    const next: Record<string, unknown> = { ...(createDefaultComponent('Tag') as unknown as Record<string, unknown>), ...(before ?? {}), ...patch }
-    const empty = !next.tag && !next.color && !next.icon
-    if (n.type === 'group') {
-      if (empty) return n
-      const { type: _t, x, y, ...rest } = n
-      return { ...rest, type: 'entity', x: x ?? 0, y: y ?? 0, components: { Tag: next } } as EntityNode
-    }
-    if (before && Object.keys(patch).every((k) => before[k] === next[k])) return n
-    const { Tag: _old, ...others } = n.components ?? {}
-    return { ...n, components: empty ? others : { ...others, Tag: next } }
+    const before = n.groups ?? []
+    if (before.length === next.length && before.every((g, i) => g === next[i])) return n
+    const { groups: _old, ...rest } = n
+    return (next.length > 0 ? { ...rest, groups: next } : rest) as SceneNode
   })
+}
+
+/** Every group used by the nodes of a tree, sorted. */
+export function groupsInTree(nodes: readonly SceneNode[]): string[] {
+  const out = new Set<string>()
+  for (const { node } of walk(nodes)) for (const g of node.groups ?? []) out.add(g)
+  return [...out].sort((a, b) => a.localeCompare(b))
+}
+
+/**
+ * Gives an entity an Area that works at once (the Fix of an event node that needs one): a new Area child holding a
+ * CollisionShape the size of its StaticBody's shape, else one tile. Unchanged for anything that is not an entity.
+ */
+export function addAreaTo(nodes: SceneNode[], entityId: string, newId: () => string): { nodes: SceneNode[]; id: string | null } {
+  const entity = findNode(nodes, entityId)
+  if (!entity || entity.type !== 'entity') return { nodes, id: null }
+  const kids = childrenOf(entity)
+  const bodyShape = kids.find((c) => c.type === 'body')
+  const shape = bodyShape ? childrenOf(bodyShape).find((c): c is Extract<SceneNode, { type: 'collisionShape' }> => c.type === 'collisionShape') : undefined
+  const id = newId()
+  const names = new Set(kids.map((c) => c.name))
+  let name = 'Area'
+  for (let k = 2; names.has(name); k++) name = `Area${k}`
+  const area: SceneNode = {
+    id,
+    type: 'area',
+    name,
+    children: [
+      shape
+        ? { ...shape, id: newId(), name: '' }
+        : { id: newId(), type: 'collisionShape', name: '', points: [], closed: true, box: { width: 32, height: 32, offsetX: 0, offsetY: 0 } },
+    ],
+  } as SceneNode
+  return { nodes: updateNode(nodes, entityId, (n) => ({ ...n, children: [...childrenOf(n), area] }) as SceneNode), id }
 }
 
 // ── locks ──────────────────────────────────────────────────────────────────────────────────────────

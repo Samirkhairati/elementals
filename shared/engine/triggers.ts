@@ -1,8 +1,9 @@
-// What starts an event state: defaults per start kind and the upgrade of the schemaVersion 4 trigger names.
-// Pure; used by the editor, the game and the migration.
+// What started a schema 9 event state (its `trigger`): defaults per start kind and the upgrade of the schemaVersion 4
+// trigger names. Schema 10 turns a trigger into an event node (eventNodes.ts); this is only read on the way there.
+// Pure; used by the migration.
 
-import type { EventState, EventTrigger, LegacyEventTrigger } from './types.ts';
-import { DEFAULT_INTERACT_RANGE, DEFAULT_NEAR_RANGE, DEFAULT_TIMER_SECONDS, EVENT_TRIGGERS, MAX_TRIGGER_RANGE, TRIGGER_BLOCKS_BY_DEFAULT } from './constants.ts';
+import type { EventTrigger, LegacyEventTrigger } from './types.ts';
+import { EVENT_TRIGGERS, MAX_TRIGGER_RANGE, TRIGGER_BLOCKS_BY_DEFAULT } from './constants.ts';
 import { isRecord } from './util.ts';
 
 export function isEventTrigger(v: unknown): v is EventTrigger {
@@ -43,18 +44,4 @@ export function defaultBlocks(trigger: EventTrigger): boolean {
 /** A whole number of tiles between 1 and `MAX_TRIGGER_RANGE`; `fallback` for anything that is not a number. */
 export function normalizeRange(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? Math.min(MAX_TRIGGER_RANGE, Math.max(1, Math.round(v))) : fallback;
-}
-
-/** Tiles reached by `interact` (default 1) or `playerNear` (default 4). */
-export function stateRange(state: Pick<EventState, 'trigger' | 'range'>): number {
-  return normalizeRange(state.range, state.trigger === 'playerNear' ? DEFAULT_NEAR_RANGE : DEFAULT_INTERACT_RANGE);
-}
-
-export function stateInterval(state: Pick<EventState, 'interval'>): number {
-  const v = state.interval;
-  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : DEFAULT_TIMER_SECONDS;
-}
-
-export function statePriority(state: Pick<EventState, 'priority'>): number {
-  return typeof state.priority === 'number' && Number.isFinite(state.priority) ? state.priority : 0;
 }

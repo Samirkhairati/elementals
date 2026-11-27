@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import type { Command, FieldKind } from '../../../../../shared/engine/types'
 import { COMMAND_CATALOG } from '../../../../../shared/engine/commands'
 import { ParamForm } from './ParamForm'
@@ -19,7 +19,7 @@ describe('ParamForm: every FieldKind has a real control', () => {
   it('covers every kind used by the catalog', () => {
     const kinds = new Set<FieldKind>()
     for (const def of Object.values(COMMAND_CATALOG)) for (const f of def.params) kinds.add(f.kind)
-    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'record', 'list']
+    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'record', 'list']
     expect([...kinds].filter((k) => !covered.includes(k))).toEqual([])
     // and no command renders raw JSON or crashes with its defaults
     for (const def of Object.values(COMMAND_CATALOG)) {
@@ -314,6 +314,53 @@ describe('ParamForm: every FieldKind has a real control', () => {
     fireEvent.click(within(field('Target')).getByRole('button', { name: /This event/ }))
     fireEvent.click(screen.getByRole('option', { name: /Player/ }))
     expect(onPatch).toHaveBeenLastCalledWith({ target: 'player' })
+  })
+
+  it('target: Other is whoever started the run', () => {
+    const { onPatch } = setup(cmd('f', 'setFacing', { target: 'self', facing: 'down' }))
+    fireEvent.click(within(field('Target')).getByRole('button', { name: /This event/ }))
+    fireEvent.click(screen.getByRole('option', { name: /Other \(who started it\)/ }))
+    expect(onPatch).toHaveBeenLastCalledWith({ target: 'other' })
+    cleanup()
+    setup(cmd('f', 'setFacing', { target: 'other', facing: 'down' }))
+    expect(within(field('Target')).getByRole('button', { name: /Other \(who started it\)/ })).toBeInTheDocument()
+  })
+
+  it('area: any of its Areas, or one Area of a Node with several', () => {
+    const { onPatch } = setup(cmd('e', 'onEnter'), makeEnv({ areas: [{ id: 'a1', name: 'Front' }, { id: 'a2', name: 'Back' }], hasArea: true }))
+    const area = within(field('Area')).getByRole('combobox')
+    expect(area).toHaveTextContent('Any of its Areas')
+    chooseOption(area, 'a2')
+    expect(onPatch).toHaveBeenLastCalledWith({ area: 'a2' })
+  })
+
+  it('area: says when the node has no Area yet', () => {
+    setup(cmd('e', 'onEnter'), makeEnv({ areas: [], hasArea: false }))
+    expect(within(field('Area')).getByRole('combobox')).toHaveTextContent('Any of its Areas (it has none yet)')
+  })
+
+  it('group: shown for "Someone in a group", offers the groups of the map and takes a new name', () => {
+    const { onPatch } = setup(cmd('e', 'onEnter', { who: 'group', group: '' }), makeEnv({ groups: ['guards', 'npc'] }))
+    fireEvent.click(within(field('Group')).getByRole('button', { name: /Choose or type a group/ }))
+    expect(screen.getByRole('option', { name: /guards/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('option', { name: /npc/ }))
+    expect(onPatch).toHaveBeenLastCalledWith({ group: 'npc' })
+    fireEvent.click(within(field('Group')).getByRole('button', { name: /Choose or type a group/ }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), { target: { value: 'boulders' } })
+    fireEvent.click(screen.getByRole('button', { name: /Use “boulders”/ }))
+    expect(onPatch).toHaveBeenLastCalledWith({ group: 'boulders' })
+  })
+
+  it('group: hidden unless Who is a group', () => {
+    setup(cmd('e', 'onEnter', { who: 'player' }))
+    expect(field('Group')).toBeNull()
+  })
+
+  it('signal sender: anyone, this node, or one entity', () => {
+    const { onPatch } = setup(cmd('s', 'onSignal', { signal: 'open', from: '' }))
+    fireEvent.click(within(field('From')).getByRole('button', { name: /Anyone/ }))
+    fireEvent.click(screen.getByRole('option', { name: /Guard/ }))
+    expect(onPatch).toHaveBeenLastCalledWith({ from: 'e2' })
   })
 
   it('target: shows entity names and flags removed entities', () => {

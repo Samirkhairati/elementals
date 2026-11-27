@@ -6,7 +6,6 @@ import { GridMovementComponent } from "./components/GridMovementComponent";
 import { FreeMovementComponent } from "./components/FreeMovementComponent";
 import { PlayerControlComponent } from "./components/PlayerControlComponent";
 import { AnimatorComponent } from "./components/AnimatorComponent";
-import { TagComponent } from "./components/TagComponent";
 import { InteractableComponent } from "./components/InteractableComponent";
 import { AIWanderComponent } from "./components/AIWanderComponent";
 import { EventComponent } from "./components/EventComponent";
@@ -33,7 +32,6 @@ export interface ComponentTypeMap {
   Area: AreaComponent;
   Movement: GridMovementComponent;
   Event: EventComponent;
-  Tag: TagComponent;
   // Legacy names (schemaVersion 1); maps are migrated before they get here.
   SpriteView: SpriteComponent;
   GridMovement: GridMovementComponent;
@@ -191,7 +189,6 @@ const FACTORIES: { [K in ComponentTypeName]: Factory<ComponentTypeMap[K]> } = {
   AIWander: (d) =>
     new AIWanderComponent(defined({ radius: num(d, "radius"), interval: num(d, "interval"), speed: num(d, "speed") })),
 
-  Tag: (d) => new TagComponent(str(d, "tag") || "entity"),
 };
 
 /** All component type names understood by the factory: the shared `COMPONENT_TYPES` plus the legacy names. */

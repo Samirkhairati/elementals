@@ -1,6 +1,6 @@
 import { TILE_SIZE, areaCoversTile, type TriggerAreaDef } from "@shared/engine/index.ts";
 import type { TransformComponent } from "@/ecs/components/TransformComponent";
-import { ColliderComponent } from "@/ecs/components/ColliderComponent";
+import type { ColliderComponent } from "@/ecs/components/ColliderComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
 import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
@@ -47,19 +47,26 @@ export function footprint(
   };
 }
 
-/** The box an entity's events trigger in: its Area when it has one, else its Collider (none = its anchor's tile). */
-export function triggerArea(world: World, entity: Entity): Pick<ColliderComponent, "width" | "height" | "offsetX" | "offsetY"> | undefined {
-  return world.getComponent(entity, AreaComponent) ?? world.getComponent(entity, ColliderComponent);
+/** The box an entity detects others in: its Area (Areas detect, bodies collide: never its Collider). None without one. */
+export function triggerArea(world: World, entity: Entity): Pick<AreaComponent, "width" | "height" | "offsetX" | "offsetY"> | undefined {
+  return world.getComponent(entity, AreaComponent);
 }
 
 /**
- * Whether an entity's events trigger on `tile`: its Areas of tiles and shapes when it has them (exactly those), else
- * the box of its trigger area (`triggerArea`).
+ * Whether an Area covers `tile`: the listed Areas of tiles and shapes when it has them (the one named `areaId`, or all
+ * of them when it is ''), else its box. An entity with one plain Area has no list: any id names that one.
  */
+export function areaCovers(area: AreaComponent, transform: Pick<TransformComponent, "x" | "y">, areaId: string, tile: Tile, tileSize: number = TILE_SIZE): boolean {
+  if (area.areas.length > 0) {
+    return area.areas.some((a) => (areaId === "" || a.id === areaId) && areaCoversTile(a, transform.x, transform.y, tile.col, tile.row, tileSize));
+  }
+  return coversTile(footprint(transform, area, tileSize), tile);
+}
+
+/** Whether an entity's Areas (any of them) cover `tile`; false without an Area. */
 export function triggerCovers(world: World, entity: Entity, transform: Pick<TransformComponent, "x" | "y">, tile: Tile, tileSize: number = TILE_SIZE): boolean {
-  const areas = world.getComponent(entity, AreaComponent)?.areas;
-  if (areas && areas.length > 0) return areas.some((a) => areaCoversTile(a, transform.x, transform.y, tile.col, tile.row, tileSize));
-  return coversTile(footprint(transform, triggerArea(world, entity), tileSize), tile);
+  const area = world.getComponent(entity, AreaComponent);
+  return !!area && areaCovers(area, transform, "", tile, tileSize);
 }
 
 /** The Area nodes of an entity listed as such (tiles and shapes, or several Areas); empty for a plain box. */

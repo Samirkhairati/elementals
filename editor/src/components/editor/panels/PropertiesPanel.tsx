@@ -20,7 +20,8 @@ import { entityOf, sceneIndex } from '@/lib/sceneIndex'
 import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
 import { COMPONENT_TYPES } from '../../../../../shared/engine/components'
 import { entityIconName, summarizeEntity } from '@/lib/entityVisuals'
-import { OVERLAY_COLORS } from '@/hooks/editor/canvas/canvasView'
+import { groupsInTree } from '@/lib/sceneOps'
+import { GroupsField } from '../ui/GroupsField'
 import { getLookView, setLookView, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
 import { ComponentCard } from './entity/ComponentCard'
 import { SignalsCard } from './entity/SignalsCard'
@@ -42,7 +43,7 @@ const selectProperties = (c: EditorContextValue) => ({
   editNode: c.editNode,
   placeNodeAt: c.placeNodeAt,
   rotateNodeTo: c.rotateNodeTo,
-  setNodeTagOf: c.setNodeTagOf,
+  setNodeGroupsOf: c.setNodeGroupsOf,
   toggleNodeVisibility: c.toggleNodeVisibility,
   toggleNodeLock: c.toggleNodeLock,
   entities: c.entities,
@@ -66,7 +67,7 @@ function EntityGlyph({ entity }: { entity: EntityData }) {
 function AddComponentMenu({ entity, addComponent }: { entity: EntityData; addComponent?: (entityId: string, type: ComponentType) => void }) {
   const available = COMPONENT_TYPES.filter((type) => {
     const schema = COMPONENT_REGISTRY[type]
-    return schema && type !== 'Tag' && !(schema.singleton && entity.components[type])
+    return schema && !(schema.singleton && entity.components[type])
   })
   if (available.length === 0) return null
   return (
@@ -145,34 +146,12 @@ function OriginPicker({ x, y, disabled, onPick }: { x: number; y: number; disabl
   )
 }
 
-function TagField({ node, setTag, disabled }: { node: SceneNode; setTag: (patch: { tag?: string; color?: string }) => void; disabled?: boolean }) {
-  const tag = node.type === 'entity' ? (node.components?.Tag as { tag?: string; color?: string } | undefined) : undefined
+/** The node's groups (any node may be in groups; an entity's are what the game's event nodes filter by). */
+function GroupsRow({ node, groups, setGroups, disabled }: { node: SceneNode; groups: readonly string[]; setGroups: (groups: string[]) => void; disabled?: boolean }) {
   return (
-    <>
-      <Field label="Tag" info="A free label to find the node by (npc, chest, warp...). Giving a plain Node a tag makes it an entity of the game, so events can refer to it.">
-        <TextField value={tag?.tag ?? ''} placeholder="e.g. npc, chest, warp" aria-label="Tag" disabled={disabled} onCommit={(v) => setTag({ tag: v.trim() })} />
-      </Field>
-      {node.type === 'entity' && (
-        <Field label="Colour" info="Tint of its Area and StaticBody shapes on the map">
-          <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Tag colour">
-            {OVERLAY_COLORS.map((c) => (
-              <button
-                key={c.id || 'white'}
-                type="button"
-                role="radio"
-                aria-checked={(tag?.color ?? '') === c.id}
-                aria-label={c.label}
-                title={c.label}
-                disabled={disabled}
-                onClick={() => setTag({ color: c.id })}
-                className="h-4 w-4 rounded-full border border-black/40 aria-checked:ring-2 aria-checked:ring-primary aria-checked:ring-offset-1 aria-checked:ring-offset-background"
-                style={{ background: `rgb(${c.rgb})` }}
-              />
-            ))}
-          </div>
-        </Field>
-      )}
-    </>
+    <Field label="Groups" info="Groups it is in, like Godot's groups (npc, guards, pushable...). An event node can react only to someone in a group (On Enter › Who › Someone in a group), and later scripts find nodes by them.">
+      <GroupsField groups={node.groups ?? []} suggestions={groups} disabled={disabled} onChange={setGroups} />
+    </Field>
   )
 }
 
@@ -251,7 +230,7 @@ export function PropertiesPanel() {
         </div>
         {isBranch(node) && (
           <div className="flex flex-col gap-2 border-t border-border/40 bg-background/30 p-3">
-            <TagField node={node} disabled={locked} setTag={(patch) => ctx.setNodeTagOf(node.id, patch)} />
+            <GroupsRow node={node} groups={groupsInTree(ctx.nodes)} disabled={locked} setGroups={(groups) => ctx.setNodeGroupsOf(node.id, groups)} />
           </div>
         )}
       </section>
@@ -383,8 +362,8 @@ export function PropertiesPanel() {
             <span className="ed-section-title">Components</span>
             <AddComponentMenu entity={entity} addComponent={ctx.addComponent} />
           </div>
-          {/* Transform and Tag are the node's own fields above */}
-          {COMPONENT_TYPES.filter((t) => t !== 'Tag' && t !== 'Transform' && entity.components?.[t]).map((type) => (
+          {/* Transform is the node's own field above */}
+          {COMPONENT_TYPES.filter((t) => t !== 'Transform' && entity.components?.[t]).map((type) => (
             <ComponentCard
               key={type}
               type={type}

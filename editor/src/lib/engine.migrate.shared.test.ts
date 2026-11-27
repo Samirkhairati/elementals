@@ -12,13 +12,19 @@ import {
   normalizeProps,
   validateEntity,
   commandNodes,
+  entryNodes,
 } from '../../../shared/engine/index'
+import type { EventGraph } from '../../../shared/engine/index'
 
 // Legacy-format (schemaVersion 1) copies of project/maps/map2.json and market.json taken from git history
 // (`git show HEAD:project/maps/<name>`). They are fixed on purpose: the live project maps get migrated
 // and saved by the editor, so they no longer exercise the legacy path.
 const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), '__fixtures__')
 const readMap = (name: string) => JSON.parse(fs.readFileSync(path.join(FIXTURES, name.replace(/\.json$/, '.legacy.json')), 'utf8'))
+
+/** The event nodes a state's graph starts from (what the old trigger became, schema 10). */
+const entries = (p: { graph: EventGraph }) => entryNodes(p.graph).map((n) => n.type)
+const entryOf = (p: { graph: EventGraph }) => entryNodes(p.graph)[0]
 
 const ent = (components: Record<string, any>, extra: Record<string, any> = {}): any => ({
   id: 'ent-1',
@@ -53,7 +59,9 @@ describe('legacy project maps (fixtures from git history)', () => {
     expect(plain).toBe(map.entities[0]) // same object: nothing to migrate
     expect(plain.components).toEqual(map.entities[0].components)
 
-    expect(Object.keys(full.components)).toEqual(['Transform', 'Sprite', 'Collider', 'Movement', 'Event'])
+    // its event is about its place (talking to it), so it gets an Area of its body's shape (schema 10)
+    expect(Object.keys(full.components)).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event'])
+    expect(full.components.Area).toMatchObject({ width: 16, height: 8, offsetX: 0, offsetY: 0 })
     expect(full.components.Transform).toEqual({ x: 48, y: 192, depth: 10 })
     expect(full.components.Collider).toEqual({ width: 16, height: 8, offsetX: 0, offsetY: 0, isSolid: true }) // user data kept
     expect(full.components.Sprite).toEqual({
@@ -62,8 +70,8 @@ describe('legacy project maps (fixtures from git history)', () => {
     expect(full.components.Movement).toEqual({ controller: 'player', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000 })
     // empty Interactable -> an Event with one empty interact state
     expect(full.components.Event.states).toHaveLength(1)
-    expect(full.components.Event.states[0]).toMatchObject({ name: 'State 1', conditions: [], trigger: 'interact', blocks: true, faceOnInteract: true, solid: null, appearance: {} })
-    expect(full.components.Event.states[0].graph.nodes.map((n: any) => n.type)).toEqual(['start'])
+    expect(full.components.Event.states[0]).toMatchObject({ name: 'State 1', conditions: [], solid: null, appearance: {} })
+    expect(full.components.Event.states[0].graph.nodes.map((n: any) => [n.type, n.params.blocks, n.params.face])).toEqual([['onInteract', true, true]])
     expect(full).toMatchObject({ id: map.entities[1].id, name: 'New Entity1', x: 48, y: 192, visible: true, folder: null })
     for (const e of value.entities) expect(validateEntity(e)).toEqual([])
   })
@@ -72,11 +80,12 @@ describe('legacy project maps (fixtures from git history)', () => {
     const map = readMap('market.json')
     const { value } = migrateFlatMap(map)
     const sign = value.entities[0]
-    expect(Object.keys(sign.components)).toEqual(['Transform', 'Collider', 'Event', 'Tag'])
+    expect(Object.keys(sign.components)).toEqual(['Transform', 'Collider', 'Area', 'Event'])
     expect(sign.components.Transform).toEqual({ x: 336, y: 128, depth: 0 })
-    expect(sign.components.Tag).toEqual({ tag: 'sign' })
+    // the Tag became a group
+    expect(sign.groups).toEqual(['sign'])
     const state = sign.components.Event.states[0]
-    expect(state.trigger).toBe('interact')
+    expect(entries(state)).toEqual(['onInteract'])
     expect(commandNodes(state.graph)).toHaveLength(1)
     expect(commandNodes(state.graph)[0]).toMatchObject({ type: 'showText', params: { speaker: '', text: 'The ancient sign is faded...' } })
     expect(validateEntity(sign)).toEqual([])
@@ -192,16 +201,16 @@ describe('Movement (Grid/Free/PlayerControl/AIWander)', () => {
 describe('Interactable -> Event', () => {
   const state = (inter: Record<string, any>, id = 'ent-1') => migrateEntity(ent({ Interactable: inter }, { id })).value.components.Event!.states[0]
 
-  it('message -> showText; on_interact -> interact trigger', () => {
+  it('message -> showText; on_interact -> an On Interact node', () => {
     const p = state({ type: 'on_interact', message: 'Hello' })
-    expect(p.trigger).toBe('interact')
+    expect(entries(p)).toEqual(['onInteract'])
     expect(commandNodes(p.graph).map((c: any) => [c.type, c.params])).toEqual([['showText', { speaker: '', text: 'Hello' }]])
   })
 
-  it('on_step -> playerEnter', () => {
-    expect(state({ type: 'on_step', eventKey: 'WARP' }).trigger).toBe('playerEnter')
-    expect(state({ type: 'something-else', message: 'x' }).trigger).toBe('interact')
-    expect(state({ message: 'x' }).trigger).toBe('interact')
+  it('on_step -> On Enter', () => {
+    expect(entries(state({ type: 'on_step', eventKey: 'WARP' }))[0]).toBe('onEnter')
+    expect(entries(state({ type: 'something-else', message: 'x' }))).toEqual(['onInteract'])
+    expect(entries(state({ message: 'x' }))).toEqual(['onInteract'])
   })
 
   it('targetMap -> warp with TILE coordinates (as the old runtime/editor labels treat them)', () => {
@@ -222,9 +231,8 @@ describe('Interactable -> Event', () => {
 
   it('nothing set -> an empty interact state (the Event component is kept)', () => {
     const p = state({ type: 'on_interact', message: '', eventKey: '', targetMap: '' })
-    expect(p).toMatchObject({ trigger: 'interact' })
     expect(commandNodes(p.graph)).toEqual([])
-    expect(p.graph.nodes.map((n: any) => n.type)).toEqual(['start'])
+    expect(p.graph.nodes.map((n: any) => n.type)).toEqual(['onInteract'])
   })
 
   it('ids are deterministic per entity and unique within it; the result validates', () => {
@@ -256,7 +264,8 @@ describe('Transform, extras and bookkeeping', () => {
   it('creates a missing Transform from entity x/y, and fills entity x/y from Transform', () => {
     const a = migrateEntity({ id: 'a', name: 'a', x: 16, y: 32, components: { Tag: { tag: 't' } } }).value
     expect(a.components.Transform).toEqual({ x: 16, y: 32, depth: 10 })
-    expect(Object.keys(a.components)).toEqual(['Transform', 'Tag'])
+    expect(Object.keys(a.components)).toEqual(['Transform'])
+    expect(a.groups).toEqual(['t'])
     const b = migrateEntity({ id: 'b', name: 'b', components: { Transform: { x: 8, y: 9, depth: 1 } } } as any).value
     expect(b).toMatchObject({ x: 8, y: 9 })
   })
@@ -264,7 +273,8 @@ describe('Transform, extras and bookkeeping', () => {
   it('keeps unknown extra components and entity fields untouched, after the canonical ones', () => {
     const src = ent({ Zebra: { stripes: 3 }, SpriteView: { texture: 'a-walk' }, Tag: { tag: 'z' } }, { folder: 'f1', visible: false, custom: { a: 1 } })
     const out = migrateEntity(src).value as any
-    expect(Object.keys(out.components)).toEqual(['Transform', 'Sprite', 'Tag', 'Zebra'])
+    expect(Object.keys(out.components)).toEqual(['Transform', 'Sprite', 'Zebra'])
+    expect(out.groups).toEqual(['z'])
     expect(out.components.Zebra).toEqual({ stripes: 3 })
     expect(out).toMatchObject({ folder: 'f1', visible: false, custom: { a: 1 } })
   })
@@ -275,7 +285,8 @@ describe('Transform, extras and bookkeeping', () => {
     expect(listLegacyComponents(src).sort()).toEqual([...LEGACY_COMPONENT_TYPES].sort())
     const out = migrateEntity(src).value
     expect(listLegacyComponents(out)).toEqual([])
-    expect(Object.keys(out.components)).toEqual(['Transform', 'Sprite', 'Movement', 'Event'])
+    // the Interactable's event is about its place: it gets a one-tile Area
+    expect(Object.keys(out.components)).toEqual(['Transform', 'Sprite', 'Area', 'Movement', 'Event'])
   })
 
   it('is idempotent and returns the same object when nothing changes', () => {
@@ -350,7 +361,9 @@ describe('migrateFlatMap', () => {
       expect(byId.c2.out).toEqual({ then: 'c3', else: 'c4' })
       expect(byId.c3.out).toEqual({ next: 'c4' })
       expect(byId.c4.type).toBe('end') // exitEvent
-      expect(state.graph.nodes.find((n: any) => n.type === 'start').out).toEqual({ next: 'c1' })
+      // the old `action` trigger is the event node the graph starts from (schema 10), in place of `start`
+      expect(entryOf(state)).toMatchObject({ type: 'onInteract', out: { next: 'c1' } })
+      expect(state.graph.nodes.some((n: any) => n.type === 'start')).toBe(false)
     })
 
     it('is deterministic (same start id) and idempotent', () => {
@@ -370,7 +383,8 @@ describe('migrateFlatMap', () => {
     it('leaves states that already have a graph, and still removes nothing else', () => {
       const graph = { nodes: [{ id: 's', type: 'start', params: {}, out: {}, x: 0, y: 0 }], frames: [] }
       const r = migrateFlatMap({ schemaVersion: 3, entities: [ent({ Event: { states: [{ id: 'g', name: 'G', conditions: [], trigger: 'action', graph, faceOnInteract: true, solid: null, appearance: {} }] } })] })
-      expect((r.value.entities[0].components as any).Event.states[0].graph).toEqual(graph)
+      // the graph is kept; only its `start` became the On Interact node (same id and place)
+      expect((r.value.entities[0].components as any).Event.states[0].graph.nodes.map((n: any) => [n.id, n.type, n.x, n.y])).toEqual([['s', 'onInteract', 0, 0]])
     })
 
     it('skips junk entries of the tree instead of failing', () => {
@@ -396,21 +410,22 @@ describe('migrateFlatMap', () => {
     const stateOf = (map: any) => map.value.entities[0].components.Event.states[0]
 
     it.each([
-      ['action', { trigger: 'interact', blocks: true }],
-      ['playerTouch', { trigger: 'playerEnter', blocks: true }],
-      ['eventTouch', { trigger: 'eventEnter', blocks: true }],
-      ['autorun', { trigger: 'onActive', blocks: true, repeat: true }],
-      ['parallel', { trigger: 'onActive', blocks: false, repeat: true }],
-    ])('%s keeps its behaviour under the new names', (old, expected) => {
+      ['action', 'onInteract', { blocks: true }],
+      ['playerTouch', 'onEnter', { who: 'player', blocks: true }],
+      ['eventTouch', 'onEnter', { who: 'character', blocks: true }],
+      ['autorun', 'onActivated', { blocks: true, repeat: true }],
+      ['parallel', 'onActivated', { blocks: false, repeat: true }],
+    ])('%s keeps its behaviour, now as the event node %s', (old, type, params) => {
       const r = migrateFlatMap(withTrigger(old))
       expect(r.changed).toBe(true)
-      expect(stateOf(r)).toMatchObject(expected)
+      expect(stateOf(r)).not.toHaveProperty('trigger')
+      expect(entryOf(stateOf(r))).toMatchObject({ id: 's', type, params })
       expect(r.value.schemaVersion).toBe(5)
     })
 
     it('only autorun and parallel get `repeat`', () => {
-      expect(stateOf(migrateFlatMap(withTrigger('action')))).not.toHaveProperty('repeat')
-      expect(stateOf(migrateFlatMap(withTrigger('playerTouch')))).not.toHaveProperty('repeat')
+      expect(entryOf(stateOf(migrateFlatMap(withTrigger('action')))).params).not.toHaveProperty('repeat')
+      expect(entryOf(stateOf(migrateFlatMap(withTrigger('playerTouch')))).params).not.toHaveProperty('repeat')
     })
 
     it('is idempotent and returns already migrated maps by reference', () => {
@@ -420,24 +435,24 @@ describe('migrateFlatMap', () => {
       expect(again.value).toBe(first.value)
     })
 
-    it('keeps a `blocks` the state already carries and leaves the new start kinds alone', () => {
-      expect(stateOf(migrateFlatMap(withTrigger('action', { blocks: false })))).toMatchObject({ trigger: 'interact', blocks: false })
-      const current = migrateFlatMap({ ...withTrigger('timer', { blocks: false, interval: 2 }), schemaVersion: 5 })
-      expect(current.changed).toBe(false)
+    it('keeps a `blocks` the state already carries, and the settings of the newer start kinds', () => {
+      expect(entryOf(stateOf(migrateFlatMap(withTrigger('action', { blocks: false })))).params.blocks).toBe(false)
+      const timer = migrateFlatMap({ ...withTrigger('timer', { blocks: false, interval: 2 }), schemaVersion: 5 })
+      expect(entryOf(stateOf(timer))).toMatchObject({ type: 'onTimer', params: { interval: 2, blocks: false, repeat: true } })
     })
 
     it('normalizeEventProps upgrades old names too (data that skipped the migration)', () => {
       const props = normalizeEventProps({ states: [{ id: 'a', trigger: 'parallel' }, { id: 'b', trigger: 'nonsense' }] })
-      expect(props.states[0]).toMatchObject({ trigger: 'onActive', blocks: false, repeat: true })
-      expect(props.states[1]).toMatchObject({ trigger: 'interact', blocks: true })
+      expect(entryOf(props.states[0])).toMatchObject({ type: 'onActivated', params: { blocks: false, repeat: true } })
+      expect(entryOf(props.states[1])).toMatchObject({ type: 'onInteract', params: { blocks: true } })
     })
 
-    it('normalizeEventProps keeps the start settings that differ from the default and drops junk', () => {
+    it('normalizeEventProps carries the start settings into the event node, clamped, and drops junk', () => {
       const s = normalizeEventProps({ states: [{ id: 'a', trigger: 'playerNear', range: 99, lineOfSight: true, interval: -3, priority: 0, mustFace: false }] }).states[0]
-      expect(s).toMatchObject({ trigger: 'playerNear', blocks: false, range: 16, lineOfSight: true })
-      expect(s).not.toHaveProperty('interval')
-      expect(s).not.toHaveProperty('priority')
-      expect(s).not.toHaveProperty('mustFace')
+      expect(entryOf(s)).toMatchObject({ type: 'onNear', params: { blocks: false, range: 16, lineOfSight: true } })
+      expect(entryOf(s).params).not.toHaveProperty('interval')
+      expect(entryOf(s).params).not.toHaveProperty('mustFace')
+      expect(s).not.toHaveProperty('trigger')
     })
   })
 
@@ -449,8 +464,12 @@ describe('migrateFlatMap', () => {
       expect(r.changed).toBe(true)
       expect(r.value.schemaVersion).toBe(5)
       const components = r.value.entities[0].components as Record<string, any>
-      expect(components.Event).toEqual({ states: [page] })
-      expect(components.Tag).toEqual({ tag: 'npc' })
+      expect(Object.keys(components.Event)).toEqual(['states'])
+      expect(components.Event.states[0]).toMatchObject({ id: 'p1', name: 'Page 1', conditions: [], solid: null, appearance: {} })
+      expect(entries(components.Event.states[0])).toEqual(['onInteract'])
+      // and the Tag became a group (schema 10)
+      expect(components.Tag).toBeUndefined()
+      expect((r.value.entities[0] as any).groups).toEqual(['npc'])
     })
 
     it('is idempotent and keeps already migrated maps by reference', () => {
@@ -462,7 +481,9 @@ describe('migrateFlatMap', () => {
 
     it('prefers an existing states list and drops the stale pages key', () => {
       const r = migrateFlatMap({ schemaVersion: 2, entities: [ent({ Event: { pages: [{ ...page, id: 'old' }], states: [page] } })] })
-      expect((r.value.entities[0].components as Record<string, any>).Event).toEqual({ states: [page] })
+      const ev = (r.value.entities[0].components as Record<string, any>).Event
+      expect(Object.keys(ev)).toEqual(['states'])
+      expect(ev.states.map((st: any) => st.id)).toEqual(['p1'])
     })
 
     it('normalizes un-migrated props that still use pages', () => {
@@ -471,7 +492,7 @@ describe('migrateFlatMap', () => {
   })
 
   it('keeps unchanged entities by reference, ignores non-object entries and non-object maps', () => {
-    const keep = ent({ Tag: { tag: 'k' } })
+    const keep = ent({})
     const r = migrateFlatMap({ schemaVersion: 2, entities: [keep, 7, null, ent({ GridMovement: {} })] })
     expect(r.value.entities[0]).toBe(keep)
     expect(r.value.entities[1]).toBe(7)

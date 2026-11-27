@@ -15,7 +15,6 @@ import { PlayerControlComponent } from './components/PlayerControlComponent';
 import { AnimatorComponent } from './components/AnimatorComponent';
 import { InteractableComponent } from './components/InteractableComponent';
 import { AIWanderComponent } from './components/AIWanderComponent';
-import { TagComponent } from './components/TagComponent';
 
 /** Minimal valid props per type, used to prove every type name is handled. */
 const MINIMAL_PROPS: Record<string, Record<string, unknown>> = {
@@ -26,9 +25,10 @@ const MINIMAL_PROPS: Record<string, Record<string, unknown>> = {
 
 describe('createComponentFromData: type coverage', () => {
   it('handles exactly the shared COMPONENT_TYPES plus the legacy names', () => {
-    const expected = [...COMPONENT_TYPES, ...LEGACY_COMPONENT_TYPES].sort();
+    // A schema 9 Tag becomes the entity's groups (migrateEntity), never a component.
+    const expected = [...COMPONENT_TYPES, ...LEGACY_COMPONENT_TYPES.filter((t) => t !== 'Tag')].sort();
     expect([...COMPONENT_TYPE_NAMES].sort()).toEqual(expected);
-    expect(expected).toHaveLength(14);
+    expect(expected).toHaveLength(13);
     for (const type of expected) {
       const c = createComponentFromData(type, MINIMAL_PROPS[type] ?? {});
       expect(c, type).not.toBeNull();
@@ -38,7 +38,7 @@ describe('createComponentFromData: type coverage', () => {
   it('pins the expected names', () => {
     expect([...COMPONENT_TYPE_NAMES].sort()).toEqual(
       [
-        'Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event', 'Tag',
+        'Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event',
         'SpriteView', 'GridMovement', 'FreeMovement', 'PlayerControl', 'CharacterAnimation', 'Interactable', 'AIWander',
       ].sort(),
     );
@@ -158,11 +158,7 @@ describe('createComponentFromData: values', () => {
     });
   });
 
-  it('Tag: string tag or "entity" fallback', () => {
-    expect(createComponentFromData('Tag', { tag: 'npc' })).toBeInstanceOf(TagComponent);
-    expect(createComponentFromData('Tag', { tag: 'npc' }).tag).toBe('npc');
-    expect(createComponentFromData('Tag', {}).tag).toBe('entity');
-    expect(createComponentFromData('Tag', { tag: '' }).tag).toBe('entity');
-    expect(createComponentFromData('Tag', { tag: 7 }).tag).toBe('entity');
+  it('Tag is gone (schema 10: groups on the entity)', () => {
+    expect(createComponentFromData('Tag', { tag: 'npc' }, () => {})).toBeNull();
   });
 });

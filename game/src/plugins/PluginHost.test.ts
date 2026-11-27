@@ -161,6 +161,18 @@ describe('PluginHost', () => {
     expect(bus.count()).toBe(0);
   });
 
+  it('fireEventNode hands the type and options to the trigger system (0 without one)', () => {
+    let fired = -1;
+    start(['base'], [{ id: 'base', activate: (ctx) => void (fired = ctx.fireEventNode('base.onRing')) }]);
+    expect(fired).toBe(0);
+    host!.destroy();
+    const calls: unknown[] = [];
+    ports = { ...ports, triggers: { fire: (_world, type, options) => (calls.push([type, options]), 2) } };
+    start(['base'], [{ id: 'base', activate: (ctx) => void (fired = ctx.fireEventNode('base.onRing', { accept: () => true })) }]);
+    expect(fired).toBe(2);
+    expect(calls).toEqual([['base.onRing', { accept: expect.any(Function) }]]);
+  });
+
   it('saves and loads each plugin\'s state', () => {
     let value = 1;
     start(['base', 'extra'], [{ id: 'base', activate: () => ({ save: () => ({ value }), load: (s) => void (value = (s as { value: number }).value) }) }, { id: 'extra', activate: () => ({}) }]);

@@ -4,7 +4,7 @@ export * from "./System";
 export * from "./World";
 export * from "./components/TransformComponent";
 export * from "./components/SpriteComponent";
-export * from "./components/TagComponent";
+export * from "./components/GroupsComponent";
 export * from "./components/ColliderComponent";
 export * from "./components/AreaComponent";
 export * from "./components/GridMovementComponent";

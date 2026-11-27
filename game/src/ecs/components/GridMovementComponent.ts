@@ -19,6 +19,8 @@ export class GridMovementComponent {
   public holdDuration: number = 0;
   public movementType: MovementType = MovementType.WALK;
   public readonly moveThreshold: number = settingsStore.movement.turnDelayMs;
+  /** The tile it tried to step onto this frame and could not (something solid is there): On Bump reads it. */
+  public bumped: { col: number; row: number } | null = null;
 
   constructor(init?: GridMovementInit) {
     this.speed = init?.speed ?? settingsStore.movement.playerSpeed;

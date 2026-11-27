@@ -39,7 +39,7 @@ export function normalizeCommonEvent(raw: unknown): CommonEvent | null {
     id: raw.id,
     name: typeof raw.name === 'string' && raw.name !== '' ? raw.name : raw.id,
     ...(folder ? { folder } : {}),
-    graph: normalizeGraph(raw.graph),
+    graph: normalizeGraph(raw.graph, undefined, { requireStart: true }),
   };
 }
 
@@ -84,7 +84,7 @@ export function validateCommonEvents(events: readonly CommonEvent[], ctx: Valida
   const cycle = findCommonCycles(events);
   const result = new Map<string, GraphIssue[]>();
   for (const e of events) {
-    const issues = validateGraph(e.graph, full);
+    const issues = validateGraph(e.graph, full, { kind: 'common' });
     if (cycle.has(e.id)) {
       const cyclic = new Set([...cycle]);
       for (const n of e.graph.nodes) {

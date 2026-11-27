@@ -71,9 +71,11 @@ export interface AddNodeOptions {
 /** Creates a node of a catalog type (or `end` / `junction`) and adds it. Unknown types leave the graph alone. */
 export function addCommandNode(graph: EventGraph, type: string, options: AddNodeOptions = {}, idFn: IdFn = newId): { graph: EventGraph; id: string | null } {
   if (type === GRAPH_START || (!isStructural(type) && !getCommandDef(type))) return { graph, id: null }
-  const pos = positionForNewNode(graph, options.from, options.at)
+  // Nothing leads into an event node: it is never wired after another node.
+  const from = getCommandDef(type)?.entry ? undefined : options.from
+  const pos = positionForNewNode(graph, from, options.at)
   const node = createGraphNode(type, { params: options.params, x: pos.x, y: pos.y }, idFn)
-  const next = addNodeFrom(graph, node, options.from)
+  const next = addNodeFrom(graph, node, from)
   return next === graph ? { graph, id: null } : { graph: next, id: node.id }
 }
 

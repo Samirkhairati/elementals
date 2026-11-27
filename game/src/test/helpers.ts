@@ -1,4 +1,4 @@
-import { STRUCTURAL_TYPES, filesBySheetKey, spriteMetaToCharacter, type EventState, type GraphNode, type SpriteAssetMeta, type SpriteManifestEntry } from "@shared/engine/index.ts";
+import { STRUCTURAL_TYPES, filesBySheetKey, isEntryNode, spriteMetaToCharacter, type EventState, type GraphNode, type SpriteAssetMeta, type SpriteManifestEntry } from "@shared/engine/index.ts";
 import { SpriteRegistry, type CharacterEntry } from "@/data/spriteRegistry";
 
 export function characterMeta(overrides: Partial<SpriteAssetMeta> = {}): SpriteAssetMeta {
@@ -62,9 +62,9 @@ export function testSprites(): SpriteRegistry {
   return registry;
 }
 
-/** The command nodes of a state in authoring order (start / end / junction nodes left out). */
+/** The command nodes of a state in authoring order (event nodes and start / end / junction nodes left out). */
 export function commandNodes(state: Pick<EventState, "graph">): GraphNode[] {
-  return state.graph.nodes.filter((n) => !STRUCTURAL_TYPES.includes(n.type));
+  return state.graph.nodes.filter((n) => !STRUCTURAL_TYPES.includes(n.type) && !isEntryNode(n));
 }
 
 export const commandTypes = (state: Pick<EventState, "graph">): string[] => commandNodes(state).map((n) => n.type);

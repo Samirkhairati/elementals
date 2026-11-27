@@ -33,7 +33,7 @@ describe('EventComponentEditor card', () => {
     expect(CUSTOM_EDITORS.Event).toBe(EventComponentEditor)
   })
 
-  it('summarises states, the active trigger and the first command lines with names', () => {
+  it('summarises states, the event nodes of the active state and the first command lines with names', () => {
     renderWithEnv(
       <Card
         states={[
@@ -47,13 +47,13 @@ describe('EventComponentEditor card', () => {
               cmd('5', 'wait'),
               cmd('6', 'wait'),
             ],
-            { trigger: 'playerEnter' },
+            { entry: 'onEnter' },
           ),
         ]}
       />,
     )
     expect(screen.getByTestId('event-state-count')).toHaveTextContent('1 state')
-    expect(screen.getByText('Player steps onto it')).toBeInTheDocument()
+    expect(screen.getByText('On Enter')).toBeInTheDocument()
     const lines = screen.getByTestId('event-summary-lines')
     expect(within(lines).getAllByRole('listitem')).toHaveLength(5) // 4 commands + "more"
     expect(within(lines).getByText('Switch "Met the guard" = ON')).toBeInTheDocument()
@@ -108,12 +108,12 @@ describe('opening the editor dialog', () => {
     const dialog = screen.getByRole('dialog', { name: /Event editor · Old man/ })
     expect(dialog.className).toContain('w-[90vw]')
     expect(dialog.className).toContain('h-[85vh]')
-    chooseOption(within(dialog).getByRole('combobox', { name: 'When' }), 'playerEnter')
+    chooseOption(within(dialog).getByRole('combobox', { name: 'Add event node' }), 'onEnter')
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange.mock.calls[0][0]).toBe('states')
-    expect((onChange.mock.calls[0][1] as EventState[])[0].trigger).toBe('playerEnter')
+    expect((onChange.mock.calls[0][1] as EventState[])[0].graph.nodes.some((n) => n.type === 'onEnter')).toBe(true)
     // the card behind the dialog follows
-    expect(screen.getAllByText('Player steps onto it').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('On Interact + On Enter').length).toBeGreaterThan(0)
   })
 
   it('closes with Escape', () => {
@@ -175,7 +175,7 @@ describe('with the real editor context', () => {
       variables: [],
       maps: [{ name: 'Town', fileName: 'town.json', folderPath: null }],
       entities: [
-        { id: 'self-1', name: 'Old man', components: { Sprite: { asset: 'objects/chest' } } },
+        { id: 'self-1', name: 'Old man', components: { Sprite: { asset: 'objects/chest' }, Area: { width: 32, height: 32 } } },
         { id: 'e2', name: 'Guard', components: {} },
       ],
       spriteList: [{ id: 'objects/chest', meta: { name: 'Chest', kind: 'object' } }],
@@ -191,6 +191,18 @@ describe('with the real editor context', () => {
     } as unknown as EditorBaseContextValue
   }
 
+  it('warns from the editor context when the owner has no Area for its On Interact', () => {
+    const value = contextValue({ entities: [{ id: 'self-1', name: 'Old man', components: {} }] })
+    render(
+      <StrictMode>
+        <EditorProvider value={value}>
+          <Card states={[state('p1', [cmd('1', 'wait')])]} />
+        </EditorProvider>
+      </StrictMode>,
+    )
+    expect(screen.getByTestId('event-validation')).toHaveTextContent('1 warning')
+  })
+
   it('builds names, validation ids and undo availability from the editor context', () => {
     const value = contextValue()
     render(
@@ -202,6 +214,7 @@ describe('with the real editor context', () => {
     )
     expect(screen.getByText('Warp to "Town" (0, 0)')).toBeInTheDocument()
     expect(screen.getByText('Switch "Met the guard" = ON')).toBeInTheDocument()
+    // it has an Area, so its On Interact can fire
     expect(screen.getByTestId('event-validation')).toHaveTextContent('OK')
     fireEvent.click(screen.getByRole('button', { name: /Open event editor/ }))
     expect(screen.getByRole('dialog', { name: /Event editor · Old man/ })).toBeInTheDocument()

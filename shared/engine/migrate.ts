@@ -26,13 +26,17 @@
 //   see sceneTreeMigrate.ts. `migrateMap` produces it; `migrateFlatMap` is its first step (the entity and layer migrations
 //   of a map that is not a tree yet), which stops at the schema 5 shape.
 //   schemaVersion 9: z is relative, a node's z adds to the z of the Nodes above it (sceneTreeMigrate.ts `relativeZ`).
+//   schemaVersion 10 (per entity, eventNodes.ts): a state's `trigger` and its settings become an event node of its graph
+//   (`playerEnter` on a solid entity also an On Bump node); an entity whose converted events are about places (interact,
+//   enter, leave, near) and has no Area gets one the shape of its body, or of its tile, so it detects where it did before;
+//   a non-solid Collider (an Area alone) becomes the Area; the Tag component becomes the entity's `groups`.
 
 import { migrateCollisionLayers } from '../collisionLayers.ts';
 import { FLAT_SCHEMA_VERSION, RELATIVE_Z_SCHEMA_VERSION, hasNodeTree, migrateToNodeTree, relativeZ, typedNodes } from '../sceneTreeMigrate.ts';
 import { mapTree } from '../sceneTree.ts';
 import type { EntityNode, SceneNode } from '../sceneTree.ts';
 import { engineEntityOf, entityWithComponents } from '../sceneEntity.ts';
-import type { Command, EngineEntity, EventState, LegacyComponentType } from './types.ts';
+import type { Command, EngineEntity, EventTrigger, LegacyComponentType, LegacyTriggerState } from './types.ts';
 import { SCHEMA_VERSION } from './types.ts';
 import { createCommand } from './commands.ts';
 import { commandsToGraph } from './graph.ts';
@@ -40,6 +44,7 @@ import { normalizeProps } from './components.ts';
 import { isFacing } from './constants.ts';
 import { deterministicId } from './ids.ts';
 import { upgradeLegacyTrigger } from './triggers.ts';
+import { isLegacyTriggerState, triggerToEventNode } from './eventNodes.ts';
 import { deepEqual, isRecord } from './util.ts';
 
 export const LEGACY_COMPONENT_TYPES = [
@@ -50,6 +55,7 @@ export const LEGACY_COMPONENT_TYPES = [
   'PlayerControl',
   'AIWander',
   'Interactable',
+  'Tag',
 ] as const satisfies readonly LegacyComponentType[];
 
 export interface MigrateResult<T> {
@@ -68,7 +74,7 @@ export interface EntityLike {
   components?: object;
 }
 
-const CANONICAL_ORDER = ['Transform', 'Sprite', 'Collider', 'Movement', 'Event', 'Tag'];
+const CANONICAL_ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event', 'Tag'];
 
 export function isLegacyComponentType(type: string): type is LegacyComponentType {
   return (LEGACY_COMPONENT_TYPES as readonly string[]).includes(type);
@@ -170,7 +176,7 @@ function migrateInteractable(entityId: string, inter: Record<string, unknown>) {
     commands.push(createCommand('emit', { event: inter.eventKey, payload: '' }, seed('emit')));
   }
 
-  const state: EventState = {
+  const state: LegacyTriggerState = {
     id: deterministicId(`${entityId}/Event/page-1`),
     name: 'State 1',
     conditions: [],
@@ -246,6 +252,7 @@ export function migrateEntity(entity: EntityLike): MigrateResult<EngineEntity> {
   }
 
   if (src.Collider !== undefined) out.Collider = src.Collider;
+  if (src.Area !== undefined) out.Area = src.Area;
 
   if (src.Movement !== undefined) out.Movement = src.Movement;
   else if (grid || free || src.PlayerControl !== undefined || src.AIWander !== undefined) {
@@ -255,15 +262,71 @@ export function migrateEntity(entity: EntityLike): MigrateResult<EngineEntity> {
   if (src.Event !== undefined) out.Event = migrateEventProps(src.Event);
   else if (src.Interactable !== undefined) out.Event = migrateInteractable(entityId, rec(src.Interactable) ?? {});
 
-  if (src.Tag !== undefined) out.Tag = src.Tag;
-
   for (const [key, value] of Object.entries(src)) {
     if (CANONICAL_ORDER.includes(key) || isLegacyComponentType(key)) continue;
     out[key] = value;
   }
 
-  const result = { ...entity, x, y, components: out } as unknown as EngineEntity;
+  // Schema 10: Areas detect, bodies collide. A Collider that is not solid was an Area alone.
+  const collider = rec(out.Collider);
+  if (collider && collider.isSolid === false) {
+    const { isSolid: _solid, ...geometry } = collider;
+    if (out.Area === undefined) out.Area = geometry;
+    delete out.Collider;
+  }
+  if (out.Event !== undefined) {
+    const solid = !!collider && collider.isSolid !== false;
+    const converted = eventNodesOf(out.Event, solid);
+    out.Event = converted.value;
+    if (converted.needsArea && out.Area === undefined) out.Area = solid ? areaOfBody(collider) : { width: 32, height: 32, offsetX: 0, offsetY: 0 };
+  }
+  const groups = groupsWithTag(entity, rec(src.Tag));
+
+  const result = { ...entity, x, y, ...(groups ? { groups } : {}), components: inOrder(out) } as unknown as EngineEntity;
   return deepEqual(entity, result) ? unchanged : { value: result, changed: true };
+}
+
+/** The start kinds that were about the entity's place (its Area, else its body, else its tile). */
+const PLACE_TRIGGERS: readonly EventTrigger[] = ['interact', 'playerEnter', 'playerLeave', 'playerNear', 'eventEnter', 'eventLeave'];
+
+/**
+ * Schema 9 -> 10 for an Event: every state still carrying a `trigger` gets an event node in its place. `needsArea` tells
+ * whether one of them was about the entity's place, so it needs an Area to keep working.
+ */
+function eventNodesOf(event: unknown, solid: boolean): { value: unknown; needsArea: boolean } {
+  if (!isRecord(event) || !Array.isArray(event.states) || !event.states.some(isLegacyTriggerState)) return { value: event, needsArea: false };
+  let needsArea = false;
+  const states = event.states.map((s: unknown) => {
+    if (!isLegacyTriggerState(s)) return s;
+    if ((PLACE_TRIGGERS as readonly unknown[]).includes(s.trigger ?? 'interact')) needsArea = true;
+    return triggerToEventNode(s, { solid });
+  });
+  return { value: { ...event, states }, needsArea };
+}
+
+/** An Area the shape of a body (Collider): its box, or its polygon with the box around it. */
+function areaOfBody(collider: Record<string, unknown> | undefined): Record<string, unknown> {
+  if (!collider) return { width: 32, height: 32, offsetX: 0, offsetY: 0 };
+  const { isSolid: _s, areas: _a, ...geometry } = collider;
+  return { width: 32, height: 32, offsetX: 0, offsetY: 0, ...geometry };
+}
+
+/** The entity's groups with a schema 9 Tag's `tag` added (undefined when there is nothing to add). */
+function groupsWithTag(entity: EntityLike, tag: Record<string, unknown> | undefined): string[] | undefined {
+  const name = typeof tag?.tag === 'string' ? tag.tag.trim() : '';
+  if (!name) return undefined;
+  const current = Array.isArray((entity as { groups?: unknown }).groups) ? ((entity as { groups: unknown[] }).groups.filter((g) => typeof g === 'string') as string[]) : [];
+  return current.includes(name) ? current : [...current, name];
+}
+
+const COMPONENT_ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event'];
+
+/** The bag with the engine's components first in their usual order (then any others as they came). */
+function inOrder(bag: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of COMPONENT_ORDER) if (bag[key] !== undefined) out[key] = bag[key];
+  for (const [key, value] of Object.entries(bag)) if (!COMPONENT_ORDER.includes(key) && value !== undefined) out[key] = value;
+  return out;
 }
 
 /**
@@ -326,13 +389,7 @@ export function migrateMap<T extends object>(map: T): MigrateResult<T> {
   const out: Record<string, unknown> = { ...map };
   let changed = false;
   // Schema 6 -> 7 (typed nodes), then every entity migrated as the game sees it (its whole bag of components).
-  const nodes = mapTree(typedNodes(map.nodes as unknown[]), (node) => {
-    if (node.type !== 'entity') return node;
-    const r = migrateEntity(engineEntityOf(node) as unknown as EntityLike);
-    if (!r.changed) return node;
-    const { components, ...fields } = r.value as unknown as { components: Record<string, Record<string, unknown> | undefined> } & Record<string, unknown>;
-    return entityWithComponents({ ...node, ...fields, type: 'entity', children: node.children } as EntityNode, components);
-  });
+  const nodes = migrateEntityNodes(typedNodes(map.nodes as unknown[]));
   const zNodes = absoluteZ ? relativeZ(nodes) : nodes;
   if (zNodes !== map.nodes) {
     out.nodes = zNodes;
@@ -343,6 +400,20 @@ export function migrateMap<T extends object>(map: T): MigrateResult<T> {
     changed = true;
   }
   return changed ? { value: out as T, changed: true } : { value: map, changed: false };
+}
+
+/**
+ * Every entity of a node tree migrated as the game sees it (its whole bag of components, `migrateEntity`), written back
+ * into its nodes. The same array comes back when nothing changed. Maps and saved prefabs both go through it.
+ */
+export function migrateEntityNodes(nodes: SceneNode[]): SceneNode[] {
+  return mapTree(nodes, (node) => {
+    if (node.type !== 'entity') return node;
+    const r = migrateEntity(engineEntityOf(node) as unknown as EntityLike);
+    if (!r.changed) return node;
+    const { components, ...fields } = r.value as unknown as { components: Record<string, Record<string, unknown> | undefined> } & Record<string, unknown>;
+    return entityWithComponents({ ...node, ...fields, type: 'entity', children: node.children } as EntityNode, components);
+  });
 }
 
 function withRelativeZ<T>(r: MigrateResult<T>): MigrateResult<T> {

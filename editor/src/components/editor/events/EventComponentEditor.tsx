@@ -3,10 +3,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, AlertTriangle, CheckCircle2, ExternalLink } from 'lucide-react'
 import type { EventState } from '../../../../../shared/engine/types'
-import { TRIGGER_LABELS } from '../../../../../shared/engine/constants'
 import { createDefaultEventState } from '../../../../../shared/engine/components'
 import { getCommandDef, summarizeCommand } from '../../../../../shared/engine/commands'
-import { commandNodes } from '../../../../../shared/engine/graph'
+import { commandNodes, describeEntries } from '../../../../../shared/engine/graph'
 import type { CustomEditorProps } from '../inspector/customEditors'
 import { EditorEventEnvProvider, useEventEnv } from './eventEnv'
 import { EventEditorDialog } from './EventEditorDialog'
@@ -39,7 +38,7 @@ export function EventSummary({ states, onOpen }: { states: EventState[]; onOpen:
         </span>
         {shown && (
           <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground" title={startIndex >= 0 ? 'The state that runs with no switch or variable set' : 'No state is eligible before something changes; showing state 1'}>
-            {TRIGGER_LABELS[shown.trigger]}
+            {describeEntries(shown.graph) || 'No event node'}
           </span>
         )}
         <span className="ml-auto">

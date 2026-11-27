@@ -59,6 +59,8 @@ interface NodeBase {
   visible?: boolean
   /** Absent = unlocked. */
   locked?: boolean
+  /** Groups it is in (Godot's groups): event nodes and commands find nodes by them. Absent = none. */
+  groups?: string[]
 }
 
 interface ContainerFields {
@@ -181,7 +183,8 @@ export interface CollisionShapeNode extends NodeBase {
 
 /**
  * An entity: a Node with components (shown as a Node in the editor). The node id is the entity id. Its own `components`
- * are Transform and Tag; the others are its children, next to any scene node a Node may hold.
+ * are its Transform (and any component this engine does not know); the others are its children, next to any scene node a
+ * Node may hold.
  */
 export interface EntityNode extends NodeBase, ContainerFields, CanvasFields {
   type: 'entity'

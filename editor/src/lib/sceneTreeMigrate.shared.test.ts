@@ -344,10 +344,11 @@ describe('migrateMap (schema 6)', () => {
     expect(r.changed).toBe(true)
     const v: any = r.value
     expect(v.schemaVersion).toBe(SCHEMA_VERSION)
-    expect(SCHEMA_VERSION).toBe(9)
+    expect(SCHEMA_VERSION).toBe(10)
     const [sign] = allEntities(v.nodes)
-    expect(Object.keys(componentsOfEntity(sign))).toEqual(['Transform', 'Event'])
-    expect(sign.children.map((c) => c.type)).toEqual(['event'])
+    // reading it is about its place: it gets a one-tile Area (schema 10)
+    expect(Object.keys(componentsOfEntity(sign))).toEqual(['Transform', 'Area', 'Event'])
+    expect(sign.children.map((c) => c.type)).toEqual(['area', 'event'])
   })
 
   it('passes a schema 6 map through unchanged (the same object), and is idempotent', () => {
@@ -587,7 +588,7 @@ describe('relativeZ (schema 8 -> 9)', () => {
     const nodes = [group('dam', 31, [group('wall', 25, [pic('p')])])]
     const v8: any = migrateMap({ name: 'm', width: 1, height: 1, schemaVersion: 8, nodes }).value
     expect(zs(v8.nodes)).toMatchObject({ dam: 31, wall: -6 })
-    expect(v8.schemaVersion).toBe(9)
+    expect(v8.schemaVersion).toBe(SCHEMA_VERSION)
     const again: any = migrateMap(v8).value
     expect(zs(again.nodes)).toMatchObject({ dam: 31, wall: -6 })
     const v9: any = migrateMap({ name: 'm', width: 1, height: 1, schemaVersion: 9, nodes }).value

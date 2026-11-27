@@ -33,8 +33,6 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       const states = Array.isArray(props.states) ? props.states.length : 0
       return `${states} state${states === 1 ? '' : 's'}`
     }
-    case 'Tag':
-      return String(props.tag ?? '')
     default:
       return ''
   }

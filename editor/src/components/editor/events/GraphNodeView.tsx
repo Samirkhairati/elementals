@@ -77,6 +77,8 @@ export function CommandNodeView({ data, selected }: NodeProps<CommandFlowNode>) 
   const def = getCommandDef(node.type)
   const style = def ? categoryStyle(def.category) : undefined
   const ports = getPortDefs(node)
+  // An event node starts runs: nothing leads into it.
+  const isEvent = def?.entry === true
   const worst = worstSeverity(issues)
   const labelled = ports.length > 1 || (ports.length === 1 && ports[0].label !== '')
 
@@ -89,11 +91,13 @@ export function CommandNodeView({ data, selected }: NodeProps<CommandFlowNode>) 
         floating && 'opacity-60',
       )}
       data-node-type={node.type}
+      data-event-node={isEvent || undefined}
       data-testid={`node-${node.id}`}
-      title={floating ? 'Not connected to Start, so this never runs' : undefined}
+      title={floating ? 'Not connected to an event node, so this never runs' : undefined}
     >
-      <Handle type="target" position={Position.Left} id="in" className={handleClass} />
-      <div className="flex items-center gap-1.5 border-b border-border/60 px-2 py-1">
+      {!isEvent && <Handle type="target" position={Position.Left} id="in" className={handleClass} />}
+      <div className={cn('flex items-center gap-1.5 border-b border-border/60 px-2 py-1', isEvent && 'rounded-t-md bg-rose-500/10')}>
+        {isEvent && <span className="shrink-0 rounded bg-rose-500/20 px-1 text-[9px] font-semibold uppercase tracking-wide text-rose-300">When</span>}
         <CommandIcon icon={def?.icon} category={def?.category} />
         <span className={cn('truncate text-xs font-semibold', style?.text)}>{def?.label ?? 'Unknown command'}</span>
         {def?.status === 'planned' && <PlannedBadge />}

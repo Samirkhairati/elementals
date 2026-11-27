@@ -11,7 +11,7 @@ import { cleanSignalName } from '../../../../../shared/engine/signals'
 import { ConditionsEditor } from './ConditionsEditor'
 import { ChoicesEditor, RouteEditor } from './RouteChoicesEditors'
 import { WarpTilePicker } from './WarpTilePicker'
-import { ClipPicker, CommonEventPicker, FacingPicker, characterOfTarget, MapPicker, SpritePicker, SignalPicker, StagePicker, StageValuePicker, SwitchPicker, TargetPicker, VariablePicker } from './pickers'
+import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker, characterOfTarget, MapPicker, SpritePicker, SignalPicker, SignalSenderPicker, StagePicker, StageValuePicker, SwitchPicker, TargetPicker, VariablePicker } from './pickers'
 import { CheckRow, DraftNumber, DraftText, DraftTextarea, FieldRow, IconButton, SmallButton, inputClass } from './primitives'
 import { useEventEnv } from './eventEnv'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
@@ -185,6 +185,12 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
       return <CommonEventPicker id={id} value={asString(raw)} onChange={set} />
     case 'signal':
       return <SignalPicker id={id} value={asString(raw)} onChange={(v) => set(cleanSignalName(v))} />
+    case 'signalSender':
+      return <SignalSenderPicker id={id} value={asString(raw)} onChange={set} />
+    case 'area':
+      return <AreaPicker id={id} value={asString(raw)} onChange={set} />
+    case 'group':
+      return <GroupPicker id={id} value={asString(raw)} onChange={set} />
     case 'switch':
       return <SwitchPicker id={id} value={asString(raw)} onChange={set} />
     case 'variable':

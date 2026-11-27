@@ -15,7 +15,7 @@ import type {
 } from '../../../../../shared/engine/types'
 import { createCommand, validateConditions } from '../../../../../shared/engine/commands'
 import { createDefaultEventState } from '../../../../../shared/engine/components'
-import { cloneGraph, commandNodes, commandsToGraph, validateGraph } from '../../../../../shared/engine/graph'
+import { cloneGraph, commandNodes, commandsToGraph, entryNodes, graphWithEntry, validateGraph } from '../../../../../shared/engine/graph'
 import { newId } from '../../../../../shared/engine/ids'
 import { cloneJson } from '../../../../../shared/engine/util'
 import { INSTALLED_PLUGINS, findConditionDef } from '../../../../../shared/plugins'
@@ -136,7 +136,7 @@ export interface EventTemplate {
 function extraState(name: string, partial: Partial<Omit<EventState, 'graph'>> & { commands?: Command[] }): EventState {
   const { commands, ...rest } = partial
   const state = { ...createDefaultEventState(name), ...rest }
-  return commands ? { ...state, graph: commandsToGraph(commands) } : state
+  return commands ? { ...state, graph: graphWithEntry(commandsToGraph(commands), entryNodes(state.graph)[0]) } : state
 }
 
 export const EVENT_TEMPLATES: EventTemplate[] = [
@@ -209,21 +209,23 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   },
 ]
 
-/** True when a state's graph has nothing but its start node. */
+/** True when a state's graph has nothing but its event nodes (or start node). */
 export function isEmptyGraph(state: Pick<EventState, 'graph'>): boolean {
   return commandNodes(state.graph).length === 0
 }
 
 /**
- * Starts a state from a template: the template's commands become the state's graph (laid out) and its extra
- * states are appended (skipped when the event already has more than this state, so applying twice stays
- * tidy). Only an empty state takes a template; otherwise nothing changes.
+ * Starts a state from a template: the template's commands become the state's graph (laid out), led by the state's first
+ * event node (its other event nodes stay), and its extra states are appended (skipped when the event already has more
+ * than this state, so applying twice stays tidy). Only an empty state takes a template; otherwise nothing changes.
  */
 export function applyTemplate(states: EventState[], stateId: string, template: EventTemplate): { states: EventState[]; selectId: string | null } {
   const state = states.find((p) => p.id === stateId)
   if (!state || !isEmptyGraph(state)) return { states, selectId: null }
   const built = template.build()
-  const graph = commandsToGraph(built.commands)
+  const [first, ...others] = entryNodes(state.graph)
+  const made = graphWithEntry(commandsToGraph(built.commands), first)
+  const graph = { ...made, nodes: [...made.nodes, ...others] }
   let next = updateState(states, stateId, { graph })
   if (built.extraStates && states.length === 1) next = [...next, ...built.extraStates]
   return { states: next, selectId: built.commands[0]?.id ?? null }
@@ -247,7 +249,8 @@ export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables'
   }
 }
 
-type ValidationEnv = Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> & Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins'>>
+type ValidationEnv = Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> &
+  Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea'>>
 
 /** `states`: the states of the event being checked; their appearances are sprites `self` can show. */
 export function buildValidationContext(env: ValidationEnv, states: readonly EventState[] = []): ValidationContext {
@@ -276,6 +279,9 @@ export function buildValidationContext(env: ValidationEnv, states: readonly Even
     mapSizes: Object.fromEntries(env.maps.filter((m) => m.width && m.height).map((m) => [m.id, { width: m.width as number, height: m.height as number }])),
     spriteIds: env.sprites.map((s) => s.id),
     entityIds: env.entities.map((e) => e.id),
+    // Without them (tests, hosts that have none) Areas are not checked.
+    ...(env.areas ? { areaIds: env.areas.map((a) => a.id) } : {}),
+    ...(env.hasArea !== undefined ? { hasArea: env.hasArea } : {}),
     // Without a list (tests, hosts that have none) common event ids are not checked.
     ...(env.commonEvents ? { commonIds: env.commonEvents.map((e) => e.id) } : {}),
     // Likewise plugins: without them nothing about plugins is checked.
@@ -318,8 +324,8 @@ export function groupIssuesByNode(issues: readonly GraphIssue[]): Map<string, Gr
   return map
 }
 
-/** Validation of one state: conditions, appearance and the graph. Never throws. */
-export function validateState(state: EventState, ctx: ValidationContext): { nodeIssues: GraphIssue[]; stateProblems: Omit<Problem, 'stateId' | 'stateIndex'>[] } {
+/** Validation of one state (or, `kind` common, of a common event's graph): conditions, appearance and the graph. Never throws. */
+export function validateState(state: EventState, ctx: ValidationContext, kind: 'state' | 'common' = 'state'): { nodeIssues: GraphIssue[]; stateProblems: Omit<Problem, 'stateId' | 'stateIndex'>[] } {
   const stateProblems: Omit<Problem, 'stateId' | 'stateIndex'>[] = []
   for (const c of validateConditions(state.conditions, ctx)) {
     stateProblems.push({ severity: c.severity, code: c.code, message: `Condition ${c.index + 1}: ${c.message}`, scope: 'conditions' })
@@ -328,13 +334,13 @@ export function validateState(state: EventState, ctx: ValidationContext): { node
   if (asset && ctx.spriteIds && !ctx.spriteIds.includes(asset)) {
     stateProblems.push({ severity: 'warning', code: 'dangling-sprite', message: `Appearance sprite "${asset}" does not exist`, scope: 'appearance' })
   }
-  return { nodeIssues: validateGraph(state.graph, ctx), stateProblems }
+  return { nodeIssues: validateGraph(state.graph, ctx, { kind }), stateProblems }
 }
 
-export function collectProblems(states: readonly EventState[], ctx: ValidationContext): Problem[] {
+export function collectProblems(states: readonly EventState[], ctx: ValidationContext, kind: 'state' | 'common' = 'state'): Problem[] {
   const out: Problem[] = []
   states.forEach((state, stateIndex) => {
-    const { nodeIssues, stateProblems } = validateState(state, ctx)
+    const { nodeIssues, stateProblems } = validateState(state, ctx, kind)
     for (const p of stateProblems) out.push({ ...p, stateId: state.id, stateIndex })
     for (const i of nodeIssues) {
       out.push({

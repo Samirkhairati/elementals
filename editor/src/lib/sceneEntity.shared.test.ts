@@ -37,10 +37,11 @@ describe('componentsOfEntity / entityWithComponents', () => {
     expect(out).toEqual(bag)
   })
 
-  it('a non-solid collider becomes an Area; with a body the area is the Area component', () => {
+  it('a non-solid collider becomes an Area, read back as the Area component (schema 10); with a body the area is the Area component', () => {
     const trigger = entityWithComponents(blank(), { Collider: { width: 64, height: 32, offsetX: 0, offsetY: 0, isSolid: false } })
     expect(trigger.children!.map((c) => c.type)).toEqual(['area'])
-    expect(componentsOfEntity(trigger).Collider).toEqual({ width: 64, height: 32, offsetX: 0, offsetY: 0, isSolid: false })
+    expect(componentsOfEntity(trigger).Collider).toBeUndefined()
+    expect(componentsOfEntity(trigger).Area).toEqual({ width: 64, height: 32, offsetX: 0, offsetY: 0 })
 
     const both = entityWithComponents(blank(), {
       Collider: { width: 32, height: 32, offsetX: 0, offsetY: 0, isSolid: true },
@@ -137,8 +138,9 @@ describe('Areas of tiles and shapes, and several Areas', () => {
   it('lists each Area with its tiles and shapes, the box around them all being the trigger box', () => {
     const tri = { id: 's', type: 'collisionShape', name: '', closed: true, points: [{ x: 0, y: -64 }, { x: 16, y: -32 }, { x: -16, y: -32 }] } as SceneNode
     const bag = componentsOfEntity(entity([tilesArea('a', { '0,0': {}, '1,0': {} }), { id: 'b', type: 'area', name: 'b', children: [tri] } as SceneNode]))
-    expect(bag.Collider).toMatchObject({ isSolid: false, width: 64, height: 64, offsetX: 16, offsetY: 0 })
-    expect((bag.Collider as { areas: unknown[] }).areas).toEqual([
+    expect(bag.Collider).toBeUndefined()
+    expect(bag.Area).toMatchObject({ width: 64, height: 64, offsetX: 16, offsetY: 0 })
+    expect((bag.Area as { areas: unknown[] }).areas).toEqual([
       { id: 'a', name: 'a', cells: [[0, 0], [1, 0]], shapes: [] },
       { id: 'b', name: 'b', cells: [], shapes: [{ points: [{ x: 0, y: -64 }, { x: 16, y: -32 }, { x: -16, y: -32 }], closed: true }] },
     ])
@@ -147,14 +149,14 @@ describe('Areas of tiles and shapes, and several Areas', () => {
   it('one Area of one shape stays the plain box it always was', () => {
     const box = { id: 's', type: 'collisionShape', name: '', closed: true, points: [], box: { width: 32, height: 32, offsetX: 0, offsetY: 0 } } as SceneNode
     const bag = componentsOfEntity(entity([{ id: 'a', type: 'area', name: 'Area', children: [box] } as SceneNode]))
-    expect(bag.Collider).toEqual({ width: 32, height: 32, offsetX: 0, offsetY: 0, isSolid: false })
+    expect(bag.Area).toEqual({ width: 32, height: 32, offsetX: 0, offsetY: 0 })
   })
 
   it('writing the bag back keeps Areas of tiles as they are, and removing the Area takes them all', () => {
     const node = entity([tilesArea('a', { '0,0': {} }), tilesArea('b', { '0,1': {} })])
     const bag = componentsOfEntity(node)
     expect(entityWithComponents(node, { ...bag, Event: { states: [] } }).children.filter((c) => c.type === 'area')).toEqual(node.children)
-    const { Collider: _gone, ...without } = bag
+    const { Area: _gone, ...without } = bag
     expect(entityWithComponents(node, without).children.some((c) => c.type === 'area')).toBe(false)
   })
 
@@ -162,7 +164,7 @@ describe('Areas of tiles and shapes, and several Areas', () => {
     const empty = { id: 's0', type: 'collisionShape', name: '', points: [], closed: true } as SceneNode
     const drawn = { id: 's1', type: 'collisionShape', name: '', points: [{ x: -16, y: -32 }, { x: 16, y: -32 }, { x: 16, y: 0 }], closed: true } as SceneNode
     const withArea = (children: SceneNode[]): EntityNode => ({ ...blank(), children: [{ id: 'a', type: 'area', name: 'Area', children }] }) as EntityNode
-    expect(componentsOfEntity(withArea([empty])).Collider).toBeUndefined()
-    expect(componentsOfEntity(withArea([empty, drawn])).Collider).toMatchObject({ isSolid: false, shape: 'polygon', width: 32, height: 32 })
+    expect(componentsOfEntity(withArea([empty])).Area).toBeUndefined()
+    expect(componentsOfEntity(withArea([empty, drawn])).Area).toMatchObject({ shape: 'polygon', width: 32, height: 32 })
   })
 })

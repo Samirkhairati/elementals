@@ -17,6 +17,7 @@ import { COMPARISON_OPS, ROUTE_STEP_TYPES, SELF_SWITCH_KEYS, TILE_SIZE, facingOp
 import { newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
 import { INSTALLED_PLUGINS } from '../plugins/installed.ts';
+import { EVENT_NODE_DEFS } from './eventNodes.ts';
 import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
 
 // ── summary helpers ─────────────────────────────────────────────────────────────────────────────
@@ -42,6 +43,7 @@ function named(lookup: ((id: string) => string | undefined) | undefined, id: str
 function describeTarget(target: unknown, ctx?: SummaryContext): string {
   if (target === 'self' || target === undefined) return 'this event';
   if (target === 'player') return 'the player';
+  if (target === 'other') return 'the one who started it';
   if (isRecord(target) && typeof target.entity === 'string') return `"${ctx?.entityName?.(target.entity) ?? target.entity}"`;
   return '(invalid target)';
 }
@@ -96,7 +98,7 @@ const TARGET_FIELD: FieldDef = {
   key: 'target',
   label: 'Target',
   kind: 'target',
-  help: 'Who this applies to: this event, the player or another entity on the map.',
+  help: 'Who this applies to: this event, the player, the one who started it (who stepped in, talked or bumped: Other) or another entity on the map.',
 };
 
 const ANIMATION_HELP = 'One of the animations of the sprite (see the Animations tab of the sprite in the Database).';
@@ -773,16 +775,19 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
 };
 
 /**
- * Every command: the engine's and those of the installed plugins (shared/plugins/installed.ts), each plugin command
+ * Every node type: the engine's event nodes (eventNodes.ts) and commands, and those of the installed plugins
+ * (shared/plugins/installed.ts), each plugin command
  * tagged with its plugin. A plugin a project has switched off keeps its commands described here (its nodes still show
  * and keep their data); the palette leaves them out and the game skips them.
  */
 export const COMMAND_CATALOG: Record<string, CommandDef> = {
+  ...EVENT_NODE_DEFS,
   ...CORE_COMMANDS,
   ...Object.fromEntries(INSTALLED_PLUGINS.flatMap((p) => (p.commands ?? []).map((d) => [d.type, { ...d, plugin: p.id }] as const))),
 };
 
 export const COMMAND_CATEGORIES: { id: CommandCategory; label: string; plugin?: string }[] = [
+  { id: 'when', label: 'When (event nodes)' },
   { id: 'dialogue', label: 'Dialogue' },
   { id: 'flow', label: 'Flow' },
   { id: 'state', label: 'State' },
@@ -937,14 +942,14 @@ function pluginName(id: string): string {
 type Report = (severity: IssueSeverity, code: string, message: string) => void;
 
 function validateTarget(value: unknown, label: string, ctx: ValidationContext, report: Report): void {
-  if (value === 'self' || value === 'player') return;
+  if (value === 'self' || value === 'player' || value === 'other') return;
   if (isRecord(value) && typeof value.entity === 'string' && value.entity !== '') {
     if (ctx.entityIds && !ctx.entityIds.includes(value.entity)) {
       report('error', 'dangling-entity', `${label}: entity "${value.entity}" does not exist`);
     }
     return;
   }
-  report('error', 'bad-param', `${label}: must be "self", "player" or an entity`);
+  report('error', 'bad-param', `${label}: must be "self", "player", "other" or an entity`);
 }
 
 function validateField(field: FieldDef, params: Record<string, unknown>, ctx: ValidationContext, report: Report): void {
@@ -1018,6 +1023,10 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
     case 'clip':
       if (typeof v !== 'string') bad('must be a name');
       return; // whether it exists is checked with the whole command (validateClips)
+    case 'area':
+      if (typeof v !== 'string') return bad('must be an Area id');
+      if (ctx.areaIds && !ctx.areaIds.includes(v)) report('error', 'dangling-area', `${field.label}: this node has no such Area any more`);
+      return;
     case 'target':
       validateTarget(v, field.label, ctx, report);
       return;

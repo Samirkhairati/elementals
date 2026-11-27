@@ -8,6 +8,7 @@ import type { Entity } from "@/ecs/Entity";
 import { EventComponent } from "@/ecs/components/EventComponent";
 import { EntityInfoComponent } from "@/ecs/components/EntityInfoComponent";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
+import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { applySpriteProps, getEntityFacing, setEntityFacing } from "@/sprites/spriteState";
@@ -99,8 +100,14 @@ export class StateSelector {
     const { world } = this.deps;
     const state = index >= 0 ? ev.states[index] : undefined;
 
-    // solid override
-    const collider = world.getComponent(entity, ColliderComponent);
+    // solid override. An entity without a body (only an Area: what a Collider that was not solid became in schema 10)
+    // that a state makes solid gets one the size of its Area, not solid in the states that do not say so.
+    let collider = world.getComponent(entity, ColliderComponent);
+    if (!collider && state?.solid === true) {
+      const area = world.getComponent(entity, AreaComponent);
+      collider = world.addComponent(entity, new ColliderComponent({ width: area?.width, height: area?.height, offsetX: area?.offsetX, offsetY: area?.offsetY, isSolid: false }));
+      ev.baseSolid = false;
+    }
     if (collider) {
       collider.isSolid = state ? (state.solid ?? ev.baseSolid ?? true) : false;
     }

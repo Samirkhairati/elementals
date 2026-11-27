@@ -17,12 +17,15 @@ const entity = (components: Record<string, any>, extra: Record<string, any> = {}
 
 describe('validateEditorMap + engine validation', () => {
   it('shared lists', () => {
-    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event', 'Tag'])
+    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event'])
     expect([...LEGACY_COMPONENT_TYPES]).toContain('Interactable')
+    // the Tag became the entity's groups (schema 10)
+    expect([...LEGACY_COMPONENT_TYPES]).toContain('Tag')
   })
 
   it('accepts canonical entities without warnings', () => {
-    const e = entity({ Sprite: createDefaultComponent('Sprite'), Collider: createDefaultComponent('Collider'), Event: createDefaultComponent('Event'), Movement: createDefaultComponent('Movement'), Tag: { tag: 't' } })
+    // its On Interact node needs an Area to fire, so it has one
+    const e = entity({ Sprite: createDefaultComponent('Sprite'), Collider: createDefaultComponent('Collider'), Area: createDefaultComponent('Area'), Event: createDefaultComponent('Event'), Movement: createDefaultComponent('Movement') }, { groups: ['t'] })
     expect(validateEditorMap(map([e]))).toEqual({ ok: true, errors: [], warnings: [] })
   })
 
@@ -46,11 +49,9 @@ describe('validateEditorMap + engine validation', () => {
     const ev = createDefaultComponent('Event')
     ev.states[0].graph.nodes.push({ id: 'b', type: 'breakLoop', params: {}, out: {}, x: 0, y: 0 })
     ev.states[0].graph.nodes[0].out = { next: 'b' }
-    ev.states[0].trigger = 'whenever' as any
     const res = validateEditorMap(map([entity({ Collider: { isSolid: 'maybe' }, Event: ev })]))
     expect(res.ok).toBe(false)
     expect(res.errors.join('\n')).toMatch(/Solid: must be true or false/)
-    expect(res.errors.join('\n')).toMatch(/unknown trigger "whenever"/)
     expect(res.errors.join('\n')).toMatch(/"breakLoop" cannot be used in a graph/)
     expect(res.errors[0]).toContain('entities[0] ("E")')
   })
@@ -86,7 +87,8 @@ describe('export always carries canonical entities', () => {
     const legacy = map([entity({ SpriteView: { texture: 'player-walk' }, Interactable: { type: 'on_step', targetMap: 'city.json', targetX: 3, targetY: 4 } })])
     const first = convertEditorMapToTiled(legacy, [])
     expect(first.schemaVersion).toBe(SCHEMA_VERSION)
-    expect(Object.keys(first.entities[0].components)).toEqual(['Transform', 'Sprite', 'Event'])
+    // stepping on it is about its place: it gets a one-tile Area
+    expect(Object.keys(first.entities[0].components)).toEqual(['Transform', 'Sprite', 'Area', 'Event'])
     expect(validateEditorMap({ ...legacy, entities: first.entities }).warnings).toEqual([])
     expect(serializeTiledMap(convertEditorMapToTiled({ ...legacy, entities: first.entities } as any, []))).toBe(serializeTiledMap(first))
   })
@@ -103,6 +105,6 @@ describe('plain Node (no bundler)', () => {
       console.log(JSON.stringify({ v: t.schemaVersion, c: Object.keys(t.entities[0].components), ok: validateEditorMap(m).ok, p: PREFABS.length, issues: validateEntity(t.entities[0]).length, changed: migrateMap(m).changed }));
     `
     const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: REPO, encoding: 'utf8' })
-    expect(JSON.parse(out.trim())).toEqual({ v: SCHEMA_VERSION, c: ['Transform', 'Event'], ok: true, p: 7, issues: 0, changed: true })
+    expect(JSON.parse(out.trim())).toEqual({ v: SCHEMA_VERSION, c: ['Transform', 'Area', 'Event'], ok: true, p: 7, issues: 0, changed: true })
   })
 })

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { builtInPrefabs, cleanFolder, cleanPrefabsFile, movePrefabFolder, placePrefab, prefabFolders, prefabFromNode, prefabId, prefabTree, searchPrefabs } from '../../../shared/prefabs'
 import { componentsOfEntity } from '../../../shared/sceneEntity'
 import { walk, type SceneNode } from '../../../shared/sceneTree'
+import { entryNodes } from '../../../shared/engine/graph'
 
 const ids = () => {
   let n = 0
@@ -99,7 +100,7 @@ describe('the Tile Event prefab', () => {
     // The cell names its tiles item by the placed (new) id.
     expect(area.cells['0,0'].group).toBe(area.children[0].id)
     const bag = componentsOfEntity(placed) as any
-    expect(bag.Event.states[0].trigger).toBe('playerEnter')
+    expect(entryNodes(bag.Event.states[0].graph).map((n) => [n.type, n.params.who])).toEqual([['onEnter', 'player']])
     expect((bag.Area ?? bag.Collider).areas[0].cells).toEqual([[0, 0]])
   })
 })

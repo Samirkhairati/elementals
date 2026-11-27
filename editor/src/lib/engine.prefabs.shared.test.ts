@@ -7,7 +7,11 @@ import {
   instantiatePrefab,
   validateEntity,
   commandNodes,
+  entryNodes,
 } from '../../../shared/engine/index'
+
+/** The event nodes of the entity's first state (what starts it). */
+const entryTypes = (entity: any): string[] => entryNodes(entity.components.Event!.states[0].graph).map((n) => n.type)
 
 const commandTypes = (entity: any): string[] => {
   const out: string[] = []
@@ -45,9 +49,9 @@ describe('PREFABS', () => {
     expect(e.components.Movement).toMatchObject({ controller: 'none' })
     expect(e.components.Collider).toMatchObject({ width: 32, height: 32, isSolid: true })
     expect(e.components.Event!.states).toHaveLength(1)
-    expect(e.components.Event!.states[0].trigger).toBe('interact')
+    expect(entryTypes(e)).toEqual(['onInteract'])
     expect(commandTypes(e)).toEqual(['showText'])
-    expect(e.components.Tag).toEqual({ tag: 'npc', icon: '', color: '' })
+    expect(e.groups).toEqual(['npc'])
   })
 
   it('Sign: solid, readable', () => {
@@ -67,20 +71,22 @@ describe('PREFABS', () => {
     expect(e.components.Sprite).toMatchObject({ frame: 0 })
   })
 
-  it('Door / Warp: non-solid, playerTouch, warp', () => {
+  it('Door / Warp: no body, an Area, On Enter, warp', () => {
     const e = instantiatePrefab(getPrefab('door')!, { x: 16, y: 32 })
-    expect(e.components.Collider!.isSolid).toBe(false)
-    expect(e.components.Event!.states[0].trigger).toBe('playerEnter')
+    expect(e.components.Collider).toBeUndefined()
+    expect(e.components.Area).toMatchObject({ width: 32, height: 32 })
+    expect(entryTypes(e)).toEqual(['onEnter'])
     expect(commandTypes(e)).toEqual(['warp'])
     expect(e.components.Sprite).toBeUndefined()
     expect(e.components.Transform!.depth).toBe(5)
   })
 
-  it('Trigger Zone: invisible non-solid playerTouch', () => {
+  it('Trigger Zone: invisible, an Area, On Enter', () => {
     const e = instantiatePrefab(getPrefab('trigger')!, { x: 16, y: 32 })
     expect(e.components.Sprite).toBeUndefined()
-    expect(e.components.Collider!.isSolid).toBe(false)
-    expect(e.components.Event!.states[0]).toMatchObject({ trigger: 'playerEnter' })
+    expect(e.components.Collider).toBeUndefined()
+    expect(e.components.Area).toBeDefined()
+    expect(entryTypes(e)).toEqual(['onEnter'])
     expect(commandNodes(e.components.Event!.states[0].graph)).toEqual([])
   })
 

@@ -9,6 +9,13 @@ import { completeClip } from "@/sprites/animatorOps";
 
 /** Phaser.Animations.Events.ANIMATION_COMPLETE (a literal: the pure tests run without Phaser). */
 const ANIMATION_COMPLETE = "animationcomplete";
+const ANIMATION_START = "animationstart";
+const ANIMATION_UPDATE = "animationupdate";
+
+/** The part of a Phaser AnimationFrame read here (`index` counts from 1). */
+interface FrameLike {
+  index: number;
+}
 
 export { sortDepth } from "../depth";
 import { YSortField, type DepthRect } from "../depth";
@@ -39,6 +46,7 @@ export class RenderBridgeSystem extends System {
   private spriteMap: Map<Entity, GameObjects.Sprite> = new Map();
   private revisions: Map<Entity, number> = new Map();
   private warnedAnimations: Set<string> = new Set();
+  private lastFrame: Map<Entity, string> = new Map();
 
   /** Where characters stand among the map's y-sorted pictures (empty: plain y-sorting). */
   private ySort: YSortField;
@@ -81,6 +89,8 @@ export class RenderBridgeSystem extends System {
         if (spriteComp.tint !== undefined) sprite.setTint(spriteComp.tint);
         this.spriteMap.set(entity, sprite);
         sprite.on(ANIMATION_COMPLETE, (animation: { key: string }) => this.onAnimationComplete(entity, animation.key));
+        sprite.on(ANIMATION_START, (animation: { key: string }) => this.onFrame(entity, animation.key, 0));
+        sprite.on(ANIMATION_UPDATE, (animation: { key: string }, frame: FrameLike) => this.onFrame(entity, animation.key, (frame?.index ?? 1) - 1));
 
         if (animator) {
           this.revisions.set(entity, animator.revision);
@@ -135,6 +145,7 @@ export class RenderBridgeSystem extends System {
         sprite.destroy();
         this.spriteMap.delete(entity);
         this.revisions.delete(entity);
+        this.lastFrame.delete(entity);
       }
     }
   }
@@ -146,7 +157,22 @@ export class RenderBridgeSystem extends System {
   /** A non-looping animation ended: let the animator follow its one-shot's `then` and release waiters. */
   private onAnimationComplete(entity: Entity, key: string): void {
     const animator = this.world?.getComponent(entity, AnimatorComponent);
-    if (animator) completeClip(animator, key);
+    if (!animator) return;
+    if (animator.currentAnimKey === key && animator.currentClip !== null) animator.mark({ clip: animator.currentClip, kind: "finished", frame: -1 });
+    completeClip(animator, key);
+  }
+
+  /** The sprite shows frame `frame` of animation `key`: noted on the animator for On Animation (once per frame shown). */
+  private onFrame(entity: Entity, key: string, frame: number): void {
+    const animator = this.world?.getComponent(entity, AnimatorComponent);
+    if (!animator || animator.currentAnimKey !== key || animator.currentClip === null) return;
+    // A start reports frame 0 and the first update may report it again: one mark.
+    const last = animator.marks[animator.marks.length - 1];
+    const seen = this.lastFrame.get(entity);
+    const id = `${animator.revision}:${key}:${frame}`;
+    if (seen === id && last?.kind === "frame" && last.frame === frame) return;
+    this.lastFrame.set(entity, id);
+    animator.mark({ clip: animator.currentClip, kind: "frame", frame });
   }
 
   private playIfExists(sprite: GameObjects.Sprite, key: string, ignoreIfPlaying: boolean): void {

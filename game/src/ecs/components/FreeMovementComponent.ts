@@ -14,6 +14,8 @@ export class FreeMovementComponent {
   public direction: Direction;
   public movementType: MovementType = MovementType.WALK;
   public speed: number;
+  /** The tile it walked against this frame without getting anywhere (something solid is there): On Bump reads it. */
+  public bumped: { col: number; row: number } | null = null;
 
   constructor(init?: FreeMovementInit) {
     this.speed = init?.speed ?? settingsStore.movement.playerSpeed;

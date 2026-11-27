@@ -63,9 +63,10 @@ export class WorldEntityOps implements EntityOps {
     return undefined;
   }
 
-  public resolve(target: CommandTarget, self: Entity): Entity | undefined {
+  public resolve(target: CommandTarget, self: Entity, other?: Entity): Entity | undefined {
     if (target === "self") return this.world.isAlive(self) ? self : undefined;
     if (target === "player") return this.findPlayer();
+    if (target === "other") return other !== undefined && this.world.isAlive(other) ? other : this.findPlayer();
     return this.findByEditorId(target.entity);
   }
 

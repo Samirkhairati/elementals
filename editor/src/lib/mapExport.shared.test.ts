@@ -7,7 +7,7 @@ import { collectUsedTilesetIds, convertEditorMapToTiled, serializeTiledMap } fro
 import { readPngSize } from '../../../shared/png'
 import { validateTiledMap } from '../../../shared/mapSchema'
 import type { EditorMap, TilesetInfo } from '../../../shared/mapTypes'
-import { migrateFlatMap } from '../../../shared/engine/migrate'
+import { migrateEntity, migrateFlatMap } from '../../../shared/engine/migrate'
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
 
 // ── Reference implementation ────────────────────────────────────────────────
@@ -285,8 +285,9 @@ describe('convertEditorMapToTiled: structure', () => {
   })
 
   it('carries canonical entities over unchanged and stamps the schema version', () => {
-    // Already canonical (Transform + Tag only): nothing to migrate.
-    expect(tiled.entities).toEqual(SYNTHETIC.multiTilesetAndCollision.entities)
+    // Transform + Tag only: the Tag becomes the entity's groups (schema 10), nothing else changes.
+    expect(tiled.entities).toEqual(SYNTHETIC.multiTilesetAndCollision.entities.map((e: any) => migrateEntity(e).value))
+    expect((tiled.entities[0] as any).groups).toEqual(['sign'])
     expect(tiled.schemaVersion).toBe(SCHEMA_VERSION)
   })
 
@@ -308,7 +309,8 @@ describe('convertEditorMapToTiled: structure', () => {
     }
     const out = convertEditorMapToTiled(legacy, [])
     expect(out.schemaVersion).toBe(SCHEMA_VERSION)
-    expect(Object.keys(out.entities[0].components)).toEqual(['Transform', 'Event'])
+    // talking to it is about its place: it gets a one-tile Area
+    expect(Object.keys(out.entities[0].components)).toEqual(['Transform', 'Area', 'Event'])
     expect(JSON.stringify(out.entities)).not.toContain('Interactable')
     // idempotent: exporting the already exported entities changes nothing
     const again = convertEditorMapToTiled({ ...legacy, entities: out.entities } as any, [])

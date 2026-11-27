@@ -363,14 +363,6 @@ export function MapCanvas({
     [index, updateComponentProps, updateComponentProp]
   )
 
-  const handleUpdateTag = useCallback(
-    (entityId: string, patch: PropBag) => {
-      if (updateComponentProps) updateComponentProps(entityId, 'Tag', patch)
-      else for (const [key, value] of Object.entries(patch)) updateComponentProp?.(entityId, 'Tag', key, value)
-    },
-    [updateComponentProp, updateComponentProps]
-  )
-
   // The map's real size: pixels when it is not a whole number of tiles (the tile grid covers it).
   const mapPx = activeMap ? mapPixelSize(activeMap) : { width: 0, height: 0 }
   const mapWidthPx = mapPx.width
@@ -616,10 +608,6 @@ export function MapCanvas({
         onPlaceNode={placeNode}
         onDuplicateEntity={duplicateEntity}
         onDeleteEntity={deleteEntity}
-        onSetAreaColor={(id, color) => {
-          const hasTag = !!entities.find((e) => e.id === id)?.components.Tag
-          handleUpdateTag(id, hasTag ? { color } : { tag: 'entity', color })
-        }}
         onSampleTile={sampleSingleTile}
         onPlaceMultiple={onPlaceMultiple}
         pictureShadow={(imageId) => {

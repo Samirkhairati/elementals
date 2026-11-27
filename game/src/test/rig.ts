@@ -1,4 +1,16 @@
-import { commandsToGraph, createCommand, createDefaultComponent, tileToAnchor, type Command, type CommonEvent, type EngineEntity, type EventState, type Facing } from "@shared/engine/index.ts";
+import {
+  commandsToGraph,
+  createCommand,
+  createDefaultComponent,
+  migrateEntity,
+  tileToAnchor,
+  type Command,
+  type CommonEvent,
+  type EngineEntity,
+  type EventState,
+  type Facing,
+  type LegacyTriggerState,
+} from "@shared/engine/index.ts";
 import { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
 import type { ExpandContext } from "@/ecs/expand";
@@ -114,7 +126,11 @@ export const cmd = (type: string, params: Record<string, unknown> = {}, branches
   return c;
 };
 
-export const state = (commands: Command[], extra: Partial<EventState> = {}): EventState => ({
+/**
+ * A state the way schema 9 wrote it (a start kind and its settings): entities made by `makeEntityDef` go through the
+ * schema 10 migration, so these tests also check that play does not change for migrated data.
+ */
+export const state = (commands: Command[], extra: Partial<LegacyTriggerState> = {}): LegacyTriggerState => ({
   id: `p${++idCounter}`,
   name: "state",
   conditions: [],
@@ -136,7 +152,8 @@ export interface EntityOptions {
   /** An Area (where its events trigger and its body_entered / body_exited signals come from). */
   area?: Record<string, unknown>;
   movement?: Record<string, unknown>;
-  states?: EventState[];
+  /** Schema 9 states (`state(...)`, migrated) or current ones. */
+  states?: Array<EventState | LegacyTriggerState>;
   tag?: string;
 }
 
@@ -151,8 +168,7 @@ export function makeEntityDef(o: EntityOptions = {}): EngineEntity {
   if (o.area) components.Area = createDefaultComponent("Area", o.area);
   if (o.movement) components.Movement = createDefaultComponent("Movement", o.movement);
   if (o.states) components.Event = { states: o.states };
-  if (o.tag) components.Tag = { tag: o.tag };
-  return { id, name: id, x, y, components } as EngineEntity;
+  return migrateEntity({ id, name: id, x, y, ...(o.tag ? { groups: [o.tag] } : {}), components }).value;
 }
 
 /** A World + EventRuntime with fake UI / maps and the test sprite registry. */
@@ -215,7 +231,7 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
     /** Starts an ad-hoc event made of `commands` on a fresh invisible entity (or `on`). */
     runCommands(commands: Command[], on?: Entity) {
       const entity = on ?? rig.add({ id: `adhoc${++idCounter}`, sprite: false, collider: false, states: [state(commands)] });
-      return runtime.start(entity, 0, { blocking: true });
+      return runtime.start(entity, 0, undefined, { blocking: true });
     },
     /** Lets promises settle and advances game time by `ms` in 16 ms frames. */
     async advance(ms = 0) {

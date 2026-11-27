@@ -630,6 +630,7 @@ export function ClipPicker({ id, value, onChange, characterId, optional }: { id?
 function encodeTarget(t: CommandTarget | undefined): string {
   if (t === undefined || t === 'self') return 'self'
   if (t === 'player') return 'player'
+  if (t === 'other') return 'other'
   if (typeof t === 'object' && t && typeof t.entity === 'string') return `entity:${t.entity}`
   return 'self'
 }
@@ -640,6 +641,7 @@ export function TargetPicker({ value, onChange, id }: { value: CommandTarget | u
     () => [
       { id: 'self', label: 'This event', description: 'The entity that owns this event.', group: 'special' },
       { id: 'player', label: 'Player', description: 'The player character.', group: 'special' },
+      { id: 'other', label: 'Other (who started it)', description: 'Whoever caused this run: the one who stepped in, bumped into it, came near or sent the signal. The player when nobody else did.', group: 'special' },
       ...env.entities
         .filter((e) => e.id !== env.entityId)
         .map((e) => ({ id: `entity:${e.id}`, label: e.name || e.id, sub: 'on this map', group: 'entities' })),
@@ -649,14 +651,14 @@ export function TargetPicker({ value, onChange, id }: { value: CommandTarget | u
   const encoded = encodeTarget(value)
   const missing = encoded.startsWith('entity:') && !env.entities.some((e) => `entity:${e.id}` === encoded)
   const display =
-    encoded === 'self' ? 'This event' : encoded === 'player' ? 'Player' : missing ? `Missing: ${encoded.slice(7)}` : env.entities.find((e) => `entity:${e.id}` === encoded)?.name || encoded.slice(7)
+    encoded === 'self' ? 'This event' : encoded === 'player' ? 'Player' : encoded === 'other' ? 'Other (who started it)' : missing ? `Missing: ${encoded.slice(7)}` : env.entities.find((e) => `entity:${e.id}` === encoded)?.name || encoded.slice(7)
   return (
     <PickerField
       id={id}
       label="Choose a target"
       items={items}
       value={encoded}
-      onSelect={(sel) => onChange(sel === 'self' || sel === 'player' ? sel : { entity: sel.slice(7) })}
+      onSelect={(sel) => onChange(sel === 'self' || sel === 'player' || sel === 'other' ? sel : { entity: sel.slice(7) })}
       placeholder="Choose target…"
       groups={[
         { id: 'special', label: 'Special' },
@@ -785,10 +787,61 @@ export function SignalSenderPicker({ value, onChange, id }: { value: string; onC
       groups={[
         { id: 'special', label: 'Special' },
         { id: 'entities', label: 'Entities on this map' },
+        { id: 'areas', label: 'Areas' },
       ]}
       display={display}
       invalid={missing}
       title={missing ? 'That entity is no longer on this map' : undefined}
+    />
+  )
+}
+
+// ── areas and groups (event nodes) ──────────────────────────────────────────────────────────────
+
+/** Which of the owner's Areas an event node is about: '' = any of them, or one Area (a Node with several). */
+export function AreaPicker({ value, onChange, id }: { value: string; onChange: (area: string) => void; id?: string }) {
+  const env = useEventEnv()
+  const areas = env.areas ?? []
+  const missing = value !== '' && !areas.some((a) => a.id === value)
+  const options = [
+    { value: '', label: env.hasArea === false ? 'Any of its Areas (it has none yet)' : 'Any of its Areas' },
+    ...areas.map((a) => ({ value: a.id, label: a.name || 'Area' })),
+    ...(missing ? [{ value, label: 'Missing Area' }] : []),
+  ]
+  return <Select id={id} value={value} options={options} onChange={onChange} />
+}
+
+/** A group name: one used on this map, or a new one typed in the search. */
+export function GroupPicker({ value, onChange, id }: { value: string; onChange: (group: string) => void; id?: string }) {
+  const env = useEventEnv()
+  const items = useMemo<PickerItem[]>(() => (env.groups ?? []).map((g) => ({ id: g, label: g, sub: 'on this map' })), [env.groups])
+  return (
+    <PickerField
+      id={id}
+      label="Choose a group"
+      items={items}
+      value={value}
+      onSelect={onChange}
+      placeholder="Choose or type a group…"
+      emptyText="No group matches. Use the name typed below."
+      display={value || undefined}
+      footer={({ query, close }) => {
+        const name = query.trim()
+        if (!name || items.some((i) => i.id === name)) return null
+        return (
+          <button
+            type="button"
+            onClick={() => {
+              onChange(name)
+              close()
+            }}
+            className="flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-xs text-primary hover:bg-accent"
+          >
+            <Plus className="h-3 w-3" aria-hidden />
+            Use “{name}”
+          </button>
+        )
+      }}
     />
   )
 }

@@ -1,4 +1,20 @@
-import { MAX_TRIGGER_RANGE, areaCoversTile, stateHearsSignal, stateInterval, statePriority, stateRange, type EventState, type EventTrigger, type Facing } from "@shared/engine/index.ts";
+import {
+  MAX_TRIGGER_RANGE,
+  areaCoversTile,
+  entryArea,
+  entryBlocks,
+  entryGroup,
+  entryInterval,
+  entryPriority,
+  entryRange,
+  entryWho,
+  nodeHearsSignal,
+  signalOfNode,
+  type Condition,
+  type EventState,
+  type Facing,
+  type GraphNode,
+} from "@shared/engine/index.ts";
 import { System } from "@/ecs/System";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
@@ -10,12 +26,15 @@ import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { MoveRouteComponent } from "@/ecs/components/MoveRouteComponent";
+import { GroupsComponent } from "@/ecs/components/GroupsComponent";
+import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
 import { EventBus, Events } from "@/utils/EventBus";
 import { GAME_CONSTANTS } from "@/constants/game";
 import type { EventRuntime } from "./EventRuntime";
-import { coversTile, footprint, listedAreas, tileOfAnchor, triggerArea, triggerCovers, type Tile } from "./footprint";
+import { evaluateConditions } from "./conditions";
+import { areaCovers, coversTile, footprint, tileOfAnchor, type Tile, type TileRange } from "./footprint";
 
 const OFFSETS: Record<Facing, { dc: number; dr: number }> = {
   left: { dc: -1, dr: 0 },
@@ -24,42 +43,70 @@ const OFFSETS: Record<Facing, { dc: number; dr: number }> = {
   down: { dc: 0, dr: 1 },
 };
 const FACINGS: Facing[] = ["down", "left", "right", "up"];
+/** On Interact's "From side": the side the player stands on, and so the way the player must face. */
+const FACING_FROM_SIDE: Record<string, Facing> = { down: "up", up: "down", left: "right", right: "left" };
 
-/** Consecutive instant restarts of one blocking, repeating state before we warn that it never switches itself off. */
+/** Consecutive instant restarts of one blocking, repeating event node before we warn that it never switches itself off. */
 const REPEAT_WARN_AFTER = 300;
 
-/** An event whose active state has the trigger being looked for. */
+/** Background runs of these event nodes stop when their state is no longer the active one. */
+const STOPS_WITH_STATE = new Set(["onActivated", "onTimer", "whileInside"]);
+
+type InputKey = "action" | "cancel";
+
+/** An event node of an active state that could start. */
 interface Match {
   entity: Entity;
   index: number;
   state: EventState;
-  /** Tiles between the player and the event (`interact`); the nearer one wins a tie in priority. */
+  node: GraphNode;
+  /** Tiles between the player and the event (On Interact); the nearer one wins a tie in priority. */
   dist: number;
+  /** Who caused it: the command target Other. */
+  other?: Entity;
 }
 
+/** What a plugin passes to `fire`. */
+export interface FireOptions {
+  /** Only this entity's event nodes (default: every entity's). */
+  entity?: Entity;
+  /** Who caused it (the command target Other). */
+  other?: Entity;
+  /** Only the event nodes this takes (read their params). */
+  accept?: (node: GraphNode) => boolean;
+}
+
+const nodeKey = (entity: Entity, node: GraphNode): string => `${entity}:${node.id}`;
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+const num = (v: unknown, fallback: number): number => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
+
 /**
- * Decides when events start (docs/event-triggers-proposal.md). Runs after the MovementSystem (priority 350)
- * so it sees arrivals of the same frame. Every start kind honours the state's `blocks` (input locked, one at
- * a time, or in the background); when several events could start from the same input the highest `priority`
- * wins, then the nearest, then entity order.
+ * Decides when event nodes start (docs/scenes-and-scripting-plan.md, docs/event-graph-spec.md). Runs after the
+ * MovementSystem (priority 350) so it sees arrivals of the same frame. Every run honours its event node's `blocks`
+ * (input locked, one at a time, or in the background); when several could start from the same thing (one key press,
+ * one step) the highest `priority` wins, then the nearest, then entity order. One run per event node at a time.
  *
- *  - `interact`: the queued action key / tap looks at the tile the player stands on, the tiles in front
- *    (up to the state's `range`), then, unless the state says `mustFace`, the other three neighbours,
- *    using each entity's LIVE footprint, so a wandering NPC keeps its dialogue;
- *  - `playerEnter` / `playerLeave`: the player's step ENDS on / has left a tile covered by the entity (also
- *    when the player chains straight into the next step); walking into a solid `playerEnter` event (bump)
- *    fires it too. Standing still never re-fires; arriving on a map does not fire for the spawn tile;
- *  - `eventEnter` / `eventLeave`: the same for another walking entity;
- *  - `playerNear`: the player comes within `range` tiles (optionally with a line of sight); fires once per
- *    approach;
- *  - `onActive`: once when the state becomes active (again and again while it stays active when it was
- *    migrated from autorun / parallel and carries `repeat`); a background run stops when the state ends;
- *  - `timer`: every `interval` seconds while the state is active;
- *  - `mapEnter`: once, when the map has been loaded; `mapLeave` runs from EventRuntime.runMapLeave;
- *  - `signal`: a signal of that name was sent (by the state's `signalFrom`, or by anyone): an entity with an Area
- *    sends `body_entered` / `body_exited` when the player or another character steps into / out of it, and an
- *    Emit Signal command sends its own. A blocking listener waits for the running cutscene; one already running
- *    misses it.
+ * Areas detect, bodies collide: the event nodes about places look at the entity's Areas only (all of them, or the one
+ * the node names), never at its StaticBody. A "body" is anything that walks (grid or free movement): the player and
+ * the characters.
+ *
+ *  - On Interact: the queued action key / tap looks at the tile the player stands on, the tiles in front (up to the
+ *    node's reach), then, unless it says "only when facing it" or "from side", the other three neighbours;
+ *  - On Enter / On Exit: a body's step ENDS on / has left a tile of the Areas (also when it chains straight into the
+ *    next step), filtered by `who`; arriving on a map does not count for the spawn tile;
+ *  - While Inside: when a body is in the Areas, and again every `interval` seconds while it stays;
+ *  - On Near: the player comes within `range` tiles of the Areas' box (optionally in sight); once per approach;
+ *  - On Bump: a body tried to step into the entity's solid body (StaticBody) and was stopped;
+ *  - On Timer: after `interval` seconds of the state being active (again and again with `repeat`);
+ *  - On Input: the action / cancel key, pressed while the player can move;
+ *  - On Animation: its sprite finished a clip or showed a frame (marks left by the RenderBridgeSystem);
+ *  - On Game State: its conditions became true (checked every frame; a blocked one waits while they still hold);
+ *  - On Activated: once when the state becomes active (again whenever it ends with `repeat`);
+ *  - On Map Enter: once, when the map has been loaded; On Map Leave runs from EventRuntime.runMapLeave;
+ *  - On Signal: a signal of that name was sent (by `from`, or by anyone); Areas send `body_entered` / `body_exited`
+ *    when a body steps into / out of them, an Emit Signal command its own. A blocking listener waits for the running
+ *    cutscene; one already running misses it.
+ * Plugins start their own event nodes with `fire`.
  */
 export class TriggerSystem extends System {
   public priority = 350;
@@ -67,26 +114,35 @@ export class TriggerSystem extends System {
   private readonly runtime: EventRuntime;
   private readonly tileSize: number;
   private actionQueued = false;
-  private lastPlayerTile: Tile | null = null;
-  /** The tile the player entered while a `playerLeave` event was running: its enter events start once that ends. */
-  private pendingEnter: Tile | null = null;
-  private readonly moverTiles = new Map<Entity, Tile>();
-  private readonly activated = new Map<Entity, EventState>();
-  private readonly timers = new Map<Entity, { state: EventState; elapsed: number }>();
-  private readonly near = new Map<Entity, { state: EventState; inside: boolean }>();
-  private readonly repeatRestarts = new Map<Entity, number>();
-  private mapEnterPending: Array<{ entity: Entity; state: EventState }> = [];
+  private inputs: InputKey[] = [];
+  /** The tile each body stands on, as far as enter / exit have been handled. */
+  private readonly bodyTiles = new Map<Entity, Tile>();
+  /** Steps whose enter half waits for a blocking exit run to end. */
+  private pendingEnters: Array<{ body: Entity; from: Tile; to: Tile }> = [];
+  /** The tile each body last bumped into (a bump fires once per push). */
+  private readonly bumps = new Map<Entity, string>();
+  private readonly activated = new Map<string, EventState>();
+  private readonly repeatRestarts = new Map<string, number>();
+  private readonly timers = new Map<string, { state: EventState; elapsed: number; done: boolean }>();
+  private readonly inside = new Map<string, { state: EventState; elapsed: number }>();
+  private readonly near = new Map<string, { state: EventState; inside: boolean }>();
+  private readonly gameStates = new Map<string, { state: EventState; holds: boolean; pending: boolean }>();
+  private mapEnterPending: Match[] = [];
   /** Listeners of a signal that were blocked by a running cutscene: they start once it ends (if still active). */
-  private signalPending: Array<{ entity: Entity; state: EventState }> = [];
+  private signalPending: Match[] = [];
+  /** The active states' event nodes by type, built once per update. */
+  private index: Map<string, Match[]> | null = null;
   /** Tells whether a tile hides things from sight (a solid thing stands on it). Without it nothing does. */
   private sightBlocked: ((col: number, row: number, ignore: Entity) => boolean) | null = null;
   /**
-   * Action key press. Presses made while input is locked are dropped on purpose: the press that
-   * dismisses the last dialogue state must not start the same NPC's event again.
+   * Key presses. Presses made while input is locked are dropped on purpose: the press that dismisses the last
+   * dialogue must not start the same NPC's event again.
    */
   private readonly onAction = () => {
     this.requestAction();
+    this.queueInput("action");
   };
+  private readonly onCancel = () => this.queueInput("cancel");
   private attached = false;
 
   constructor(runtime: EventRuntime, tileSize: number = GAME_CONSTANTS.TILE_SIZE) {
@@ -95,129 +151,248 @@ export class TriggerSystem extends System {
     this.tileSize = tileSize;
   }
 
-  /** Listens for the action key (INPUT_ACTION). Taps call `tryActionAt` / `requestAction` themselves. */
+  /** Listens for the action and cancel keys. Taps call `tryActionAt` / `requestAction` themselves. */
   public attach(): void {
     if (this.attached) return;
     this.attached = true;
     EventBus.on(Events.INPUT_ACTION, this.onAction);
+    EventBus.on(Events.INPUT_CANCEL, this.onCancel);
   }
 
   public detach(): void {
     if (!this.attached) return;
     this.attached = false;
     EventBus.off(Events.INPUT_ACTION, this.onAction);
+    EventBus.off(Events.INPUT_CANCEL, this.onCancel);
   }
 
   public destroy(): void {
     this.detach();
   }
 
-  /** The line of sight of `playerNear` states stops at tiles this says are blocked (never the two end tiles). */
+  /** The line of sight of On Near stops at tiles this says are blocked (never the two end tiles). */
   public setSightBlocker(fn: ((col: number, row: number, ignore: Entity) => boolean) | null): void {
     this.sightBlocked = fn;
   }
 
-  /** Queues an action press; it is handled at the next update (never inside the key event). */
+  /** Queues an action press for On Interact; it is handled at the next update (never inside the key event). */
   public requestAction(): void {
     if (gameState.isInputLocked || this.runtime.isBlocking) return;
     this.actionQueued = true;
   }
 
-  /** Forget where the player stands (call after a map load or a same-map warp so the spawn tile does not fire). */
+  /** Queues a key press for On Input (handled at the next update). */
+  public queueInput(input: InputKey): void {
+    if (gameState.isInputLocked || this.runtime.isBlocking) return;
+    if (!this.inputs.includes(input)) this.inputs.push(input);
+  }
+
+  /** Forget where the bodies stand (call after a map load or a same-map warp so the spawn tile does not fire). */
   public resetTouchState(world: World): void {
-    this.lastPlayerTile = null;
-    this.pendingEnter = null;
-    this.moverTiles.clear();
+    this.bodyTiles.clear();
+    this.pendingEnters = [];
+    this.bumps.clear();
     this.actionQueued = false;
-    const player = this.findPlayer(world);
-    if (player !== undefined) this.lastPlayerTile = this.settledTile(world, player);
+    this.inputs = [];
+    for (const body of this.bodies(world)) this.bodyTiles.set(body, this.settledTile(world, body));
   }
 
   /**
-   * A map was loaded (call after `EventRuntime.onMapLoaded`): everything started per map begins afresh, and
-   * the `mapEnter` states that are active now will run.
+   * A map was loaded (call after `EventRuntime.onMapLoaded`): everything started per map begins afresh, and the On Map
+   * Enter nodes of the states that are active now will run.
    */
   public onMapEntered(world: World): void {
     this.activated.clear();
-    this.timers.clear();
-    this.near.clear();
     this.repeatRestarts.clear();
-    this.mapEnterPending = [];
+    this.timers.clear();
+    this.inside.clear();
+    this.near.clear();
+    this.gameStates.clear();
     this.signalPending = [];
+    this.index = null;
     this.runtime.takeSignals(); // signals of the old map are not heard here
-    for (const [entity, ev] of world.view(EventComponent)) {
-      const state = ev.activeState >= 0 ? ev.states[ev.activeState] : undefined;
-      if (state?.trigger === "mapEnter") this.mapEnterPending.push({ entity, state });
-    }
+    this.mapEnterPending = this.collect(world, "onMapEnter");
   }
 
   public onEntityDestroyed(_world: World, entity: Entity): void {
     this.runtime.cancel(entity);
-    this.moverTiles.delete(entity);
-    this.activated.delete(entity);
-    this.timers.delete(entity);
-    this.near.delete(entity);
-    this.repeatRestarts.delete(entity);
-    this.signalPending = this.signalPending.filter((p) => p.entity !== entity);
+    this.bodyTiles.delete(entity);
+    this.bumps.delete(entity);
+    const mine = `${entity}:`;
+    for (const map of [this.activated, this.repeatRestarts, this.timers, this.near, this.gameStates]) {
+      for (const k of [...map.keys()]) if (k.startsWith(mine)) map.delete(k);
+    }
+    for (const k of [...this.inside.keys()]) if (k.startsWith(mine) || k.endsWith(`:${entity}`)) this.inside.delete(k);
+    this.signalPending = this.signalPending.filter((p) => p.entity !== entity && p.other !== entity);
+    this.mapEnterPending = this.mapEnterPending.filter((p) => p.entity !== entity);
+    this.pendingEnters = this.pendingEnters.filter((p) => p.body !== entity);
   }
 
   public update(world: World, delta: number): void {
     this.runtime.update(delta);
+    this.index = null;
 
     const player = this.findPlayer(world);
     if (player === undefined) return;
 
     this.cancelStaleBackground(world);
     this.startMapEnter(world);
-    this.startOnActive(world);
+    this.startActivated(world);
     this.startTimers(world, delta);
-    this.checkPlayerTile(world, player);
-    this.checkPlayerNear(world, player);
-    this.checkMovers(world, player);
+    this.checkGameState(world);
+    this.checkBodies(world);
+    this.checkWhileInside(world, delta);
+    this.checkNear(world, player);
+    this.checkBumps(world);
+    this.checkAnimations(world);
     this.startSignals(world);
 
     if (this.actionQueued) {
       this.actionQueued = false;
       if (!gameState.isInputLocked && !this.runtime.isBlocking) this.tryAction(world, player);
     }
+    this.startInputs(world, player);
+  }
+
+  /**
+   * Starts the event nodes of `type` in the active states (a plugin's own event node, `myPlugin.onSomething`): of one
+   * entity or of all, the ones `accept` takes, by priority. Returns how many started. A plugin's game part decides when.
+   */
+  public fire(world: World, type: string, options: FireOptions = {}): number {
+    let n = 0;
+    const found = this.collect(world, type).filter((m) => (options.entity === undefined || m.entity === options.entity) && (!options.accept || options.accept(m.node)));
+    for (const m of this.byPriority(found)) if (this.start({ ...m, ...(options.other !== undefined ? { other: options.other } : {}) })) n++;
+    return n;
+  }
+
+  // ── the active event nodes ────────────────────────────────────────────────────────────────────
+
+  /** The active states' event nodes of `type` (fresh: not the per-update index). */
+  private collect(world: World, type: string): Match[] {
+    const out: Match[] = [];
+    for (const [entity, ev] of world.view(EventComponent)) {
+      if (ev.activeState < 0) continue;
+      for (const node of ev.entriesOf(ev.activeState, type)) out.push({ entity, index: ev.activeState, state: ev.states[ev.activeState], node, dist: 0 });
+    }
+    return out;
+  }
+
+  /** The active states' event nodes of `type`, from the index built once per update (states change only in `runtime.update`). */
+  private entries(world: World, type: string): readonly Match[] {
+    if (!this.index) {
+      const index = new Map<string, Match[]>();
+      for (const [entity, ev] of world.view(EventComponent)) {
+        if (ev.activeState < 0) continue;
+        const state = ev.states[ev.activeState];
+        for (const node of ev.entriesOf(ev.activeState)) {
+          let list = index.get(node.type);
+          if (!list) index.set(node.type, (list = []));
+          list.push({ entity, index: ev.activeState, state, node, dist: 0 });
+        }
+      }
+      this.index = index;
+    }
+    return this.index.get(type) ?? [];
+  }
+
+  private start(m: Match, faceTarget?: Entity): boolean {
+    return (
+      this.runtime.start(m.entity, m.index, m.node, {
+        ...(m.other !== undefined ? { other: m.other } : {}),
+        ...(faceTarget !== undefined ? { faceTarget } : {}),
+      }) !== null
+    );
+  }
+
+  /** Starts the best of `matches` (highest priority, then nearest, then the order given); one press starts one event node. */
+  private startFirst(matches: Match[], faceTarget?: Entity): boolean {
+    for (const m of this.byPriority(matches)) if (this.start(m, faceTarget)) return true;
+    return false;
+  }
+
+  /** Starts every one of `matches` that can (a blocking one keeps the other blocking ones out, a background one does not). */
+  private startAll(matches: Match[]): boolean {
+    let any = false;
+    for (const m of this.byPriority(matches)) if (this.start(m)) any = true;
+    return any;
+  }
+
+  private byPriority(matches: readonly Match[]): Match[] {
+    return [...matches].sort((a, b) => entryPriority(b.node) - entryPriority(a.node) || a.dist - b.dist);
+  }
+
+  private running(m: Match): boolean {
+    return this.runtime.isRunning(m.entity, m.node.id);
+  }
+
+  /** Whether the node's Areas (the one it names, or all of them) cover the tile. Without an Area nothing does. */
+  private covers(world: World, m: Match, tile: Tile): boolean {
+    const area = world.getComponent(m.entity, AreaComponent);
+    const t = world.getComponent(m.entity, TransformComponent);
+    return !!area && !!t && areaCovers(area, t, entryArea(m.node), tile, this.tileSize);
+  }
+
+  /** Whether `body` is someone the node's `who` counts (never the node's own entity). */
+  private counts(world: World, node: GraphNode, body: Entity, self: Entity): boolean {
+    if (body === self) return false;
+    const isPlayer = world.hasComponent(body, PlayerControlComponent);
+    switch (entryWho(node)) {
+      case "player":
+        return isPlayer;
+      case "character":
+        return !isPlayer;
+      case "any":
+        return true;
+      case "group": {
+        const group = entryGroup(node);
+        return group !== "" && (world.getComponent(body, GroupsComponent)?.has(group) ?? false);
+      }
+    }
   }
 
   // ── interact ──────────────────────────────────────────────────────────────────────────────────
 
-  /** Runs the action press now. Returns true when an event started. */
+  /** Runs the action press now. Returns true when an event node started. */
   public tryAction(world: World, player: Entity): boolean {
+    const nodes = this.entries(world, "onInteract");
+    if (nodes.length === 0) return false;
     const here = this.aheadTile(world, player);
-    const facing = this.playerFacing(world, player);
+    const facing = this.facingOf(world, player);
     const matches: Match[] = [];
-    const seen = new Set<Entity>();
-    const collect = (tile: Tile, dist: number, inFront: boolean) => {
-      for (const m of this.findAt(world, tile, "interact", dist, (s) => dist <= stateRange(s) && (inFront || !s.mustFace))) {
-        if (seen.has(m.entity)) continue;
-        seen.add(m.entity);
-        matches.push(m);
+    const seen = new Set<string>();
+    const look = (tile: Tile, dist: number, inFront: boolean) => {
+      for (const m of nodes) {
+        const k = nodeKey(m.entity, m.node);
+        if (seen.has(k) || m.entity === player || dist > entryRange(m.node)) continue;
+        if (!inFront && m.node.params.mustFace === true) continue;
+        const side = str(m.node.params.side);
+        if (side && (!inFront || dist === 0 || facing !== FACING_FROM_SIDE[side])) continue;
+        if (this.running(m) || !this.covers(world, m, tile)) continue;
+        seen.add(k);
+        matches.push({ ...m, dist, other: player });
       }
     };
-    collect(here, 0, true);
-    for (let k = 1; k <= MAX_TRIGGER_RANGE; k++) {
-      collect({ col: here.col + OFFSETS[facing].dc * k, row: here.row + OFFSETS[facing].dr * k }, k, true);
-    }
-    for (const f of FACINGS) collect({ col: here.col + OFFSETS[f].dc, row: here.row + OFFSETS[f].dr }, 1, false);
+    look(here, 0, true);
+    for (let k = 1; k <= MAX_TRIGGER_RANGE; k++) look({ col: here.col + OFFSETS[facing].dc * k, row: here.row + OFFSETS[facing].dr * k }, k, true);
+    for (const f of FACINGS) look({ col: here.col + OFFSETS[f].dc, row: here.row + OFFSETS[f].dr }, 1, false);
     return this.startFirst(matches, player);
   }
 
   /**
-   * Tap / click on a tile: turns the player towards it and triggers an `interact` event covering it (or
-   * next to it) when the player is within 3 tiles; returns true when an event started.
+   * Tap / click on a tile: turns the player towards it and starts an On Interact whose Areas cover it (or a tile next
+   * to it) when the player is within 3 tiles; returns true when an event node started.
    */
   public tryActionAt(world: World, player: Entity, tile: Tile): boolean {
     if (gameState.isInputLocked || this.runtime.isBlocking) return false;
+    this.index = null;
     const here = this.aheadTile(world, player);
     const dist = Math.abs(here.col - tile.col) + Math.abs(here.row - tile.row);
     if (dist > 3) return false;
 
+    const at = (t: Tile) => this.entries(world, "onInteract").filter((m) => m.entity !== player && !this.running(m) && this.covers(world, m, t));
     let target: Tile | null = null;
     for (const t of [tile, ...FACINGS.map((f) => ({ col: tile.col + OFFSETS[f].dc, row: tile.row + OFFSETS[f].dr }))]) {
-      if (this.findAt(world, t, "interact").length > 0) {
+      if (at(t).length > 0) {
         target = t;
         break;
       }
@@ -230,190 +405,234 @@ export class TriggerSystem extends System {
       const facing: Facing = Math.abs(dc) >= Math.abs(dr) ? (dc > 0 ? "right" : "left") : dr > 0 ? "down" : "up";
       this.runtime.ops.setFacing(player, facing);
     }
-    return this.startFirst(this.findAt(world, target, "interact"), player);
+    return this.startFirst(at(target).map((m) => ({ ...m, other: player })), player);
   }
 
-  /** Starts the best of `matches` (highest priority, then nearest, then the order given); one press starts one event. */
-  private startFirst(matches: Match[], player: Entity): boolean {
-    for (const m of this.byPriority(matches)) {
-      if (this.runtime.start(m.entity, m.index, { blocking: m.state.blocks, faceTarget: player })) return true;
-    }
-    return false;
-  }
+  // ── state-bound: activated / timer / map enter / game state ───────────────────────────────────
 
-  /** Starts every event of `matches` that can (a blocking one keeps the others waiting out, a background one does not). */
-  private startAll(matches: Match[]): boolean {
-    let any = false;
-    for (const m of this.byPriority(matches)) {
-      if (this.runtime.start(m.entity, m.index, { blocking: m.state.blocks })) any = true;
-    }
-    return any;
-  }
-
-  private byPriority(matches: Match[]): Match[] {
-    return [...matches].sort((a, b) => statePriority(b.state) - statePriority(a.state) || a.dist - b.dist);
-  }
-
-  /** Events whose active state has `trigger` and whose footprint covers `tile` (and that `accept`, when given). */
-  private findAt(world: World, tile: Tile, trigger: EventTrigger, dist = 0, accept?: (state: EventState) => boolean): Match[] {
-    const out: Match[] = [];
-    for (const [entity, ev, transform] of world.view(EventComponent, TransformComponent)) {
-      if (ev.activeState < 0) continue;
-      const state = ev.states[ev.activeState];
-      if (state.trigger !== trigger || (accept && !accept(state))) continue;
-      if (this.runtime.isRunning(entity)) continue;
-      if (triggerCovers(world, entity, transform, tile, this.tileSize)) out.push({ entity, index: ev.activeState, state, dist });
-    }
-    return out;
-  }
-
-  // ── onActive / timer / mapEnter ───────────────────────────────────────────────────────────────
-
-  /** Background runs of `onActive` and `timer` states stop when their state is no longer the active one. */
+  /** Background runs of On Activated, On Timer and While Inside stop when their state is no longer the active one. */
   private cancelStaleBackground(world: World): void {
-    for (const [entity, ev] of world.view(EventComponent)) {
-      const run = this.runtime.getRunning(entity);
-      if (!run || run.blocking) continue;
-      if (run.state.trigger !== "onActive" && run.state.trigger !== "timer") continue;
-      if (ev.activeState < 0 || ev.states[ev.activeState] !== run.state) this.runtime.cancel(entity);
+    if (this.runtime.runningCount === 0) return;
+    for (const run of this.runtime.allRuns()) {
+      if (run.blocking || !STOPS_WITH_STATE.has(run.entry.type)) continue;
+      const ev = world.getComponent(run.entity, EventComponent);
+      if (!ev || ev.activeState < 0 || ev.states[ev.activeState] !== run.state) this.runtime.cancel(run.entity, run.entry.id);
     }
   }
 
   private startMapEnter(world: World): void {
     if (this.mapEnterPending.length === 0) return;
-    const waiting: Array<{ entity: Entity; state: EventState }> = [];
+    const waiting: Match[] = [];
     for (const p of this.mapEnterPending) {
       const ev = world.getComponent(p.entity, EventComponent);
       if (!ev || ev.activeState < 0 || ev.states[ev.activeState] !== p.state) continue; // gone or changed state: skip
-      if (this.runtime.isRunning(p.entity) || (p.state.blocks && this.runtime.isBlocking)) {
-        waiting.push(p);
-        continue;
-      }
-      if (!this.runtime.start(p.entity, ev.activeState, { blocking: p.state.blocks })) waiting.push(p);
+      if (this.running(p) || (entryBlocks(p.node) && this.runtime.isBlocking) || !this.start(p)) waiting.push(p);
     }
     this.mapEnterPending = waiting;
   }
 
-  private startOnActive(world: World): void {
-    for (const [entity, ev] of world.view(EventComponent)) {
-      const state = ev.activeState >= 0 ? ev.states[ev.activeState] : undefined;
-      if (!state || state.trigger !== "onActive") {
-        this.activated.delete(entity);
-        this.repeatRestarts.delete(entity);
-        continue;
-      }
-      if (this.activated.get(entity) === state && !state.repeat) continue;
-      if (this.runtime.isRunning(entity)) continue;
-      if (state.blocks && this.runtime.isBlocking) continue;
-      if (state.blocks && state.repeat) {
-        const n = (this.repeatRestarts.get(entity) ?? 0) + 1;
-        this.repeatRestarts.set(entity, n);
+  private startActivated(world: World): void {
+    const seen = new Set<string>();
+    for (const m of this.entries(world, "onActivated")) {
+      const k = nodeKey(m.entity, m.node);
+      seen.add(k);
+      const repeat = m.node.params.repeat === true;
+      if (this.activated.get(k) === m.state && !repeat) continue;
+      if (this.running(m)) continue;
+      const blocks = entryBlocks(m.node);
+      if (blocks && this.runtime.isBlocking) continue;
+      if (blocks && repeat) {
+        const n = (this.repeatRestarts.get(k) ?? 0) + 1;
+        this.repeatRestarts.set(k, n);
         if (n === REPEAT_WARN_AFTER) {
-          this.runtime.warn(`[Event] a repeating state keeps restarting (${n} times); it should switch itself off (switch / self switch)`);
+          this.runtime.warn(`[Event] a repeating event node keeps restarting (${n} times); it should switch itself off (switch / self switch)`);
         }
       }
-      if (this.runtime.start(entity, ev.activeState, { blocking: state.blocks })) this.activated.set(entity, state);
+      if (this.start(m)) this.activated.set(k, m.state);
     }
+    forgetUnseen(this.activated, seen);
+    forgetUnseen(this.repeatRestarts, seen);
   }
 
   private startTimers(world: World, delta: number): void {
-    for (const [entity, ev] of world.view(EventComponent)) {
-      const state = ev.activeState >= 0 ? ev.states[ev.activeState] : undefined;
-      if (!state || state.trigger !== "timer") {
-        this.timers.delete(entity);
+    const seen = new Set<string>();
+    for (const m of this.entries(world, "onTimer")) {
+      const k = nodeKey(m.entity, m.node);
+      seen.add(k);
+      let rec = this.timers.get(k);
+      if (!rec || rec.state !== m.state) {
+        rec = { state: m.state, elapsed: 0, done: false };
+        this.timers.set(k, rec);
+      }
+      if (rec.done) continue;
+      const interval = entryInterval(m.node);
+      rec.elapsed = Math.min(interval, rec.elapsed + delta / 1000); // no burst of runs after a long wait
+      if (rec.elapsed < interval || this.running(m)) continue;
+      if (entryBlocks(m.node) && this.runtime.isBlocking) continue;
+      if (this.start(m)) {
+        rec.elapsed = 0;
+        if (m.node.params.repeat === false) rec.done = true;
+      }
+    }
+    forgetUnseen(this.timers, seen);
+  }
+
+  /** On Game State: the node's conditions hold now and did not before (seen first while they hold: no run). */
+  private checkGameState(world: World): void {
+    const seen = new Set<string>();
+    for (const m of this.entries(world, "onGameState")) {
+      const k = nodeKey(m.entity, m.node);
+      seen.add(k);
+      const conditions = Array.isArray(m.node.params.conditions) ? (m.node.params.conditions as Condition[]) : [];
+      const holds = conditions.length > 0 && evaluateConditions(conditions, this.runtime.states.conditionContext(m.entity));
+      const rec = this.gameStates.get(k);
+      if (!rec || rec.state !== m.state) {
+        this.gameStates.set(k, { state: m.state, holds, pending: false });
         continue;
       }
-      let rec = this.timers.get(entity);
-      if (!rec || rec.state !== state) {
-        rec = { state, elapsed: 0 };
-        this.timers.set(entity, rec);
+      if (holds && !rec.holds) rec.pending = true;
+      rec.holds = holds;
+      if (!holds) rec.pending = false;
+      if (!rec.pending || this.running(m) || (entryBlocks(m.node) && this.runtime.isBlocking)) continue;
+      if (this.start(m)) rec.pending = false;
+    }
+    forgetUnseen(this.gameStates, seen);
+  }
+
+  // ── bodies: enter / exit / while inside / bump ────────────────────────────────────────────────
+
+  /** Everything that walks: the player and the characters. */
+  private bodies(world: World): Entity[] {
+    const out = new Set<Entity>();
+    for (const e of world.query(GridMovementComponent)) if (world.hasComponent(e, TransformComponent)) out.add(e);
+    for (const e of world.query(FreeMovementComponent)) if (world.hasComponent(e, TransformComponent)) out.add(e);
+    return [...out];
+  }
+
+  /** Bodies that changed tile since the last look: Areas they left and entered send signals and start their nodes. */
+  private checkBodies(world: World): void {
+    if (this.pendingEnters.length > 0 && !this.runtime.isBlocking) {
+      const pending = this.pendingEnters;
+      this.pendingEnters = [];
+      for (const p of pending) this.startAll(this.crossing(world, "onEnter", p.body, p.from, p.to));
+    }
+    for (const body of this.bodies(world)) {
+      const tile = this.settledTile(world, body);
+      const prev = this.bodyTiles.get(body);
+      if (prev && prev.col === tile.col && prev.row === tile.row) continue;
+      if (!prev) {
+        this.bodyTiles.set(body, tile); // first seen: where it stands does not count as stepping in
+        continue;
       }
-      const interval = stateInterval(state);
-      rec.elapsed = Math.min(interval, rec.elapsed + delta / 1000); // no burst of runs after a long wait
-      if (rec.elapsed < interval) continue;
-      if (this.runtime.isRunning(entity) || (state.blocks && this.runtime.isBlocking)) continue;
-      if (this.runtime.start(entity, ev.activeState, { blocking: state.blocks })) rec.elapsed = 0;
+      if (this.runtime.isBlocking) continue; // handled once the running cutscene has ended
+      this.bodyTiles.set(body, tile);
+      this.sendBodySignals(world, body, prev, tile);
+      this.startAll(this.crossing(world, "onExit", body, prev, tile));
+      if (this.runtime.isBlocking) this.pendingEnters.push({ body, from: prev, to: tile }); // an exit runs: enter after it
+      else this.startAll(this.crossing(world, "onEnter", body, prev, tile));
     }
   }
 
-  // ── player enter / leave / bump ───────────────────────────────────────────────────────────────
+  /** On Enter (`to` inside, `from` not) or On Exit (the other way round) nodes that `body` sets off by its step. */
+  private crossing(world: World, type: "onEnter" | "onExit", body: Entity, from: Tile, to: Tile): Match[] {
+    const [inside, outside] = type === "onEnter" ? [to, from] : [from, to];
+    return this.entries(world, type)
+      .filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.covers(world, m, inside) && !this.covers(world, m, outside))
+      .map((m) => ({ ...m, other: body }));
+  }
 
-  private checkPlayerTile(world: World, player: Entity): void {
-    const tile = this.settledTile(world, player);
-
-    if (this.pendingEnter && !this.runtime.isBlocking) {
-      const entered = this.pendingEnter;
-      this.pendingEnter = null;
-      this.startAll(this.findAt(world, entered, "playerEnter"));
+  private checkWhileInside(world: World, delta: number): void {
+    const nodes = this.entries(world, "whileInside");
+    if (nodes.length === 0 && this.inside.size === 0) return;
+    const seen = new Set<string>();
+    const bodies = nodes.length > 0 ? this.bodies(world) : [];
+    for (const m of nodes) {
+      const interval = entryInterval(m.node);
+      for (const body of bodies) {
+        const tile = this.bodyTiles.get(body);
+        if (!tile || !this.counts(world, m.node, body, m.entity) || !this.covers(world, m, tile)) continue;
+        const k = `${nodeKey(m.entity, m.node)}:${body}`;
+        seen.add(k);
+        let rec = this.inside.get(k);
+        if (!rec || rec.state !== m.state) {
+          rec = { state: m.state, elapsed: interval }; // it runs as soon as someone is inside
+          this.inside.set(k, rec);
+        } else {
+          rec.elapsed = Math.min(interval, rec.elapsed + delta / 1000);
+        }
+        if (rec.elapsed < interval || this.running(m)) continue;
+        if (entryBlocks(m.node) && this.runtime.isBlocking) continue;
+        if (this.start({ ...m, other: body })) rec.elapsed = 0;
+      }
     }
+    forgetUnseen(this.inside, seen);
+  }
 
-    const last = this.lastPlayerTile;
-    if (!last || last.col !== tile.col || last.row !== tile.row) {
-      if (this.runtime.isBlocking) return; // retried once the running event ended
-      this.lastPlayerTile = tile;
-      if (last) this.sendBodySignals(world, player, last, tile);
-      if (last) this.startAll(this.leaving(world, last, tile, "playerLeave"));
-      if (this.runtime.isBlocking) this.pendingEnter = tile; // a leave event is running: enter after it
-      else this.startAll(this.findAt(world, tile, "playerEnter"));
-      return;
-    }
-
-    // Bump: walking into a solid trigger that blocks the way.
-    const grid = world.getComponent(player, GridMovementComponent);
-    if (!grid || grid.isMoving || !grid.pendingDirection || grid.holdDuration <= grid.moveThreshold) return;
-    if (gameState.isInputLocked || this.runtime.isBlocking) return;
-    const o = OFFSETS[grid.pendingDirection];
-    const next = { col: tile.col + o.dc, row: tile.row + o.dr };
-    for (const m of this.byPriority(this.findAt(world, next, "playerEnter"))) {
-      const solid = world.getComponent(m.entity, ColliderComponent)?.isSolid ?? false;
-      if (!solid) continue; // walkable triggers fire on arrival instead
-      if (this.runtime.start(m.entity, m.index, { blocking: m.state.blocks })) return;
+  /** On Bump: a body tried to step into a tile of an entity's solid body (once per push; again after it let go). */
+  private checkBumps(world: World): void {
+    const nodes = this.entries(world, "onBump");
+    for (const body of this.bodies(world)) {
+      const bumped = world.getComponent(body, GridMovementComponent)?.bumped ?? world.getComponent(body, FreeMovementComponent)?.bumped ?? null;
+      if (!bumped) {
+        this.bumps.delete(body);
+        continue;
+      }
+      const k = `${bumped.col},${bumped.row}`;
+      if (this.bumps.get(body) === k) continue;
+      const found = nodes.filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.bodyCovers(world, m.entity, bumped));
+      // Nothing to start, or it started: this push is done. Refused (a cutscene runs): tried again next frame.
+      if (found.length === 0 || this.startFirst(found.map((m) => ({ ...m, other: body })))) this.bumps.set(body, k);
     }
   }
 
-  /** `trigger` events that covered `from` and no longer cover `to`. */
-  private leaving(world: World, from: Tile, to: Tile, trigger: "playerLeave" | "eventLeave", self?: Entity): Match[] {
-    return this.findAt(world, from, trigger).filter((m) => {
-      if (m.entity === self) return false;
-      const t = world.getComponent(m.entity, TransformComponent);
-      return !t || !triggerCovers(world, m.entity, t, to, this.tileSize);
-    });
+  /** Whether the entity's solid body (its Collider) covers the tile. */
+  private bodyCovers(world: World, entity: Entity, tile: Tile): boolean {
+    const collider = world.getComponent(entity, ColliderComponent);
+    const t = world.getComponent(entity, TransformComponent);
+    return !!collider && collider.isSolid && !!t && coversTile(footprint(t, collider, this.tileSize), tile);
   }
 
   // ── player near ───────────────────────────────────────────────────────────────────────────────
 
-  private checkPlayerNear(world: World, player: Entity): void {
+  private checkNear(world: World, player: Entity): void {
+    const nodes = this.entries(world, "onNear");
+    if (nodes.length === 0 && this.near.size === 0) return;
     const tile = this.settledTile(world, player);
-    for (const [entity, ev, transform] of world.view(EventComponent, TransformComponent)) {
-      const state = ev.activeState >= 0 ? ev.states[ev.activeState] : undefined;
-      if (!state || state.trigger !== "playerNear") {
-        this.near.delete(entity);
+    const seen = new Set<string>();
+    for (const m of nodes) {
+      const k = nodeKey(m.entity, m.node);
+      seen.add(k);
+      let rec = this.near.get(k);
+      if (!rec || rec.state !== m.state) {
+        rec = { state: m.state, inside: false };
+        this.near.set(k, rec);
+      }
+      const area = world.getComponent(m.entity, AreaComponent);
+      const transform = world.getComponent(m.entity, TransformComponent);
+      if (!area || !transform || m.entity === player) {
+        rec.inside = false;
         continue;
       }
-      let rec = this.near.get(entity);
-      if (!rec || rec.state !== state) {
-        rec = { state, inside: false };
-        this.near.set(entity, rec);
-      }
-      const area = footprint(transform, triggerArea(world, entity), this.tileSize);
-      const dist = Math.max(area.minCol - tile.col, 0, tile.col - area.maxCol, area.minRow - tile.row, 0, tile.row - area.maxRow);
-      const inside = dist <= stateRange(state) && (!state.lineOfSight || this.canSee(entity, area, tile));
+      const box = footprint(transform, area, this.tileSize);
+      const dist = Math.max(box.minCol - tile.col, 0, tile.col - box.maxCol, box.minRow - tile.row, 0, tile.row - box.maxRow);
+      const inside = dist <= entryRange(m.node) && (m.node.params.lineOfSight !== true || this.canSee(m.entity, box, tile));
       if (!inside) {
         rec.inside = false;
         continue;
       }
       if (rec.inside) continue;
-      if (this.runtime.isRunning(entity)) {
+      if (this.running(m)) {
         rec.inside = true; // already reacting: do not start it again for the same approach
         continue;
       }
-      if (state.blocks && this.runtime.isBlocking) continue; // retried next frame
-      if (this.runtime.start(entity, ev.activeState, { blocking: state.blocks })) rec.inside = true;
+      if (entryBlocks(m.node) && this.runtime.isBlocking) continue; // tried again next frame
+      if (this.start({ ...m, other: player })) rec.inside = true;
     }
+    forgetUnseen(this.near, seen);
   }
 
-  /** A straight line of tiles from the player to the nearest tile of the event meets nothing that blocks sight. */
-  private canSee(entity: Entity, area: { minCol: number; maxCol: number; minRow: number; maxRow: number }, from: Tile): boolean {
+  /** A straight line of tiles from the player to the nearest tile of the box meets nothing that blocks sight. */
+  private canSee(entity: Entity, area: TileRange, from: Tile): boolean {
     const blocked = this.sightBlocked;
     if (!blocked) return true;
     const to = { col: Math.min(Math.max(from.col, area.minCol), area.maxCol), row: Math.min(Math.max(from.row, area.minRow), area.maxRow) };
@@ -426,136 +645,145 @@ export class TriggerSystem extends System {
     return true;
   }
 
-  // ── other characters entering / leaving ───────────────────────────────────────────────────────
+  // ── input / animation ─────────────────────────────────────────────────────────────────────────
 
-  private checkMovers(world: World, player: Entity): void {
-    const active = (trigger: EventTrigger) => world.view(EventComponent).filter(([, ev]) => ev.activeState >= 0 && ev.states[ev.activeState].trigger === trigger);
-    const enterers = active("eventEnter");
-    const leavers = active("eventLeave");
-    for (const [entity, transform, grid] of world.view(TransformComponent, GridMovementComponent)) {
-      if (entity === player || grid.isMoving) continue;
-      const tile = tileOfAnchor(transform.x, transform.y, this.tileSize);
-      const prev = this.moverTiles.get(entity);
-      if (prev && prev.col === tile.col && prev.row === tile.row) continue;
-      this.moverTiles.set(entity, tile);
-      if (prev) this.sendBodySignals(world, entity, prev, tile);
-      if (!prev || (enterers.length === 0 && leavers.length === 0) || this.runtime.isBlocking) continue;
-      if (leavers.length > 0) this.startAll(this.leaving(world, prev, tile, "eventLeave", entity));
-      if (enterers.length > 0 && !this.runtime.isBlocking) {
-        this.startAll(this.findAt(world, tile, "eventEnter").filter((m) => m.entity !== entity));
+  private startInputs(world: World, player: Entity): void {
+    if (this.inputs.length === 0) return;
+    const inputs = this.inputs;
+    this.inputs = [];
+    for (const input of inputs) {
+      const found = this.entries(world, "onInput").filter((m) => (m.node.params.input === "cancel" ? "cancel" : "action") === input && !this.running(m));
+      this.startAll(found.map((m) => ({ ...m, other: player })));
+    }
+  }
+
+  /** On Animation: the marks each sprite left since the last update (frames shown, clips finished). */
+  private checkAnimations(world: World): void {
+    for (const [entity, animator] of world.view(AnimatorComponent)) {
+      if (animator.marks.length === 0) continue;
+      const marks = animator.marks;
+      animator.marks = [];
+      const ev = world.getComponent(entity, EventComponent);
+      if (!ev || ev.activeState < 0) continue;
+      const nodes = ev.entriesOf(ev.activeState, "onAnimation");
+      if (nodes.length === 0) continue;
+      const state = ev.states[ev.activeState];
+      for (const mark of marks) {
+        for (const node of nodes) {
+          const clip = str(node.params.clip);
+          if (clip && clip !== mark.clip) continue;
+          const when = node.params.when === "frame" ? "frame" : "finished";
+          if (when !== mark.kind || (when === "frame" && mark.frame !== num(node.params.frame, 0))) continue;
+          this.start({ entity, index: ev.activeState, state, node, dist: 0 });
+        }
       }
     }
   }
 
   // ── signals ───────────────────────────────────────────────────────────────────────────────────
 
-  /** Names that active `signal` states listen to right now (empty: nothing listens, nothing to look for). */
+  /** Names that active On Signal nodes listen to right now (empty: nothing listens, nothing to look for). */
   private listenedSignals(world: World): Set<string> {
     const out = new Set<string>();
-    for (const [, ev] of world.view(EventComponent)) {
-      const state = ev.activeState >= 0 ? ev.states[ev.activeState] : undefined;
-      if (state?.trigger === "signal" && state.signal) out.add(state.signal);
+    for (const m of this.entries(world, "onSignal")) {
+      const name = signalOfNode(m.node);
+      if (name) out.add(name);
     }
     return out;
   }
 
   /**
-   * A body (the player or another character) moved from tile `from` to `to`: every other entity with an Area whose
-   * box covers one of them and not the other sends `body_entered` / `body_exited`. An entity whose Areas are listed (tiles
-   * and shapes, or several) sends them once per Area that was entered or left, saying which Area. Only looked at while
-   * something listens.
+   * A body moved from tile `from` to `to`: every other entity with an Area that covers one of them and not the other
+   * sends `body_entered` / `body_exited`, once per Area entered or left when its Areas are listed (saying which one).
+   * Only looked at while something listens.
    */
   private sendBodySignals(world: World, body: Entity, from: Tile, to: Tile): void {
     const listened = this.listenedSignals(world);
     if (!listened.has("body_entered") && !listened.has("body_exited")) return;
-    for (const [entity, transform] of world.view(TransformComponent)) {
-      if (entity === body || !this.hasArea(world, entity)) continue;
-      const areas = listedAreas(world, entity);
-      if (areas.length > 0) {
-        for (const a of areas) {
+    for (const [entity, area, transform] of world.view(AreaComponent, TransformComponent)) {
+      if (entity === body) continue;
+      if (area.areas.length > 0) {
+        for (const a of area.areas) {
           const was = areaCoversTile(a, transform.x, transform.y, from.col, from.row, this.tileSize);
           const is = areaCoversTile(a, transform.x, transform.y, to.col, to.row, this.tileSize);
-          if (is && !was) this.runtime.sendSignal(entity, "body_entered", a.id);
-          else if (was && !is) this.runtime.sendSignal(entity, "body_exited", a.id);
+          if (is && !was) this.runtime.sendSignal(entity, "body_entered", a.id, body);
+          else if (was && !is) this.runtime.sendSignal(entity, "body_exited", a.id, body);
         }
         continue;
       }
-      const box = footprint(transform, triggerArea(world, entity), this.tileSize);
+      const box = footprint(transform, area, this.tileSize);
       const was = coversTile(box, from);
       const is = coversTile(box, to);
-      if (is && !was) this.runtime.sendSignal(entity, "body_entered");
-      else if (was && !is) this.runtime.sendSignal(entity, "body_exited");
+      if (is && !was) this.runtime.sendSignal(entity, "body_entered", undefined, body);
+      else if (was && !is) this.runtime.sendSignal(entity, "body_exited", undefined, body);
     }
   }
 
-  /** An Area, or a Collider that is not solid (what an Area node alone exports as): where body signals come from. */
-  private hasArea(world: World, entity: Entity): boolean {
-    if (world.hasComponent(entity, AreaComponent)) return true;
-    const collider = world.getComponent(entity, ColliderComponent);
-    return !!collider && !collider.isSolid;
-  }
-
-  /** Starts the states that hear the signals sent since the last update, then the ones that were waiting. */
+  /** Starts the On Signal nodes that hear the signals sent since the last update, then the ones that were waiting. */
   private startSignals(world: World): void {
     const sent = this.runtime.takeSignals();
     if (sent.length === 0 && this.signalPending.length === 0) return;
-    const waiting: Array<{ entity: Entity; state: EventState }> = [];
-    const tryStart = (entity: Entity, state: EventState, index: number) => {
-      if (this.runtime.isRunning(entity)) return; // already busy: it misses this one
-      if (state.blocks && this.runtime.isBlocking) {
-        if (!waiting.some((w) => w.entity === entity && w.state === state)) waiting.push({ entity, state });
+    const waiting: Match[] = [];
+    const tryStart = (m: Match) => {
+      if (this.running(m)) return; // already busy: it misses this one
+      if (entryBlocks(m.node) && this.runtime.isBlocking) {
+        if (!waiting.some((w) => w.entity === m.entity && w.node === m.node)) waiting.push(m);
         return;
       }
-      this.runtime.start(entity, index, { blocking: state.blocks });
+      this.start(m);
     };
     for (const p of this.signalPending) {
       const ev = world.getComponent(p.entity, EventComponent);
-      if (ev && ev.activeState >= 0 && ev.states[ev.activeState] === p.state) tryStart(p.entity, p.state, ev.activeState);
+      if (ev && ev.activeState >= 0 && ev.states[ev.activeState] === p.state) tryStart(p);
     }
     for (const signal of sent) {
-      const hearers: Match[] = [];
-      for (const [entity, ev] of world.view(EventComponent)) {
-        const state = ev.activeState >= 0 ? ev.states[ev.activeState] : undefined;
-        if (state && stateHearsSignal(state, signal.name, signal.senderId, this.runtime.editorIdOf(entity), signal.via)) hearers.push({ entity, index: ev.activeState, state, dist: 0 });
-      }
-      for (const m of this.byPriority(hearers)) tryStart(m.entity, m.state, m.index);
+      const hearers = this.entries(world, "onSignal")
+        .filter((m) => nodeHearsSignal(m.node, signal.name, signal.senderId, this.runtime.editorIdOf(m.entity), signal.via))
+        .map((m) => ({ ...m, other: signal.cause ?? signal.sender }));
+      for (const m of this.byPriority(hearers)) tryStart(m);
     }
     this.signalPending = waiting;
   }
 
-  // ── player position helpers ───────────────────────────────────────────────────────────────────
+  // ── position helpers ──────────────────────────────────────────────────────────────────────────
 
   private findPlayer(world: World): Entity | undefined {
     return world.query(PlayerControlComponent)[0];
   }
 
-  private usesGrid(world: World, player: Entity): boolean {
-    const routed = world.getComponent(player, MoveRouteComponent)?.active ?? false;
-    return (settingsStore.tileBasedMovement || routed || !world.hasComponent(player, FreeMovementComponent)) && world.hasComponent(player, GridMovementComponent);
+  private usesGrid(world: World, entity: Entity): boolean {
+    const routed = world.getComponent(entity, MoveRouteComponent)?.active ?? false;
+    return (settingsStore.tileBasedMovement || routed || !world.hasComponent(entity, FreeMovementComponent)) && world.hasComponent(entity, GridMovementComponent);
   }
 
-  /** The tile the player is standing on; during a step it is still the tile being left. */
-  private settledTile(world: World, player: Entity): Tile {
-    const t = world.getComponent(player, TransformComponent);
+  /** The tile a body stands on; during a step it is still the tile being left. */
+  private settledTile(world: World, entity: Entity): Tile {
+    const t = world.getComponent(entity, TransformComponent);
     if (!t) return { col: 0, row: 0 };
-    const grid = world.getComponent(player, GridMovementComponent);
-    if (grid && grid.isMoving && this.usesGrid(world, player)) return tileOfAnchor(grid.startX, grid.startY, this.tileSize);
+    const grid = world.getComponent(entity, GridMovementComponent);
+    if (grid && grid.isMoving && this.usesGrid(world, entity)) return tileOfAnchor(grid.startX, grid.startY, this.tileSize);
     return tileOfAnchor(t.x, t.y, this.tileSize);
   }
 
-  /** The tile the player is standing on or about to stand on (the destination while stepping). */
-  private aheadTile(world: World, player: Entity): Tile {
-    const t = world.getComponent(player, TransformComponent);
+  /** The tile a body stands on or is about to stand on (the destination while stepping). */
+  private aheadTile(world: World, entity: Entity): Tile {
+    const t = world.getComponent(entity, TransformComponent);
     if (!t) return { col: 0, row: 0 };
-    const grid = world.getComponent(player, GridMovementComponent);
-    if (grid && grid.isMoving && this.usesGrid(world, player)) return tileOfAnchor(grid.targetX, grid.targetY, this.tileSize);
+    const grid = world.getComponent(entity, GridMovementComponent);
+    if (grid && grid.isMoving && this.usesGrid(world, entity)) return tileOfAnchor(grid.targetX, grid.targetY, this.tileSize);
     return tileOfAnchor(t.x, t.y, this.tileSize);
   }
 
-  private playerFacing(world: World, player: Entity): Facing {
-    const grid = world.getComponent(player, GridMovementComponent);
-    const free = world.getComponent(player, FreeMovementComponent);
-    if (this.usesGrid(world, player) && grid) return grid.direction;
+  private facingOf(world: World, entity: Entity): Facing {
+    const grid = world.getComponent(entity, GridMovementComponent);
+    const free = world.getComponent(entity, FreeMovementComponent);
+    if (this.usesGrid(world, entity) && grid) return grid.direction;
     return free?.direction ?? grid?.direction ?? "down";
   }
+}
+
+/** Drops the records of event nodes (or bodies) that were not looked at this update: their state is no longer active. */
+function forgetUnseen(map: Map<string, unknown>, seen: ReadonlySet<string>): void {
+  if (map.size === 0) return;
+  for (const k of [...map.keys()]) if (!seen.has(k)) map.delete(k);
 }

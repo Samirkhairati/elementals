@@ -23,7 +23,7 @@ import {
 import '@xyflow/react/dist/style.css'
 import { Copy, CopyPlus, Frame, LayoutGrid, Plus, Scissors, Trash2, Unplug } from 'lucide-react'
 import type { EventGraph, GraphIssue, SummaryContext } from '../../../../../shared/engine/types'
-import { GRAPH_START, connect, disconnect, edgesOf, extractFragment, getNode, layoutGraph, moveNode, pasteFragment, reachableFromStart } from '../../../../../shared/engine/graph'
+import { GRAPH_START, connect, disconnect, edgesOf, extractFragment, getNode, isEntryNode, layoutGraph, moveNode, pasteFragment, reachableFromEntries } from '../../../../../shared/engine/graph'
 import { cn } from '@/lib/utils'
 import { menuClass } from '@/components/ui/menuStyles'
 import { useThemeStore } from '@/store/themeStore'
@@ -132,7 +132,9 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
   )
 
   // Nodes Start does not lead to are fine (scratch space) but drawn dimmed so it is clear they never run.
-  const live = useMemo(() => reachableFromStart(graph), [graph])
+  const live = useMemo(() => reachableFromEntries(graph), [graph])
+  // A common event starts at its `start` node; a state's graph from its event nodes (offered in the palette).
+  const isCommon = useMemo(() => graph.nodes.some((n) => n.type === GRAPH_START), [graph])
 
   const flowNodes = useMemo(() => {
     const frames: FrameFlowNode[] = graph.frames.map((f) => {
@@ -141,7 +143,7 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
       return { id, type: 'frame', position: dragging[id] ?? { x: f.x, y: f.y }, style: { width: f.w, height: f.h }, zIndex: -1, selected: selected.has(id), measured: measured[id], data }
     })
     const nodes: CommandFlowNode[] = graph.nodes.map((n) => {
-      const data: CommandNodeData = { node: n, issues: issues.get(n.id) ?? [], summaryContext, floating: !live.has(n.id) && n.type !== GRAPH_START }
+      const data: CommandNodeData = { node: n, issues: issues.get(n.id) ?? [], summaryContext, floating: !live.has(n.id) && !isEntryNode(n) }
       return { id: n.id, type: 'command', position: dragging[n.id] ?? { x: n.x, y: n.y }, selected: selected.has(n.id), deletable: n.type !== GRAPH_START, measured: measured[n.id], data }
     })
     return [...frames, ...nodes] as Node[]
@@ -235,7 +237,10 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
   )
 
   const isValidConnection = useCallback(
-    (c: { source: string; target: string }) => c.source !== c.target && getNode(graphRef.current, c.target)?.type !== GRAPH_START,
+    (c: { source: string; target: string }) => {
+      const target = getNode(graphRef.current, c.target)
+      return c.source !== c.target && !!target && !isEntryNode(target)
+    },
     [],
   )
 
@@ -622,7 +627,7 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
         </div>
       )}
 
-      {palette && <NodePalette x={palette.x} y={palette.y} title={palette.title} onPick={pick} onClose={() => setPalette(null)} />}
+      {palette && <NodePalette x={palette.x} y={palette.y} title={palette.title} eventNodes={!isCommon && !palette.from} onPick={pick} onClose={() => setPalette(null)} />}
     </div>
   )
 }

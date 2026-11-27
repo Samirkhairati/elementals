@@ -71,7 +71,8 @@ describe('useMapManager', () => {
     expect(active).not.toHaveProperty('entities')
     expect(active.nodes.map((n) => [n.type, n.name])).toEqual([['tile', 'ground'], ['group', 'Entities']])
     const sign = entityOf(active, 'sign')
-    expect(Object.keys(sign.components)).toEqual(['Transform', 'Event'])
+    // reading it is about its place: it gets a one-tile Area (schema 10)
+    expect(Object.keys(sign.components)).toEqual(['Transform', 'Area', 'Event'])
     expect(commandNodes((sign.components.Event as never as { states: { graph: never }[] }).states[0].graph)[0]).toMatchObject({ type: 'showText', params: { text: 'hello' } })
     expect(legacy as unknown as { entities: { components: object }[] }).toHaveProperty('entities.0.components.Interactable') // input untouched
     expect(onMapSelected).toHaveBeenCalledWith(active)

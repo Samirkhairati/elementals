@@ -17,7 +17,7 @@ import { GridMovementComponent } from "./components/GridMovementComponent";
 import { FreeMovementComponent } from "./components/FreeMovementComponent";
 import { PlayerControlComponent } from "./components/PlayerControlComponent";
 import { AIWanderComponent } from "./components/AIWanderComponent";
-import { TagComponent } from "./components/TagComponent";
+import { GroupsComponent } from "./components/GroupsComponent";
 import { EntityInfoComponent } from "./components/EntityInfoComponent";
 import { EventComponent } from "./components/EventComponent";
 import { isOffGrid } from "@shared/engine/placement.ts";
@@ -59,10 +59,10 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
  *  - Sprite    -> SpriteComponent (+ AnimatorComponent); an empty asset means no
  *                 graphic, an unknown asset warns and means no graphic
  *  - Collider  -> ColliderComponent
- *  - Area      -> AreaComponent (where events trigger, when not the Collider)
+ *  - Area      -> AreaComponent (where it detects others: its event nodes about places)
  *  - Movement  -> GridMovement (+ FreeMovement + PlayerControl for `player`, + AIWander for `wander`)
  *  - Event     -> EventComponent (states; the state selector applies state overrides later)
- *  - Tag       -> TagComponent
+ *  - `groups`  -> GroupsComponent
  *  - `parent`  -> ParentComponent (it moves, turns and hides with the entity it sits in)
  *
  * An EntityInfo (editor id + name) is always added so event targets can find the entity.
@@ -104,8 +104,6 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
     const c = normalizeProps("Collider", components.Collider);
     baseSolid = c.isSolid;
     out.push(new ColliderComponent(c));
-    // Areas of tiles and shapes without a body: the trigger area is exactly those (the Collider is the box around them).
-    if (!c.isSolid && c.areas && components.Area === undefined) out.push(new AreaComponent({ width: c.width, height: c.height, offsetX: c.offsetX, offsetY: c.offsetY, areas: c.areas }));
   }
 
   if (components.Area !== undefined) {
@@ -121,9 +119,8 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
     out.push(new EventComponent(event.states, spriteProps, baseSolid));
   }
 
-  if (components.Tag !== undefined) {
-    out.push(new TagComponent(normalizeProps("Tag", components.Tag).tag || "entity"));
-  }
+  const groups = Array.isArray(entity.groups) ? entity.groups.filter((g): g is string => typeof g === "string") : [];
+  if (groups.length > 0) out.push(new GroupsComponent(groups));
 
   // An entity inside an entity travels with it (ParentFollowSystem).
   if (typeof entity.parent === "string" && entity.parent !== "") out.push(new ParentComponent(entity.parent));

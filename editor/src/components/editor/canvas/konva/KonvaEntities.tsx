@@ -24,7 +24,7 @@ import {
 } from '@/lib/entityVisuals'
 import { drawResolvedSprite, resolveSprite, useSpriteImagesVersion } from '@/lib/spriteImages'
 import type { CanvasViewSettings } from '@/hooks/editor/canvas/canvasView'
-import { overlayRgb } from '@/hooks/editor/canvas/canvasView'
+import { BODY_RGB } from '@/hooks/editor/canvas/canvasView'
 import {
   EVENT_RGB,
   MOVE_RGB,
@@ -119,7 +119,7 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     controller: sum.controller,
     wanderRadius: sum.wanderRadius,
     spriteHidden: sum.spriteHidden,
-    rgb: overlayRgb(entity.components.Tag?.color),
+    rgb: BODY_RGB,
   }
 }
 

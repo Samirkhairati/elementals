@@ -5,14 +5,15 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { convertEditorMapToTiled, serializeTiledMap } from '../../../shared/mapExport'
 import { validateEditorMap, validateTiledMap } from '../../../shared/mapSchema'
-import { migrateMap } from '../../../shared/engine/migrate'
+import { migrateEntity, migrateMap } from '../../../shared/engine/migrate'
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
 import type { EditorMap, TilesetInfo } from '../../../shared/mapTypes'
 
 // shared/fixtures/golden-export holds maps in the schema 5 format (`<name>.map.json`; city and market are copies of the
 // project's maps) next to what the exporter wrote for them BEFORE maps became a tree of nodes (`<name>.tiled.json`).
-// The tree exporter has to write the same file, apart from the stamped schemaVersion (5 -> the current one) and the editor-only entity
-// field `folder`, which the tree does not keep.
+// The tree exporter has to write the same file, apart from the stamped schemaVersion (5 -> the current one), the editor-only entity
+// field `folder`, which the tree does not keep, and the entities' schema 10 migration (migrateEntity: event nodes, Areas, groups).
+
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../shared/fixtures/golden-export')
 const read = (file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))
 const names = fs.readdirSync(dir).filter((f) => f.endsWith('.map.json')).map((f) => f.slice(0, -'.map.json'.length))
@@ -20,7 +21,7 @@ const tilesets: TilesetInfo[] = read('tilesets.json')
 
 /** The golden output as the tree exporter must write it. */
 function expected(golden: any): any {
-  return { ...golden, schemaVersion: SCHEMA_VERSION, entities: golden.entities.map(({ folder: _folder, ...entity }: any) => entity) }
+  return { ...golden, schemaVersion: SCHEMA_VERSION, entities: golden.entities.map(({ folder: _folder, ...entity }: any) => migrateEntity(entity).value) }
 }
 
 const isEmptyImageGroup = (l: any) =>

@@ -6,6 +6,7 @@ import { renderWithScene } from '@/test/sceneHarness'
 import { makeEntity, makeGroup, makeLayer, makeMap, makePicture } from '@/test/helpers'
 import { findNode, type SceneNode } from '../../../../../shared/sceneTree'
 import { createDefaultEventProps } from '../../../../../shared/engine/components'
+import { signalNodesOf } from '../../../../../shared/engine/signals'
 import { vi } from 'vitest'
 import * as eventEditor from '@/lib/openEventEditor'
 
@@ -92,24 +93,33 @@ describe('PropertiesPanel', () => {
     expect(node('p').opacity).toBeUndefined()
   })
 
-  it('a tag on a plain Node makes it an entity with a Tag; on an entity it edits the Tag, with a colour', () => {
-    const { node } = setup([makeGroup('g', [], { name: 'Sign', x: 16, y: 32 })], 'g')
-    commit('Tag', 'sign')
-    expect(node('g').type).toBe('entity')
-    expect(node('g').components.Tag).toMatchObject({ tag: 'sign' })
-    fireEvent.click(screen.getByRole('radio', { name: 'Mint' }))
-    expect(node('g').components.Tag).toMatchObject({ tag: 'sign', color: 'mint' })
+  it('groups: any node can be in groups (a plain Node stays a Node); the groups of the map are offered; a chip removes one', () => {
+    const { node } = setup([makeGroup('g', [], { name: 'Sign', x: 16, y: 32 }), makeGroup('h', [], { name: 'Guard post', groups: ['guards'] })], 'g')
+    const input = screen.getByLabelText('Add to a group')
+    fireEvent.change(input, { target: { value: ' signs ' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(node('g').type).toBe('group')
+    expect(node('g').groups).toEqual(['signs'])
+    // what other nodes use is suggested while typing
+    expect(document.querySelector('[data-testid="groups-field"] datalist option[value="guards"]')).toBeTruthy()
+    fireEvent.change(input, { target: { value: 'guards' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add group' }))
+    expect(node('g').groups).toEqual(['signs', 'guards'])
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from signs' }))
+    expect(node('g').groups).toEqual(['guards'])
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from guards' }))
+    expect(node('g')).not.toHaveProperty('groups')
   })
 
-  it('an entity lists its components (not Transform or Tag: those are the fields above) and its depth', () => {
-    setup([elder({ Event: createDefaultEventProps(), Movement: { controller: 'wander' }, Tag: { tag: 'npc' } })], 'e1')
+  it('an entity lists its components (not Transform: that is the fields above), its groups and its depth', () => {
+    setup([{ ...elder({ Event: createDefaultEventProps(), Movement: { controller: 'wander' } }), groups: ['npc'] } as SceneNode], 'e1')
     const cards = screen.getAllByTestId(/^component-card-/).map((c) => c.dataset.testid)
     expect(cards).toEqual(['component-card-Movement', 'component-card-Event'])
     const inspector = screen.getByTestId('node-inspector')
     expect(within(inspector).getAllByText('Event').length).toBeGreaterThan(0)
     expect(within(inspector).getAllByText('wander').length).toBeGreaterThan(0)
     expect(screen.getByLabelText('Depth')).toHaveValue('10')
-    expect(screen.getByLabelText('Tag')).toHaveValue('npc')
+    expect(within(screen.getByTestId('groups-field')).getByText('npc')).toBeInTheDocument()
   })
 
   it('a component node shows the entity it belongs to', () => {
@@ -152,7 +162,8 @@ describe('PropertiesPanel', () => {
     fireEvent.pointerDown(within(card).getByRole('button', { name: 'Connect body_entered' }), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Lamp' }))
     const states = (node('lamp').children as SceneNode[]).find((c) => c.type === 'event') as any
-    expect(states.props.states.at(-1)).toMatchObject({ trigger: 'signal', signal: 'body_entered', signalFrom: 'pad' })
+    // a new state that starts from an On Signal node listening to the pad
+    expect(signalNodesOf(states.props.states.at(-1))[0].params).toMatchObject({ signal: 'body_entered', from: 'pad' })
     expect(open).toHaveBeenCalledWith('lamp', 60)
     // the connection is listed under the signal
     expect(within(screen.getByTestId('signal-body_entered')).getByText(/Lamp ›/)).toBeInTheDocument()

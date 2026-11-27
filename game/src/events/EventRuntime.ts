@@ -1,4 +1,4 @@
-import { statePriority, type CommonEvent, type EventState, type GameDatabase, type PluginCondition } from "@shared/engine/index.ts";
+import { entryBlocks, entryPriority, type CommonEvent, type EventState, type GameDatabase, type GraphNode, type PluginCondition } from "@shared/engine/index.ts";
 import type { ConditionContext } from "./conditions";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
@@ -22,6 +22,8 @@ import type { EventContext, EventUI, MapService } from "./types";
 
 const NO_SIGNALS: SentSignal[] = [];
 
+const runKey = (entity: Entity, entryId: string): string => `${entity}:${entryId}`;
+
 /** A step this far along (share of a tile, about 3 px) still counts as "about to move" and is taken back. */
 const FRESH_STEP = 0.1;
 
@@ -44,26 +46,32 @@ export interface EventRuntimeOptions {
 }
 
 export interface StartOptions {
-  /** Blocking events lock player input and exclude each other (only one at a time). Default true. */
+  /** Blocking events lock player input and exclude each other (only one at a time). Default: the event node's `blocks`. */
   blocking?: boolean;
-  /** `interact` triggers: the entity turns towards this entity when the state asks for it (faceOnInteract). */
+  /** On Interact: the entity turns towards this entity (when it is solid) before the run starts. */
   faceTarget?: Entity;
+  /** Whoever started the run (who entered, interacted, bumped, sent the signal): the command target `other`. */
+  other?: Entity;
 }
 
 /** A signal on its way to the states listening to it. */
 export interface SentSignal {
   name: string;
   sender: Entity;
-  /** Editor id of the sender (what a state's `signalFrom` names). */
+  /** Editor id of the sender (what an On Signal node's `from` names). */
   senderId: string;
-  /** The id of the sender's Area node a body signal came from (a state may listen to just that Area). */
+  /** The id of the sender's Area node a body signal came from (a node may listen to just that Area). */
   via?: string;
+  /** Who made it send it (the body that stepped in or out): the listener's command target Other. */
+  cause?: Entity;
 }
 
 export interface RunningEvent {
   entity: Entity;
   entityId: string;
   state: EventState;
+  /** The event node the run started from. */
+  entry: GraphNode;
   blocking: boolean;
   interpreter: EventInterpreter;
   /** Resolves when the run ended (completed, cancelled or errored). */
@@ -76,9 +84,10 @@ export interface RunningEvent {
  * decides whether they may, builds their context and keeps the input lock.
  *
  * Rules:
- *  - one interpreter per entity at a time (an event cannot interrupt itself);
- *  - at most one BLOCKING interpreter at a time; it holds the `event` input lock until it ends;
- *  - events whose state does not block run in the background (several at once);
+ *  - one run per event node at a time (an event node cannot interrupt itself); one entity may run several of its event
+ *    nodes at once (a background On Timer while On Interact talks);
+ *  - at most one BLOCKING run at a time; it holds the `event` input lock until it ends;
+ *  - runs whose event node does not block run in the background (several at once);
  *  - `cancelAll` (map switch) cancels every interpreter and releases the lock immediately.
  */
 export class EventRuntime {
@@ -100,7 +109,8 @@ export class EventRuntime {
   private readonly random: () => number;
   private readonly commonEvent: (id: string) => CommonEvent | undefined;
   private readonly warned = new Set<string>();
-  private readonly running = new Map<Entity, RunningEvent>();
+  /** Runs by `entity:entryId`. */
+  private readonly running = new Map<string, RunningEvent>();
   private readonly releases = new Map<RunningEvent, () => void>();
   private blockingRun: RunningEvent | null = null;
   /** Signals sent since the TriggerSystem last took them (Emit Signal, an Area's body_entered / body_exited). */
@@ -155,12 +165,28 @@ export class EventRuntime {
     return this.blockingRun !== null;
   }
 
-  public isRunning(entity: Entity): boolean {
-    return this.running.has(entity);
+  /** Whether that event node of the entity runs (without `entryId`: whether any of its event nodes does). */
+  public isRunning(entity: Entity, entryId?: string): boolean {
+    if (entryId !== undefined) return this.running.has(runKey(entity, entryId));
+    for (const run of this.running.values()) if (run.entity === entity) return true;
+    return false;
   }
 
-  public getRunning(entity: Entity): RunningEvent | undefined {
-    return this.running.get(entity);
+  /** The run of that event node of the entity (without `entryId`: its first run, if any). */
+  public getRunning(entity: Entity, entryId?: string): RunningEvent | undefined {
+    if (entryId !== undefined) return this.running.get(runKey(entity, entryId));
+    for (const run of this.running.values()) if (run.entity === entity) return run;
+    return undefined;
+  }
+
+  /** Every run going on. */
+  public allRuns(): RunningEvent[] {
+    return [...this.running.values()];
+  }
+
+  /** Every run of the entity. */
+  public runsOf(entity: Entity): RunningEvent[] {
+    return [...this.running.values()].filter((r) => r.entity === entity);
   }
 
   public get runningCount(): number {
@@ -172,11 +198,14 @@ export class EventRuntime {
     return this.world.getComponent(entity, EntityInfoComponent)?.editorId ?? `entity#${entity}`;
   }
 
-  /** Queues a signal sent by `sender` (`via`: the id of its Area node it came from); the TriggerSystem starts the states that listen to it. */
-  public sendSignal(sender: Entity, name: string, via?: string): void {
+  /**
+   * Queues a signal sent by `sender` (`via`: the id of its Area node it came from; `cause`: who made it send it, the
+   * body that stepped in); the TriggerSystem starts the On Signal nodes that listen to it.
+   */
+  public sendSignal(sender: Entity, name: string, via?: string, cause?: Entity): void {
     const clean = name.trim();
     if (!clean) return;
-    this.signals.push({ name: clean, sender, senderId: this.editorIdOf(sender), ...(via ? { via } : {}) });
+    this.signals.push({ name: clean, sender, senderId: this.editorIdOf(sender), ...(via ? { via } : {}), ...(cause !== undefined ? { cause } : {}) });
   }
 
   /** The signals sent since the last call (the queue is emptied). */
@@ -220,16 +249,17 @@ export class EventRuntime {
    * states start. Call it before the map is torn down.
    */
   public async runMapLeave(): Promise<void> {
-    const found: Array<{ entity: Entity; index: number; state: EventState }> = [];
+    const found: Array<{ entity: Entity; index: number; entry: GraphNode }> = [];
     for (const [entity, ev] of this.world.view(EventComponent)) {
-      if (ev.activeState < 0 || this.running.has(entity)) continue;
-      const state = ev.states[ev.activeState];
-      if (state.trigger === "mapLeave") found.push({ entity, index: ev.activeState, state });
+      if (ev.activeState < 0) continue;
+      for (const entry of ev.entriesOf(ev.activeState, "onMapLeave")) {
+        if (!this.running.has(runKey(entity, entry.id))) found.push({ entity, index: ev.activeState, entry });
+      }
     }
-    found.sort((a, b) => statePriority(b.state) - statePriority(a.state));
+    found.sort((a, b) => entryPriority(b.entry) - entryPriority(a.entry));
     const runs: RunningEvent[] = [];
     for (const f of found) {
-      const run = this.start(f.entity, f.index, { blocking: false });
+      const run = this.start(f.entity, f.index, f.entry, { blocking: false });
       if (run) runs.push(run);
     }
     if (runs.length === 0) return;
@@ -252,18 +282,26 @@ export class EventRuntime {
     this.dirty = true;
   }
 
-  public start(entity: Entity, stateIndex: number, options: StartOptions = {}): RunningEvent | null {
-    const blocking = options.blocking ?? true;
+  /**
+   * Starts a run of the state's event node `entry` (the node, or its id; none: the state's first event node). Refused
+   * while that event node already runs, or for a blocking run while another blocking run goes on.
+   */
+  public start(entity: Entity, stateIndex: number, entry?: GraphNode | string, options: StartOptions = {}): RunningEvent | null {
     const ev = this.world.getComponent(entity, EventComponent);
     const state = ev?.states[stateIndex];
     if (!ev || !state) return null;
-    if (this.running.has(entity)) return null;
+    const node = entry === undefined ? ev.entriesOf(stateIndex)[0] : typeof entry === "string" ? state.graph.nodes.find((n) => n.id === entry) : entry;
+    if (!node) return null;
+    const blocking = options.blocking ?? entryBlocks(node);
+    const key = runKey(entity, node.id);
+    if (this.running.has(key)) return null;
     if (blocking && this.blockingRun) return null;
 
-    // faceOnInteract: only for solid entities (zones that are not solid do not turn to the player).
+    // Turning to the player: only for solid entities (zones that are not solid do not turn), when the node asks for it.
     const faceTarget = options.faceTarget;
+    const faces = node.params.face !== false;
     const faceNow = () => {
-      if (faceTarget === undefined || !state.faceOnInteract) return;
+      if (faceTarget === undefined || !faces) return;
       const solid = this.world.getComponent(entity, ColliderComponent)?.isSolid ?? false;
       if (solid) this.ops.faceTowards(entity, faceTarget);
     };
@@ -274,20 +312,20 @@ export class EventRuntime {
     if (!stepping) faceNow();
 
     const entityId = this.editorIdOf(entity);
-    const ctx = this.createContext(entity, entityId);
-    const interpreter = new EventInterpreter(state.graph, ctx);
+    const ctx = this.createContext(entity, entityId, options.other);
+    const interpreter = new EventInterpreter(state.graph, ctx, node.id);
 
-    const run: RunningEvent = { entity, entityId, state, blocking, interpreter, done: Promise.resolve("completed") };
-    this.running.set(entity, run);
+    const run: RunningEvent = { entity, entityId, state, entry: node, blocking, interpreter, done: Promise.resolve("completed") };
+    this.running.set(key, run);
     if (blocking) {
       this.blockingRun = run;
       this.releases.set(run, this.lockInput("event"));
     }
-    this.emitBus(Events.EVENT_STARTED, { entity: entityId, map: this.mapId, stateId: state.id, blocking });
+    this.emitBus(Events.EVENT_STARTED, { entity: entityId, map: this.mapId, stateId: state.id, entryId: node.id, blocking });
 
     const started = stepping
       ? this.untilStill(run).then(() => {
-          if (this.running.get(entity) === run) faceNow();
+          if (this.running.get(key) === run) faceNow();
           return interpreter.run();
         })
       : interpreter.run();
@@ -319,7 +357,7 @@ export class EventRuntime {
   /** Resolves once the entity of `run` stands still (or the run was cancelled meanwhile). */
   private async untilStill(run: RunningEvent): Promise<void> {
     const never = new AbortController().signal;
-    while (this.running.get(run.entity) === run && this.isStepping(run.entity)) {
+    while (this.running.get(runKey(run.entity, run.entry.id)) === run && this.isStepping(run.entity)) {
       try {
         await this.clock.nextFrame(never);
       } catch {
@@ -328,11 +366,13 @@ export class EventRuntime {
     }
   }
 
-  public cancel(entity: Entity): void {
-    const run = this.running.get(entity);
-    if (!run) return;
-    run.interpreter.cancel();
-    this.finish(run, "cancelled");
+  /** Cancels that event node's run of the entity (without `entryId`: every run of the entity). */
+  public cancel(entity: Entity, entryId?: string): void {
+    const runs = entryId !== undefined ? [this.running.get(runKey(entity, entryId))].filter((r): r is RunningEvent => !!r) : this.runsOf(entity);
+    for (const run of runs) {
+      run.interpreter.cancel();
+      this.finish(run, "cancelled");
+    }
   }
 
   public cancelAll(): void {
@@ -352,13 +392,14 @@ export class EventRuntime {
   }
 
   private finish(run: RunningEvent, result: RunResult): void {
-    if (this.running.get(run.entity) !== run) return; // already finished (cancel + natural end)
-    this.running.delete(run.entity);
+    const key = runKey(run.entity, run.entry.id);
+    if (this.running.get(key) !== run) return; // already finished (cancel + natural end)
+    this.running.delete(key);
     if (this.blockingRun === run) this.blockingRun = null;
     this.releases.get(run)?.();
     this.releases.delete(run);
     this.dirty = true;
-    this.emitBus(Events.EVENT_ENDED, { entity: run.entityId, map: this.mapId, stateId: run.state.id, blocking: run.blocking, result });
+    this.emitBus(Events.EVENT_ENDED, { entity: run.entityId, map: this.mapId, stateId: run.state.id, entryId: run.entry.id, blocking: run.blocking, result });
     for (const l of [...this.finishListeners]) l(run, result);
   }
 
@@ -370,10 +411,11 @@ export class EventRuntime {
     }
   }
 
-  private createContext(entity: Entity, entityId: string): EventContext {
+  private createContext(entity: Entity, entityId: string, other?: Entity): EventContext {
     return {
       entity,
       entityId,
+      ...(other !== undefined ? { other } : {}),
       getMapId: () => this.mapId,
       flags: this.flags,
       inventory: this.inventory,

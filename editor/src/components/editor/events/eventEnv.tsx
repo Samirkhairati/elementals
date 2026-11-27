@@ -7,6 +7,7 @@ import type { SpriteAssetInfo, SpriteKind, StageDef, SwitchDef, VariableDef } fr
 import type { MapData, TilesetData } from '@/types/editor'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { knownSignals, signalAreasOf } from '../../../../../shared/engine/signals'
+import { groupsInTree } from '@/lib/sceneOps'
 import { usePluginProject } from '@/plugins/pluginProject'
 
 export interface EventEnv {
@@ -28,6 +29,14 @@ export interface EventEnv {
   entities: { id: string; name: string }[]
   /** Areas that send their own body signals (a Node's several Areas, or one of tiles / shapes), by node id. */
   signalAreas?: { id: string; name: string; entityId: string }[]
+  /** The owner's Areas that have their own id (a Node with several); an event node's `area` picks one of them. */
+  areas?: { id: string; name: string }[]
+  /** Whether the owner has an Area at all (event nodes about places need one); undefined = not checked. */
+  hasArea?: boolean
+  /** Groups used on the active map (offered by the group pickers). */
+  groups?: string[]
+  /** Gives the owner an Area (the shape of its StaticBody, or one tile): the "needs an Area" fix. */
+  addArea?: () => void
   /** Creates a global switch / variable and returns its id ('' when the database is not loaded yet). */
   addSwitch: (name: string) => string
   addVariable: (name: string) => string
@@ -77,6 +86,8 @@ const selectEnvInputs = (c: EditorContextValue) => ({
   tilesets: c.tilesets,
   spriteAssets: c.spriteAssets,
   entities: c.entities,
+  nodes: c.activeMap?.nodes,
+  addAreaOf: c.addAreaOf,
   commonEvents: c.commonEvents,
   spriteList: c.spriteList,
   getSpriteAsset: c.getSpriteAsset,
@@ -103,8 +114,9 @@ export function EditorEventEnvProvider({ entityId, children }: { entityId: strin
 function ContextBackedEnv({ entityId, children }: { entityId: string; children: React.ReactNode }) {
   const c = useEditorSelector(selectEnvInputs)
   const { project, records } = usePluginProject()
-  const env = useMemo<EventEnv>(
-    () => ({
+  const env = useMemo<EventEnv>(() => {
+    const owner = c.entities.find((e) => e.id === entityId)
+    return {
       entityId,
       entityName: c.entities.find((e) => e.id === entityId)?.name,
       switches: c.switches,
@@ -116,6 +128,10 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       entities: c.entities.map((e) => ({ id: e.id, name: e.name })),
       signalAreas: c.entities.flatMap((e) => signalAreasOf(e.components).map((a) => ({ ...a, entityId: e.id }))),
       signals: knownSignals(c.entities),
+      areas: owner ? signalAreasOf(owner.components) : [],
+      hasArea: owner ? !!owner.components.Area : undefined,
+      groups: c.nodes ? groupsInTree(c.nodes) : [],
+      addArea: () => c.addAreaOf(entityId),
       commonEvents: (c.commonEvents ?? []).map((e) => ({ id: e.id, name: e.name })),
       addSwitch: (name) => c.addSwitch(name),
       addVariable: (name) => c.addVariable(name),
@@ -131,8 +147,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       canUndo: c.historyIndex > 0,
       canRedo: c.historyIndex < c.historyLength - 1,
       plugins: { enabled: project.enabled, records },
-    }),
-    [entityId, c, project.enabled, records],
-  )
+    }
+  }, [entityId, c, project.enabled, records])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

@@ -21,8 +21,8 @@ const good = (): any => ({
         },
       ],
     },
-    Tag: { tag: 'npc' },
   },
+  groups: ['npc'],
 })
 
 const codes = (e: unknown, ctx = {}) => validateEntity(e, ctx).map((i) => `${i.severity}:${i.code}`)
@@ -66,7 +66,6 @@ describe('validateEntity', () => {
     e.components.Sprite.opacity = 2
     e.components.Sprite.tint = 'red'
     e.components.Movement.controller = 'fly'
-    e.components.Tag.tag = 5
     e.components.Collider.junk = 1
     const issues = validateEntity(e)
     expect(issues.map((i) => `${i.code}@${i.path}`).sort()).toEqual([
@@ -75,7 +74,6 @@ describe('validateEntity', () => {
       'bad-prop@components.Movement.controller',
       'bad-prop@components.Sprite.facing',
       'bad-prop@components.Sprite.tint',
-      'bad-prop@components.Tag.tag',
       'out-of-range@components.Sprite.opacity',
       'unknown-prop@components.Collider.junk',
     ])
@@ -111,11 +109,10 @@ describe('validateEntity: Event', () => {
   it('checks state fields', () => {
     const e = good()
     const p = e.components.Event.states[0]
-    p.trigger = 'sometimes'
-    p.faceOnInteract = 'y'
+    // the start kind is an event node of the graph since schema 10 (checked with the graph), not a state field
     p.solid = 'n'
     delete p.id
-    expect(codes(e)).toEqual(['error:bad-state', 'error:bad-trigger', 'error:bad-state', 'error:bad-state'])
+    expect(codes(e)).toEqual(['error:bad-state', 'error:bad-state'])
     const n = good()
     n.components.Event.states[0] = 5
     expect(codes(n)).toEqual(['error:bad-state'])

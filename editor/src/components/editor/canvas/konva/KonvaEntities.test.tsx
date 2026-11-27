@@ -33,6 +33,7 @@ vi.mock('./entityDraw', async (orig) => ({
 }))
 
 import { KonvaEntities } from './KonvaEntities'
+import { BODY_RGB } from '@/hooks/editor/canvas/canvasView'
 import { makeEntityView, makeMap } from '@/test/helpers'
 
 const fakeCtx = () => ({ _context: new Proxy({}, { get: (_t, k) => (k === 'measureText' ? () => ({ width: 10 }) : () => undefined), set: () => true }) })
@@ -93,7 +94,8 @@ describe('KonvaEntities', () => {
       [48, 32, false],
       [80, 32, false],
     ])
-    expect(drawn.footprint.mock.calls.every((c) => c[5] === '255,255,255' && c[7] === false)).toBe(true)
+    // a StaticBody is red, like the game's debug view
+    expect(drawn.footprint.mock.calls.every((c) => c[5] === BODY_RGB && c[7] === false)).toBe(true)
 
     drawn.footprint.mockClear()
     // a hidden entity is not handed in at all (the draw plan leaves it out)
@@ -268,14 +270,12 @@ describe('KonvaEntities', () => {
     expect(onOpenEvent).toHaveBeenCalledTimes(1)
   })
 
-  it("tints each entity's area with its Tag colour (unknown or empty = white)", () => {
+  it('draws every StaticBody in the one body colour (no per-entity Tag colour since schema 10)', () => {
     const box = { Collider: { width: 32, height: 32 } }
-    renderEntities([entity('a', 16, 32, { ...box, Tag: { tag: 'x', color: 'mint' } }), entity('b', 48, 32, { ...box, Tag: { tag: 'x', color: 'nope' } }), entity('c', 80, 32, box)], { selectedEntityId: 'a' })
+    renderEntities([entity('a', 16, 32, box), entity('b', 48, 32, box), entity('c', 80, 32, box)], { selectedEntityId: 'a' })
     runOverlay()
-    const byX = Object.fromEntries(drawn.footprint.mock.calls.map((c) => [c[1], c[5]]))
-    expect(byX[0]).toBe('160,235,196')
-    expect(byX[32]).toBe('255,255,255')
-    expect(byX[64]).toBe('255,255,255')
+    const colours = new Set(drawn.footprint.mock.calls.map((c) => c[5]))
+    expect([...colours]).toEqual([BODY_RGB])
   })
 
   it('only the left button selects on click; the middle button (pan) does not', () => {

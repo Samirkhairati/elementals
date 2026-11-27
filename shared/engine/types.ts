@@ -13,7 +13,7 @@ import type { TriggerAreaDef } from './triggerAreas.ts';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
 /** Component names used in maps (`entity.components[<name>]`). */
-export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Event' | 'Tag';
+export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Event';
 
 /** Names that existed before schemaVersion 2; accepted on load and converted by `migrateEntity`. */
 export type LegacyComponentType =
@@ -23,15 +23,18 @@ export type LegacyComponentType =
   | 'FreeMovement'
   | 'PlayerControl'
   | 'AIWander'
-  | 'Interactable';
+  | 'Interactable'
+  /** Schema 9 and earlier: a free-form label; schema 10 turns it into the entity's `groups`. */
+  | 'Tag';
 
 /**
  * Version written to `map.schemaVersion`. Maps without it are legacy (1). 6 = one tree of nodes (`map.nodes`,
  * shared/sceneTree.ts); 7 = typed nodes (Node, YSort, Sprite, Look, StaticBody, Area; entity components as nodes); 8 = YSort is a modifier
  * child of a Node instead of a container; 9 = z is relative: a node's z adds to the z of the Nodes above it (Godot's
- * z_index), see sceneTreeMigrate.ts `relativeZ`.
+ * z_index), see sceneTreeMigrate.ts `relativeZ`; 10 = event graphs start from event nodes (a state's `trigger` became one), Areas
+ * alone detect (an entity whose events used its body got an Area), groups replace the Tag component (eventNodes.ts, migrate.ts).
  */
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 // ── Component props ─────────────────────────────────────────────────────────────────────────────
 // Positions are pixels in map space. A tile is 32px. The Transform position is the entity's
@@ -83,7 +86,7 @@ export interface ColliderProps {
   height: number;
   offsetX: number;
   offsetY: number;
-  /** Solid colliders block movement; non-solid ones only exist for event triggers. */
+  /** Solid colliders block movement. A non-solid one (schema 9 and earlier: an Area alone) becomes an Area on load. */
   isSolid: boolean;
   /**
    * `polygon`: the collider is `points` (relative to the anchor) instead of the box; the box fields then hold its
@@ -93,19 +96,23 @@ export interface ColliderProps {
   points?: { x: number; y: number }[];
   /** Polygon colliders: closed (a solid area) or open (a line that cannot be crossed). */
   closed?: boolean;
-  /** A non-solid Collider from Area nodes of tiles and shapes: where exactly it triggers (the box is around them). */
+  /** Schema 9 and earlier, on a non-solid Collider: Area nodes of tiles and shapes (moved to the Area on load). */
   areas?: TriggerAreaDef[];
 }
 
 /**
- * Where the entity's events trigger when that is not its Collider (an entity with a solid body and a trigger area of its
- * own, the Area of its node). A box bottom-centred on the anchor, then shifted, as the Collider box is.
+ * Where the entity detects others (its Area nodes): who enters, leaves or stays, who presses the action key at it. Bodies
+ * (the Collider) only block; events never use them. A box bottom-centred on the anchor, then shifted, as the Collider box is.
  */
 export interface AreaProps {
   width: number;
   height: number;
   offsetX: number;
   offsetY: number;
+  /** `polygon`: one Area of one polygon shape (`points` relative to the anchor); the box fields hold its bounding box. */
+  shape?: 'box' | 'polygon';
+  points?: { x: number; y: number }[];
+  closed?: boolean;
   /** Area nodes of tiles and shapes, or several Areas: where exactly it triggers (the box is around them). */
   areas?: TriggerAreaDef[];
 }
@@ -125,19 +132,18 @@ export interface MovementProps {
   wanderInterval: number;
 }
 
-export interface TagProps {
+/** Schema 9 and earlier: the Tag component. Its `tag` becomes a group of the entity on load; `icon` and `color` are dropped. */
+export interface LegacyTagProps {
   tag: string;
-  /** Editor icon name for the entity's marker on the map and its rows in the lists ('' = guessed from the tag). */
   icon?: string;
-  /** Editor-only tint of the entity's area outline on the map: a pastel id ('' = white). */
   color?: string;
 }
 
 // ── Events (RPG-Maker style states + a command tree that maps 1:1 onto an event graph) ───────────
 
 /**
- * What starts a state's graph (see docs/event-triggers-proposal.md). Whether it blocks the player is the
- * state's `blocks`; repeating is done in the graph (wire the last node back).
+ * Schema 9 and earlier: what started a state's graph (see docs/event-triggers-proposal.md). Schema 10 turns a state's
+ * trigger and its settings into an event node of its graph (eventNodes.ts `triggerToEventNode`); kept for that migration.
  */
 export type EventTrigger =
   | 'interact' // the player presses the action key next to it (see `range`, `mustFace`)
@@ -182,8 +188,11 @@ export interface PluginCondition {
   [param: string]: unknown;
 }
 
-/** Where a command acts: this event's entity, the player, or another entity by its editor id. */
-export type CommandTarget = 'self' | 'player' | { entity: string };
+/**
+ * Where a command acts: this event's entity, the player, `other` (whoever caused the run: entered, left, interacted, bumped
+ * or sent the signal; the player when nobody did), or another entity by its editor id.
+ */
+export type CommandTarget = 'self' | 'player' | 'other' | { entity: string };
 
 /**
  * The command TREE of schemaVersion 3 and earlier (kept for migration, command templates and tests; states
@@ -262,42 +271,34 @@ export interface StateAppearance {
   facing?: Facing;
 }
 
+/**
+ * One version of an event (RPG Maker's page): when its conditions hold it is the active one, and its graph's event
+ * nodes (eventNodes.ts) decide when runs start.
+ */
 export interface EventState {
   id: string;
   name: string;
   conditions: Condition[];
-  trigger: EventTrigger;
-  /** True: input is locked while it runs and only one such event runs at a time (a cutscene). False: it runs in the background. */
-  blocks: boolean;
-  /** What runs when the state is triggered: a graph of nodes wired from its `start` node. */
+  /** What runs while the state is active: event nodes ("When ...") start runs along the wires (eventNodes.ts). */
   graph: EventGraph;
-  /** Turn to face the player when triggered by `interact`. Default true. */
-  faceOnInteract: boolean;
-  /** Tiles: how far the player can press Action from (`interact`, default 1) or how close the player must come (`playerNear`, default 4). */
-  range?: number;
-  /** `interact`: only from the tile the player is facing (or standing on), not from the other neighbours. */
-  mustFace?: boolean;
-  /** `playerNear`: solid things between the player and the event hide the player from it. */
-  lineOfSight?: boolean;
-  /** `timer`: seconds between two runs (default 1). */
-  interval?: number;
-  /** `signal`: the name of the signal that starts it (a built-in one such as `body_entered`, or one an Emit Signal sends). */
-  signal?: string;
-  /**
-   * `signal`: who must send it: 'self' (this entity), an entity's editor id, or absent / '' for anyone. Built-in signals
-   * come from the entity whose Area was entered; an Emit Signal from the entity whose event ran it.
-   */
-  signalFrom?: string;
-  /** When several events could start from the same input the highest wins, then the nearest, then entity order. Default 0. */
-  priority?: number;
-  /**
-   * Only set by migrating an old `autorun` / `parallel` state: it starts again whenever it has finished, for as
-   * long as it stays active. New states repeat by wiring the last node back in the graph instead.
-   */
-  repeat?: boolean;
   /** null = keep the Collider's isSolid. */
   solid: boolean | null;
   appearance: StateAppearance;
+}
+
+/** A schema 9 state: its single trigger and the trigger's settings (migrated into an event node, `triggerToEventNode`). */
+export interface LegacyTriggerState extends EventState {
+  trigger: EventTrigger;
+  blocks: boolean;
+  faceOnInteract: boolean;
+  range?: number;
+  mustFace?: boolean;
+  lineOfSight?: boolean;
+  interval?: number;
+  signal?: string;
+  signalFrom?: string;
+  priority?: number;
+  repeat?: boolean;
 }
 
 export interface EventProps {
@@ -324,6 +325,9 @@ export type FieldKind =
   | 'stage' // global stage picker
   | 'commonEvent' // common event picker
   | 'signal' // a signal name (built-in or sent by an Emit Signal somewhere)
+  | 'signalSender' // who must send a signal: '' anyone, 'self', or a node id (an entity or one of its Areas)
+  | 'area' // one of the event's own Area nodes ('' = any of them)
+  | 'group' // a group name (groups of nodes on the map, or a new one)
   | 'lookProfile' // a look profile of project/looks.json (time of day, ...)
   | 'stageValue' // a value of the stage chosen in the param named by `stageKey`
   | 'target' // CommandTarget picker
@@ -395,6 +399,7 @@ export interface ComponentSchema {
 
 /** The engine's own categories. */
 export type CoreCommandCategory =
+  | 'when'
   | 'dialogue'
   | 'flow'
   | 'state'
@@ -418,6 +423,11 @@ export interface CommandDef {
   category: CommandCategory;
   description: string;
   icon: string;
+  /**
+   * An event node ("When ..."): it starts runs (no wire leads into it) instead of doing something; the game's
+   * TriggerSystem decides when (eventNodes.ts). Plugins may declare their own and fire them from their game part.
+   */
+  entry?: boolean;
   params: FieldDef[];
   defaultParams: Record<string, unknown>;
   /**
@@ -503,6 +513,10 @@ export interface ValidationContext {
   entityCharacters?: Record<string, string>;
   /** Editor ids of entities (for `{ entity: id }` targets). */
   entityIds?: string[];
+  /** Ids of the event's own Area nodes, for `area` fields of event nodes. Without it they are not checked. */
+  areaIds?: string[];
+  /** Whether the event's node has an Area at all: event nodes about places are reported without one. */
+  hasArea?: boolean;
   /**
    * Ids of the plugins enabled in the project. With it, a command or condition of a plugin that is off (or not
    * installed) is reported; without it plugins are not checked.
@@ -636,7 +650,6 @@ export interface EntityComponents {
   Area?: AreaProps;
   Movement?: MovementProps;
   Event?: EventProps;
-  Tag?: TagProps;
 }
 
 export interface EngineEntity {
@@ -653,6 +666,8 @@ export interface EngineEntity {
    * game moves, turns and hides it with that entity, keeping the offset it had when the map loaded.
    */
   parent?: string;
+  /** Groups the entity is in (Godot's groups): event nodes and commands find entities by them. */
+  groups?: string[];
   components: EntityComponents;
 }
 
@@ -662,4 +677,6 @@ export interface Prefab {
   description: string;
   icon: string;
   components: EntityComponents;
+  /** Groups the entity is placed in. */
+  groups?: string[];
 }

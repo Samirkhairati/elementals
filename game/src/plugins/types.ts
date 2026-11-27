@@ -6,6 +6,7 @@ import type { ConditionContext } from "@/events/conditions";
 import type { GameFlags } from "@/events/GameFlags";
 import type { Inventory } from "@/events/Inventory";
 import type { CommandHandler } from "@/events/types";
+import type { FireOptions } from "@/events/TriggerSystem";
 
 /**
  * The game side of a plugin (its data side is the manifest in shared/plugins). `activate` runs once when the Game scene
@@ -67,6 +68,11 @@ export interface GamePluginContext {
   readonly inventory: Inventory;
   /** Event states are picked again on the next update (call it when something a plugin condition reads changed). */
   refreshStates(): void;
+  /**
+   * Starts the event nodes of `type` in the active states (the plugin's own event nodes, `<pluginId>.onSomething`, declared
+   * in its manifest's commands with `entry: true`): the plugin decides when they happen. Returns how many started.
+   */
+  fireEventNode(type: string, options?: FireOptions): number;
   readonly scenes: PluginScenes;
   readonly bus: PluginBus;
   /** Offers an API to other plugins as `<pluginId>.<name>`. */

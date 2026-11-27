@@ -23,7 +23,8 @@ import {
   placeNode,
   moveCollisionLayer,
   rotateNode,
-  setNodeTag,
+  setNodeGroups,
+  addAreaTo,
   translateNodes,
   renameNode,
   setCollapsed,
@@ -264,8 +265,10 @@ export function useLayerManager(tree: SceneTreeApi) {
   )
   /** Turns a node to `degrees`; a Node turns what is below it around its anchor unless `carry` is false. */
   const rotateNodeTo = useCallback((id: string, degrees: number, carry = true) => commit((prev) => rotateNode(prev, id, degrees, carry)), [commit])
-  /** Sets the tag (and its colour) of a Node: a plain Node becomes an entity. */
-  const setNodeTagOf = useCallback((id: string, patch: { tag?: string; color?: string }) => commit((prev) => setNodeTag(prev, id, patch)), [commit])
+  /** Sets the groups a node is in. */
+  const setNodeGroupsOf = useCallback((id: string, groups: readonly string[]) => commit((prev) => setNodeGroups(prev, id, groups)), [commit])
+  /** Gives an entity a working Area (one tile, or its StaticBody's shape). */
+  const addAreaOf = useCallback((entityId: string) => commit((prev) => addAreaTo(prev, entityId, newId).nodes), [commit])
 
   /** Replaces the shapes of a collision layer or an Area (the shape editor on the canvas), one undo step. */
   const setCollisionShapes = useCallback(
@@ -462,7 +465,8 @@ export function useLayerManager(tree: SceneTreeApi) {
     placeNodeAt,
     translateNodesBy,
     rotateNodeTo,
-    setNodeTagOf,
+    setNodeGroupsOf,
+    addAreaOf,
     setCollisionShapes,
     moveCollisionTiles,
     moveCollisionLayer: moveCollisionLayerBy,

@@ -11,7 +11,7 @@ import { AnimatorComponent } from './components/AnimatorComponent';
 import { testSprites, firstCommand } from '@/test/helpers';
 import { SpriteRegistry } from '@/data/spriteRegistry';
 import type { ExpandContext } from './expand';
-import { TagComponent } from './components/TagComponent';
+import { GroupsComponent } from './components/GroupsComponent';
 import { AIWanderComponent } from './components/AIWanderComponent';
 import { PlayerControlComponent } from './components/PlayerControlComponent';
 import { GridMovementComponent } from './components/GridMovementComponent';
@@ -51,7 +51,7 @@ describe('spawnPlayer', () => {
     expect(t.depth).toBe(GAME_CONSTANTS.PLAYER_DEPTH);
     expect(w.hasComponent(spawn.entity, PlayerControlComponent)).toBe(true);
     expect(w.hasComponent(spawn.entity, GridMovementComponent)).toBe(true);
-    expect(w.getComponent(spawn.entity, TagComponent)?.tag).toBe('player');
+    expect(w.getComponent(spawn.entity, GroupsComponent)?.has('player')).toBe(true);
   });
 
   it('handles odd and tiny maps', () => {
@@ -92,10 +92,10 @@ describe('hydrateMapEntities', () => {
     expect(w.getComponent(e, ColliderComponent)).toMatchObject({ width: 32, height: 32, isSolid: true });
     const event = w.getComponent(e, EventComponent)!;
     expect(event.states).toHaveLength(1);
-    expect(event.states[0]).toMatchObject({ trigger: 'interact' });
+    expect(event.states[0].graph.nodes.map((n) => n.type)).toContain('onInteract');
     expect(firstCommand(event.states[0])).toMatchObject({ type: 'showText', params: { text: 'The ancient sign is faded...' } });
     expect(w.getComponent(e, EntityInfoComponent)).toMatchObject({ editorId: 'e41e2972', name: 'Sign / Inspectable' });
-    expect(w.getComponent(e, TagComponent)?.tag).toBe('sign');
+    expect(w.getComponent(e, GroupsComponent)?.has('sign')).toBe(true);
   });
 
   it('treats missing / null entities as nothing to do', () => {
@@ -135,7 +135,7 @@ describe('hydrateMapEntities', () => {
     // b, SIGN and Ghost survive
     expect(entities).toHaveLength(3);
     expect(w.getAllEntities()).toEqual(entities);
-    expect(w.getComponent(entities[1], TagComponent)?.tag).toBe('sign');
+    expect(w.getComponent(entities[1], GroupsComponent)?.has('sign')).toBe(true);
     expect(w.getComponent(entities[2], TransformComponent)).toMatchObject({ x: 1, y: 2 });
   });
 

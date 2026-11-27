@@ -634,7 +634,7 @@ describe('callCommonEvent', () => {
   it('keeps self and local flags of the caller', async () => {
     common('c1', [cmd('setSelfSwitch', { key: 'A', value: true })]);
     const e = rig.add({ id: 'npcA', states: [state([cmd('callCommonEvent', { id: 'c1' })])] });
-    await rig.runtime.start(e, 0, { blocking: true })!.done;
+    await rig.runtime.start(e, 0, undefined, { blocking: true })!.done;
     expect(rig.runtime.flags.getSelfSwitch(rig.runtime.mapId, 'npcA', 'A')).toBe(true);
   });
 

@@ -29,7 +29,7 @@ import {
   layoutGraph,
   migrateMap,
   moveNode,
-  reachableFromStart,
+  reachableFromEntries,
   removeNode,
   removeNodes,
   updateNodeParams,
@@ -276,9 +276,9 @@ describe('queries', () => {
     expect(new Set(edgesOf(g).map((e) => e.id)).size).toBe(edgesOf(g).length)
   })
 
-  it('reachableFromStart follows every port', () => {
-    expect([...reachableFromStart(g)].sort()).toEqual(['a', 'b', 'c', 'd', 's'])
-    expect(reachableFromStart(graphOf(node('a', 'wait'))).size).toBe(0)
+  it('reachableFromEntries follows every port', () => {
+    expect([...reachableFromEntries(g)].sort()).toEqual(['a', 'b', 'c', 'd', 's'])
+    expect(reachableFromEntries(graphOf(node('a', 'wait'))).size).toBe(0)
   })
 
   it('findYieldlessCycles flags loops that never wait, not loops through a waiting node', () => {
@@ -303,7 +303,9 @@ describe('validateGraph', () => {
   it('reports structural problems', () => {
     expect(codes(null)).toEqual(['bad-graph'])
     expect(codes({ nodes: 5 })).toEqual(['bad-graph'])
-    expect(codes(graphOf(node('a', 'wait')))).toContain('no-start')
+    // a state's graph needs an event node; a common event's needs its start
+    expect(codes(graphOf(node('a', 'wait')))).toContain('no-event-node')
+    expect(validateGraph(graphOf(node('a', 'wait')), {}, { kind: 'common' }).map((i) => i.code)).toContain('no-start')
     expect(codes(graphOf(node('s', 'start'), node('t', 'start')))).toContain('multiple-start@t')
     expect(codes(graphOf(node('s', 'start'), node('s', 'wait')))).toContain('duplicate-node-id@s')
   })
@@ -439,7 +441,7 @@ describe('commandsToGraph', () => {
     expect(by.X.type).toBe('end')
     expect(by.A.out).toEqual({ next: 'X' })
     expect(by.DEAD).toBeDefined()
-    expect(reachableFromStart(g).has('DEAD')).toBe(false)
+    expect(reachableFromEntries(g).has('DEAD')).toBe(false)
   })
 
   it('a breakLoop outside of any loop is ignored: the flow continues past it', () => {
@@ -619,9 +621,11 @@ describe('normalizeGraph', () => {
     expect(normalizeGraph(g)).toEqual({ ...g, frames: [] })
   })
 
-  it('adds a start node when there is none and keeps only the first of several', () => {
-    const none = normalizeGraph({ nodes: [node('a', 'wait')] }, seq())
+  it('adds a start node when asked (a common event) and there is none, and keeps only the first of several', () => {
+    const none = normalizeGraph({ nodes: [node('a', 'wait')] }, seq(), { requireStart: true })
     expect(none.nodes.map((n) => n.type)).toEqual(['start', 'wait'])
+    // a state's graph starts from event nodes: no start is added
+    expect(normalizeGraph({ nodes: [node('a', 'wait')] }, seq()).nodes.map((n) => n.type)).toEqual(['wait'])
     const several = normalizeGraph({ nodes: [node('s1', 'start'), node('s2', 'start'), node('a', 'wait')] })
     expect(several.nodes.map((n) => n.id)).toEqual(['s1', 'a'])
   })
@@ -637,7 +641,7 @@ describe('normalizeGraph', () => {
         'junk',
       ],
     })
-    expect(g.nodes.map((n) => n.id)).toEqual([expect.any(String), 'a'])
+    expect(g.nodes.map((n) => n.id)).toEqual(['a'])
     const a = g.nodes.find((n) => n.id === 'a')!
     expect(a).toEqual({ id: 'a', type: 'wait', params: {}, out: { next: 'b' }, x: 0, y: 0 })
   })
@@ -657,7 +661,10 @@ describe('normalizeGraph', () => {
   })
 
   it('accepts anything without throwing', () => {
-    for (const bad of [null, undefined, 5, 'x', [], { nodes: 'no', frames: 4 }]) expect(normalizeGraph(bad).nodes.map((n) => n.type)).toEqual(['start'])
+    for (const bad of [null, undefined, 5, 'x', [], { nodes: 'no', frames: 4 }]) {
+      expect(normalizeGraph(bad).nodes).toEqual([])
+      expect(normalizeGraph(bad, undefined, { requireStart: true }).nodes.map((n) => n.type)).toEqual(['start'])
+    }
   })
 })
 

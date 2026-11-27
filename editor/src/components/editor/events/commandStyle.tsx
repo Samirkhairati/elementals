@@ -1,18 +1,26 @@
 import React from 'react'
 import {
   BadgeCheck,
+  BrickWall,
   Bug,
   Circle,
   CloudRain,
   Compass,
   DoorOpen,
   Eye,
+  Film,
+  Flag,
   GitBranch,
+  Hand,
   HeartPulse,
+  Hourglass,
   Image as ImageIcon,
+  Keyboard,
   List,
   LocateFixed,
+  LogIn,
   LogOut,
+  MapPin,
   MessageCircleMore,
   MessageSquare,
   Music,
@@ -22,6 +30,8 @@ import {
   Palette,
   PhoneCall,
   Play,
+  Power,
+  Radar,
   Radio,
   RadioTower,
   Repeat,
@@ -84,6 +94,16 @@ const ICONS: Record<string, LucideIcon> = {
   radio: Radio,
   'radio-tower': RadioTower,
   terminal: Terminal,
+  hand: Hand,
+  'log-in': LogIn,
+  hourglass: Hourglass,
+  radar: Radar,
+  'brick-wall': BrickWall,
+  keyboard: Keyboard,
+  film: Film,
+  flag: Flag,
+  power: Power,
+  'map-pin': MapPin,
 }
 
 export function iconFor(name: string | undefined): LucideIcon {
@@ -101,6 +121,7 @@ export interface CategoryStyle {
 
 /** Category colours (Tailwind palette classes; the same hue family everywhere a category appears). */
 export const CATEGORY_STYLES: Record<string, CategoryStyle> = {
+  when: { text: 'text-rose-400', bg: 'bg-rose-500/15', dot: 'bg-rose-400' },
   dialogue: { text: 'text-sky-400', bg: 'bg-sky-500/15', dot: 'bg-sky-400' },
   flow: { text: 'text-violet-400', bg: 'bg-violet-500/15', dot: 'bg-violet-400' },
   state: { text: 'text-amber-400', bg: 'bg-amber-500/15', dot: 'bg-amber-400' },

@@ -1,12 +1,12 @@
 // An entity of the scene tree is an ECS entity whose components are nodes: the entity node keeps its position, its
-// Transform and Tag (and any component this file does not know, untouched), and its children are the rest:
+// Transform (and any component this file does not know, untouched) and its `groups`, and its children are the rest:
 //
 //   AnimatedSprite (`animatedSprite`)  -> Sprite      (props; `visible` is the node's eye)
-//   StaticBody (`body`) + its shape    -> Collider    (solid; nothing without a shape)
-//   Area (`area`) + its shape          -> Area        (where its events trigger; nothing without a shape), or the Collider (not solid) when the
-//                                                        entity has no body. Areas of painted tiles or several shapes (or several
-//                                                        Areas) also list each one in `areas` (engine/triggerAreas.ts), the box
-//                                                        around them all being the box
+//   StaticBody (`body`) + its shape    -> Collider    (solid: it blocks, nothing else; nothing without a shape)
+//   Area (`area`) + its shape          -> Area        (where it detects others: its event nodes about places; nothing without a
+//                                                        shape). Areas of painted tiles or several shapes (or several Areas) also
+//                                                        list each one in `areas` (engine/triggerAreas.ts), the box around them
+//                                                        all being the box
 //   Wander / PlayerController / Mover    -> Movement    (controller wander / player / none)
 //   Event (`event`)                      -> Event
 //
@@ -122,9 +122,9 @@ export function componentsOfEntity(node: EntityNode): ComponentBag {
     if (area) out.Area = { width: 32, height: 32, offsetX: 0, offsetY: 0, ...boxOnly(shapeGeometry(shapesIn(area)[0])) }
     else if (areas.length > 0) out.Area = areasBag(node, areas)
   } else if (area) {
-    out.Collider = { ...shapeGeometry(shapesIn(area)[0]), isSolid: false }
+    out.Area = { width: 32, height: 32, offsetX: 0, offsetY: 0, ...shapeGeometry(shapesIn(area)[0]) }
   } else if (areas.length > 0) {
-    out.Collider = { ...areasBag(node, areas), isSolid: false }
+    out.Area = areasBag(node, areas)
   }
   if (movement) out.Movement = { controller: CONTROLLER_OF[movement.type], ...movement.props }
   if (event) out.Event = event.props
@@ -133,7 +133,7 @@ export function componentsOfEntity(node: EntityNode): ComponentBag {
   return ordered
 }
 
-const ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event', 'Tag']
+const ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event']
 
 // The bag with its keys in the engine's component order (then any others as they came), so exports stay stable.
 function inComponentOrder(bag: ComponentBag): ComponentBag {
@@ -199,6 +199,11 @@ function shapedChild(type: 'body' | 'area', existing: SceneNode | undefined, geo
   return { ...base, children: [...others, nextShape] } as BodyNode | AreaNode
 }
 
+const withoutAreas = (g: Bag): Bag => {
+  const { areas: _a, ...rest } = g
+  return rest
+}
+
 const geometryOf = (props: Bag): Bag => {
   const { isSolid: _s, ...g } = props
   return g
@@ -247,7 +252,7 @@ export function entityWithComponents(node: EntityNode, components: ComponentBag,
   const areaNodes = before.filter((c): c is AreaNode => c.type === 'area')
   if (areaNodes.length > 1 || areaNodes.some((a) => !isSimpleArea(a))) {
     if (!areaGeometry) children = children.filter((c) => c.type !== 'area')
-  } else children = setChild(children, (c) => c.type === 'area', (e) => shapedChild('area', e, areaGeometry, boxOnly, idFor))
+  } else children = setChild(children, (c) => c.type === 'area', (e) => shapedChild('area', e, areaGeometry, solid ? boxOnly : withoutAreas, idFor))
   children = setChild(children, (c) => c.type === 'wander' || c.type === 'playerController' || c.type === 'mover', (e) => movementChild(e, components.Movement, idFor))
   children = setChild(children, (c) => c.type === 'event', (e) => eventChild(e, components.Event, idFor))
 

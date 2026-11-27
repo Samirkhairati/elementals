@@ -1,8 +1,8 @@
 // Signals (Godot-style): something happens to an entity and it sends a named signal; events of any entity on the map can
-// start on it ("Signal is received", optionally only from one sender). Built-in signals come from an entity's Area; an
+// start on it (an On Signal event node, optionally only from one sender). Built-in signals come from an entity's Area; an
 // event sends its own with the Emit Signal command. Pure; used by the editor (pickers, the Signals card) and the game.
 
-import type { EventState } from './types.ts';
+import type { EventState, GraphNode } from './types.ts';
 
 /** Anything with an id and a bag of components (an editor entity or an engine one). */
 export interface SignalEntity {
@@ -22,18 +22,13 @@ export const BUILT_IN_SIGNALS: readonly BuiltInSignal[] = [
   { name: 'body_exited', label: 'Body exited', help: 'A character (the player or an NPC) stepped out of this Area.' },
 ];
 
-/** Who may send a signal a state listens to: 'self', an entity id, or '' for anyone. */
+/** Who may send a signal an On Signal node listens to (its `from`): 'self', an entity or Area id, or '' for anyone. */
 export const SIGNAL_FROM_ANY = '';
 export const SIGNAL_FROM_SELF = 'self';
 
-/**
- * Whether an entity's components give it an Area its built-in signals come from: an Area, or a Collider that is not
- * solid (an Area node without a StaticBody exports as one, see shared/sceneEntity.ts).
- */
-export function hasSignalArea(components: { Area?: unknown; Collider?: unknown }): boolean {
-  if (components.Area) return true;
-  const c = components.Collider as { isSolid?: unknown } | undefined;
-  return !!c && c.isSolid === false;
+/** Whether an entity's components give it an Area its built-in signals come from (bodies send none). */
+export function hasSignalArea(components: { Area?: unknown }): boolean {
+  return !!components.Area;
 }
 
 /**
@@ -41,8 +36,8 @@ export function hasSignalArea(components: { Area?: unknown; Collider?: unknown }
  * listen to one of them by its id). Listed only for Areas of tiles or several shapes, or several Areas (`areas`, see
  * triggerAreas.ts); a single plain Area is the entity itself.
  */
-export function signalAreasOf(components: { Area?: unknown; Collider?: unknown }): { id: string; name: string }[] {
-  const list = (components.Area as { areas?: unknown } | undefined)?.areas ?? (components.Collider as { areas?: unknown; isSolid?: unknown } | undefined)?.areas;
+export function signalAreasOf(components: { Area?: unknown }): { id: string; name: string }[] {
+  const list = (components.Area as { areas?: unknown } | undefined)?.areas;
   if (!Array.isArray(list)) return [];
   return list.flatMap((a) => (a && typeof a === 'object' && typeof (a as { id?: unknown }).id === 'string' ? [{ id: (a as { id: string }).id, name: String((a as { name?: unknown }).name ?? '') }] : []));
 }
@@ -67,14 +62,26 @@ export function signalsEmittedBy(states: readonly EventState[]): string[] {
   return [...out];
 }
 
+/** The On Signal nodes of a state's graph. */
+export function signalNodesOf(state: Pick<EventState, 'graph'>): GraphNode[] {
+  return (state.graph?.nodes ?? []).filter((n) => n.type === 'onSignal');
+}
+
+/** The signal an On Signal node listens to ('' when none is chosen yet). */
+export function signalOfNode(node: Pick<GraphNode, 'params'>): string {
+  return typeof node.params?.signal === 'string' ? cleanSignalName(node.params.signal) : '';
+}
+
 /**
- * Whether a state starts on `name` sent by the entity `senderId`, given the listener's own id. `viaId` is the Area node
- * a body signal came from: a state listening to that Area (its id as `signalFrom`) hears it, and so does one listening
+ * Whether an On Signal node starts on `name` sent by the entity `senderId`, given the listener's own id. `viaId` is the
+ * Area node a body signal came from: a node listening to that Area (its id as `from`) hears it, and so does one listening
  * to the whole entity.
  */
-export function stateHearsSignal(state: Pick<EventState, 'trigger' | 'signal' | 'signalFrom'>, name: string, senderId: string, listenerId: string, viaId?: string): boolean {
-  if (state.trigger !== 'signal' || !state.signal || state.signal !== name) return false;
-  const from = state.signalFrom ?? SIGNAL_FROM_ANY;
+export function nodeHearsSignal(node: Pick<GraphNode, 'type' | 'params'>, name: string, senderId: string, listenerId: string, viaId?: string): boolean {
+  if (node.type !== 'onSignal') return false;
+  const signal = signalOfNode(node);
+  if (!signal || signal !== name) return false;
+  const from = typeof node.params?.from === 'string' ? node.params.from : SIGNAL_FROM_ANY;
   if (from === SIGNAL_FROM_ANY) return true;
   if (from === SIGNAL_FROM_SELF) return senderId === listenerId;
   return from === senderId || (viaId !== undefined && from === viaId);
@@ -92,29 +99,33 @@ export function knownSignals(entities: readonly Pick<SignalEntity, 'components'>
   for (const e of entities) {
     const states = eventStatesOf(e);
     for (const name of signalsEmittedBy(states)) out.add(name);
-    for (const s of states) if (s.trigger === 'signal' && s.signal) out.add(s.signal);
+    for (const s of states) for (const n of signalNodesOf(s)) if (signalOfNode(n)) out.add(signalOfNode(n));
   }
   return [...out];
 }
 
 export interface SignalConnection {
-  /** The listening entity and its state. */
+  /** The listening entity, its state and the On Signal node. */
   entityId: string;
   stateId: string;
   stateName: string;
+  nodeId: string;
   signal: string;
 }
 
 /**
- * The states (of any entity of the map) that start on signals `senderId` sends: each listens to one of `names`, from
- * this sender or from anyone. The Signals card of the Properties panel lists them, like Godot's Node › Signals tab.
+ * The On Signal nodes (of any entity of the map) that start on signals `senderId` sends: each listens to one of `names`,
+ * from this sender or from anyone. The Signals card of the Properties panel lists them, like Godot's Node › Signals tab.
  */
 export function connectionsTo(entities: readonly SignalEntity[], senderId: string, names: readonly string[], viaId?: string): SignalConnection[] {
   const out: SignalConnection[] = [];
   for (const e of entities) {
     for (const s of eventStatesOf(e)) {
-      if (s.trigger !== 'signal' || !s.signal || !names.includes(s.signal)) continue;
-      if (stateHearsSignal(s, s.signal, senderId, e.id, viaId)) out.push({ entityId: e.id, stateId: s.id, stateName: s.name, signal: s.signal });
+      for (const n of signalNodesOf(s)) {
+        const signal = signalOfNode(n);
+        if (!signal || !names.includes(signal)) continue;
+        if (nodeHearsSignal(n, signal, senderId, e.id, viaId)) out.push({ entityId: e.id, stateId: s.id, stateName: s.name, nodeId: n.id, signal });
+      }
     }
   }
   return out;

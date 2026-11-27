@@ -4,6 +4,7 @@ import {
   GRAPH_JUNCTION,
   COMMON_EVENT_NODE,
   GRAPH_START,
+  isEntryNode,
   MAX_COMMON_DEPTH,
   NEXT_PORT,
   type EventGraph,
@@ -18,12 +19,13 @@ export type RunResult = "completed" | "cancelled" | "error";
 export const YIELD_EVERY_COMMANDS = 2000;
 
 /**
- * Runs one event graph (see docs/event-graph-spec.md): a single cursor walks from the `start` node along
- * the wires; a node's handler decides which output port to follow, a port with no wire ends the run.
+ * Runs one event graph (see docs/event-graph-spec.md): a single cursor walks from an entry node (the event node that
+ * fired, or a common event's `start`) along the wires; a node's handler decides which output port to follow, a port
+ * with no wire ends the run.
  *
  *  - async: commands that wait (text, choices, wait, routes, fades) just `await`; time and input come
  *    from the injected services, so the interpreter itself has no Phaser or timer dependency;
- *  - structural nodes (`start`, `junction`, `end`) are handled here, everything else by its command handler;
+ *  - structural nodes (`start`, `junction`, `end`) and event nodes are handled here, everything else by its command handler;
  *  - `callCommonEvent` runs the common graph (`ctx.getCommonEvent`) recursively with the same context; its
  *    `end` returns to the caller, nesting deeper than MAX_COMMON_DEPTH stops the run with an error;
  *  - cancellable: `cancel()` aborts the signal handed to every service, rejects every pending wait and
@@ -43,10 +45,13 @@ export class EventInterpreter {
   private readonly rt: CommandRuntime;
   public readonly graph: EventGraph;
   public readonly ctx: EventContext;
+  /** The entry node the run starts from (absent: the graph's `start` node). */
+  public readonly entryId: string | undefined;
 
-  constructor(graph: EventGraph, ctx: EventContext) {
+  constructor(graph: EventGraph, ctx: EventContext, entryId?: string) {
     this.graph = graph;
     this.ctx = ctx;
+    this.entryId = entryId;
     this.rt = {
       ctx,
       signal: this.controller.signal,
@@ -83,7 +88,7 @@ export class EventInterpreter {
 
   private async execute(): Promise<RunResult> {
     try {
-      await this.walk(this.graph, 0);
+      await this.walk(this.graph, 0, this.entryId);
       this.result = "completed";
     } catch (err) {
       if (err instanceof CancelledError || this.controller.signal.aborted) this.result = "cancelled";
@@ -118,10 +123,11 @@ export class EventInterpreter {
     });
   }
 
-  private async walk(graph: EventGraph, depth: number): Promise<void> {
-    const start = graph.nodes.find((n) => n.type === GRAPH_START);
+  private async walk(graph: EventGraph, depth: number, entryId?: string): Promise<void> {
+    // No entry named: the `start` node (a common event), else the graph's first event node.
+    const start = entryId !== undefined ? graph.nodes.find((n) => n.id === entryId) : (graph.nodes.find((n) => n.type === GRAPH_START) ?? graph.nodes.find(isEntryNode));
     if (!start) {
-      this.ctx.warnOnce("graph:no-start", "[Event] graph has no start node; nothing to run");
+      this.ctx.warnOnce(`graph:no-entry:${entryId ?? "start"}`, `[Event] graph has no ${entryId !== undefined ? `entry node "${entryId}"` : "start node"}; nothing to run`);
       return;
     }
     const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
@@ -174,6 +180,8 @@ export class EventInterpreter {
         return;
     }
 
+    // An event node only starts runs; met on the way (a wire into it, from data edited by hand) it does nothing.
+    if (COMMAND_CATALOG[node.type]?.entry) return;
     const handler = COMMAND_HANDLERS.get(node.type);
     if (!handler) {
       const def = COMMAND_CATALOG[node.type];

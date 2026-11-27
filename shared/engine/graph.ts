@@ -1,8 +1,9 @@
 // Event graphs: pure, immutable helpers (no React, no Phaser). Every function returns new data and
 // never mutates its inputs. See docs/event-graph-spec.md.
 //
-// A graph is `nodes` (a command plus a canvas position and its wiring) and visual `frames`. Flow runs
-// from the single `start` node along `out` wires; a port with no wire ends the run.
+// A graph is `nodes` (a command plus a canvas position and its wiring) and visual `frames`. Flow runs from an entry
+// node along `out` wires; a port with no wire ends the run. A state's graph starts from its event nodes ("When ...",
+// eventNodes.ts), any number of them; a common event from its single `start` node ("When called").
 
 import type {
   Command,
@@ -16,6 +17,7 @@ import type {
 } from './types.ts';
 import { COMMAND_CATALOG, getBranchDefs, getCommandDef, validateCommandParams } from './commands.ts';
 import { newId, type IdFn } from './ids.ts';
+import { AREA_EVENT_TYPES, DEFAULT_EVENT_NODE } from './eventNodes.ts';
 import { cloneJson, deepEqual, isRecord } from './util.ts';
 
 // ── node types ──────────────────────────────────────────────────────────────────────────────────
@@ -49,6 +51,21 @@ const NEXT: PortDef = { id: NEXT_PORT, label: '' };
 
 export function isStructural(type: string): boolean {
   return STRUCTURAL_TYPES.includes(type);
+}
+
+/** An event node of the catalog ("When ...", `entry: true`), the engine's or a plugin's. */
+export function isEventNodeType(type: string): boolean {
+  return getCommandDef(type)?.entry === true;
+}
+
+/** Where runs start: an event node, or the `start` node of a common event. Nothing may lead into one. */
+export function isEntryNode(node: Pick<GraphNode, 'type'>): boolean {
+  return node.type === GRAPH_START || isEventNodeType(node.type);
+}
+
+/** The entry nodes of a graph (event nodes and `start`), in graph order. */
+export function entryNodes(graph: Pick<EventGraph, 'nodes'>): GraphNode[] {
+  return graph.nodes.filter(isEntryNode);
 }
 
 /** Output ports a node currently exposes (derived from its params for `showChoices`). */
@@ -85,14 +102,19 @@ export function createGraphNode(
   };
 }
 
-/** A graph holding only its `start` node. */
+/** A graph holding only its `start` node (a common event: "When called"). */
 export function createGraph(idFn: IdFn = newId): EventGraph {
   return { nodes: [createGraphNode(GRAPH_START, { x: 0, y: 0 }, idFn)], frames: [] };
 }
 
-/** The command nodes of a graph in authoring order (start / end / junction left out). */
+/** A new event state's graph: one event node (`type`, default On Interact) to start from. */
+export function createStateGraph(idFn: IdFn = newId, type: string = DEFAULT_EVENT_NODE): EventGraph {
+  return { nodes: [createGraphNode(type, { x: 0, y: 0 }, idFn)], frames: [] };
+}
+
+/** The command nodes of a graph in authoring order (start / end / junction and event nodes left out). */
 export function commandNodes(graph: Pick<EventGraph, 'nodes'>): GraphNode[] {
-  return graph.nodes.filter((n) => !isStructural(n.type));
+  return graph.nodes.filter((n) => !isStructural(n.type) && !isEventNodeType(n.type));
 }
 
 export function findStart(graph: EventGraph): GraphNode | undefined {
@@ -108,11 +130,12 @@ const DEFAULT_FRAME_COLOR = '#64748b';
 const finiteOr = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 
 /**
- * Cleans an untrusted graph (from JSON): keeps well-formed nodes and frames, repairs missing fields and
- * guarantees exactly one `start` node (the first one wins, a missing one is created). Wires are kept as
- * they are even when they dangle, so `validateGraph` can still report them. Never throws.
+ * Cleans an untrusted graph (from JSON): keeps well-formed nodes and frames, repairs missing fields and keeps at most
+ * one `start` node (the first one wins). With `requireStart` (a common event) a missing `start` is created; a state's
+ * graph starts from its event nodes instead. Wires are kept as they are even when they dangle, so `validateGraph` can
+ * still report them. Never throws.
  */
-export function normalizeGraph(raw: unknown, idFn: IdFn = newId): EventGraph {
+export function normalizeGraph(raw: unknown, idFn: IdFn = newId, options: { requireStart?: boolean } = {}): EventGraph {
   const nodes: GraphNode[] = [];
   const seen = new Set<string>();
   let start = false;
@@ -133,7 +156,7 @@ export function normalizeGraph(raw: unknown, idFn: IdFn = newId): EventGraph {
       y: finiteOr(n.y, 0),
     });
   }
-  if (!start) nodes.unshift(createGraphNode(GRAPH_START, {}, idFn));
+  if (!start && options.requireStart) nodes.unshift(createGraphNode(GRAPH_START, {}, idFn));
 
   const frames: EventGraph['frames'] = [];
   const frameIds = new Set<string>();
@@ -199,7 +222,7 @@ function unwire(graph: EventGraph, targetIds: ReadonlySet<string>): GraphNode[] 
   });
 }
 
-/** Removes nodes and every wire into them. `start` cannot be removed. */
+/** Removes nodes and every wire into them. `start` cannot be removed (event nodes can). */
 export function removeNodes(graph: EventGraph, ids: readonly string[]): EventGraph {
   const doomed = new Set(ids.filter((id) => getNode(graph, id)?.type !== GRAPH_START && getNode(graph, id)));
   if (doomed.size === 0) return graph;
@@ -235,12 +258,12 @@ export function dissolveNode(graph: EventGraph, id: string): EventGraph {
 
 /**
  * Wires `from.port` to `to`, replacing any wire already on that port. Refused (graph returned as it
- * is) for unknown nodes, ports the node does not offer, wires into `start` and self-loops.
+ * is) for unknown nodes, ports the node does not offer, wires into an entry node (`start`, event nodes) and self-loops.
  */
 export function connect(graph: EventGraph, from: string, port: string, to: string): EventGraph {
   const source = getNode(graph, from);
   const target = getNode(graph, to);
-  if (!source || !target || from === to || target.type === GRAPH_START) return graph;
+  if (!source || !target || from === to || isEntryNode(target)) return graph;
   if (!getPortDefs(source).some((p) => p.id === port)) return graph;
   if (source.out[port] === to) return graph;
   return replaceNode(graph, from, (n) => ({ ...n, out: { ...n.out, [port]: to } }));
@@ -365,13 +388,30 @@ export function edgesOf(graph: EventGraph): GraphEdge[] {
   return edges;
 }
 
-/** Ids of the nodes reachable from `start`. */
-export function reachableFromStart(graph: EventGraph): Set<string> {
-  const start = findStart(graph);
+/** What starts a state's runs, for lists and headers: its event nodes' labels in graph order ("On Enter + On Bump"); '' without any. */
+export function describeEntries(graph: Pick<EventGraph, 'nodes'>): string {
+  const labels = graph.nodes.filter((n) => isEventNodeType(n.type)).map((n) => getCommandDef(n.type)?.label ?? n.type);
+  return [...new Set(labels)].join(' + ');
+}
+
+/**
+ * The graph of `commands` (as `commandsToGraph` lays them out) started by an event node instead of `start`: `entry` keeps
+ * its id, settings and place and leads into the first command; without one a new event node of `type` does.
+ */
+export function graphWithEntry(graph: EventGraph, entry: GraphNode | undefined, type: string = DEFAULT_EVENT_NODE, idFn: IdFn = newId): EventGraph {
+  const start = graph.nodes.find((n) => n.type === GRAPH_START);
+  if (!start) return graph;
+  const node: GraphNode = entry
+    ? { ...entry, out: { ...start.out } }
+    : { id: idFn(), type, params: cloneJson(getCommandDef(type)?.defaultParams ?? {}), out: { ...start.out }, x: start.x, y: start.y };
+  return { ...graph, nodes: graph.nodes.map((n) => (n === start ? node : n)) };
+}
+
+/** Ids of the nodes reachable from the entry nodes (event nodes, `start`), the entries included. */
+export function reachableFromEntries(graph: EventGraph): Set<string> {
   const seen = new Set<string>();
-  if (!start) return seen;
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
-  const stack = [start.id];
+  const stack = entryNodes(graph).map((n) => n.id);
   while (stack.length > 0) {
     const id = stack.pop() as string;
     if (seen.has(id)) continue;
@@ -383,11 +423,11 @@ export function reachableFromStart(graph: EventGraph): Set<string> {
 
 /**
  * Ids of nodes that sit on a cycle containing no yielding node (see isYieldingNode): such a loop would
- * spin without ever waiting. Only nodes reachable from `start` are considered.
+ * spin without ever waiting. Only nodes reachable from an entry node are considered.
  */
 export function findYieldlessCycles(graph: EventGraph): Set<string> {
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
-  const live = reachableFromStart(graph);
+  const live = reachableFromEntries(graph);
   const eligible = (id: string): boolean => {
     const n = byId.get(id);
     return !!n && live.has(id) && !isYieldingNode(n);
@@ -415,8 +455,12 @@ export function findYieldlessCycles(graph: EventGraph): Set<string> {
 
 // ── validation ──────────────────────────────────────────────────────────────────────────────────
 
-/** Validates a graph. Never throws, accepts untrusted input. */
-export function validateGraph(graph: unknown, ctx: ValidationContext = {}): GraphIssue[] {
+/**
+ * Validates a graph. Never throws, accepts untrusted input. `kind`: a state's graph (the default) starts from its event
+ * nodes; a common event's from its one `start` node and holds no event nodes.
+ */
+export function validateGraph(graph: unknown, ctx: ValidationContext = {}, options: { kind?: 'state' | 'common' } = {}): GraphIssue[] {
+  const common = options.kind === 'common';
   const issues: GraphIssue[] = [];
   const add = (nodeId: string, severity: IssueSeverity, code: string, message: string, port?: string): void => {
     issues.push(port === undefined ? { nodeId, severity, code, message } : { nodeId, port, severity, code, message });
@@ -443,8 +487,20 @@ export function validateGraph(graph: unknown, ctx: ValidationContext = {}): Grap
   }
 
   const starts = valid.filter((n) => n.type === GRAPH_START);
-  if (starts.length === 0) add('', 'error', 'no-start', 'The graph has no Start node');
-  for (const extra of starts.slice(1)) add(extra.id, 'error', 'multiple-start', 'The graph has more than one Start node');
+  const events = valid.filter((n) => typeof n.type === 'string' && isEventNodeType(n.type));
+  if (common) {
+    if (starts.length === 0) add('', 'error', 'no-start', 'The graph has no Start node');
+    for (const extra of starts.slice(1)) add(extra.id, 'error', 'multiple-start', 'The graph has more than one Start node');
+    for (const e of events) add(e.id, 'error', 'event-node-in-common', 'A common event starts when it is called: event nodes ("When ...") belong in an entity\'s event');
+  } else {
+    if (starts.length === 0 && events.length === 0) add('', 'warning', 'no-event-node', 'Nothing starts this graph: add an event node ("When ...") from the palette');
+    for (const extra of starts.slice(1)) add(extra.id, 'error', 'multiple-start', 'The graph has more than one Start node');
+    if (ctx.hasArea === false) {
+      for (const e of events) {
+        if (AREA_EVENT_TYPES.includes(e.type)) add(e.id, 'warning', 'needs-area', 'This node has no Area, so this never fires: add an Area node (Add Child Node › Area), or use the node\'s Fix button');
+      }
+    }
+  }
 
   // `self` can show more than its Sprite: a Change Sprite of this event swaps the character, so its clips count too.
   const swapped = valid.flatMap((n) => (n.type === 'changeSprite' && isRecord(n.params) && (n.params.target ?? 'self') === 'self' && typeof n.params.asset === 'string' && n.params.asset !== '' ? [n.params.asset] : []));
@@ -465,12 +521,12 @@ export function validateGraph(graph: unknown, ctx: ValidationContext = {}): Grap
     for (const [port, to] of Object.entries(out)) {
       if (!offered.has(port)) add(node.id, 'error', 'unknown-port', `Output "${port}" does not exist on this node`, port);
       else if (typeof to !== 'string' || !ids.has(to)) add(node.id, 'error', 'dangling-edge', `Output "${port}" leads to a node that does not exist`, port);
-      else if (valid.find((n) => n.id === to)?.type === GRAPH_START) add(node.id, 'error', 'edge-into-start', 'Nothing can lead back into Start', port);
+      else if (valid.some((n) => n.id === to && isEntryNode(n))) add(node.id, 'error', 'edge-into-start', 'Nothing can lead into Start or an event node', port);
     }
   }
 
   const typed = { nodes: valid, frames: [] } as EventGraph;
-  if (starts.length > 0) {
+  if (starts.length > 0 || events.length > 0) {
     // Nodes nothing leads to are allowed (scratch space, parked ideas): they never run and are not a problem.
     for (const id of findYieldlessCycles(typed)) {
       add(id, 'error', 'cycle-without-wait', 'This loop never waits (add a Wait or Show Text inside it), so it would freeze the game');
@@ -560,7 +616,7 @@ export interface LayoutOptions {
 }
 
 /**
- * Deterministic left-to-right layered layout: a node's column is its longest path from `start`
+ * Deterministic left-to-right layered layout: a node's column is its longest path from an entry node
  * (back wires of cycles are ignored), nodes of one column are stacked in the order they are first
  * reached (ports top to bottom). Unreachable nodes go below, in their own columns. No dependencies.
  */
@@ -596,9 +652,7 @@ export function layoutGraph(graph: EventGraph, options: LayoutOptions = {}): Eve
     post.push(id);
   };
 
-  const roots: string[] = [];
-  const start = findStart(graph);
-  if (start) roots.push(start.id);
+  const roots: string[] = entryNodes(graph).map((n) => n.id);
   const columnsFor = (root: string, base: number): number => {
     const before = order.length;
     dfs(root);

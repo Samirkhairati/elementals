@@ -6,8 +6,7 @@ import { AlertCircle, AlertTriangle, ChevronDown, ChevronRight, MousePointerClic
 import type { EventGraph, EventState } from '../../../../../shared/engine/types'
 import { getCommandDef } from '../../../../../shared/engine/commands'
 import { createDefaultEventState } from '../../../../../shared/engine/components'
-import { TRIGGER_LABELS } from '../../../../../shared/engine/constants'
-import { GRAPH_END, GRAPH_JUNCTION, GRAPH_START, getNode, updateNodeParams } from '../../../../../shared/engine/graph'
+import { GRAPH_END, GRAPH_JUNCTION, GRAPH_START, describeEntries, getNode, updateNodeParams } from '../../../../../shared/engine/graph'
 import { cn } from '@/lib/utils'
 import { InfoTip } from '../ui/controls'
 import { useEventEnv } from './eventEnv'
@@ -36,7 +35,7 @@ import { StateSettings } from './StateSettings'
 import { ParamForm } from './ParamForm'
 import { ProblemsList } from './ProblemsList'
 import { CommandIcon, PlannedBadge, iconFor } from './commandStyle'
-import { IconButton } from './primitives'
+import { IconButton, SmallButton } from './primitives'
 
 export interface EventEditorProps {
   states: EventState[]
@@ -82,9 +81,10 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
 
   const vctx = useMemo(() => buildValidationContext(env, states), [env, states])
   const summaryContext = useMemo(() => buildSummaryContext(env), [env])
-  const problems = useMemo(() => collectProblems(states, vctx), [states, vctx])
+  const kind = common ? 'common' : 'state'
+  const problems = useMemo(() => collectProblems(states, vctx, kind), [states, vctx, kind])
   const counts = countBySeverity(problems)
-  const stateValidation = useMemo(() => validateState(state, vctx), [state, vctx])
+  const stateValidation = useMemo(() => validateState(state, vctx, kind), [state, vctx, kind])
   const issuesByNode = useMemo(() => groupIssuesByNode(stateValidation.nodeIssues), [stateValidation])
   const startIndex = defaultActiveStateIndex(states, env.variables, env.stages)
 
@@ -174,7 +174,7 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
             <span className="shrink-0 text-xs font-semibold">State {stateIndex + 1}</span>
             {state.name.trim() && <span className="min-w-0 truncate text-xs text-foreground/80">“{state.name.trim()}”</span>}
             <span className="ml-auto flex shrink-0 items-center gap-1.5">
-              <span className="rounded border border-border bg-background/60 px-1.5 py-0.5 text-[10px] text-muted-foreground">{TRIGGER_LABELS[state.trigger]}</span>
+              <span className="rounded border border-border bg-background/60 px-1.5 py-0.5 text-[10px] text-muted-foreground">{common ? 'Common event' : describeEntries(state.graph) || 'No event node'}</span>
               <span
                 className={cn(
                   'rounded border px-1.5 py-0.5 text-[10px]',
@@ -187,7 +187,15 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
           </button>
           {settingsOpen && (
             <div className="max-h-[36vh] overflow-y-auto border-t border-border/60">
-              <StateSettings state={state} onChange={(patch) => commit(updateState(statesRef.current, state.id, patch))} />
+              <StateSettings
+                state={state}
+                summaryContext={summaryContext}
+                onChange={(patch) => commit(updateState(statesRef.current, state.id, patch))}
+                onSelectNode={(id) => {
+                  setSelectedNodeId(id)
+                  setRightTab('node')
+                }}
+              />
             </div>
           )}
         </div>
@@ -297,7 +305,14 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
                   {selectedIssues.map((i, n) => (
                     <li key={n} className={cn('flex items-start gap-1 text-[11px]', i.severity === 'error' ? 'text-red-400' : 'text-amber-400')}>
                       {i.severity === 'error' ? <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" /> : <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />}
-                      {i.message}
+                      <span className="min-w-0 flex-1">
+                        {i.message}
+                        {i.code === 'needs-area' && env.addArea && (
+                          <SmallButton className="mt-1" onClick={() => env.addArea?.()} title="Adds an Area child node with the shape of its StaticBody (or one tile)">
+                            Add an Area
+                          </SmallButton>
+                        )}
+                      </span>
                     </li>
                   ))}
                 </ul>

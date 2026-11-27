@@ -49,7 +49,8 @@ export interface RouteOutcome {
 /** Entity-facing services the commands act through. */
 export interface EntityOps {
   /** Entity for a target, or undefined when it does not exist (anymore). */
-  resolve(target: CommandTarget, self: Entity): Entity | undefined;
+  /** `other`: whoever started the run (who entered, interacted, bumped, sent the signal); the player when nobody did. */
+  resolve(target: CommandTarget, self: Entity, other?: Entity): Entity | undefined;
   setFacing(entity: Entity, facing: Facing): void;
   /** Turns `entity` towards `other`; false when positions are unknown. */
   faceTowards(entity: Entity, other: Entity): boolean;
@@ -100,6 +101,8 @@ export interface EventContext {
   entity: Entity;
   /** Editor id of the event's entity (self switch owner). */
   entityId: string;
+  /** Whoever started the run: who entered, left, interacted, bumped or sent the signal (the target `other`). */
+  other?: Entity;
   /** Current map id (re-read on every command; a warp changes it). */
   getMapId(): string;
   flags: GameFlags;

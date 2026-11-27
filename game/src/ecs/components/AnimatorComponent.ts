@@ -12,6 +12,16 @@ export interface OneShot {
   resolve: () => void;
 }
 
+/** Something the sprite showed: a frame of a clip (counted from 0), or the end of a clip that does not loop. */
+export interface AnimationMark {
+  clip: string;
+  kind: "frame" | "finished";
+  frame: number;
+}
+
+/** Marks kept between two reads (On Animation reads them every frame; nobody reading must not grow the list). */
+export const MAX_ANIMATION_MARKS = 16;
+
 /** Runtime speed override of a clip (or every clip, key `*`) set by `setAnimationSpeed`. */
 export interface ClipSpeedOverride {
   scale?: number;
@@ -66,6 +76,14 @@ export class AnimatorComponent {
   /** Movement inputs read by the AnimationSystem. */
   public isMoving = false;
   public movementType: MovementType = MovementType.WALK;
+  /** What the sprite showed since the TriggerSystem last read it (filled by the RenderBridgeSystem). */
+  public marks: AnimationMark[] = [];
+
+  /** Notes a frame shown or a clip finished (the oldest marks go first when nobody reads them). */
+  public mark(mark: AnimationMark): void {
+    if (this.marks.length >= MAX_ANIMATION_MARKS) this.marks.shift();
+    this.marks.push(mark);
+  }
 
   constructor(init: AnimatorInit) {
     this.characterId = init.characterId;

@@ -3,8 +3,7 @@
 import React, { useState } from 'react'
 import { ArrowDown, ArrowUp, CopyPlus, Plus, Trash2 } from 'lucide-react'
 import type { EventState } from '../../../../../shared/engine/types'
-import { TRIGGER_LABELS } from '../../../../../shared/engine/constants'
-import { commandNodes } from '../../../../../shared/engine/graph'
+import { commandNodes, describeEntries } from '../../../../../shared/engine/graph'
 import { cn } from '@/lib/utils'
 import { ConfirmKeys } from '../ui/ConfirmKeys'
 import { DraftText, IconButton, SectionTitle, SmallButton } from './primitives'
@@ -113,7 +112,7 @@ export function StateTabs({ states, selectedId, startIndex, problems, onSelect, 
                 )}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-1 pl-[22px] text-[10px] text-muted-foreground">
-                <span>{TRIGGER_LABELS[state.trigger]}</span>
+                <span className="min-w-0 truncate">{describeEntries(state.graph) || 'No event node'}</span>
                 <span>·</span>
                 <span>
                   {commandNodes(state.graph).length} node{commandNodes(state.graph).length === 1 ? '' : 's'}

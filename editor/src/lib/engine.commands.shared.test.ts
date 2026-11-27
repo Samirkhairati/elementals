@@ -26,6 +26,8 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   playSound: 'planned', playMusic: 'planned', stopMusic: 'planned',
   giveItem: 'implemented', removeItem: 'implemented', openShop: 'planned', startQuest: 'planned', completeQuest: 'planned',
   emit: 'implemented', runScript: 'planned',
+  // the event nodes ("When ...", shared/engine/eventNodes.ts): the entries of a state's graph
+  onInteract: 'implemented', onEnter: 'implemented', onExit: 'implemented', whileInside: 'implemented', onNear: 'implemented', onBump: 'implemented', onTimer: 'implemented', onInput: 'implemented', onAnimation: 'implemented', onGameState: 'implemented', onActivated: 'implemented', onMapEnter: 'implemented', onMapLeave: 'implemented', onSignal: 'implemented',
   // the Creatures plugin (shared/plugins/creatures/manifest.ts)
   'creatures.giveCreature': 'implemented', 'creatures.healParty': 'implemented', 'creatures.startBattle': 'planned',
 }
@@ -38,6 +40,7 @@ const DOC_CATEGORY: Record<string, string> = {
   giveItem: 'rpg', removeItem: 'rpg', openShop: 'rpg', startQuest: 'rpg', completeQuest: 'rpg',
   emit: 'advanced', runScript: 'advanced',
   'creatures.giveCreature': 'creatures', 'creatures.healParty': 'creatures', 'creatures.startBattle': 'creatures',
+  onInteract: 'when', onEnter: 'when', onExit: 'when', whileInside: 'when', onNear: 'when', onBump: 'when', onTimer: 'when', onInput: 'when', onAnimation: 'when', onGameState: 'when', onActivated: 'when', onMapEnter: 'when', onMapLeave: 'when', onSignal: 'when',
 }
 
 let counter = 0
