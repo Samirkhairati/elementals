@@ -1,7 +1,9 @@
 # Scenes, signals, behaviours and scripts: the plan
 
 Status: **phase 1 implemented** (event nodes, Areas detect, bodies collide, groups), **typed variables** (schema 11) and
-**phase 2 implemented** except the Path edited by dragging points on the map (see below). Phases 3–6 are open; each has a
+**phase 2 implemented** except the Path edited by dragging points on the map (see below). **Phase 4: the game side and the toolchain are
+implemented** (SDK, metadata CLI, sync, runtime, Call Script, script graph nodes, autoloads, resources, demo scripts); its editor parts (the
+Script component in the Properties panel, the Scripts page, the metadata in the palette) are open (see "Phase 4"). Phases 3, 5 and 6 are open; each has a
 GitHub issue (label `roadmap`), linked from the tracking issue "Scenes, signals, behaviours and scripts".
 Phase 1's demo is the **Trigger Gallery** map (`demo-triggers`: one signed station per event node, reached from the pad in
 the Pokécentre; rebuilt by `npm run demo:gallery`, `scripts/demos/trigger-gallery.mjs`). Phase 2's is the **Behaviour
@@ -265,6 +267,42 @@ the map), not yet dragged on the canvas like a shape's points.
   to surf, then water can be walked until land), and a boulder puzzle (boulders a script pushes a tile when bumped;
   all on their switches opens a door through a signal), a clock autoload and a resource table.
 
+
+### Phase 4: implemented (game side and toolchain)
+
+Done, with tests (docs/game-runtime.md "Scripts" describes how it works):
+
+* **SDK** `shared/script/` (`types.ts`, `sdk.ts`, `graph.ts`, `index.ts`): `defineScript` (typed `this` through `ThisType`: `node`, `props`, `state`,
+  `game` and the methods), `prop.*` (number, text, bool, select, node, tile, group, facing, color, each with default and `info`), `defineResource`,
+  the `ScriptDef` / `ScriptThis` / `NodeRef` / `GameApi` types, `scriptMetadata` / `moduleMetadata` (JSON-safe: props, signals, methods with
+  parameter names, commands, conditions, events, resources), `cleanPropValues`, and `scriptCommandDefs` / `scriptConditionDefs` /
+  `scriptNodeType` / `parseScriptNodeType` (the catalog entries `script.<id>.<name>`, for the game and the editor alike).
+* **`elementals` resolves** in the game (Vite and vitest alias, `game/tsconfig` paths), in `scripts/script-meta.mjs` (a `module.registerHooks`
+  resolve hook; Node 24; `--dir`, default `ELEMENTALS_PROJECT_DIR` or `project`; prints `{ scripts: [{ id, meta | error }] }`, writes nothing) and
+  for the IDE (`project/scripts/tsconfig.json`, written once by the sync).
+* **Sync** (`scripts/lib/assets.mjs`): `project/scripts/**/*.ts` -> `game/src/project-scripts/` (mirror, a README, stale ones deleted),
+  `project/autoloads.json` -> `data/autoloads.json`, `project/resources/<id>.json` -> `data/resources/<id>.json` (cleaned against the
+  definitions read from the scripts) + `data/resources.json`; `assets:check` reports drift for all of them (not for the once-written tsconfig).
+  `syncAssets` takes `scriptsOutDir` (default: `<game>/src/project-scripts` when the public dir sits in a game package).
+* **Runtime** `game/src/scripting/`: `ScriptHost` + `ScriptSystem`, `NodeRef`, `GameApi`, lifecycle (`enterTree`, `ready`, `process`, `exitTree`,
+  `reloaded`), pausing, per-call error catching with the debug HUD list, hot reload that keeps `state`, autoloads, resources.
+* **Graphs and scripts**: the **Call Script** command (`callScript`, category `script`), script `commands` / `conditions` / `events` as
+  `script.<id>.<name>` (`EventRuntime.setScriptConditions`, `setScriptBridge`, `onSignal`), `node.runEvent`.
+* **Small additions the design did not list**: `NodeRef.ask`, `teleport`, `walkOn` (the SpatialSystem lets an entity walk on terrain kinds the map
+  blocks: the surf demo), `call`; `game.terrainAt`, `game.refreshStates`; a script's `state: () => ({...})` factory and `processAlways` / `reloaded`.
+* **Demos** (`project/scripts/demo/*`, `autoload/clock.ts`; the Script Lab map is not built yet): `elevator` (a Platform moved by `goTo(floor)`, a
+  command and a condition), `surf` (about the player: terrain "water" + the action key asks "Surf?", then water can be walked until land), `boulder`
+  (an On Bump leads to its command "slide away"; it slides when the next tile is free, emits `moved`), `switchboard` (boulders of a group on the
+  switches of another: `solved` / `unsolved`), `clock` (autoload counting in-game minutes), `resources` (the `demo.quests` table and
+  `project/resources/demo.quests.json`).
+
+**Still open (the editor, and the map):** the Script component in the Properties panel (pick a script, its props as fields from the metadata) and a
+Scene tree node type for it (a node with a script is an entity; `shared/sceneEntity.ts` does not carry `components.Script` yet), the Scripts page
+(folders, New script, code editor, Open in external editor, metadata and errors, autoload toggles), script graph nodes in the palette and condition
+menu (the editor runs `scripts/script-meta.mjs` in a child Node, caches it per file and builds `scriptCommandDefs` / `scriptConditionDefs` from it;
+the game's `COMMAND_CATALOG` entries are made while a `ScriptHost` runs), the Database page for resource tables (`ResourceDef` is shaped like a
+plugin `CollectionDef`), running the sync on a script save (the editor's `withAssetSync` already calls `syncAssets`, which now copies scripts), the
+Script Lab map, and showing script errors in the editor.
 
 ## Phase 5: visual scripting data
 
