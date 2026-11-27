@@ -30,8 +30,7 @@ import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
 import { KonvaBodyAnchor } from './konva/KonvaBodyAnchor'
 import { ANCHOR_COLORS } from './konva/entityDraw'
 import { collisionTargetOf } from '@/lib/areaView'
-import { COMPONENT_SCHEMAS } from '../../../../../shared/engine/components'
-import type { ColliderPatch } from '@/lib/entityVisuals'
+import { resizedComponent, type ColliderPatch } from '@/lib/entityVisuals'
 import { useDrawPlan } from '@/hooks/editor/canvas/useDrawPlan'
 import { KonvaGhostImage, KonvaImageItems } from './konva/KonvaImageItems'
 import { KonvaShapes } from './konva/KonvaShapes'
@@ -344,21 +343,23 @@ export function MapCanvas({
     [view.lockImages, placingAnything, activeLayer, isImageLayerActive, index]
   )
 
-  // The selected node's area gets resize handles (see KonvaEntityResize) once it has one: a StaticBody or Area holding a
-  // CollisionShape. A Node without either has only its anchor.
+  // The selected node's box gets resize handles (see KonvaEntityResize) once it has one: its StaticBody's, else (a
+  // trigger zone) its Area's. A Node without either has only its anchor.
   const resizableEntity = useMemo(() => {
     const entity = !placingAnything ? entities.find((e) => e.id === selectedEntityId) : undefined
     // Entities listed here are the shown ones (the node and every group above it are visible).
     // Several Areas, or one of tiles or shapes, are edited as the Area itself (the box around them is not resized).
-    return entity?.components.Collider && !entity.components.Collider.areas ? entity : null
+    const box = resizedComponent(entity?.components)
+    return entity && box && !entity.components[box]?.areas ? entity : null
   }, [placingAnything, entities, selectedEntityId])
   const handleResizeEntity = useCallback(
     (entityId: string, patch: ColliderPatch) => {
       const node = index.byId.get(entityId)?.node
-      const hasCollider = node?.type === 'entity' && !!entityView(node).components.Collider
-      const props: PropBag = hasCollider ? { ...patch } : { ...(COMPONENT_SCHEMAS.Collider.defaultProps as PropBag), isSolid: false, ...patch }
-      if (updateComponentProps) updateComponentProps(entityId, 'Collider', props)
-      else for (const [key, value] of Object.entries(props)) updateComponentProp?.(entityId, 'Collider', key, value)
+      const box = node?.type === 'entity' ? resizedComponent(entityView(node).components) : undefined
+      if (!box) return
+      const props: PropBag = { ...patch }
+      if (updateComponentProps) updateComponentProps(entityId, box, props)
+      else for (const [key, value] of Object.entries(props)) updateComponentProp?.(entityId, box, key, value)
     },
     [index, updateComponentProps, updateComponentProp]
   )

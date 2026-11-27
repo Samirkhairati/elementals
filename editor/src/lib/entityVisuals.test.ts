@@ -4,6 +4,7 @@ import {
   FIT_TILE,
   colliderLocalRect,
   colliderWorldRect,
+  entityAreaLocal,
   entityBounds,
   entityIconName,
   fitColliderToSprite,
@@ -17,6 +18,7 @@ import {
   rectFromDrag,
   rectToColliderProps,
   resizeRect,
+  resizedComponent,
   snapTo,
   sortByDepth,
   spriteLocalRect,
@@ -207,6 +209,18 @@ describe('entity summaries', () => {
     expect(hitTestEntities([e, other], { x: 80, y: 125 }, (x) => (x === e ? (meta as any) : undefined))?.id).toBe('o')
     expect(hitTestEntities([e, other], { x: 80, y: 85 }, (x) => (x === e ? (meta as any) : undefined))?.id).toBe('e')
     expect(hitTestEntities([e], { x: 0, y: 0 }, () => undefined)).toBeNull()
+  })
+
+  it('a trigger zone (an Area, no body) is grabbed and resized by its Area box; a body wins over an Area', () => {
+    const zone = { id: 'z', x: 80, y: 128, components: { Area: { width: 96, height: 32 } } }
+    expect(resizedComponent(zone.components)).toBe('Area')
+    expect(entityAreaLocal(zone)).toEqual({ x: -48, y: -32, w: 96, h: 32 })
+    expect(entityBounds(zone, undefined)).toEqual({ x: 32, y: 96, w: 96, h: 32 })
+    const npc = { components: { Collider: { width: 32, height: 16 }, Area: { width: 96, height: 96 } } }
+    expect(resizedComponent(npc.components)).toBe('Collider')
+    expect(entityAreaLocal(npc)).toEqual({ x: -16, y: -16, w: 32, h: 16 })
+    expect(resizedComponent({ Sprite: {} })).toBeUndefined()
+    expect(entityAreaLocal({ components: {} })).toEqual({ x: -16, y: -32, w: 32, h: 32 })
   })
 
   it('picks the largest zoom that fits', () => {

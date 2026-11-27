@@ -410,23 +410,34 @@ export function sortByDepth<T extends EntityLike>(entities: readonly T[]): T[] {
     .map((o) => o.e)
 }
 
-/** The area of an entity relative to its anchor: its collider box, or one tile when it has no collider. */
+/** The component whose box an entity is grabbed and resized by: its body (Collider), else its Area (a trigger zone has only that). */
+export function resizedComponent(components: Partial<Record<string, PropBag>> | undefined): 'Collider' | 'Area' | undefined {
+  if (components?.Collider) return 'Collider'
+  return components?.Area ? 'Area' : undefined
+}
+
+function entityBox(entity: Pick<EntityLike, 'components'>): PropBag | undefined {
+  const box = resizedComponent(entity.components)
+  return box ? entity.components[box] : undefined
+}
+
+/** The area of an entity relative to its anchor: its body box, else its Area box, else one tile. */
 export function entityAreaLocal(entity: Pick<EntityLike, 'components'>): Rect {
-  const collider = entity.components.Collider
-  return collider ? colliderLocalRect(normalizeCollider(collider)) : TILE_RECT_LOCAL
+  const box = entityBox(entity)
+  return box ? colliderLocalRect(normalizeCollider(box)) : TILE_RECT_LOCAL
 }
 
 /** The small square around an anchor that picks a node with neither a sprite nor a collider (it has nothing else to grab). */
 export const ANCHOR_RECT_LOCAL: Rect = { x: -8, y: -8, w: 16, h: 16 }
 
 /**
- * Bounds used for hover/selection frames and picking: the sprite frame united with the collider box, in map space. A
- * node with neither is picked by the small square around its anchor: a Node has no box of its own until it gets a
- * StaticBody or Area with a CollisionShape.
+ * Bounds used for hover/selection frames and picking: the sprite frame united with the body box (else the Area box), in
+ * map space. A node with neither is picked by the small square around its anchor: a Node has no box of its own until it
+ * gets a StaticBody or Area with a CollisionShape.
  */
 export function entityBounds(entity: EntityLike, meta: SpriteAssetMeta | undefined): Rect {
-  const collider = entity.components.Collider
-  const area = collider ? translateRect(colliderLocalRect(normalizeCollider(collider)), entity.x, entity.y) : null
+  const box = entityBox(entity)
+  const area = box ? translateRect(colliderLocalRect(normalizeCollider(box)), entity.x, entity.y) : null
   const sprite = entity.components.Sprite
   const pic = sprite && meta ? translateRect(spriteLocalRect(meta, sprite as Partial<SpriteLike>), entity.x, entity.y) : null
   if (area && pic) return unionRect(area, pic)
