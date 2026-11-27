@@ -16,6 +16,11 @@
 //   data/shaders.json + shaders/<id>.frag  the user shaders of looks (project/shaders/**/*.frag)
 //   data/plugins.json                   the enabled plugins with their settings and records (project/plugins.json +
 //                                       project/plugins/<pluginId>/<collectionId>.json, cleaned; see docs/plugins.md)
+//   data/autoloads.json                 the scripts that live for the whole game (project/autoloads.json, cleaned)
+//   data/resources.json + resources/<id>.json  the records of the resource tables scripts declare (project/resources/<id>.json,
+//                                       cleaned against the definitions the scripts' metadata gives, see docs/game-runtime.md "Scripts")
+//   (outside game/public) game/src/project-scripts/**   copies of project/scripts/**/*.ts, which the game bundles; a
+//                                       project/scripts/tsconfig.json is written once when missing
 //
 // Planning (planSync) is pure: it reads, validates and compares, and never writes. applyPlan writes.
 // Output is deterministic (sorted, no timestamps) so `--check` can guard committed output against drift.
@@ -32,7 +37,7 @@ import { picturesOfMap } from '../../shared/sceneTreeMigrate.ts'
 import { normalizeGameSettings } from '../../shared/gameSettings.ts'
 import { cleanLooksFile } from '../../shared/look/schema.ts'
 import { INSTALLED_PLUGINS } from '../../shared/plugins/installed.ts'
-import { buildPluginBundle, checkPlugins, checkRecordReferences, collectionKey, normalizePluginProject } from '../../shared/plugins/registry.ts'
+import { buildPluginBundle, checkPlugins, checkRecordReferences, collectionKey, normalizePluginProject, normalizeRecords } from '../../shared/plugins/registry.ts'
 import {
   buildCharacterManifest,
   buildCommonManifest,
@@ -47,6 +52,7 @@ import {
   validateDatabaseStrict,
 } from './assets-validate.mjs'
 import { atomicWriteFile } from './atomicWrite.mjs'
+import { listScriptFiles, readScriptMetadataSync, resourceDefsOf, scriptIdOf } from './script-meta.mjs'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -64,10 +70,46 @@ export const CHARACTERS_SRC = 'database/characters'
 export const GRAPHICS_SRC = 'graphics'
 export const TILESETS_OUT = 'graphics/tilesets'
 export const SHADERS_DIR = 'shaders'
+export const SCRIPTS_SRC = 'scripts'
+export const AUTOLOADS_FILE = 'autoloads.json'
+export const RESOURCES_SRC = 'resources'
+export const RESOURCES_OUT = 'data/resources'
+export const SCRIPTS_OUT_NAME = 'project-scripts'
+/** Written next to the copies so nobody edits them by hand. */
+export const SCRIPTS_README = `# project-scripts (generated)
+
+Copies of \`project/scripts/**/*.ts\`, written by \`npm run assets:sync\` (and by the editor when it saves a script).
+The game bundles them with \`import.meta.glob\` (src/scripting/projectScripts.ts). Edit the scripts in \`project/scripts/\`,
+never here: the next sync replaces these files and removes the ones the project no longer has.
+`
+/** What the author's IDE reads (\`project/scripts/tsconfig.json\`, written once): \`elementals\` is the SDK in shared/script. */
+export const SCRIPTS_TSCONFIG = {
+  compilerOptions: {
+    target: 'ES2023',
+    module: 'ESNext',
+    moduleResolution: 'bundler',
+    lib: ['ES2023'],
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+    allowImportingTsExtensions: true,
+    verbatimModuleSyntax: true,
+    erasableSyntaxOnly: true,
+    baseUrl: '.',
+    paths: { elementals: ['../../shared/script/index.ts'] },
+  },
+  include: ['./**/*.ts'],
+}
 
 export function defaultPaths() {
   const gameDir = path.join(REPO_ROOT, 'game')
-  return { projectDir: path.join(REPO_ROOT, 'project'), gameDir, publicDir: path.join(gameDir, 'public') }
+  return { projectDir: path.join(REPO_ROOT, 'project'), gameDir, publicDir: path.join(gameDir, 'public'), scriptsOutDir: path.join(gameDir, 'src', SCRIPTS_OUT_NAME) }
+}
+
+/** Where the scripts are copied for a public dir: `<game>/src/project-scripts` when it sits in a game package, else nowhere (null). */
+export function scriptsOutDirOf(publicDir) {
+  const src = path.join(path.dirname(publicDir), 'src')
+  return path.basename(publicDir) === 'public' && fs.existsSync(src) ? path.join(src, SCRIPTS_OUT_NAME) : null
 }
 
 const posix = (p) => p.split(path.sep).join('/')
@@ -264,21 +306,24 @@ function readIfExists(file) {
  * Computes every output file and compares it with what is on disk. Pure: nothing is written.
  * Returns { actions: [{ rel, kind, status, content }], errors, warnings }.
  */
-export function planSync({ projectDir, publicDir, force = false }) {
+export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }) {
+  // Scripts are copied below the game's src; without a game package beside the public dir they are left alone (null = off too).
+  const scriptsOut = scriptsOutDir === undefined ? scriptsOutDirOf(publicDir) : scriptsOutDir
   const errors = []
   const warnings = []
   const actions = []
   const expected = new Set()
 
-  const add = (rel, kind, content, { protectExisting = false } = {}) => {
-    expected.add(rel)
-    const existing = readIfExists(path.join(publicDir, rel))
+  const add = (rel, kind, content, { protectExisting = false, base = publicDir, track = true, display = rel } = {}) => {
+    if (track) expected.add(rel)
+    const target = path.join(base, rel)
+    const existing = readIfExists(target)
     const buf = Buffer.isBuffer(content) ? content : Buffer.from(content, 'utf8')
     let status
     if (existing === null) status = STATUS.CREATE
     else if (existing.equals(buf)) status = STATUS.UNCHANGED
     else status = protectExisting && !force ? STATUS.DIFFERS : STATUS.UPDATE
-    actions.push({ rel, kind, status, content: buf })
+    actions.push({ rel: display, kind, status, content: buf, target })
   }
 
   // characters and the graphics they use
@@ -406,6 +451,99 @@ export function planSync({ projectDir, publicDir, force = false }) {
     }
   }
 
+  // scripts: project/scripts/**/*.ts are copied below the game's src (the game bundles them), autoloads and resources go to data/
+  const scriptsSrc = path.join(projectDir, SCRIPTS_SRC)
+  const scriptFiles = listScriptFiles(scriptsSrc)
+  const scriptIds = new Set(scriptFiles.map((f) => scriptIdOf(scriptsSrc, f)))
+  if (scriptsOut) {
+    const display = (rel) => posix(path.join('src', SCRIPTS_OUT_NAME, rel))
+    const expectedScripts = new Set(['README.md'])
+    add('README.md', 'script', SCRIPTS_README, { base: scriptsOut, track: false, display: display('README.md') })
+    for (const file of scriptFiles) {
+      const rel = posix(path.relative(scriptsSrc, file))
+      expectedScripts.add(rel)
+      add(rel, 'script', fs.readFileSync(file), { base: scriptsOut, track: false, display: display(rel) })
+    }
+    for (const full of listFilesDeep(scriptsOut)) {
+      const rel = posix(path.relative(scriptsOut, full))
+      if (!expectedScripts.has(rel)) actions.push({ rel: display(rel), kind: 'script', status: STATUS.STALE, content: null, target: full, pruneRoot: scriptsOut })
+    }
+  }
+  // The author's IDE: written once, never overwritten, not drift
+  if (scriptFiles.length > 0 && !fs.existsSync(path.join(scriptsSrc, 'tsconfig.json'))) {
+    const target = path.join(scriptsSrc, 'tsconfig.json')
+    actions.push({ rel: 'project/scripts/tsconfig.json', kind: 'project-once', status: STATUS.CREATE, content: Buffer.from(toJson(SCRIPTS_TSCONFIG)), target })
+  }
+
+  // autoloads: { autoloads: [{ name, script }] }, cleaned like the game reads it
+  let autoloadsRaw = null
+  const autoloadsBytes = readIfExists(path.join(projectDir, AUTOLOADS_FILE))
+  if (autoloadsBytes !== null) {
+    try {
+      autoloadsRaw = JSON.parse(autoloadsBytes.toString('utf8'))
+    } catch (e) {
+      errors.push(`${AUTOLOADS_FILE}: not valid JSON: ${e.message}`)
+    }
+  }
+  const autoloads = []
+  for (const e of Array.isArray(autoloadsRaw?.autoloads) ? autoloadsRaw.autoloads : []) {
+    const name = typeof e?.name === 'string' ? e.name.trim() : ''
+    const script = typeof e?.script === 'string' ? e.script.trim() : ''
+    if (!name || !script) {
+      warnings.push(`${AUTOLOADS_FILE}: an entry needs a name and a script (left out)`)
+      continue
+    }
+    if (autoloads.some((a) => a.name === name)) {
+      warnings.push(`${AUTOLOADS_FILE}: autoload "${name}" is listed twice (the first is used)`)
+      continue
+    }
+    if (!scriptIds.has(script)) warnings.push(`${AUTOLOADS_FILE}: autoload "${name}": there is no script "${script}" in project/scripts`)
+    autoloads.push({ name, script })
+  }
+  add('data/autoloads.json', 'manifest', toJson({ version: 1, autoloads }))
+
+  // resources: project/resources/<id>.json cleaned against the definitions scripts declare (read in a child Node: the scripts are
+  // TypeScript); without them (or for a table nobody declares) the records are copied as they are, with a note
+  const resourceFiles = listFilesDeep(path.join(projectDir, RESOURCES_SRC), (f) => f.endsWith('.json'))
+  const resourceIds = []
+  if (resourceFiles.length > 0) {
+    let defs = new Map()
+    let note = ''
+    if (scriptFiles.length > 0) {
+      const meta = readScriptMetadataSync(projectDir)
+      if (meta.data) {
+        defs = resourceDefsOf(meta.data)
+        for (const s of meta.data.scripts) if (s.error) warnings.push(`scripts/${s.id}.ts: ${s.error}`)
+      } else note = `the scripts could not be read (${meta.reason})`
+    } else note = 'there are no scripts that declare resources'
+    for (const full of resourceFiles) {
+      const rel = posix(path.relative(path.join(projectDir, RESOURCES_SRC), full))
+      const id = rel.replace(/\.json$/, '')
+      let raw
+      try {
+        raw = JSON.parse(fs.readFileSync(full, 'utf8'))
+      } catch (e) {
+        errors.push(`${RESOURCES_SRC}/${rel}: not valid JSON: ${e.message}`)
+        continue
+      }
+      const def = defs.get(id)
+      let records
+      if (def) records = normalizeRecords(def, raw)
+      else {
+        records = (Array.isArray(raw) ? raw : Array.isArray(raw?.records) ? raw.records : []).filter((r) => r && typeof r === 'object' && typeof r.id === 'string' && r.id !== '')
+        warnings.push(`${RESOURCES_SRC}/${rel}: ${note || `no script declares the resource "${id}"`}; the records are copied as they are`)
+      }
+      resourceIds.push(id)
+      add(`${RESOURCES_OUT}/${id}.json`, 'resource', toJson({ version: 1, records }))
+    }
+  }
+  resourceIds.sort(byName)
+  add('data/resources.json', 'manifest', toJson({ version: 1, resources: resourceIds }))
+  for (const full of listFilesDeep(path.join(publicDir, RESOURCES_OUT), (f) => f.endsWith('.json'))) {
+    const rel = posix(path.relative(publicDir, full))
+    if (!expected.has(rel)) actions.push({ rel, kind: 'resource', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, RESOURCES_OUT) })
+  }
+
   // manifests
   add('data/plugins.json', 'manifest', toJson(pluginBundle))
   add('data/shaders.json', 'manifest', toJson({ version: 1, shaders: shaderEntries }))
@@ -463,13 +601,13 @@ export function applyPlan(plan, { publicDir }) {
   const applied = []
   const order = (a) => (a.kind === 'manifest' ? 1 : 0)
   for (const action of [...plan.actions].sort((a, b) => order(a) - order(b))) {
-    const target = path.join(publicDir, action.rel)
+    const target = action.target ?? path.join(publicDir, action.rel)
     if (action.status === STATUS.CREATE || action.status === STATUS.UPDATE) {
       atomicWriteFile(target, action.content)
       applied.push(action)
     } else if (action.status === STATUS.STALE) {
       fs.rmSync(target, { force: true })
-      pruneEmptyDirs(path.join(publicDir, GRAPHICS_OUT), path.dirname(target))
+      pruneEmptyDirs(action.pruneRoot ?? path.join(publicDir, GRAPHICS_OUT), path.dirname(target))
       applied.push(action)
     }
   }
@@ -477,9 +615,9 @@ export function applyPlan(plan, { publicDir }) {
 }
 
 /** Plan + (optionally) write. Used by the CLI and scripts/dev.mjs. */
-export function syncAssets({ projectDir, publicDir, write = false, force = false }) {
-  const plan = planSync({ projectDir, publicDir, force })
-  const drift = plan.actions.filter((a) => DRIFT.has(a.status))
+export function syncAssets({ projectDir, publicDir, write = false, force = false, scriptsOutDir }) {
+  const plan = planSync({ projectDir, publicDir, force, scriptsOutDir })
+  const drift = plan.actions.filter((a) => DRIFT.has(a.status) && a.kind !== 'project-once')
   const differs = plan.actions.filter((a) => a.status === STATUS.DIFFERS)
   const applied = write && plan.errors.length === 0 ? applyPlan(plan, { publicDir }) : []
   return { plan, drift, differs, applied, ok: plan.errors.length === 0 && (write || drift.length === 0) }
@@ -501,6 +639,10 @@ Generates what the game loads from the authored project data:
   game/public/data/looks.json               look profiles (project/looks.json)
   game/public/data/shaders.json             user shaders of looks (project/shaders/**/*.frag -> game/public/shaders/)
   game/public/data/plugins.json             enabled plugins, settings and records (project/plugins.json, project/plugins/)
+  game/public/data/autoloads.json           scripts that live for the whole game (project/autoloads.json)
+  game/public/data/resources.json           the resource tables (+ data/resources/<id>.json: project/resources/<id>.json, cleaned)
+  game/src/project-scripts/**               copies of project/scripts/**/*.ts (what the game bundles); a project/scripts/tsconfig.json
+                                            is written once when missing
 
   --check            (default) report drift; exit 1 when generated output is missing or stale
   --write            write missing / changed output and remove stale generated graphics
@@ -508,7 +650,8 @@ Generates what the game loads from the authored project data:
   --strict           with --check: exit 1 for game tilesets that differ from the project, too
   --project-dir <d>  authored project (default project/)
   --game-dir <d>     game package (default game/; output goes to <game-dir>/public)
-  --out-dir <d>      write/compare in <d> instead of <game-dir>/public (tests, previews)
+  --out-dir <d>      write/compare in <d> instead of <game-dir>/public (tests, previews; scripts are not copied then)
+  --scripts-out-dir <d>  where the scripts are copied (default <game-dir>/src/project-scripts)
   --verbose          list unchanged files and warnings
   -h, --help         this text
 
@@ -552,6 +695,7 @@ export function runCli(argv, io = {}) {
         'project-dir': { type: 'string' },
         'game-dir': { type: 'string' },
         'out-dir': { type: 'string' },
+        'scripts-out-dir': { type: 'string' },
       },
       allowPositionals: false,
     }))
@@ -588,7 +732,9 @@ export function runCli(argv, io = {}) {
   const write = Boolean(values.write)
   let result
   try {
-    result = syncAssets({ projectDir, publicDir, write, force: Boolean(values.force) })
+    // Scripts go to <game>/src/project-scripts when the public dir sits in a game package (never with --out-dir) or where --scripts-out-dir says.
+    const scriptsOutDir = values['scripts-out-dir'] ? path.resolve(values['scripts-out-dir']) : undefined
+    result = syncAssets({ projectDir, publicDir, write, force: Boolean(values.force), scriptsOutDir })
   } catch (e) {
     err(`sync failed: ${e.message}\n`)
     return 1
