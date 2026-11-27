@@ -104,3 +104,19 @@ describe('the Tile Event prefab', () => {
     expect((bag.Area ?? bag.Collider).areas[0].cells).toEqual([[0, 0]])
   })
 })
+
+describe('the Building Door prefab', () => {
+  it('is solid with an Area, and walking onto or into it plays "open" and warps', () => {
+    const door = builtInPrefabs().find((p) => p.id === 'building-door')!
+    const types = (door.node as any).children.map((c: SceneNode) => c.type)
+    expect(types).toEqual(expect.arrayContaining(['animatedSprite', 'body', 'area', 'event']))
+    const bag = componentsOfEntity(door.node as any) as any
+    expect(bag.Collider.isSolid).toBe(true)
+    const graph = bag.Event.states[0].graph
+    expect(entryNodes(graph).map((n) => n.type).sort()).toEqual(['onBump', 'onEnter'])
+    const next = (id: string) => graph.nodes.find((n: any) => n.id === id)
+    const first = next(entryNodes(graph)[0].out.next)
+    expect(first).toMatchObject({ type: 'playAnimation', params: { animation: 'open', wait: true } })
+    expect(next(first.out.next).type).toBe('warp')
+  })
+})

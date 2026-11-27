@@ -20,7 +20,7 @@ function builder(prefabId: string) {
   const state = (
     name: string,
     commands: Command[],
-    extra: { conditions?: Condition[]; trigger?: EventTrigger; solid?: boolean | null; appearance?: StateAppearance } = {},
+    extra: { conditions?: Condition[]; trigger?: EventTrigger; solid?: boolean | null; appearance?: StateAppearance; bump?: boolean } = {},
   ): EventState =>
     // Written the old way (one trigger per state) and turned into an event node, as the migration does.
     triggerToEventNode(
@@ -35,7 +35,8 @@ function builder(prefabId: string) {
         solid: extra.solid ?? null,
         appearance: extra.appearance ?? {},
       },
-      { solid: false },
+      // `bump`: a walk-into door also starts On Bump (its StaticBody stops the player before it can step in).
+      { solid: extra.bump === true },
     ) as EventState;
   return { cmd, state };
 }
@@ -119,6 +120,31 @@ function buildDoor(): Prefab {
   };
 }
 
+function buildBuildingDoor(): Prefab {
+  const { cmd, state } = builder('building-door');
+  return {
+    id: 'building-door',
+    name: 'Building Door',
+    description: 'A solid door: walking into it plays its "open" animation and takes the player to another map. Pick the destination in the warp command.',
+    icon: 'door-closed',
+    components: {
+      Transform: createDefaultComponent('Transform', { depth: 5 }),
+      Sprite: createDefaultComponent('Sprite', { asset: 'objects/door' }),
+      Collider: createDefaultComponent('Collider'),
+      Area: createDefaultComponent('Area'),
+      Event: {
+        states: [
+          state('State 1', [cmd('playAnimation', { target: 'self', animation: 'open', wait: true, then: 'hold' }), cmd('warp', { fade: true, facing: 'up' })], {
+            trigger: 'playerEnter',
+            bump: true,
+          }),
+        ],
+      },
+    },
+    groups: ['warp'],
+  };
+}
+
 function buildTrigger(): Prefab {
   const { state } = builder('trigger');
   return {
@@ -196,7 +222,7 @@ function buildTrainer(): Prefab {
   };
 }
 
-export const PREFABS: Prefab[] = [buildNpc(), buildSign(), buildChest(), buildDoor(), buildTrigger(), buildItemBall(), buildTrainer()];
+export const PREFABS: Prefab[] = [buildNpc(), buildSign(), buildChest(), buildDoor(), buildBuildingDoor(), buildTrigger(), buildItemBall(), buildTrainer()];
 
 export function getPrefab(id: string): Prefab | undefined {
   return PREFABS.find((p) => p.id === id);
