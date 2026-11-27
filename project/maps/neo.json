@@ -7128,7 +7128,8 @@
           "children": []
         }
       ],
-      "z": 1
+      "z": 1,
+      "collapsed": true
     },
     {
       "id": "8a7cae69-814f-4e06-8383-d69df4eeb771",
@@ -7201,7 +7202,8 @@
           "children": []
         }
       ],
-      "z": 5
+      "z": 5,
+      "collapsed": true
     },
     {
       "id": "c722191a-b539-40ee-9d60-42bc6ba030bc",
@@ -7484,7 +7486,8 @@
           "type": "ySort",
           "name": "YSort"
         }
-      ]
+      ],
+      "collapsed": true
     },
     {
       "id": "42d89028-8cba-4679-81b5-4f8a21b75afb",
@@ -8128,7 +8131,8 @@
             }
           ]
         }
-      ]
+      ],
+      "collapsed": true
     },
     {
       "id": "2bff7bad-a6fe-4269-9785-79697f748274",

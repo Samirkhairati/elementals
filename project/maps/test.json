@@ -1,10 +1,10 @@
 {
   "name": "test",
   "width": 41,
-  "height": 23,
+  "height": 51,
   "pixelWidth": 1285,
-  "pixelHeight": 720,
-  "schemaVersion": 7,
+  "pixelHeight": 1632,
+  "schemaVersion": 8,
   "nodes": [
     {
       "id": "3fcfb2dd-0070-441e-89d7-ddac23a35cf5",
@@ -28,7 +28,14 @@
       "name": "decorations",
       "z": 20,
       "data": {},
-      "children": []
+      "children": [
+        {
+          "id": "6f58b653-4d4a-4f7e-b8c5-4c0f225c5f00",
+          "type": "look",
+          "name": "Look",
+          "look": {}
+        }
+      ]
     },
     {
       "id": "a78cc27b-b41d-4ac5-8556-ff8d8ed8cd6d",
@@ -54,6 +61,1067 @@
       "type": "group",
       "name": "Entities",
       "children": []
+    },
+    {
+      "id": "7d0c2856-b933-4516-a790-b2b3bf78f4d6",
+      "name": "building c",
+      "z": 25,
+      "children": [
+        {
+          "id": "4521c415-6dfb-433b-8e83-519af943b1b7",
+          "type": "picture",
+          "name": "c",
+          "graphicId": "images/city-exports/new-buildings/other/c.png",
+          "x": 335,
+          "y": 421,
+          "children": []
+        },
+        {
+          "id": "6433260e-39e7-4007-8ae0-80aac8f8c3c2",
+          "type": "collision",
+          "name": "Collision",
+          "data": {},
+          "children": [
+            {
+              "id": "f2f28c35-0d88-4732-b574-af1340ef86df",
+              "type": "collisionShape",
+              "name": "",
+              "closed": true,
+              "points": [
+                {
+                  "x": 271,
+                  "y": 420
+                },
+                {
+                  "x": 399,
+                  "y": 420
+                },
+                {
+                  "x": 399,
+                  "y": 352
+                },
+                {
+                  "x": 271,
+                  "y": 352
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cf88378a-28f8-4c15-b419-181455ddac15",
+          "type": "ySort",
+          "name": "YSort"
+        }
+      ],
+      "prefab": "building-c",
+      "type": "entity",
+      "x": 335,
+      "y": 421,
+      "components": {
+        "Transform": {
+          "x": 335,
+          "y": 421,
+          "depth": 20,
+          "free": true
+        }
+      }
+    },
+    {
+      "id": "1538ff24-652e-46e2-a89a-b64532006b3a",
+      "type": "group",
+      "name": "gym",
+      "children": [
+        {
+          "graphicId": "images/city-exports/new-buildings/poke/gym.png",
+          "x": 658,
+          "y": 440,
+          "id": "d4e87826-b6b5-4f86-986f-35e7ef525b9d",
+          "type": "picture",
+          "name": "gym",
+          "children": []
+        },
+        {
+          "id": "f413bf83-2aaa-4fa6-834b-f443f137d185",
+          "type": "collision",
+          "name": "Collision",
+          "data": {},
+          "children": [
+            {
+              "id": "2c700916-d29d-4086-9e76-660aa8a27fc9",
+              "type": "collisionShape",
+              "name": "",
+              "points": [
+                {
+                  "x": 578,
+                  "y": 439
+                },
+                {
+                  "x": 743,
+                  "y": 439
+                },
+                {
+                  "x": 743,
+                  "y": 371
+                },
+                {
+                  "x": 578,
+                  "y": 371
+                }
+              ],
+              "closed": true
+            }
+          ]
+        },
+        {
+          "id": "cb5023e7-cd21-4c14-b58e-51b76ddcafbe",
+          "type": "ySort",
+          "name": "YSort"
+        }
+      ],
+      "x": 652,
+      "y": 324,
+      "z": 25,
+      "prefab": "gym",
+      "collapsed": true
+    },
+    {
+      "id": "b8ac2a86-3b5c-4127-8e86-1bd54af4f1a4",
+      "type": "group",
+      "name": "Buildings",
+      "children": [
+        {
+          "id": "cd670c7b-395e-4603-93aa-16f890c36a96",
+          "type": "group",
+          "name": "poke centre",
+          "children": [
+            {
+              "graphicId": "images/city-exports/new-buildings/poke/centre.png",
+              "x": 128,
+              "y": 1008,
+              "id": "4f3ad843-35e0-4db5-abaa-04b293b89dab",
+              "type": "picture",
+              "name": "centre",
+              "children": []
+            },
+            {
+              "id": "7b8d8d17-55a6-4e81-86d5-a9739f91317e",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "d744d710-0f63-4bdf-9ace-878c5f2d3c1c",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [
+                    {
+                      "x": 192,
+                      "y": 1005
+                    },
+                    {
+                      "x": 192,
+                      "y": 939
+                    },
+                    {
+                      "x": 73,
+                      "y": 939
+                    },
+                    {
+                      "x": 73,
+                      "y": 963
+                    },
+                    {
+                      "x": 65,
+                      "y": 963
+                    },
+                    {
+                      "x": 65,
+                      "y": 1007
+                    },
+                    {
+                      "x": 192,
+                      "y": 1007
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "collapsed": true
+            },
+            {
+              "id": "79d569be-7384-490c-bf3a-362d0c707402",
+              "type": "ySort",
+              "name": "YSort 2"
+            }
+          ],
+          "x": 130,
+          "y": 893,
+          "z": 25,
+          "prefab": "poke-centre"
+        },
+        {
+          "id": "37cdb3bd-d08c-4438-b326-4ce7db34376c",
+          "type": "group",
+          "name": "poke mart",
+          "children": [
+            {
+              "id": "9bf5ee22-266b-436f-8478-876fa002eecf",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "d507d25b-e74c-432f-a0f6-b5bf094777ed",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [
+                    {
+                      "x": 257,
+                      "y": 1007
+                    },
+                    {
+                      "x": 414,
+                      "y": 1007
+                    },
+                    {
+                      "x": 414,
+                      "y": 947
+                    },
+                    {
+                      "x": 414,
+                      "y": 939
+                    },
+                    {
+                      "x": 257,
+                      "y": 939
+                    }
+                  ],
+                  "closed": true
+                }
+              ]
+            },
+            {
+              "graphicId": "images/city-exports/new-buildings/poke/mart.png",
+              "x": 336,
+              "y": 1008,
+              "id": "7abbc864-1fb7-432c-a2f1-7739066f54a2",
+              "type": "picture",
+              "name": "mart",
+              "children": []
+            },
+            {
+              "id": "b7e089c5-9f23-492a-93fe-2ff1d98e2312",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "x": 343,
+          "y": 907,
+          "z": 25,
+          "prefab": "poke-mart"
+        },
+        {
+          "id": "ee1b2f77-09b1-459e-866e-beaccbfdec77",
+          "type": "group",
+          "name": "berry mart",
+          "children": [
+            {
+              "id": "313d9cd9-1dfd-44c1-8907-5307a074d409",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "0e9e67bc-f9bd-4e75-abd0-8a07edda2b6f",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [
+                    {
+                      "x": 478,
+                      "y": 1007
+                    },
+                    {
+                      "x": 610,
+                      "y": 1007
+                    },
+                    {
+                      "x": 610,
+                      "y": 939
+                    },
+                    {
+                      "x": 478,
+                      "y": 939
+                    }
+                  ],
+                  "closed": true
+                }
+              ]
+            },
+            {
+              "id": "69b0b78d-dd4d-42ab-966b-69fe4c037052",
+              "type": "ySort",
+              "name": "YSort"
+            },
+            {
+              "graphicId": "images/city-exports/new-buildings/poke/berry.png",
+              "x": 544,
+              "y": 1008,
+              "id": "e9aed5a7-7698-41f7-b1b1-e2a9a55206da",
+              "type": "picture",
+              "name": "berry",
+              "children": []
+            }
+          ],
+          "x": 542,
+          "y": 899,
+          "z": 25,
+          "prefab": "berry-mart"
+        },
+        {
+          "id": "8bba598c-3505-42a8-b7d8-0cd16c3bf156",
+          "type": "group",
+          "name": "gym",
+          "children": [
+            {
+              "graphicId": "images/city-exports/new-buildings/poke/gym.png",
+              "x": 752,
+              "y": 1008,
+              "id": "9515027d-f916-4f6f-8c85-b769d3d4ef99",
+              "type": "picture",
+              "name": "gym",
+              "children": []
+            },
+            {
+              "id": "e6186f62-08e9-4cb4-b60c-2c9c98b2b62a",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "31b8bbb1-d162-4a0f-a5c2-3132204c2595",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [
+                    {
+                      "x": 672,
+                      "y": 1007
+                    },
+                    {
+                      "x": 837,
+                      "y": 1007
+                    },
+                    {
+                      "x": 837,
+                      "y": 939
+                    },
+                    {
+                      "x": 672,
+                      "y": 939
+                    }
+                  ],
+                  "closed": true
+                }
+              ]
+            },
+            {
+              "id": "84aa7f5d-25cf-4223-addd-e0160ffb8cdc",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "x": 746,
+          "y": 892,
+          "z": 25,
+          "prefab": "gym"
+        },
+        {
+          "id": "9bf4c2e3-f718-4e1e-a97d-4c4cc39c1789",
+          "type": "group",
+          "name": "day care",
+          "x": 960,
+          "y": 1008,
+          "z": 25,
+          "children": [
+            {
+              "id": "c1de28b2-f12d-4a88-868a-7aca080454e8",
+              "type": "picture",
+              "name": "care",
+              "graphicId": "images/city-exports/new-buildings/poke/care.png",
+              "x": 960,
+              "y": 1008,
+              "children": []
+            },
+            {
+              "id": "f857cf49-10b4-4daa-9292-a66ae96fdfe2",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "1430b935-0fdf-45d4-b085-27255998a23b",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 877,
+                      "y": 1007
+                    },
+                    {
+                      "x": 1044,
+                      "y": 1007
+                    },
+                    {
+                      "x": 1044,
+                      "y": 939
+                    },
+                    {
+                      "x": 877,
+                      "y": 939
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "67696045-aca3-4245-a6e7-01bf39b21391",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "day-care"
+        },
+        {
+          "id": "4481a29e-1606-4d32-81cf-b28203ebcc7b",
+          "type": "group",
+          "name": "lab",
+          "x": 1168,
+          "y": 1008,
+          "z": 25,
+          "children": [
+            {
+              "id": "c646e606-64ef-44d7-a7b1-a458175a9856",
+              "type": "picture",
+              "name": "lab",
+              "graphicId": "images/city-exports/new-buildings/poke/lab.png",
+              "x": 1168,
+              "y": 1008,
+              "children": []
+            },
+            {
+              "id": "537defb9-2e72-4625-aa48-1e3b1a0b603c",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "ee09ce5b-53f8-4a53-928d-cafaab7c605e",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 1094,
+                      "y": 1007
+                    },
+                    {
+                      "x": 1242,
+                      "y": 1007
+                    },
+                    {
+                      "x": 1242,
+                      "y": 939
+                    },
+                    {
+                      "x": 1094,
+                      "y": 939
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "f3769c68-b0f9-4589-b82d-dd3d31450823",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "lab"
+        },
+        {
+          "id": "c35470bd-145c-4be2-aeb5-45d5bd5e8f25",
+          "type": "group",
+          "name": "building a",
+          "x": 128,
+          "y": 1296,
+          "z": 25,
+          "children": [
+            {
+              "id": "e2f47407-5f56-4ead-bd84-79934fa1bb23",
+              "type": "picture",
+              "name": "a",
+              "graphicId": "images/city-exports/new-buildings/other/a.png",
+              "x": 128,
+              "y": 1296,
+              "children": []
+            },
+            {
+              "id": "dbc68e9c-c090-4765-a13f-87c11df32a63",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "c73bde4b-68d3-4b63-ad4c-1168632e4907",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 70,
+                      "y": 1295
+                    },
+                    {
+                      "x": 192,
+                      "y": 1295
+                    },
+                    {
+                      "x": 192,
+                      "y": 1227
+                    },
+                    {
+                      "x": 70,
+                      "y": 1227
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "99529bb2-6e5c-49e3-968c-f5c0b8233a07",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-a"
+        },
+        {
+          "id": "7aaeeabc-5bb3-471f-8010-72e0bd94b830",
+          "type": "group",
+          "name": "building b",
+          "x": 336,
+          "y": 1296,
+          "z": 25,
+          "children": [
+            {
+              "id": "8d420e72-39e6-4978-8e5c-e9d7facaf13b",
+              "type": "picture",
+              "name": "b",
+              "graphicId": "images/city-exports/new-buildings/other/b.png",
+              "x": 336,
+              "y": 1296,
+              "children": []
+            },
+            {
+              "id": "36225cb9-9918-40ba-85b7-4d96502da244",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "a7c8d043-c9c0-4eeb-bf1e-3b6dade9a307",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 271,
+                      "y": 1295
+                    },
+                    {
+                      "x": 399,
+                      "y": 1295
+                    },
+                    {
+                      "x": 399,
+                      "y": 1227
+                    },
+                    {
+                      "x": 271,
+                      "y": 1227
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "a6dd59f8-a182-4602-b4d2-8c7e0c3f5934",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-b"
+        },
+        {
+          "id": "4d7cbe97-d5a5-4bd5-8b10-e4ceaa2f09fc",
+          "type": "group",
+          "name": "building c",
+          "x": 544,
+          "y": 1296,
+          "z": 25,
+          "children": [
+            {
+              "id": "b1911936-798e-4a99-8746-b46d3251297a",
+              "type": "picture",
+              "name": "c",
+              "graphicId": "images/city-exports/new-buildings/other/c.png",
+              "x": 544,
+              "y": 1296,
+              "children": []
+            },
+            {
+              "id": "26bdb54a-bb43-4a19-9a1f-f2f6ad9f1869",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "a24d3554-4bdb-4680-832d-7b9eb1ba8538",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 480,
+                      "y": 1295
+                    },
+                    {
+                      "x": 608,
+                      "y": 1295
+                    },
+                    {
+                      "x": 608,
+                      "y": 1227
+                    },
+                    {
+                      "x": 480,
+                      "y": 1227
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "717548c1-dd49-466d-8a32-efb9f84ee91b",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-c"
+        },
+        {
+          "id": "ec6f004c-7582-4061-acf9-6855ed934930",
+          "type": "group",
+          "name": "building d",
+          "x": 752,
+          "y": 1296,
+          "z": 25,
+          "children": [
+            {
+              "id": "a78c0f51-ed85-4f68-9816-fd01e52b3854",
+              "type": "picture",
+              "name": "d",
+              "graphicId": "images/city-exports/new-buildings/other/d.png",
+              "x": 752,
+              "y": 1296,
+              "children": []
+            },
+            {
+              "id": "95361a58-b960-4961-971c-d5fe982776a5",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "43980330-bd4a-428f-bdf9-db5bbf4da849",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 688,
+                      "y": 1295
+                    },
+                    {
+                      "x": 819,
+                      "y": 1295
+                    },
+                    {
+                      "x": 819,
+                      "y": 1227
+                    },
+                    {
+                      "x": 688,
+                      "y": 1227
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "6469ecba-c968-4e13-833d-dcd2d3f8d7ac",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-d"
+        },
+        {
+          "id": "5be61eeb-1eed-4388-8692-84c47d139460",
+          "type": "group",
+          "name": "building e",
+          "x": 960,
+          "y": 1296,
+          "z": 25,
+          "children": [
+            {
+              "id": "cd628270-548d-485a-baac-67177450c988",
+              "type": "picture",
+              "name": "e",
+              "graphicId": "images/city-exports/new-buildings/other/e.png",
+              "x": 960,
+              "y": 1296,
+              "children": []
+            },
+            {
+              "id": "84203598-0c1a-46ef-88a9-5c63815034f2",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "09dfa014-0881-4e7b-bdab-2c115a4374cc",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 898,
+                      "y": 1295
+                    },
+                    {
+                      "x": 1023,
+                      "y": 1295
+                    },
+                    {
+                      "x": 1023,
+                      "y": 1227
+                    },
+                    {
+                      "x": 898,
+                      "y": 1227
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "14716983-c32f-4228-aac6-043122a28a25",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-e"
+        },
+        {
+          "id": "d7676b92-3c8e-45cd-ba0c-b3e2ff74f702",
+          "type": "group",
+          "name": "building f",
+          "x": 128,
+          "y": 1584,
+          "z": 25,
+          "children": [
+            {
+              "id": "485c5079-ed17-4d93-94c8-36c4da967983",
+              "type": "picture",
+              "name": "f",
+              "graphicId": "images/city-exports/new-buildings/other/f.png",
+              "x": 128,
+              "y": 1584,
+              "children": []
+            },
+            {
+              "id": "b3686047-1db6-4864-b2ce-39d07cf143b5",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "ef3b0001-14ab-497d-bac9-fd144019cb30",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 68,
+                      "y": 1583
+                    },
+                    {
+                      "x": 189,
+                      "y": 1583
+                    },
+                    {
+                      "x": 189,
+                      "y": 1515
+                    },
+                    {
+                      "x": 68,
+                      "y": 1515
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "4082e4e7-c4cc-49b9-810d-14bac37e7440",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-f"
+        },
+        {
+          "id": "1b5a7174-f155-4af9-a6ec-470f31a56a17",
+          "type": "group",
+          "name": "building g",
+          "x": 336,
+          "y": 1584,
+          "z": 25,
+          "children": [
+            {
+              "id": "151c11b6-e42f-440b-957d-b54a8354d573",
+              "type": "picture",
+              "name": "g",
+              "graphicId": "images/city-exports/new-buildings/other/g.png",
+              "x": 336,
+              "y": 1584,
+              "children": []
+            },
+            {
+              "id": "9970ae24-4408-4465-8b7d-c2f5d7c33037",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "fd885cff-e415-4bc7-88eb-a644c45a4fb3",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 265,
+                      "y": 1583
+                    },
+                    {
+                      "x": 404,
+                      "y": 1583
+                    },
+                    {
+                      "x": 404,
+                      "y": 1515
+                    },
+                    {
+                      "x": 265,
+                      "y": 1515
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "34b9151b-d0fb-4802-82ba-b74694c6504c",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-g"
+        },
+        {
+          "id": "5611e33d-9306-4cb7-8bcb-5999a5fb5b97",
+          "type": "group",
+          "name": "building h",
+          "x": 544,
+          "y": 1584,
+          "z": 25,
+          "children": [
+            {
+              "id": "0bbd221f-0c67-4dbc-bbc4-d0a287a46ec2",
+              "type": "picture",
+              "name": "h",
+              "graphicId": "images/city-exports/new-buildings/other/h.png",
+              "x": 544,
+              "y": 1584,
+              "children": []
+            },
+            {
+              "id": "919560c5-ceeb-44f3-bb09-11c3a8a7d2a8",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "73352419-b72a-4cfe-b451-225939da79f3",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 472,
+                      "y": 1583
+                    },
+                    {
+                      "x": 616,
+                      "y": 1583
+                    },
+                    {
+                      "x": 616,
+                      "y": 1515
+                    },
+                    {
+                      "x": 472,
+                      "y": 1515
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "21188df0-5237-47c4-8a0d-7294ba36d377",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-h"
+        },
+        {
+          "id": "71591c1a-10e4-4fd2-bbaa-16844263860d",
+          "type": "group",
+          "name": "building i",
+          "x": 752,
+          "y": 1584,
+          "z": 25,
+          "children": [
+            {
+              "id": "b4431742-63f8-4805-b8ba-057b7d87fac9",
+              "type": "picture",
+              "name": "i",
+              "graphicId": "images/city-exports/new-buildings/other/i.png",
+              "x": 752,
+              "y": 1584,
+              "children": []
+            },
+            {
+              "id": "2c01239a-ca5b-4533-8800-d7fe97eeb8fa",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "2bf793be-d728-4887-8b1d-82cd060ea427",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 688,
+                      "y": 1583
+                    },
+                    {
+                      "x": 815,
+                      "y": 1583
+                    },
+                    {
+                      "x": 815,
+                      "y": 1515
+                    },
+                    {
+                      "x": 688,
+                      "y": 1515
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "b928445b-6933-4579-935c-76e2f484cacd",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-i"
+        },
+        {
+          "id": "55486882-67c2-4eb4-8481-fe2d8b798473",
+          "type": "group",
+          "name": "building j",
+          "x": 960,
+          "y": 1584,
+          "z": 25,
+          "children": [
+            {
+              "id": "fa84fd51-f829-4c1d-96de-ba419002242e",
+              "type": "picture",
+              "name": "j",
+              "graphicId": "images/city-exports/new-buildings/other/j.png",
+              "x": 960,
+              "y": 1584,
+              "children": []
+            },
+            {
+              "id": "50c915be-45fa-4d50-9b5c-a42c58a4b16e",
+              "type": "collision",
+              "name": "Collision",
+              "data": {},
+              "children": [
+                {
+                  "id": "5d69965d-bd3c-4b67-b3b0-26cf697f027c",
+                  "type": "collisionShape",
+                  "name": "",
+                  "closed": true,
+                  "points": [
+                    {
+                      "x": 902,
+                      "y": 1583
+                    },
+                    {
+                      "x": 1024,
+                      "y": 1583
+                    },
+                    {
+                      "x": 1024,
+                      "y": 1515
+                    },
+                    {
+                      "x": 902,
+                      "y": 1515
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "3e83c199-dbb9-4a41-9970-e30c7f248d84",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "prefab": "building-j"
+        }
+      ]
     }
-  ]
+  ],
+  "fileName": "test.json",
+  "folderPath": null
 }
