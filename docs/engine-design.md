@@ -298,16 +298,29 @@ entity simply has no graphic until one is picked. `instantiatePrefab(prefab, { x
 
 Godot-style signals connect what happens to one entity with events of another. An **On Signal** event node names the
 signal (`signal`) and who must send it (`from`: `'self'`, an entity's or an Area's editor id, or empty for anyone; before
-schema 10 a state's `signal` start with `signalFrom`). Two signals are built in: an entity with an Area (an Area node with
-a CollisionShape, `hasSignalArea`) sends `body_entered` / `body_exited` when the player or another character steps into /
-out of it. Any other name is sent by the `emitSignal` command. In the editor the
+schema 10 a state's `signal` start with `signalFrom`). Built-in signals mirror the event nodes; each is sent only while an On Signal node listens to it (nothing is looked for
+otherwise), and the run's **Other** is who caused it. Which an entity sends follows its components (`builtInSignalsOf`):
+
+| Signal | Sent by | Other |
+|---|---|---|
+| `body_entered` / `body_exited` | an entity with an Area (per Area, `via` = its id, when they are listed), when a body steps into / out of it | the body |
+| `area_entered` / `area_exited` | an Area, when another node's Area starts / stops touching it | the other node |
+| `interacted` | an Area, when the player presses the action key at it by On Interact's default rule (on it, ahead within reach 1, next to it), per Area like the body ones; sent whether or not the node has an On Interact | the player |
+| `near_entered` / `near_exited` | an Area, as the player comes within On Near's default distance (4 tiles, no line of sight) | the player |
+| `spotted` / `lost` | an entity with a Sight, as the player comes into / goes out of view | the player |
+| `bumped` | a solid body or a walker: both sides of a bump, the body walked into and the walker | the other side |
+| `animation_finished` | an entity with a Sprite, when a clip that does not loop finishes | the entity itself |
+
+Not signals (yet): On Timer (a Timer node comes later), On Input / On Game State / On Map Enter and Leave (game-wide, no
+sender), While Inside (repeating; `body_entered` covers the moment) and On Terrain (about the map's ground, not an entity).
+Any other name is sent by the `emitSignal` command. In the editor the
 **Signals** card of the Properties panel lists what an entity sends, the states connected to each signal (click to open
 the event), and **Connect** adds a state with an On Signal node to the entity chosen to react. The On Signal node has a signal
 picker (built-in names, names sent or heard on the map, or a new one) and a sender picker. Each Area of a Node with several Areas (or with an Area of painted tiles or several shapes, see `areas` in
-`shared/engine/triggerAreas.ts`) sends its own `body_entered` / `body_exited`: the game passes the Area's node id along
+`shared/engine/triggerAreas.ts`) sends its own body signals and `interacted`: the game passes the Area's node id along
 (`via`) and an On Signal node whose `from` is that id hears only that Area, while one listening to the entity hears them all
-(`nodeHearsSignal`, `signalAreasOf`). The Signals card lists the pair of each Area on the Node and, on an Area node,
-just its own pair; the sender picker offers "Node › Area". In the game the TriggerSystem dispatches them (docs/game-runtime.md); the
+(`nodeHearsSignal`, `signalAreasOf`). The Signals card lists the Area signals of each Area on the Node (the others under "This node") and, on an Area node,
+just its own; the sender picker offers "Node › Area". In the game the TriggerSystem dispatches them (docs/game-runtime.md); the
 body that entered is the run's `other` target. Not there yet: signals across maps.
 
 ## Entities inside entities

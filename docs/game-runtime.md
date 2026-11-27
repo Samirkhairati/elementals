@@ -82,8 +82,7 @@ BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UISc
     blocking repeating node that restarts instantly hundreds of times warns once).
   * On Map Enter: once after the map was loaded (`TriggerSystem.onMapEntered`). On Map Leave: before a warp to another map (not a
     same-map warp) `Game.warpPlayer` awaits `EventRuntime.runMapLeave()`, which runs them with input locked, before the fade-out.
-  * On Signal: `EventRuntime.sendSignal(sender, name, via?, cause?)` queues a signal (the `emitSignal` command, or an Area sending
-    `body_entered` / `body_exited` when a body's settled tile enters / leaves it; only looked at while some active node listens). Each
+  * On Signal: `EventRuntime.sendSignal(sender, name, via?, cause?)` queues a signal (the `emitSignal` command, or a built-in one: an Area's `body_entered` / `body_exited`, `area_entered` / `area_exited`, `interacted` (the action press), `near_entered` / `near_exited`, a Sight's `spotted` / `lost`, `bumped` from both sides of a bump, `animation_finished` of a sprite; each only looked at while some active node listens). Each
     update the TriggerSystem starts the active On Signal nodes that hear it (`nodeHearsSignal`: the name, and `from` = anyone / `self` /
     an editor id, or an Area's id for one Area), by priority; a listener already running misses it, a blocking one waits for the running
     cutscene to end. Signals of a map are dropped when another one loads.
