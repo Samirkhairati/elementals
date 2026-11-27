@@ -3,6 +3,8 @@ import type { World } from "../World";
 import type { Entity } from "../Entity";
 import { TransformComponent } from "../components/TransformComponent";
 import { ColliderComponent } from "../components/ColliderComponent";
+import { GridMovementComponent } from "../components/GridMovementComponent";
+import { GAME_CONSTANTS } from "@/constants/game";
 import { CollisionSystem } from "@/world/CollisionSystem";
 import { isUsableShape, pointInShape, shapeBlocksMove, translatePoints } from "@shared/collisionShapes.ts";
 
@@ -12,6 +14,27 @@ function worldShape(transform: TransformComponent, collider: ColliderComponent) 
   const shape = { points: translatePoints(collider.points, transform.x, transform.y), closed: collider.closed };
   return isUsableShape(shape) ? shape : null;
 }
+
+/** A box in map pixels. */
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * A character is an entity that walks (it has grid movement: the player, NPCs, anything with a Movement node). Between
+ * two characters the bodies are whole tiles, as in the GBA games: one stops exactly a tile away from the other on every
+ * side and they never overlap. Walls and objects still stop a character by its feet.
+ */
+export function isCharacter(world: World, entity: Entity | undefined): boolean {
+  return entity !== undefined && world.hasComponent(entity, GridMovementComponent);
+}
+
+const overlaps = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+/** How far apart two boxes' middles are (to let a character that already overlaps another walk away from it). */
+const gap = (a: Box, b: Box) => Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2);
 
 export class SpatialSystem extends System {
   public priority = 100;
@@ -42,10 +65,12 @@ export class SpatialSystem extends System {
     const world = worldOverride ?? this.currentWorld;
     if (!world) return true;
 
-    // 2. Dynamic entity collision
+    // 2. Dynamic entity collision (a character against another character: see `characterBlocks`)
+    const moverIsCharacter = isCharacter(world, ignoreEntityId);
     const dynamicColliders = world.view(TransformComponent, ColliderComponent);
     for (const [entity, transform, collider] of dynamicColliders) {
       if (entity === ignoreEntityId || !collider.isSolid) continue;
+      if (moverIsCharacter && isCharacter(world, entity)) continue;
 
       if (collider.shape === "polygon") {
         const shape = worldShape(transform, collider);
@@ -106,6 +131,51 @@ export class SpatialSystem extends System {
     return false;
   }
 
+  /** A character's body against other characters: its Collider box, at least a tile each way, bottom-centred on (x, y). */
+  private characterBox(world: World, entity: Entity, x: number, y: number): Box {
+    const tile = GAME_CONSTANTS.TILE_SIZE;
+    const collider = world.getComponent(entity, ColliderComponent);
+    const w = Math.max(tile, collider?.width ?? 0);
+    const h = Math.max(tile, collider?.height ?? 0);
+    const cx = x + (collider && collider.width >= tile ? collider.offsetX : 0);
+    const by = y + (collider && collider.height >= tile ? collider.offsetY : 0);
+    return { left: cx - w / 2, right: cx + w / 2, top: by - h, bottom: by };
+  }
+
+  /** Where another character's body is: where it stands, and while it steps, the tiles it steps from and to. */
+  private characterBoxes(world: World, entity: Entity, transform: TransformComponent): Box[] {
+    const boxes = [this.characterBox(world, entity, transform.x, transform.y)];
+    const grid = world.getComponent(entity, GridMovementComponent);
+    if (grid?.isMoving) boxes.push(this.characterBox(world, entity, grid.startX, grid.startY), this.characterBox(world, entity, grid.targetX, grid.targetY));
+    return boxes;
+  }
+
+  /**
+   * Does another solid character stop the character `mover` going to (toX, toY)? Bodies are whole tiles (see
+   * `isCharacter`), so it stops exactly a tile away on every side. A character already overlapping another (placed on
+   * it) may still walk away from it. Not a character, or no world: never.
+   */
+  public characterBlocks(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number): boolean {
+    return this.characterBlocker(mover, toX, toY, worldOverride, fromX, fromY) !== undefined;
+  }
+
+  /** The character that `characterBlocks` finds in the way, if any. */
+  public characterBlocker(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number): Entity | undefined {
+    const world = worldOverride ?? this.currentWorld;
+    if (!world || !isCharacter(world, mover)) return undefined;
+    const to = this.characterBox(world, mover, toX, toY);
+    const from = fromX !== undefined && fromY !== undefined ? this.characterBox(world, mover, fromX, fromY) : null;
+    for (const [entity, transform, collider] of world.view(TransformComponent, ColliderComponent)) {
+      if (entity === mover || !collider.isSolid || !isCharacter(world, entity)) continue;
+      for (const box of this.characterBoxes(world, entity, transform)) {
+        if (!overlaps(to, box)) continue;
+        if (from && overlaps(from, box) && gap(to, box) > gap(from, box)) continue;
+        return entity;
+      }
+    }
+    return undefined;
+  }
+
   /** `canMoveTo` plus polygon walls: the target must be free and the move must not cross a shape. */
   public canMove(
     fromX: number,
@@ -119,7 +189,8 @@ export class SpatialSystem extends System {
   ): boolean {
     return (
       this.canMoveTo(toX, toY, halfW, feetH, ignoreEntityId, worldOverride) &&
-      !this.stepBlocked(fromX, fromY, toX, toY, ignoreEntityId, worldOverride, halfW, feetH)
+      !this.stepBlocked(fromX, fromY, toX, toY, ignoreEntityId, worldOverride, halfW, feetH) &&
+      !(ignoreEntityId !== undefined && this.characterBlocks(ignoreEntityId, toX, toY, worldOverride, fromX, fromY))
     );
   }
 }

@@ -158,7 +158,8 @@ export class MovementSystem extends System {
 
     if (
       this.spatialSystem.isWalkable(nextX, nextY, entity, world) &&
-      !this.spatialSystem.stepBlocked(transform.x, transform.y, nextX, nextY, entity, world)
+      !this.spatialSystem.stepBlocked(transform.x, transform.y, nextX, nextY, entity, world) &&
+      !this.spatialSystem.characterBlocks(entity, nextX, nextY, world, transform.x, transform.y)
     ) {
       grid.isMoving = true;
       grid.startX = transform.x;
@@ -200,26 +201,50 @@ export class MovementSystem extends System {
 
     let moved = false;
 
-    // Sliding collision on X
-    if (normX !== 0 && this.spatialSystem.canMove(transform.x, transform.y, targetX, transform.y, 8, 4, entity, world)) {
-      transform.x = targetX;
-      moved = true;
+    // Sliding collision, one axis at a time: a blocked axis goes as far as it can (up to the wall or the other
+    // character), so it stops right against what is in the way, not up to a frame's step short of it.
+    if (normX !== 0) {
+      const x = this.furthest(transform.x, targetX, (to) => this.spatialSystem.canMove(transform.x, transform.y, to, transform.y, 8, 4, entity, world));
+      if (x !== transform.x) {
+        transform.x = x;
+        moved = true;
+      }
     }
-
-    // Sliding collision on Y
-    if (normY !== 0 && this.spatialSystem.canMove(transform.x, transform.y, transform.x, targetY, 8, 4, entity, world)) {
-      transform.y = targetY;
-      moved = true;
+    if (normY !== 0) {
+      const y = this.furthest(transform.y, targetY, (to) => this.spatialSystem.canMove(transform.x, transform.y, transform.x, to, 8, 4, entity, world));
+      if (y !== transform.y) {
+        transform.y = y;
+        moved = true;
+      }
     }
 
     if (moved && isPlayer) {
       this.syncPlayerGameState(transform.x, transform.y, free.direction);
     }
     if (!moved) {
-      // What it walks against: just past its feet (8 px wide, 4 px tall) in the way it faces.
+      // What it walks against: a character in the way (bodies are whole tiles: it is a tile ahead) is bumped on its own
+      // tile; anything else just past its feet (8 px wide, 4 px tall) in the way it faces.
       const { dx, dy } = MOVE_OFFSETS[free.direction];
-      free.bumped = tileOf(transform.x + dx * 10, transform.y + (dy > 0 ? 2 : dy < 0 ? -6 : 0));
+      const other = this.spatialSystem.characterBlocker(entity, transform.x + dx, transform.y + dy, world, transform.x, transform.y);
+      const at = other !== undefined ? world.getComponent(other, TransformComponent) : undefined;
+      free.bumped = at ? tileOf(at.x, at.y) : tileOf(transform.x + dx * 10, transform.y + (dy > 0 ? 2 : dy < 0 ? -6 : 0));
     }
+  }
+
+  /**
+   * How far along from `from` towards `to` (one axis) a move may go: `to` when it is free, else the furthest free point
+   * found by halving (to a few hundredths of a pixel); `from` when not even a sliver is free.
+   */
+  private furthest(from: number, to: number, free: (at: number) => boolean): number {
+    if (free(to)) return to;
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 10; i++) {
+      const mid = (lo + hi) / 2;
+      if (free(from + (to - from) * mid)) lo = mid;
+      else hi = mid;
+    }
+    return Math.abs(to - from) * lo < 0.05 ? from : from + (to - from) * lo;
   }
 
   public snapTransformToGrid(transform: TransformComponent, entity: Entity, world: World): void {
@@ -230,7 +255,7 @@ export class MovementSystem extends System {
     const targetX = gridX * tileSize + tileSize / 2;
     const targetY = Math.round(transform.y / tileSize) * tileSize;
 
-    if (this.spatialSystem.isWalkable(targetX, targetY, entity, world)) {
+    if (this.spatialSystem.isWalkable(targetX, targetY, entity, world) && !this.spatialSystem.characterBlocks(entity, targetX, targetY, world, transform.x, transform.y)) {
       transform.x = targetX;
       transform.y = targetY;
     } else {
@@ -238,7 +263,7 @@ export class MovementSystem extends System {
       const currentGridY = Math.floor((transform.y - 1) / tileSize);
       const fallbackX = currentGridX * tileSize + tileSize / 2;
       const fallbackY = (currentGridY + 1) * tileSize;
-      if (this.spatialSystem.isWalkable(fallbackX, fallbackY, entity, world)) {
+      if (this.spatialSystem.isWalkable(fallbackX, fallbackY, entity, world) && !this.spatialSystem.characterBlocks(entity, fallbackX, fallbackY, world, transform.x, transform.y)) {
         transform.x = fallbackX;
         transform.y = fallbackY;
       }

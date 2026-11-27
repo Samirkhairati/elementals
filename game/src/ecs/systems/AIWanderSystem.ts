@@ -14,6 +14,8 @@ import { gameState } from "@/core/GameState";
 /** The slice of SpatialSystem the wander AI needs (lets tests inject a stub). */
 export interface WalkabilityQuery {
   isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean;
+  /** Another character's body in the way (characters keep a tile apart); absent = none. */
+  characterBlocks?(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number): boolean;
 }
 
 const STEP_OFFSETS: ReadonlyArray<{ dir: Direction; dx: number; dy: number }> = [
@@ -127,6 +129,7 @@ export class AIWanderSystem extends System {
       const wx = transform.free ? transform.x + dx * tileSize : tx * tileSize + tileSize / 2;
       const wy = transform.free ? transform.y + dy * tileSize : (ty + 1) * tileSize;
       if (!this.walkability.isWalkable(wx, wy, entity, world)) continue;
+      if (this.walkability.characterBlocks?.(entity, wx, wy, world, transform.x, transform.y)) continue;
       options.push(dir);
     }
 

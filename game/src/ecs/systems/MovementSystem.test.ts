@@ -284,7 +284,7 @@ describe('MovementSystem free movement', () => {
     expect(t.x).toBe(200);
   });
 
-  it('slides along walls (blocked axis does not move, other axis does)', () => {
+  it('slides along walls (a blocked axis stops right against the wall, the other axis moves on)', () => {
     // block everything with x >= 300
     const collision = { isWalkable: (x: number) => x < 300, shapesBlockMove: () => false, setMap: () => {} } as unknown as CollisionSystem;
     const spatial = new SpatialSystem(collision);
@@ -295,7 +295,9 @@ describe('MovementSystem free movement', () => {
     f.vx = 1;
     f.vy = 1;
     world.update(1000);
-    expect(t.x).toBe(285);
+    // The feet reach 8 px to each side: they end just short of x = 300.
+    expect(t.x).toBeGreaterThan(291.9);
+    expect(t.x).toBeLessThan(292);
     expect(t.y).toBeGreaterThan(200);
   });
 });
@@ -376,5 +378,106 @@ describe('MovementSystem polyline walls', () => {
     for (let i = 0; i < 20; i++) world.update(100);
     expect(t.x).toBe(px(4));
     expect(grid.isMoving).toBe(false);
+  });
+});
+
+describe('characters keep exactly one tile apart (GBA style)', () => {
+  // The player as spawned (a 16x8 feet collider, grid + free movement) and an NPC with a one-tile StaticBody.
+  function scene() {
+    const { world, spatial } = makeSystems();
+    const npc = addGridEntity(world, 10, 10);
+    world.addComponent(npc.e, new ColliderComponent({ width: 32, height: 32 }));
+    const player = world.createEntity();
+    const t = world.addComponent(player, new TransformComponent({ x: px(10), y: py(10) }));
+    const grid = world.addComponent(player, new GridMovementComponent({ speed: 100 }));
+    const free = world.addComponent(player, new FreeMovementComponent({ speed: 100 }));
+    world.addComponent(player, new PlayerControlComponent());
+    world.addComponent(player, new ColliderComponent({ width: 16, height: 8 }));
+    return { world, spatial, npc, player, t, grid, free };
+  }
+  const SIDES = [
+    { name: 'from the front (below)', start: [0, 3], v: [0, -1], dir: Direction.UP },
+    { name: 'from behind (above)', start: [0, -3], v: [0, 1], dir: Direction.DOWN },
+    { name: 'from the left', start: [-3, 0], v: [1, 0], dir: Direction.RIGHT },
+    { name: 'from the right', start: [3, 0], v: [-1, 0], dir: Direction.LEFT },
+  ] as const;
+
+  for (const side of SIDES) {
+    it(`continuous movement stops a tile away ${side.name}, and bumps the NPC's tile`, () => {
+      const { world, t, free } = scene();
+      settingsStore.tileBasedMovement = false;
+      t.x = px(10 + side.start[0]);
+      t.y = py(10 + side.start[1]);
+      free.vx = side.v[0];
+      free.vy = side.v[1];
+      free.direction = side.dir;
+      for (let i = 0; i < 200; i++) world.update(16);
+      // Exactly one tile between the anchors on the axis it walked, never overlapping.
+      expect(Math.abs(t.x - px(10)) + Math.abs(t.y - py(10))).toBeCloseTo(TS, 0);
+      expect(Math.abs(t.x - px(10)) >= TS - 0.01 || Math.abs(t.y - py(10)) >= TS - 0.01).toBe(true);
+      expect(free.bumped).toEqual({ col: 10, row: 10 });
+    });
+
+    it(`tile movement stops on the next tile ${side.name}`, () => {
+      const { world, t, grid } = scene();
+      settingsStore.tileBasedMovement = true;
+      t.x = px(10 + side.start[0]);
+      t.y = py(10 + side.start[1]);
+      grid.pendingDirection = side.dir;
+      grid.holdDuration = 1000;
+      for (let i = 0; i < 200; i++) world.update(16);
+      expect([t.x, t.y]).toEqual([px(10 + Math.sign(side.start[0])), py(10 + Math.sign(side.start[1]))]);
+      expect(grid.bumped).toEqual({ col: 10, row: 10 });
+    });
+  }
+
+  it('a character off to one side still stops the player and is the one bumped', () => {
+    const { world, t, free } = scene();
+    settingsStore.tileBasedMovement = false;
+    t.x = px(10) + 20;
+    t.y = py(13);
+    free.vy = -1;
+    free.direction = Direction.UP;
+    for (let i = 0; i < 200; i++) world.update(16);
+    expect(t.y).toBeCloseTo(py(11), 0);
+    expect(free.bumped).toEqual({ col: 10, row: 10 });
+  });
+
+  it('a stepping NPC holds the tile it steps to: nobody walks into it', () => {
+    const { world, npc, t, grid } = scene();
+    settingsStore.tileBasedMovement = true;
+    // The NPC starts stepping right, into (11, 10); the player stands below that tile and walks up.
+    t.x = px(11);
+    t.y = py(11);
+    npc.grid.pendingDirection = Direction.RIGHT;
+    npc.grid.holdDuration = 1000;
+    world.update(16);
+    npc.grid.pendingDirection = null;
+    expect(npc.grid.isMoving).toBe(true);
+    grid.pendingDirection = Direction.UP;
+    grid.holdDuration = 1000;
+    world.update(16);
+    expect(grid.isMoving).toBe(false);
+  });
+
+  it('an NPC never steps onto a player standing between tiles', () => {
+    const { world, npc, t } = scene();
+    settingsStore.tileBasedMovement = false;
+    t.x = px(11) - 10;
+    t.y = py(10);
+    npc.grid.pendingDirection = Direction.RIGHT;
+    npc.grid.holdDuration = 1000;
+    world.update(16);
+    expect(npc.grid.isMoving).toBe(false);
+  });
+
+  it('a character placed on another can still walk away from it', () => {
+    const { world, t, free } = scene();
+    settingsStore.tileBasedMovement = false;
+    t.x = px(10) + 4;
+    free.vx = 1;
+    free.direction = Direction.RIGHT;
+    world.update(100);
+    expect(t.x).toBeGreaterThan(px(10) + 4);
   });
 });
