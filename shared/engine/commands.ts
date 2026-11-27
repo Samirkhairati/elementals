@@ -844,6 +844,32 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     summarize: (p) => `Complete quest ${str(p.id) || '(none)'}`,
   }),
 
+  // Script
+  callScript: def({
+    type: 'callScript',
+    label: 'Call Script',
+    category: 'script',
+    description: 'Call a method of the script on a node (or of an autoload) with arguments, and optionally wait until it is done. The script lives in project/scripts.',
+    icon: 'file-code',
+    params: [
+      { ...TARGET_FIELD, help: 'The node whose script is called: this event, the player, the one who started it or another entity on the map.' },
+      { key: 'autoload', label: 'Autoload', kind: 'text', placeholder: 'e.g. clock', help: 'Call this autoload instead of the target (autoloads are the scripts listed in project/autoloads.json).' },
+      { key: 'method', label: 'Method', kind: 'text', required: true, placeholder: 'e.g. goTo', help: 'The name of a method of the script.' },
+      {
+        key: 'args',
+        label: 'Arguments',
+        kind: 'list',
+        fields: [{ key: 'value', label: 'Value', kind: 'text', help: 'A number, true / false or text.' }],
+        help: 'Passed to the method in order.',
+      },
+      { key: 'wait', label: 'Wait until it is done', kind: 'boolean', help: 'The event continues when the method (a promise) finished; off = it goes on at once.' },
+    ],
+    defaultParams: { target: 'self', autoload: '', method: '', args: [], wait: true },
+    status: 'implemented',
+    yields: (p) => p.wait !== false,
+    summarize: (p, ctx) => `Call ${str(p.method) || '(no method)'} of ${str(p.autoload) ? `autoload "${str(p.autoload)}"` : describeTarget(p.target, ctx)}`,
+  }),
+
   // Advanced
   emit: def({
     type: 'emit',
@@ -893,6 +919,7 @@ export const COMMAND_CATEGORIES: { id: CommandCategory; label: string; plugin?: 
   { id: 'map', label: 'Map & Screen' },
   { id: 'audio', label: 'Audio' },
   { id: 'rpg', label: 'RPG' },
+  { id: 'script', label: 'Script' },
   ...INSTALLED_PLUGINS.flatMap((p) => (p.categories ?? []).map((c) => ({ ...c, plugin: p.id }))),
   { id: 'advanced', label: 'Advanced' },
 ];

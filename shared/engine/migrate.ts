@@ -77,7 +77,7 @@ export interface EntityLike {
   components?: object;
 }
 
-const CANONICAL_ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Tag'];
+const CANONICAL_ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Tag'];
 
 export function isLegacyComponentType(type: string): type is LegacyComponentType {
   return (LEGACY_COMPONENT_TYPES as readonly string[]).includes(type);
@@ -263,6 +263,7 @@ export function migrateEntity(entity: EntityLike): MigrateResult<EngineEntity> {
   }
 
   if (src.Sight !== undefined) out.Sight = src.Sight;
+  if (src.Script !== undefined) out.Script = src.Script;
 
   if (src.Event !== undefined) out.Event = migrateEventProps(src.Event);
   else if (src.Interactable !== undefined) out.Event = migrateInteractable(entityId, rec(src.Interactable) ?? {});
@@ -326,7 +327,7 @@ function groupsWithTag(entity: EntityLike, tag: Record<string, unknown> | undefi
   return current.includes(name) ? current : [...current, name];
 }
 
-const COMPONENT_ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event'];
+const COMPONENT_ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script'];
 
 /** The bag with the engine's components first in their usual order (then any others as they came). */
 function inOrder(bag: Record<string, unknown>): Record<string, unknown> {

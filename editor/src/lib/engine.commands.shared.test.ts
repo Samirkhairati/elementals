@@ -25,7 +25,7 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   warp: 'implemented', fadeScreen: 'implemented', shakeScreen: 'implemented', setLookProfile: 'implemented', tintScreen: 'planned', setWeather: 'planned',
   playSound: 'planned', playMusic: 'planned', stopMusic: 'planned',
   giveItem: 'implemented', removeItem: 'implemented', openShop: 'planned', startQuest: 'planned', completeQuest: 'planned',
-  emit: 'implemented', runScript: 'planned',
+  emit: 'implemented', runScript: 'planned', callScript: 'implemented',
   // the event nodes ("When ...", shared/engine/eventNodes.ts): the entries of a state's graph
   onInteract: 'implemented', onEnter: 'implemented', onExit: 'implemented', whileInside: 'implemented', onNear: 'implemented', onBump: 'implemented', onTimer: 'implemented', onInput: 'implemented', onAnimation: 'implemented', onGameState: 'implemented', onActivated: 'implemented', onMapEnter: 'implemented', onMapLeave: 'implemented', onSignal: 'implemented', onSpotted: 'implemented', onAreaEntered: 'implemented', onAreaExited: 'implemented', onTerrain: 'implemented',
   // the Creatures plugin (shared/plugins/creatures/manifest.ts)
@@ -38,7 +38,7 @@ const DOC_CATEGORY: Record<string, string> = {
   warp: 'map', fadeScreen: 'map', shakeScreen: 'map', setLookProfile: 'map', tintScreen: 'map', setWeather: 'map',
   playSound: 'audio', playMusic: 'audio', stopMusic: 'audio',
   giveItem: 'rpg', removeItem: 'rpg', openShop: 'rpg', startQuest: 'rpg', completeQuest: 'rpg',
-  emit: 'advanced', runScript: 'advanced',
+  emit: 'advanced', runScript: 'advanced', callScript: 'script',
   'creatures.giveCreature': 'creatures', 'creatures.healParty': 'creatures', 'creatures.startBattle': 'creatures',
   onInteract: 'when', onEnter: 'when', onExit: 'when', whileInside: 'when', onNear: 'when', onBump: 'when', onTimer: 'when', onInput: 'when', onAnimation: 'when', onGameState: 'when', onActivated: 'when', onMapEnter: 'when', onMapLeave: 'when', onSignal: 'when', onSpotted: 'when', onAreaEntered: 'when', onAreaExited: 'when', onTerrain: 'when',
 }
