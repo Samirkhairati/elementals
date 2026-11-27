@@ -212,6 +212,60 @@ the map), not yet dragged on the canvas like a shape's points.
 * Hot reload in dev; errors shown in the game's debug HUD and the editor.
 * Demos: an elevator script with floors, a surf-like ability, a puzzle with pushable boulders.
 
+### Design
+
+* **Writing one.** A script is `project/scripts/<path>.ts` (its id is the path without `.ts`, `puzzles/boulder`):
+
+  ```ts
+  import { defineScript, prop } from 'elementals'
+
+  export default defineScript({
+    props: { floors: prop.number(3, { info: 'How many floors' }), speed: prop.number(2) },
+    signals: ['arrived'],
+    async ready() { this.node.say(`I go to ${this.props.floors} floors`) },
+    process(dt) {},
+    methods: { async goTo(floor: number) { await this.node.moveTo({ col: 4, row: 10 - floor }); this.node.emit('arrived') } },
+  })
+  ```
+
+  `this` is the instance: `node` (its NodeRef), `props` (the exported properties with the node's values), `state` (its
+  own storage), `game`. Files are stripped of types only (Node 24 and esbuild agree on that), so no enums or
+  namespaces, as in `shared/`. The SDK is `shared/script/` (pure: `defineScript`, `prop`, `defineResource`, the types
+  of NodeRef and the game API); `elementals` resolves to it in the game (Vite alias), the metadata reader (a Node
+  resolve hook) and the author's IDE (`project/scripts/tsconfig.json`, written once by the sync).
+* **Attaching one**: the **Script** component of a Node (Properties › Add component › Script: pick the script; its
+  exported properties appear as fields, from the metadata). A Node with a script is an entity.
+* **Into the game**: `assets:sync` copies `project/scripts/**` to `game/src/project-scripts/` (committed, like the data
+  under `game/public`; the game never reads `project/`), and the game registers them with `import.meta.glob`. In dev the
+  editor's save runs the sync and Vite hot-reloads the module: live instances get the new code and keep their `state`.
+* **Metadata for the editor** (`scripts/script-meta.mjs`, run in a Node 24 child process like the asset sync, by the
+  Electron main process and the browser harness): imports each script and prints its props, signals, methods,
+  commands, conditions, event nodes and resources as JSON, or the error. The editor caches it per file.
+* **Runtime** (`game/src/scripting/`): a `ScriptSystem` keeps one instance per scripted entity: `enterTree` when it is
+  created, `ready` once every entity of the map exists, `process(dt)` every frame (not while the game is paused or a
+  blocking event runs, unless `processAlways`), `exitTree` when it goes (map change, destroyed). **NodeRef** wraps an
+  entity: `id`, `name`, `position` / `tile`, `facing`, `visible`, `groups`, `parent`, `children`, `getNode(path)`
+  (`'../Door'`, `'Lamp/Light'`, by name), `vars` (its node variables), `play(clip)`, `move(dir, steps)` / `moveTo(tile)`
+  (Move Route, a Promise), `tween(props, ms, ease)`, `say(text)`, `emit(signal)` / `connect(signal, from?, fn)`,
+  `runEvent(state?)`, `wait(ms)`. The game API: `game.player`, `game.find(nameOrId)`, `game.group(name)`, `game.vars`,
+  `game.map` (`id`, `vars`, `change(id, tile)`), `game.input`, `game.resources(id)`, `game.autoload(name)`, `game.wait`.
+  Errors in a script are caught per call and listed in the debug HUD; the instance goes on.
+* **Graphs and scripts meet**: the **Call Script** command (target node, method, arguments, wait for it); a script's
+  `commands` / `conditions` / `events` become graph nodes `script.<id>.<name>` in the palette (the game runs them through
+  the same handlers as plugin commands; a script fires its event nodes with `game.fire`); a script runs a node's event
+  graph with `node.runEvent`.
+* **Autoloads**: scripts named in `project/autoloads.json` (the editor's Scripts page) live for the whole game, with no
+  node; others reach them with `game.autoload(name)`.
+* **Resources**: `defineResource({ id, label, fields, defaults })` in a script declares a typed table; the Database page
+  shows it like a plugin collection; records in `project/resources/<id>.json`, synced to `game/public/data/resources/`.
+* **Editor**: a **Scripts** page in the main sidebar (the scripts in folders, New script from a template, a code editor
+  with save, Open in external editor, the metadata and its errors, autoload toggles).
+* **Demo**: the *Script Lab* map (`demo-scripts`, a pad in the Pokécentre): an elevator with floors (a Platform driven
+  by a script, floor buttons calling `goTo`), a surf-like ability (a player script: facing water, the action key asks
+  to surf, then water can be walked until land), and a boulder puzzle (boulders a script pushes a tile when bumped;
+  all on their switches opens a door through a signal), a clock autoload and a resource table.
+
+
 ## Phase 5: visual scripting data
 
 * **Variables** on nodes, maps and the game exist since schema 11 (see "Variables, Godot-style"); phase 5 adds
