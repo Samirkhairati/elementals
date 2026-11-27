@@ -1,4 +1,6 @@
 import {
+  DEFAULT_INTERACT_RANGE,
+  DEFAULT_NEAR_RANGE,
   MAX_TRIGGER_RANGE,
   areaCoversTile,
   triggerAreasBox,
@@ -15,6 +17,7 @@ import {
   type EventState,
   type Facing,
   type GraphNode,
+  type TriggerAreaDef,
 } from "@shared/engine/index.ts";
 import { System } from "@/ecs/System";
 import type { World } from "@/ecs/World";
@@ -108,8 +111,12 @@ const num = (v: unknown, fallback: number): number => (typeof v === "number" && 
  *  - On Activated: once when the state becomes active (again whenever it ends with `repeat`);
  *  - On Map Enter: once, when the map has been loaded; On Map Leave runs from EventRuntime.runMapLeave;
  *  - On Signal: a signal of that name was sent (by `from`, or by anyone); Areas send `body_entered` / `body_exited`
- *    when a body steps into / out of them, a Sight `spotted` / `lost` when the player comes into / goes out of view,
- *    an Emit Signal command its own. A blocking listener waits for the running
+ *    when a body steps into / out of them, `area_entered` / `area_exited` when another Area touches them,
+ *    `interacted` when the player presses the action key at them (On Interact's default reach, per Area) and
+ *    `near_entered` / `near_exited` as the player comes within On Near's default distance; a Sight `spotted` / `lost`
+ *    when the player comes into / goes out of view; a solid body or a walker `bumped` (both sides of a bump); a sprite
+ *    `animation_finished` when a clip that does not loop ends; an Emit Signal command its own. Built-in ones are only
+ *    looked for while an On Signal node listens to them. A blocking listener waits for the running
  *    cutscene; one already running misses it.
  * Plugins start their own event nodes with `fire`.
  */
@@ -129,6 +136,12 @@ export class TriggerSystem extends System {
   private pendingEnters: Array<{ body: Entity; from: Tile; to: Tile; carrier?: Entity }> = [];
   /** The tile each body last bumped into (a bump fires once per push). */
   private readonly bumps = new Map<Entity, string>();
+  /** The same for the `bumped` signal (kept apart: it does not wait for On Bump nodes to start). */
+  private readonly bumpSignals = new Map<Entity, string>();
+  /** Whether the player was near each entity at the last look (the `near_entered` / `near_exited` signals). */
+  private readonly nearSignals = new Map<Entity, boolean>();
+  /** The entity a run of an event node started on since it was last cleared (tryAction asks who got the key press). */
+  private lastStarted: Entity | undefined;
   private readonly activated = new Map<string, EventState>();
   private readonly repeatRestarts = new Map<string, number>();
   private readonly timers = new Map<string, { state: EventState; elapsed: number; done: boolean }>();
@@ -209,6 +222,7 @@ export class TriggerSystem extends System {
     this.carriers.clear();
     this.pendingEnters = [];
     this.bumps.clear();
+    this.bumpSignals.clear();
     this.actionQueued = false;
     this.inputs = [];
     for (const body of this.bodies(world)) this.bodyTiles.set(body, this.settledTile(world, body));
@@ -224,6 +238,7 @@ export class TriggerSystem extends System {
     this.timers.clear();
     this.inside.clear();
     this.near.clear();
+    this.nearSignals.clear();
     this.gameStates.clear();
     this.signalPending = [];
     this.areaTouches.clear();
@@ -238,6 +253,8 @@ export class TriggerSystem extends System {
     this.carriers.delete(entity);
     for (const [body, by] of [...this.carriers]) if (by === entity) this.carriers.delete(body);
     this.bumps.delete(entity);
+    this.bumpSignals.delete(entity);
+    this.nearSignals.delete(entity);
     const mine = `${entity}:`;
     for (const map of [this.activated, this.repeatRestarts, this.timers, this.near, this.gameStates]) {
       for (const k of [...map.keys()]) if (k.startsWith(mine)) map.delete(k);
@@ -264,6 +281,7 @@ export class TriggerSystem extends System {
     this.checkBodies(world);
     this.checkWhileInside(world, delta);
     this.checkNear(world, player);
+    this.checkNearSignals(world, player);
     this.checkBumps(world);
     this.checkSight(world, player);
     this.checkAreaTouches(world);
@@ -319,12 +337,13 @@ export class TriggerSystem extends System {
   }
 
   private start(m: Match, faceTarget?: Entity): boolean {
-    return (
+    const started =
       this.runtime.start(m.entity, m.index, m.node, {
         ...(m.other !== undefined ? { other: m.other } : {}),
         ...(faceTarget !== undefined ? { faceTarget } : {}),
-      }) !== null
-    );
+      }) !== null;
+    if (started) this.lastStarted = m.entity;
+    return started;
   }
 
   /** Starts the best of `matches` (highest priority, then nearest, then the order given); one press starts one event node. */
@@ -378,9 +397,16 @@ export class TriggerSystem extends System {
   /** Runs the action press now. Returns true when an event node started. */
   public tryAction(world: World, player: Entity): boolean {
     const nodes = this.entries(world, "onInteract");
-    if (nodes.length === 0) return false;
     const here = this.aheadTile(world, player);
     const facing = this.facingOf(world, player);
+    this.lastStarted = undefined;
+    const started = nodes.length > 0 && this.runInteract(world, player, nodes, here, facing);
+    this.sendInteracted(world, player, this.interactTiles(here, facing), this.lastStarted);
+    return started;
+  }
+
+  /** The On Interact nodes' search: the tiles under and ahead of the player, then the other neighbours. */
+  private runInteract(world: World, player: Entity, nodes: readonly Match[], here: Tile, facing: Facing): boolean {
     const matches: Match[] = [];
     const seen = new Set<string>();
     const look = (tile: Tile, dist: number, inFront: boolean) => {
@@ -401,6 +427,42 @@ export class TriggerSystem extends System {
     return this.startFirst(matches, player);
   }
 
+  /** The tiles an On Interact with default settings looks at for a press: the player's, ahead up to the reach, the neighbours. */
+  private interactTiles(here: Tile, facing: Facing): Tile[] {
+    const tiles: Tile[] = [here];
+    for (let k = 1; k <= DEFAULT_INTERACT_RANGE; k++) tiles.push({ col: here.col + OFFSETS[facing].dc * k, row: here.row + OFFSETS[facing].dr * k });
+    for (const f of FACINGS) tiles.push({ col: here.col + OFFSETS[f].dc, row: here.row + OFFSETS[f].dr });
+    return tiles;
+  }
+
+  /**
+   * The `interacted` signal of an action press (or tap): the first of `tiles` an Area of another entity covers names the
+   * entity (the one that got the press when `preferred` ran an On Interact), and each of its Areas that covers it sends
+   * the signal (`via` = the Area's id when they are listed), Other = the player. Only looked at while something listens;
+   * it does not depend on the entity having an On Interact of its own.
+   */
+  private sendInteracted(world: World, player: Entity, tiles: readonly Tile[], preferred?: Entity): void {
+    if (!this.listenedSignals(world).has("interacted")) return;
+    const covering = (entity: Entity, tile: Tile): TriggerAreaDef[] | "plain" | null => {
+      const area = world.getComponent(entity, AreaComponent);
+      const t = world.getComponent(entity, TransformComponent);
+      if (!area || !t) return null;
+      if (area.areas.length === 0) return coversTile(footprint(t, area, this.tileSize), tile) ? "plain" : null;
+      const hit = area.areas.filter((a) => areaCoversTile(a, t.x, t.y, tile.col, tile.row, this.tileSize));
+      return hit.length > 0 ? hit : null;
+    };
+    const send = (entity: Entity, tile: Tile): boolean => {
+      const hit = covering(entity, tile);
+      if (hit === null) return false;
+      if (hit === "plain") this.runtime.sendSignal(entity, "interacted", undefined, player);
+      else for (const a of hit) this.runtime.sendSignal(entity, "interacted", a.id, player);
+      return true;
+    };
+    if (preferred !== undefined && preferred !== player && tiles.some((t) => send(preferred, t))) return;
+    const entities = [...world.view(AreaComponent)].map(([e]) => e).filter((e) => e !== player && e !== preferred);
+    for (const tile of tiles) for (const entity of entities) if (send(entity, tile)) return;
+  }
+
   /**
    * Tap / click on a tile: turns the player towards it and starts an On Interact whose Areas cover it (or a tile next
    * to it) when the player is within 3 tiles; returns true when an event node started.
@@ -413,14 +475,19 @@ export class TriggerSystem extends System {
     if (dist > 3) return false;
 
     const at = (t: Tile) => this.entries(world, "onInteract").filter((m) => m.entity !== player && !this.running(m) && this.covers(world, m, t));
+    const tapped = [tile, ...FACINGS.map((f) => ({ col: tile.col + OFFSETS[f].dc, row: tile.row + OFFSETS[f].dr }))];
     let target: Tile | null = null;
-    for (const t of [tile, ...FACINGS.map((f) => ({ col: tile.col + OFFSETS[f].dc, row: tile.row + OFFSETS[f].dr }))]) {
+    for (const t of tapped) {
       if (at(t).length > 0) {
         target = t;
         break;
       }
     }
-    if (!target) return false;
+    this.lastStarted = undefined;
+    if (!target) {
+      this.sendInteracted(world, player, tapped);
+      return false;
+    }
 
     const dc = target.col - here.col;
     const dr = target.row - here.row;
@@ -428,7 +495,9 @@ export class TriggerSystem extends System {
       const facing: Facing = Math.abs(dc) >= Math.abs(dr) ? (dc > 0 ? "right" : "left") : dr > 0 ? "down" : "up";
       this.runtime.ops.setFacing(player, facing);
     }
-    return this.startFirst(at(target).map((m) => ({ ...m, other: player })), player);
+    const started = this.startFirst(at(target).map((m) => ({ ...m, other: player })), player);
+    this.sendInteracted(world, player, [target, ...tapped], this.lastStarted);
+    return started;
   }
 
   // ── state-bound: activated / timer / map enter / game state ───────────────────────────────────
@@ -632,8 +701,10 @@ export class TriggerSystem extends System {
       const bumped = world.getComponent(body, GridMovementComponent)?.bumped ?? world.getComponent(body, FreeMovementComponent)?.bumped ?? null;
       if (!bumped) {
         this.bumps.delete(body);
+        this.bumpSignals.delete(body);
         continue;
       }
+      this.sendBumped(world, body, bumped);
       // A freely moving body is stopped a few pixels short of a body's edge, so the spot just past its feet can still be
       // in its own tile: the tile beside its own in the way it faces counts too (what tile-based bumps always used).
       const own = this.settledTile(world, body);
@@ -650,6 +721,44 @@ export class TriggerSystem extends System {
       const runs = found.length > 0 ? found.map((m) => ({ ...m, other: body })) : mine.map((m) => ({ ...m, other: into }));
       // Nothing to start, or it started: this push is done. Refused (a cutscene runs): tried again next frame.
       if (runs.length === 0 || this.startFirst(runs)) this.bumps.set(body, k);
+    }
+  }
+
+  /**
+   * The `bumped` signal of a body that tried to step into `bumped` and was stopped (once per push, like On Bump): every
+   * other entity whose solid body covers the tile (or the character standing there) sends it with Other = the walker,
+   * and the walker sends it with Other = each of those. Only looked at while something listens.
+   */
+  private sendBumped(world: World, body: Entity, bumped: Tile): void {
+    if (!this.listenedSignals(world).has("bumped")) {
+      this.bumpSignals.delete(body);
+      return;
+    }
+    const hitAt = (tile: Tile): Entity[] => {
+      const out = world.query(ColliderComponent).filter((e) => e !== body && this.bodyCovers(world, e, tile));
+      const walker = this.characterOn(world, tile, body);
+      if (walker !== undefined && !out.includes(walker)) out.push(walker);
+      return out;
+    };
+    // The same tile choice as On Bump: a free body stops short, so the tile beside its own in its way counts too.
+    const own = this.settledTile(world, body);
+    const o = OFFSETS[this.facingOf(world, body)];
+    const beside = { col: own.col + o.dc, row: own.row + o.dr };
+    let tile = bumped;
+    let hits = hitAt(bumped);
+    if (hits.length === 0) {
+      const near = hitAt(beside);
+      if (near.length > 0) {
+        tile = beside;
+        hits = near;
+      }
+    }
+    const k = `${tile.col},${tile.row}`;
+    if (this.bumpSignals.get(body) === k) return;
+    this.bumpSignals.set(body, k);
+    for (const hit of hits) {
+      this.runtime.sendSignal(hit, "bumped", undefined, body);
+      this.runtime.sendSignal(body, "bumped", undefined, hit);
     }
   }
 
@@ -818,6 +927,28 @@ export class TriggerSystem extends System {
     forgetUnseen(this.near, seen);
   }
 
+  /**
+   * `near_entered` / `near_exited`: the player comes within On Near's default distance of an entity's Areas (no line of
+   * sight), Other = the player. Only looked at while something listens (what was seen is forgotten while nothing does).
+   */
+  private checkNearSignals(world: World, player: Entity): void {
+    const listened = this.listenedSignals(world);
+    if (!listened.has("near_entered") && !listened.has("near_exited")) {
+      this.nearSignals.clear();
+      return;
+    }
+    const tile = this.settledTile(world, player);
+    for (const [entity, area, transform] of world.view(AreaComponent, TransformComponent)) {
+      if (entity === player) continue;
+      const box = footprint(transform, area, this.tileSize);
+      const dist = Math.max(box.minCol - tile.col, 0, tile.col - box.maxCol, box.minRow - tile.row, 0, tile.row - box.maxRow);
+      const near = dist <= DEFAULT_NEAR_RANGE;
+      if (near === (this.nearSignals.get(entity) ?? false)) continue;
+      this.nearSignals.set(entity, near);
+      this.runtime.sendSignal(entity, near ? "near_entered" : "near_exited", undefined, player);
+    }
+  }
+
   /** A straight line of tiles from the player to the nearest tile of the box meets nothing that blocks sight. */
   private canSee(entity: Entity, area: TileRange, from: Tile): boolean {
     const blocked = this.sightBlocked;
@@ -846,10 +977,15 @@ export class TriggerSystem extends System {
 
   /** On Animation: the marks each sprite left since the last update (frames shown, clips finished). */
   private checkAnimations(world: World): void {
+    let listened: Set<string> | undefined;
     for (const [entity, animator] of world.view(AnimatorComponent)) {
       if (animator.marks.length === 0) continue;
       const marks = animator.marks;
       animator.marks = [];
+      listened ??= this.listenedSignals(world);
+      if (listened.has("animation_finished")) {
+        for (const mark of marks) if (mark.kind === "finished") this.runtime.sendSignal(entity, "animation_finished", undefined, entity);
+      }
       const ev = world.getComponent(entity, EventComponent);
       if (!ev || ev.activeState < 0) continue;
       const nodes = ev.entriesOf(ev.activeState, "onAnimation");

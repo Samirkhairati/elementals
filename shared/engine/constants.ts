@@ -78,7 +78,7 @@ export const TRIGGER_LABELS: Record<EventTrigger, string> = {
   timer: 'Every few seconds',
   mapEnter: 'Map is entered',
   mapLeave: 'Map is left',
-  signal: 'Signal is received',
+  signal: 'On Signal',
 };
 
 const FACING_LABELS: Record<Facing, string> = { down: 'Down', left: 'Left', right: 'Right', up: 'Up' };
