@@ -24,11 +24,23 @@ const entity = (id: string, states: EventState[], extra: Record<string, unknown>
 const onSignal = (signal: string, from = ''): Pick<GraphNode, 'type' | 'params'> => ({ type: 'onSignal', params: { signal, from } })
 
 describe('signals', () => {
-  it('an Area sends the body signals, a Sight spotted / lost', () => {
-    expect(builtInSignalsOf({ Area: {} })).toEqual(['body_entered', 'body_exited', 'area_entered', 'area_exited'])
+  it('what an entity sends comes from its components: an Area, a Sight, a solid body or walker, a Sprite', () => {
+    const area = ['body_entered', 'body_exited', 'area_entered', 'area_exited', 'interacted', 'near_entered', 'near_exited']
+    expect(builtInSignalsOf({ Area: {} })).toEqual(area)
     expect(builtInSignalsOf({ Sight: { range: 4 } })).toEqual(['spotted', 'lost'])
-    expect(builtInSignalsOf({ Area: {}, Sight: {} })).toEqual(['body_entered', 'body_exited', 'area_entered', 'area_exited', 'spotted', 'lost'])
+    expect(builtInSignalsOf({ Collider: { isSolid: true } })).toEqual(['bumped'])
+    expect(builtInSignalsOf({ Collider: {} })).toEqual(['bumped'])
+    expect(builtInSignalsOf({ Collider: { isSolid: false } })).toEqual([])
+    expect(builtInSignalsOf({ Movement: {} })).toEqual(['bumped'])
+    expect(builtInSignalsOf({ Sprite: {} })).toEqual(['animation_finished'])
+    expect(builtInSignalsOf({ Area: {}, Sight: {}, Collider: {}, Sprite: {} })).toEqual([...area, 'spotted', 'lost', 'bumped', 'animation_finished'])
     expect(builtInSignalsOf({})).toEqual([])
+  })
+
+  it('every built-in signal has a label and help, and the picker knows them all', () => {
+    for (const s of BUILT_IN_SIGNALS) expect(s.label && s.help).toBeTruthy()
+    expect(new Set(BUILT_IN_SIGNALS.map((s) => s.name)).size).toBe(BUILT_IN_SIGNALS.length)
+    expect(knownSignals([])).toEqual(BUILT_IN_SIGNALS.map((s) => s.name))
   })
 
   it('a signal name is trimmed and its spaces become underscores', () => {
