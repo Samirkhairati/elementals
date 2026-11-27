@@ -41,6 +41,9 @@ function checkField(field: FieldDef, value: unknown, path: string, add: (s: Issu
     case 'facing':
       if (!isFacing(value)) bad(`"${String(value)}" is not a direction`);
       return;
+    case 'flags':
+      if (!Array.isArray(value) || value.some((v) => !field.options?.some((o) => o.value === v))) bad('must be a list of the listed choices');
+      return;
     case 'color':
       if (typeof value !== 'string' || (value !== '' && !/^#[0-9a-fA-F]{6}$/.test(value))) bad('must be empty or a #rrggbb colour');
       return;
@@ -100,6 +103,8 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
       if (type === 'Area' || type === 'Collider') known.add('areas');
       // A Patrol path is a list of points (its own editor), not a schema field.
       if (type === 'Movement') known.add('path');
+      // The old line / cone of a Sight is still read (normalizeSight), not a mistake.
+      if (type === 'Sight') known.add('shape');
       for (const key of Object.keys(props)) {
         if (!known.has(key)) add('warning', 'unknown-prop', `${type} has an unknown property "${key}"`, `${base}.${key}`);
       }

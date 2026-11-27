@@ -153,6 +153,7 @@ export class Game extends Scene {
     this.triggerSystem = new TriggerSystem(this.runtime);
     // `playerNear` with a line of sight: a tile hides the player when something solid stands on its centre.
     this.triggerSystem.setSightBlocker((col, row, ignore) => !this.spatialSystem.isWalkable((col + 0.5) * GAME_CONSTANTS.TILE_SIZE, (row + 0.5) * GAME_CONSTANTS.TILE_SIZE, ignore));
+    this.triggerSystem.setSightWalls((x, y) => this.spatialSystem.isWall(x, y));
     this.triggerSystem.setTerrain((col, row) => this.mapSystem.terrain.kindAt(col, row));
     this.triggerSystem.attach();
 

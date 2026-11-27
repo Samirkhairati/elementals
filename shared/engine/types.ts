@@ -154,11 +154,36 @@ export interface MovementProps {
   opensTiles: boolean;
 }
 
-/** Sight: sees `range` tiles in the way it faces; walls (non-walkable tiles) and other bodies block. */
+export type SightDirection = 'front' | 'back' | 'left' | 'right';
+export type SightFacing = 'own' | 'up' | 'down' | 'left' | 'right';
+export type SightBlockedBy = 'walls and bodies' | 'walls' | 'nothing';
+export type SightWho = 'player' | 'character';
+
+/**
+ * Sight: what an entity sees, in map pixels (`shared/engine/sight.ts`). A trapezoid from the eye per direction: `width`
+ * tiles across at the eye, `range` tiles long, wider by `spread` degrees (the cone's full angle; 0 = a straight beam).
+ * The old `shape` (`line` / `cone`) is still read, see `normalizeSight`.
+ */
 export interface SightProps {
+  /** Length in tiles (decimals allowed). */
   range: number;
-  /** `line`: the tiles straight ahead; `cone`: one tile wider on each side per tile further away. */
-  shape: 'line' | 'cone';
+  /** Width of the beam at the eye, in tiles. */
+  width: number;
+  /** Full angle of the cone in degrees; 0 = a straight beam. */
+  spread: number;
+  /** The eye (centre of vision), in pixels from the entity's anchor; default the middle of its tile. */
+  offsetX: number;
+  offsetY: number;
+  /** Which ways it looks, relative to its facing. */
+  directions: SightDirection[];
+  /** `own` turns with the entity; else a fixed way. */
+  facing: SightFacing;
+  /** What hides a target: walls (map collision) and other solid bodies, walls only, or nothing. */
+  blockedBy: SightBlockedBy;
+  /** Who it sees: the player, or any walking character. */
+  who: SightWho;
+  /** Only nodes in this group are seen ('' = anyone `who` allows). */
+  group: string;
 }
 
 /** Schema 9 and earlier: the Tag component. Its `tag` becomes a group of the entity on load; `icon` and `color` are dropped. */
@@ -362,6 +387,7 @@ export type FieldKind =
   | 'signal' // a signal name (built-in or sent by an Emit Signal somewhere)
   | 'signalSender' // who must send a signal: '' anyone, 'self', or a node id (an entity or one of its Areas)
   | 'area' // one of the event's own Area nodes ('' = any of them)
+  | 'flags' // several of `options` at once, stored as a list of their values
   | 'group' // a group name (groups of nodes on the map, or a new one)
   | 'terrain' // a terrain kind name (the kinds the map's Terrain node names, or a new one)
   | 'lookProfile' // a look profile of project/looks.json (time of day, ...)

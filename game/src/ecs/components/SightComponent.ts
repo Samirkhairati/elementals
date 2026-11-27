@@ -1,13 +1,21 @@
-/** Sees `range` tiles in the way the entity faces; the TriggerSystem sends `spotted` / `lost` when the player comes and goes. */
-export class SightComponent {
-  public range: number;
-  /** `line`: straight ahead only; `cone`: one tile wider on each side per tile further away. */
-  public shape: "line" | "cone";
-  /** Whether it saw the player at the last look. */
-  public seeing = false;
+import type { SightProps } from "@shared/engine/index.ts";
+import type { Entity } from "../Entity";
 
-  constructor(range = 4, shape: "line" | "cone" = "line") {
-    this.range = Math.max(1, Math.round(range));
-    this.shape = shape === "cone" ? "cone" : "line";
+/**
+ * What an entity sees (normalised props, see `shared/engine/sight.ts`). The TriggerSystem looks each frame and sends
+ * `spotted` / `lost` per target (Other = that target); `seen` is who was in view at the last look.
+ */
+export class SightComponent {
+  public readonly seen = new Set<Entity>();
+
+  public props: SightProps;
+
+  constructor(props: SightProps) {
+    this.props = props;
+  }
+
+  /** Whether it saw anyone at the last look. */
+  public get seeing(): boolean {
+    return this.seen.size > 0;
   }
 }

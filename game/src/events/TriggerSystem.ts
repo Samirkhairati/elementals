@@ -37,6 +37,8 @@ import { EventBus, Events } from "@/utils/EventBus";
 import { GAME_CONSTANTS } from "@/constants/game";
 import type { EventRuntime } from "./EventRuntime";
 import { evaluateConditions } from "./conditions";
+import { isUsableShape, pointInShape, translatePoints, type ShapePoint } from "@shared/collisionShapes.ts";
+import { sightBounds, sightCovers, sightEye, sightPolygons } from "@shared/engine/sight.ts";
 import { areaCovers, coversTile, footprint, tileOfAnchor, type Tile, type TileRange } from "./footprint";
 
 const OFFSETS: Record<Facing, { dc: number; dr: number }> = {
@@ -56,6 +58,24 @@ const REPEAT_WARN_AFTER = 300;
 const STOPS_WITH_STATE = new Set(["onActivated", "onTimer", "whileInside"]);
 
 type InputKey = "action" | "cancel";
+
+/** How far apart (px) the points are that a Sight checks along the line to a target. */
+const SIGHT_SAMPLE_PX = 4;
+
+/** Someone a Sight may see: the middle of their tile, in map pixels. */
+interface SightTarget {
+  entity: Entity;
+  x: number;
+  y: number;
+  isPlayer: boolean;
+}
+
+/** A solid body that hides things from a Sight: a box, or a polygon wall (`shape`). */
+interface SightSolid {
+  entity: Entity;
+  box?: { left: number; right: number; top: number; bottom: number };
+  shape?: { points: ShapePoint[]; closed: boolean };
+}
 
 /** An event node of an active state that could start. */
 interface Match {
@@ -145,6 +165,8 @@ export class TriggerSystem extends System {
   private readonly areaTouches = new Set<string>();
   private terrainAt: ((col: number, row: number) => string) | null = null;
   private sightBlocked: ((col: number, row: number, ignore: Entity) => boolean) | null = null;
+  /** Tells whether the map's own collision is at a point in map pixels (a Sight does not see through it). */
+  private sightWalls: ((x: number, y: number) => boolean) | null = null;
   /**
    * Key presses. Presses made while input is locked are dropped on purpose: the press that dismisses the last
    * dialogue must not start the same NPC's event again.
@@ -184,6 +206,11 @@ export class TriggerSystem extends System {
   /** The kind of ground of a tile (the map's terrain kinds, '' = none): On Terrain reads it. */
   public setTerrain(fn: ((col: number, row: number) => string) | null): void {
     this.terrainAt = fn;
+  }
+
+  /** Whether the map's own collision is at a point (map pixels): what a Sight cannot see through. Without it nothing is. */
+  public setSightWalls(fn: ((x: number, y: number) => boolean) | null): void {
+    this.sightWalls = fn;
   }
 
   /** The line of sight of On Near stops at tiles this says are blocked (never the two end tiles). */
@@ -667,47 +694,101 @@ export class TriggerSystem extends System {
   }
 
   /**
-   * Sight: whether each Sight sees the player, up to `range` tiles ahead in the way it faces (a line straight ahead, or
-   * a cone one tile wider on each side per tile further away), with nothing that blocks sight (a wall, a solid thing,
-   * another character) on the line between them. It sends `spotted` when the player comes into view and `lost` when
-   * they go, and starts its On Spotted nodes (`when` spotted / lost) with Other = the player. Not looked at while a
-   * cutscene runs or input is locked (it keeps what it saw).
+   * Sight (`shared/engine/sight.ts`): who each Sight sees. A target is seen when the middle of its tile is inside one of
+   * the Sight's polygons (map pixels, so free movement works like tile movement) and the straight line from the eye to
+   * it meets no wall and no solid body (as `blockedBy` says; never the tiles at the two ends, nor the two bodies). It
+   * sends `spotted` when someone comes into view and `lost` when they go, each per target, and starts the On Spotted
+   * nodes (`when` spotted / lost) with Other = that target. Not looked at while a cutscene runs or input is locked (it
+   * keeps what it saw). Sights far from every target are skipped with a box test first.
    */
   private checkSight(world: World, player: Entity): void {
     if (this.runtime.isBlocking || gameState.isInputLocked) return;
-    const target = this.settledTile(world, player);
+    const sights = [...world.view(SightComponent)].filter(([entity]) => entity !== player && world.hasComponent(entity, TransformComponent));
+    if (sights.length === 0) return;
+    const targets = new Map<Entity, SightTarget>();
+    const wantsCharacters = sights.some(([, sight]) => sight.props.who === "character");
+    const candidates = wantsCharacters ? this.bodies(world) : [player];
+    for (const body of candidates) {
+      const t = world.getComponent(body, TransformComponent);
+      if (t) targets.set(body, { entity: body, x: t.x, y: t.y - this.tileSize / 2, isPlayer: body === player });
+    }
+    let solids: SightSolid[] | null = null;
     const nodes = this.entries(world, "onSpotted");
-    for (const [entity, sight] of world.view(SightComponent)) {
-      if (entity === player || !world.hasComponent(entity, TransformComponent)) continue;
-      const sees = this.sees(world, entity, sight, target, player);
-      if (sees === sight.seeing) continue;
-      sight.seeing = sees;
-      this.runtime.sendSignal(entity, sees ? "spotted" : "lost", undefined, player);
-      const when = sees ? "spotted" : "lost";
-      const mine = nodes.filter((m) => m.entity === entity && (m.node.params.when === "lost" ? "lost" : "spotted") === when && !this.running(m));
-      this.startAll(mine.map((m) => ({ ...m, other: player })));
+    for (const [entity, sight] of sights) {
+      const props = sight.props;
+      const t = world.getComponent(entity, TransformComponent)!;
+      const polygons = sightPolygons(props, t.x, t.y, this.facingOf(world, entity));
+      const box = sightBounds(polygons);
+      const now = new Set<Entity>();
+      if (box) {
+        const eye = sightEye(props, t.x, t.y);
+        for (const target of targets.values()) {
+          if (target.entity === entity || (props.who === "player") !== target.isPlayer) continue;
+          if (target.x < box.left || target.x > box.right || target.y < box.top || target.y > box.bottom) continue;
+          if (props.group !== "" && !(world.getComponent(target.entity, GroupsComponent)?.has(props.group) ?? false)) continue;
+          if (!sightCovers(polygons, target.x, target.y)) continue;
+          if (props.blockedBy !== "nothing") {
+            const bodies = props.blockedBy === "walls and bodies";
+            if (bodies && solids === null) solids = this.sightSolids(world);
+            if (this.sightHidden(eye, target, entity, bodies ? solids : null)) continue;
+          }
+          now.add(target.entity);
+        }
+      }
+      for (const who of [...now, ...sight.seen]) {
+        const sees = now.has(who);
+        if (sees === sight.seen.has(who)) continue;
+        if (sees) sight.seen.add(who);
+        else sight.seen.delete(who);
+        const when = sees ? "spotted" : "lost";
+        this.runtime.sendSignal(entity, when, undefined, who);
+        const mine = nodes.filter((m) => m.entity === entity && (m.node.params.when === "lost" ? "lost" : "spotted") === when && !this.running(m));
+        this.startAll(mine.map((m) => ({ ...m, other: who })));
+      }
     }
   }
 
-  /** Whether the Sight of `entity` sees the tile `target` (where `player` stands). */
-  private sees(world: World, entity: Entity, sight: SightComponent, target: Tile, player: Entity): boolean {
-    const own = this.settledTile(world, entity);
-    const o = OFFSETS[this.facingOf(world, entity)];
-    const dc = target.col - own.col;
-    const dr = target.row - own.row;
-    // Forward = along the facing, side = across it.
-    const forward = dc * o.dc + dr * o.dr;
-    const side = Math.abs(o.dc !== 0 ? dr : dc);
-    if (forward < 1 || forward > sight.range) return false;
-    if (side > (sight.shape === "cone" ? forward - 1 : 0)) return false;
-    const steps = Math.max(Math.abs(dc), Math.abs(dr));
-    for (let i = 1; i < steps; i++) {
-      const tile = { col: Math.round(own.col + (dc * i) / steps), row: Math.round(own.row + (dr * i) / steps) };
-      if (this.sightBlocked?.(tile.col, tile.row, entity)) return false;
-      const other = this.characterOn(world, tile, entity);
-      if (other !== undefined && other !== player) return false;
+  /** The solid bodies that hide things from sight: boxes and polygons of solid colliders (a platform is no wall). */
+  private sightSolids(world: World): SightSolid[] {
+    const out: SightSolid[] = [];
+    for (const [entity, t, collider] of world.view(TransformComponent, ColliderComponent)) {
+      if (!collider.isSolid || world.hasComponent(entity, PlatformComponent)) continue;
+      if (collider.shape === "polygon") {
+        const shape = { points: translatePoints(collider.points, t.x, t.y), closed: collider.closed };
+        if (isUsableShape(shape)) out.push({ entity, shape });
+        continue;
+      }
+      // The top edge is exclusive, as in SpatialSystem: a tile-high box does not hide the tile above it.
+      out.push({ entity, box: { left: t.x + collider.offsetX - collider.width / 2, right: t.x + collider.offsetX + collider.width / 2, top: t.y + collider.offsetY - collider.height, bottom: t.y + collider.offsetY } });
     }
-    return true;
+    return out;
+  }
+
+  /** Whether a wall or a solid body (`solids`, null = walls only) is on the straight line from the eye to the target. */
+  private sightHidden(eye: { x: number; y: number }, target: SightTarget, owner: Entity, solids: SightSolid[] | null): boolean {
+    const dx = target.x - eye.x;
+    const dy = target.y - eye.y;
+    const steps = Math.floor(Math.hypot(dx, dy) / SIGHT_SAMPLE_PX);
+    const size = this.tileSize;
+    const eyeCol = Math.floor(eye.x / size);
+    const eyeRow = Math.floor(eye.y / size);
+    const targetCol = Math.floor(target.x / size);
+    const targetRow = Math.floor(target.y / size);
+    for (let i = 1; i < steps; i++) {
+      const x = eye.x + (dx * i) / steps;
+      const y = eye.y + (dy * i) / steps;
+      if (solids) {
+        for (const s of solids) {
+          if (s.entity === owner || s.entity === target.entity) continue;
+          if (s.shape ? pointInShape(s.shape, x, y) : s.box !== undefined && x >= s.box.left && x <= s.box.right && y > s.box.top && y <= s.box.bottom) return true;
+        }
+      }
+      const col = Math.floor(x / size);
+      const row = Math.floor(y / size);
+      if ((col === eyeCol && row === eyeRow) || (col === targetCol && row === targetRow)) continue;
+      if (this.sightWalls?.(x, y)) return true;
+    }
+    return false;
   }
 
   /**
