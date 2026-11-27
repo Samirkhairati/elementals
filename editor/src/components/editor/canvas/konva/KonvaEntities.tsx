@@ -20,6 +20,7 @@ import {
   sortByDepth,
   summarizeEntity,
   translateRect,
+  type EntitySummary,
   type Rect as GeoRect,
 } from '@/lib/entityVisuals'
 import { drawResolvedSprite, resolveSprite, useSpriteImagesVersion } from '@/lib/spriteImages'
@@ -34,6 +35,8 @@ import {
   drawHoverFrame,
   drawLabel,
   drawSelectionFrame,
+  drawPatrolPath,
+  drawSightRange,
   drawWanderRing,
 } from './entityDraw'
 import { snapEntityAnchor } from '@/lib/entitySnap'
@@ -91,8 +94,12 @@ interface EntityInfo {
   /** A polygon collider (points relative to the anchor), drawn instead of the box. */
   poly: { points: { x: number; y: number }[]; closed: boolean } | null
   hasEvent: boolean
-  controller: 'none' | 'player' | 'wander' | null
+  controller: EntitySummary['controller']
   wanderRadius: number
+  path: EntitySummary['path']
+  pathLoop: boolean
+  sightRange: number | null
+  facing: string
   spriteHidden: boolean
   /** `r,g,b` of the area outline (the entity's Tag colour). */
   rgb: string
@@ -118,6 +125,10 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     hasEvent: sum.hasEvent,
     controller: sum.controller,
     wanderRadius: sum.wanderRadius,
+    path: sum.path,
+    pathLoop: sum.pathLoop,
+    sightRange: sum.sightRange,
+    facing: sum.facing,
     spriteHidden: sum.spriteHidden,
     rgb: BODY_RGB,
   }
@@ -411,6 +422,8 @@ export const KonvaEntities = React.memo(function KonvaEntities({
           if (selected) {
             const { x: ax, y: ay } = drawnAnchor(v, selected.id, selected.entity.x, selected.entity.y)
             if (selected.controller === 'wander') drawWanderRing(ctx, ax, ay, selected.wanderRadius, s)
+            if (selected.controller === 'patrol') drawPatrolPath(ctx, ax, ay, selected.path, selected.pathLoop, s)
+            if (selected.sightRange !== null) drawSightRange(ctx, ax, ay, selected.facing, selected.sightRange, s)
             drawSelectionFrame(ctx, translateRect(selected.bounds, ax, ay), s)
             const f = selected.area
             if (f) drawFootprint(ctx, ax + f.x, ay + f.y, f.w, f.h, selected.rgb, s, true, selected.poly && { ...selected.poly, ax, ay })

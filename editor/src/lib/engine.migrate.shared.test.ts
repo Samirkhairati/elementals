@@ -46,6 +46,9 @@ const frozen = <T>(v: T): T => {
   return deepFreeze(structuredClone(v))
 }
 
+/** What a Movement holds for the Patrol and Follow nodes (unused by other controllers). */
+const PATROL_FOLLOW_DEFAULTS = { path: [], pathMode: 'loop', pathWait: 1000, followTarget: '', followDistance: 1 }
+
 describe('legacy project maps (fixtures from git history)', () => {
   it('map2: the plain collider entity is untouched, the player-like entity becomes Sprite+Movement+Event', () => {
     const map = readMap('map2.json')
@@ -67,7 +70,7 @@ describe('legacy project maps (fixtures from git history)', () => {
     expect(full.components.Sprite).toEqual({
       asset: 'characters/player', facing: 'down', animation: '', animSpeed: 1, frame: 0, offsetX: 0, offsetY: 0, scale: 1, flipX: false, tint: '', opacity: 1, visible: true,
     })
-    expect(full.components.Movement).toEqual({ controller: 'player', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000 })
+    expect(full.components.Movement).toEqual({ controller: 'player', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000, ...PATROL_FOLLOW_DEFAULTS })
     // empty Interactable -> an Event with one empty interact state
     expect(full.components.Event.states).toHaveLength(1)
     expect(full.components.Event.states[0]).toMatchObject({ name: 'State 1', conditions: [], solid: null, appearance: {} })
@@ -175,7 +178,7 @@ describe('Movement (Grid/Free/PlayerControl/AIWander)', () => {
 
   it('PlayerControl -> player (isMovementLocked is dropped)', () => {
     const m = movement({ PlayerControl: { isMovementLocked: true }, GridMovement: { speed: 150 } })!
-    expect(m).toEqual({ controller: 'player', speed: 150, canRun: true, wanderRadius: 3, wanderInterval: 4000 })
+    expect(m).toEqual({ controller: 'player', speed: 150, canRun: true, wanderRadius: 3, wanderInterval: 4000, ...PATROL_FOLLOW_DEFAULTS })
   })
 
   it('AIWander -> wander with radius, interval and its own speed', () => {
@@ -505,5 +508,14 @@ describe('migrateFlatMap', () => {
   it('works on frozen maps', () => {
     const map = frozen({ name: 'm', width: 1, height: 1, layers: [], entities: [ent({ SpriteView: { texture: 'a-walk' } })] })
     expect(() => migrateFlatMap(map)).not.toThrow()
+  })
+})
+
+describe('Sight (phase 2)', () => {
+  it('is kept by the migration (also beside legacy components that make it rewrite the bag), and migrating again changes nothing', () => {
+    const once = migrateEntity(ent({ Sight: { range: 3 }, GridMovement: { speed: 80 }, Event: { states: [] } })).value
+    expect(once.components.Sight).toEqual({ range: 3 })
+    expect(Object.keys(once.components)).toEqual(['Transform', 'Movement', 'Sight', 'Event'])
+    expect(migrateEntity(once).changed).toBe(false)
   })
 })

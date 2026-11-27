@@ -34,6 +34,21 @@ registerCommandHandler("faceTowards", (cmd, rt) => {
   if (entity !== undefined && other !== undefined) rt.ctx.ops.faceTowards(entity, other);
 });
 
+/**
+ * approach: walks the target up to `other` (a tile beside it, around what is in the way, with its normal movement)
+ * and turns them to face each other. Waits until it got there. No way there: a warning, and they only turn.
+ */
+registerCommandHandler("approach", async (cmd, rt) => {
+  const entity = resolveTarget(cmd.params, "target", rt, "approach");
+  const other = resolveTarget(cmd.params, "other", rt, "approach");
+  if (entity === undefined || other === undefined || entity === other) return;
+  const steps = rt.ctx.ops.stepsToward ? rt.ctx.ops.stepsToward(entity, other) : null;
+  if (steps === null) rt.ctx.warnOnce(`approach:noway:${rt.ctx.entityId}`, "[Event] Approach: no way to walk there; only turning");
+  if (steps && steps.length > 0) await rt.guard(rt.ctx.ops.moveRoute(entity, steps.map((d) => ({ type: d })), rt.signal));
+  rt.ctx.ops.faceTowards(entity, other);
+  rt.ctx.ops.faceTowards(other, entity);
+});
+
 /** Keeps valid steps only (unknown types, `turn` without a direction, `speed` <= 0 are dropped). */
 export function normalizeRouteSteps(raw: unknown): RouteStep[] {
   if (!Array.isArray(raw)) return [];

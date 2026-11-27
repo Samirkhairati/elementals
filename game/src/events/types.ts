@@ -54,6 +54,11 @@ export interface EntityOps {
   setFacing(entity: Entity, facing: Facing): void;
   /** Turns `entity` towards `other`; false when positions are unknown. */
   faceTowards(entity: Entity, other: Entity): boolean;
+  /**
+   * The steps that walk `entity` up to `other` (to a tile beside it, around what is in the way): [] when it is beside
+   * it already, null when there is no way. Absent = the runtime cannot plan walks.
+   */
+  stepsToward?(entity: Entity, other: Entity): Facing[] | null;
   /** Runs the route; resolves when it ended. With `signal` aborting the route is cancelled. */
   moveRoute(entity: Entity, steps: RouteStep[], signal?: AbortSignal): Promise<RouteOutcome>;
   setVisible(entity: Entity, visible: boolean): boolean;

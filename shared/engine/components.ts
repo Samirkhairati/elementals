@@ -24,7 +24,7 @@ import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 
-export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event'] as const satisfies readonly ComponentType[];
+export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event'] as const satisfies readonly ComponentType[];
 
 export function isComponentType(value: unknown): value is ComponentType {
   return typeof value === 'string' && (COMPONENT_TYPES as readonly string[]).includes(value);
@@ -143,12 +143,12 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
   Movement: {
     type: 'Movement',
     label: 'Movement',
-    description: 'Whether the entity moves and who drives it: nobody, the player or a wander AI.',
+    description: 'Whether the entity moves and who drives it: nobody, the player, a wander AI, a patrol path or following someone.',
     icon: 'footprints',
     accent: 'emerald',
     category: 'behavior',
     singleton: true,
-    defaultProps: { controller: 'none', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000 },
+    defaultProps: { controller: 'none', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000, path: [], pathMode: 'loop', pathWait: 1000, followTarget: '', followDistance: 1 },
     fields: [
       {
         key: 'controller',
@@ -158,6 +158,8 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
           { label: 'None (stands still)', value: 'none' },
           { label: 'Player (keyboard / touch)', value: 'player' },
           { label: 'Wander (random walk)', value: 'wander' },
+          { label: 'Patrol (walks a path)', value: 'patrol' },
+          { label: 'Follow (the player or a node)', value: 'follow' },
         ],
         help: 'Who decides where this entity goes.',
       },
@@ -165,7 +167,32 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'canRun', label: 'Can run', kind: 'boolean', help: 'Allow running with the run key.', visibleWhen: { key: 'controller', in: ['player'] } },
       { key: 'wanderRadius', label: 'Wander radius', kind: 'number', unit: 'tiles', min: 1, max: 20, step: 1, help: 'How far it may roam from where it was placed.', visibleWhen: { key: 'controller', in: ['wander'] } },
       { key: 'wanderInterval', label: 'Wander interval', kind: 'number', unit: 'ms', min: 500, max: 30000, step: 500, help: 'Pause between wander steps.', visibleWhen: { key: 'controller', in: ['wander'] } },
+      {
+        key: 'pathMode',
+        label: 'Path',
+        kind: 'select',
+        options: [
+          { label: 'Loop (back to the start)', value: 'loop' },
+          { label: 'Ping-pong (the way it came)', value: 'pingpong' },
+        ],
+        help: 'What it does after the last point.',
+        visibleWhen: { key: 'controller', in: ['patrol'] },
+      },
+      { key: 'pathWait', label: 'Wait at points', kind: 'number', unit: 'ms', min: 0, max: 30000, step: 250, help: 'How long it stands at each point.', visibleWhen: { key: 'controller', in: ['patrol'] } },
+      { key: 'followTarget', label: 'Follows', kind: 'text', help: 'Empty = the player; else the name (or id) of a node on the map.', visibleWhen: { key: 'controller', in: ['follow'] } },
+      { key: 'followDistance', label: 'Distance', kind: 'number', unit: 'tiles', min: 1, max: 10, step: 1, help: 'How many tiles it stays behind.', visibleWhen: { key: 'controller', in: ['follow'] } },
     ],
+  },
+  Sight: {
+    type: 'Sight',
+    label: 'Sight',
+    description: 'Sees a number of tiles in the way it faces; walls and bodies block. Sends spotted when the player comes into view and lost when they leave it.',
+    icon: 'eye',
+    accent: 'amber',
+    category: 'behavior',
+    singleton: true,
+    defaultProps: { range: 4 },
+    fields: [{ key: 'range', label: 'Range', kind: 'number', unit: 'tiles', min: 1, max: 15, step: 1, help: 'How far it sees in front of it.' }],
   },
   Event: {
     type: 'Event',
@@ -220,6 +247,17 @@ export function coerceFieldValue(field: FieldDef, value: unknown, fallback: unkn
     default:
       return typeof value === 'string' ? value : fallback;
   }
+}
+
+/** Patrol points read from data: whole tiles, at most 64 of them. */
+function cleanPath(raw: unknown): { x: number; y: number }[] {
+  if (!Array.isArray(raw)) return [];
+  const out: { x: number; y: number }[] = [];
+  for (const p of raw) {
+    if (isRecord(p) && typeof p.x === 'number' && typeof p.y === 'number' && Number.isFinite(p.x) && Number.isFinite(p.y)) out.push({ x: Math.round(p.x), y: Math.round(p.y) });
+    if (out.length >= 64) break;
+  }
+  return out;
 }
 
 function normalizeCondition(c: unknown): Condition | null {
@@ -356,6 +394,8 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
     out[field.key] = Object.hasOwn(input, field.key) ? coerceFieldValue(field, input[field.key], fallback) : fallback;
   }
   if (type === 'Collider' || type === 'Area') Object.assign(out, colliderShape(input));
+  // A Patrol path is a list of tile points (no schema field: the Movement card edits it).
+  if (type === 'Movement') out.path = cleanPath(input.path);
   // Area nodes made of tiles and shapes (or several of them): where events trigger, see triggerAreas.ts.
   if ((type === 'Collider' || type === 'Area') && Array.isArray(input.areas)) {
     const areas = cleanTriggerAreas(input.areas);

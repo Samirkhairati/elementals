@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   BUILT_IN_SIGNALS,
+  builtInSignalsOf,
   cleanSignalName,
   connectionsTo,
   hasSignalArea,
@@ -23,6 +24,13 @@ const entity = (id: string, states: EventState[], extra: Record<string, unknown>
 const onSignal = (signal: string, from = ''): Pick<GraphNode, 'type' | 'params'> => ({ type: 'onSignal', params: { signal, from } })
 
 describe('signals', () => {
+  it('an Area sends the body signals, a Sight spotted / lost', () => {
+    expect(builtInSignalsOf({ Area: {} })).toEqual(['body_entered', 'body_exited'])
+    expect(builtInSignalsOf({ Sight: { range: 4 } })).toEqual(['spotted', 'lost'])
+    expect(builtInSignalsOf({ Area: {}, Sight: {} })).toEqual(['body_entered', 'body_exited', 'spotted', 'lost'])
+    expect(builtInSignalsOf({})).toEqual([])
+  })
+
   it('a signal name is trimmed and its spaces become underscores', () => {
     expect(cleanSignalName('  door opened ')).toBe('door_opened')
   })

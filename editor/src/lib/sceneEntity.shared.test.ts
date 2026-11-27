@@ -23,6 +23,21 @@ describe('componentsOfEntity / entityWithComponents', () => {
     expect((node.children![1] as { children: SceneNode[] }).children[0].type).toBe('collisionShape')
   })
 
+  it('Patrol and Follow are movement nodes, a Sight its own node; they read back as Movement and Sight', () => {
+    const path = [{ x: 2, y: 0 }, { x: 2, y: 2 }]
+    const node = entityWithComponents(blank(), {
+      Transform: { x: 16, y: 32 },
+      Movement: { controller: 'patrol', speed: 80, path, pathMode: 'pingpong', pathWait: 500 },
+      Sight: { range: 5 },
+    })
+    expect(node.children!.map((c) => c.type)).toEqual(['patrol', 'sight'])
+    expect(componentsOfEntity(node)).toEqual({ Transform: { x: 16, y: 32 }, Movement: { controller: 'patrol', speed: 80, path, pathMode: 'pingpong', pathWait: 500 }, Sight: { range: 5 } })
+    // switching the controller swaps the movement node (one per entity)
+    const follow = entityWithComponents(node, { ...componentsOfEntity(node), Movement: { controller: 'follow', speed: 80, followTarget: 'Leader', followDistance: 2 } })
+    expect(follow.children!.map((c) => c.type)).toEqual(['follow', 'sight'])
+    expect(componentsOfEntity(follow).Movement).toMatchObject({ controller: 'follow', followTarget: 'Leader' })
+  })
+
   it('round-trips the bag in component order', () => {
     const bag = {
       Tag: { tags: [] },

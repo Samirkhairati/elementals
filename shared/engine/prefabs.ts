@@ -193,26 +193,35 @@ function buildItemBall(): Prefab {
   };
 }
 
+/** Adds an On Signal node (`signal` sent by the node itself) that starts the same commands as the state's first event node. */
+function alsoOnSignal(state: EventState, signal: string, id: string): EventState {
+  const first = state.graph.nodes[0];
+  const node = { id, type: 'onSignal', params: { signal, from: 'self', blocks: true, priority: 0 }, out: cloneJson(first?.out ?? {}), x: first?.x ?? 0, y: (first?.y ?? 0) + 140 };
+  return { ...state, graph: { ...state.graph, nodes: [...state.graph.nodes, node] } };
+}
+
 function buildTrainer(): Prefab {
   const { cmd, state } = builder('trainer');
   return {
     id: 'trainer',
     name: 'Trainer',
-    description: 'A trainer who challenges the player (battles are a placeholder until the battle system exists).',
+    description: 'A trainer who sees the player (Sight, 4 tiles ahead), walks up and challenges them to a battle (Creatures plugin); talking to them does the same. Beaten, they only talk.',
     icon: 'swords',
     components: {
       Transform: createDefaultComponent('Transform', { depth: 20 }),
       Sprite: createDefaultComponent('Sprite', { asset: 'characters/player', facing: 'down' }),
       Collider: createDefaultComponent('Collider'),
       Area: createDefaultComponent('Area'),
-      Movement: createDefaultComponent('Movement', { controller: 'none', speed: 80 }),
+      Movement: createDefaultComponent('Movement', { controller: 'none', speed: 120 }),
+      Sight: createDefaultComponent('Sight', { range: 4 }),
       Event: {
         states: [
-          state('Challenge', [
+          alsoOnSignal(state('Challenge', [
+            cmd('approach', { target: 'self', other: 'other' }),
             cmd('showText', { text: 'Let\'s battle!' }),
             cmd('creatures.startBattle', { kind: 'trainer', trainer: '' }),
             cmd('setVar', { ref: selfSwitchRef('A'), op: 'set', operand: 'const', value: true }),
-          ]),
+          ]), 'spotted', deterministicId('prefab/trainer/spotted')),
           state('Defeated', [cmd('showText', { text: 'You beat me fair and square.' })], {
             conditions: [{ kind: 'var', ref: selfSwitchRef('A'), op: '==', value: true }],
           }),

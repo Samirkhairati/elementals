@@ -28,6 +28,7 @@ import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { MoveRouteComponent } from "@/ecs/components/MoveRouteComponent";
 import { GroupsComponent } from "@/ecs/components/GroupsComponent";
 import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
+import { SightComponent } from "@/ecs/components/SightComponent";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
 import { EventBus, Events } from "@/utils/EventBus";
@@ -96,7 +97,8 @@ const num = (v: unknown, fallback: number): number => (typeof v === "number" && 
  *    next step), filtered by `who`; arriving on a map does not count for the spawn tile;
  *  - While Inside: when a body is in the Areas, and again every `interval` seconds while it stays;
  *  - On Near: the player comes within `range` tiles of the Areas' box (optionally in sight); once per approach;
- *  - On Bump: a body tried to step into the entity's solid body (StaticBody) and was stopped;
+ *  - On Bump: a body tried to step into the entity's solid body (StaticBody) and was stopped; a character that walks
+ *    into another character (an NPC into the player) starts its own On Bump too, with Other = the one it walked into;
  *  - On Timer: after `interval` seconds of the state being active (again and again with `repeat`);
  *  - On Input: the action / cancel key, pressed while the player can move;
  *  - On Animation: its sprite finished a clip or showed a frame (marks left by the RenderBridgeSystem);
@@ -104,7 +106,8 @@ const num = (v: unknown, fallback: number): number => (typeof v === "number" && 
  *  - On Activated: once when the state becomes active (again whenever it ends with `repeat`);
  *  - On Map Enter: once, when the map has been loaded; On Map Leave runs from EventRuntime.runMapLeave;
  *  - On Signal: a signal of that name was sent (by `from`, or by anyone); Areas send `body_entered` / `body_exited`
- *    when a body steps into / out of them, an Emit Signal command its own. A blocking listener waits for the running
+ *    when a body steps into / out of them, a Sight `spotted` / `lost` when the player comes into / goes out of view,
+ *    an Emit Signal command its own. A blocking listener waits for the running
  *    cutscene; one already running misses it.
  * Plugins start their own event nodes with `fire`.
  */
@@ -244,6 +247,7 @@ export class TriggerSystem extends System {
     this.checkWhileInside(world, delta);
     this.checkNear(world, player);
     this.checkBumps(world);
+    this.checkSight(world, player);
     this.checkAnimations(world);
     this.startSignals(world);
 
@@ -587,9 +591,56 @@ export class TriggerSystem extends System {
       const k = `${tile.col},${tile.row}`;
       if (this.bumps.get(body) === k) continue;
       const found = nodes.filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.bodyCovers(world, m.entity, tile));
+      // Both ways: a character that walked into another character starts its own On Bump, with Other = that one.
+      const into = found.length === 0 ? this.characterOn(world, bumped, body) : undefined;
+      const mine = into === undefined ? [] : nodes.filter((m) => m.entity === body && this.counts(world, m.node, into, body) && !this.running(m));
+      const runs = found.length > 0 ? found.map((m) => ({ ...m, other: body })) : mine.map((m) => ({ ...m, other: into }));
       // Nothing to start, or it started: this push is done. Refused (a cutscene runs): tried again next frame.
-      if (found.length === 0 || this.startFirst(found.map((m) => ({ ...m, other: body })))) this.bumps.set(body, k);
+      if (runs.length === 0 || this.startFirst(runs)) this.bumps.set(body, k);
     }
+  }
+
+  /** A character (a solid body that walks) other than `except` standing on the tile. */
+  private characterOn(world: World, tile: Tile, except: Entity): Entity | undefined {
+    for (const body of this.bodies(world)) {
+      if (body === except) continue;
+      const collider = world.getComponent(body, ColliderComponent);
+      if (!collider?.isSolid) continue;
+      const at = this.aheadTile(world, body);
+      const from = this.settledTile(world, body);
+      if ((at.col === tile.col && at.row === tile.row) || (from.col === tile.col && from.row === tile.row)) return body;
+    }
+    return undefined;
+  }
+
+  /**
+   * Sight: whether each Sight sees the player, `range` tiles straight ahead in the way it faces, with nothing that
+   * blocks sight (a wall, a solid thing, another character) in between; it sends `spotted` when the player comes into
+   * view and `lost` when it goes. Not looked at while a cutscene runs or input is locked (it keeps what it saw).
+   */
+  private checkSight(world: World, player: Entity): void {
+    if (this.runtime.isBlocking || gameState.isInputLocked) return;
+    const target = this.settledTile(world, player);
+    for (const [entity, sight] of world.view(SightComponent)) {
+      if (entity === player || !world.hasComponent(entity, TransformComponent)) continue;
+      const sees = this.sees(world, entity, sight.range, target, player);
+      if (sees === sight.seeing) continue;
+      sight.seeing = sees;
+      this.runtime.sendSignal(entity, sees ? "spotted" : "lost", undefined, player);
+    }
+  }
+
+  private sees(world: World, entity: Entity, range: number, target: Tile, player: Entity): boolean {
+    const own = this.settledTile(world, entity);
+    const o = OFFSETS[this.facingOf(world, entity)];
+    for (let i = 1; i <= range; i++) {
+      const tile = { col: own.col + o.dc * i, row: own.row + o.dr * i };
+      if (tile.col === target.col && tile.row === target.row) return true;
+      if (this.sightBlocked?.(tile.col, tile.row, entity)) return false;
+      const other = this.characterOn(world, tile, entity);
+      if (other !== undefined && other !== player) return false;
+    }
+    return false;
   }
 
   /** Whether the entity's solid body (its Collider) covers the tile. */
@@ -785,7 +836,8 @@ export class TriggerSystem extends System {
     const grid = world.getComponent(entity, GridMovementComponent);
     const free = world.getComponent(entity, FreeMovementComponent);
     if (this.usesGrid(world, entity) && grid) return grid.direction;
-    return free?.direction ?? grid?.direction ?? "down";
+    // One that does not walk faces the way its sprite does.
+    return free?.direction ?? grid?.direction ?? world.getComponent(entity, AnimatorComponent)?.facing ?? "down";
   }
 }
 

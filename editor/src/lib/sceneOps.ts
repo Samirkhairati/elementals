@@ -147,7 +147,11 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
     case 'wander':
     case 'playerController':
     case 'mover':
+    case 'patrol':
+    case 'follow':
       return { id, type, name, props: movementProps() }
+    case 'sight':
+      return { id, type, name, props: createDefaultComponent('Sight') as unknown as Record<string, unknown> }
     case 'event':
       return { id, type, name, props: createDefaultEventProps() as unknown as Record<string, unknown> }
     case 'collisionTiles':

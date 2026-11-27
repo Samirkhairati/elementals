@@ -15,6 +15,8 @@ import {
   CircleDot,
   Clapperboard,
   Footprints,
+  Route,
+  UserRound,
   Gamepad2,
   Grid2x2,
   Move,
@@ -61,6 +63,7 @@ import {
   isBranch,
   isContainer,
   isLayerNode,
+  isMovementType,
   walk,
   walkPanel,
   type NodeCategory,
@@ -136,6 +139,9 @@ const ICONS: Record<string, LucideIcon> = {
   'gamepad-2': Gamepad2,
   move: Move,
   zap: Zap,
+  route: Route,
+  'user-round': UserRound,
+  eye: Eye,
 }
 
 export function NodeTypeIcon({ type, className }: { type: SceneNodeType; className?: string }) {
@@ -151,7 +157,8 @@ function NodeIcon({ node }: { node: SceneNode }) {
 /** A short readout of a component node's settings for its row. */
 function componentBadge(node: SceneNode): string | null {
   if (node.type === 'animatedSprite') return typeof node.props.asset === 'string' && node.props.asset ? node.props.asset.split('/').pop() ?? null : 'no sprite'
-  if (node.type === 'wander' || node.type === 'playerController' || node.type === 'mover') return typeof node.props.speed === 'number' ? `${node.props.speed} px/s` : null
+  if (node.type === 'sight') return typeof node.props.range === 'number' ? `${node.props.range} tiles` : null
+  if (isMovementType(node.type) && 'props' in node) return typeof node.props.speed === 'number' ? `${node.props.speed} px/s` : null
   if (node.type === 'event') return Array.isArray(node.props.states) ? `${node.props.states.length} state${node.props.states.length === 1 ? '' : 's'}` : null
   if (node.type === 'collisionShape' && node.box) return `${node.box.width}×${node.box.height}`
   return null

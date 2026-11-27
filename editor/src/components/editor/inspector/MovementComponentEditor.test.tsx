@@ -2,7 +2,7 @@
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MovementComponentEditor, WanderPreview } from './MovementComponentEditor'
+import { MovementComponentEditor, PathEditor, WanderPreview } from './MovementComponentEditor'
 
 const mv = (over: Record<string, any> = {}) => ({ controller: 'none', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000, ...over })
 
@@ -88,5 +88,41 @@ describe('MovementComponentEditor', () => {
     rerender(<WanderPreview radius={5} />)
     expect(startTile()).toBeLessThan(small)
     expect(document.querySelector('[data-testid="wander-preview"] circle')).toBeInTheDocument()
+  })
+})
+
+describe('Patrol and Follow', () => {
+  it('Patrol: lists the path points, adds one beside the last, edits and removes them; mode and wait', () => {
+    const { onChange } = setup(mv({ controller: 'patrol', path: [{ x: 2, y: 0 }], pathMode: 'loop', pathWait: 1000 }))
+    expect(screen.getAllByTestId('path-point')).toHaveLength(1)
+    expect(screen.getByTestId('path-preview')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Point/ }))
+    expect(onChange).toHaveBeenCalledWith('path', [{ x: 2, y: 0 }, { x: 3, y: 0 }])
+    fireEvent.click(screen.getByRole('button', { name: 'Remove point 1' }))
+    expect(onChange).toHaveBeenCalledWith('path', [])
+    fireEvent.click(screen.getByRole('radio', { name: /There and back/ }))
+    expect(onChange).toHaveBeenCalledWith('pathMode', 'pingpong')
+    expect(screen.getByLabelText('Wait at each point')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Follow target')).toBeNull()
+  })
+
+  it('PathEditor commits a typed coordinate', () => {
+    const onChange = vi.fn()
+    render(<PathEditor path={[{ x: 1, y: 1 }]} onChange={onChange} />)
+    const y = screen.getByLabelText('Point 1 y')
+    fireEvent.change(y, { target: { value: '-3' } })
+    fireEvent.blur(y)
+    expect(onChange).toHaveBeenCalledWith([{ x: 1, y: -3 }])
+  })
+
+  it('Follow: target (empty = the player) and distance', () => {
+    const { onChange } = setup(mv({ controller: 'follow', followTarget: '', followDistance: 1 }))
+    const target = screen.getByLabelText('Follow target')
+    expect(target).toHaveAttribute('placeholder', 'the player')
+    fireEvent.change(target, { target: { value: ' Leader ' } })
+    fireEvent.blur(target)
+    expect(onChange).toHaveBeenCalledWith('followTarget', 'Leader')
+    expect(screen.getByLabelText('Follow distance')).toBeInTheDocument()
+    expect(screen.queryByTestId('path-editor')).toBeNull()
   })
 })

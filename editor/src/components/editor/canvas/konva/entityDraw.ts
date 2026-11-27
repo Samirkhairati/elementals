@@ -259,6 +259,45 @@ export function drawWanderRing(ctx: CanvasRenderingContext2D, anchorX: number, a
   ctx.setLineDash([])
 }
 
+/**
+ * A Patrol path while its entity is selected: a line through the centres of its tiles (offsets from the start tile,
+ * the start included), closed for a loop, with a dot per point.
+ */
+export function drawPatrolPath(ctx: CanvasRenderingContext2D, anchorX: number, anchorY: number, path: readonly { x: number; y: number }[], loop: boolean, scale: number) {
+  if (path.length === 0) return
+  const pts = [{ x: 0, y: 0 }, ...path].map((p) => ({ x: anchorX + p.x * 32, y: anchorY - 16 + p.y * 32 }))
+  ctx.beginPath()
+  pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+  if (loop && pts.length > 2) ctx.closePath()
+  ctx.lineWidth = 2 / scale
+  ctx.strokeStyle = `rgba(${MOVE_RGB},0.9)`
+  ctx.setLineDash([6 / scale, 4 / scale])
+  ctx.stroke()
+  ctx.setLineDash([])
+  pts.forEach((p, i) => {
+    ctx.beginPath()
+    ctx.arc(p.x, p.y, (i === 0 ? 3 : 4.5) / scale, 0, Math.PI * 2)
+    ctx.fillStyle = i === 0 ? '#ffffff' : `rgba(${MOVE_RGB},1)`
+    ctx.fill()
+  })
+}
+
+const FACING_STEP: Record<string, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }
+
+/** The tiles a Sight sees while its entity is selected: `range` tiles in the way it faces (walls are not checked here). */
+export function drawSightRange(ctx: CanvasRenderingContext2D, anchorX: number, anchorY: number, facing: string, range: number, scale: number) {
+  const d = FACING_STEP[facing] ?? FACING_STEP.down
+  ctx.fillStyle = 'rgba(250,204,21,0.14)'
+  ctx.strokeStyle = 'rgba(250,204,21,0.8)'
+  ctx.lineWidth = 1 / scale
+  for (let i = 1; i <= range; i++) {
+    const x = anchorX - 16 + d.x * 32 * i
+    const y = anchorY - 32 + d.y * 32 * i
+    ctx.fillRect(x, y, 32, 32)
+    ctx.strokeRect(x + 0.5 / scale, y + 0.5 / scale, 32 - 1 / scale, 32 - 1 / scale)
+  }
+}
+
 /** Resize handle square (8 screen px) centred on (x, y). */
 export function drawHandle(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number) {
   const s = 8 / scale

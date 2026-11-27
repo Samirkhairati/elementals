@@ -357,8 +357,14 @@ export interface EntitySummary {
   hasCollider: boolean
   /** true = solid collider, false = trigger zone, null = no collider */
   solid: boolean | null
-  controller: 'none' | 'player' | 'wander' | null
+  controller: 'none' | 'player' | 'wander' | 'patrol' | 'follow' | null
   wanderRadius: number
+  /** Patrol path (tile offsets from the start tile) and whether it loops. */
+  path: { x: number; y: number }[]
+  pathLoop: boolean
+  /** Sight range in tiles (null = no Sight) and the way the sprite faces. */
+  sightRange: number | null
+  facing: string
   /** Sprite component says it is not drawn in the game. */
   spriteHidden: boolean
   depth: number
@@ -367,7 +373,7 @@ export interface EntitySummary {
 export function summarizeEntity(entity: EntityLike): EntitySummary {
   const c = entity.components
   const collider = c.Collider ? normalizeCollider(c.Collider) : null
-  const controller = c.Movement ? (c.Movement.controller as 'none' | 'player' | 'wander') ?? 'none' : null
+  const controller = c.Movement ? (c.Movement.controller as EntitySummary['controller']) ?? 'none' : null
   return {
     hasSprite: !!c.Sprite,
     hasEvent: !!c.Event,
@@ -375,6 +381,10 @@ export function summarizeEntity(entity: EntityLike): EntitySummary {
     solid: collider ? collider.isSolid : null,
     controller,
     wanderRadius: num(c.Movement?.wanderRadius, 3),
+    path: Array.isArray(c.Movement?.path) ? (c.Movement.path as { x: number; y: number }[]) : [],
+    pathLoop: c.Movement?.pathMode !== 'pingpong',
+    sightRange: c.Sight ? num(c.Sight.range, 4) : null,
+    facing: typeof c.Sprite?.facing === 'string' ? c.Sprite.facing : 'down',
     spriteHidden: c.Sprite?.visible === false,
     depth: num(c.Transform?.depth, 10),
   }
@@ -390,7 +400,7 @@ export function entityIconName(entity: EntityLike): string {
   const hasWarp = states.some((p) => p?.graph?.nodes?.some((node) => node?.type === 'warp'))
   if (tag === 'warp' || hasWarp) return 'door-open'
   if (tag === 'trainer') return 'swords'
-  if (tag === 'npc' || c.Movement?.controller === 'wander' || c.Movement?.controller === 'player') return 'user'
+  if (tag === 'npc' || c.Movement?.controller === 'wander' || c.Movement?.controller === 'player' || c.Movement?.controller === 'patrol' || c.Movement?.controller === 'follow') return 'user'
   if (tag === 'sign') return 'signpost'
   if (tag === 'chest') return 'package'
   if (tag === 'item') return 'circle-dot'

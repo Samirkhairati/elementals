@@ -16,11 +16,25 @@ export interface BuiltInSignal {
   help: string;
 }
 
-/** Signals the game sends by itself, from an entity with an Area (the body is the player or another character). */
-export const BUILT_IN_SIGNALS: readonly BuiltInSignal[] = [
+/** Signals the game sends by itself from an entity with an Area (the body is the player or another character). */
+export const BODY_SIGNALS: readonly BuiltInSignal[] = [
   { name: 'body_entered', label: 'Body entered', help: 'A character (the player or an NPC) stepped into this Area.' },
   { name: 'body_exited', label: 'Body exited', help: 'A character (the player or an NPC) stepped out of this Area.' },
 ];
+
+/** Signals the game sends by itself from an entity with a Sight (whoever started the run = the player it saw). */
+export const SIGHT_SIGNALS: readonly BuiltInSignal[] = [
+  { name: 'spotted', label: 'Spotted', help: 'The player came into sight: in front of this node, within its range, nothing in between.' },
+  { name: 'lost', label: 'Lost', help: 'The player it saw went out of sight.' },
+];
+
+/** Every signal the game sends by itself. */
+export const BUILT_IN_SIGNALS: readonly BuiltInSignal[] = [...BODY_SIGNALS, ...SIGHT_SIGNALS];
+
+/** The built-in signals an entity's components make it send: body ones with an Area, sight ones with a Sight. */
+export function builtInSignalsOf(components: { Area?: unknown; Sight?: unknown }): string[] {
+  return [...(components.Area ? BODY_SIGNALS : []), ...(components.Sight ? SIGHT_SIGNALS : [])].map((s) => s.name);
+}
 
 /** Who may send a signal an On Signal node listens to (its `from`): 'self', an entity or Area id, or '' for anyone. */
 export const SIGNAL_FROM_ANY = '';

@@ -47,6 +47,9 @@ export type SceneNodeType =
   | 'wander'
   | 'playerController'
   | 'mover'
+  | 'patrol'
+  | 'follow'
+  | 'sight'
   | 'event'
 
 /** Cells of a layer node: the map cell index -> the tile (a collision layer's cells are `__collision__` markers). */
@@ -227,7 +230,13 @@ export type AreaCells = Record<string, { group?: string }>
 
 /** Movement of an entity: the controller is the type (wander, player, or `mover` = moved by events only); `props` the rest. */
 export interface MovementNode extends NodeBase {
-  type: 'wander' | 'playerController' | 'mover'
+  type: 'wander' | 'playerController' | 'mover' | 'patrol' | 'follow'
+  props: Record<string, unknown>
+}
+
+/** Sight: the entity's Sight component (how far it sees in the way it faces; it sends `spotted` / `lost`). */
+export interface SightNode extends NodeBase {
+  type: 'sight'
   props: Record<string, unknown>
 }
 
@@ -254,6 +263,7 @@ export type SceneNode =
   | BodyNode
   | AreaNode
   | MovementNode
+  | SightNode
   | EventNode
 
 export interface TerrainNode extends NodeBase {
@@ -285,7 +295,7 @@ export type CellLayerNode = TileLayerNode | TerrainNode | EncountersNode | Objec
 /** Layers that hold painted cells (`data`): the cell layers and the static body. */
 export type DataLayerNode = CellLayerNode | CollisionLayerNode
 /** The nodes that are components of an entity. */
-export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode | MovementNode | EventNode
+export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode | MovementNode | SightNode | EventNode
 
 // ── the type table ─────────────────────────────────────────────────────────────────────────────────
 
@@ -340,6 +350,9 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   wander: info('wander', 'Wander', 'Walks around on its own near where it starts', 'footprints', '#4ade80', false, 'component'),
   playerController: info('playerController', 'PlayerController', 'The player drives it with the keys', 'gamepad-2', '#4ade80', false, 'component'),
   mover: info('mover', 'Mover', 'Moves only when an event moves it (its speed)', 'move', '#4ade80', false, 'component'),
+  patrol: info('patrol', 'Patrol', 'Walks a path of points: round and round, or there and back, waiting at each', 'route', '#4ade80', false, 'component'),
+  follow: info('follow', 'Follow', 'Walks after the player or another node, keeping a distance', 'user-round', '#4ade80', false, 'component'),
+  sight: info('sight', 'Sight', 'Sees a number of tiles in the way it faces (walls and bodies block): sends spotted / lost', 'eye', '#facc15', false, 'component'),
   event: info('event', 'Event', 'States and graphs: what happens when it is triggered', 'zap', '#fbbf24', false, 'component'),
 }
 
@@ -363,14 +376,17 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'wander',
   'playerController',
   'mover',
+  'patrol',
+  'follow',
+  'sight',
   'event',
 ]
 
 // ── type guards ────────────────────────────────────────────────────────────────────────────────────
 
 const CONTAINER_TYPES: ReadonlySet<SceneNodeType> = new Set(Object.values(NODE_TYPES).filter((t) => t.container).map((t) => t.type))
-const MOVEMENT_TYPES: readonly SceneNodeType[] = ['wander', 'playerController', 'mover']
-const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area', ...MOVEMENT_TYPES, 'event']
+const MOVEMENT_TYPES: readonly SceneNodeType[] = ['wander', 'playerController', 'mover', 'patrol', 'follow']
+const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area', ...MOVEMENT_TYPES, 'sight', 'event']
 
 export const isContainer = (node: SceneNode): node is ContainerNode => CONTAINER_TYPES.has(node.type)
 export const isBranch = (node: SceneNode): node is BranchNode => node.type === 'group' || node.type === 'entity'
@@ -526,7 +542,8 @@ function slotOf(parent: SceneNode | undefined, type: SceneNodeType): string | nu
   if (parent.type === 'body' && type === 'collisionShape') return 'shape'
   return null
 }
-const isMovementType = (type: SceneNodeType) => MOVEMENT_TYPES.includes(type)
+/** A movement node type (one per entity): Wander, PlayerController, Mover, Patrol, Follow. */
+export const isMovementType = (type: SceneNodeType) => MOVEMENT_TYPES.includes(type)
 
 /** The types a node at the end of `parentPath` may hold at all (the map root when it is empty), in Add Node menu order. */
 export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] {

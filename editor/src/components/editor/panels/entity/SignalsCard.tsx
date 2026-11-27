@@ -19,16 +19,16 @@ import type { EntityData, PropBag } from '@/types/editor'
 import type { EventState } from '../../../../../../shared/engine/types'
 import { createDefaultEventState } from '../../../../../../shared/engine/components'
 import { entryNodes, updateNodeParams } from '../../../../../../shared/engine/graph'
-import { BUILT_IN_SIGNALS, SIGNAL_FROM_SELF, connectionsTo, eventStatesOf, hasSignalArea, signalAreasOf, signalsEmittedBy } from '../../../../../../shared/engine/signals'
+import { BODY_SIGNALS as BODY, BUILT_IN_SIGNALS, SIGHT_SIGNALS, SIGNAL_FROM_SELF, builtInSignalsOf, connectionsTo, eventStatesOf, signalAreasOf, signalsEmittedBy } from '../../../../../../shared/engine/signals'
 import { openEventEditor } from '@/lib/openEventEditor'
 import { Card, EdButton } from '../../ui/controls'
 
 const statesOf = (e: EntityData): EventState[] => eventStatesOf(e)
 
-/** The signals `entity` sends: the Area's built-in ones (when it has an Area), then its own Emit Signal names. */
+/** The signals `entity` sends: the built-in ones (an Area's, a Sight's), then its own Emit Signal names. */
 export function signalsSentBy(entity: EntityData): string[] {
   const own = signalsEmittedBy(statesOf(entity))
-  const builtIn = hasSignalArea(entity.components) ? BUILT_IN_SIGNALS.map((s) => s.name) : []
+  const builtIn = builtInSignalsOf(entity.components)
   return [...builtIn, ...own.filter((n) => !builtIn.includes(n))]
 }
 
@@ -60,7 +60,7 @@ interface SignalGroup {
   names: string[]
 }
 
-const BODY_SIGNALS = BUILT_IN_SIGNALS.map((s) => s.name)
+const BODY_SIGNALS = BODY.map((s) => s.name)
 
 /**
  * What the card lists: for an Area node, its own body signals; for a Node whose Areas each send their own (several
@@ -74,7 +74,8 @@ export function signalGroups(entity: EntityData, area?: SignalVia): SignalGroup[
     return [{ key: area.id, title: area.name || 'Area', via: listed ? area : undefined, names: BODY_SIGNALS }]
   }
   if (areas.length === 0) return [{ key: 'node', names: signalsSentBy(entity) }]
-  const own = signalsEmittedBy(statesOf(entity)).filter((n) => !BODY_SIGNALS.includes(n))
+  const sight = entity.components.Sight ? SIGHT_SIGNALS.map((s) => s.name) : []
+  const own = [...sight, ...signalsEmittedBy(statesOf(entity)).filter((n) => !BODY_SIGNALS.includes(n) && !sight.includes(n))]
   return [
     ...areas.map((a) => ({ key: a.id, title: a.name || 'Area', via: a, names: BODY_SIGNALS })),
     ...(own.length > 0 ? [{ key: 'node', title: 'This node', names: own }] : []),
@@ -105,11 +106,11 @@ export function SignalsCard({ entity, entities, disabled, area, updateComponentP
     <Card
       caps
       title={area ? `Signals · ${area.name || 'Area'}` : 'Signals'}
-      info="What this node sends when something happens to it. body_entered / body_exited: a character steps into or out of its Area (add an Area with a CollisionShape or painted tiles); each Area of a node sends its own, and a state can listen to one Area or to the whole node. Other names: sent by an Emit Signal node in its event. Connect adds a state that starts on the signal to the entity that should react."
+      info="What this node sends when something happens to it. body_entered / body_exited: a character steps into or out of its Area (add an Area with a CollisionShape or painted tiles); each Area of a node sends its own, and a state can listen to one Area or to the whole node. spotted / lost: its Sight sees the player come into or go out of view. Other names: sent by an Emit Signal node in its event. Connect adds a state that starts on the signal to the entity that should react."
       data-testid="signals-card"
     >
       {empty ? (
-        <div className="text-ed-label text-muted-foreground">Sends no signals. Add an Area with a CollisionShape, or an Emit Signal node to its event.</div>
+        <div className="text-ed-label text-muted-foreground">Sends no signals. Add an Area with a CollisionShape, a Sight, or an Emit Signal node to its event.</div>
       ) : (
         <div className="flex flex-col gap-3">
           {groups.map((group) => (

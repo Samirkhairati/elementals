@@ -17,6 +17,9 @@ import { GridMovementComponent } from "./components/GridMovementComponent";
 import { FreeMovementComponent } from "./components/FreeMovementComponent";
 import { PlayerControlComponent } from "./components/PlayerControlComponent";
 import { AIWanderComponent } from "./components/AIWanderComponent";
+import { AIPatrolComponent } from "./components/AIPatrolComponent";
+import { AIFollowComponent } from "./components/AIFollowComponent";
+import { SightComponent } from "./components/SightComponent";
 import { GroupsComponent } from "./components/GroupsComponent";
 import { EntityInfoComponent } from "./components/EntityInfoComponent";
 import { EventComponent } from "./components/EventComponent";
@@ -47,6 +50,10 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
         grid,
         new AIWanderComponent({ radius: props.wanderRadius, interval: props.wanderInterval, speed: props.speed }),
       ];
+    case "patrol":
+      return [grid, new AIPatrolComponent({ path: props.path, mode: props.pathMode, wait: props.pathWait, speed: props.speed })];
+    case "follow":
+      return [grid, new AIFollowComponent({ target: props.followTarget, distance: props.followDistance, speed: props.speed })];
     default:
       return [grid];
   }
@@ -60,7 +67,8 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
  *                 graphic, an unknown asset warns and means no graphic
  *  - Collider  -> ColliderComponent
  *  - Area      -> AreaComponent (where it detects others: its event nodes about places)
- *  - Movement  -> GridMovement (+ FreeMovement + PlayerControl for `player`, + AIWander for `wander`)
+ *  - Movement  -> GridMovement (+ FreeMovement + PlayerControl for `player`, + AIWander / AIPatrol / AIFollow)
+ *  - Sight     -> SightComponent (the TriggerSystem sends spotted / lost)
  *  - Event     -> EventComponent (states; the state selector applies state overrides later)
  *  - `groups`  -> GroupsComponent
  *  - `parent`  -> ParentComponent (it moves, turns and hides with the entity it sits in)
@@ -112,6 +120,10 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
 
   if (components.Movement !== undefined) {
     out.push(...expandMovement(normalizeProps("Movement", components.Movement), spriteProps?.facing ?? "down"));
+  }
+
+  if (components.Sight !== undefined) {
+    out.push(new SightComponent(normalizeProps("Sight", components.Sight).range));
   }
 
   if (components.Event !== undefined) {

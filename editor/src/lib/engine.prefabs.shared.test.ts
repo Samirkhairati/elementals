@@ -99,9 +99,16 @@ describe('PREFABS', () => {
     expect(taken.conditions).toEqual([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true }])
   })
 
-  it('Trainer: dialogue + the Creatures plugin\'s planned Start Battle', () => {
+  it('Trainer: a Sight, spotted or talked to it walks up, talks and starts the Creatures plugin\'s planned battle', () => {
     const e = instantiatePrefab(getPrefab('trainer')!, { x: 16, y: 32 })
-    expect(commandTypes(e)).toEqual(['showText', 'creatures.startBattle', 'setVar', 'showText'])
+    expect(e.components.Sight).toEqual({ range: 4 })
+    expect(commandTypes(e)).toEqual(['approach', 'showText', 'creatures.startBattle', 'setVar', 'showText'])
+    const challenge = e.components.Event!.states[0]
+    const entries = entryNodes(challenge.graph)
+    expect(entries.map((n) => n.type)).toEqual(['onInteract', 'onSignal'])
+    expect(entries[1].params).toMatchObject({ signal: 'spotted', from: 'self', blocks: true })
+    // both start the same commands (fresh ids follow the wires)
+    expect(entries[1].out).toEqual(entries[0].out)
     expect(COMMAND_CATALOG['creatures.startBattle'].status).toBe('planned')
   })
 })

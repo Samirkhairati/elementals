@@ -608,6 +608,21 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     summarize: (p, ctx) => `${describeTarget(p.target, ctx)} faces ${describeTarget(p.other, ctx)}`,
   }),
 
+  approach: def({
+    type: 'approach',
+    label: 'Approach',
+    category: 'character',
+    description: 'Walk a character up to another one, around what is in the way, and turn to face it (a trainer who spotted the player).',
+    icon: 'footprints',
+    params: [
+      { ...TARGET_FIELD, label: 'Who walks' },
+      { key: 'other', label: 'Walk up to', kind: 'target', help: 'Who to walk up to. Other = whoever started the run (the player a Sight spotted).' },
+    ],
+    defaultParams: { target: 'self', other: 'other' },
+    status: 'implemented',
+    summarize: (p, ctx) => `${describeTarget(p.target, ctx)} walks up to ${describeTarget(p.other, ctx)}`,
+  }),
+
   // Map / screen
   warp: def({
     type: 'warp',

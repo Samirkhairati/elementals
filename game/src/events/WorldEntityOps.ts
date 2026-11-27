@@ -22,6 +22,8 @@ import { applySpriteProps, getEntityFacing, setEntityFacing } from "@/sprites/sp
 import { playClip, setClipSpeed, stopClip, type PlayHandle, type SpeedChange } from "@/sprites/animatorOps";
 import type { AppearanceOverrides, AppearancePersist } from "./AppearanceOverrides";
 import type { EntityOps, PlayAnimationOptions, RouteOutcome } from "./types";
+import { stepAllowed, tileOfAnchor, type StepQuery } from "@/ecs/systems/AIPathSystem";
+import { findPath, gridDistance } from "@/ai/gridPath";
 
 function tintToHex(tint: number | undefined): string {
   return tint === undefined ? "" : `#${(tint & 0xffffff).toString(16).padStart(6, "0")}`;
@@ -35,6 +37,8 @@ export class WorldEntityOps implements EntityOps {
   private readonly appearance?: AppearanceOverrides;
   private readonly getMapId: () => string;
   private readonly ensureCharacter?: (id: string) => void;
+  /** Collision queries for planned walks (Approach); without them a walk goes straight. */
+  private stepQuery: StepQuery | null = null;
 
   constructor(
     world: World,
@@ -84,6 +88,27 @@ export class WorldEntityOps implements EntityOps {
     const facing: Facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
     setEntityFacing(this.world, entity, facing);
     return true;
+  }
+
+  /** Gives planned walks (Approach) the map's collision (the SpatialSystem). */
+  public setStepQuery(query: StepQuery | null): void {
+    this.stepQuery = query;
+  }
+
+  public stepsToward(entity: Entity, other: Entity): Facing[] | null {
+    const a = this.world.getComponent(entity, TransformComponent);
+    const b = this.world.getComponent(other, TransformComponent);
+    if (!a || !b) return null;
+    const from = tileOfAnchor(a.x, a.y);
+    const goal = tileOfAnchor(b.x, b.y);
+    const beside = (t: { col: number; row: number }) => gridDistance(t, goal) === 1;
+    const query = this.stepQuery;
+    const world = this.world;
+    // Without collision: straight there (columns first), a blocked step is skipped by the route.
+    const canStep = query
+      ? (s: { col: number; row: number }, t: { col: number; row: number }) => stepAllowed(query, world, entity, s, t)
+      : (s: { col: number; row: number }, t: { col: number; row: number }) => gridDistance(t, goal) < gridDistance(s, goal);
+    return findPath(from, beside, canStep, 600);
   }
 
   public moveRoute(entity: Entity, steps: RouteStep[], signal?: AbortSignal): Promise<RouteOutcome> {

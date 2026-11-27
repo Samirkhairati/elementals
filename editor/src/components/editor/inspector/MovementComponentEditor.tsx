@@ -1,14 +1,16 @@
 import React from 'react'
-import { Gamepad2, Pause, Shuffle } from 'lucide-react'
+import { Gamepad2, Pause, Plus, Route, Shuffle, Trash2, UserRound } from 'lucide-react'
 import type { Controller } from '../../../../../shared/engine/types'
 import { CONTROLLERS } from '../../../../../shared/engine/constants'
-import { Field, InfoTip, NumberField, Segmented, Toggle } from '../ui/controls'
+import { EdButton, Field, IconButton, InfoTip, NumberField, Segmented, TextField, Toggle } from '../ui/controls'
 import type { CustomEditorProps } from './customEditors'
 
 export const CONTROLLER_INFO: Record<Controller, { label: string; icon: React.ReactNode; description: string }> = {
   none: { label: 'None', icon: <Pause />, description: 'Stays put. Events can still move it with a move route.' },
   player: { label: 'Player', icon: <Gamepad2 />, description: 'Driven by the keyboard / touch input. Use one per map.' },
   wander: { label: 'Wander', icon: <Shuffle />, description: 'Roams randomly around where it was placed.' },
+  patrol: { label: 'Patrol', icon: <Route />, description: 'Walks its path of points (round and round, or there and back), waiting at each.' },
+  follow: { label: 'Follow', icon: <UserRound />, description: 'Walks after the player or another node, keeping a distance.' },
 }
 
 /** Preview of the roaming area: the tile the entity starts on and every tile within `radius` tiles. */
@@ -32,6 +34,67 @@ export function WanderPreview({ radius }: { radius: number }) {
       <circle cx={c} cy={c} r={r * cell + cell / 2} fill="hsl(var(--accent-emerald) / 0.14)" stroke="hsl(var(--accent-emerald))" strokeDasharray="4 3" strokeWidth={1.5} />
       <rect x={r * cell} y={r * cell} width={cell} height={cell} fill="hsl(var(--accent-emerald))" />
     </svg>
+  )
+}
+
+type Point = { x: number; y: number }
+
+/** The points of a Patrol path (tiles from the start tile), read leniently from the props. */
+export function pathOf(raw: unknown): Point[] {
+  return Array.isArray(raw) ? raw.filter((p): p is Point => !!p && typeof p.x === 'number' && typeof p.y === 'number') : []
+}
+
+/** Preview of a Patrol path: the start tile (white) and each point, joined in walking order. */
+export function PathPreview({ path, loop }: { path: readonly Point[]; loop: boolean }) {
+  const pts = [{ x: 0, y: 0 }, ...path]
+  const xs = pts.map((p) => p.x)
+  const ys = pts.map((p) => p.y)
+  const minX = Math.min(...xs) - 1
+  const minY = Math.min(...ys) - 1
+  const cols = Math.max(...xs) - minX + 2
+  const rows = Math.max(...ys) - minY + 2
+  const cell = Math.max(4, Math.min(16, Math.floor(132 / Math.max(cols, rows))))
+  const at = (p: Point) => ({ x: (p.x - minX) * cell + cell / 2, y: (p.y - minY) * cell + cell / 2 })
+  const line = pts.map(at).map((p) => `${p.x},${p.y}`).join(' ')
+  return (
+    <svg width={cols * cell} height={rows * cell} role="img" aria-label={`Patrol path of ${path.length} points`} data-testid="path-preview">
+      <rect width={cols * cell} height={rows * cell} fill="hsl(0 0% 100% / 0.04)" />
+      {loop && pts.length > 2 ? (
+        <polygon points={line} fill="none" stroke="hsl(var(--accent-emerald))" strokeDasharray="4 3" strokeWidth={1.5} />
+      ) : (
+        <polyline points={line} fill="none" stroke="hsl(var(--accent-emerald))" strokeDasharray="4 3" strokeWidth={1.5} />
+      )}
+      {pts.map((p, i) => {
+        const c = at(p)
+        return <circle key={i} cx={c.x} cy={c.y} r={i === 0 ? 2.5 : 3.5} fill={i === 0 ? 'white' : 'hsl(var(--accent-emerald))'} />
+      })}
+    </svg>
+  )
+}
+
+/** The points of a Patrol path: one row per point (x, y in tiles from the start tile), add and remove. */
+export function PathEditor({ path, onChange }: { path: readonly Point[]; onChange: (path: Point[]) => void }) {
+  const last = path[path.length - 1] ?? { x: 0, y: 0 }
+  const set = (i: number, p: Partial<Point>) => onChange(path.map((q, j) => (j === i ? { ...q, ...p } : q)))
+  return (
+    <div className="flex flex-col gap-1" data-testid="path-editor">
+      {path.length === 0 && <p className="text-ed-label text-muted-foreground">No points yet: it stays on its start tile.</p>}
+      {path.map((p, i) => (
+        <div key={i} className="flex items-center gap-1" data-testid="path-point">
+          <span className="w-6 shrink-0 text-ed-label text-muted-foreground">{i + 1}</span>
+          <NumberField size="sm" value={p.x} min={-64} max={64} integer unit="x" onCommit={(x) => set(i, { x })} aria-label={`Point ${i + 1} x`} />
+          <NumberField size="sm" value={p.y} min={-64} max={64} integer unit="y" onCommit={(y) => set(i, { y })} aria-label={`Point ${i + 1} y`} />
+          <IconButton aria-label={`Remove point ${i + 1}`} onClick={() => onChange(path.filter((_, j) => j !== i))}>
+            <Trash2 />
+          </IconButton>
+        </div>
+      ))}
+      {path.length < 64 && (
+        <EdButton className="self-start" onClick={() => onChange([...path, { x: last.x + 1, y: last.y }])}>
+          <Plus /> Point
+        </EdButton>
+      )}
+    </div>
   )
 }
 
@@ -92,6 +155,43 @@ export function MovementComponentEditor({ value, onChange }: CustomEditorProps) 
         </>
       )}
 
+      {controller === 'patrol' && (
+        <>
+          <Field label="Path" info="The tiles it walks to in turn, counted from the tile it was placed on (x right, y down). It walks around what blocks it, and waits when the way is taken. The path shows on the map while the node is selected.">
+            <PathEditor path={pathOf(value.path)} onChange={(path) => onChange('path', path)} />
+          </Field>
+          <Field label="Mode">
+            <Segmented
+              aria-label="Path mode"
+              value={value.pathMode === 'pingpong' ? 'pingpong' : 'loop'}
+              onChange={(m) => onChange('pathMode', m)}
+              options={[
+                { value: 'loop', label: 'Loop', title: 'After the last point it walks back to the start and goes round again' },
+                { value: 'pingpong', label: 'There and back', title: 'After the last point it walks the path backwards' },
+              ]}
+            />
+          </Field>
+          <Field label="Wait" info="Pause at each point">
+            <NumberField value={Number(value.pathWait) || 0} min={0} max={30000} step={250} unit="ms" onCommit={(v) => onChange('pathWait', v)} aria-label="Wait at each point" />
+          </Field>
+          {pathOf(value.path).length > 0 && (
+            <div className="flex justify-end rounded-md border border-border bg-muted/20 p-2">
+              <PathPreview path={pathOf(value.path)} loop={value.pathMode !== 'pingpong'} />
+            </div>
+          )}
+        </>
+      )}
+
+      {controller === 'follow' && (
+        <>
+          <Field label="Target" info="Who it follows: empty = the player, else the name of a node on the map.">
+            <TextField value={typeof value.followTarget === 'string' ? value.followTarget : ''} placeholder="the player" onCommit={(v) => onChange('followTarget', v.trim())} aria-label="Follow target" />
+          </Field>
+          <Field label="Distance" info="How many tiles it keeps between itself and the target">
+            <NumberField value={Number(value.followDistance) || 1} min={1} max={10} unit="tiles" onCommit={(v) => onChange('followDistance', v)} aria-label="Follow distance" />
+          </Field>
+        </>
+      )}
     </div>
   )
 }

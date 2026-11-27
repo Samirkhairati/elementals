@@ -98,6 +98,8 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
       const known = new Set(schema.fields.map((f) => f.key));
       // Several Areas (or painted tiles / shapes) are listed in `areas` beside the box around them (engine/triggerAreas.ts).
       if (type === 'Area' || type === 'Collider') known.add('areas');
+      // A Patrol path is a list of points (its own editor), not a schema field.
+      if (type === 'Movement') known.add('path');
       for (const key of Object.keys(props)) {
         if (!known.has(key)) add('warning', 'unknown-prop', `${type} has an unknown property "${key}"`, `${base}.${key}`);
       }

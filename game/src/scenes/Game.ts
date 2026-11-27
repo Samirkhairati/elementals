@@ -25,6 +25,7 @@ import {
   InputSystem,
   MovementSystem,
   AIWanderSystem,
+  AIPathSystem,
   RouteSystem,
   AnimationSystem,
   RenderBridgeSystem,
@@ -145,6 +146,7 @@ export class Game extends Scene {
       commonEvent: (id) => gameData.common.get(id),
       ensureCharacter: (id) => void this.characters.ensure([id]),
     });
+    this.runtime.ops.setStepQuery(this.spatialSystem);
     this.triggerSystem = new TriggerSystem(this.runtime);
     // `playerNear` with a line of sight: a tile hides the player when something solid stands on its centre.
     this.triggerSystem.setSightBlocker((col, row, ignore) => !this.spatialSystem.isWalkable((col + 0.5) * GAME_CONSTANTS.TILE_SIZE, (row + 0.5) * GAME_CONSTANTS.TILE_SIZE, ignore));
@@ -153,6 +155,7 @@ export class Game extends Scene {
     this.world.addSystem(this.spatialSystem);
     this.world.addSystem(this.inputSystem);
     this.world.addSystem(this.aiWanderSystem);
+    this.world.addSystem(new AIPathSystem(this.spatialSystem));
     this.world.addSystem(this.routeSystem);
     this.world.addSystem(this.movementSystem);
     // Entities and pictures inside an entity travel with it (moved after movement, drawn after the bridge).

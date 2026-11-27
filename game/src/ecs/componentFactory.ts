@@ -8,6 +8,7 @@ import { PlayerControlComponent } from "./components/PlayerControlComponent";
 import { AnimatorComponent } from "./components/AnimatorComponent";
 import { InteractableComponent } from "./components/InteractableComponent";
 import { AIWanderComponent } from "./components/AIWanderComponent";
+import { SightComponent } from "./components/SightComponent";
 import { EventComponent } from "./components/EventComponent";
 import { expandMovement } from "./expand";
 import { spriteRegistry } from "@/data/spriteRegistry";
@@ -31,6 +32,7 @@ export interface ComponentTypeMap {
   Collider: ColliderComponent;
   Area: AreaComponent;
   Movement: GridMovementComponent;
+  Sight: SightComponent;
   Event: EventComponent;
   // Legacy names (schemaVersion 1); maps are migrated before they get here.
   SpriteView: SpriteComponent;
@@ -116,6 +118,8 @@ const FACTORIES: { [K in ComponentTypeName]: Factory<ComponentTypeMap[K]> } = {
   },
 
   Movement: (d) => expandMovement(normalizeProps("Movement", d), "down")[0] as GridMovementComponent,
+
+  Sight: (d) => new SightComponent(normalizeProps("Sight", d).range),
 
   Event: (d) => new EventComponent(normalizeProps("Event", d).states),
 

@@ -7,14 +7,15 @@
 //                                                        shape). Areas of painted tiles or several shapes (or several Areas) also
 //                                                        list each one in `areas` (engine/triggerAreas.ts), the box around them
 //                                                        all being the box
-//   Wander / PlayerController / Mover    -> Movement    (controller wander / player / none)
+//   Wander / PlayerController / Mover / Patrol / Follow -> Movement (controller wander / player / none / patrol / follow)
+//   Sight (`sight`)                      -> Sight
 //   Event (`event`)                      -> Event
 //
 // `componentsOfEntity` reads the bag of components the game and the editor's entity code work with; `entityWithComponents`
 // writes a bag back into the children, keeping the nodes (ids, names, order) that did not change. Pure; type-strippable.
 
-import type { AnimatedSpriteNode, AreaNode, BodyNode, CollisionShapeNode, EntityNode, EventNode, MovementNode, SceneNode, ShapeBox } from './sceneTree.ts'
-import { NODE_TYPES, childrenOf } from './sceneTree.ts'
+import type { AnimatedSpriteNode, AreaNode, BodyNode, CollisionShapeNode, EntityNode, EventNode, MovementNode, SceneNode, ShapeBox, SightNode } from './sceneTree.ts'
+import { NODE_TYPES, childrenOf, isMovementType } from './sceneTree.ts'
 import { cloneJson, deepEqual, isRecord } from './engine/util.ts'
 import { isOffGrid } from './engine/placement.ts'
 import { triggerAreasBox, type TriggerAreaDef } from './engine/triggerAreas.ts'
@@ -24,10 +25,10 @@ type Bag = Record<string, unknown>
 export type ComponentBag = Record<string, Bag | undefined>
 
 /** The components that are child nodes; every other one stays in the entity node's own `components`. */
-export const NODE_COMPONENTS = ['Sprite', 'Collider', 'Area', 'Movement', 'Event'] as const
+export const NODE_COMPONENTS = ['Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event'] as const
 
-const CONTROLLER_OF: Record<MovementNode['type'], string> = { wander: 'wander', playerController: 'player', mover: 'none' }
-const MOVEMENT_TYPE_OF: Record<string, MovementNode['type']> = { wander: 'wander', player: 'playerController', none: 'mover' }
+const CONTROLLER_OF: Record<MovementNode['type'], string> = { wander: 'wander', playerController: 'player', mover: 'none', patrol: 'patrol', follow: 'follow' }
+const MOVEMENT_TYPE_OF: Record<string, MovementNode['type']> = { wander: 'wander', player: 'playerController', none: 'mover', patrol: 'patrol', follow: 'follow' }
 
 const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback)
 const firstOf = <T extends SceneNode>(list: readonly SceneNode[], test: (n: SceneNode) => boolean): T | undefined => list.find(test) as T | undefined
@@ -114,7 +115,8 @@ export function componentsOfEntity(node: EntityNode): ComponentBag {
   const areas = children.filter((c): c is AreaNode => c.type === 'area' && areaHasContent(c))
   // One Area of one shape is the plain box / polygon it always was; anything more lists its Areas.
   const area = areas.length === 1 && isSimpleArea(areas[0]) ? areas[0] : undefined
-  const movement = firstOf<MovementNode>(children, (c) => c.type === 'wander' || c.type === 'playerController' || c.type === 'mover')
+  const movement = firstOf<MovementNode>(children, (c) => isMovementType(c.type))
+  const sight = firstOf<SightNode>(children, (c) => c.type === 'sight')
   const event = firstOf<EventNode>(children, (c) => c.type === 'event')
   if (sprite) out.Sprite = { ...sprite.props, visible: sprite.visible !== false }
   if (body) {
@@ -127,13 +129,14 @@ export function componentsOfEntity(node: EntityNode): ComponentBag {
     out.Area = areasBag(node, areas)
   }
   if (movement) out.Movement = { controller: CONTROLLER_OF[movement.type], ...movement.props }
+  if (sight) out.Sight = sight.props
   if (event) out.Event = event.props
   const ordered = inComponentOrder(out)
   bags.set(node, ordered)
   return ordered
 }
 
-const ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Event']
+const ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event']
 
 // The bag with its keys in the engine's component order (then any others as they came), so exports stay stable.
 function inComponentOrder(bag: ComponentBag): ComponentBag {
@@ -213,11 +216,18 @@ function movementChild(existing: SceneNode | undefined, props: Bag | undefined, 
   if (!props) return null
   const type = MOVEMENT_TYPE_OF[typeof props.controller === 'string' ? props.controller : 'none'] ?? 'mover'
   const { controller: _c, ...wanted } = props
-  const node = existing && (existing.type === 'wander' || existing.type === 'playerController' || existing.type === 'mover') ? existing : undefined
+  const node = existing && isMovementType(existing.type) ? (existing as MovementNode) : undefined
   if (node && node.type === type && deepEqual(node.props, wanted)) return node
   // A node still called after its old type takes the new type's name.
   const name = !node || node.name === NODE_TYPES[node.type].label ? NODE_TYPES[type].label : node.name
   return { ...(node ?? { id: idFor('movement') }), type, name, props: cloneJson(wanted) } as MovementNode
+}
+
+function sightChild(existing: SceneNode | undefined, props: Bag | undefined, idFor: IdFor): SceneNode | null {
+  if (!props) return null
+  if (existing?.type === 'sight' && deepEqual(existing.props, props)) return existing
+  const base: SightNode = existing?.type === 'sight' ? existing : { id: idFor('sight'), type: 'sight', name: NODE_TYPES.sight.label, props: {} }
+  return { ...base, props: cloneJson(props) }
 }
 
 function eventChild(existing: SceneNode | undefined, props: Bag | undefined, idFor: IdFor): SceneNode | null {
@@ -253,7 +263,8 @@ export function entityWithComponents(node: EntityNode, components: ComponentBag,
   if (areaNodes.length > 1 || areaNodes.some((a) => !isSimpleArea(a))) {
     if (!areaGeometry) children = children.filter((c) => c.type !== 'area')
   } else children = setChild(children, (c) => c.type === 'area', (e) => shapedChild('area', e, areaGeometry, solid ? boxOnly : withoutAreas, idFor))
-  children = setChild(children, (c) => c.type === 'wander' || c.type === 'playerController' || c.type === 'mover', (e) => movementChild(e, components.Movement, idFor))
+  children = setChild(children, (c) => isMovementType(c.type), (e) => movementChild(e, components.Movement, idFor))
+  children = setChild(children, (c) => c.type === 'sight', (e) => sightChild(e, components.Sight, idFor))
   children = setChild(children, (c) => c.type === 'event', (e) => eventChild(e, components.Event, idFor))
 
   const sameOwn = deepEqual(own, isRecord(node.components) ? node.components : {})

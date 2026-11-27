@@ -14,7 +14,7 @@ import type { VarCondition, VarDecl } from './variables.ts';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
 /** Component names used in maps (`entity.components[<name>]`). */
-export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Event';
+export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event';
 
 /** Names that existed before schemaVersion 2; accepted on load and converted by `migrateEntity`. */
 export type LegacyComponentType =
@@ -119,7 +119,13 @@ export interface AreaProps {
   areas?: TriggerAreaDef[];
 }
 
-export type Controller = 'none' | 'player' | 'wander';
+export type Controller = 'none' | 'player' | 'wander' | 'patrol' | 'follow';
+
+/** A point of a Patrol path: tiles from the tile the entity starts on. */
+export interface PathPoint {
+  x: number;
+  y: number;
+}
 
 export interface MovementProps {
   /** Who drives this entity. */
@@ -132,6 +138,21 @@ export interface MovementProps {
   wanderRadius: number;
   /** wander controller only: ms between wander decisions. */
   wanderInterval: number;
+  /** patrol controller only: the points it walks to in turn (tiles from its start tile; the start itself is the first stop). */
+  path: PathPoint[];
+  /** patrol controller only: back to the start after the last point (`loop`), or the way it came (`pingpong`). */
+  pathMode: 'loop' | 'pingpong';
+  /** patrol controller only: ms it waits at each point. */
+  pathWait: number;
+  /** follow controller only: who it follows, '' = the player, else a node's editor id or name. */
+  followTarget: string;
+  /** follow controller only: how many tiles it keeps between them (at least 1). */
+  followDistance: number;
+}
+
+/** Sight: sees `range` tiles in the way it faces; walls (non-walkable tiles) and other bodies block. */
+export interface SightProps {
+  range: number;
 }
 
 /** Schema 9 and earlier: the Tag component. Its `tag` becomes a group of the entity on load; `icon` and `color` are dropped. */
@@ -671,6 +692,7 @@ export interface EntityComponents {
   Collider?: ColliderProps;
   Area?: AreaProps;
   Movement?: MovementProps;
+  Sight?: SightProps;
   Event?: EventProps;
 }
 

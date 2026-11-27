@@ -152,6 +152,8 @@ export interface EntityOptions {
   /** An Area (where its events trigger and its body_entered / body_exited signals come from). */
   area?: Record<string, unknown>;
   movement?: Record<string, unknown>;
+  /** A Sight (sends spotted / lost). */
+  sight?: Record<string, unknown>;
   /** Schema 9 states (`state(...)`, migrated) or current ones. */
   states?: Array<EventState | LegacyTriggerState>;
   tag?: string;
@@ -167,6 +169,7 @@ export function makeEntityDef(o: EntityOptions = {}): EngineEntity {
   if (o.collider !== false) components.Collider = createDefaultComponent("Collider", o.collider ?? {});
   if (o.area) components.Area = createDefaultComponent("Area", o.area);
   if (o.movement) components.Movement = createDefaultComponent("Movement", o.movement);
+  if (o.sight) components.Sight = createDefaultComponent("Sight", o.sight);
   if (o.states) components.Event = { states: o.states };
   return migrateEntity({ id, name: id, x, y, ...(o.tag ? { groups: [o.tag] } : {}), components }).value;
 }
