@@ -10824,7 +10824,7 @@
   "type": "map",
   "version": "1.10",
   "width": 46,
-  "schemaVersion": 8,
+  "schemaVersion": 10,
   "entities": [
     {
       "id": "81c5b7d7-b290-4b9d-8bed-957e8041a523",
@@ -10858,23 +10858,34 @@
           "offsetY": 0,
           "isSolid": true
         },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
         "Event": {
           "states": [
             {
               "id": "d98728c0-630b-4059-95e8-450b5c0274db",
               "name": "Talk",
               "conditions": [],
-              "trigger": "interact",
-              "blocks": true,
-              "faceOnInteract": true,
               "solid": null,
               "appearance": {},
               "graph": {
                 "nodes": [
                   {
                     "id": "d3afb714-6fca-4d30-929a-0a58ac1f0e34",
-                    "type": "start",
-                    "params": {},
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
                     "out": {
                       "next": "c52e8fb8-ac0d-444d-b703-84a145623f49"
                     },
@@ -10945,23 +10956,34 @@
           "offsetY": 0,
           "isSolid": true
         },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
         "Event": {
           "states": [
             {
               "id": "ae36fc26-588f-400a-abbe-67387cea90db",
               "name": "Talk",
               "conditions": [],
-              "trigger": "interact",
-              "blocks": true,
-              "faceOnInteract": true,
               "solid": null,
               "appearance": {},
               "graph": {
                 "nodes": [
                   {
                     "id": "c1d381f6-5dd1-496a-ba85-8cf19c87b785",
-                    "type": "start",
-                    "params": {},
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
                     "out": {
                       "next": "dc26c84e-d4cb-4ff2-9224-9d33a9898c1f"
                     },
@@ -11032,6 +11054,12 @@
           "offsetY": 0,
           "isSolid": true
         },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
         "Movement": {
           "controller": "wander",
           "speed": 60,
@@ -11045,17 +11073,22 @@
               "id": "d926dc32-eb9b-4904-989a-ed87e01c136c",
               "name": "Talk",
               "conditions": [],
-              "trigger": "interact",
-              "blocks": true,
-              "faceOnInteract": true,
               "solid": null,
               "appearance": {},
               "graph": {
                 "nodes": [
                   {
                     "id": "57289ab2-2ff8-49d1-bdeb-2106d94b32f5",
-                    "type": "start",
-                    "params": {},
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
                     "out": {
                       "next": "a0ba1a71-96be-4806-9135-b040b1f1b880"
                     },
@@ -11113,23 +11146,34 @@
           "offsetY": 0,
           "isSolid": true
         },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
         "Event": {
           "states": [
             {
               "id": "5f2a2346-2171-4c50-963c-2c20faed5fe2",
               "name": "Talk",
               "conditions": [],
-              "trigger": "interact",
-              "blocks": true,
-              "faceOnInteract": true,
               "solid": null,
               "appearance": {},
               "graph": {
                 "nodes": [
                   {
                     "id": "5bceafcd-0f65-4650-b69d-b61b6b59a891",
-                    "type": "start",
-                    "params": {},
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
                     "out": {
                       "next": "c4a113cd-c3de-4788-b3fe-2330b8876dab"
                     },
@@ -11187,6 +11231,12 @@
           "offsetY": 0,
           "isSolid": true
         },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
         "Movement": {
           "controller": "wander",
           "speed": 60,
@@ -11200,17 +11250,22 @@
               "id": "53e44aed-68be-4d44-ba4c-64e80d24aca1",
               "name": "Talk",
               "conditions": [],
-              "trigger": "interact",
-              "blocks": true,
-              "faceOnInteract": true,
               "solid": null,
               "appearance": {},
               "graph": {
                 "nodes": [
                   {
                     "id": "ff049804-42ce-4341-be53-397899fef1c6",
-                    "type": "start",
-                    "params": {},
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
                     "out": {
                       "next": "7b2bc0bf-857c-475f-8372-1bc8a103131d"
                     },
@@ -11267,23 +11322,34 @@
           "offsetY": 0,
           "isSolid": true
         },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
         "Event": {
           "states": [
             {
               "id": "07fbf6e8-67bf-4ef1-a2bc-f8f03b3ccf58",
               "name": "Talk",
               "conditions": [],
-              "trigger": "interact",
-              "blocks": true,
-              "faceOnInteract": true,
               "solid": null,
               "appearance": {},
               "graph": {
                 "nodes": [
                   {
                     "id": "efa025aa-96cd-45ce-8a7e-1e07fda816ed",
-                    "type": "start",
-                    "params": {},
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
                     "out": {
                       "next": "1e47a1c3-02d2-48d0-80b9-ebf3bc46b20b"
                     },

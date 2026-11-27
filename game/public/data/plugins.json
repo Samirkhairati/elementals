@@ -5,7 +5,7 @@
       "id": "creatures",
       "version": "0.1.0",
       "settings": {
-        "partySize": 6,
+        "partySize": 12,
         "levelCap": 100,
         "wildEncounters": true
       },

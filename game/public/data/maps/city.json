@@ -9,6 +9,11 @@
       "name": "pixelHeight",
       "type": "int",
       "value": 813
+    },
+    {
+      "name": "look",
+      "type": "string",
+      "value": "{\"default\":{\"adjust\":{\"contrast\":6,\"vibrance\":10},\"masks\":[{\"id\":\"m_3mpn28el\",\"name\":\"Mask 1\",\"components\":[{\"id\":\"c_n6y1xe51\",\"mode\":\"add\",\"type\":\"brush\",\"strokes\":[]},{\"id\":\"c_a0trqbpb\",\"mode\":\"add\",\"type\":\"brush\",\"strokes\":[]},{\"id\":\"c_e2132zj2\",\"mode\":\"add\",\"type\":\"linear\",\"x1\":0.5,\"y1\":0,\"x2\":0.5,\"y2\":0.5},{\"id\":\"c_lbkd9jjt\",\"mode\":\"add\",\"type\":\"color\",\"color\":\"#595236\",\"range\":6,\"softness\":50},{\"id\":\"c_ry6y3qli\",\"mode\":\"add\",\"type\":\"radial\",\"cx\":0.5,\"cy\":0.5,\"rx\":0.5,\"ry\":0.5,\"feather\":0.5}],\"adjust\":{}}],\"preset\":\"day\"},\"profiles\":{\"p_benedxrd\":{\"adjust\":{\"exposure\":0.05,\"contrast\":8,\"highlights\":-15,\"temperature\":38,\"tint\":6,\"vibrance\":15,\"grading\":{\"shadows\":{\"hue\":25,\"sat\":10},\"highlights\":{\"hue\":40,\"sat\":35}},\"overlay\":{\"color\":\"#ffb35c\",\"amount\":18,\"mode\":\"softlight\"}},\"vignette\":{\"amount\":-15,\"feather\":70},\"preset\":\"golden-hour\"},\"p_tfecy1gf\":{\"adjust\":{\"exposure\":0.1,\"contrast\":5,\"highlights\":-10,\"shadows\":10,\"temperature\":8,\"vibrance\":12,\"dehaze\":-67,\"grading\":{\"highlights\":{\"hue\":50,\"sat\":12}}},\"masks\":[{\"id\":\"m_3mpn28el\",\"name\":\"Mask 1\",\"components\":[{\"id\":\"c_n6y1xe51\",\"mode\":\"add\",\"type\":\"brush\",\"strokes\":[]},{\"id\":\"c_a0trqbpb\",\"mode\":\"add\",\"type\":\"brush\",\"strokes\":[]},{\"id\":\"c_e2132zj2\",\"mode\":\"add\",\"type\":\"linear\",\"x1\":0.5,\"y1\":0,\"x2\":0.5,\"y2\":0.5},{\"id\":\"c_lbkd9jjt\",\"mode\":\"add\",\"type\":\"color\",\"color\":\"#595236\",\"range\":6,\"softness\":50},{\"id\":\"c_ry6y3qli\",\"mode\":\"add\",\"type\":\"radial\",\"cx\":0.5,\"cy\":0.5,\"rx\":0.5,\"ry\":0.5,\"feather\":0.5}],\"adjust\":{}}],\"shaders\":[{\"id\":\"s_cvaopchu\",\"shader\":\"samples/bloom\",\"params\":{\"intensity\":1.6,\"threshold\":0.75}}],\"preset\":\"morning\"},\"sunset\":{\"adjust\":{\"exposure\":-0.35,\"contrast\":12,\"highlights\":-10,\"shadows\":-10,\"temperature\":45,\"tint\":18,\"saturation\":8,\"grading\":{\"shadows\":{\"hue\":265,\"sat\":30},\"midtones\":{\"hue\":20,\"sat\":25},\"highlights\":{\"hue\":35,\"sat\":40}},\"overlay\":{\"color\":\"#ff7a45\",\"amount\":22,\"mode\":\"softlight\"}},\"vignette\":{\"amount\":-25,\"feather\":65},\"preset\":\"sunset\"}}}"
     }
   ],
   "compressionlevel": -1,
@@ -17,67 +22,14 @@
   "layers": [
     {
       "id": 1,
-      "name": "Collision shapes",
-      "objects": [
-        {
-          "id": 1,
-          "name": "",
-          "type": "",
-          "x": 578,
-          "y": 536,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 118,
-              "y": 0
-            },
-            {
-              "x": 119,
-              "y": -109
-            },
-            {
-              "x": -3,
-              "y": -109
-            },
-            {
-              "x": -3,
-              "y": 0
-            }
-          ]
-        }
-      ],
-      "opacity": 1,
-      "type": "objectgroup",
-      "visible": true,
-      "width": 62,
-      "height": 26,
-      "x": 0,
-      "y": 0,
-      "properties": [
-        {
-          "name": "kind",
-          "type": "string",
-          "value": "collision"
-        }
-      ]
-    },
-    {
-      "id": 2,
       "name": "silhouettes",
       "objects": [
         {
-          "id": 2,
+          "id": 1,
           "name": "images/city-exports/foreground.png",
           "type": "image",
-          "x": 993,
-          "y": 1050,
+          "x": 998,
+          "y": 1054,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -112,15 +64,15 @@
       ]
     },
     {
-      "id": 3,
+      "id": 2,
       "name": "wall",
       "objects": [
         {
-          "id": 3,
+          "id": 2,
           "name": "images/city-exports/dam-wall.png",
           "type": "image",
-          "x": 995,
-          "y": 800,
+          "x": 1014,
+          "y": 815,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -130,6 +82,11 @@
               "name": "graphic",
               "type": "string",
               "value": "images/city-exports/dam-wall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
             }
           ]
         }
@@ -150,16 +107,16 @@
         {
           "name": "z",
           "type": "int",
-          "value": 35
+          "value": 31
         }
       ]
     },
     {
-      "id": 4,
+      "id": 3,
       "name": "props",
       "objects": [
         {
-          "id": 4,
+          "id": 3,
           "name": "images/city-exports/props/middle-pole.png",
           "type": "image",
           "x": 1153,
@@ -182,7 +139,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 4,
           "name": "images/city-exports/props/cycle.png",
           "type": "image",
           "x": 1117,
@@ -205,7 +162,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 5,
           "name": "images/city-exports/props/pump.png",
           "type": "image",
           "x": 1140,
@@ -228,10 +185,10 @@
           ]
         },
         {
-          "id": 7,
+          "id": 6,
           "name": "images/city-exports/props/postbox.png",
           "type": "image",
-          "x": 941,
+          "x": 940,
           "y": 605,
           "width": 0,
           "height": 0,
@@ -251,7 +208,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 7,
           "name": "images/city-exports/props/crate.png",
           "type": "image",
           "x": 1034,
@@ -274,7 +231,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 8,
           "name": "images/city-exports/props/left-pole.png",
           "type": "image",
           "x": 403,
@@ -297,7 +254,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 9,
           "name": "images/city-exports/props/left-fence.png",
           "type": "image",
           "x": 508,
@@ -320,7 +277,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 10,
           "name": "images/city-exports/props/down-fence.png",
           "type": "image",
           "x": 1024,
@@ -360,15 +317,20 @@
           "name": "z",
           "type": "int",
           "value": 31
+        },
+        {
+          "name": "look",
+          "type": "string",
+          "value": "{\"profiles\":{\"p_tfecy1gf\":{\"adjust\":{\"exposure\":0.37}}}}"
         }
       ]
     },
     {
-      "id": 5,
+      "id": 4,
       "name": "tall grass",
       "objects": [
         {
-          "id": 12,
+          "id": 11,
           "name": "images/city-exports/decorations/tall-grass/stairs-grass.png",
           "type": "image",
           "x": 542,
@@ -391,7 +353,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 12,
           "name": "images/city-exports/decorations/tall-grass/back-grass.png",
           "type": "image",
           "x": 815,
@@ -414,7 +376,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 13,
           "name": "images/city-exports/decorations/tall-grass/front-grass.png",
           "type": "image",
           "x": 914,
@@ -458,15 +420,64 @@
       ]
     },
     {
+      "id": 5,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 14,
+          "name": "",
+          "type": "",
+          "x": 1515,
+          "y": 373,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 121,
+              "y": 0
+            },
+            {
+              "x": 121,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
       "id": 6,
-      "name": "pit",
+      "name": "building f",
       "objects": [
         {
           "id": 15,
-          "name": "images/city-exports/buildings/pit/pit-back.png",
+          "name": "f",
           "type": "image",
-          "x": 1019,
-          "y": 557,
+          "x": 1575,
+          "y": 374,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -475,53 +486,7 @@
             {
               "name": "graphic",
               "type": "string",
-              "value": "images/city-exports/buildings/pit/pit-back.png"
-            },
-            {
-              "name": "ySort",
-              "type": "bool",
-              "value": true
-            }
-          ]
-        },
-        {
-          "id": 16,
-          "name": "images/city-exports/buildings/pit/orange-fence.png",
-          "type": "image",
-          "x": 1039,
-          "y": 597,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "graphic",
-              "type": "string",
-              "value": "images/city-exports/buildings/pit/orange-fence.png"
-            },
-            {
-              "name": "ySort",
-              "type": "bool",
-              "value": true
-            }
-          ]
-        },
-        {
-          "id": 17,
-          "name": "images/city-exports/buildings/pit/subway.png",
-          "type": "image",
-          "x": 843,
-          "y": 598,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "graphic",
-              "type": "string",
-              "value": "images/city-exports/buildings/pit/subway.png"
+              "value": "images/city-exports/new-buildings/other/f.png"
             },
             {
               "name": "ySort",
@@ -547,16 +512,1882 @@
         {
           "name": "z",
           "type": "int",
-          "value": 26
+          "value": 25
         }
       ]
     },
     {
       "id": 7,
-      "name": "right",
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 16,
+          "name": "",
+          "type": "",
+          "x": 989,
+          "y": 375,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 127,
+              "y": 0
+            },
+            {
+              "x": 127,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "building i",
+      "objects": [
+        {
+          "id": 17,
+          "name": "i",
+          "type": "image",
+          "x": 1053,
+          "y": 376,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/i.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Collision",
       "objects": [
         {
           "id": 18,
+          "name": "",
+          "type": "",
+          "x": 1742,
+          "y": 628,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "building e",
+      "objects": [
+        {
+          "id": 19,
+          "name": "e",
+          "type": "image",
+          "x": 1804,
+          "y": 629,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/e.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 20,
+          "name": "",
+          "type": "",
+          "x": 1844,
+          "y": 566,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 131,
+              "y": 0
+            },
+            {
+              "x": 131,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "building d",
+      "objects": [
+        {
+          "id": 21,
+          "name": "d",
+          "type": "image",
+          "x": 1908,
+          "y": 567,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/d.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 22,
+          "name": "",
+          "type": "",
+          "x": 407,
+          "y": 524,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 128,
+              "y": 0
+            },
+            {
+              "x": 128,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "building b",
+      "objects": [
+        {
+          "id": 23,
+          "name": "b",
+          "type": "image",
+          "x": 472,
+          "y": 525,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/b.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 24,
+          "name": "",
+          "type": "",
+          "x": 576,
+          "y": 530,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 122,
+              "y": 0
+            },
+            {
+              "x": 122,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "building a",
+      "objects": [
+        {
+          "id": 25,
+          "name": "a",
+          "type": "image",
+          "x": 634,
+          "y": 531,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/a.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 26,
+          "name": "",
+          "type": "",
+          "x": 513,
+          "y": 377,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 128,
+              "y": 0
+            },
+            {
+              "x": 128,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "building c",
+      "objects": [
+        {
+          "id": 27,
+          "name": "c",
+          "type": "image",
+          "x": 577,
+          "y": 378,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/c.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 28,
+          "name": "",
+          "type": "",
+          "x": 1737,
+          "y": 473,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 122,
+              "y": 0
+            },
+            {
+              "x": 122,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "building j",
+      "objects": [
+        {
+          "id": 29,
+          "name": "j",
+          "type": "image",
+          "x": 1795,
+          "y": 474,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/j.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 30,
+          "name": "",
+          "type": "",
+          "x": 313,
+          "y": 518,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "building e",
+      "objects": [
+        {
+          "id": 31,
+          "name": "e",
+          "type": "image",
+          "x": 375,
+          "y": 519,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/e.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 32,
+          "name": "",
+          "type": "",
+          "x": 1218,
+          "y": 369,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 157,
+              "y": 0
+            },
+            {
+              "x": 157,
+              "y": -60
+            },
+            {
+              "x": 157,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "poke mart",
+      "objects": [
+        {
+          "id": 33,
+          "name": "mart",
+          "type": "image",
+          "x": 1297,
+          "y": 370,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/poke/mart.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 34,
+          "name": "",
+          "type": "",
+          "x": 1368,
+          "y": 373,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 148,
+              "y": 0
+            },
+            {
+              "x": 148,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "lab",
+      "objects": [
+        {
+          "id": 35,
+          "name": "lab",
+          "type": "image",
+          "x": 1442,
+          "y": 374,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/poke/lab.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 36,
+          "name": "",
+          "type": "",
+          "x": 1515,
+          "y": 644,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -66
+            },
+            {
+              "x": -119,
+              "y": -66
+            },
+            {
+              "x": -119,
+              "y": -42
+            },
+            {
+              "x": -127,
+              "y": -42
+            },
+            {
+              "x": -127,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 2
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "poke centre",
+      "objects": [
+        {
+          "id": 37,
+          "name": "centre",
+          "type": "image",
+          "x": 1451,
+          "y": 639,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/poke/centre.png"
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.9669421487603306
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 38,
+          "name": "",
+          "type": "",
+          "x": 1513,
+          "y": 617,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 167,
+              "y": 0
+            },
+            {
+              "x": 167,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "day care",
+      "objects": [
+        {
+          "id": 39,
+          "name": "care",
+          "type": "image",
+          "x": 1596,
+          "y": 618,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/poke/care.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 40,
+          "name": "",
+          "type": "",
+          "x": 1282,
+          "y": 617,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 122,
+              "y": 0
+            },
+            {
+              "x": 122,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "building a",
+      "objects": [
+        {
+          "id": 41,
+          "name": "a",
+          "type": "image",
+          "x": 1340,
+          "y": 618,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/a.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 42,
+          "name": "",
+          "type": "",
+          "x": 780,
+          "y": 593,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 165,
+              "y": 0
+            },
+            {
+              "x": 165,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "gym",
+      "objects": [
+        {
+          "id": 43,
+          "name": "gym",
+          "type": "image",
+          "x": 860,
+          "y": 594,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/poke/gym.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "4f32c503-5b97-4140-bff9-f0b43ef108e2"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "berry mart",
+      "objects": [
+        {
+          "id": 44,
+          "name": "oldbrown-side",
+          "type": "image",
+          "x": 938,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/buildings/left/oldbrown-side.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "berry",
+          "type": "image",
+          "x": 822,
+          "y": 378,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/poke/berry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 46,
+          "name": "",
+          "type": "",
+          "x": 758,
+          "y": 377,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 132,
+              "y": 0
+            },
+            {
+              "x": 132,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 47,
+          "name": "",
+          "type": "",
+          "x": 634,
+          "y": 317,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 139,
+              "y": 0
+            },
+            {
+              "x": 139,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "building g",
+      "objects": [
+        {
+          "id": 48,
+          "name": "g",
+          "type": "image",
+          "x": 705,
+          "y": 318,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/g.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 49,
+          "name": "",
+          "type": "",
+          "x": 376,
+          "y": 376,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 144,
+              "y": 0
+            },
+            {
+              "x": 144,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "building h",
+      "objects": [
+        {
+          "id": 50,
+          "name": "h",
+          "type": "image",
+          "x": 448,
+          "y": 377,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/h.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "pit",
+      "objects": [
+        {
+          "id": 51,
+          "name": "images/city-exports/buildings/pit/pit-back.png",
+          "type": "image",
+          "x": 1019,
+          "y": 557,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/buildings/pit/pit-back.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "images/city-exports/buildings/pit/orange-fence.png",
+          "type": "image",
+          "x": 1039,
+          "y": 597,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/buildings/pit/orange-fence.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 53,
+          "name": "",
+          "type": "",
+          "x": 865,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 144,
+              "y": 0
+            },
+            {
+              "x": 144,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "building h",
+      "objects": [
+        {
+          "id": 54,
+          "name": "h",
+          "type": "image",
+          "x": 937,
+          "y": 305,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/other/h.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 62,
+      "height": 26,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "right",
+      "objects": [
+        {
+          "id": 55,
           "name": "images/city-exports/buildings/buildings-right/top-up.png",
           "type": "image",
           "x": 1837,
@@ -579,7 +2410,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 56,
           "name": "images/city-exports/buildings/buildings-right/top-left.png",
           "type": "image",
           "x": 1797,
@@ -602,7 +2433,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 57,
           "name": "images/city-exports/buildings/buildings-right/top-right.png",
           "type": "image",
           "x": 1916,
@@ -625,7 +2456,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 58,
           "name": "images/city-exports/buildings/buildings-right/rightmost.png",
           "type": "image",
           "x": 1912,
@@ -648,7 +2479,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 59,
           "name": "images/city-exports/buildings/buildings-right/tata.png",
           "type": "image",
           "x": 1795,
@@ -671,7 +2502,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 60,
           "name": "images/city-exports/buildings/buildings-right/fridge.png",
           "type": "image",
           "x": 1598,
@@ -694,7 +2525,7 @@
           ]
         },
         {
-          "id": 24,
+          "id": 61,
           "name": "images/city-exports/buildings/buildings-right/bluehut.png",
           "type": "image",
           "x": 1345,
@@ -717,7 +2548,7 @@
           ]
         },
         {
-          "id": 25,
+          "id": 62,
           "name": "images/city-exports/buildings/buildings-right/chicken.png",
           "type": "image",
           "x": 1467,
@@ -742,7 +2573,7 @@
       ],
       "opacity": 1,
       "type": "objectgroup",
-      "visible": true,
+      "visible": false,
       "width": 62,
       "height": 26,
       "x": 0,
@@ -761,11 +2592,11 @@
       ]
     },
     {
-      "id": 8,
+      "id": 45,
       "name": "left",
       "objects": [
         {
-          "id": 26,
+          "id": 63,
           "name": "images/city-exports/buildings/left/left-background.png",
           "type": "image",
           "x": 684,
@@ -808,7 +2639,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 64,
           "name": "images/city-exports/buildings/left/oldbrown-side.png",
           "type": "image",
           "x": 903,
@@ -831,7 +2662,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 65,
           "name": "images/city-exports/buildings/left/movie.png",
           "type": "image",
           "x": 643,
@@ -874,7 +2705,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 66,
           "name": "images/city-exports/buildings/left/ramen.png",
           "type": "image",
           "x": 378,
@@ -897,7 +2728,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 67,
           "name": "images/city-exports/buildings/left/coffee.png",
           "type": "image",
           "x": 483,
@@ -920,7 +2751,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 68,
           "name": "images/city-exports/buildings/left/oldbrown.png",
           "type": "image",
           "x": 806,
@@ -943,7 +2774,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 69,
           "name": "images/city-exports/buildings/left/princess.png",
           "type": "image",
           "x": 1037,
@@ -966,7 +2797,7 @@
           ]
         },
         {
-          "id": 33,
+          "id": 70,
           "name": "images/city-exports/buildings/left/right-background.png",
           "type": "image",
           "x": 1452,
@@ -991,7 +2822,7 @@
       ],
       "opacity": 1,
       "type": "objectgroup",
-      "visible": true,
+      "visible": false,
       "width": 62,
       "height": 26,
       "x": 0,
@@ -1010,11 +2841,11 @@
       ]
     },
     {
-      "id": 9,
+      "id": 46,
       "name": "leftmost",
       "objects": [
         {
-          "id": 34,
+          "id": 71,
           "name": "images/city-exports/buildings/left/leftmost-building.png",
           "type": "image",
           "x": 85,
@@ -1058,11 +2889,11 @@
       ]
     },
     {
-      "id": 10,
+      "id": 47,
       "name": "top",
       "objects": [
         {
-          "id": 35,
+          "id": 72,
           "name": "images/city-exports/top-stairs.png",
           "type": "image",
           "x": 1157,
@@ -1101,11 +2932,11 @@
       ]
     },
     {
-      "id": 11,
+      "id": 48,
       "name": "middle",
       "objects": [
         {
-          "id": 36,
+          "id": 73,
           "name": "images/city-exports/stairs-middle.png",
           "type": "image",
           "x": 1216,
@@ -1144,11 +2975,11 @@
       ]
     },
     {
-      "id": 12,
+      "id": 49,
       "name": "bottom",
       "objects": [
         {
-          "id": 37,
+          "id": 74,
           "name": "images/city-exports/stairs-down.png",
           "type": "image",
           "x": 1233,
@@ -1187,11 +3018,11 @@
       ]
     },
     {
-      "id": 13,
+      "id": 50,
       "name": "wall structure",
       "objects": [
         {
-          "id": 38,
+          "id": 75,
           "name": "images/city-exports/walls.png",
           "type": "image",
           "x": 907,
@@ -1230,11 +3061,11 @@
       ]
     },
     {
-      "id": 14,
+      "id": 51,
       "name": "background",
       "objects": [
         {
-          "id": 39,
+          "id": 76,
           "name": "images/city-exports/right-background/distant-building.png",
           "type": "image",
           "x": 1707,
@@ -1252,7 +3083,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 77,
           "name": "images/city-exports/right-background/distant-building-overlay.png",
           "type": "image",
           "x": 1689,
@@ -1295,7 +3126,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 78,
           "name": "images/city-exports/right-background/alley-darkness.png",
           "type": "image",
           "x": 1691,
@@ -1334,11 +3165,11 @@
       ]
     },
     {
-      "id": 15,
+      "id": 52,
       "name": "dirt",
       "objects": [
         {
-          "id": 42,
+          "id": 79,
           "name": "images/city-exports/decorations/dirt/1.png",
           "type": "image",
           "x": 1833,
@@ -1356,7 +3187,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 80,
           "name": "images/city-exports/decorations/dirt/2.png",
           "type": "image",
           "x": 759,
@@ -1374,7 +3205,7 @@
           ]
         },
         {
-          "id": 44,
+          "id": 81,
           "name": "images/city-exports/decorations/dirt/3.png",
           "type": "image",
           "x": 1536,
@@ -1392,7 +3223,7 @@
           ]
         },
         {
-          "id": 45,
+          "id": 82,
           "name": "images/city-exports/decorations/dirt/4.png",
           "type": "image",
           "x": 814,
@@ -1410,7 +3241,7 @@
           ]
         },
         {
-          "id": 46,
+          "id": 83,
           "name": "images/city-exports/decorations/dirt/5.png",
           "type": "image",
           "x": 1293,
@@ -1428,7 +3259,7 @@
           ]
         },
         {
-          "id": 47,
+          "id": 84,
           "name": "images/city-exports/decorations/dirt/5.png",
           "type": "image",
           "x": 1353,
@@ -1446,7 +3277,7 @@
           ]
         },
         {
-          "id": 48,
+          "id": 85,
           "name": "images/city-exports/decorations/dirt/5.png",
           "type": "image",
           "x": 1675,
@@ -1464,7 +3295,7 @@
           ]
         },
         {
-          "id": 49,
+          "id": 86,
           "name": "1 2",
           "type": "image",
           "x": 1710,
@@ -1503,11 +3334,11 @@
       ]
     },
     {
-      "id": 16,
+      "id": 53,
       "name": "grass",
       "objects": [
         {
-          "id": 50,
+          "id": 87,
           "name": "images/city-exports/decorations/grass-overlay.png",
           "type": "image",
           "x": 1025,
@@ -1546,28 +3377,1641 @@
       ]
     },
     {
-      "id": 17,
-      "name": "pavement",
-      "objects": [
-        {
-          "id": 51,
-          "name": "images/city-exports/level-1-pavement.png",
-          "type": "image",
-          "x": 1007,
-          "y": 739,
-          "width": 0,
-          "height": 0,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "graphic",
-              "type": "string",
-              "value": "images/city-exports/level-1-pavement.png"
-            }
-          ]
-        }
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        10,
+        5,
+        5,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        19,
+        11,
+        18,
+        10,
+        6,
+        1,
+        14,
+        7,
+        14,
+        18,
+        14,
+        7,
+        14,
+        12,
+        0,
+        0,
+        0,
+        16,
+        13,
+        19,
+        12,
+        17,
+        4,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        20,
+        7,
+        14,
+        1,
+        6,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        6,
+        20,
+        3,
+        14,
+        8,
+        11,
+        15,
+        15,
+        1,
+        12,
+        12,
+        7,
+        16,
+        14,
+        3,
+        18,
+        20,
+        15,
+        6,
+        5,
+        13,
+        8,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        6,
+        19,
+        7,
+        12,
+        14,
+        11,
+        14,
+        8,
+        12,
+        8,
+        3,
+        0,
+        0,
+        0,
+        0,
+        16,
+        13,
+        1,
+        7,
+        19,
+        3,
+        4,
+        6,
+        2,
+        17,
+        7,
+        8,
+        19,
+        13,
+        13,
+        7,
+        6,
+        1,
+        14,
+        18,
+        8,
+        16,
+        20,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        11,
+        17,
+        10,
+        7,
+        7,
+        7,
+        16,
+        4,
+        3,
+        16,
+        19,
+        11,
+        12,
+        17,
+        13,
+        9,
+        7,
+        17,
+        2,
+        4,
+        14,
+        11,
+        17,
+        9,
+        1,
+        5,
+        20,
+        18,
+        16,
+        7,
+        4,
+        14,
+        14,
+        10,
+        12,
+        15,
+        5,
+        9,
+        19,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        4,
+        1,
+        7,
+        19,
+        5,
+        10,
+        16,
+        6,
+        17,
+        4,
+        3,
+        16,
+        16,
+        5,
+        7,
+        18,
+        17,
+        18,
+        6,
+        12,
+        3,
+        17,
+        15,
+        10,
+        3,
+        5,
+        1,
+        15,
+        5,
+        10,
+        1,
+        8,
+        16,
+        15,
+        5,
+        16,
+        9,
+        16,
+        10,
+        15,
+        8,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        10,
+        2,
+        12,
+        2,
+        12,
+        3,
+        8,
+        6,
+        20,
+        20,
+        8,
+        9,
+        13,
+        12,
+        20,
+        14,
+        19,
+        5,
+        15,
+        13,
+        14,
+        11,
+        20,
+        8,
+        3,
+        3,
+        7,
+        19,
+        3,
+        14,
+        16,
+        10,
+        11,
+        8,
+        17,
+        8,
+        5,
+        8,
+        18,
+        4,
+        7,
+        18,
+        0,
+        0,
+        0,
+        13,
+        14,
+        6,
+        13,
+        8,
+        10,
+        15,
+        8,
+        17,
+        10,
+        14,
+        10,
+        11,
+        9,
+        7,
+        2,
+        10,
+        3,
+        19,
+        19,
+        13,
+        16,
+        10,
+        19,
+        9,
+        5,
+        12,
+        9,
+        13,
+        2,
+        4,
+        18,
+        5,
+        5,
+        5,
+        15,
+        10,
+        1,
+        12,
+        14,
+        8,
+        3,
+        7,
+        14,
+        8,
+        3,
+        8,
+        13,
+        13,
+        3,
+        6,
+        8,
+        6,
+        5,
+        19,
+        15,
+        11,
+        18,
+        6,
+        0,
+        0,
+        0,
+        1,
+        18,
+        4,
+        2,
+        10,
+        12,
+        17,
+        14,
+        6,
+        10,
+        6,
+        18,
+        10,
+        12,
+        1,
+        20,
+        6,
+        14,
+        17,
+        11,
+        14,
+        4,
+        5,
+        4,
+        10,
+        2,
+        15,
+        1,
+        12,
+        1,
+        19,
+        5,
+        19,
+        12,
+        5,
+        19,
+        11,
+        5,
+        9,
+        7,
+        13,
+        17,
+        10,
+        20,
+        7,
+        13,
+        6,
+        20,
+        3,
+        18,
+        6,
+        9,
+        15,
+        13,
+        5,
+        4,
+        7,
+        5,
+        3,
+        0,
+        0,
+        0,
+        9,
+        3,
+        18,
+        18,
+        12,
+        12,
+        18,
+        5,
+        5,
+        3,
+        14,
+        18,
+        15,
+        14,
+        15,
+        4,
+        13,
+        5,
+        6,
+        16,
+        14,
+        13,
+        12,
+        9,
+        19,
+        20,
+        3,
+        8,
+        19,
+        3,
+        14,
+        17,
+        12,
+        2,
+        7,
+        17,
+        12,
+        14,
+        7,
+        15,
+        20,
+        1,
+        17,
+        8,
+        19,
+        20,
+        3,
+        2,
+        20,
+        8,
+        1,
+        10,
+        7,
+        19,
+        19,
+        11,
+        9,
+        1,
+        15,
+        0,
+        0,
+        0,
+        3,
+        12,
+        9,
+        19,
+        20,
+        13,
+        5,
+        4,
+        3,
+        10,
+        15,
+        1,
+        2,
+        8,
+        5,
+        1,
+        7,
+        9,
+        14,
+        20,
+        18,
+        2,
+        8,
+        10,
+        3,
+        15,
+        14,
+        9,
+        11,
+        17,
+        16,
+        3,
+        16,
+        1,
+        14,
+        6,
+        13,
+        4,
+        20,
+        19,
+        20,
+        15,
+        18,
+        16,
+        7,
+        12,
+        10,
+        12,
+        16,
+        13,
+        16,
+        4,
+        18,
+        17,
+        20,
+        5,
+        13,
+        10,
+        1,
+        0,
+        0,
+        0,
+        6,
+        9,
+        20,
+        5,
+        6,
+        4,
+        15,
+        11,
+        9,
+        5,
+        6,
+        4,
+        4,
+        18,
+        11,
+        17,
+        5,
+        11,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15,
+        1,
+        10,
+        9,
+        17,
+        15,
+        11,
+        3,
+        4,
+        13,
+        14,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16,
+        11,
+        3,
+        2,
+        11,
+        12,
+        20,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        2,
+        8,
+        1,
+        12,
+        2,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        20,
+        13,
+        10,
+        12,
+        15,
+        10
       ],
+      "height": 26,
+      "id": 54,
+      "name": "Layer 1",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 62,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "look",
+          "type": "string",
+          "value": "{\"default\":{\"adjust\":{\"exposure\":-0.02,\"temperature\":-100,\"vibrance\":-37,\"saturation\":-9}}}"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "pavement",
+      "objects": [],
       "opacity": 1,
       "type": "objectgroup",
       "visible": true,
@@ -1584,31 +5028,45 @@
       ]
     }
   ],
-  "nextlayerid": 18,
-  "nextobjectid": 52,
+  "nextlayerid": 56,
+  "nextobjectid": 88,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tiledversion": "1.10.2",
   "tileheight": 32,
-  "tilesets": [],
+  "tilesets": [
+    {
+      "columns": 4,
+      "firstgid": 1,
+      "image": "city-pavement.png",
+      "imageheight": 256,
+      "imagewidth": 128,
+      "margin": 0,
+      "name": "city-pavement",
+      "spacing": 0,
+      "tilecount": 32,
+      "tileheight": 32,
+      "tilewidth": 32
+    }
+  ],
   "tilewidth": 32,
   "type": "map",
   "version": "1.10",
   "width": 62,
-  "schemaVersion": 8,
+  "schemaVersion": 10,
   "entities": [
     {
       "id": "ef579837-d137-4616-8396-a93c3c2b0711",
       "name": "New Entity",
-      "x": 368,
-      "y": 384,
+      "x": 307,
+      "y": 568,
       "visible": true,
       "components": {
         "Transform": {
-          "x": 368,
-          "y": 384,
+          "x": 307,
+          "y": 568,
           "depth": 0,
-          "free": false
+          "free": true
         },
         "Sprite": {
           "asset": "animated/waterfall",
@@ -1623,35 +5081,146 @@
           "tint": "",
           "opacity": 1,
           "visible": true
+        }
+      }
+    },
+    {
+      "id": "4f32c503-5b97-4140-bff9-f0b43ef108e2",
+      "name": "gym",
+      "x": 854,
+      "y": 478,
+      "components": {
+        "Transform": {
+          "x": 854,
+          "y": 478,
+          "depth": 20,
+          "free": true
+        }
+      },
+      "groups": [
+        "warp"
+      ]
+    },
+    {
+      "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525",
+      "name": "Centre Door",
+      "x": 1456,
+      "y": 640,
+      "components": {
+        "Transform": {
+          "x": 1456,
+          "y": 640,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/centre-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": -2,
+          "offsetY": -8,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
         },
         "Event": {
           "states": [
             {
-              "id": "0676b4b6-7f9c-403f-b18a-67354344468b",
+              "id": "5398c4cb-994b-47a1-ae10-e44249974dfc",
               "name": "State 1",
               "conditions": [],
-              "trigger": "interact",
-              "blocks": true,
               "graph": {
                 "nodes": [
                   {
-                    "id": "c6b65258-1926-4bf3-9ae1-ae975212e8e2",
-                    "type": "start",
-                    "params": {},
-                    "out": {},
+                    "id": "46a0d8fe-b5a2-4fac-beb1-6d8d78ad0b5b",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
+                    },
                     "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "f199e2a2-cc98-4402-8de5-ce3634830d36",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
+                    },
+                    "x": 0,
+                    "y": 140
+                  },
+                  {
+                    "id": "fbb71f3a-4ca4-45f6-8967-f2df576575f6",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e"
+                    },
+                    "x": 256,
+                    "y": 0
+                  },
+                  {
+                    "id": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 512,
                     "y": 0
                   }
                 ],
                 "frames": []
               },
-              "faceOnInteract": true,
               "solid": null,
               "appearance": {}
             }
           ]
         }
-      }
+      },
+      "groups": [
+        "door"
+      ]
     }
   ]
 }

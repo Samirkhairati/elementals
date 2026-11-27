@@ -281,7 +281,7 @@
       "name": "collision",
       "opacity": 1,
       "type": "tilelayer",
-      "visible": true,
+      "visible": false,
       "width": 18,
       "x": 0,
       "y": 0
@@ -1139,6 +1139,11 @@
           "name": "z",
           "type": "int",
           "value": 20
+        },
+        {
+          "name": "look",
+          "type": "string",
+          "value": "{\"default\":{\"adjust\":{\"exposure\":0.3,\"contrast\":-25,\"highlights\":-10,\"tint\":15,\"saturation\":-10,\"dehaze\":-56,\"fade\":28,\"grading\":{\"shadows\":{\"hue\":260,\"sat\":20},\"highlights\":{\"hue\":320,\"sat\":20}},\"curves\":{\"rgb\":[{\"x\":0,\"y\":0.20090987979541608},{\"x\":0.30134308128616094,\"y\":0.39016472892021115},{\"x\":1,\"y\":1}]},\"overlay\":{\"color\":\"#ffd6f0\",\"amount\":14,\"mode\":\"screen\"}},\"vignette\":{\"amount\":20,\"feather\":80,\"color\":\"#ffffff\"},\"preset\":\"dream\"}}"
         }
       ]
     },
@@ -1343,10 +1348,10 @@
         0,
         0,
         11,
-        34,
-        34,
-        35,
-        36,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -1361,11 +1366,11 @@
         0,
         0,
         11,
-        42,
-        42,
-        43,
-        44,
-        13,
+        0,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -1429,6 +1434,11 @@
           "name": "z",
           "type": "int",
           "value": 10
+        },
+        {
+          "name": "look",
+          "type": "string",
+          "value": "{\"default\":{\"adjust\":{\"exposure\":0.3,\"contrast\":-25,\"highlights\":-10,\"tint\":15,\"saturation\":-10,\"dehaze\":-56,\"fade\":28,\"grading\":{\"shadows\":{\"hue\":260,\"sat\":20},\"highlights\":{\"hue\":320,\"sat\":20}},\"curves\":{\"rgb\":[{\"x\":0,\"y\":0.20090987979541608},{\"x\":0.30134308128616094,\"y\":0.39016472892021115},{\"x\":1,\"y\":1}]},\"overlay\":{\"color\":\"#ffd6f0\",\"amount\":14,\"mode\":\"screen\"}},\"vignette\":{\"amount\":20,\"feather\":80,\"color\":\"#ffffff\"},\"preset\":\"dream\"}}"
         }
       ]
     },
@@ -1719,6 +1729,11 @@
           "name": "z",
           "type": "int",
           "value": 1
+        },
+        {
+          "name": "look",
+          "type": "string",
+          "value": "{\"default\":{\"adjust\":{\"exposure\":0.3,\"contrast\":-25,\"highlights\":-10,\"tint\":15,\"saturation\":-10,\"dehaze\":-56,\"fade\":28,\"grading\":{\"shadows\":{\"hue\":260,\"sat\":20},\"highlights\":{\"hue\":320,\"sat\":20}},\"curves\":{\"rgb\":[{\"x\":0,\"y\":0.20090987979541608},{\"x\":0.30134308128616094,\"y\":0.39016472892021115},{\"x\":1,\"y\":1}]},\"overlay\":{\"color\":\"#ffd6f0\",\"amount\":14,\"mode\":\"screen\"}},\"vignette\":{\"amount\":20,\"feather\":80,\"color\":\"#ffffff\"},\"preset\":\"dream\"}}"
         }
       ]
     }
@@ -1774,7 +1789,7 @@
   "type": "map",
   "version": "1.10",
   "width": 18,
-  "schemaVersion": 8,
+  "schemaVersion": 10,
   "entities": [
     {
       "id": "e41e2972-0204-45d2-885a-866dc195464a",
@@ -1808,19 +1823,32 @@
           "offsetY": 0,
           "isSolid": true
         },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
         "Event": {
           "states": [
             {
               "id": "5d1d60ed-c7fa-45b4-beed-1f77300d5540",
               "name": "State 1",
               "conditions": [],
-              "trigger": "interact",
               "graph": {
                 "nodes": [
                   {
                     "id": "0daf4c1b-1b27-43fb-82f6-1e9814490fdd",
-                    "type": "start",
-                    "params": {},
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
                     "out": {
                       "next": "270c6bff-d4a6-42e9-8fdc-455263a3d20a"
                     },
@@ -1854,18 +1882,15 @@
                 ],
                 "frames": []
               },
-              "faceOnInteract": true,
               "solid": null,
-              "appearance": {},
-              "blocks": true
+              "appearance": {}
             }
           ]
-        },
-        "Tag": {
-          "tag": "sign",
-          "color": "yellow"
         }
-      }
+      },
+      "groups": [
+        "sign"
+      ]
     },
     {
       "id": "43e2c100-7f19-4f02-a3b6-44e8027937d2",
@@ -1900,6 +1925,12 @@
           "offsetY": 0,
           "isSolid": true
         },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
         "Movement": {
           "controller": "wander",
           "speed": 100,
@@ -1913,13 +1944,20 @@
               "id": "e3af8826-dc4a-4fdb-ba2c-49a8baf17762",
               "name": "State 1",
               "conditions": [],
-              "trigger": "interact",
               "graph": {
                 "nodes": [
                   {
                     "id": "320bc422-176e-4914-a328-0e992c1b1493",
-                    "type": "start",
-                    "params": {},
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
                     "out": {
                       "next": "0a5af086-3e07-423b-93a1-93be6119d07d"
                     },
@@ -1986,10 +2024,8 @@
                 ],
                 "frames": []
               },
-              "faceOnInteract": true,
               "solid": null,
-              "appearance": {},
-              "blocks": true
+              "appearance": {}
             }
           ]
         }
