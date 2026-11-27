@@ -5,6 +5,9 @@ import { TransformComponent } from "../components/TransformComponent";
 import { ColliderComponent } from "../components/ColliderComponent";
 import { GridMovementComponent } from "../components/GridMovementComponent";
 import { PlatformComponent } from "../components/PlatformComponent";
+import { FreeMovementComponent } from "../components/FreeMovementComponent";
+import { MoveRouteComponent } from "../components/MoveRouteComponent";
+import { settingsStore } from "@/core/SettingsStore";
 import { platformCovers } from "./PlatformSystem";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { CollisionSystem } from "@/world/CollisionSystem";
@@ -165,12 +168,25 @@ export class SpatialSystem extends System {
     return { left: cx - collider.width / 2, right: cx + collider.width / 2, top: by - collider.height, bottom: by };
   }
 
-  /** Where another character's body is: where it stands, and while it steps, the tiles it steps from and to. */
-  private characterBoxes(world: World, entity: Entity, transform: TransformComponent): Box[] {
+  /**
+   * Where another character's body is: where it stands, and while it steps, the tile it steps to and (for a mover that
+   * steps tile by tile itself) the tile it steps from. A mover walking freely is tested every frame, so the body as it
+   * is now is enough behind it: it can walk right behind a character walking away, smoothly, instead of waiting for each
+   * of its steps to end.
+   */
+  private characterBoxes(world: World, entity: Entity, transform: TransformComponent, behindToo: boolean): Box[] {
     const boxes = [this.characterBox(world, entity, transform.x, transform.y)];
     const grid = world.getComponent(entity, GridMovementComponent);
-    if (grid?.isMoving) boxes.push(this.characterBox(world, entity, grid.startX, grid.startY), this.characterBox(world, entity, grid.targetX, grid.targetY));
+    if (grid?.isMoving) {
+      boxes.push(this.characterBox(world, entity, grid.targetX, grid.targetY));
+      if (behindToo) boxes.push(this.characterBox(world, entity, grid.startX, grid.startY));
+    }
     return boxes;
+  }
+
+  /** Whether `entity` walks freely this frame (continuous movement, not walking a move route): tested every frame. */
+  private walksFreely(world: World, entity: Entity): boolean {
+    return !settingsStore.tileBasedMovement && world.hasComponent(entity, FreeMovementComponent) && !world.getComponent(entity, MoveRouteComponent)?.active;
   }
 
   /**
@@ -191,10 +207,11 @@ export class SpatialSystem extends System {
     if (!world || !isCharacter(world, mover)) return undefined;
     const to = this.characterBox(world, mover, toX, toY);
     const from = fromX !== undefined && fromY !== undefined ? this.characterBox(world, mover, fromX, fromY) : null;
+    const behindToo = !this.walksFreely(world, mover);
     for (const [entity, transform, collider] of world.view(TransformComponent, ColliderComponent)) {
       if (entity === mover || !collider.isSolid) continue;
       let boxes: Box[];
-      if (isCharacter(world, entity)) boxes = this.characterBoxes(world, entity, transform);
+      if (isCharacter(world, entity)) boxes = this.characterBoxes(world, entity, transform, behindToo);
       else if (objects && collider.shape !== "polygon" && !world.hasComponent(entity, PlatformComponent)) boxes = [this.colliderBox(transform, collider)];
       else continue;
       for (const box of boxes) {

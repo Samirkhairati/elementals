@@ -464,6 +464,41 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
     expect(grid.isMoving).toBe(false);
   });
 
+  for (const [name, start, v, dir, axis] of [
+    ['walking away to the right', [-2, 0], [1, 0], Direction.RIGHT, 'x'],
+    ['walking up, away from the player below it', [0, 2], [0, -1], Direction.UP, 'y'],
+  ] as const) {
+    it(`walking freely right behind an NPC ${name}: the player keeps up smoothly, a tile behind its body`, () => {
+      const { world, npc, t, free } = scene();
+      settingsStore.tileBasedMovement = false;
+      npc.grid.speed = 64; // slower than the player
+      t.x = px(10 + start[0]);
+      t.y = py(10 + start[1]);
+      free.vx = v[0];
+      free.vy = v[1];
+      free.direction = dir;
+      const at = () => (axis === 'x' ? t.x : t.y);
+      const npcAt = () => (axis === 'x' ? npc.t.x : npc.t.y);
+      let still = 0;
+      let longestStill = 0;
+      let last = at();
+      for (let i = 0; i < 240; i++) {
+        npc.grid.pendingDirection = dir;
+        npc.grid.holdDuration = 1000;
+        world.update(16);
+        const gap = Math.abs(npcAt() - at());
+        expect(gap).toBeGreaterThanOrEqual(TS - 0.01); // never into its body
+        if (i > 60) {
+          still = Math.abs(at() - last) < 0.01 ? still + 1 : 0;
+          longestStill = Math.max(longestStill, still);
+          expect(gap).toBeLessThan(TS + 2); // right behind it, not a tile further back
+        }
+        last = at();
+      }
+      expect(longestStill).toBeLessThanOrEqual(1); // never waits for a step to end
+    });
+  }
+
   it('an NPC never steps onto a player standing between tiles', () => {
     const { world, npc, t } = scene();
     settingsStore.tileBasedMovement = false;
