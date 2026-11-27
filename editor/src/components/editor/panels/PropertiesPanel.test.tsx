@@ -123,11 +123,17 @@ describe('PropertiesPanel', () => {
   })
 
   it('a component node shows the entity it belongs to', () => {
-    const tree = [elder({ Event: createDefaultEventProps() })]
+    const tree = [elder({ Sprite: { asset: 'characters/elder' } })]
     const { select, map } = setup(tree)
-    const event = (map().nodes[0] as any).children.find((c: SceneNode) => c.type === 'event')
-    select(event.id)
+    const sprite = (map().nodes[0] as any).children.find((c: SceneNode) => c.type === 'animatedSprite')
+    select(sprite.id)
     expect(screen.getByLabelText('Node name')).toHaveValue('Elder')
+  })
+
+  it('a selection that pointed at a removed component node (a stale id) shows nothing, never crashes', () => {
+    const { select } = setup([elder()])
+    select('e1:event')
+    expect(screen.getByText(/Select a node in the Scene panel/)).toBeInTheDocument()
   })
 
   it('Add component lists what the entity lacks and adds it', async () => {
@@ -137,7 +143,69 @@ describe('PropertiesPanel', () => {
     expect(screen.queryByRole('menuitem', { name: 'Add Transform' })).toBeNull()
     expect(screen.queryByRole('menuitem', { name: 'Add Tag' })).toBeNull()
     fireEvent.click(screen.getByRole('menuitem', { name: 'Add Event' }))
-    expect(node('e1').children.some((c: SceneNode) => c.type === 'event')).toBe(true)
+    expect(node('e1').components.Event).toBeTruthy()
+    expect(node('e1').children.some((c: SceneNode) => (c.type as string) === 'event')).toBe(false)
+  })
+
+  async function addComponent(name: string) {
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Add component' }), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole('menuitem', { name }))
+  }
+
+  it('an entity gets Movement, Sight and Event in its own components, and loses them again with the remove button', async () => {
+    const { node } = setup([elder()], 'e1')
+    await addComponent('Add Movement')
+    await addComponent('Add Sight')
+    await addComponent('Add Event')
+    expect(node('e1').children).toEqual([])
+    expect(Object.keys(node('e1').components).sort()).toEqual(['Event', 'Movement', 'Sight', 'Transform'])
+    expect(screen.getAllByTestId(/^component-card-/).map((c) => c.dataset.testid)).toEqual(['component-card-Movement', 'component-card-Sight', 'component-card-Event'])
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Sight' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Movement' }))
+    expect(Object.keys(node('e1').components).sort()).toEqual(['Event', 'Transform'])
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Event' }))
+    expect(node('e1').type).toBe('entity') // taking the last one away leaves the entity as it is
+    expect(Object.keys(node('e1').components)).toEqual(['Transform'])
+  })
+
+  it('a plain Node shows the Components section; giving it Movement, Sight or an Event makes it an entity, keeping its anchor and children', async () => {
+    const { node } = setup([makeGroup('g', [makePicture('p')], { name: 'Guard', x: 48, y: 64, rotation: 90 })], 'g')
+    expect(screen.getByTestId('components-section')).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Add Transform' })).toBeNull()
+    await addComponent('Add Movement')
+    expect(node('g')).toMatchObject({ type: 'entity', name: 'Guard', x: 48, y: 64, rotation: 90, components: { Movement: expect.any(Object), Transform: { x: 48, y: 64 } } })
+    expect(node('g').children.map((c: SceneNode) => c.id)).toEqual(['p'])
+    await addComponent('Add Sight')
+    expect(node('g').components.Sight).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Movement' }))
+    expect(node('g').components.Movement).toBeUndefined()
+  })
+
+  it('a plain Node gets an Event the same way', async () => {
+    const { node } = setup([makeGroup('g', [], { name: 'Door' })], 'g')
+    await addComponent('Add Event')
+    expect(node('g')).toMatchObject({ type: 'entity', components: { Event: expect.any(Object) } })
+  })
+
+  it('YSort is offered on a Node and on an entity as a card (what it does is in its info tip), and the remove button turns it off; it never makes a Node an entity', async () => {
+    const { node } = setup([makeGroup('g', [makePicture('p')], { name: 'Trees' }), elder()], 'g')
+    await addComponent('Add YSort')
+    expect(node('g')).toMatchObject({ type: 'group', ySort: true })
+    expect(node('g').children.map((c: SceneNode) => c.type)).toEqual(['picture'])
+    expect(screen.getByTestId('ysort-card')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove YSort' })).toBeInTheDocument()
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Add component' }), { button: 0, ctrlKey: false })
+    expect(screen.queryByRole('menuitem', { name: 'Add YSort' })).toBeNull() // one is enough
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'Remove YSort' }))
+    expect(node('g')).not.toHaveProperty('ySort')
+    expect(screen.queryByTestId('ysort-card')).toBeNull()
+  })
+
+  it('an entity can y-sort too', async () => {
+    const { node } = setup([elder()], 'e1')
+    await addComponent('Add YSort')
+    expect(node('e1')).toMatchObject({ type: 'entity', ySort: true })
   })
 
   it("a Node's drawing fields: opacity 1 is the default and is not stored, pick as one", () => {
@@ -161,9 +229,9 @@ describe('PropertiesPanel', () => {
 
     fireEvent.pointerDown(within(card).getByRole('button', { name: 'Connect body_entered' }), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Lamp' }))
-    const states = (node('lamp').children as SceneNode[]).find((c) => c.type === 'event') as any
+    const event = node('lamp').components.Event as { states: any[] }
     // a new state that starts from an On Signal node listening to the pad
-    expect(signalNodesOf(states.props.states.at(-1))[0].params).toMatchObject({ signal: 'body_entered', from: 'pad' })
+    expect(signalNodesOf(event.states.at(-1))[0].params).toMatchObject({ signal: 'body_entered', from: 'pad' })
     expect(open).toHaveBeenCalledWith('lamp', 60)
     // the connection is listed under the signal
     expect(within(screen.getByTestId('signal-body_entered')).getByText(/Lamp ›/)).toBeInTheDocument()

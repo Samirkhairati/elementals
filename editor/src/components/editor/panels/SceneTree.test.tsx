@@ -58,10 +58,10 @@ afterEach(() => {
 describe('SceneTree: what it lists', () => {
   it('lists the tree top first (the top row draws on top), a container\'s children under it, indented', () => {
     setup()
-    // an entity lists its component nodes (the Elder's Event)
-    expect(order()).toEqual(['trees', 'pine', 'oak', 'town', 'roofs', 'npc', 'npc:event', 'ground', 'deco'])
+    // an entity lists only what draws or has a shape: the Elder's Event is a component in the Properties panel, no row
+    expect(order()).toEqual(['trees', 'pine', 'oak', 'town', 'roofs', 'npc', 'ground', 'deco'])
     // under the map's own row: the map's nodes one step in, each level one more
-    expect(row('npc:event').style.paddingLeft).toBe('52px')
+    expect(row('npc').style.paddingLeft).toBe('36px')
     expect(row('pine').style.paddingLeft).toBe('36px')
     expect(row('trees').style.paddingLeft).toBe('20px')
   })
@@ -143,7 +143,7 @@ describe('SceneTree: selection', () => {
     fireEvent.click(row('deco'), { metaKey: true })
     expect(view().ids).toEqual(['ground'])
     fireEvent.click(row('town'), { shiftKey: true })
-    expect([...view().ids].sort()).toEqual(['ground', 'npc', 'npc:event', 'roofs', 'town'].sort())
+    expect([...view().ids].sort()).toEqual(['ground', 'npc', 'roofs', 'town'].sort())
   })
 
   it('clicking the only selected layer again deselects it; a picture stays picked', () => {
@@ -239,7 +239,7 @@ describe('SceneTree: eye, lock and rename', () => {
 })
 
 describe('SceneTree: menus', () => {
-  it('Add Child Node makes the node inside the row; a YSort is a child a Node has at most one of', () => {
+  it('Add Child Node makes the node inside the row; YSort, Movement, Sight and Event are not nodes to add (the Properties panel has them)', () => {
     const { node } = setup()
     menu('town')
     fireEvent.click(item(/Add Child Node/))
@@ -247,12 +247,7 @@ describe('SceneTree: menus', () => {
     expect(node('town').children.map((c: SceneNode) => c.type)).toEqual(['entity', 'tile', 'tile'])
     menu('town')
     fireEvent.click(item(/Add Child Node/))
-    fireEvent.click(item(/^YSort/))
-    expect(node('town').type).toBe('group')
-    expect(node('town').children.map((c: SceneNode) => c.type)).toContain('ySort')
-    menu('town')
-    fireEvent.click(item(/Add Child Node/))
-    expect(item(/^YSort/)).toHaveAttribute('data-disabled')
+    for (const gone of [/^YSort/, /^Wander/, /^Patrol/, /^Follow/, /^Platform/, /^Mover/, /^PlayerController/, /^Sight/, /^Event/]) expect(screen.queryByRole('menuitem', { name: gone })).toBeNull()
   })
 
   it('a row menu holds only what acts on nodes: no old Entity submenu, Add Sprite, Hide / Lock or y-sort entries', () => {
@@ -283,11 +278,11 @@ describe('SceneTree: menus', () => {
     expect(screen.queryByTestId('add-node-picture')).toBeNull()
   })
 
-  it('an entity\'s Add Child Node lists its components, the ones it has greyed out, and what any Node holds', () => {
+  it('an entity\'s Add Child Node lists its shaped components and what any Node holds', () => {
     setup()
     menu('npc')
     fireEvent.click(item(/Add Child Node/))
-    expect(screen.getByTestId('add-node-event')).toHaveAttribute('data-disabled')
+    expect(screen.queryByTestId('add-node-event')).toBeNull()
     expect(screen.getByTestId('add-node-animatedSprite')).not.toHaveAttribute('data-disabled')
     expect(screen.getByTestId('add-node-area')).toBeInTheDocument()
     expect(screen.getByTestId('add-node-group')).toBeInTheDocument() // it is a Node
@@ -342,7 +337,7 @@ describe('SceneTree: menus', () => {
     }
     const asked = setConfirmDialog.mock.calls[0][0] as unknown as { title: string; description: string; action: () => void }
     expect(asked.title).toBe('Delete Node')
-    expect(asked.description).toMatch(/the 3 nodes inside it/) // the Elder, its Event and the roofs
+    expect(asked.description).toMatch(/the 2 nodes inside it/) // the Elder and the roofs
     expect(node('town')).toBeDefined()
     act(() => asked.action())
     expect(node('town')).toBeUndefined()
@@ -352,19 +347,15 @@ describe('SceneTree: menus', () => {
     expect(node('oak')).toBeUndefined()
   })
 
-  it('a sprite\'s menu places more copies; a YSort child sorts what is in its Node, and hiding it turns that off', () => {
+  it('a sprite\'s menu places more copies; a Node with ySort on shows the badge on what is inside', () => {
     const placeMultiple = vi.fn()
-    const { node } = setup(town(), { extra: { placeMultiple } })
+    const sorted = town().map((n) => (n.id === 'trees' ? ({ ...n, ySort: true } as SceneNode) : n))
+    setup(sorted, { extra: { placeMultiple } })
     menu('oak')
     fireEvent.click(item(/Place more copies/))
     expect(placeMultiple).toHaveBeenCalledWith('trees', 'oak')
-    menu('trees')
-    fireEvent.click(item(/Add Child Node/))
-    fireEvent.click(item(/^YSort/))
     expect(within(row('oak')).getByTestId('ysort-badge')).toBeInTheDocument() // what is inside sorts
-    const ySort = (node('trees').children as SceneNode[]).find((c) => c.type === 'ySort')!
-    fireEvent.click(within(row(ySort.id)).getByRole('button', { name: /^Hide/ }))
-    expect(within(row('oak')).queryByTestId('ysort-badge')).toBeNull()
+    expect(within(row('town')).queryByTestId('ysort-badge')).toBeNull()
   })
 
   it('Add Child Node › Sprite on a Node selects it and asks the Images panel for its picture browser', () => {

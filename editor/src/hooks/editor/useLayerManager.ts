@@ -2,6 +2,7 @@
 // grouping and moving nodes, and the tile-painting state. The pictures of image layers are `useImageItems`, composed here
 // so the editor sees one manager. Every change goes through the tree's `commit`.
 
+import { typedNodes } from '../../../../shared/sceneTreeMigrate'
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { snapshot, useEditorClipboard } from '@/store/editorClipboard'
 import type { TileSelection, ActiveTool, PaintMode, DebugInfo } from '@/types/editor'
@@ -346,7 +347,8 @@ export function useLayerManager(tree: SceneTreeApi) {
       let ids: string[] = []
       commit(
         (prev) => {
-          const result = pasteCopies(prev, content.nodes, targetId, newId, { at })
+          // Copies from before schema 12 (component nodes) are brought up to date as a loaded map's nodes are.
+          const result = pasteCopies(prev, typedNodes(content.nodes), targetId, newId, { at })
           ids = result.ids
           return result.nodes
         },

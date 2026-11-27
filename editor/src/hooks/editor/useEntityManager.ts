@@ -11,7 +11,7 @@ import { withCharacterDepth } from '@/lib/entityDepth'
 import { addEntity, deleteNodes, duplicateNodes, patchNode, renameNode, setVisible } from '@/lib/sceneOps'
 import { entityView, sceneIndex } from '@/lib/sceneIndex'
 import { pruneSelection } from '@/lib/sceneSelection'
-import { updateNode, type EntityNode, type SceneNode } from '../../../../shared/sceneTree'
+import { entityFromGroup, updateNode, type EntityNode, type SceneNode } from '../../../../shared/sceneTree'
 import { entityNodeFrom, entityWithComponents, type ComponentBag } from '../../../../shared/sceneEntity'
 import { useStableArray } from '@/hooks/useShallowStable'
 import type { SceneTreeApi } from './useSceneTree'
@@ -49,17 +49,19 @@ export function useEntityManager(tree: SceneTreeApi) {
   )
 
   /**
-   * Applies `fn` to one entity, as its view (all its components in `components`); what changed goes back into the node
-   * and its component nodes (shared/sceneEntity.ts).
+   * Applies `fn` to one entity (or plain Node), as its view (all its components in `components`); what changed goes back into the node
+   * and its shape nodes (shared/sceneEntity.ts).
    */
   const editEntity = useCallback(
     (id: string, fn: (entity: EntityData) => EntityData) => {
       commit((prev) =>
         updateNode(prev, id, (n) => {
-          if (n.type !== 'entity') return n
-          const view = entityView(n) as unknown as EntityData
+          if (n.type !== 'entity' && n.type !== 'group') return n
+          // A plain Node given a component becomes an entity (as `promoteNodes` does for one given a component node).
+          const entity = n.type === 'group' ? entityFromGroup(n) : n
+          const view = entityView(entity) as unknown as EntityData
           const next = fn(view)
-          return next === view ? n : applyEntityView(prev, n, next)
+          return next === view ? n : applyEntityView(prev, entity, next)
         })
       )
     },

@@ -341,12 +341,12 @@ describe('useLayerManager: groups of pictures and y-sort', () => {
     expect(result.current.tree.index.byId.get('b')!.ancestors.map((a) => a.id)).toEqual(['I1'])
   })
 
-  it('y-sort on gives a Node a YSort child and off takes it away; sprites have no y-sort of their own', () => {
+  it('y-sort on sets the Node\'s ySort field and off takes it away; sprites have no y-sort of their own', () => {
     const { result } = grouped()
     act(() => result.current.layers.setNodeYSort('I1', true))
     expect(imageLayer(result).type).toBe('group')
     expect(sortsBelow(imageLayer(result))).toBe(true)
-    expect(imageLayer(result).children.filter((n) => n.type === 'ySort')).toHaveLength(1)
+    expect(imageLayer(result)).toMatchObject({ ySort: true })
     act(() => result.current.layers.setNodesYSort(['b', 'g'], true))
     const g = imageLayer(result).children.find((n) => n.id === 'g')!
     expect(g.type).toBe('group')
@@ -354,7 +354,7 @@ describe('useLayerManager: groups of pictures and y-sort', () => {
     expect(picturesOf(imageLayer(result)).find((i: PictureNode) => i.id === 'b')).not.toHaveProperty('ySort')
     act(() => result.current.layers.setNodeYSort('I1', undefined))
     expect(sortsBelow(imageLayer(result))).toBe(false)
-    expect(imageLayer(result).children.some((n) => n.type === 'ySort')).toBe(false)
+    expect(imageLayer(result)).not.toHaveProperty('ySort')
   })
 
 })

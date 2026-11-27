@@ -75,10 +75,10 @@ export function TilesetsPanel({
     )
   }
 
-  if (activeLayerType === 'group' || activeLayerType === 'ySort') {
+  if (activeLayerType === 'group') {
     return (
       <div className="ed-empty">
-        <p>{activeLayerType === 'ySort' ? 'YSort' : 'Node'}: no tiles to paint</p>
+        <p>Node: no tiles to paint</p>
         <p>Add a TileMap child to paint, or a Sprite (Add Child Node › Sprite in the Scene panel).</p>
       </div>
     )
