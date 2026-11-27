@@ -8,30 +8,35 @@ import type { ActiveTool } from '@/types/editor'
 import { isCellLayer } from '../../../shared/sceneTree'
 import { entityOf, nodeOf, type SceneIndex } from './sceneIndex'
 
-/** The kind of thing the tools work on: a tile layer, a collision layer, an entity's polygon collider, or nodes. */
-export type ToolContext = 'tiles' | 'collision' | 'shape' | 'node'
+/**
+ * The kind of thing the tools work on: a tile layer, a collision layer (or an entity's Area), an entity's StaticBody (one
+ * shape, no tiles), an entity's polygon collider, or nodes.
+ */
+export type ToolContext = 'tiles' | 'collision' | 'body' | 'shape' | 'node'
 
 /** The tools each context offers, in toolbar order. */
 export const CONTEXT_TOOLS: Record<ToolContext, readonly ActiveTool[]> = {
   tiles: ['brush', 'eraser', 'rectangle', 'bucket', 'picker', 'hand'],
-  collision: ['move', 'points', 'pen', 'rectShape', 'brush', 'eraser', 'rectangle', 'bucket', 'hand'],
+  collision: ['move', 'resize', 'points', 'pen', 'rectShape', 'brush', 'eraser', 'rectangle', 'bucket', 'hand'],
+  body: ['move', 'resize', 'points', 'pen', 'rectShape', 'hand'],
   shape: ['move', 'points', 'pen', 'hand'],
   node: ['move', 'anchor', 'hand'],
 }
 
 /** The tool a context starts with: selecting a collision layer never starts painting by itself. */
-export const DEFAULT_TOOLS: Readonly<Record<ToolContext, ActiveTool>> = { tiles: 'brush', collision: 'move', shape: 'pen', node: 'move' }
+export const DEFAULT_TOOLS: Readonly<Record<ToolContext, ActiveTool>> = { tiles: 'brush', collision: 'move', body: 'move', shape: 'pen', node: 'move' }
 
 /** What the toolbar says about each context (the label of its tool group). */
 export const CONTEXT_LABELS: Record<ToolContext, string> = {
   tiles: 'Tile tools',
   collision: 'Collision tools',
+  body: 'StaticBody tools',
   shape: 'Collider tools',
   node: 'Node tools',
 }
 
 const PAINT_TOOLS: ReadonlySet<ActiveTool> = new Set(['brush', 'eraser', 'rectangle', 'bucket'])
-const SHAPE_TOOLS: ReadonlySet<ActiveTool> = new Set(['move', 'points', 'pen', 'rectShape'])
+const SHAPE_TOOLS: ReadonlySet<ActiveTool> = new Set(['move', 'resize', 'points', 'pen', 'rectShape'])
 
 /** Tools that write tiles into the active layer. */
 export const isPaintTool = (tool: ActiveTool): boolean => PAINT_TOOLS.has(tool)
@@ -47,8 +52,10 @@ export const usesPaintMode = (tool: ActiveTool): boolean => tool === 'brush' || 
  */
 export function toolContextOf(index: SceneIndex, primaryId: string | null, activeLayerId: string | null, colliderEditing: boolean): ToolContext {
   if (colliderEditing) return 'shape'
-  // An entity's Area is edited with the collision tools, like a StaticBody.
-  if (nodeOf(index, activeLayerId)?.type === 'area') return 'collision'
+  // An entity's Area is edited with the collision tools, like the map's StaticBody; its own StaticBody with the shape ones.
+  const target = nodeOf(index, activeLayerId)?.type
+  if (target === 'area') return 'collision'
+  if (target === 'body') return 'body'
   const primary = nodeOf(index, primaryId)
   if (primary && (primary.type === 'look' || entityOf(index, primary.id))) return 'node'
   const layer = nodeOf(index, activeLayerId)
@@ -107,6 +114,7 @@ export const TOOL_INFO: Record<ActiveTool, ToolInfo> = {
   move: { label: 'Move', shortcut: 'tool.move', hint: 'Pick and drag what you click (Shift: keep to one axis); arrow keys move the picked thing (Shift: further)' },
   anchor: { label: 'Move anchor', shortcut: 'tool.anchor', hint: 'Drag a Node or entity anchor without moving what it holds (the same as Alt + drag)' },
   pen: { label: 'Pen', shortcut: 'tool.pen', hint: 'Draw a shape: click to add points, click the first point to close it, double-click or Enter to end a line' },
+  resize: { label: 'Resize', shortcut: 'tool.resize', hint: 'Drag a handle of the picked rectangle shape to move its edges (the magnet puts them on grid lines); other shapes only show their box' },
   points: { label: 'Edit points', shortcut: 'tool.points', hint: 'Drag a point to move it, Alt+click a point to remove it, double-click an edge to add one' },
   rectShape: { label: 'Rectangle shape', shortcut: 'tool.rectShape', hint: 'Drag to draw a rectangle shape (Shift: a square; the magnet puts its corners on grid lines)' },
   brush: { label: 'Brush', shortcut: 'tool.brush', hint: 'Paint the picked tiles' },

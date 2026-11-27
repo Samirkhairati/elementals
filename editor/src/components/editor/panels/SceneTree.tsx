@@ -871,8 +871,8 @@ export function SceneTree() {
       onClick: (e, node) => {
         e.stopPropagation()
         if (node.type === 'collisionTiles' || node.type === 'collisionShape') {
-          // A collision item picks its StaticBody (or entity Area) and becomes the item the Collision panel paints into / edits.
-          const owner = sceneIndex(nodesRef.current).byId.get(node.id)?.ancestors.findLast((a) => a.type === 'collision' || a.type === 'area')
+          // A collision item picks its StaticBody (or an entity's Area or StaticBody) and becomes the item the Collision panel paints into / edits.
+          const owner = sceneIndex(nodesRef.current).byId.get(node.id)?.ancestors.findLast((a) => a.type === 'collision' || a.type === 'area' || a.type === 'body')
           if (owner) selectNode(owner.id)
           pickCollisionItem(
             node.type === 'collisionTiles'

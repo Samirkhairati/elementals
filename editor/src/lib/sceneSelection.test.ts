@@ -123,6 +123,17 @@ describe('viewOf', () => {
     expect(onGroup).toMatchObject({ primaryId: 'wall', selectedImageId: 'left', openImageGroupId: 'wall' })
   })
 
+  it("an entity's StaticBody (or its shape) is the active collision target, not the entity", () => {
+    const shape = { id: 'bs', type: 'collisionShape', name: '', points: [], closed: true, box: { width: 32, height: 32, offsetX: 0, offsetY: 0 } }
+    const door = { ...makeEntity('door'), children: [{ id: 'body', type: 'body', name: 'StaticBody', children: [shape] }] } as SceneNode
+    const idx = sceneIndex([makeGroup('town', [door])])
+    for (const id of ['body', 'bs']) {
+      const view = viewOf(selectNode(NO_SELECTION, idx, id), idx)
+      expect(view).toMatchObject({ activeLayerId: 'body', selectedEntityId: null })
+    }
+    expect(viewOf(selectNode(NO_SELECTION, idx, 'door'), idx).selectedEntityId).toBe('door')
+  })
+
   it('sameView compares by value', () => {
     const idx = index()
     const a = viewOf(selectNode(NO_SELECTION, idx, 'oak'), idx)

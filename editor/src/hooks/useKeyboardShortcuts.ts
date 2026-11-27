@@ -30,6 +30,7 @@ export function useKeyboardShortcuts({ handleUndo, handleRedo, setActiveTool, ha
     'tool.anchor': () => setActiveTool('anchor'),
     'tool.hand': () => setActiveTool('hand'),
     'tool.pen': () => setActiveTool('pen'),
+    'tool.resize': () => setActiveTool('resize'),
     'tool.points': () => setActiveTool('points'),
     'tool.rectShape': () => setActiveTool('rectShape'),
     'tool.picker': () => setActiveTool('picker'),

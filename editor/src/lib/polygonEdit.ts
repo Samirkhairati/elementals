@@ -139,3 +139,38 @@ export function polygonColliderBox(points: readonly ShapePoint[]): { width: numb
 }
 
 export const newShapeId = (): string => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`)
+
+// ── the Resize tool ───────────────────────────────────────────────────────────────────────────────
+
+/** The box around a shape's points (map space: left, top, width, height), or null for a shape without points. */
+export function shapeBounds(shape: Pick<CollisionShape, 'points'>): { x: number; y: number; w: number; h: number } | null {
+  if (shape.points.length === 0) return null
+  const xs = shape.points.map((p) => p.x)
+  const ys = shape.points.map((p) => p.y)
+  const x = Math.min(...xs)
+  const y = Math.min(...ys)
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
+}
+
+/** A closed shape of four points whose edges are all horizontal or vertical (what + Rect draws): its box, else null. */
+export function shapeRect(shape: Pick<CollisionShape, 'points' | 'closed'>): { x: number; y: number; w: number; h: number } | null {
+  const pts = shape.points
+  if (!shape.closed || pts.length !== 4) return null
+  if (new Set(pts.map((p) => p.x)).size !== 2 || new Set(pts.map((p) => p.y)).size !== 2) return null
+  for (let i = 0; i < 4; i++) {
+    const a = pts[i]
+    const b = pts[(i + 1) % 4]
+    if (a.x !== b.x && a.y !== b.y) return null
+  }
+  return shapeBounds(shape)
+}
+
+/** A rectangle shape fitted to `to`: each corner keeps the side it was on (the point order and ids stay). */
+export function resizeRectShape<T extends Pick<CollisionShape, 'points' | 'closed'>>(shape: T, to: { x: number; y: number; w: number; h: number }): T {
+  const from = shapeRect(shape)
+  if (!from) return shape
+  return {
+    ...shape,
+    points: shape.points.map((p) => ({ ...p, x: p.x === from.x ? to.x : to.x + to.w, y: p.y === from.y ? to.y : to.y + to.h })),
+  }
+}

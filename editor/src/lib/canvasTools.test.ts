@@ -15,6 +15,18 @@ const nodes = [
     children: [
       { id: 'pic', type: 'picture', name: 'House', graphicId: 'house.png', x: 0, y: 0, children: [] },
       { id: 'npc', type: 'entity', name: 'NPC', components: {}, children: [] },
+      {
+        id: 'door',
+        type: 'entity',
+        name: 'Door',
+        x: 16,
+        y: 32,
+        components: {},
+        children: [
+          { id: 'body', type: 'body', name: 'StaticBody', children: [{ id: 'bshape', type: 'collisionShape', name: '', points: [], closed: true, box: { width: 32, height: 32, offsetX: 0, offsetY: 0 } }] },
+          { id: 'area', type: 'area', name: 'Area', children: [] },
+        ],
+      },
     ],
   },
 ] as unknown as SceneNode[]
@@ -33,6 +45,15 @@ describe('toolContextOf', () => {
     // An entity keeps the last layer as the active one: its tools are still the node tools.
     expect(toolContextOf(index, 'npc', 'tiles', false)).toBe('node')
     expect(toolContextOf(index, null, null, false)).toBe('node')
+  })
+
+  it("an entity's StaticBody gets the StaticBody tools (with Resize, no painting), its Area the collision tools", () => {
+    expect(toolContextOf(index, 'body', 'body', false)).toBe('body')
+    expect(toolContextOf(index, 'bshape', 'body', false)).toBe('body')
+    expect(toolContextOf(index, 'area', 'area', false)).toBe('collision')
+    expect(CONTEXT_TOOLS.body).toContain('resize')
+    expect(CONTEXT_TOOLS.body.some(isPaintTool)).toBe(false)
+    expect(isShapeTool('resize')).toBe(true)
   })
 
   it('a polygon collider drawn on the map wins', () => {

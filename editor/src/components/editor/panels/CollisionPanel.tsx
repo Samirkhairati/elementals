@@ -34,16 +34,19 @@ export function CollisionItemIcon({ item, className, area = false }: { item: Pic
 
 /**
  * Picks an item of the list. The collision tool follows when it cannot work on the item: a tiles item keeps a paint tool
- * (painting goes into it) or Move, a shape keeps Move or Edit points; anything else becomes Move.
+ * (painting goes into it) or Move, a shape keeps Move, Resize or Edit points; anything else becomes Move.
  */
 export function pickCollisionItem(item: CollisionItem | null): void {
   polygonEditStore.set({ selectedShapeId: item?.id ?? null })
   if (!item) return
-  const tool = canvasToolStore.get().collision
-  // An empty shape (just added, nothing drawn yet) keeps the Pen or Rectangle shape: the drawing fills it.
-  const drawTool = tool === 'pen' || tool === 'rectShape'
-  const fits = item.kind === 'tiles' ? isPaintTool(tool) || tool === 'move' : tool === 'move' || tool === 'points' || (item.count === 0 && drawTool)
-  if (!fits) canvasToolStore.set('collision', 'move')
+  // The collision tools and an entity's StaticBody tools (the item may be in either).
+  for (const context of ['collision', 'body'] as const) {
+    const tool = canvasToolStore.get()[context]
+    // An empty shape (just added, nothing drawn yet) keeps the Pen or Rectangle shape: the drawing fills it.
+    const drawTool = tool === 'pen' || tool === 'rectShape'
+    const fits = item.kind === 'tiles' ? isPaintTool(tool) || tool === 'move' : tool === 'move' || tool === 'resize' || tool === 'points' || (item.count === 0 && drawTool)
+    if (!fits) canvasToolStore.set(context, 'move')
+  }
 }
 
 /**
@@ -61,6 +64,9 @@ export function CollisionPanel() {
   const layer = collisionTargetOf(index, activeLayerId, mapWidth)
   if (!layer) return <div className="ed-empty">Select a collision layer</div>
   const isArea = index.byId.get(layer.id)?.node.type === 'area'
+  // An entity's own StaticBody: one shape, no painted tiles.
+  const isBody = index.byId.get(layer.id)?.node.type === 'body'
+  const tools = isBody ? 'body' : 'collision'
 
   const items = collisionItemsOf(layer)
   const picked = items.find((i) => i.id === selectedShapeId) ?? null
@@ -80,11 +86,11 @@ export function CollisionPanel() {
   }
   const addShape = () => {
     keepEmpty()
-    canvasToolStore.set('collision', 'pen')
+    canvasToolStore.set(tools, 'pen')
   }
   const addRect = () => {
     keepEmpty()
-    canvasToolStore.set('collision', 'rectShape')
+    canvasToolStore.set(tools, 'rectShape')
   }
   const remove = (item: CollisionItem) => {
     deleteNodes([item.id])
@@ -104,6 +110,8 @@ export function CollisionPanel() {
             : 'Pen: click on the map to draw a shape'
           : activeTool === 'rectShape'
             ? 'Rectangle shape: drag on the map to draw one'
+            : activeTool === 'resize'
+            ? 'Resize: drag a handle of the rectangle shape'
             : activeTool === 'points'
             ? 'Edit points: drag a point of a shape'
             : isShapeTool(activeTool)
@@ -116,10 +124,16 @@ export function CollisionPanel() {
     <div className="flex w-full flex-col gap-3 text-left" data-testid="collision-panel">
       <Card
         caps
-        title={<span title={`${isArea ? 'Area' : 'Collision'} · ${layer.name}`}>{isArea ? 'Area' : 'Collision'} · {layer.name}</span>}
-        infoLabel={isArea ? 'How Areas work' : 'How collision layers work'}
+        title={<span title={`${isArea ? 'Area' : isBody ? 'StaticBody' : 'Collision'} · ${layer.name}`}>{isArea ? 'Area' : isBody ? 'StaticBody' : 'Collision'} · {layer.name}</span>}
+        infoLabel={isArea ? 'How Areas work' : isBody ? 'How a StaticBody works' : 'How collision layers work'}
         info={
-          isArea ? (
+          isBody ? (
+            <>
+              A StaticBody makes its entity solid: nothing walks through its CollisionShape, and walking into it fires On
+              Bump. It holds one shape and moves with the entity. Move drags the shape, Resize drags the edges of a
+              rectangle, Edit points moves points, and Pen or Rectangle shape draw a new shape in place of the old one.
+            </>
+          ) : isArea ? (
             <>
               An Area is where its entity&apos;s events trigger and where its signals (body entered / exited) come from;
               it never blocks movement. Its items are sets of painted tiles and single shapes, drawn light blue, and they
@@ -145,10 +159,12 @@ export function CollisionPanel() {
       >
         <div className="flex items-center gap-2">
           <div className="flex-1" />
-          <EdButton size="sm" disabled={locked} onClick={addTiles} title="A new set of painted tiles: paint on the map to fill it" aria-label="New tiles item">
-            <Plus /> Tiles
-          </EdButton>
-          <EdButton size="sm" disabled={locked} onClick={addShape} title="Draw a new polygon or line on the map" aria-label="New shape">
+          {!isBody && (
+            <EdButton size="sm" disabled={locked} onClick={addTiles} title="A new set of painted tiles: paint on the map to fill it" aria-label="New tiles item">
+              <Plus /> Tiles
+            </EdButton>
+          )}
+          <EdButton size="sm" disabled={locked} onClick={addShape} title={isBody ? 'Draw a polygon or line on the map in place of the shape' : 'Draw a new polygon or line on the map'} aria-label="New shape">
             <Plus /> Shape
           </EdButton>
           <EdButton size="sm" disabled={locked} onClick={addRect} title="Drag a new rectangle on the map" aria-label="New rectangle">

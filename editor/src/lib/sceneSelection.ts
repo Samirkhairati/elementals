@@ -57,12 +57,16 @@ export function expandPictureClick(index: SceneIndex, pictureId: string, openGro
   return holding ? pictureIdsBelow(holding) : [pictureId]
 }
 
-/** The Area a node is or sits in (an Area's tiles item or shape), when it belongs to an entity. */
+/**
+ * The Area or StaticBody a node is or sits in (its tiles item or shape), when it belongs to an entity: the collision
+ * tools edit it like the map's StaticBody.
+ */
 export function areaAt(index: SceneIndex, id: string | null | undefined): string | undefined {
   const entry = id ? index.byId.get(id) : undefined
   if (!entry) return undefined
-  const area = entry.node.type === 'area' ? entry.node : entry.ancestors[entry.ancestors.length - 1]
-  if (area?.type !== 'area') return undefined
+  const isHost = (t: string | undefined) => t === 'area' || t === 'body'
+  const area = isHost(entry.node.type) ? entry.node : entry.ancestors[entry.ancestors.length - 1]
+  if (!isHost(area?.type)) return undefined
   return index.byId.get(area.id)?.ancestors.at(-1)?.type === 'entity' ? area.id : undefined
 }
 
@@ -159,7 +163,8 @@ export function viewOf(sel: SceneSelection, index: SceneIndex): SelectionView {
   const primary = sel.primary && index.byId.has(sel.primary) ? sel.primary : null
   const primaryNode = nodeOf(index, primary)
   let activeLayerId: string | null = null
-  // An Area (or one of its items) is worked on like a StaticBody: it is the active "layer" of the collision tools.
+  // An entity's Area or StaticBody (or one of its items) is worked on like the map's StaticBody: it is the active "layer"
+  // of the collision tools (the entity's own box handles are not shown).
   const area = areaAt(index, primary)
   const primaryEntity = area ? undefined : entityOf(index, primary)
   if (area) activeLayerId = area
@@ -176,7 +181,7 @@ export function viewOf(sel: SceneSelection, index: SceneIndex): SelectionView {
     primaryId: primary,
     activeLayerId,
     selectedLayerIds: layerIds.length > 0 ? layerIds : NONE,
-    // A component node (AnimatedSprite, Event, ...) shows its entity in the entity panels; an Area is edited on its own.
+    // A component node (AnimatedSprite, Event, ...) shows its entity in the entity panels; an Area or StaticBody is edited on its own.
     selectedEntityId: primaryEntity ? primaryEntity.id : null,
     selectedImageId: primaryNode?.type === 'picture' ? primaryNode.id : pickedImageIds[0] ?? null,
     pickedImageIds: pickedImageIds.length > 0 ? pickedImageIds : NONE,

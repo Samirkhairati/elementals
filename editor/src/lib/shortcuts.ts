@@ -38,6 +38,7 @@ export const SHORTCUT_ACTIONS: ShortcutAction[] = [
   { id: 'tool.anchor', label: 'Move anchor tool', group: 'Tools', defaults: ['O'] },
   { id: 'tool.hand', label: 'Hand tool (pan)', group: 'Tools', defaults: ['H'] },
   { id: 'tool.pen', label: 'Pen tool (draw a shape)', group: 'Tools', defaults: ['P'] },
+  { id: 'tool.resize', label: 'Resize tool (rectangle shapes)', group: 'Tools', defaults: ['S'] },
   { id: 'tool.points', label: 'Edit points tool', group: 'Tools', defaults: ['A'] },
   { id: 'tool.rectShape', label: 'Rectangle shape tool', group: 'Tools', defaults: ['R'] },
   { id: 'tool.picker', label: 'Tile picker tool', group: 'Tools', defaults: ['I'] },

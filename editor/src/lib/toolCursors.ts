@@ -14,6 +14,7 @@ export const TOOL_CURSORS: Record<ActiveTool, string> = {
   move: MOVE_CURSOR,
   anchor: 'crosshair',
   pen: 'crosshair',
+  resize: 'default',
   points: 'default',
   rectShape: 'crosshair',
   brush: 'crosshair',

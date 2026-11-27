@@ -22,9 +22,15 @@ import {
   polygonColliderBox,
   rectCorners,
   removePoint,
+  resizeRectShape,
   roundPoint,
+  shapeBounds,
+  shapeRect,
   type Guide,
 } from '@/lib/polygonEdit'
+import { HANDLES, handlePoint, resizeArea, type Handle } from '@/lib/entityResize'
+import type { Rect as GeoRect } from '@/lib/entityVisuals'
+import { currentGrid } from '@/store/gridStore'
 import { polygonEditStore, usePolygonEdit } from '@/lib/polygonEditStore'
 import { setStageCursor } from '../canvasUtils'
 import { matchActions } from '@/lib/shortcuts'
@@ -83,6 +89,10 @@ type Drag =
   | { kind: 'shape'; shapeId: string; start: ShapePoint; moved: boolean }
   | { kind: 'tiles'; groupId: string; start: ShapePoint; dCol: number; dRow: number; moved: boolean }
   | { kind: 'rect'; start: ShapePoint }
+  | { kind: 'resize'; shapeId: string; handle: Handle; start: GeoRect; moved: boolean }
+
+/** The cursor over each Resize handle. */
+const RESIZE_CURSORS: Record<Handle, string> = { n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize' }
 
 /** Arrow keys as a direction (the Move tool nudges the picked shape or tiles item). */
 const ARROWS: Record<string, [number, number] | undefined> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
@@ -95,13 +105,15 @@ const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isCon
  * layer and no entity is selected, or while Collider › Draw on map is on. Each tool does one thing:
  *  * Move: click a shape or a painted tiles item to pick it, drag it to move the whole of it (Shift: one axis; tiles move
  *    by whole tiles), arrow keys nudge it (Shift: a tile);
+ *  * Resize: the picked shape (or the only one) shows its box; a rectangle (four points, edges horizontal and vertical)
+ *    gets eight handles, and dragging one moves only those edges (the magnet puts them on grid lines), one undo step;
  *  * Edit points: drag a point, Alt+click a point to remove it, double-click an edge to add one;
  *  * Pen: click to place points (Shift keeps the new edge horizontal or vertical), click the first point to close the
  *    shape, double-click / Enter / right-click to finish an open line, Backspace or Undo (Ctrl/Cmd+Z) removes the last
  *    point and Redo puts it back, Esc cancels;
  *  * Rectangle shape: drag a rectangle (Shift: a square; the magnet puts its corners on grid lines), Esc cancels.
  * A new shape fills an empty shape of the layer (a CollisionShape just added to an Area; the picked one first), else it
- * is a new item. With Move and nothing picked, the arrow keys move the whole StaticBody or Area.
+ * is a new item; an entity's StaticBody holds one shape, so a new one replaces it. With Move and nothing picked, the arrow keys move the whole StaticBody or Area.
  * Delete removes the picked shape. Guides show while a point lines up with another collider's points; nothing snaps.
  */
 export const KonvaShapes = React.memo(function KonvaShapes({
@@ -151,6 +163,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   // A StaticBody, or an entity's Area seen as one (lib/areaView).
   const activeLayer: CollisionLayerNode | null = useMemo(() => collisionTargetOf(index, activeLayerId, mapWidth), [index, activeLayerId, mapWidth])
   const activeIsArea = activeNode?.type === 'area'
+  const activeIsBody = activeNode?.type === 'body'
   const activeShown = !!activeLayer && shown(index, activeLayer.id)
   const activeLocked = !!activeLayer && lockedNode(index, activeLayer.id)
   const collisionLayer = enabled && !colliderEntity ? activeLayer : null
@@ -242,13 +255,14 @@ export const KonvaShapes = React.memo(function KonvaShapes({
         polygonEditStore.set({ selectedShapeId: COLLIDER_SHAPE_ID })
         return
       }
-      // The picked shape while it is empty, else the first empty one (a CollisionShape just added in the Scene panel).
-      const empty = shapes.find((x) => x.id === selectedShapeId && x.points.length === 0) ?? shapes.find((x) => x.points.length === 0)
+      // The picked shape while it is empty, else the first empty one (a CollisionShape just added in the Scene panel). A
+      // StaticBody of an entity has one shape: the new one takes its place.
+      const empty = activeIsBody ? shapes[0] : shapes.find((x) => x.id === selectedShapeId && x.points.length === 0) ?? shapes.find((x) => x.points.length === 0)
       const shape: CollisionShape = { ...(empty ?? {}), id: empty?.id ?? newShapeId(), points, closed }
       commit(empty ? shapes.map((x) => (x.id === empty.id ? shape : x)) : [...shapes, shape])
       polygonEditStore.set({ selectedShapeId: shape.id })
     },
-    [colliderEntity, shapes, selectedShapeId, commit]
+    [colliderEntity, shapes, selectedShapeId, commit, activeIsBody]
   )
 
   const finish = useCallback(
@@ -290,9 +304,28 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     return id && collisionTileNodes(collisionLayer).find((t) => t.id === id)?.visible !== false ? id : null
   }
 
+  /** The shape the Resize tool works on: the picked one, else the only shape there is. */
+  const drawnShapes = shapes.filter((x) => x.points.length > 0)
+  const resizeTarget = tool === 'resize' ? (drawnShapes.find((x) => x.id === selectedShapeId) ?? (drawnShapes.length === 1 ? drawnShapes[0] : null)) : null
+  const resizeRect = resizeTarget ? shapeRect(resizeTarget) : null
+  /** The Resize handle under `p` (only a rectangle has them). */
+  const handleAt = (p: ShapePoint): Handle | null => {
+    if (!resizeRect) return null
+    const tol = 7 / scale()
+    for (const h of HANDLES) {
+      const at = handlePoint(resizeRect, h)
+      if (Math.abs(at.x - p.x) <= tol && Math.abs(at.y - p.y) <= tol) return h
+    }
+    return null
+  }
+
   /** The cursor for what a click at `p` would do with the tool. */
   const cursorAt = (p: ShapePoint): string => {
     if (!editable) return 'not-allowed'
+    if (tool === 'resize') {
+      const h = handleAt(p)
+      return h ? RESIZE_CURSORS[h] : hitShape(shapes, p, 6 / scale()) ? 'pointer' : TOOL_CURSORS.resize
+    }
     if (tool === 'pen') return draft.length >= 3 && closesAt(draft, p, 8 / scale()) ? PEN_CLOSE_CURSOR : TOOL_CURSORS.pen
     if (tool === 'rectShape') return TOOL_CURSORS.rectShape
     const tol = 6 / scale()
@@ -326,6 +359,18 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       const a = rectPoint(raw)
       drag.current = { kind: 'rect', start: a }
       setRectDraft({ a, b: a })
+      return
+    }
+    if (tool === 'resize') {
+      const h = handleAt(raw)
+      if (h && resizeTarget && resizeRect) {
+        polygonEditStore.set({ selectedShapeId: resizeTarget.id })
+        drag.current = { kind: 'resize', shapeId: resizeTarget.id, handle: h, start: resizeRect, moved: false }
+        // Shown as the preview from the start, so letting go always redraws (the size label goes away).
+        setPreview(resizeTarget)
+        return
+      }
+      polygonEditStore.set({ selectedShapeId: hitShape(shapes, raw, tol) ?? null })
       return
     }
     const v = hitVertex(shapes, raw, tol)
@@ -387,6 +432,14 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     }
     const shape = shapes.find((x) => x.id === d.shapeId)
     if (!shape) return
+    if (d.kind === 'resize') {
+      const next = resizeArea(d.start, d.handle, raw, snapToGrid, currentGrid())
+      if (!d.moved && next.x === d.start.x && next.y === d.start.y && next.w === d.start.w && next.h === d.start.h) return
+      d.moved = true
+      setPreview(resizeRectShape(shape, next))
+      setCursor(e.target.getStage(), RESIZE_CURSORS[d.handle])
+      return
+    }
     if (d.kind === 'vertex') {
       const p = placeAt(raw, e.evt.shiftKey, d.start)
       if (!d.moved && p.x === d.start.x && p.y === d.start.y) return
@@ -431,7 +484,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   }, [active, preview, shapes, commit, collisionLayer, moveTiles, rectDraft, addShape])
 
   const onDblClick = (e: Konva.KonvaEventObject<MouseEvent>) => {
-    if (!editable || e.evt.button !== 0 || tool === 'move') return
+    if (!editable || e.evt.button !== 0 || tool === 'move' || tool === 'resize') return
     if (draft.length) {
       // Konva reports two quick clicks anywhere as a double-click: only finish when both landed on the same spot
       // (otherwise fast clicking would end the line early).
@@ -572,6 +625,18 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             ctx.strokeRect(p.x - h / 2, p.y - h / 2, h, h)
           }
 
+          const sizeLabel = (label: string, lx: number, ly: number) => {
+            ctx.save()
+            ctx.font = `${11 / s}px sans-serif`
+            const tw = ctx.measureText(label).width
+            ctx.fillStyle = 'rgba(0,0,0,0.75)'
+            ctx.fillRect(lx, ly, tw + 8 / s, 16 / s)
+            ctx.fillStyle = '#fff'
+            ctx.textBaseline = 'middle'
+            ctx.fillText(label, lx + 4 / s, ly + 8 / s)
+            ctx.restore()
+          }
+
           // How far an Area is drawn from where it is: its entity (or a Node holding it) is being dragged. Shapes follow
           // the anchor to the pixel, tiles by the whole tiles the anchor's tile moves.
           const v = visuals?.current
@@ -643,8 +708,23 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             // A hidden shape is not drawn unless it is the one being edited.
             if ((shape as { visible?: boolean }).visible === false && !sel) continue
             drawShape(shape, 1, sel, activeIsArea)
-            // Points get handles with the tools that work on points; Move shows the picked shape's box instead.
-            if (active && tool !== 'move') for (const p of shape.points) handle(p, sel ? 7 : 5, sel ? SELECTED : '#fff')
+            // Points get handles with the tools that work on points; Move shows the picked shape's box instead, Resize the
+            // box of its shape with eight handles when it is a rectangle (just the box, dashed, when it is not).
+            if (active && tool === 'resize') {
+              if (shape.id !== resizeTarget?.id) continue
+              const r = shapeRect(shape)
+              const b = r ?? shapeBounds(shape)
+              if (!b) continue
+              ctx.save()
+              if (!r) ctx.setLineDash([5 / s, 4 / s])
+              ctx.lineWidth = 1.5 / s
+              ctx.strokeStyle = SELECTED
+              ctx.strokeRect(b.x, b.y, b.w, b.h)
+              ctx.restore()
+              if (r) for (const h of HANDLES) handle(handlePoint(r, h), 9, '#fff')
+              // The size while it is dragged.
+              if (r && drag.current?.kind === 'resize') sizeLabel(`${r.w} × ${r.h}`, r.x + r.w + 6 / s, r.y + r.h + 6 / s)
+            } else if (active && tool !== 'move') for (const p of shape.points) handle(p, sel ? 7 : 5, sel ? SELECTED : '#fff')
             else if (active && sel && shape.points.length > 1) {
               const xs = shape.points.map((p) => p.x)
               const ys = shape.points.map((p) => p.y)
@@ -686,18 +766,8 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             ctx.strokeStyle = SELECTED
             ctx.setLineDash([6 / s, 4 / s])
             ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y))
-            ctx.setLineDash([])
-            const label = `${Math.abs(b.x - a.x)} × ${Math.abs(b.y - a.y)}`
-            ctx.font = `${11 / s}px sans-serif`
-            const tw = ctx.measureText(label).width
-            const lx = Math.max(a.x, b.x) + 6 / s
-            const ly = Math.max(a.y, b.y) + 6 / s
-            ctx.fillStyle = 'rgba(0,0,0,0.75)'
-            ctx.fillRect(lx, ly, tw + 8 / s, 16 / s)
-            ctx.fillStyle = '#fff'
-            ctx.textBaseline = 'middle'
-            ctx.fillText(label, lx + 4 / s, ly + 8 / s)
             ctx.restore()
+            sizeLabel(`${Math.abs(b.x - a.x)} × ${Math.abs(b.y - a.y)}`, Math.max(a.x, b.x) + 6 / s, Math.max(a.y, b.y) + 6 / s)
             handle(a, 6, SELECTED)
             handle(b, 6, '#fff')
           }

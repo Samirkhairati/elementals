@@ -25,6 +25,7 @@ import {
   MousePointer2,
   SquareDashed,
   Pipette,
+  Scaling,
 } from 'lucide-react'
 import type { ActiveTool } from '@/types/editor'
 import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
@@ -121,6 +122,7 @@ const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
   pen: <PenTool />,
   points: <MousePointer2 />,
   rectShape: <SquareDashed />,
+  resize: <Scaling />,
   picker: <Pipette />,
   brush: <Brush />,
   eraser: <Eraser />,
@@ -129,7 +131,7 @@ const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
 }
 
 /** Tools that sit together in the toolbar (a thin line between the runs): picking, shapes, painting, the view. */
-const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor'], ['points', 'pen', 'rectShape'], ['brush', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
+const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor', 'resize'], ['points', 'pen', 'rectShape'], ['brush', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
 
 const VIEW_TOGGLES: { key: Exclude<CanvasViewToggle, 'lockImages'>; title: string; icon: React.ReactNode }[] = [
   { key: 'sprites', title: 'Sprites: draw real graphics (off: placeholder tiles)', icon: <ImageIcon /> },
