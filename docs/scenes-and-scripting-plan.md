@@ -153,6 +153,50 @@ the map), not yet dragged on the canvas like a shape's points.
   schemas; plugins add node types.
 * The exporter flattens instances, so the game keeps loading flat maps until phase 4 needs the tree.
 
+### Design
+
+* **Scene files.** `shared/scenes.ts` (pure): `SceneFile = { schemaVersion, kind: 'node', root: SceneNode, description?,
+  icon? }`, its id the path under `project/scenes/` without `.json` (`npcs/villager`), like a graphic's id. A map stays
+  in `project/maps/` (it already is a scene whose root is the map: its ids, warps and exports do not move); "a map is a
+  scene" means it can hold instances and be opened in a tab like any scene. The root of a node scene is one Node with
+  its anchor at (0, 0) (as a prefab's is).
+* **Prefabs become scenes.** The scene library (`editor/src/lib/sceneLibrary.ts`, replacing `prefabLibrary`) lists
+  `project/scenes/**.json`, then the legacy `project/prefabs.json` entries as scenes `prefabs/<id>` (read only from that
+  file: saving one writes `project/scenes/prefabs/<id>.json` and drops it from `prefabs.json`), then the built-ins.
+  Nothing is written until the author saves. Menus say **Save Branch as Scene…** and **Instance Scene** (Godot's words);
+  the Add Node menu's prefab list is the scene list (folders = sub-folders).
+* **Instance node** (`type: 'instance'`, a Node: anchor `x` / `y` / `rotation`, `groups`, eye and lock):
+  `scene` (the scene id), `overrides` (scene node id -> the properties that differ: `{ name?, visible?, x?, y?,
+  components?: { Movement?: { speed: 2 } }, ... }`, a sparse deep patch), `editable?: true` (its children are shown and
+  can be edited in the Scene panel and on the map: each edit is stored as an override) and `added?` (nodes the author
+  added under the instance's nodes: scene node id -> nodes). `shared/sceneInstance.ts`: `expandInstance(instance,
+  resolve)` builds the subtree: the scene's root as of now, the instance's anchor and overrides applied, every id made
+  unique and stable as `<instance id>/<scene node id>` (nested instances nest the prefix), and every reference to a
+  scene-local id inside it (event targets, On Signal senders, Follow targets, variable refs) mapped to the new id
+  (an exact-string replace over the components: scene ids are uuids). A missing scene expands to an empty Node with a
+  warning (`missing-scene`); a scene instancing itself (directly or not) is refused (`scene-cycle`).
+  `diffOverride` / `setOverride` / `revertOverride` give the inspector its marks: a property that differs from the
+  scene shows a revert arrow.
+* **Editing the scene updates every instance**: instances are expanded from the scene library when the map is drawn,
+  exported or validated; a scene saved in another tab re-expands every open map's instances.
+* **Inheritance**: a scene whose root is an Instance of another scene (**New Inherited Scene…** on a scene) is an
+  inherited scene, exactly as in Godot: its overrides and added nodes are what it changes.
+* **Tabs.** The map editor gets a document tab strip (maps and scenes; open, switch, close, a dot while unsaved). A
+  node scene opens as a small map (`sceneAsMap`: a blank 20 x 15 tiles canvas, its root placed in the middle) and
+  saves back to its file; the Scene panel, Properties and the map tools work the same.
+* **Node type registry** (`shared/nodeTypes.ts`): `NODE_TYPES` grows a property schema per type (`props: FieldDef[]`
+  for the fields kept on the node, the same `FieldDef` the component registry and plugin collections use), and the
+  Properties panel builds the node's own fields from it (custom editors stay for Transform, Look, the sprite picker
+  and events). **Plugins add node types** in their manifest (`nodeTypes`: id `<plugin>.<name>`, label, icon, accent,
+  props, which node may hold it); such a node exports as a component of its entity named after the type, and the game
+  plugin reads it with `ctx.components` (a hook in `expand.ts`). The Creatures plugin adds one as the example.
+* **Export**: `mapExport` takes a scene resolver and flattens instances before anything else (the game never sees an
+  instance); `scripts/export-maps.mjs` and the editor's Export to Game load the scenes. `maps:check` compares the
+  flattened result.
+* **Demo**: the *Scene Workshop* map (`demo-scenes`, `npm run demo:scenes`, a pad in the Pokécentre): several
+  instances of one lamp-post scene (one with an overridden colour and line), an instance with editable children
+  changed, an inherited scene, a nested instance (a scene that instances another), and a plugin node type.
+
 ## Phase 4: TypeScript scripts
 
 * Scripts in `project/scripts/**.ts`, attached to a node (`script`, plus values of its exported properties). The
