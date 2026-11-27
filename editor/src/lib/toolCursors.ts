@@ -27,3 +27,10 @@ export const TOOL_CURSORS: Record<ActiveTool, string> = {
 
 /** The cursor of the Pen while it would close the shape (the pointer is on its first point). */
 export const PEN_CLOSE_CURSOR = 'pointer'
+
+/** The cursor over a Sight handle: range and width resize along their own axis (which one depends on the way it looks), the spread corner and the eye move. */
+export function sightHandleCursor(handle: 'range' | 'spread' | 'width' | 'eye', way: 'up' | 'down' | 'left' | 'right' | null): string {
+  if (handle === 'spread' || handle === 'eye' || !way) return MOVE_CURSOR
+  const vertical = way === 'up' || way === 'down'
+  return (handle === 'range') === vertical ? 'ns-resize' : 'ew-resize'
+}

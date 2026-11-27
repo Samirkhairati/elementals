@@ -11,7 +11,8 @@
 import React, { useMemo, useRef } from 'react'
 import { Group, Rect, Shape } from 'react-konva'
 import type { EntityData, MapData } from '@/types/editor'
-import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
+import type { SightProps, SpriteAssetInfo } from '../../../../../../shared/engine/types'
+import { isFacing } from '../../../../../../shared/engine/constants'
 import {
   entityBounds,
   colliderLocalRect,
@@ -98,8 +99,7 @@ interface EntityInfo {
   wanderRadius: number
   path: EntitySummary['path']
   pathLoop: boolean
-  sightRange: number | null
-  sightCone: boolean
+  sight: SightProps | null
   facing: string
   spriteHidden: boolean
   /** `r,g,b` of the area outline (the entity's Tag colour). */
@@ -128,8 +128,7 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     wanderRadius: sum.wanderRadius,
     path: sum.path,
     pathLoop: sum.pathLoop,
-    sightRange: sum.sightRange,
-    sightCone: sum.sightCone,
+    sight: sum.sight,
     facing: sum.facing,
     spriteHidden: sum.spriteHidden,
     rgb: BODY_RGB,
@@ -425,7 +424,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             const { x: ax, y: ay } = drawnAnchor(v, selected.id, selected.entity.x, selected.entity.y)
             if (selected.controller === 'wander') drawWanderRing(ctx, ax, ay, selected.wanderRadius, s)
             if (selected.controller === 'patrol' || selected.controller === 'platform') drawPatrolPath(ctx, ax, ay, selected.path, selected.pathLoop, s)
-            if (selected.sightRange !== null) drawSightRange(ctx, ax, ay, selected.facing, selected.sightRange, s, selected.sightCone)
+            if (selected.sight) drawSightRange(ctx, selected.sight, ax, ay, isFacing(selected.facing) ? selected.facing : 'down', s)
             drawSelectionFrame(ctx, translateRect(selected.bounds, ax, ay), s)
             const f = selected.area
             if (f) drawFootprint(ctx, ax + f.x, ay + f.y, f.w, f.h, selected.rgb, s, true, selected.poly && { ...selected.poly, ax, ay })

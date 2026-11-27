@@ -58,3 +58,45 @@ describe('PRESET_PREFABS', () => {
     expect(Object.keys(a)).not.toContain('Interactable')
   })
 })
+
+describe('the Sight fields', () => {
+  const fields = COMPONENT_REGISTRY.Sight.fields
+  const byKey = Object.fromEntries(fields.map((f) => [f.key, f]))
+
+  it('lists range, width, spread, the eye, directions, facing, blocked by, who and group, each with its help', () => {
+    expect(fields.map((f) => f.key)).toEqual(['range', 'width', 'spread', 'offsetX', 'offsetY', 'directions', 'facing', 'blockedBy', 'who', 'group'])
+    for (const f of fields) expect(f.help && f.help.length > 10, f.key).toBe(true)
+  })
+
+  it('numbers carry their units and steps; decimals are allowed for range and width', () => {
+    expect(byKey.range).toMatchObject({ type: 'number', unit: 'tiles', step: 0.5, min: 0.5 })
+    expect(byKey.width).toMatchObject({ type: 'number', unit: 'tiles', step: 0.5, min: 0 })
+    expect(byKey.spread).toMatchObject({ type: 'number', unit: 'deg', min: 0, max: 170 })
+    expect(byKey.offsetX).toMatchObject({ type: 'number', unit: 'px' })
+    expect(byKey.offsetY).toMatchObject({ type: 'number', unit: 'px' })
+  })
+
+  it('directions is a row of toggles over front / back / left / right; the rest are selects and a group', () => {
+    expect(byKey.directions).toMatchObject({ type: 'flags', kind: 'flags' })
+    expect(byKey.directions.options?.map((o) => o.value)).toEqual(['front', 'back', 'left', 'right'])
+    expect(byKey.facing.options?.map((o) => o.value)).toEqual(['own', 'up', 'down', 'left', 'right'])
+    expect(byKey.blockedBy.options?.map((o) => o.value)).toEqual(['walls and bodies', 'walls', 'nothing'])
+    expect(byKey.who.options?.map((o) => o.value)).toEqual(['player', 'character'])
+    expect(byKey.group.kind).toBe('group')
+  })
+
+  it('the defaults are the documented ones', () => {
+    expect(COMPONENT_REGISTRY.Sight.defaultProps).toEqual({
+      range: 4,
+      width: 1,
+      spread: 0,
+      offsetX: 0,
+      offsetY: -16,
+      directions: ['front'],
+      facing: 'own',
+      blockedBy: 'walls and bodies',
+      who: 'player',
+      group: '',
+    })
+  })
+})
