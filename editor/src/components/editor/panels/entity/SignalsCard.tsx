@@ -1,5 +1,5 @@
-// The Signals card of the Properties panel, like Godot's Node › Signals tab: the signals an entity sends (body_entered /
-// body_exited when it has an Area with a shape, plus the names its own Emit Signal nodes send), the event states of
+// The Signals card of the Properties panel, like Godot's Node › Signals tab: the signals an entity sends (the built-in
+// ones its components give it, see builtInSignalsOf, plus the names its own Emit Signal nodes send), the event states of
 // the map whose On Signal nodes start on each, and Connect, which adds a state starting from an On Signal node to the
 // entity chosen to react.
 // A Node with several Areas (or an Area of tiles or shapes) lists the body signals of each Area on its own; an Area
@@ -19,7 +19,7 @@ import type { EntityData, PropBag } from '@/types/editor'
 import type { EventState } from '../../../../../../shared/engine/types'
 import { createDefaultEventState } from '../../../../../../shared/engine/components'
 import { entryNodes, updateNodeParams } from '../../../../../../shared/engine/graph'
-import { BODY_SIGNALS as BODY, BUILT_IN_SIGNALS, SIGHT_SIGNALS, SIGNAL_FROM_SELF, builtInSignalsOf, connectionsTo, eventStatesOf, signalAreasOf, signalsEmittedBy } from '../../../../../../shared/engine/signals'
+import { BUILT_IN_SIGNALS, PER_AREA_SIGNALS, SIGNAL_FROM_SELF, builtInSignalsOf, connectionsTo, eventStatesOf, signalAreasOf, signalsEmittedBy } from '../../../../../../shared/engine/signals'
 import { openEventEditor } from '@/lib/openEventEditor'
 import { Card, EdButton } from '../../ui/controls'
 
@@ -60,7 +60,8 @@ interface SignalGroup {
   names: string[]
 }
 
-const BODY_SIGNALS = BODY.map((s) => s.name)
+/** What each Area of a node sends on its own (a state can listen to one Area). */
+const AREA_SIGNAL_NAMES = PER_AREA_SIGNALS.map((s) => s.name)
 
 /**
  * What the card lists: for an Area node, its own body signals; for a Node whose Areas each send their own (several
@@ -71,14 +72,14 @@ export function signalGroups(entity: EntityData, area?: SignalVia): SignalGroup[
   if (area) {
     // A single plain Area is the entity itself in the game: its states listen to the entity.
     const listed = areas.some((a) => a.id === area.id)
-    return [{ key: area.id, title: area.name || 'Area', via: listed ? area : undefined, names: BODY_SIGNALS }]
+    return [{ key: area.id, title: area.name || 'Area', via: listed ? area : undefined, names: AREA_SIGNAL_NAMES }]
   }
   if (areas.length === 0) return [{ key: 'node', names: signalsSentBy(entity) }]
-  const sight = entity.components.Sight ? SIGHT_SIGNALS.map((s) => s.name) : []
-  const own = [...sight, ...signalsEmittedBy(statesOf(entity)).filter((n) => !BODY_SIGNALS.includes(n) && !sight.includes(n))]
+  // What the Areas do not send one by one: near, sight, bump, animation and the Emit Signal names.
+  const rest = signalsSentBy(entity).filter((n) => !AREA_SIGNAL_NAMES.includes(n))
   return [
-    ...areas.map((a) => ({ key: a.id, title: a.name || 'Area', via: a, names: BODY_SIGNALS })),
-    ...(own.length > 0 ? [{ key: 'node', title: 'This node', names: own }] : []),
+    ...areas.map((a) => ({ key: a.id, title: a.name || 'Area', via: a, names: AREA_SIGNAL_NAMES })),
+    ...(rest.length > 0 ? [{ key: 'node', title: 'This node', names: rest }] : []),
   ]
 }
 
@@ -106,11 +107,11 @@ export function SignalsCard({ entity, entities, disabled, area, updateComponentP
     <Card
       caps
       title={area ? `Signals · ${area.name || 'Area'}` : 'Signals'}
-      info="What this node sends when something happens to it. body_entered / body_exited: a character steps into or out of its Area (add an Area with a CollisionShape or painted tiles); area_entered / area_exited: another node's Area starts or stops touching it; each Area of a node sends its own, and a state can listen to one Area or to the whole node. spotted / lost: its Sight sees the player come into or go out of view. Other names: sent by an Emit Signal node in its event. Connect adds a state that starts on the signal to the entity that should react."
+      info="What this node sends when something happens to it; the state that reacts gets the one who caused it as Other. With an Area (a CollisionShape or painted tiles): body_entered / body_exited (a character steps into or out of it), area_entered / area_exited (another node's Area starts or stops touching it), interacted (the player presses the action key at it) and near_entered / near_exited (the player comes within 4 tiles). Each Area of a node sends its own, and a state can listen to one Area or to the whole node. With a Sight: spotted / lost. With a solid body or Movement: bumped (it walked into something, or something into it). With a Sprite: animation_finished (an animation that does not loop ended). Other names: sent by an Emit Signal node in its event. Connect adds a state that starts on the signal to the entity that should react."
       data-testid="signals-card"
     >
       {empty ? (
-        <div className="text-ed-label text-muted-foreground">Sends no signals. Add an Area with a CollisionShape, a Sight, or an Emit Signal node to its event.</div>
+        <div className="text-ed-label text-muted-foreground">Sends no signals. Add an Area, a Sight, a solid body, a Sprite, or an Emit Signal node to its event.</div>
       ) : (
         <div className="flex flex-col gap-3">
           {groups.map((group) => (

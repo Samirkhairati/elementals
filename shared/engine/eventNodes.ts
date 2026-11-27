@@ -250,7 +250,7 @@ export const EVENT_NODE_DEFS: Record<string, CommandDef> = {
   onSignal: entry({
     type: 'onSignal',
     label: 'On Signal',
-    description: 'A signal is sent: one an Emit Signal command sends, or body_entered / body_exited of another node\'s Area. A lever can open a door elsewhere.',
+    description: 'A signal is sent: one an Emit Signal command sends, or a built-in one of another node (body_entered, interacted, bumped, spotted ...). A lever can open a door elsewhere.',
     icon: 'radio-tower',
     params: [
       { key: 'signal', label: 'Signal', kind: 'signal', required: true, help: 'The signal\'s name.' },

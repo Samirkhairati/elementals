@@ -1,6 +1,6 @@
 // Signals (Godot-style): something happens to an entity and it sends a named signal; events of any entity on the map can
-// start on it (an On Signal event node, optionally only from one sender). Built-in signals come from an entity's Area; an
-// event sends its own with the Emit Signal command. Pure; used by the editor (pickers, the Signals card) and the game.
+// start on it (an On Signal event node, optionally only from one sender). Built-in signals mirror the event nodes (an Area, a
+// Sight, a solid body, a Sprite send theirs); an event sends its own with the Emit Signal command. Pure; used by the editor (pickers, the Signals card) and the game.
 
 import type { EventState, GraphNode } from './types.ts';
 
@@ -27,18 +27,51 @@ export const BODY_SIGNALS: readonly BuiltInSignal[] = [
   { name: 'area_exited', label: 'Area exited', help: 'Another node\'s Area stopped touching this Area.' },
 ];
 
+/** From an entity with an Area, like On Interact: the player pressed the action key at it (Other = the player). */
+export const INTERACT_SIGNALS: readonly BuiltInSignal[] = [
+  { name: 'interacted', label: 'Interacted', help: 'The player pressed the action key at this Area: on it, next to it or facing it (what On Interact does by default). It is sent whether or not this node has an On Interact of its own.' },
+];
+
+/** From an entity with an Area: the player comes within a few tiles of it (On Near's default distance, no line of sight). */
+export const NEAR_SIGNALS: readonly BuiltInSignal[] = [
+  { name: 'near_entered', label: 'Near entered', help: 'The player came within 4 tiles of this node\'s Areas (a square around them).' },
+  { name: 'near_exited', label: 'Near exited', help: 'The player moved farther than 4 tiles from this node\'s Areas again.' },
+];
+
 /** Signals the game sends by itself from an entity with a Sight (whoever started the run = the player it saw). */
 export const SIGHT_SIGNALS: readonly BuiltInSignal[] = [
   { name: 'spotted', label: 'Spotted', help: 'The player came into sight: in front of this node, within its range, nothing in between.' },
   { name: 'lost', label: 'Lost', help: 'The player it saw went out of sight.' },
 ];
 
-/** Every signal the game sends by itself. */
-export const BUILT_IN_SIGNALS: readonly BuiltInSignal[] = [...BODY_SIGNALS, ...SIGHT_SIGNALS];
+/** From a solid body or a walker, like On Bump: sent by both sides of a bump (Other = the one on the other side). */
+export const BUMP_SIGNALS: readonly BuiltInSignal[] = [
+  { name: 'bumped', label: 'Bumped', help: 'Someone walked into this node\'s solid body and was stopped, or this node walked into one. Other = the one on the other side of the bump.' },
+];
 
-/** The built-in signals an entity's components make it send: body ones with an Area, sight ones with a Sight. */
-export function builtInSignalsOf(components: { Area?: unknown; Sight?: unknown }): string[] {
-  return [...(components.Area ? BODY_SIGNALS : []), ...(components.Sight ? SIGHT_SIGNALS : [])].map((s) => s.name);
+/** From an entity with a Sprite: a clip that does not loop reached its last frame (Other = this node). */
+export const ANIMATION_SIGNALS: readonly BuiltInSignal[] = [
+  { name: 'animation_finished', label: 'Animation finished', help: 'An animation of its sprite that does not loop has finished (a door that is fully open). Other = this node.' },
+];
+
+/** The signals of an Area, which each Area of a node sends on its own (a state can listen to one of them by its id). */
+export const PER_AREA_SIGNALS: readonly BuiltInSignal[] = [...BODY_SIGNALS, ...INTERACT_SIGNALS];
+
+/** Every signal the game sends by itself. */
+export const BUILT_IN_SIGNALS: readonly BuiltInSignal[] = [...PER_AREA_SIGNALS, ...NEAR_SIGNALS, ...SIGHT_SIGNALS, ...BUMP_SIGNALS, ...ANIMATION_SIGNALS];
+
+/**
+ * The built-in signals an entity's components make it send: body, interacted and near ones with an Area, sight ones with
+ * a Sight, bumped with a solid Collider or a Movement (a walker), animation_finished with a Sprite.
+ */
+export function builtInSignalsOf(components: { Area?: unknown; Sight?: unknown; Collider?: unknown; Movement?: unknown; Sprite?: unknown }): string[] {
+  const solid = !!components.Collider && (components.Collider as { isSolid?: unknown }).isSolid !== false;
+  return [
+    ...(components.Area ? [...PER_AREA_SIGNALS, ...NEAR_SIGNALS] : []),
+    ...(components.Sight ? SIGHT_SIGNALS : []),
+    ...(solid || components.Movement ? BUMP_SIGNALS : []),
+    ...(components.Sprite ? ANIMATION_SIGNALS : []),
+  ].map((s) => s.name);
 }
 
 /** Who may send a signal an On Signal node listens to (its `from`): 'self', an entity or Area id, or '' for anyone. */
