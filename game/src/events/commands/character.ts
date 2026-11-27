@@ -1,4 +1,4 @@
-import { ROUTE_STEP_TYPES, isFacing, type RouteStep } from "@shared/engine/index.ts";
+import { ROUTE_STEP_TYPES, emoteText, isFacing, type RouteStep } from "@shared/engine/index.ts";
 import type { Entity } from "@/ecs/Entity";
 import type { CommandRuntime } from "../types";
 import { registerCommandHandler } from "./registry";
@@ -47,6 +47,15 @@ registerCommandHandler("approach", async (cmd, rt) => {
   if (steps && steps.length > 0) await rt.guard(rt.ctx.ops.moveRoute(entity, steps.map((d) => ({ type: d })), rt.signal));
   rt.ctx.ops.faceTowards(entity, other);
   rt.ctx.ops.faceTowards(other, entity);
+});
+
+/** emote: a bubble ("!", "?", a heart, own text) over the target for `ms`; with `wait` the event waits until it is gone. */
+registerCommandHandler("emote", async (cmd, rt) => {
+  const entity = resolveTarget(cmd.params, "target", rt, "emote");
+  if (entity === undefined) return;
+  const ms = Math.min(10000, Math.max(100, typeof cmd.params.ms === "number" && Number.isFinite(cmd.params.ms) ? cmd.params.ms : 800));
+  const shown = rt.ctx.ops.emote?.(entity, emoteText(cmd.params), ms) ?? false;
+  if (shown && cmd.params.wait !== false) await rt.guard(rt.ctx.clock.wait(ms, rt.signal));
 });
 
 /** Keeps valid steps only (unknown types, `turn` without a direction, `speed` <= 0 are dropped). */

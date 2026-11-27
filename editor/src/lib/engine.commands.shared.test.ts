@@ -21,26 +21,26 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   showText: 'implemented', showChoices: 'implemented',
   conditional: 'implemented', branchStage: 'implemented', loop: 'implemented', breakLoop: 'implemented', exitEvent: 'implemented', wait: 'implemented', comment: 'implemented', callCommonEvent: 'implemented', emitSignal: 'implemented',
   setVar: 'implemented', setSwitch: 'implemented', setVariable: 'implemented', setStage: 'implemented', setSelfSwitch: 'implemented',
-  setFacing: 'implemented', moveRoute: 'implemented', setVisible: 'implemented', changeSprite: 'implemented', playAnimation: 'implemented', stopAnimation: 'implemented', setAnimationSpeed: 'implemented', setMoveSpeed: 'implemented', setMovementMode: 'implemented', faceTowards: 'implemented', approach: 'implemented',
+  setFacing: 'implemented', moveRoute: 'implemented', setVisible: 'implemented', changeSprite: 'implemented', playAnimation: 'implemented', stopAnimation: 'implemented', setAnimationSpeed: 'implemented', setMoveSpeed: 'implemented', setMovementMode: 'implemented', faceTowards: 'implemented', approach: 'implemented', emote: 'implemented',
   warp: 'implemented', fadeScreen: 'implemented', shakeScreen: 'implemented', setLookProfile: 'implemented', tintScreen: 'planned', setWeather: 'planned',
   playSound: 'planned', playMusic: 'planned', stopMusic: 'planned',
   giveItem: 'implemented', removeItem: 'implemented', openShop: 'planned', startQuest: 'planned', completeQuest: 'planned',
   emit: 'implemented', runScript: 'planned',
   // the event nodes ("When ...", shared/engine/eventNodes.ts): the entries of a state's graph
-  onInteract: 'implemented', onEnter: 'implemented', onExit: 'implemented', whileInside: 'implemented', onNear: 'implemented', onBump: 'implemented', onTimer: 'implemented', onInput: 'implemented', onAnimation: 'implemented', onGameState: 'implemented', onActivated: 'implemented', onMapEnter: 'implemented', onMapLeave: 'implemented', onSignal: 'implemented',
+  onInteract: 'implemented', onEnter: 'implemented', onExit: 'implemented', whileInside: 'implemented', onNear: 'implemented', onBump: 'implemented', onTimer: 'implemented', onInput: 'implemented', onAnimation: 'implemented', onGameState: 'implemented', onActivated: 'implemented', onMapEnter: 'implemented', onMapLeave: 'implemented', onSignal: 'implemented', onSpotted: 'implemented', onAreaEntered: 'implemented', onAreaExited: 'implemented', onTerrain: 'implemented',
   // the Creatures plugin (shared/plugins/creatures/manifest.ts)
   'creatures.giveCreature': 'implemented', 'creatures.healParty': 'implemented', 'creatures.startBattle': 'planned',
 }
 const DOC_CATEGORY: Record<string, string> = {
   showText: 'dialogue', showChoices: 'dialogue', conditional: 'flow', branchStage: 'flow', loop: 'flow', breakLoop: 'flow', exitEvent: 'flow', wait: 'flow', comment: 'flow', callCommonEvent: 'flow', emitSignal: 'flow',
   setVar: 'state', setSwitch: 'state', setVariable: 'state', setStage: 'state', setSelfSwitch: 'state',
-  setFacing: 'character', moveRoute: 'character', setVisible: 'character', changeSprite: 'character', playAnimation: 'character', stopAnimation: 'character', setAnimationSpeed: 'character', setMoveSpeed: 'character', setMovementMode: 'character', faceTowards: 'character', approach: 'character',
+  setFacing: 'character', moveRoute: 'character', setVisible: 'character', changeSprite: 'character', playAnimation: 'character', stopAnimation: 'character', setAnimationSpeed: 'character', setMoveSpeed: 'character', setMovementMode: 'character', faceTowards: 'character', approach: 'character', emote: 'character',
   warp: 'map', fadeScreen: 'map', shakeScreen: 'map', setLookProfile: 'map', tintScreen: 'map', setWeather: 'map',
   playSound: 'audio', playMusic: 'audio', stopMusic: 'audio',
   giveItem: 'rpg', removeItem: 'rpg', openShop: 'rpg', startQuest: 'rpg', completeQuest: 'rpg',
   emit: 'advanced', runScript: 'advanced',
   'creatures.giveCreature': 'creatures', 'creatures.healParty': 'creatures', 'creatures.startBattle': 'creatures',
-  onInteract: 'when', onEnter: 'when', onExit: 'when', whileInside: 'when', onNear: 'when', onBump: 'when', onTimer: 'when', onInput: 'when', onAnimation: 'when', onGameState: 'when', onActivated: 'when', onMapEnter: 'when', onMapLeave: 'when', onSignal: 'when',
+  onInteract: 'when', onEnter: 'when', onExit: 'when', whileInside: 'when', onNear: 'when', onBump: 'when', onTimer: 'when', onInput: 'when', onAnimation: 'when', onGameState: 'when', onActivated: 'when', onMapEnter: 'when', onMapLeave: 'when', onSignal: 'when', onSpotted: 'when', onAreaEntered: 'when', onAreaExited: 'when', onTerrain: 'when',
 }
 
 let counter = 0

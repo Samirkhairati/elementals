@@ -106,7 +106,7 @@ export function SignalsCard({ entity, entities, disabled, area, updateComponentP
     <Card
       caps
       title={area ? `Signals · ${area.name || 'Area'}` : 'Signals'}
-      info="What this node sends when something happens to it. body_entered / body_exited: a character steps into or out of its Area (add an Area with a CollisionShape or painted tiles); each Area of a node sends its own, and a state can listen to one Area or to the whole node. spotted / lost: its Sight sees the player come into or go out of view. Other names: sent by an Emit Signal node in its event. Connect adds a state that starts on the signal to the entity that should react."
+      info="What this node sends when something happens to it. body_entered / body_exited: a character steps into or out of its Area (add an Area with a CollisionShape or painted tiles); area_entered / area_exited: another node's Area starts or stops touching it; each Area of a node sends its own, and a state can listen to one Area or to the whole node. spotted / lost: its Sight sees the player come into or go out of view. Other names: sent by an Emit Signal node in its event. Connect adds a state that starts on the signal to the entity that should react."
       data-testid="signals-card"
     >
       {empty ? (

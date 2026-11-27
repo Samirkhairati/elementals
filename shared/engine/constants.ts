@@ -106,3 +106,23 @@ export function snapToAnchor(x: number, y: number): { x: number; y: number } {
   const { col, row } = anchorToTile(x, y);
   return tileToAnchor(col, row);
 }
+
+/** The bubbles of the Emote command: the value is what the bubble shows ('custom' = the command's own text). */
+export const EMOTES: readonly { value: string; label: string }[] = [
+  { value: '!', label: '! (surprise, spotted)' },
+  { value: '?', label: '? (puzzled)' },
+  { value: '…', label: '… (silence)' },
+  { value: '♥', label: '♥ (love)' },
+  { value: '♪', label: '♪ (happy)' },
+  { value: '💢', label: '💢 (angry)' },
+  { value: 'zZ', label: 'zZ (asleep)' },
+  { value: 'custom', label: 'Own text' },
+];
+
+/** What an Emote command's bubble shows: its own text for 'custom' (at most 6 characters), else the emote; '!' by default. */
+export function emoteText(params: Record<string, unknown>): string {
+  const emote = typeof params.emote === 'string' && params.emote ? params.emote : '!';
+  if (emote !== 'custom') return emote;
+  const text = typeof params.text === 'string' ? params.text.trim() : '';
+  return [...text].slice(0, 6).join('') || '!';
+}

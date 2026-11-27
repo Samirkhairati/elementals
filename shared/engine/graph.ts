@@ -500,6 +500,9 @@ export function validateGraph(graph: unknown, ctx: ValidationContext = {}, optio
         if (AREA_EVENT_TYPES.includes(e.type)) add(e.id, 'warning', 'needs-area', 'This node has no Area, so this never fires: press Add an Area, or add one with Add Child Node › Area');
       }
     }
+    if (ctx.hasSight === false) {
+      for (const e of events) if (e.type === 'onSpotted') add(e.id, 'warning', 'needs-sight', 'This node has no Sight, so it never spots anyone: add one with Add Child Node › Sight');
+    }
   }
 
   // `self` can show more than its Sprite: a Change Sprite of this event swaps the character, so its clips count too.

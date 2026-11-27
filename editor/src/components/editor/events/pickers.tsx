@@ -845,3 +845,38 @@ export function GroupPicker({ value, onChange, id }: { value: string; onChange: 
     />
   )
 }
+
+/** A terrain kind: the names the map's Terrain node gives its tiles, or a new one typed in. */
+export function TerrainPicker({ value, onChange, id }: { value: string; onChange: (kind: string) => void; id?: string }) {
+  const env = useEventEnv()
+  const items = useMemo<PickerItem[]>(() => (env.terrainKinds ?? []).map((k) => ({ id: k, label: k, sub: 'named on this map\'s Terrain' })), [env.terrainKinds])
+  return (
+    <PickerField
+      id={id}
+      label="Choose a terrain kind"
+      items={items}
+      value={value}
+      onSelect={onChange}
+      placeholder="Choose or type a terrain kind…"
+      emptyText="No kind matches. Use the name typed below."
+      display={value || undefined}
+      footer={({ query, close }) => {
+        const name = query.trim()
+        if (!name || items.some((i) => i.id === name)) return null
+        return (
+          <button
+            type="button"
+            onClick={() => {
+              onChange(name)
+              close()
+            }}
+            className="flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-xs text-primary hover:bg-accent"
+          >
+            <Plus className="h-3 w-3" aria-hidden />
+            Use “{name}”
+          </button>
+        )
+      }}
+    />
+  )
+}

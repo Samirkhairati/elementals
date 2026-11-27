@@ -1,6 +1,7 @@
 import {
   MAX_TRIGGER_RANGE,
   areaCoversTile,
+  triggerAreasBox,
   entryArea,
   entryBlocks,
   entryGroup,
@@ -136,6 +137,9 @@ export class TriggerSystem extends System {
   /** The active states' event nodes by type, built once per update. */
   private index: Map<string, Match[]> | null = null;
   /** Tells whether a tile hides things from sight (a solid thing stands on it). Without it nothing does. */
+  /** Areas touching other entities' Areas at the last look: `${entity}:${areaId}:${other}` ('' = its one plain Area). */
+  private readonly areaTouches = new Set<string>();
+  private terrainAt: ((col: number, row: number) => string) | null = null;
   private sightBlocked: ((col: number, row: number, ignore: Entity) => boolean) | null = null;
   /**
    * Key presses. Presses made while input is locked are dropped on purpose: the press that dismisses the last
@@ -171,6 +175,11 @@ export class TriggerSystem extends System {
 
   public destroy(): void {
     this.detach();
+  }
+
+  /** The kind of ground of a tile (the map's terrain kinds, '' = none): On Terrain reads it. */
+  public setTerrain(fn: ((col: number, row: number) => string) | null): void {
+    this.terrainAt = fn;
   }
 
   /** The line of sight of On Near stops at tiles this says are blocked (never the two end tiles). */
@@ -212,6 +221,7 @@ export class TriggerSystem extends System {
     this.near.clear();
     this.gameStates.clear();
     this.signalPending = [];
+    this.areaTouches.clear();
     this.index = null;
     this.runtime.takeSignals(); // signals of the old map are not heard here
     this.mapEnterPending = this.collect(world, "onMapEnter");
@@ -226,6 +236,7 @@ export class TriggerSystem extends System {
       for (const k of [...map.keys()]) if (k.startsWith(mine)) map.delete(k);
     }
     for (const k of [...this.inside.keys()]) if (k.startsWith(mine) || k.endsWith(`:${entity}`)) this.inside.delete(k);
+    for (const k of [...this.areaTouches]) if (k.startsWith(mine) || k.endsWith(`:${entity}`)) this.areaTouches.delete(k);
     this.signalPending = this.signalPending.filter((p) => p.entity !== entity && p.other !== entity);
     this.mapEnterPending = this.mapEnterPending.filter((p) => p.entity !== entity);
     this.pendingEnters = this.pendingEnters.filter((p) => p.body !== entity);
@@ -248,6 +259,7 @@ export class TriggerSystem extends System {
     this.checkNear(world, player);
     this.checkBumps(world);
     this.checkSight(world, player);
+    this.checkAreaTouches(world);
     this.checkAnimations(world);
     this.startSignals(world);
 
@@ -534,7 +546,34 @@ export class TriggerSystem extends System {
       this.startAll(this.crossing(world, "onExit", body, prev, tile));
       if (this.runtime.isBlocking) this.pendingEnters.push({ body, from: prev, to: tile }); // an exit runs: enter after it
       else this.startAll(this.crossing(world, "onEnter", body, prev, tile));
+      this.startAll(this.terrainSteps(world, body, prev, tile));
     }
+  }
+
+  /**
+   * On Terrain nodes a body's step sets off: `step` every step onto a tile of the kind, `enter` a step onto it from other
+   * ground, `exit` a step off it. Any entity's state may hold them (a map controller node); its own steps never count.
+   */
+  private terrainSteps(world: World, body: Entity, from: Tile, to: Tile): Match[] {
+    const nodes = this.entries(world, "onTerrain");
+    if (nodes.length === 0 || !this.terrainAt) return [];
+    const was = this.terrainAt(from.col, from.row);
+    const is = this.terrainAt(to.col, to.row);
+    if (was === "" && is === "") return [];
+    return nodes
+      .filter((m) => {
+        const kind = str(m.node.params.terrain).trim();
+        if (!kind || !this.counts(world, m.node, body, m.entity) || this.running(m)) return false;
+        switch (m.node.params.when) {
+          case "enter":
+            return is === kind && was !== kind;
+          case "exit":
+            return was === kind && is !== kind;
+          default:
+            return is === kind;
+        }
+      })
+      .map((m) => ({ ...m, other: body }));
   }
 
   /** On Enter (`to` inside, `from` not) or On Exit (the other way round) nodes that `body` sets off by its step. */
@@ -614,33 +653,109 @@ export class TriggerSystem extends System {
   }
 
   /**
-   * Sight: whether each Sight sees the player, `range` tiles straight ahead in the way it faces, with nothing that
-   * blocks sight (a wall, a solid thing, another character) in between; it sends `spotted` when the player comes into
-   * view and `lost` when it goes. Not looked at while a cutscene runs or input is locked (it keeps what it saw).
+   * Sight: whether each Sight sees the player, up to `range` tiles ahead in the way it faces (a line straight ahead, or
+   * a cone one tile wider on each side per tile further away), with nothing that blocks sight (a wall, a solid thing,
+   * another character) on the line between them. It sends `spotted` when the player comes into view and `lost` when
+   * they go, and starts its On Spotted nodes (`when` spotted / lost) with Other = the player. Not looked at while a
+   * cutscene runs or input is locked (it keeps what it saw).
    */
   private checkSight(world: World, player: Entity): void {
     if (this.runtime.isBlocking || gameState.isInputLocked) return;
     const target = this.settledTile(world, player);
+    const nodes = this.entries(world, "onSpotted");
     for (const [entity, sight] of world.view(SightComponent)) {
       if (entity === player || !world.hasComponent(entity, TransformComponent)) continue;
-      const sees = this.sees(world, entity, sight.range, target, player);
+      const sees = this.sees(world, entity, sight, target, player);
       if (sees === sight.seeing) continue;
       sight.seeing = sees;
       this.runtime.sendSignal(entity, sees ? "spotted" : "lost", undefined, player);
+      const when = sees ? "spotted" : "lost";
+      const mine = nodes.filter((m) => m.entity === entity && (m.node.params.when === "lost" ? "lost" : "spotted") === when && !this.running(m));
+      this.startAll(mine.map((m) => ({ ...m, other: player })));
     }
   }
 
-  private sees(world: World, entity: Entity, range: number, target: Tile, player: Entity): boolean {
+  /** Whether the Sight of `entity` sees the tile `target` (where `player` stands). */
+  private sees(world: World, entity: Entity, sight: SightComponent, target: Tile, player: Entity): boolean {
     const own = this.settledTile(world, entity);
     const o = OFFSETS[this.facingOf(world, entity)];
-    for (let i = 1; i <= range; i++) {
-      const tile = { col: own.col + o.dc * i, row: own.row + o.dr * i };
-      if (tile.col === target.col && tile.row === target.row) return true;
+    const dc = target.col - own.col;
+    const dr = target.row - own.row;
+    // Forward = along the facing, side = across it.
+    const forward = dc * o.dc + dr * o.dr;
+    const side = Math.abs(o.dc !== 0 ? dr : dc);
+    if (forward < 1 || forward > sight.range) return false;
+    if (side > (sight.shape === "cone" ? forward - 1 : 0)) return false;
+    const steps = Math.max(Math.abs(dc), Math.abs(dr));
+    for (let i = 1; i < steps; i++) {
+      const tile = { col: Math.round(own.col + (dc * i) / steps), row: Math.round(own.row + (dr * i) / steps) };
       if (this.sightBlocked?.(tile.col, tile.row, entity)) return false;
       const other = this.characterOn(world, tile, entity);
       if (other !== undefined && other !== player) return false;
     }
-    return false;
+    return true;
+  }
+
+  /**
+   * Area against Area: which Areas touch another entity's Areas now (their boxes overlap by more than a pixel; a shape
+   * counts by the box around it). A touch that began starts the On Area Entered nodes of both sides and sends
+   * `area_entered` (from that Area, Other = the other entity); one that ended starts On Area Exited and sends
+   * `area_exited`. Only looked at while someone listens. A touch that begins or ends during a cutscene starts no
+   * blocking node.
+   */
+  private checkAreaTouches(world: World): void {
+    const entered = this.entries(world, "onAreaEntered");
+    const exited = this.entries(world, "onAreaExited");
+    const listened = this.listenedSignals(world);
+    if (entered.length === 0 && exited.length === 0 && !listened.has("area_entered") && !listened.has("area_exited") && this.areaTouches.size === 0) return;
+    const rects: Array<{ entity: Entity; id: string; left: number; right: number; top: number; bottom: number }> = [];
+    for (const [entity, area, t] of world.view(AreaComponent, TransformComponent)) {
+      const boxes = area.areas.length > 0 ? area.areas.map((a) => ({ id: a.id, box: triggerAreasBox([a], t.x, t.y, this.tileSize) })) : [{ id: "", box: area }];
+      for (const { id, box } of boxes) {
+        if (!box || box.width <= 0 || box.height <= 0) continue;
+        const cx = t.x + box.offsetX;
+        const by = t.y + box.offsetY;
+        rects.push({ entity, id, left: cx - box.width / 2, right: cx + box.width / 2, top: by - box.height, bottom: by });
+      }
+    }
+    const now = new Set<string>();
+    for (let i = 0; i < rects.length; i++) {
+      for (let j = i + 1; j < rects.length; j++) {
+        const a = rects[i];
+        const b = rects[j];
+        if (a.entity === b.entity) continue;
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) {
+          now.add(`${a.entity}:${a.id}:${b.entity}`);
+          now.add(`${b.entity}:${b.id}:${a.entity}`);
+        }
+      }
+    }
+    const prev = this.areaTouches;
+    const touches = (set: ReadonlySet<string>, m: Match, other: Entity) => {
+      const area = entryArea(m.node);
+      if (area !== "") return set.has(`${m.entity}:${area}:${other}`);
+      for (const k of set) if (k.startsWith(`${m.entity}:`) && k.endsWith(`:${other}`)) return true;
+      return false;
+    };
+    const others = [...new Set(rects.map((r) => r.entity))];
+    const begin: Match[] = [];
+    const end: Match[] = [];
+    for (const m of entered) for (const o of others) if (o !== m.entity && touches(now, m, o) && !touches(prev, m, o) && this.counts(world, m.node, o, m.entity) && !this.running(m)) begin.push({ ...m, other: o });
+    for (const m of exited) for (const o of others) if (o !== m.entity && !touches(now, m, o) && touches(prev, m, o) && this.counts(world, m.node, o, m.entity) && !this.running(m)) end.push({ ...m, other: o });
+    for (const k of now) {
+      if (prev.has(k)) continue;
+      const [e, id, o] = k.split(":");
+      this.runtime.sendSignal(Number(e) as Entity, "area_entered", id || undefined, Number(o) as Entity);
+    }
+    for (const k of prev) {
+      if (now.has(k)) continue;
+      const [e, id, o] = k.split(":");
+      if (world.isAlive(Number(e) as Entity)) this.runtime.sendSignal(Number(e) as Entity, "area_exited", id || undefined, Number(o) as Entity);
+    }
+    this.areaTouches.clear();
+    for (const k of now) this.areaTouches.add(k);
+    this.startAll(end);
+    this.startAll(begin);
   }
 
   /** Whether the entity's solid body (its Collider) covers the tile. */

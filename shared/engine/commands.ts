@@ -13,7 +13,7 @@ import type {
   SummaryContext,
   ValidationContext,
 } from './types.ts';
-import { COMPARISON_OPS, ROUTE_STEP_TYPES, SELF_SWITCH_KEYS, TILE_SIZE, facingOptions, isFacing } from './constants.ts';
+import { COMPARISON_OPS, EMOTES, ROUTE_STEP_TYPES, SELF_SWITCH_KEYS, TILE_SIZE, emoteText, facingOptions, isFacing } from './constants.ts';
 import { newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
 import { INSTALLED_PLUGINS } from '../plugins/installed.ts';
@@ -621,6 +621,30 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     defaultParams: { target: 'self', other: 'other' },
     status: 'implemented',
     summarize: (p, ctx) => `${describeTarget(p.target, ctx)} walks up to ${describeTarget(p.other, ctx)}`,
+  }),
+
+  emote: def({
+    type: 'emote',
+    label: 'Emote',
+    category: 'character',
+    description: 'Show a bubble over a character for a moment: "!" when a trainer spots the player, "?", a heart, a note...',
+    icon: 'message-circle-warning',
+    params: [
+      TARGET_FIELD,
+      {
+        key: 'emote',
+        label: 'Bubble',
+        kind: 'select',
+        options: EMOTES.map((e) => ({ label: e.label, value: e.value })),
+      },
+      { key: 'text', label: 'Text', kind: 'text', visibleWhen: { key: 'emote', in: ['custom'] }, help: 'A few characters shown in the bubble.' },
+      { key: 'ms', label: 'Duration', kind: 'number', unit: 'ms', min: 100, max: 10000, step: 100 },
+      { key: 'wait', label: 'Wait for it', kind: 'boolean', help: 'On: the event waits until the bubble is gone. Off: it goes on at once.' },
+    ],
+    defaultParams: { target: 'self', emote: '!', text: '', ms: 800, wait: true },
+    yields: true,
+    status: 'implemented',
+    summarize: (p, ctx) => `${describeTarget(p.target, ctx)} shows "${emoteText(p)}"`,
   }),
 
   // Map / screen

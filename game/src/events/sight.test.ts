@@ -10,6 +10,9 @@ import { RouteSystem } from '@/ecs/systems/RouteSystem';
 import { TransformComponent } from '@/ecs/components/TransformComponent';
 import { GridMovementComponent } from '@/ecs/components/GridMovementComponent';
 import { SightComponent } from '@/ecs/components/SightComponent';
+import { EmoteComponent } from '@/ecs/components/EmoteComponent';
+import { PlayerControlComponent } from '@/ecs/components/PlayerControlComponent';
+import { EmoteSystem } from '@/ecs/systems/EmoteSystem';
 import { AnimatorComponent } from '@/ecs/components/AnimatorComponent';
 import { gameState } from '@/core/GameState';
 import { settingsStore } from '@/core/SettingsStore';
@@ -188,5 +191,78 @@ describe('Approach', () => {
     await rig.runCommands([], trainer);
     expect(tileOf(trainer)).toEqual([3, 2]);
     expect(rig.world.getComponent(trainer, AnimatorComponent)!.facing).toBe('right');
+  });
+});
+
+describe('Sight cone and On Spotted', () => {
+  it('a cone sees one tile wider on each side per tile further away; a line only straight ahead', async () => {
+    rig.addPlayer(1, 1);
+    const player = rig.world.query(PlayerControlComponent)[0];
+    const cone = rig.add({ id: 'cone', col: 5, row: 2, sprite: { facing: 'down' }, sight: { range: 3, shape: 'cone' } });
+    const line = rig.add({ id: 'line', col: 10, row: 2, sprite: { facing: 'down' }, sight: { range: 3 } });
+    triggers.resetTouchState(rig.world);
+    const seeing = (e: Entity) => rig.world.getComponent(e, SightComponent)!.seeing;
+    place(player, 6, 3); // 1 ahead, 1 aside: outside the cone's first row
+    await step();
+    expect(seeing(cone)).toBe(false);
+    place(player, 6, 4); // 2 ahead, 1 aside
+    await step();
+    expect(seeing(cone)).toBe(true);
+    place(player, 7, 5); // 3 ahead, 2 aside
+    await step();
+    expect(seeing(cone)).toBe(true);
+    place(player, 11, 4); // the line: 2 ahead, 1 aside
+    await step();
+    expect(seeing(line)).toBe(false);
+    place(player, 10, 4);
+    await step();
+    expect(seeing(line)).toBe(true);
+  });
+
+  it('On Spotted starts when the player comes into sight and (when lost) when they go; Other is the player', async () => {
+    const player = rig.addPlayer(1, 1);
+    rig.add({
+      id: 'guard',
+      col: 5,
+      row: 2,
+      sprite: { facing: 'down' },
+      sight: { range: 3 },
+      states: [nodes(when('onSpotted', { blocks: false }, [add('v1'), cmd('setFacing', { target: 'other', facing: 'up' })]), when('onSpotted', { when: 'lost', blocks: false }, [add('v3')]))],
+    });
+    triggers.resetTouchState(rig.world);
+    place(player, 5, 4);
+    await step();
+    await step();
+    expect(v('v1')).toBe(1);
+    expect(rig.world.getComponent(player, AnimatorComponent)!.facing).toBe('up');
+    expect(v('v3')).toBe(0);
+    place(player, 1, 1);
+    await step();
+    await step();
+    expect(v('v3')).toBe(1);
+    expect(v('v1')).toBe(1);
+  });
+});
+
+describe('Emote', () => {
+  it('shows a bubble for its time, waits for it, then the bubble is gone', async () => {
+    rig.world.addSystem(new EmoteSystem());
+    const npc = rig.add({ id: 'npc', col: 3, row: 3, states: [state([cmd('emote', { target: 'self', emote: 'custom', text: 'Hey!', ms: 300, wait: true }), add('v1')])] });
+    const done = rig.runCommands([], npc);
+    await step();
+    expect(rig.world.getComponent(npc, EmoteComponent)?.text).toBe('Hey!');
+    expect(v('v1')).toBe(0);
+    await run(400);
+    await done;
+    expect(v('v1')).toBe(1);
+    expect(rig.world.hasComponent(npc, EmoteComponent)).toBe(false);
+  });
+
+  it('without waiting the event goes on at once', async () => {
+    const npc = rig.add({ id: 'npc', col: 3, row: 3, states: [state([cmd('emote', { target: 'self', emote: '?', wait: false }), add('v1')])] });
+    rig.runCommands([], npc);
+    await rig.advance(32);
+    expect(v('v1')).toBe(1);
+    expect(rig.world.getComponent(npc, EmoteComponent)?.text).toBe('?');
   });
 });

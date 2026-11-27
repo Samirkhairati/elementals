@@ -261,12 +261,68 @@ export const EVENT_NODE_DEFS: Record<string, CommandDef> = {
     defaultParams: { signal: '', from: '', blocks: true, priority: 0 },
     summarize: (p) => `Signal "${str(p.signal) || '(none)'}"${str(p.from) === 'self' ? ' from itself' : str(p.from) ? ' from one node' : ''}`,
   }),
+  onSpotted: entry({
+    type: 'onSpotted',
+    label: 'On Spotted',
+    description: 'Its Sight sees the player come into view (or lose them). For a trainer who walks up to the player, a guard who sends them back.',
+    icon: 'scan-eye',
+    params: [
+      { key: 'when', label: 'When', kind: 'select', options: opts(['spotted', 'The player comes into sight'], ['lost', 'The player goes out of sight']), help: 'Needs a Sight node (Add Child Node › Sight): how far and how wide it sees is set there.' },
+      BLOCKS_FIELD,
+      PRIORITY_FIELD,
+    ],
+    defaultParams: { when: 'spotted', blocks: true, priority: 0 },
+    summarize: (p) => (p.when === 'lost' ? 'Player goes out of sight' : 'Player is spotted'),
+  }),
+  onAreaEntered: entry({
+    type: 'onAreaEntered',
+    label: 'On Area Entered',
+    description: 'Another node\'s Area comes to touch one of its Areas, by either of them moving. For a spell that hits an enemy, or a boulder rolled onto a switch.',
+    icon: 'layers-2',
+    params: [AREA_FIELD, { ...WHO_FIELD, help: 'Whose Area counts: the player\'s, a character\'s (anything that moves), anyone\'s, or only nodes in a group. Never this node\'s own Areas.' }, GROUP_FIELD, BLOCKS_FIELD, PRIORITY_FIELD],
+    defaultParams: { area: '', who: 'any', group: '', blocks: false, priority: 0 },
+    summarize: (p) => `${whoText(p)}'s Area touches it${areaText(p)}`,
+  }),
+  onAreaExited: entry({
+    type: 'onAreaExited',
+    label: 'On Area Exited',
+    description: 'Another node\'s Area stops touching its Areas. For a pressure plate that rises again when the boulder is pushed off.',
+    icon: 'layers-2',
+    params: [AREA_FIELD, { ...WHO_FIELD, help: 'Whose Area counts (never this node\'s own).' }, GROUP_FIELD, BLOCKS_FIELD, PRIORITY_FIELD],
+    defaultParams: { area: '', who: 'any', group: '', blocks: false, priority: 0 },
+    summarize: (p) => `${whoText(p)}'s Area stops touching it${areaText(p)}`,
+  }),
+  onTerrain: entry({
+    type: 'onTerrain',
+    label: 'On Terrain',
+    description: 'Someone steps on a tile of a terrain kind of the map (tall grass, ice, sand...), wherever it is painted. The kinds are named on the map\'s Terrain node.',
+    icon: 'mountain',
+    params: [
+      { key: 'terrain', label: 'Terrain', kind: 'terrain', required: true, help: 'The name of a terrain kind (select the map\'s Terrain node: its Properties list the tiles painted on it and their kind names).' },
+      {
+        key: 'when',
+        label: 'When',
+        kind: 'select',
+        options: opts(['step', 'Every step onto it'], ['enter', 'Stepping onto it from other ground'], ['exit', 'Stepping off it']),
+        help: 'Every step: tall grass rustles at each step. Onto it / off it: once as the walker comes onto that ground or leaves it.',
+      },
+      WHO_FIELD,
+      GROUP_FIELD,
+      BLOCKS_FIELD,
+      PRIORITY_FIELD,
+    ],
+    defaultParams: { terrain: '', when: 'step', who: 'player', group: '', blocks: false, priority: 0 },
+    summarize: (p) => {
+      const name = str(p.terrain) ? `"${str(p.terrain)}"` : '(no terrain)';
+      return p.when === 'exit' ? `${whoText(p)} steps off ${name}` : p.when === 'enter' ? `${whoText(p)} steps onto ${name}` : `${whoText(p)} walks on ${name}`;
+    },
+  }),
 };
 
 export const EVENT_NODE_TYPES: readonly string[] = Object.keys(EVENT_NODE_DEFS);
 
 /** Event nodes that are about the node's Areas: without an Area they never fire. */
-export const AREA_EVENT_TYPES: readonly string[] = ['onInteract', 'onEnter', 'onExit', 'whileInside', 'onNear'];
+export const AREA_EVENT_TYPES: readonly string[] = ['onInteract', 'onEnter', 'onExit', 'whileInside', 'onNear', 'onAreaEntered', 'onAreaExited'];
 
 /** What a new state's graph starts with. */
 export const DEFAULT_EVENT_NODE = 'onInteract';

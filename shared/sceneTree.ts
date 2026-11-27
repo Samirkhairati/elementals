@@ -270,6 +270,8 @@ export interface TerrainNode extends NodeBase {
   type: 'terrain'
   data?: NodeCells
   z?: number
+  /** The terrain kind of each tile painted on it (`terrainTileKey` -> a name: "tall grass", "ice"); On Terrain reads them. */
+  kinds?: Record<string, string>
 }
 
 export interface EncountersNode extends NodeBase {

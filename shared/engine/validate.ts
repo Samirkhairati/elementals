@@ -115,7 +115,7 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
       add('warning', 'dangling-sprite', `Sprite asset "${props.asset}" does not exist`, `${base}.asset`);
     }
 
-    if (type === 'Event') validateEvent(props, base, ctx.hasArea === undefined ? { ...ctx, hasArea: isRecord(components.Area) } : ctx, add);
+    if (type === 'Event') validateEvent(props, base, { ...ctx, ...(ctx.hasArea === undefined ? { hasArea: isRecord(components.Area) } : {}), ...(ctx.hasSight === undefined ? { hasSight: isRecord(components.Sight) } : {}) }, add);
   }
 
   return issues;

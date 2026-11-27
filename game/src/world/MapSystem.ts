@@ -11,6 +11,7 @@ import {
 import { CollisionSystem } from "@/world/CollisionSystem";
 import { readCollisionShapes } from "@/world/collisionShapes";
 import { readMapProps, type MapProps } from "@/world/mapProps";
+import { readTerrain, type TerrainGrid } from "@/world/terrain";
 
 export class MapSystem {
   private scene: Scene;
@@ -21,6 +22,7 @@ export class MapSystem {
   private currentMap: Phaser.Tilemaps.Tilemap | null = null;
   private gridGraphics: Phaser.GameObjects.Graphics | null = null;
   private currentProps: MapProps | null = null;
+  private currentTerrain: TerrainGrid = readTerrain(null);
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -55,6 +57,7 @@ export class MapSystem {
     this.collisionSystem.setMap(this.currentMap, { width: this.currentProps.pixelWidth, height: this.currentProps.pixelHeight });
 
     this.collisionSystem.setShapes(readCollisionShapes(rawData));
+    this.currentTerrain = readTerrain(rawData);
 
     this.updateWorldBounds();
     this.renderDebugGrid();
@@ -98,4 +101,6 @@ export class MapSystem {
   /** The loaded map's size in pixels and settings. */
   get props(): MapProps | null { return this.currentProps; }
   get collisions() { return this.collisionSystem; }
+  /** The loaded map's terrain kinds (On Terrain). */
+  get terrain(): TerrainGrid { return this.currentTerrain; }
 }

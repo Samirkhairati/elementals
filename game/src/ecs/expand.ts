@@ -123,7 +123,8 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
   }
 
   if (components.Sight !== undefined) {
-    out.push(new SightComponent(normalizeProps("Sight", components.Sight).range));
+    const sight = normalizeProps("Sight", components.Sight);
+    out.push(new SightComponent(sight.range, sight.shape));
   }
 
   if (components.Event !== undefined) {

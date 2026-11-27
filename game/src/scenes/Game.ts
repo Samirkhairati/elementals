@@ -26,6 +26,7 @@ import {
   MovementSystem,
   AIWanderSystem,
   AIPathSystem,
+  EmoteSystem,
   RouteSystem,
   AnimationSystem,
   RenderBridgeSystem,
@@ -36,6 +37,7 @@ import {
 } from "@/ecs";
 import { legacyInteractableEntities } from "@/ecs/legacyInteractables";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
+import { EmoteBubbles } from "@/components/EmoteBubbles";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { EventComponent } from "@/ecs/components/EventComponent";
@@ -150,6 +152,7 @@ export class Game extends Scene {
     this.triggerSystem = new TriggerSystem(this.runtime);
     // `playerNear` with a line of sight: a tile hides the player when something solid stands on its centre.
     this.triggerSystem.setSightBlocker((col, row, ignore) => !this.spatialSystem.isWalkable((col + 0.5) * GAME_CONSTANTS.TILE_SIZE, (row + 0.5) * GAME_CONSTANTS.TILE_SIZE, ignore));
+    this.triggerSystem.setTerrain((col, row) => this.mapSystem.terrain.kindAt(col, row));
     this.triggerSystem.attach();
 
     this.world.addSystem(this.spatialSystem);
@@ -163,6 +166,14 @@ export class Game extends Scene {
     this.world.addSystem(this.triggerSystem);
     this.world.addSystem(this.animationSystem);
     this.world.addSystem(this.renderBridgeSystem);
+    this.world.addSystem(
+      new EmoteSystem(
+        new EmoteBubbles(this, (e) => this.renderBridgeSystem.getSprite(e), (e) => {
+          const t = this.world.getComponent(e, TransformComponent);
+          return t ? { x: t.x, y: t.y } : undefined;
+        }),
+      ),
+    );
     this.world.addSystem(new AttachedImagesSystem({ items: () => this.imageLayers.items, spriteDepth: (e) => this.renderBridgeSystem.getSprite(e)?.depth, sortDepth: (d, y, box) => this.imageLayers.ySort.entityDepth(d, y, box) }));
 
     // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.

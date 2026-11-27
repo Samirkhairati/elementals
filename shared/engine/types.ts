@@ -153,6 +153,8 @@ export interface MovementProps {
 /** Sight: sees `range` tiles in the way it faces; walls (non-walkable tiles) and other bodies block. */
 export interface SightProps {
   range: number;
+  /** `line`: the tiles straight ahead; `cone`: one tile wider on each side per tile further away. */
+  shape: 'line' | 'cone';
 }
 
 /** Schema 9 and earlier: the Tag component. Its `tag` becomes a group of the entity on load; `icon` and `color` are dropped. */
@@ -357,6 +359,7 @@ export type FieldKind =
   | 'signalSender' // who must send a signal: '' anyone, 'self', or a node id (an entity or one of its Areas)
   | 'area' // one of the event's own Area nodes ('' = any of them)
   | 'group' // a group name (groups of nodes on the map, or a new one)
+  | 'terrain' // a terrain kind name (the kinds the map's Terrain node names, or a new one)
   | 'lookProfile' // a look profile of project/looks.json (time of day, ...)
   | 'stageValue' // a value of the stage chosen in the param named by `stageKey`
   | 'target' // CommandTarget picker
@@ -550,6 +553,8 @@ export interface ValidationContext {
   areaIds?: string[];
   /** Whether the event's node has an Area at all: event nodes about places are reported without one. */
   hasArea?: boolean;
+  /** Whether the event's entity has a Sight (On Spotted needs one); undefined = unknown, no warning. */
+  hasSight?: boolean;
   /**
    * Ids of the plugins enabled in the project. With it, a command or condition of a plugin that is off (or not
    * installed) is reported; without it plugins are not checked.

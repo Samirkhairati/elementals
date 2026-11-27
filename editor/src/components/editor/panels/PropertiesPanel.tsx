@@ -26,6 +26,7 @@ import { getLookView, setLookView, useLookView, type LookSubjectRef } from '@/li
 import { ComponentCard } from './entity/ComponentCard'
 import { SignalsCard } from './entity/SignalsCard'
 import { VariablesCard } from './entity/VariablesCard'
+import { TerrainKindsCard } from './TerrainKindsCard'
 import { Badge, Card, EdButton, EyeButton, Field, IconButton, NumberField, TextField, Toggle } from '../ui/controls'
 import { accentVar, NamedIcon } from '../ui/icons'
 import { Slider } from '../ui/fields'
@@ -41,6 +42,7 @@ const selectProperties = (c: EditorContextValue) => ({
   hasMap: !!c.activeMap,
   primaryId: c.selectionView.primaryId,
   spriteAssets: c.spriteAssets,
+  tilesets: c.tilesets,
   editNode: c.editNode,
   placeNodeAt: c.placeNodeAt,
   rotateNodeTo: c.rotateNodeTo,
@@ -381,6 +383,9 @@ export function PropertiesPanel() {
 
       {/* signals: what it sends and who reacts */}
       {entity && <SignalsCard entity={entity} entities={ctx.entities} disabled={locked} area={areaNode ? { id: areaNode.id, name: areaNode.name } : undefined} updateComponentProps={ctx.updateComponentProps} />}
+
+      {/* terrain kinds: which painted tile is which ground (On Terrain) */}
+      {node.type === 'terrain' && <TerrainKindsCard node={node} tilesets={ctx.tilesets} disabled={locked} onChange={(kinds) => ctx.editNode(node.id, { kinds })} />}
 
       {/* variables: what its events remember (Godot's exported vars; self switches are bools here) */}
       {node.type === 'entity' && <VariablesCard scope="node" vars={node.vars} entities={ctx.entities} disabled={locked} onChange={(vars) => ctx.editNode(node.id, { vars })} />}

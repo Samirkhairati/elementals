@@ -24,6 +24,7 @@ import type { AppearanceOverrides, AppearancePersist } from "./AppearanceOverrid
 import type { EntityOps, PlayAnimationOptions, RouteOutcome } from "./types";
 import { stepAllowed, tileOfAnchor, type StepQuery } from "@/ecs/systems/AIPathSystem";
 import { findPath, gridDistance } from "@/ai/gridPath";
+import { EmoteComponent } from "@/ecs/components/EmoteComponent";
 
 function tintToHex(tint: number | undefined): string {
   return tint === undefined ? "" : `#${(tint & 0xffffff).toString(16).padStart(6, "0")}`;
@@ -76,6 +77,12 @@ export class WorldEntityOps implements EntityOps {
 
   public setFacing(entity: Entity, facing: Facing): void {
     setEntityFacing(this.world, entity, facing);
+  }
+
+  public emote(entity: Entity, text: string, ms: number): boolean {
+    if (!this.world.isAlive(entity)) return false;
+    this.world.addComponent(entity, new EmoteComponent(text, ms));
+    return true;
   }
 
   public faceTowards(entity: Entity, other: Entity): boolean {

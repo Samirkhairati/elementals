@@ -16,6 +16,7 @@ import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
+import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
 
 export const TILE_SIZE = 32
 export const COLLISION_TILESET_ID = '__collision__'
@@ -286,6 +287,17 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[])
     const z = effectiveZ(layer, ancestors)
     if (z !== undefined) props.push({ name: 'z', type: 'int', value: Number(z) })
     if (layer.type === 'tile') props.push(...lookProperty(effectiveLook(layer, ancestors)))
+    // Terrain kinds (terrain.ts): the game reads which gid is which kind of ground for On Terrain.
+    if (layer.type === 'terrain') {
+      const kinds = cleanTerrainKinds(layer.kinds)
+      const byGid: Record<string, string> = {}
+      for (const [indexStr, tile] of Object.entries(layer.data || {})) {
+        const name = kinds[terrainTileKey(tile)]
+        const gid = data[parseInt(indexStr)]
+        if (name && gid) byGid[String(gid)] = name
+      }
+      if (Object.keys(byGid).length > 0) props.push({ name: 'kind', type: 'string', value: 'terrain' }, { name: 'terrainKinds', type: 'string', value: JSON.stringify(byGid) })
+    }
     if (props.length > 0) {
       exportLayer.properties = props
     }

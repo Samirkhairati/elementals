@@ -364,6 +364,7 @@ export interface EntitySummary {
   pathLoop: boolean
   /** Sight range in tiles (null = no Sight) and the way the sprite faces. */
   sightRange: number | null
+  sightCone: boolean
   facing: string
   /** Sprite component says it is not drawn in the game. */
   spriteHidden: boolean
@@ -384,6 +385,7 @@ export function summarizeEntity(entity: EntityLike): EntitySummary {
     path: Array.isArray(c.Movement?.path) ? (c.Movement.path as { x: number; y: number }[]) : [],
     pathLoop: c.Movement?.pathMode !== 'pingpong',
     sightRange: c.Sight ? num(c.Sight.range, 4) : null,
+    sightCone: c.Sight?.shape === 'cone',
     facing: typeof c.Sprite?.facing === 'string' ? c.Sprite.facing : 'down',
     spriteHidden: c.Sprite?.visible === false,
     depth: num(c.Transform?.depth, 10),

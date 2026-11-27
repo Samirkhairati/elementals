@@ -16,10 +16,15 @@ export interface BuiltInSignal {
   help: string;
 }
 
-/** Signals the game sends by itself from an entity with an Area (the body is the player or another character). */
+/**
+ * Signals the game sends by itself from an entity with an Area: a body (the player or another character) stepping in
+ * or out, and another node's Area starting or stopping to touch it (Other = that node).
+ */
 export const BODY_SIGNALS: readonly BuiltInSignal[] = [
   { name: 'body_entered', label: 'Body entered', help: 'A character (the player or an NPC) stepped into this Area.' },
   { name: 'body_exited', label: 'Body exited', help: 'A character (the player or an NPC) stepped out of this Area.' },
+  { name: 'area_entered', label: 'Area entered', help: 'Another node\'s Area began to touch this Area (one of them moved).' },
+  { name: 'area_exited', label: 'Area exited', help: 'Another node\'s Area stopped touching this Area.' },
 ];
 
 /** Signals the game sends by itself from an entity with a Sight (whoever started the run = the player it saw). */

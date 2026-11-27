@@ -119,7 +119,10 @@ const FACTORIES: { [K in ComponentTypeName]: Factory<ComponentTypeMap[K]> } = {
 
   Movement: (d) => expandMovement(normalizeProps("Movement", d), "down")[0] as GridMovementComponent,
 
-  Sight: (d) => new SightComponent(normalizeProps("Sight", d).range),
+  Sight: (d) => {
+    const sight = normalizeProps("Sight", d);
+    return new SightComponent(sight.range, sight.shape);
+  },
 
   Event: (d) => new EventComponent(normalizeProps("Event", d).states),
 

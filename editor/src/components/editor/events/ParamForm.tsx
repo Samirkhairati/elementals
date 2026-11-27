@@ -14,7 +14,8 @@ import { VarRefPicker, VarValueInput } from './VariablePickers'
 import { ConditionsEditor } from './ConditionsEditor'
 import { ChoicesEditor, RouteEditor } from './RouteChoicesEditors'
 import { WarpTilePicker } from './WarpTilePicker'
-import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker, characterOfTarget, MapPicker, SpritePicker, SignalPicker, SignalSenderPicker, StagePicker, StageValuePicker, SwitchPicker, TargetPicker, VariablePicker } from './pickers'
+import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker,
+  TerrainPicker, characterOfTarget, MapPicker, SpritePicker, SignalPicker, SignalSenderPicker, StagePicker, StageValuePicker, SwitchPicker, TargetPicker, VariablePicker } from './pickers'
 import { CheckRow, DraftNumber, DraftText, DraftTextarea, FieldRow, IconButton, SmallButton, inputClass } from './primitives'
 import { useEventEnv } from './eventEnv'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
@@ -215,6 +216,8 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
       return <AreaPicker id={id} value={asString(raw)} onChange={set} />
     case 'group':
       return <GroupPicker id={id} value={asString(raw)} onChange={set} />
+    case 'terrain':
+      return <TerrainPicker id={id} value={asString(raw)} onChange={set} />
     case 'switch':
       return <SwitchPicker id={id} value={asString(raw)} onChange={set} />
     case 'variable':

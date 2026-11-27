@@ -99,6 +99,7 @@ interface EntityInfo {
   path: EntitySummary['path']
   pathLoop: boolean
   sightRange: number | null
+  sightCone: boolean
   facing: string
   spriteHidden: boolean
   /** `r,g,b` of the area outline (the entity's Tag colour). */
@@ -128,6 +129,7 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     path: sum.path,
     pathLoop: sum.pathLoop,
     sightRange: sum.sightRange,
+    sightCone: sum.sightCone,
     facing: sum.facing,
     spriteHidden: sum.spriteHidden,
     rgb: BODY_RGB,
@@ -423,7 +425,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             const { x: ax, y: ay } = drawnAnchor(v, selected.id, selected.entity.x, selected.entity.y)
             if (selected.controller === 'wander') drawWanderRing(ctx, ax, ay, selected.wanderRadius, s)
             if (selected.controller === 'patrol') drawPatrolPath(ctx, ax, ay, selected.path, selected.pathLoop, s)
-            if (selected.sightRange !== null) drawSightRange(ctx, ax, ay, selected.facing, selected.sightRange, s)
+            if (selected.sightRange !== null) drawSightRange(ctx, ax, ay, selected.facing, selected.sightRange, s, selected.sightCone)
             drawSelectionFrame(ctx, translateRect(selected.bounds, ax, ay), s)
             const f = selected.area
             if (f) drawFootprint(ctx, ax + f.x, ay + f.y, f.w, f.h, selected.rgb, s, true, selected.poly && { ...selected.poly, ax, ay })

@@ -284,17 +284,24 @@ export function drawPatrolPath(ctx: CanvasRenderingContext2D, anchorX: number, a
 
 const FACING_STEP: Record<string, { x: number; y: number }> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }
 
-/** The tiles a Sight sees while its entity is selected: `range` tiles in the way it faces (walls are not checked here). */
-export function drawSightRange(ctx: CanvasRenderingContext2D, anchorX: number, anchorY: number, facing: string, range: number, scale: number) {
+/**
+ * The tiles a Sight sees while its entity is selected: `range` tiles in the way it faces, straight ahead or (`cone`) one
+ * tile wider on each side per tile further away (walls are not checked here).
+ */
+export function drawSightRange(ctx: CanvasRenderingContext2D, anchorX: number, anchorY: number, facing: string, range: number, scale: number, cone = false) {
   const d = FACING_STEP[facing] ?? FACING_STEP.down
+  const across = { x: d.y, y: d.x }
   ctx.fillStyle = 'rgba(250,204,21,0.14)'
   ctx.strokeStyle = 'rgba(250,204,21,0.8)'
   ctx.lineWidth = 1 / scale
   for (let i = 1; i <= range; i++) {
-    const x = anchorX - 16 + d.x * 32 * i
-    const y = anchorY - 32 + d.y * 32 * i
-    ctx.fillRect(x, y, 32, 32)
-    ctx.strokeRect(x + 0.5 / scale, y + 0.5 / scale, 32 - 1 / scale, 32 - 1 / scale)
+    const width = cone ? i - 1 : 0
+    for (let j = -width; j <= width; j++) {
+      const x = anchorX - 16 + (d.x * i + across.x * j) * 32
+      const y = anchorY - 32 + (d.y * i + across.y * j) * 32
+      ctx.fillRect(x, y, 32, 32)
+      ctx.strokeRect(x + 0.5 / scale, y + 0.5 / scale, 32 - 1 / scale, 32 - 1 / scale)
+    }
   }
 }
 

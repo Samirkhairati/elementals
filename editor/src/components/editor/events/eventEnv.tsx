@@ -8,6 +8,7 @@ import type { MapData, TilesetData } from '@/types/editor'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { knownSignals, signalAreasOf } from '../../../../../shared/engine/signals'
 import { groupsInTree } from '@/lib/sceneOps'
+import { terrainKindNames } from '../../../../../shared/terrain'
 import { usePluginProject } from '@/plugins/pluginProject'
 import type { VarDecl } from '../../../../../shared/engine/variables'
 import { walk } from '../../../../../shared/sceneTree'
@@ -39,8 +40,12 @@ export interface EventEnv {
   areas?: { id: string; name: string }[]
   /** Whether the owner has an Area at all (event nodes about places need one); undefined = not checked. */
   hasArea?: boolean
+  /** Whether the owner has a Sight (On Spotted warns without one). */
+  hasSight?: boolean
   /** Groups used on the active map (offered by the group pickers). */
   groups?: string[]
+  /** The terrain kinds the map's Terrain node names (On Terrain). */
+  terrainKinds?: string[]
   /** Gives the owner an Area (the shape of its StaticBody, or one tile): the "needs an Area" fix. */
   addArea?: () => void
   /** Creates a global switch / variable and returns its id ('' when the database is not loaded yet). */
@@ -137,7 +142,9 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       signals: knownSignals(c.entities),
       areas: owner ? signalAreasOf(owner.components) : [],
       hasArea: owner ? !!owner.components.Area : undefined,
+      hasSight: owner ? !!owner.components.Sight : undefined,
       groups: c.nodes ? groupsInTree(c.nodes) : [],
+      terrainKinds: c.nodes ? terrainKindNames(c.nodes) : [],
       nodeVars: Object.fromEntries(walk(c.nodes ?? []).flatMap(({ node }) => (node.type === 'entity' && node.vars?.length ? [[node.id, node.vars]] : []))),
       mapVars: c.mapVars,
       addArea: () => c.addAreaOf(entityId),

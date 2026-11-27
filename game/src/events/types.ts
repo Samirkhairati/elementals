@@ -59,6 +59,8 @@ export interface EntityOps {
    * it already, null when there is no way. Absent = the runtime cannot plan walks.
    */
   stepsToward?(entity: Entity, other: Entity): Facing[] | null;
+  /** Shows a bubble with `text` over the entity for `ms` (the Emote command); false when it is gone. Absent = no bubbles. */
+  emote?(entity: Entity, text: string, ms: number): boolean;
   /** Runs the route; resolves when it ended. With `signal` aborting the route is cancelled. */
   moveRoute(entity: Entity, steps: RouteStep[], signal?: AbortSignal): Promise<RouteOutcome>;
   setVisible(entity: Entity, visible: boolean): boolean;

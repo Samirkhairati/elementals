@@ -25,9 +25,9 @@ const onSignal = (signal: string, from = ''): Pick<GraphNode, 'type' | 'params'>
 
 describe('signals', () => {
   it('an Area sends the body signals, a Sight spotted / lost', () => {
-    expect(builtInSignalsOf({ Area: {} })).toEqual(['body_entered', 'body_exited'])
+    expect(builtInSignalsOf({ Area: {} })).toEqual(['body_entered', 'body_exited', 'area_entered', 'area_exited'])
     expect(builtInSignalsOf({ Sight: { range: 4 } })).toEqual(['spotted', 'lost'])
-    expect(builtInSignalsOf({ Area: {}, Sight: {} })).toEqual(['body_entered', 'body_exited', 'spotted', 'lost'])
+    expect(builtInSignalsOf({ Area: {}, Sight: {} })).toEqual(['body_entered', 'body_exited', 'area_entered', 'area_exited', 'spotted', 'lost'])
     expect(builtInSignalsOf({})).toEqual([])
   })
 

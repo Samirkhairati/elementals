@@ -186,13 +186,25 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
   Sight: {
     type: 'Sight',
     label: 'Sight',
-    description: 'Sees a number of tiles in the way it faces; walls and bodies block. Sends spotted when the player comes into view and lost when they leave it.',
+    description: 'Sees a number of tiles in the way it faces, in a line or a cone; walls and bodies block. Sends spotted when the player comes into view and lost when they leave it (On Spotted).',
     icon: 'eye',
     accent: 'amber',
     category: 'behavior',
     singleton: true,
-    defaultProps: { range: 4 },
-    fields: [{ key: 'range', label: 'Range', kind: 'number', unit: 'tiles', min: 1, max: 15, step: 1, help: 'How far it sees in front of it.' }],
+    defaultProps: { range: 4, shape: 'line' },
+    fields: [
+      { key: 'range', label: 'Range', kind: 'number', unit: 'tiles', min: 1, max: 15, step: 1, help: 'How far it sees in front of it.' },
+      {
+        key: 'shape',
+        label: 'Shape',
+        kind: 'select',
+        options: [
+          { label: 'Line (straight ahead, like a GBA trainer)', value: 'line' },
+          { label: 'Cone (wider further away)', value: 'cone' },
+        ],
+        help: 'Line: only the tiles straight in front. Cone: one tile wider on each side for every tile further away; walls and bodies still hide the player.',
+      },
+    ],
   },
   Event: {
     type: 'Event',

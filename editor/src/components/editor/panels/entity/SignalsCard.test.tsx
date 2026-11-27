@@ -10,20 +10,20 @@ describe('signalGroups', () => {
   it('lists each Area of a Node with several on its own', () => {
     const groups = signalGroups(entity('door', twoAreas))
     expect(groups.map((g) => [g.title, g.via?.id, g.names])).toEqual([
-      ['Front', 'a1', ['body_entered', 'body_exited']],
-      ['Back', 'a2', ['body_entered', 'body_exited']],
+      ['Front', 'a1', ['body_entered', 'body_exited', 'area_entered', 'area_exited']],
+      ['Back', 'a2', ['body_entered', 'body_exited', 'area_entered', 'area_exited']],
     ])
   })
 
   it('shows one Area its own pair', () => {
     const [group] = signalGroups(entity('door', twoAreas), { id: 'a2', name: 'Back' })
     expect(group.via?.id).toBe('a2')
-    expect(group.names).toEqual(['body_entered', 'body_exited'])
+    expect(group.names).toEqual(['body_entered', 'body_exited', 'area_entered', 'area_exited'])
   })
 
   it('treats a single plain Area as the Node itself', () => {
     const plain = entity('sign', { Area: { width: 32, height: 32 } })
-    expect(signalGroups(plain)).toEqual([{ key: 'node', names: ['body_entered', 'body_exited'] }])
+    expect(signalGroups(plain)).toEqual([{ key: 'node', names: ['body_entered', 'body_exited', 'area_entered', 'area_exited'] }])
     expect(signalGroups(plain, { id: 'x', name: 'Area' })[0].via).toBeUndefined()
   })
 })
