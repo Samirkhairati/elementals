@@ -118,7 +118,7 @@ describe('NODE_TYPES', () => {
     expect(NODE_TYPES.picture.sections).toEqual({ node: true, drawing: true, look: true })
     expect(NODE_TYPES.entity.sections.look).toBe(true) // an entity is a Node with components
     expect(NODE_TYPES.group.sections.look).toBe(true)
-    expect(NODE_TYPES.event.sections).toEqual({ node: true, drawing: false, look: false })
+    expect(NODE_TYPES.animatedSprite.sections).toEqual({ node: true, drawing: false, look: false })
   })
 
   it('names the nodes the Godot way, with an icon each and no two alike', () => {
@@ -177,20 +177,16 @@ describe('canHold', () => {
   const types: SceneNodeType[] = [...NODE_TYPE_LIST]
   const holds = (path: SceneNode[]) => types.filter((t) => canHold(path, t))
 
-  it('lets the root hold the scene nodes, but no Sprite (a sprite sits in a Node) and no YSort (it sorts a Node)', () => {
+  it('lets the root hold the scene nodes, but no Sprite (a sprite sits in a Node)', () => {
     expect(holds([]).sort()).toEqual(['collision', 'encounters', 'entity', 'group', 'objects', 'terrain', 'tile'])
   })
 
-  it('lets a Node hold the scene nodes, Sprites, a Look, a YSort and components, at any depth', () => {
-    const components = ['animatedSprite', 'area', 'body', 'event', 'follow', 'mover', 'patrol', 'platform', 'playerController', 'sight', 'wander']
-    const branch = ['collision', 'encounters', 'entity', 'group', 'look', 'objects', 'picture', 'terrain', 'tile', 'ySort', ...components].sort()
+  it('lets a Node hold the scene nodes, Sprites, a Look and the shaped components, at any depth', () => {
+    // Movement, Sight, Event and y-sort are not nodes any more (schema 12): they are fields of the Node
+    const components = ['animatedSprite', 'area', 'body']
+    const branch = ['collision', 'encounters', 'entity', 'group', 'look', 'objects', 'picture', 'terrain', 'tile', ...components].sort()
     expect(holds([group('g')]).sort()).toEqual(branch)
     expect(holds([group('outer'), image('i'), group('g'), group('h')]).sort()).toEqual(branch)
-    // a YSort is a modifier: it holds nothing, and a Node holds one
-    expect(holds([group('g'), { id: 'y', type: 'ySort', name: 'y' }])).toEqual([])
-    const sorted = group('s', [{ id: 'y', type: 'ySort', name: 'y' }])
-    expect(canHold([sorted], 'ySort')).toBe(false)
-    expect(canHold([sorted], 'ySort', undefined, 'y')).toBe(true)
   })
 
   it('lets a TileMap and a Sprite hold only a Look: no sprite inside a sprite', () => {
@@ -204,13 +200,12 @@ describe('canHold', () => {
     for (const leaf of [terrain('x'), tilesItem('w'), shape('s')]) expect(holds([leaf])).toEqual([])
   })
 
-  it('lets an entity hold what a Node holds, its components one of each and one movement node; a body or area one shape', () => {
+  it('lets an entity hold what a Node holds, its components one of each; a body or area one shape', () => {
     expect(holds([entity('e')]).sort()).toEqual(holds([group('g')]).sort())
-    const e = entity('e', { children: [{ id: 's', type: 'animatedSprite', name: 'AnimatedSprite', props: {} }, { id: 'w', type: 'wander', name: 'Wander', props: {} }] })
+    const e = entity('e', { children: [{ id: 's', type: 'animatedSprite', name: 'AnimatedSprite', props: {} }] })
     expect(canHold([e], 'animatedSprite')).toBe(false)
-    expect(canHold([e], 'mover')).toBe(false) // one movement node
     expect(canHold([e], 'animatedSprite', undefined, 's')).toBe(true) // moving it within the entity
-    expect(canHold([e], 'event')).toBe(true)
+    expect(canHold([e], 'body')).toBe(true)
     const body: SceneNode = { id: 'b', type: 'body', name: 'b', children: [] }
     expect(holds([e, body])).toEqual(['collisionShape'])
     expect(canHold([e, { ...body, children: [shape('s1')] } as SceneNode], 'collisionShape')).toBe(false)
@@ -503,20 +498,20 @@ describe('inherited properties', () => {
     expect(isVisible(findNode(own, 'npc')!, ancestorsOf(own, 'npc')!)).toBe(true)
   })
 
-  it('y-sort: a Node holding a shown YSort and everything below it sorts by its feet, nothing else does', () => {
+  it('y-sort: a Node with ySort on and everything below it sorts by its feet, nothing else does', () => {
     const at = (tree: SceneNode[], id: string) => {
       const found = locate(tree, id)!
       return { sorted: effectiveYSort(found.node, found.ancestors), inherited: inheritedYSort(found.ancestors) }
     }
     const p = picture('p')
     expect(at([group('outer', [image('layer', [group('inner', [p])])])], 'p')).toEqual({ sorted: false, inherited: false })
-    const sorted: SceneNode[] = [group('outer', [group('ys', [group('inner', [p]), { id: 'mod', type: 'ySort', name: 'YSort' }])])]
+    const sorted: SceneNode[] = [group('outer', [{ ...group('ys', [group('inner', [p])]), ySort: true } as SceneNode])]
     expect(at(sorted, 'p')).toEqual({ sorted: true, inherited: true })
     expect(at(sorted, 'ys')).toEqual({ sorted: true, inherited: false })
     expect(at(sorted, 'outer')).toEqual({ sorted: false, inherited: false })
-    // a hidden YSort is off
-    const off: SceneNode[] = [group('ys', [p, { id: 'mod', type: 'ySort', name: 'YSort', visible: false }])]
-    expect(at(off, 'p')).toEqual({ sorted: false, inherited: false })
+    // an entity can sort too
+    const entityOn: SceneNode[] = [entity('e', { ySort: true, children: [p] })]
+    expect(at(entityOn, 'p')).toEqual({ sorted: true, inherited: true })
   })
 
   it('multiplies opacity down the tree', () => {

@@ -1,11 +1,11 @@
 // The Properties panel (dock panel `inspector`, the top of the right sidebar): everything about the selected node. One
 // layout for every node, like Godot's inspector: the node (name, type, visible, locked), its tag, its transform (anchor,
-// rotation, origin), how it draws (z, opacity), then what only some nodes have (an entity's components and the signals
-// it sends). A Look node
+// rotation, origin), how it draws (z, opacity), then what only some nodes have (components, y-sort and the signals it
+// sends). A Node gets its Movement, Sight, Event... here (it becomes an entity) instead of as child nodes. A Look node
 // shows the look editor instead; the map's look while its Look row in the Scene panel is open.
 
 import React, { useEffect } from 'react'
-import { Link2, Link2Off, Lock, LockOpen, Plus } from 'lucide-react'
+import { Link2, Link2Off, Lock, LockOpen, Plus, Trash2 } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +47,7 @@ const selectProperties = (c: EditorContextValue) => ({
   placeNodeAt: c.placeNodeAt,
   rotateNodeTo: c.rotateNodeTo,
   setNodeGroupsOf: c.setNodeGroupsOf,
+  setNodeYSort: c.setNodeYSort,
   toggleNodeVisibility: c.toggleNodeVisibility,
   toggleNodeLock: c.toggleNodeLock,
   entities: c.entities,
@@ -67,12 +68,15 @@ function EntityGlyph({ entity }: { entity: EntityData }) {
   )
 }
 
-function AddComponentMenu({ entity, addComponent }: { entity: EntityData; addComponent?: (entityId: string, type: ComponentType) => void }) {
+const YSORT_INFO = 'The sprites inside this Node draw sorted by their feet among the characters: a character walking behind a tree is hidden by it, one in front covers its trunk. Everything below it sorts too.'
+
+/** What a Node can be given: every component but its Transform (it has one once it is an entity), and y-sort. */
+function AddComponentMenu({ entity, ySort, addComponent }: { entity: EntityData; ySort?: { add: () => void }; addComponent?: (entityId: string, type: ComponentType) => void }) {
   const available = COMPONENT_TYPES.filter((type) => {
     const schema = COMPONENT_REGISTRY[type]
-    return schema && !(schema.singleton && entity.components[type])
+    return schema && type !== 'Transform' && !(schema.singleton && entity.components[type])
   })
-  if (available.length === 0) return null
+  if (available.length === 0 && !ySort) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -84,6 +88,17 @@ function AddComponentMenu({ entity, addComponent }: { entity: EntityData; addCom
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel className="font-normal normal-case tracking-normal">Components give a node abilities</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {ySort && (
+          <DropdownMenuItem onClick={ySort.add} className="flex items-start gap-2 px-2 py-2" aria-label="Add YSort">
+            <span className="mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-md" style={{ background: `hsl(${accentVar('blue')} / 0.16)`, color: `hsl(${accentVar('blue')})` }}>
+              <NamedIcon name="arrow-down-wide-narrow" className="ed-icon" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-ed-body text-foreground">YSort</span>
+              <span className="block text-ed-label leading-4 text-muted-foreground">Sprites inside draw sorted by their feet</span>
+            </span>
+          </DropdownMenuItem>
+        )}
         {available.map((type) => {
           const schema = COMPONENT_REGISTRY[type]
           return (
@@ -195,6 +210,8 @@ export function PropertiesPanel() {
   const kind = NODE_TYPES[node.type]
   const anchor = nodeAnchor(node)
   const entity = node.type === 'entity' ? ctx.entities.find((e) => e.id === node.id) : undefined
+  // A plain Node has no components yet: giving it one makes it an entity (the same commands act on it).
+  const componentOwner: EntityData | undefined = entity ?? (node.type === 'group' ? ({ id: node.id, name: node.name, x: node.x ?? 0, y: node.y ?? 0, components: {} } as unknown as EntityData) : undefined)
   const picture = node.type === 'picture' ? node : undefined
   const rotatable = node.type === 'group' || node.type === 'entity' || node.type === 'picture'
   const rotation = rotatable ? ((node as { rotation?: number }).rotation ?? 0) : 0
@@ -359,23 +376,38 @@ export function PropertiesPanel() {
       )}
 
       {/* components */}
-      {entity && (
-        <div className="flex flex-col gap-2">
+      {componentOwner && isBranch(node) && (
+        <div className="flex flex-col gap-2" data-testid="components-section">
           <div className="flex h-row items-center justify-between">
             <span className="ed-section-title">Components</span>
-            <AddComponentMenu entity={entity} addComponent={ctx.addComponent} />
+            <AddComponentMenu entity={componentOwner} ySort={node.ySort ? undefined : { add: () => ctx.setNodeYSort(node.id, true) }} addComponent={ctx.addComponent} />
           </div>
+          {node.ySort && (
+            <Card
+              accent={accentVar('blue')}
+              icon={<NamedIcon name="arrow-down-wide-narrow" />}
+              title="YSort"
+              info={YSORT_INFO}
+              className="text-left"
+              data-testid="ysort-card"
+              actions={
+                <IconButton tone="danger" title="Remove YSort" aria-label="Remove YSort" disabled={locked} onClick={() => ctx.setNodeYSort(node.id, undefined)}>
+                  <Trash2 />
+                </IconButton>
+              }
+            />
+          )}
           {/* Transform is the node's own field above */}
-          {COMPONENT_TYPES.filter((t) => t !== 'Transform' && entity.components?.[t]).map((type) => (
+          {COMPONENT_TYPES.filter((t) => t !== 'Transform' && componentOwner.components?.[t]).map((type) => (
             <ComponentCard
               key={type}
               type={type}
-              props={entity.components[type] || {}}
-              entityId={entity.id}
-              components={entity.components as Record<string, PropBag>}
-              onUpdateProp={(key, val) => ctx.updateComponentProp(entity.id, type, key, val)}
-              onUpdateProps={(patch) => ctx.updateComponentProps(entity.id, type, patch)}
-              onRemove={() => ctx.removeComponent(entity.id, type)}
+              props={componentOwner.components[type] || {}}
+              entityId={componentOwner.id}
+              components={componentOwner.components as Record<string, PropBag>}
+              onUpdateProp={(key, val) => ctx.updateComponentProp(componentOwner.id, type, key, val)}
+              onUpdateProps={(patch) => ctx.updateComponentProps(componentOwner.id, type, patch)}
+              onRemove={() => ctx.removeComponent(componentOwner.id, type)}
             />
           ))}
         </div>

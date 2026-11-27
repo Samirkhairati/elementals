@@ -6,7 +6,7 @@ import { runDrawOrder, sceneLayers } from '../../../shared/sceneLayers'
 const blank = (id = 'npc'): EntityNode => ({ id, type: 'entity', name: id, x: 16, y: 32, components: {}, children: [] }) as EntityNode
 
 describe('componentsOfEntity / entityWithComponents', () => {
-  it('puts node components into children and keeps Transform and Tag on the entity', () => {
+  it('puts the shaped components into children and keeps Transform, Movement, Event and Tag on the entity', () => {
     const node = entityWithComponents(blank(), {
       Transform: { x: 16, y: 32 },
       Sprite: { assetId: 'characters/elder', visible: false },
@@ -15,27 +15,27 @@ describe('componentsOfEntity / entityWithComponents', () => {
       Event: { states: [] },
       Tag: { tags: ['npc'] },
     })
-    expect(node.components).toEqual({ Transform: { x: 16, y: 32 }, Tag: { tags: ['npc'] } })
-    expect(node.children!.map((c) => c.type)).toEqual(['animatedSprite', 'body', 'wander', 'event'])
+    expect(node.components).toEqual({ Transform: { x: 16, y: 32 }, Movement: { controller: 'wander', radius: 3 }, Event: { states: [] }, Tag: { tags: ['npc'] } })
+    expect(node.children!.map((c) => c.type)).toEqual(['animatedSprite', 'body'])
     const sprite = node.children![0]
     expect(sprite.visible).toBe(false)
     expect(sprite).toMatchObject({ id: 'npc:sprite', props: { assetId: 'characters/elder' } })
     expect((node.children![1] as { children: SceneNode[] }).children[0].type).toBe('collisionShape')
   })
 
-  it('Patrol and Follow are movement nodes, a Sight its own node; they read back as Movement and Sight', () => {
+  it('Patrol, Follow and Sight are components of the entity itself; they read back as they were written', () => {
     const path = [{ x: 2, y: 0 }, { x: 2, y: 2 }]
     const node = entityWithComponents(blank(), {
       Transform: { x: 16, y: 32 },
       Movement: { controller: 'patrol', speed: 80, path, pathMode: 'pingpong', pathWait: 500 },
       Sight: { range: 5 },
     })
-    expect(node.children!.map((c) => c.type)).toEqual(['patrol', 'sight'])
+    expect(node.children).toEqual([])
+    expect(node.components).toMatchObject({ Movement: { controller: 'patrol' }, Sight: { range: 5 } })
     expect(componentsOfEntity(node)).toEqual({ Transform: { x: 16, y: 32 }, Movement: { controller: 'patrol', speed: 80, path, pathMode: 'pingpong', pathWait: 500 }, Sight: { range: 5 } })
-    // switching the controller swaps the movement node (one per entity)
     const follow = entityWithComponents(node, { ...componentsOfEntity(node), Movement: { controller: 'follow', speed: 80, followTarget: 'Leader', followDistance: 2 } })
-    expect(follow.children!.map((c) => c.type)).toEqual(['follow', 'sight'])
     expect(componentsOfEntity(follow).Movement).toMatchObject({ controller: 'follow', followTarget: 'Leader' })
+    expect(componentsOfEntity(follow).Sight).toEqual({ range: 5 })
   })
 
   it('round-trips the bag in component order', () => {
@@ -67,7 +67,7 @@ describe('componentsOfEntity / entityWithComponents', () => {
   })
 
   it('gives back the same node when nothing changed, and keeps unchanged children', () => {
-    const node = entityWithComponents(blank(), { Transform: { x: 1, y: 2 }, Sprite: { assetId: 'a' }, Event: { states: [] } })
+    const node = entityWithComponents(blank(), { Transform: { x: 1, y: 2 }, Sprite: { assetId: 'a' }, Collider: { width: 32, height: 32, offsetX: 0, offsetY: 0, isSolid: true }, Event: { states: [] } })
     expect(entityWithComponents(node, componentsOfEntity(node))).toBe(node)
     const moved = entityWithComponents(node, { ...componentsOfEntity(node), Sprite: { assetId: 'b' } })
     expect(moved).not.toBe(node)
@@ -75,17 +75,18 @@ describe('componentsOfEntity / entityWithComponents', () => {
     expect(moved.children![0].id).toBe(node.children![0].id)
   })
 
-  it('removes a child when its component goes, and renames a movement node that kept its type name', () => {
-    const node = entityWithComponents(blank(), { Movement: { controller: 'wander' }, Event: { states: [] } })
-    const still = entityWithComponents(node, { Movement: { controller: 'none' } })
-    expect(still.children!.map((c) => c.type)).toEqual(['mover'])
-    expect(still.children![0].id).toBe(node.children![0].id)
-    expect(still.children![0].name).not.toBe(node.children![0].name)
+  it('removes a child when its component goes, and Movement, Sight and Event with it', () => {
+    const node = entityWithComponents(blank(), { Sprite: { assetId: 'a' }, Movement: { controller: 'wander' }, Sight: { range: 3 }, Event: { states: [] } })
+    expect(node.children!.map((c) => c.type)).toEqual(['animatedSprite'])
+    const less = entityWithComponents(node, { Movement: { controller: 'wander' } })
+    expect(less.children).toEqual([])
+    expect(less.components).toEqual({ Movement: { controller: 'wander' } })
+    expect(componentsOfEntity(less)).toEqual({ Movement: { controller: 'wander' } })
   })
 
   it('picks child ids that are free in the tree', () => {
-    const node = entityNodeFrom({ id: 'npc', name: 'Npc', x: 0, y: 0 }, { Event: { states: [] } }, (id) => id === 'npc:event')
-    expect(node.children![0].id).toBe('npc:event2')
+    const node = entityNodeFrom({ id: 'npc', name: 'Npc', x: 0, y: 0 }, { Sprite: { assetId: 'a' } }, (id) => id === 'npc:sprite')
+    expect(node.children![0].id).toBe('npc:sprite2')
   })
 
   it('a polygon shape gives its bounding box and points', () => {
@@ -99,6 +100,7 @@ describe('componentsOfEntity / entityWithComponents', () => {
     expect(entity).not.toHaveProperty('children')
     expect(entity).not.toHaveProperty('type')
     expect(entity).not.toHaveProperty('locked')
+    expect(engineEntityOf({ ...node, ySort: true } as EntityNode)).not.toHaveProperty('ySort')
     expect(entity.components.Transform).toEqual({ x: 0, y: 0 })
   })
 })
@@ -130,8 +132,8 @@ describe('sceneLayers', () => {
     expect(shown[0].kind === 'sprites' && shown[0].sprites).toHaveLength(1)
   })
 
-  it('a Node holding only other nodes is like a folder; a YSort around one sprite counts as a sprite', () => {
-    const ysort = (id: string, child: SceneNode): SceneNode => ({ id, type: 'ySort', name: id, children: [child] }) as SceneNode
+  it('a Node holding only other nodes is like a folder; a y-sorted Node around one sprite counts as a sprite', () => {
+    const ysort = (id: string, child: SceneNode): SceneNode => ({ id, type: 'group', name: id, ySort: true, children: [child] }) as SceneNode
     const folder = sceneLayers([group('f', [group('one', [pic('a')]), group('two', [pic('b')])])])
     expect(folder.map((l) => l.kind === 'sprites' && l.host?.id)).toEqual(['one', 'two'])
     const wrapped = sceneLayers([group('layer', [ysort('a:ysort', pic('a')), pic('b')])])

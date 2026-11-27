@@ -1,0 +1,604 @@
+{
+  "name": "components-v11",
+  "width": 8,
+  "height": 6,
+  "schemaVersion": 11,
+  "nodes": [
+    {
+      "id": "ground",
+      "type": "tile",
+      "name": "ground",
+      "data": {},
+      "children": []
+    },
+    {
+      "id": "sorted",
+      "type": "group",
+      "name": "Sorted",
+      "children": [
+        {
+          "id": "tree",
+          "type": "picture",
+          "name": "tree",
+          "graphicId": "tree.png",
+          "x": 40,
+          "y": 70,
+          "children": []
+        },
+        {
+          "id": "inner",
+          "type": "group",
+          "name": "Inner",
+          "children": [
+            {
+              "id": "bush",
+              "type": "picture",
+              "name": "bush",
+              "graphicId": "bush.png",
+              "x": 90,
+              "y": 70,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "sorted:ysort",
+          "type": "ySort",
+          "name": "YSort"
+        }
+      ]
+    },
+    {
+      "id": "unsorted",
+      "type": "group",
+      "name": "Unsorted",
+      "children": [
+        {
+          "id": "rock",
+          "type": "picture",
+          "name": "rock",
+          "graphicId": "rock.png",
+          "x": 120,
+          "y": 70,
+          "children": []
+        },
+        {
+          "id": "unsorted:ysort",
+          "type": "ySort",
+          "name": "YSort",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "wrapper",
+      "type": "group",
+      "name": "Wrapper",
+      "z": 3,
+      "children": [
+        {
+          "id": "lone:ysort",
+          "type": "group",
+          "name": "Lone (y-sort)",
+          "children": [
+            {
+              "id": "lone",
+              "type": "picture",
+              "name": "lone",
+              "graphicId": "lone.png",
+              "x": 20,
+              "y": 90,
+              "children": []
+            },
+            {
+              "id": "lone:ysort:ysort",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ]
+        },
+        {
+          "id": "plain",
+          "type": "picture",
+          "name": "plain",
+          "graphicId": "plain.png",
+          "x": 30,
+          "y": 95,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "actors",
+      "type": "group",
+      "name": "Actors",
+      "children": [
+        {
+          "id": "e-wander",
+          "type": "entity",
+          "name": "e-wander",
+          "x": 48,
+          "y": 64,
+          "components": {
+            "Transform": {
+              "x": 48,
+              "y": 64,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-wander:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "characters/elder"
+              }
+            },
+            {
+              "id": "e-wander:movement",
+              "type": "wander",
+              "name": "wander",
+              "props": {
+                "speed": 30,
+                "canRun": true,
+                "wanderRadius": 4,
+                "wanderInterval": 4000,
+                "pathMode": "loop",
+                "pathWait": 1000,
+                "platformAuto": true,
+                "opensTiles": true,
+                "followTarget": "",
+                "followDistance": 1,
+                "path": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "e-player",
+          "type": "entity",
+          "name": "e-player",
+          "x": 80,
+          "y": 64,
+          "components": {
+            "Transform": {
+              "x": 80,
+              "y": 64,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-player:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "characters/elder"
+              }
+            },
+            {
+              "id": "e-player:body",
+              "type": "body",
+              "name": "StaticBody",
+              "children": [
+                {
+                  "id": "e-player:body-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e-player:movement",
+              "type": "playerController",
+              "name": "playerController",
+              "props": {
+                "speed": 90,
+                "canRun": true,
+                "wanderRadius": 3,
+                "wanderInterval": 4000,
+                "pathMode": "loop",
+                "pathWait": 1000,
+                "platformAuto": true,
+                "opensTiles": true,
+                "followTarget": "",
+                "followDistance": 1,
+                "path": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "e-mover",
+          "type": "entity",
+          "name": "e-mover",
+          "x": 112,
+          "y": 64,
+          "components": {
+            "Transform": {
+              "x": 112,
+              "y": 64,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-mover:movement",
+              "type": "mover",
+              "name": "mover",
+              "props": {
+                "speed": 45,
+                "canRun": true,
+                "wanderRadius": 3,
+                "wanderInterval": 4000,
+                "pathMode": "loop",
+                "pathWait": 1000,
+                "platformAuto": true,
+                "opensTiles": true,
+                "followTarget": "",
+                "followDistance": 1,
+                "path": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "e-patrol",
+          "type": "entity",
+          "name": "e-patrol",
+          "x": 144,
+          "y": 64,
+          "components": {
+            "Transform": {
+              "x": 144,
+              "y": 64,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-patrol:movement",
+              "type": "patrol",
+              "name": "patrol",
+              "props": {
+                "speed": 80,
+                "canRun": true,
+                "wanderRadius": 3,
+                "wanderInterval": 4000,
+                "pathMode": "pingpong",
+                "pathWait": 500,
+                "platformAuto": true,
+                "opensTiles": true,
+                "followTarget": "",
+                "followDistance": 1,
+                "path": [
+                  {
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "x": 2,
+                    "y": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "e-patrol:sight",
+              "type": "sight",
+              "name": "Sight",
+              "props": {
+                "range": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "e-follow",
+          "type": "entity",
+          "name": "e-follow",
+          "x": 176,
+          "y": 64,
+          "components": {
+            "Transform": {
+              "x": 176,
+              "y": 64,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-follow:movement",
+              "type": "follow",
+              "name": "follow",
+              "props": {
+                "speed": 90,
+                "canRun": true,
+                "wanderRadius": 3,
+                "wanderInterval": 4000,
+                "pathMode": "loop",
+                "pathWait": 1000,
+                "platformAuto": true,
+                "opensTiles": true,
+                "followTarget": "e-patrol",
+                "followDistance": 2,
+                "path": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "e-platform",
+          "type": "entity",
+          "name": "e-platform",
+          "x": 208,
+          "y": 64,
+          "components": {
+            "Transform": {
+              "x": 208,
+              "y": 64,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-platform:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "e-platform:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e-platform:movement",
+              "type": "platform",
+              "name": "platform",
+              "props": {
+                "speed": 60,
+                "canRun": true,
+                "wanderRadius": 3,
+                "wanderInterval": 4000,
+                "pathMode": "loop",
+                "pathWait": 1000,
+                "platformAuto": true,
+                "opensTiles": true,
+                "followTarget": "",
+                "followDistance": 1,
+                "path": [
+                  {
+                    "x": 3,
+                    "y": 0
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "e-all",
+          "type": "entity",
+          "name": "e-all",
+          "x": 48,
+          "y": 96,
+          "components": {
+            "Transform": {
+              "x": 48,
+              "y": 96,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-all:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "characters/elder"
+              }
+            },
+            {
+              "id": "e-all:body",
+              "type": "body",
+              "name": "StaticBody",
+              "children": [
+                {
+                  "id": "e-all:body-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e-all:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "e-all:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e-all:event",
+              "type": "event",
+              "name": "Event",
+              "props": {
+                "states": [
+                  {
+                    "id": "a022b83a-69ff-4166-b629-c05ae5708f84",
+                    "name": "State 1",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "6362bfff-ac86-49a2-93b9-477737711370",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "side": "",
+                            "face": true,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {},
+                          "x": 0,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            {
+              "id": "e-all:sight",
+              "type": "sight",
+              "name": "Sight",
+              "props": {
+                "range": 6
+              }
+            },
+            {
+              "id": "e-all:movement",
+              "type": "wander",
+              "name": "wander",
+              "props": {
+                "speed": 25,
+                "canRun": true,
+                "wanderRadius": 3,
+                "wanderInterval": 4000,
+                "pathMode": "loop",
+                "pathWait": 1000,
+                "platformAuto": true,
+                "opensTiles": true,
+                "followTarget": "",
+                "followDistance": 1,
+                "path": []
+              }
+            },
+            {
+              "id": "e-all:ysort",
+              "type": "ySort",
+              "name": "YSort"
+            }
+          ],
+          "groups": [
+            "npc"
+          ]
+        },
+        {
+          "id": "e-sorted",
+          "type": "entity",
+          "name": "e-sorted",
+          "x": 80,
+          "y": 96,
+          "components": {
+            "Transform": {
+              "x": 80,
+              "y": 96,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-sorted:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "characters/elder"
+              }
+            },
+            {
+              "id": "e-sorted:ysort",
+              "type": "ySort",
+              "name": "YSort"
+            },
+            {
+              "id": "e-sorted-hat",
+              "type": "picture",
+              "name": "e-sorted-hat",
+              "graphicId": "e-sorted-hat.png",
+              "x": 80,
+              "y": 80,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "e-hidden-sort",
+          "type": "entity",
+          "name": "e-hidden-sort",
+          "x": 112,
+          "y": 96,
+          "components": {
+            "Transform": {
+              "x": 112,
+              "y": 96,
+              "depth": 10
+            }
+          },
+          "children": [
+            {
+              "id": "e-hidden-sort:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "characters/elder"
+              }
+            },
+            {
+              "id": "e-hidden-sort:ysort",
+              "type": "ySort",
+              "name": "YSort",
+              "visible": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -372,8 +372,8 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
       if (node.locked !== undefined && typeof node.locked !== 'boolean') errors.push(`${label}: locked must be a boolean`)
       if (node.collapsed !== undefined && typeof node.collapsed !== 'boolean') errors.push(`${label}: collapsed must be a boolean`)
       if (node.z !== undefined && !isFiniteNumber(node.z)) errors.push(`${label}: z must be a finite number`)
-      // (a boolean y-sort became the YSort node type when the map was typed; anything else is left for this report)
-      if (node.ySort !== undefined) errors.push(`${label}: ySort must be a boolean`)
+      // (an old boolean y-sort became the Node's `ySort: true` when the map was typed; anything else is left for this report)
+      if (node.ySort !== undefined && (node.ySort !== true || (type !== 'group' && type !== 'entity'))) errors.push(`${label}: ySort must be true, on a Node`)
       if (!canHold(path, type, undefined, node.id as string)) {
         const parent = path[path.length - 1]
         errors.push(`${label}: a ${type} node cannot sit ${parent ? `in a ${parent.type} node` : 'at the top of the map'}`)
@@ -381,7 +381,7 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
 
       if (type === 'look' && !isRecord(node.look)) errors.push(`${label}: look must be an object`)
       if (type !== 'look' && node.look !== undefined) warnings.push(`${label}: only a TileMap, Sprite, Node takes a look (a Look node inside it); it is dropped on export`)
-      if ((type === 'animatedSprite' || type === 'wander' || type === 'playerController' || type === 'mover' || type === 'patrol' || type === 'follow' || type === 'platform' || type === 'sight' || type === 'event') && !isRecord(node.props)) errors.push(`${label}: props must be an object`)
+      if (type === 'animatedSprite' && !isRecord(node.props)) errors.push(`${label}: props must be an object`)
       if (type === 'tile' || type === 'terrain' || type === 'encounters' || type === 'objects') {
         const name = typeof node.name === 'string' ? node.name : ''
         exportedNames.set(name, (exportedNames.get(name) ?? 0) + 1)
@@ -452,7 +452,7 @@ export function validateEditorMap(data: unknown, options: ValidateEditorMapOptio
   // ── layers ──
   if (Array.isArray(data.nodes)) {
     // A schema 6 tree is checked as the schema 7 tree it loads as (the editor and the exporter both type it first).
-    validateNodes(typedNodes(data.nodes), cellCtx, options, errors, warnings)
+    validateNodes(typedNodes(data.nodes, typeof data.schemaVersion === 'number' ? data.schemaVersion : undefined), cellCtx, options, errors, warnings)
   } else if (!Array.isArray(data.layers)) {
     errors.push('map.layers must be an array')
   } else {

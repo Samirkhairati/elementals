@@ -34,9 +34,11 @@ export type LegacyComponentType =
  * child of a Node instead of a container; 9 = z is relative: a node's z adds to the z of the Nodes above it (Godot's
  * z_index), see sceneTreeMigrate.ts `relativeZ`; 10 = event graphs start from event nodes (a state's `trigger` became one), Areas
  * alone detect (an entity whose events used its body got an Area), groups replace the Tag component (eventNodes.ts, migrate.ts);
- * 11 = typed variables: switch / variable / stage / self switch conditions and commands became Variable ones (variables.ts).
+ * 11 = typed variables: switch / variable / stage / self switch conditions and commands became Variable ones (variables.ts);
+ * 12 = what works like a component left the tree: Movement / Sight / Event are the entity's own `components`, YSort is a `ySort` field
+ * of a Node (sceneTreeMigrate.ts `componentNodesToFields`).
  */
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 // ── Component props ─────────────────────────────────────────────────────────────────────────────
 // Positions are pixels in map space. A tile is 32px. The Transform position is the entity's

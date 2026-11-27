@@ -71,14 +71,14 @@ describe('names', () => {
   })
 
   it('newNodeName numbers tile layers and entities, and keeps the rest free among the names beside it only', () => {
-    const nodes = [makeLayer('a', { name: 'Layer 1' }), makeGroup('g', [makeEntity('e', { name: 'Entity 1' }), makeImageLayer('i', [], { ySort: true, name: 'YSort' }), { id: 'l', type: 'look', name: 'Look', look: {} } as SceneNode], { name: 'Node' })]
+    const nodes = [makeLayer('a', { name: 'Layer 1' }), makeGroup('g', [makeEntity('e', { name: 'Entity 1' }), makeImageLayer('i', [], { name: 'Shadow' }), { id: 'l', type: 'look', name: 'Look', look: {} } as SceneNode], { name: 'Node' })]
     const top = siblingNames(nodes, null)
     const inG = siblingNames(nodes, 'g')
     expect(newNodeName(top, 'tile')).toBe('Layer 2')
     expect(newNodeName(inG, 'tile')).toBe('Layer 1')
     expect(newNodeName(inG, 'entity')).toBe('Entity 2')
     expect(newNodeName(top, 'entity')).toBe('Entity 1')
-    expect(newNodeName(inG, 'ySort')).toBe('YSort 2')
+    expect(newNodeName(inG, 'picture')).toBe('Sprite')
     expect(newNodeName(top, 'group')).toBe('Node 2')
     expect(newNodeName(inG, 'group')).toBe('Node')
     // a Look in another Node is just "Look"
@@ -107,14 +107,12 @@ describe('making nodes', () => {
     expect(makeNode('collisionShape', 's', '', 'body')).toMatchObject({ box: { width: 32, height: 32 } })
     expect(makeNode('collisionShape', 's', '', 'area')).not.toHaveProperty('box')
     expect(makeNode('collisionShape', 's', '', 'collision')).not.toHaveProperty('box')
-    expect(makeNode('wander', 'w', 'Wander')).toMatchObject({ type: 'wander', props: expect.any(Object) })
-    expect((makeNode('wander', 'w', 'Wander') as { props: Record<string, unknown> }).props).not.toHaveProperty('controller')
   })
 
   it('defaultIndex puts TileMaps, Nodes below the special layers on top, the rest on top', () => {
     const children = [makeLayer('a'), makeLayer('c', { type: 'collision', children: [] }), makeLayer('t', { type: 'terrain' })]
     expect(defaultIndex(children, 'tile')).toBe(1)
-    expect(defaultIndex(children, 'ySort')).toBe(3)
+    expect(defaultIndex(children, 'picture')).toBe(3)
     expect(defaultIndex(children, 'group')).toBe(1)
     expect(defaultIndex(children, 'collision')).toBe(3)
   })
@@ -160,15 +158,12 @@ describe('flags and fields', () => {
     expect(findNode(setLocked(locked, 'town', false), 'town')).not.toHaveProperty('locked')
   })
 
-  it('y-sort on gives a Node a YSort child (or shows its hidden one), off takes it away; other nodes are left alone', () => {
+  it('y-sort on sets the Node\'s ySort field, off takes it away; other nodes are left alone', () => {
     const nodes = town()
     const on = setYSort(nodes, 'trees', true)
-    expect(findNode(on, 'trees')).toMatchObject({ type: 'group', name: 'Trees' })
-    expect(findNode(on, 'trees:ysort')).toEqual({ id: 'trees:ysort', type: 'ySort', name: 'YSort' })
+    expect(findNode(on, 'trees')).toMatchObject({ type: 'group', name: 'Trees', ySort: true })
     expect(setYSort(on, 'trees', true)).toBe(on)
-    expect(findNode(setYSort(on, 'trees', undefined), 'trees:ysort')).toBeUndefined()
-    const hidden = setVisible(on, 'trees:ysort', false)
-    expect(findNode(setYSort(hidden, 'trees', true), 'trees:ysort')).toEqual({ id: 'trees:ysort', type: 'ySort', name: 'YSort' })
+    expect(findNode(setYSort(on, 'trees', undefined), 'trees')).not.toHaveProperty('ySort')
     expect(setYSort(nodes, 'oak', true)).toBe(nodes)
     expect(setYSort(nodes, 'ground', true)).toBe(nodes)
     expect(setYSort(nodes, 'trees', false)).toBe(nodes)

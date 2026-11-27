@@ -1,6 +1,7 @@
 // Maps the icon names used by the shared engine (component schemas, prefabs) and by entityIconName() to lucide icons.
 import React from 'react'
 import {
+  ArrowDownWideNarrow,
   Bed,
   Bird,
   Bot,
@@ -54,6 +55,7 @@ import {
 
 const ICONS: Record<string, LucideIcon> = {
   box: Box,
+  'arrow-down-wide-narrow': ArrowDownWideNarrow,
   'box-select': BoxSelect,
   'circle-dot': CircleDot,
   'door-open': DoorOpen,

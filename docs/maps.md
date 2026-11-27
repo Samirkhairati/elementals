@@ -64,9 +64,19 @@ exporter writes that sum as the layer's `z` (the game is unchanged). Before, the
 * Prefabs keep their trees as saved (their z is relative to the Node they are placed in). `project/prefabs.json` had no
   nested z when this changed, so it has no version of its own.
 
+## Map format, schema 12: component-like nodes leave the tree
+
+Schema 12 keeps the tree but only what draws or has a shape stays a node. An entity's **Movement** (the controller is the
+node type of schema 11: Wander, PlayerController, Mover, Patrol, Follow, Platform), **Sight** and **Event** are now its own
+`components` (`components.Movement = { controller: 'wander' | 'player' | 'none' | 'patrol' | 'follow' | 'platform', ...props }`),
+and **YSort** is `ySort: true` on a Node or entity (a hidden YSort migrates to no field). Sprite, Collider and Area are still
+child nodes (AnimatedSprite, StaticBody, Area with CollisionShapes). `typedNodes` (`componentNodesToFields`) migrates old maps,
+prefabs and pasted trees; the exported file is the same as before apart from `schemaVersion`. Details in
+docs/node-tree-plan.md, "Schema 12".
+
 ## Map format, schema 8: YSort is a child node
 
-Schema 8 keeps the schema 7 tree and makes **YSort a child node** a Node holds (at most one, like its Look) instead of a
+*(Superseded by schema 12: a `ySort: true` field of the Node.)* Schema 8 keeps the schema 7 tree and makes **YSort a child node** a Node holds (at most one, like its Look) instead of a
 container: while it is shown, everything in that Node draws y-sorted; hidden, it does not. Old YSort containers and
 y-sorted branches become Nodes with a YSort child (`<id>:ysort`); a y-sorted lone sprite is wrapped in a Node holding it and
 its YSort (`typedNodes`). The export does not change. Details in docs/node-tree-plan.md, "Schema 8".
@@ -75,15 +85,16 @@ its YSort (`typedNodes`). The export does not change. Details in docs/node-tree-
 
 Schema 7 keeps the schema 6 tree (below) and makes everything in it a node (full table in docs/node-tree-plan.md, "Schema 7"):
 
-* **No image layers.** Sprites (`picture`) sit in a **Node** (`group`) or a **YSort** (`ySort`, everything below it is
+* **No image layers.** Sprites (`picture`) sit in a **Node** (`group`; with `ySort` everything below it is
   y-sorted), never at the root and never inside another sprite. A run of neighbouring sprites of one host exports as one
   `kind=image` objectgroup named after that host (`shared/sceneLayers.ts`), so the game reads them as it read image layers. A
   Node without a z or Look of its own inside a Node that holds sprites stays in that run (as a picture group did).
 * **Looks are nodes**: a `look` child of a TileMap, Sprite, Node (one per node) holds what the `look` field held.
 * **Entities hold their components as nodes**: AnimatedSprite (Sprite), StaticBody with a CollisionShape (Collider),
   Area with a CollisionShape (where the entity detects others: the `Area` component; until schema 10 a lone Area read as a
-  non-solid Collider), one movement node (Wander / PlayerController / Mover = Movement) and Event. `Transform` stays in the
-  entity's `components` (until schema 10 also `Tag`, now the node's `groups`).
+  non-solid Collider); until schema 12 also one movement node (Wander / PlayerController / Mover = Movement), Sight and
+  Event (now `components.Movement` / `Sight` / `Event`). `Transform` stays in the entity's `components` (until schema 10
+  also `Tag`, now the node's `groups`).
 * **Lock** always freezes; a Node picked and dragged as one has `pickAsOne`.
 * Migration from schema 6 is `typedNodes` (pure, idempotent): image layer -> Node, sorted branch -> YSort (a Node when
   something below opts out, its sorting children YSorts), sorted lone picture -> wrapped in a YSort, `look` -> Look child, locked
@@ -271,7 +282,7 @@ Right-click a map > **Settings…**: `settings.playerZ`, the depth the player dr
 
 ## Y-sorting
 
-A y-sorted picture draws among the characters by how far down its anchor (bottom-centre) stands, like a character's feet: a character walking behind a tree is hidden by it, one in front covers its trunk. Since schema 8 a Node is y-sorted by giving it a **YSort** child (right-click › Add Child Node › YSort; hide it to turn y-sort off), and everything below it sorts (`effectiveYSort` in `shared/sceneTree.ts`). *(Before that, `ySort` was a setting on folders, image layers, picture groups and pictures, nearest one winning; `typedNodes` turns those into YSort children.)* Rows that draw y-sorted show a **Y** badge (faded when inherited). The exporter resolves the inheritance and writes `ySort: true` on each picture (folders and groups are editor-only). The game draws those at `sortDepth(playerZ, y)` (`ecs/depth.ts`, the same depth rule as entity sprites), and each picture gets a fixed depth inside the characters' band in the draw order (layer z, then the layer's order) wherever two of them overlap on screen; pictures that do not overlap each other go by anchor y instead (`ySortDrawOrder`: their order cannot be seen, and a building listed early but standing low would otherwise hide a character standing in front of a building listed later right above it), and a character is put between them by comparing its own y with each picture's anchor y (`YSortField` in `ecs/depth.ts`; behind the pictures whose anchor is at or below its feet, in front of the rest; only the pictures the character overlaps on screen count, so it can be in front of one building and behind another that is drawn earlier; if the pictures it overlaps still disagree with their order it takes the place where the fewest are wrong); so the player (and characters at the same depth) draws on top while its feet are lower than the picture's anchor and behind it while they are higher. Y-sorting is a game setting only: the editor keeps drawing every picture in its layer, in list order (pictures that are not y-sorted draw at their layer's `z` in the game). So a Node that is not y-sorted but has a higher `z` than the y-sorted ones (all of which draw around the player's depth) draws over them in the game even where the list puts it below them: give it a YSort and a `z` no higher than theirs, or a `z` below the player's. Tile layers cannot be y-sorted (they draw as one piece).
+A y-sorted picture draws among the characters by how far down its anchor (bottom-centre) stands, like a character's feet: a character walking behind a tree is hidden by it, one in front covers its trunk. Since schema 12 a Node (or entity) is y-sorted by its `ySort` field (Properties › Add component › YSort; its remove button turns it off; schemas 8 to 11 had a YSort child node, hidden = off), and everything below it sorts (`effectiveYSort` in `shared/sceneTree.ts`). *(Before that, `ySort` was a setting on folders, image layers, picture groups and pictures, nearest one winning; `typedNodes` turns those into the `ySort` field.)* Rows that draw y-sorted show a **Y** badge (faded when inherited). The exporter resolves the inheritance and writes `ySort: true` on each picture (folders and groups are editor-only). The game draws those at `sortDepth(playerZ, y)` (`ecs/depth.ts`, the same depth rule as entity sprites), and each picture gets a fixed depth inside the characters' band in the draw order (layer z, then the layer's order) wherever two of them overlap on screen; pictures that do not overlap each other go by anchor y instead (`ySortDrawOrder`: their order cannot be seen, and a building listed early but standing low would otherwise hide a character standing in front of a building listed later right above it), and a character is put between them by comparing its own y with each picture's anchor y (`YSortField` in `ecs/depth.ts`; behind the pictures whose anchor is at or below its feet, in front of the rest; only the pictures the character overlaps on screen count, so it can be in front of one building and behind another that is drawn earlier; if the pictures it overlaps still disagree with their order it takes the place where the fewest are wrong); so the player (and characters at the same depth) draws on top while its feet are lower than the picture's anchor and behind it while they are higher. Y-sorting is a game setting only: the editor keeps drawing every picture in its layer, in list order (pictures that are not y-sorted draw at their layer's `z` in the game). So a Node that is not y-sorted but has a higher `z` than the y-sorted ones (all of which draw around the player's depth) draws over them in the game even where the list puts it below them: give it a YSort and a `z` no higher than theirs, or a `z` below the player's. Tile layers cannot be y-sorted (they draw as one piece).
 
 ## Resizing a map
 

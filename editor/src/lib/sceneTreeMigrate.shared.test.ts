@@ -109,9 +109,9 @@ describe('migrateToNodeTree: folders', () => {
     const group = findNode(nodesOf(m), 'F') as BranchNode
     expect(group).toMatchObject({ type: 'group', name: 'F', collapsed: true, locked: true })
     expect(sortsBelow(group)).toBe(true)
-    expect(group).not.toHaveProperty('ySort')
-    expect(findNode(nodesOf(m), 'b')).toMatchObject({ type: 'group' }) // the image layer inside: sorted by the YSort already
-    expect(childIds(group)).toEqual(['c', 'b', 'a', 'F:ysort'])
+    expect(group).toMatchObject({ ySort: true }) // schema 12: a field, no YSort child
+    expect(findNode(nodesOf(m), 'b')).toMatchObject({ type: 'group' }) // the image layer inside: sorted by the Node already
+    expect(childIds(group)).toEqual(['c', 'b', 'a'])
     expect((group as any).visible).toBeUndefined()
   })
 
@@ -218,12 +218,11 @@ describe('migrateToNodeTree: image layers', () => {
       pic('q', { crop: { x: 0, y: 0, w: 8, h: 8 } }),
     ])
     const [q, sorted] = node.children as any[] // q has no z (0), p has z 2
-    // a y-sorted sprite is wrapped in a Node of its own holding a YSort; its look becomes its Look child
-    expect(sorted).toMatchObject({ id: 'p:ysort', type: 'group', name: 'Chest (y-sort)' })
+    // a y-sorted sprite is wrapped in a y-sorting Node of its own; its look becomes its Look child
+    expect(sorted).toMatchObject({ id: 'p:ysort', type: 'group', name: 'Chest (y-sort)', ySort: true })
     expect(sortsBelow(sorted)).toBe(true)
     expect(sorted.children).toEqual([
       { id: 'p', type: 'picture', name: 'Chest', assetId: 'objects/chest', x: 3, y: 4, z: 2, scale: 2, flipX: true, flipY: false, opacity: 0.5, children: [{ id: 'p:look', type: 'look', name: 'Look', look }] },
-      { id: 'p:ysort:ysort', type: 'ySort', name: 'YSort' },
     ])
     expect(q).toEqual({ id: 'q', type: 'picture', name: '', graphicId: 'q.png', crop: { x: 0, y: 0, w: 8, h: 8 }, x: 1, y: 2, children: [] })
   })
@@ -239,7 +238,7 @@ describe('migrateToNodeTree: image layers', () => {
     expect(g1).not.toHaveProperty('locked')
     expect(g1).not.toHaveProperty('ySort')
     expect(childIds(g1)).toEqual(['b', 'd'])
-    expect(findNode(node.children, 'G4')).toMatchObject({ type: 'group', children: [{ id: 'G4:ysort', type: 'ySort', name: 'YSort' }] })
+    expect(findNode(node.children, 'G4')).toMatchObject({ type: 'group', ySort: true, children: [] })
     expect((findNode(node.children, 'G2') as any).locked).toBeUndefined()
     expect(childIds(findNode(node.children, 'G2'))).toEqual(['e'])
   })
@@ -344,11 +343,12 @@ describe('migrateMap (schema 6)', () => {
     expect(r.changed).toBe(true)
     const v: any = r.value
     expect(v.schemaVersion).toBe(SCHEMA_VERSION)
-    expect(SCHEMA_VERSION).toBe(11)
+    expect(SCHEMA_VERSION).toBe(12)
     const [sign] = allEntities(v.nodes)
     // reading it is about its place: it gets a one-tile Area (schema 10)
     expect(Object.keys(componentsOfEntity(sign))).toEqual(['Transform', 'Area', 'Event'])
-    expect(sign.children.map((c) => c.type)).toEqual(['area', 'event'])
+    expect(sign.children.map((c) => c.type)).toEqual(['area'])
+    expect(sign.components.Event).toBeTruthy() // schema 12: Event is the entity's own component
   })
 
   it('passes a schema 6 map through unchanged (the same object), and is idempotent', () => {
@@ -370,7 +370,8 @@ describe('migrateMap (schema 6)', () => {
     expect(v.schemaVersion).toBe(SCHEMA_VERSION)
     const [e, ok] = allEntities(v.nodes)
     expect(componentsOfEntity(e).Movement).toMatchObject({ controller: 'player' })
-    expect(e.children.find((c) => c.type === 'playerController')).toBeTruthy()
+    expect(e.components.Movement).toMatchObject({ controller: 'player' })
+    expect(e.children.map((c) => c.type)).toEqual(['animatedSprite'])
     expect(e.type).toBe('entity')
     expect(ok).toEqual({ ...canonical, children: [] })
     expect(migrateMap({ ...tree, schemaVersion: 99 }).value.schemaVersion).toBe(99)
@@ -394,21 +395,23 @@ describe('typedNodes (schema 6 -> 7)', () => {
   const pic = (id: string, extra: Record<string, unknown> = {}) => ({ id, type: 'picture', name: id, assetId: 'a', x: 0, y: 0, ...extra })
   const look = { exposure: 1 }
 
-  it('turns image layers into Nodes, sorted branches into YSorts, and looks into Look children', () => {
+  it('turns image layers into Nodes, sorted branches into Nodes with ySort, and looks into Look children', () => {
     const v6 = [
       { id: 'img', type: 'image', name: 'Props', ySort: true, look, children: [pic('a'), pic('b', { look })] },
       { id: 'ground', type: 'tile', name: 'Ground', look },
       pic('lone', { ySort: true }),
     ]
-    const v7 = typedNodes(v6)
+    const v7 = typedNodes(v6, 6)
     const [props, ground, lone] = v7 as any[]
     expect(props).toMatchObject({ type: 'group', id: 'img' })
     expect(props).not.toHaveProperty('look')
-    expect(props.children.map((c: SceneNode) => c.type)).toEqual(['picture', 'picture', 'look', 'ySort'])
+    expect(props).toMatchObject({ ySort: true })
+    expect(props.children.map((c: SceneNode) => c.type)).toEqual(['picture', 'picture', 'look'])
     expect(props.children[1].children).toEqual([{ id: 'b:look', type: 'look', name: 'Look', look }])
     expect(ground.children).toEqual([{ id: 'ground:look', type: 'look', name: 'Look', look }])
-    expect(lone).toMatchObject({ id: 'lone:ysort', type: 'group', children: [{ id: 'lone', type: 'picture' }, { id: 'lone:ysort:ysort', type: 'ySort' }] })
-    for (const { node } of walk(v7)) expect(node).not.toHaveProperty('ySort')
+    expect(lone).toMatchObject({ id: 'lone:ysort', type: 'group', ySort: true, children: [{ id: 'lone', type: 'picture' }] })
+    // only Nodes carry the field (true); the old booleans of layers and pictures are gone
+    for (const { node } of walk(v7)) if (node.type !== 'group') expect(node).not.toHaveProperty('ySort')
   })
 
   it('keeps a sorted branch with an opt-out below as a Node and sorts its sorting children', () => {
@@ -417,7 +420,7 @@ describe('typedNodes (schema 6 -> 7)', () => {
       { id: 'trees', type: 'group', name: 'Trees', children: [pic('oak')] },
       pic('rock'),
     ] }]
-    const [top] = typedNodes(v6) as any[]
+    const [top] = typedNodes(v6, 6) as any[]
     expect(top.type).toBe('group')
     expect(top.children.map((c: SceneNode) => `${c.id}:${c.type}:${sortsBelow(c)}`)).toEqual(['flat:group:false', 'trees:group:true', 'rock:ysort:group:true'])
     expect(top.children[0].children[0].type).toBe('picture')
@@ -425,7 +428,7 @@ describe('typedNodes (schema 6 -> 7)', () => {
 
   it('turns a locked group of an image layer into pickAsOne, and is idempotent', () => {
     const v6 = [{ id: 'img', type: 'image', name: 'Props', children: [{ id: 'wall', type: 'group', name: 'Wall', locked: true, children: [pic('w1')] }] }]
-    const v7 = typedNodes(v6)
+    const v7 = typedNodes(v6, 6)
     const wall = (v7[0] as any).children[0]
     expect(wall).toMatchObject({ type: 'group', pickAsOne: true })
     expect(wall).not.toHaveProperty('locked')

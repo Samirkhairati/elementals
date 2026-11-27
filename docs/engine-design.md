@@ -30,11 +30,12 @@ entity's Areas only, never its body; the body (a solid Collider) stops movement 
 of an older map becomes an Area, and an event that is about places gets an Area (the body's shape, or one tile) when it
 is migrated, so old maps behave as before.
 
-**In a map (schema 7) the components are nodes** of the entity, as in Godot (`shared/sceneEntity.ts`, docs/node-tree-plan.md):
-the entity node keeps `Transform` and unknown components in its `components`; **AnimatedSprite** is the Sprite,
-**StaticBody** + CollisionShape the Collider, **Area** + CollisionShape the Area, **Wander** / **PlayerController** /
-**Mover** the Movement (`controller` wander / player / none) and **Event** the Event.
-An entity holds one of each (one movement node). Code that wants the bag reads `componentsOfEntity` / `engineEntityOf` (the game,
+**In a map (schema 7, narrowed in schema 12) the components that draw or have a shape are nodes** of the entity, as in
+Godot (`shared/sceneEntity.ts`, docs/node-tree-plan.md): **AnimatedSprite** is the Sprite, **StaticBody** + CollisionShape
+the Collider, **Area** + CollisionShape the Area. The others live in the entity node's own `components` next to `Transform`
+and unknown components: **Movement** (`controller` wander / player / none / patrol / follow / platform), **Sight** and
+**Event**, added and removed in the Properties panel (schema 12; before, Wander / PlayerController / Mover / Patrol /
+Follow / Platform, Sight and Event were child nodes). An entity holds one of each. Code that wants the bag reads `componentsOfEntity` / `engineEntityOf` (the game,
 the exporter, the database) or `entityView` (the editor's entity code); writes go through `entityWithComponents`. In the game
 `triggerArea` (`game/src/events/footprint.ts`) is the Area; an entity without one is never found by the event nodes about places
 (the editor warns `needs-area` and offers **Add an Area**). An entity may have several Area nodes, each of painted tiles and
@@ -52,8 +53,8 @@ shapes; those export as `areas` and are tested exactly (`triggerCovers`), see do
 
 ### Nodes in the editor
 
-In the editor an entity is a Node with components, and a plain Node gets components (and becomes an entity) by adding
-component nodes; every Node has an anchor, and moving or turning one carries what it holds. See docs/node-tree-plan.md
+In the editor an entity is a Node with components, and a plain Node gets components (and becomes an entity) by adding a
+shaped component node or, in the Properties panel, Movement, Sight or an Event; every Node has an anchor, and moving or turning one carries what it holds. See docs/node-tree-plan.md
 "One kind of Node".
 
 ### Coordinates

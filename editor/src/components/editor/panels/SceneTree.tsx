@@ -64,7 +64,6 @@ import {
   isBranch,
   isContainer,
   isLayerNode,
-  isMovementType,
   walk,
   walkPanel,
   type NodeCategory,
@@ -159,9 +158,6 @@ function NodeIcon({ node }: { node: SceneNode }) {
 /** A short readout of a component node's settings for its row. */
 function componentBadge(node: SceneNode): string | null {
   if (node.type === 'animatedSprite') return typeof node.props.asset === 'string' && node.props.asset ? node.props.asset.split('/').pop() ?? null : 'no sprite'
-  if (node.type === 'sight') return typeof node.props.range === 'number' ? `${node.props.range} tiles` : null
-  if (isMovementType(node.type) && 'props' in node) return typeof node.props.speed === 'number' ? `${node.props.speed} px/s` : null
-  if (node.type === 'event') return Array.isArray(node.props.states) ? `${node.props.states.length} state${node.props.states.length === 1 ? '' : 's'}` : null
   if (node.type === 'collisionShape' && node.box) return `${node.box.width}×${node.box.height}`
   return null
 }
@@ -444,7 +440,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
               </IconButton>
             )}
             <IconButton
-              title={node.visible === false ? 'Show' : node.type === 'ySort' ? 'Hide (y-sort off)' : 'Hide'}
+              title={node.visible === false ? 'Show' : 'Hide'}
               aria-label={node.visible === false ? `Show ${label}` : `Hide ${label}`}
               onClick={(e) => {
                 e.stopPropagation()
@@ -493,7 +489,7 @@ const NOT_OFFERED: readonly SceneNodeType[] = ['objects', 'entity']
 
 /**
  * The node types that can go under `parentPath` (the map root when empty), grouped by category, each disabled when the
- * parent already has one of it (one Look, one YSort, one sprite or movement per Node, one terrain per map...). A pick
+ * parent already has one of it (one Look, one sprite per Node, one terrain per map...). A pick
  * makes it; where a Node may go, the project's prefabs are offered next to it.
  */
 function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { parentPath: readonly SceneNode[]; nodes: readonly SceneNode[]; onPick: (type: SceneNodeType) => void; onPrefab: (prefab: NodePrefab) => void; onManage: () => void }) {
@@ -592,18 +588,17 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
   const item = isCollisionItem(node.type)
   const component = NODE_TYPES[node.type].category === 'component'
   const path = [...ancestors, node]
-  const parent = ancestors[ancestors.length - 1]
   const canHaveChildren = childTypesOf(path).some((t) => !NOT_OFFERED.includes(t))
   const host = [...ancestors].reverse().find(isBranch)
   const entity = node.type === 'entity' ? (entityView(node) as unknown as EntityData) : null
-  const eventOwner = node.type === 'event' ? parent : entity?.components.Event ? node : null
-  const groupable = !component && !item && node.type !== 'look' && node.type !== 'ySort'
+  const eventOwner = entity?.components.Event ? node : null
+  const groupable = !component && !item && node.type !== 'look'
 
   const confirmDelete = () => {
     const ids = tops.length > 0 ? tops : [id]
     const withIn = countWithin(nodes, ids)
     const only = ids.length === 1 ? node : null
-    if (ids.every((n) => ['picture', 'collisionTiles', 'collisionShape', 'look', 'ySort'].includes(index.byId.get(n)?.node.type ?? '') || NODE_TYPES[index.byId.get(n)?.node.type ?? 'group'].category === 'component')) {
+    if (ids.every((n) => ['picture', 'collisionTiles', 'collisionShape', 'look'].includes(index.byId.get(n)?.node.type ?? '') || NODE_TYPES[index.byId.get(n)?.node.type ?? 'group'].category === 'component')) {
       ctx.deleteNodes(ids)
       return
     }
@@ -695,7 +690,7 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
       )}
       {(groupable || isBranch(node)) && <ContextMenuSeparator />}
       {groupable && (
-        <ContextMenuItem disabled={tops.length === 0 || tops.some((t) => !index.byId.get(t) || ['collisionTiles', 'collisionShape', 'look', 'ySort'].includes(index.byId.get(t)!.node.type))} onClick={() => ctx.groupNodes(tops)} title="Put the selected nodes in one new Node">
+        <ContextMenuItem disabled={tops.length === 0 || tops.some((t) => !index.byId.get(t) || ['collisionTiles', 'collisionShape', 'look'].includes(index.byId.get(t)!.node.type))} onClick={() => ctx.groupNodes(tops)} title="Put the selected nodes in one new Node">
           <GroupIcon />
           {tops.length > 1 ? `Group ${tops.length} nodes` : 'Group in a Node'}
         </ContextMenuItem>

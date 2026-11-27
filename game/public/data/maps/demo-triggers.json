@@ -2254,7 +2254,7 @@
   "type": "map",
   "version": "1.10",
   "width": 30,
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "entities": [
     {
       "id": "98d3b53d-1f44-47f9-b54e-55f93a9ad265",
@@ -5586,7 +5586,7 @@
                       "fade": true
                     },
                     "out": {},
-                    "x": 260,
+                    "x": 280,
                     "y": 0
                   }
                 ],

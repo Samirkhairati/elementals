@@ -109,7 +109,7 @@ describe('the Building Door prefab', () => {
   it('is solid with an Area, and walking onto or into it plays "open" and warps', () => {
     const door = builtInPrefabs().find((p) => p.id === 'building-door')!
     const types = (door.node as any).children.map((c: SceneNode) => c.type)
-    expect(types).toEqual(expect.arrayContaining(['animatedSprite', 'body', 'area', 'event']))
+    expect(types).toEqual(expect.arrayContaining(['animatedSprite', 'body', 'area']))
     const bag = componentsOfEntity(door.node as any) as any
     expect(bag.Collider.isSolid).toBe(true)
     const graph = bag.Event.states[0].graph

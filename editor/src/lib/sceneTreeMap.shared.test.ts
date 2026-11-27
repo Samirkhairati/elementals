@@ -60,7 +60,7 @@ describe('validateEditorMap: nodes', () => {
         expect.stringContaining('visible must be a boolean'),
         expect.stringContaining('locked must be a boolean'),
         expect.stringContaining('collapsed must be a boolean'),
-        expect.stringContaining('ySort must be a boolean'), // a boolean one becomes a YSort; anything else stays to be reported
+        expect.stringContaining('ySort must be true'), // an old boolean one becomes the Node's ySort field; anything else stays to be reported
         expect.stringContaining('z must be a finite number'),
         expect.stringContaining('children must be an array'),
       ])
@@ -99,7 +99,7 @@ describe('validateEditorMap: nodes', () => {
         expect.stringContaining('needs exactly one of assetId'),
         expect.stringContaining('crop must be whole numbers'),
         expect.stringContaining('scale must be a positive number'),
-        expect.stringContaining('ySort must be a boolean'),
+        expect.stringContaining('ySort must be true'),
         expect.stringContaining('closed must be a boolean'),
         expect.stringContaining('point 0: x and y must be finite numbers'),
         expect.stringContaining('unknown component type "Nope"'),

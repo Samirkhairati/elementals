@@ -70,7 +70,7 @@ const passesThrough = (branch: SceneNode): boolean => (branch as { z?: number })
 // A y-sorted Node around one sprite (what a y-sorted picture became) counts as that sprite.
 function isSprite(node: SceneNode): boolean {
   if (node.type === 'picture') return true
-  if (!isBranch(node) || !passesThrough(node) || !childrenOf(node).some((c) => c.type === 'ySort')) return false
+  if (!isBranch(node) || !passesThrough(node) || node.ySort !== true) return false
   const inside = childrenOf(node).filter((c) => !isModifier(c))
   return inside.length === 1 && inside[0].type === 'picture'
 }

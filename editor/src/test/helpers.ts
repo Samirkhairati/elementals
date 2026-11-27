@@ -12,11 +12,11 @@ export function makeLayer(id: string, overrides: Record<string, unknown> = {}): 
 
 /**
  * A Node holding sprites (what an image layer became): `pictures` are nodes, or ids that become sprites of an asset.
- * `ySort: true` in `overrides` makes it a YSort.
+ * `ySort: true` in `overrides` makes it y-sort (its `ySort` field).
  */
 export function makeImageLayer(id: string, pictures: (PictureNode | string)[] = [], overrides: Record<string, unknown> = {}): BranchNode {
   const { ySort, ...rest } = overrides
-  return { id, name: id, type: ySort ? 'ySort' : 'group', children: pictures.map((p) => (typeof p === 'string' ? makePicture(p) : p)), ...rest } as BranchNode
+  return { id, name: id, type: 'group', ...(ySort ? { ySort: true } : {}), children: pictures.map((p) => (typeof p === 'string' ? makePicture(p) : p)), ...rest } as BranchNode
 }
 
 export function makePicture(id: string, overrides: Partial<PictureNode> = {}): PictureNode {

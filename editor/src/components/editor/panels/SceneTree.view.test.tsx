@@ -22,12 +22,12 @@ const typesShown = () => screen.getAllByTestId(/^scene-row-/).map((r) => r.datas
 describe('Scene panel view options', () => {
   it('hides a node type with what it holds, from the menu, and keeps the choice in this browser', async () => {
     setup()
-    expect(typesShown()).toContain('event')
+    expect(typesShown()).toContain('animatedSprite')
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Scene view options' }), { button: 0, ctrlKey: false })
-    fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Event' }))
-    expect(typesShown()).not.toContain('event')
-    expect(getSceneTreeView().hidden).toEqual(['event'])
-    expect(JSON.parse(localStorage.getItem('elementals.sceneTree.view')!).hidden).toEqual(['event'])
+    fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'AnimatedSprite' }))
+    expect(typesShown()).not.toContain('animatedSprite')
+    expect(getSceneTreeView().hidden).toEqual(['animatedSprite'])
+    expect(JSON.parse(localStorage.getItem('elementals.sceneTree.view')!).hidden).toEqual(['animatedSprite'])
     // Hiding the Node hides everything in it.
     act(() => setSceneTreeView({ hidden: ['group'] }))
     expect(screen.queryAllByTestId(/^scene-row-/)).toHaveLength(0)

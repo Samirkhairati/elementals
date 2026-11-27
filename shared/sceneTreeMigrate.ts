@@ -36,11 +36,12 @@ import type {
   PictureNode,
   SceneNode,
 } from './sceneTree.ts'
-import { allEntities, allPictures, isBranch, isCellLayer, isContainer } from './sceneTree.ts'
+import { allEntities, allPictures, entityFromGroup, isBranch, isCellLayer, isContainer } from './sceneTree.ts'
 import { NODE_COMPONENTS, componentsOfEntity, engineEntityOf, entityWithComponents } from './sceneEntity.ts'
 
 // The schema 6 shapes the v5 -> v6 step builds (`typedNodes` then makes them schema 7).
-type GroupNode = TypedGroupNode & { ySort?: boolean }
+// (its `ySort` is still the old boolean here; `typedNodes` reads it as the schema 6 one: `layersToNodes` passes version 6)
+type GroupNode = TypedGroupNode
 type ImageLayerNode = { id: string; type: 'image'; name: string; children: SceneNode[] } & Rec
 
 /** The id of the group that holds the entities of a migrated map (the old Entities row). */
@@ -111,7 +112,7 @@ function imageLayerNode(layer: Rec, id: string, pool: IdPool): ImageLayerNode {
       type: 'group',
       name: str(g.name, 'Group'),
       ...(g.locked === true ? { locked: true } : {}),
-      ...(typeof g.ySort === 'boolean' ? { ySort: g.ySort } : {}),
+      ...(typeof g.ySort === 'boolean' ? { ySort: g.ySort as true } : {}),
       children: [],
     }
     nodes.set(str(g.id), made)
@@ -275,14 +276,14 @@ export function layersToNodes(input: { layers?: unknown; entities?: unknown; ent
       ...(layer.visible === false && !anyShown ? { visible: false } : {}),
       ...(layer.locked === true ? { locked: true } : {}),
       ...(layer.collapsed === true ? { collapsed: true } : {}),
-      ...(typeof layer.ySort === 'boolean' ? { ySort: layer.ySort } : {}),
+      ...(typeof layer.ySort === 'boolean' ? { ySort: layer.ySort as true } : {}),
       children: held.reverse(),
     } as GroupNode
   }
   for (const u of above) topFirst.push(convert(u))
   topFirst.push(entitiesGroup(input.entities, input.entityFolders, pool))
   for (const u of below) topFirst.push(convert(u))
-  return typedNodes(topFirst.filter((n): n is SceneNode => n !== null).reverse())
+  return typedNodes(topFirst.filter((n): n is SceneNode => n !== null).reverse(), 6)
 }
 
 /** Whether a map is already a tree (schema 6 or later). */
@@ -305,7 +306,7 @@ export function migrateToNodeTree<T extends object>(map: T): MigrateResult<T> {
 /** The tree of a map of any schema: its `nodes`, or the tree its layers and entities migrate to (nothing is changed). */
 export function nodesOfMap(map: unknown): SceneNode[] {
   if (!isRecord(map)) return []
-  if (Array.isArray(map.nodes)) return typedNodes(map.nodes)
+  if (Array.isArray(map.nodes)) return typedNodes(map.nodes, typeof map.schemaVersion === 'number' ? map.schemaVersion : undefined)
   return layersToNodes(map)
 }
 
@@ -334,30 +335,37 @@ const TAKES_LOOK = new Set(['tile', 'picture', 'image', 'group', 'ySort'])
 
 const CONTAINERS_NEEDING_CHILDREN = new Set(['group', 'tile', 'picture', 'collision', 'entity', 'body', 'area'])
 
-function needsTyping(list: readonly unknown[]): boolean {
+// `ySort: true` on a Node or entity is the schema 12 field; the schema 6 / 7 boolean of any node (`legacy`: the map is older
+// than schema 8) or of anything but a Node or entity is the old one.
+const isOldYSort = (n: Rec, legacy: boolean): boolean =>
+  typeof n.ySort === 'boolean' && (legacy || n.ySort === false || (n.type !== 'group' && n.type !== 'entity'))
+
+function needsTyping(list: readonly unknown[], legacy: boolean): boolean {
   return list.some((n) => {
     if (!isRecord(n)) return false
-    if (n.type === 'image' || typeof n.ySort === 'boolean' || ('look' in n && TAKES_LOOK.has(str(n.type)))) return true
+    if (n.type === 'image' || isOldYSort(n, legacy) || ('look' in n && TAKES_LOOK.has(str(n.type)))) return true
     // A schema 7 YSort held nodes; a schema 8 one is a modifier with no children.
     if (n.type === 'ySort' && 'children' in n) return true
     if (CONTAINERS_NEEDING_CHILDREN.has(str(n.type)) && !Array.isArray(n.children)) return true
     if (n.type === 'entity' && isRecord(n.components) && NODE_COMPONENTS.some((c) => c in (n.components as Rec))) return true
-    return Array.isArray(n.children) && needsTyping(n.children)
+    return Array.isArray(n.children) && needsTyping(n.children, legacy)
   })
 }
 
 const lookChildren = (owner: Rec, look: unknown): SceneNode[] =>
   isRecord(look) ? [{ id: `${str(owner.id)}:look`, type: 'look', name: 'Look', look } as SceneNode] : []
-const ySortChild = (ownerId: string): SceneNode => ({ id: `${ownerId}:ysort`, type: 'ySort', name: 'YSort' }) as SceneNode
+const ySortChild = (ownerId: string): SceneNode => ({ id: `${ownerId}:ysort`, type: 'ySort', name: 'YSort' }) as unknown as SceneNode
 
 // Where a node sits for y-sort: `sorted` = the nearest y-sort value set above it said on; `inYSort` = it is already
 // below a YSort node made here (everything there sorts).
 interface SortPlace {
   sorted: boolean
   inYSort: boolean
+  /** The map is older than schema 8: a boolean `ySort` of any node is the old field. */
+  legacy: boolean
 }
 
-const TOP: SortPlace = { sorted: false, inYSort: false }
+const top = (legacy: boolean): SortPlace => ({ sorted: false, inYSort: false, legacy })
 
 // Some node below opts out of y-sort (`ySort: false`): a YSort above it would sort it anyway.
 const optsOut = (list: readonly unknown[]): boolean =>
@@ -370,8 +378,11 @@ function typedList(list: readonly unknown[], place: SortPlace, inImage = false):
 }
 
 function typedNode(node: Rec, place: SortPlace, inImage: boolean): SceneNode {
-  const { ySort, look, ...rest } = node
-  if (ySort !== undefined && typeof ySort !== 'boolean') rest.ySort = ySort
+  const { ySort: rawYSort, look, ...rest } = node
+  // `ySort: true` on a Node or entity of a schema 8+ map is the new field, kept as it is; the old boolean is read below.
+  const old = isOldYSort(node, place.legacy)
+  const ySort = old ? rawYSort : undefined
+  if (rawYSort !== undefined && !old) rest.ySort = rawYSort
   // A locked group of pictures was picked as one; locking a Node now freezes it, so it becomes `pickAsOne`.
   if (node.type === 'group' && inImage && node.locked === true) {
     delete rest.locked
@@ -380,7 +391,7 @@ function typedNode(node: Rec, place: SortPlace, inImage: boolean): SceneNode {
   if (node.children !== undefined && !Array.isArray(node.children)) return { ...rest } as unknown as SceneNode
   const children = Array.isArray(node.children) ? node.children : []
   const here = node.type === 'ySort' ? true : typeof ySort === 'boolean' ? ySort : place.sorted
-  const below: SortPlace = { sorted: here, inYSort: place.inYSort }
+  const below: SortPlace = { sorted: here, inYSort: place.inYSort, legacy: place.legacy }
   switch (node.type) {
     case 'image':
     case 'group':
@@ -388,10 +399,10 @@ function typedNode(node: Rec, place: SortPlace, inImage: boolean): SceneNode {
       // A YSort sorts everything below it, so a branch with something below that opts out stays a Node (and its
       // children that sort become YSorts themselves).
       const ySorted = !place.inYSort && here && !optsOut(children)
-      const inner: SortPlace = { sorted: here, inYSort: place.inYSort || ySorted }
+      const inner: SortPlace = { sorted: here, inYSort: place.inYSort || ySorted, legacy: place.legacy }
       const typed = typedList(children, inner, inImage || node.type === 'image')
       // A schema 8 tree may already hold a YSort here (a schema 7 YSort holding one is not possible).
-      const sort = ySorted && !typed.some((c) => c.type === 'ySort') ? [ySortChild(str(node.id))] : []
+      const sort = ySorted && !typed.some((c) => (c.type as string) === 'ySort') ? [ySortChild(str(node.id))] : []
       return { ...rest, type: 'group', children: [...typed, ...lookChildren(node, look), ...sort] } as SceneNode
     }
     case 'picture': {
@@ -417,13 +428,86 @@ function typedNode(node: Rec, place: SortPlace, inImage: boolean): SceneNode {
 
 const typedCache = new WeakMap<readonly unknown[], SceneNode[]>()
 
-/** A tree of schema 6 or 7 (or 8) as schema 8 (the rules above). The same array when it already is; cached per array. */
-export function typedNodes(nodes: readonly unknown[]): SceneNode[] {
+/**
+ * A tree of schema 6 to 11 as schema 12 (the rules above and `componentNodesToFields`). The same array when it already
+ * is; cached per array. `version` is the map's `schemaVersion` (a boolean `ySort` of a Node means the old field below
+ * schema 8; without one it is the new one): pass it when a map is at hand.
+ */
+export function typedNodes(nodes: readonly unknown[], version?: number): SceneNode[] {
   const hit = typedCache.get(nodes)
   if (hit) return hit
-  const out = needsTyping(nodes) ? typedList(nodes, TOP) : (nodes as SceneNode[])
+  const legacy = typeof version === 'number' && version < 8
+  const typed = needsTyping(nodes, legacy) ? typedList(nodes, top(legacy)) : (nodes as SceneNode[])
+  const out = hasComponentNodes(typed) ? componentNodesToFields(typed) : typed
   typedCache.set(nodes, out)
   return out
+}
+
+// ── schema 11 -> 12 ────────────────────────────────────────────────────────────────────────────────
+//
+// Only what draws or has a shape stays a node. The nodes that stood for components leave the tree:
+//  * Wander / PlayerController / Mover / Patrol / Follow / Platform (the first one) -> `components.Movement` of the entity
+//    (`{ controller, ...props }`: wander / player / none / patrol / follow / platform), Sight -> `components.Sight`,
+//    Event -> `components.Event` (the same props, so play does not change; a Node holding one becomes an entity);
+//  * a YSort -> `ySort: true` on its Node or entity (a hidden YSort was switched off: no field).
+// Ids of the removed nodes are gone; nothing refers to them (event graphs name entities, not their component nodes).
+
+/** The movement node types of schema 11 and the Movement `controller` each one stood for. */
+export const LEGACY_MOVEMENT_CONTROLLERS: Readonly<Record<string, string>> = {
+  wander: 'wander',
+  playerController: 'player',
+  mover: 'none',
+  patrol: 'patrol',
+  follow: 'follow',
+  platform: 'platform',
+}
+
+// A schema 7 YSort held nodes; only the childless one is the schema 8 modifier.
+const isLegacyComponentChild = (c: unknown): boolean =>
+  isRecord(c) &&
+  typeof c.type === 'string' &&
+  (c.type in LEGACY_MOVEMENT_CONTROLLERS || c.type === 'sight' || c.type === 'event' || (c.type === 'ySort' && !Array.isArray(c.children)))
+
+/** Whether a tree still holds a node that schema 12 turned into a component or a field. */
+export function hasComponentNodes(list: readonly unknown[]): boolean {
+  return list.some((n) => isRecord(n) && Array.isArray(n.children) && (n.children.some(isLegacyComponentChild) || hasComponentNodes(n.children)))
+}
+
+const propsOf = (n: Rec): Rec => (isRecord(n.props) ? n.props : {})
+
+/**
+ * Schema 11 -> 12: the component nodes of every Node and entity become fields (the rules above). Pure and idempotent; the
+ * same array comes back when there is nothing to convert.
+ */
+export function componentNodesToFields(nodes: SceneNode[]): SceneNode[] {
+  let changed = false
+  const out = nodes.map((node) => {
+    const children = (node as { children?: unknown }).children
+    if (!Array.isArray(children)) return node
+    const inner = componentNodesToFields(children as SceneNode[])
+    let next: SceneNode = inner !== children ? ({ ...node, children: inner } as SceneNode) : node
+    if ((next.type === 'group' || next.type === 'entity') && inner.some(isLegacyComponentChild)) next = withComponentFields(next)
+    if (next !== node) changed = true
+    return next
+  })
+  return changed ? out : nodes
+}
+
+function withComponentFields(node: TypedGroupNode | EntityNode): SceneNode {
+  const list = (node.children ?? []) as unknown as Rec[]
+  const movement = list.find((c) => typeof c.type === 'string' && c.type in LEGACY_MOVEMENT_CONTROLLERS)
+  const sight = list.find((c) => c.type === 'sight')
+  const event = list.find((c) => c.type === 'event')
+  const ySort = list.some((c) => c.type === 'ySort' && c.visible !== false)
+  const rest = list.filter((c) => !isLegacyComponentChild(c)) as unknown as SceneNode[]
+  const fields: Record<string, Record<string, unknown>> = {}
+  if (movement) fields.Movement = { controller: LEGACY_MOVEMENT_CONTROLLERS[str(movement.type)], ...propsOf(movement) }
+  if (sight) fields.Sight = propsOf(sight)
+  if (event) fields.Event = propsOf(event)
+  const base = { ...node, children: rest }
+  if (ySort) base.ySort = true
+  if (base.type === 'entity') return { ...base, components: { ...base.components, ...fields } } as EntityNode
+  return Object.keys(fields).length > 0 ? entityFromGroup(base as TypedGroupNode, fields) : (base as SceneNode)
 }
 
 /** The schema whose z is relative (Godot's z_index): maps older than it go through `relativeZ`. */

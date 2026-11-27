@@ -34,7 +34,7 @@ import {
 } from '../../../shared/sceneTree'
 import { ENTITIES_GROUP_ID } from '../../../shared/sceneTreeMigrate'
 import { assignNewCells, hasNewCells, nextTileGroupName, shiftCells } from '../../../shared/collisionLayers'
-import { cloneEntity, createDefaultComponent, createDefaultEventProps } from '../../../shared/engine/components'
+import { cloneEntity, createDefaultComponent } from '../../../shared/engine/components'
 import { engineEntityOf, entityWithComponents, type ComponentBag } from '../../../shared/sceneEntity'
 import { withDerivedFree } from '../../../shared/engine/placement'
 import { isRecord } from '../../../shared/engine/util'
@@ -82,13 +82,12 @@ export function newNodeName(siblings: Iterable<string>, type: SceneNodeType): st
     encounters: 'Encounters',
     objects: 'Objects',
     group: 'Node',
-    ySort: 'YSort',
     collisionTiles: 'Tiles',
     collisionShape: 'Shape',
     picture: 'Sprite',
     look: 'Look',
   }
-  // Component nodes keep their type's name (an entity has one of each): AnimatedSprite, Area, Wander...
+  // Component nodes keep their type's name (an entity has one of each): AnimatedSprite, StaticBody...
   if (isComponentType(type)) return NODE_TYPES[type].label
   return uniqueName(base[type] ?? NODE_TYPES[type]?.label ?? 'Node', taken)
 }
@@ -108,12 +107,6 @@ export type NewNodeType = Exclude<SceneNodeType, 'entity'>
 
 const isComponentType = (type: SceneNodeType) => NODE_TYPES[type]?.category === 'component'
 
-/** The default Movement props of a movement node of `type` (without the controller: that is the type). */
-function movementProps(): Record<string, unknown> {
-  const { controller: _c, ...rest } = createDefaultComponent('Movement') as unknown as Record<string, unknown>
-  return rest
-}
-
 /**
  * An empty node of a type (no id clash is checked here). `parentType` is the type of the node it goes into: a
  * CollisionShape of an entity's StaticBody is a one-tile box; one of an Area or of the map's StaticBody is an empty
@@ -124,8 +117,6 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
     case 'group':
     case 'tile':
       return { id, type, name, children: [] }
-    case 'ySort':
-      return { id, type, name }
     case 'picture':
       return { id, type, name, x: 0, y: 0, children: [] }
     case 'look':
@@ -144,17 +135,6 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
       const { visible: _v, ...props } = createDefaultComponent('Sprite') as unknown as Record<string, unknown>
       return { id, type, name, props }
     }
-    case 'wander':
-    case 'playerController':
-    case 'mover':
-    case 'patrol':
-    case 'platform':
-    case 'follow':
-      return { id, type, name, props: movementProps() }
-    case 'sight':
-      return { id, type, name, props: createDefaultComponent('Sight') as unknown as Record<string, unknown> }
-    case 'event':
-      return { id, type, name, props: createDefaultEventProps() as unknown as Record<string, unknown> }
     case 'collisionTiles':
     case 'terrain':
     case 'encounters':
@@ -258,20 +238,14 @@ export function carryView(current: readonly SceneNode[], restored: SceneNode[]):
   })
 }
 
-/**
- * Y-sort of a Node on (it gets a YSort child, or its hidden one is shown) or off (its YSort child goes); anything that is
- * not a Node is left alone.
- */
+/** Y-sort of a Node (or entity) on (its `ySort` field is set) or off (the field goes); anything that is not a Node is left alone. */
 export const setYSort = (nodes: SceneNode[], id: string, value: boolean | undefined): SceneNode[] =>
   updateNode(nodes, id, (n) => {
-    if (n.type !== 'group') return n
-    const current = n.children.find((c) => c.type === 'ySort')
-    if (value === true) {
-      if (current && current.visible !== false) return n
-      if (current) return { ...n, children: n.children.map((c) => (c === current ? withField(c, 'visible', undefined) : c)) }
-      return { ...n, children: [...n.children, { id: `${n.id}:ysort`, type: 'ySort', name: NODE_TYPES.ySort.label }] }
-    }
-    return current ? { ...n, children: n.children.filter((c) => c !== current) } : n
+    if (!isBranch(n)) return n
+    if (value === true) return n.ySort === true ? n : { ...n, ySort: true }
+    if (n.ySort === undefined) return n
+    const { ySort: _y, ...rest } = n
+    return rest as SceneNode
   })
 
 /** Renames a node (a blank name is ignored). */

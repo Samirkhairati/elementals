@@ -53,7 +53,7 @@ function locatePaintableLayer(index: SceneIndex, layerId: string, mapWidth = 0):
     if (lockedNode(index, layerId) || !shown(index, layerId)) return 'Layer locked/hidden'
     return collisionTargetOf(index, layerId, mapWidth) ?? 'Only layers can be painted'
   }
-  if (node.type === 'group' || node.type === 'ySort') return 'Node hold nodes, not tiles'
+  if (node.type === 'group') return 'Node hold nodes, not tiles'
   if (!isDataLayer(node)) return 'Only layers can be painted'
   if (lockedNode(index, layerId) || !shown(index, layerId)) return 'Layer locked/hidden'
   return node
