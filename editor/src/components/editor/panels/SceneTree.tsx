@@ -48,6 +48,7 @@ import {
   Zap,
   type LucideIcon,
   RefreshCw,
+  ListFilter,
 } from 'lucide-react'
 import type { EntityData } from '@/types/editor'
 import {
@@ -60,6 +61,7 @@ import {
   isBranch,
   isContainer,
   isLayerNode,
+  walk,
   walkPanel,
   type NodeCategory,
   type SceneNode,
@@ -71,7 +73,18 @@ import { SCENE_ROOT_ID, canDrop, countWithin, topLevelIds, type DropWhere, type 
 import { useEditorClipboard } from '@/store/editorClipboard'
 import { describeBindings } from '@/lib/shortcuts'
 import { useBindings } from '@/store/shortcutStore'
-import { imagePickName } from '@/lib/graphicAssets'
+import { imagePickKey, imagePickName } from '@/lib/graphicAssets'
+import { SCENE_ROW_ICONS, setSceneTreeView, toggleSceneTypes, typesInTree, useSceneTreeView, visibleEntries, type SceneRowIcon } from '@/lib/sceneTreeView'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { summarizeEntity } from '@/lib/entityVisuals'
 import { openEventEditor } from '@/lib/openEventEditor'
 import { openPicturePicker } from '@/lib/picturePickerEvent'
@@ -146,12 +159,25 @@ function componentBadge(node: SceneNode): string | null {
 
 const selectSpriteAssets = (c: EditorContextValue) => c.spriteAssets
 
-/** Sprite thumbnail when the entity has a sprite, otherwise the icon for what it is (npc, sign, warp ...). */
-function EntityGlyph({ entity }: { entity: EntityData }) {
+/**
+ * The icon of a Node row, as the panel's Row icons option says: the type icon, the picture (an entity's AnimatedSprite
+ * frame, a Sprite's picture; the type icon when it has none), or both side by side.
+ */
+function NodeGlyph({ node, entity }: { node: SceneNode; entity?: EntityData }) {
   const assets = useEditorSelector(selectSpriteAssets)
-  const asset = entity.components.Sprite?.asset ? assets?.[entity.components.Sprite.asset] : undefined
-  if (asset) return <SpriteThumb asset={asset} size={20} />
-  return <NodeTypeIcon type="entity" />
+  const mode = useSceneTreeView().icon
+  const key = entity ? (typeof entity.components.Sprite?.asset === 'string' ? entity.components.Sprite.asset : '') : node.type === 'picture' ? imagePickKey(node) : ''
+  const asset = key && mode !== 'type' ? assets?.[key] : undefined
+  const icon = <NodeTypeIcon type={node.type} />
+  if (!asset) return <span className="flex size-[var(--icon-size)] shrink-0 items-center justify-center">{icon}</span>
+  const thumb = <SpriteThumb asset={asset} size={20} />
+  if (mode === 'picture') return <span className="flex size-[var(--icon-size)] shrink-0 items-center justify-center" data-testid="row-picture">{thumb}</span>
+  return (
+    <span className="flex shrink-0 items-center gap-1" data-testid="row-picture">
+      {icon}
+      {thumb}
+    </span>
+  )
 }
 
 function EntityBadges({ entity }: { entity: EntityData }) {
@@ -325,10 +351,8 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
             <div className={`pointer-events-none absolute right-0 z-30 h-[2px] rounded-full bg-primary ${drop === 'above' ? '-top-[2px]' : '-bottom-[2px]'}`} style={{ left: PAD + depth * INDENT }} data-testid="drop-line" />
           )}
           <Chevron open={open} show={hasChildren} name={node.name} onToggle={() => handlers.onChevron(node.id)} />
-          {entity ? (
-            <span className="flex size-[var(--icon-size)] shrink-0 items-center justify-center">
-              <EntityGlyph entity={entity} />
-            </span>
+          {entity || node.type === 'picture' ? (
+            <NodeGlyph node={node} entity={entity ?? undefined} />
           ) : node.type === 'collisionTiles' || node.type === 'collisionShape' ? (
             <CollisionItemIcon item={{ kind: node.type === 'collisionTiles' ? 'tiles' : 'shape', closed: node.type === 'collisionShape' ? node.closed : undefined }} className={info.inArea ? 'text-sky-300' : 'text-red-300'} />
           ) : (
@@ -750,7 +774,55 @@ export function dropWhere(node: SceneNode, fraction: number): DropWhere {
 }
 
 /** The root row: the map itself. Selected while nothing else is (the Look panel then edits the map's look). */
-function RootRow({ name, hasLook, open, selected, hasChildren, drop, onClick, onToggle, onDragOver, onDrop }: {
+/** The panel's view options (not undo steps, kept in this browser): node types to hide, what Node rows show as icon. */
+function SceneViewMenu({ nodes }: { nodes: readonly SceneNode[] }) {
+  const view = useSceneTreeView()
+  // Types that share a label (a Node and an entity Node, the map's and an entity's StaticBody) are one choice.
+  const choices = [...Map.groupBy(typesInTree(walk(nodes)), (t) => NODE_TYPES[t].label).values()]
+  const filtered = view.hidden.length > 0
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <IconButton
+          active={filtered}
+          aria-label="Scene view options"
+          title={filtered ? `Hiding ${view.hidden.map((t) => NODE_TYPES[t].label).join(', ')}` : 'Filter node types, row icons'}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <ListFilter />
+        </IconButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60" onClick={(e) => e.stopPropagation()}>
+        <DropdownMenuLabel className="flex items-center justify-between">
+          Show node types
+          {filtered && (
+            <button type="button" className="text-[10px] font-normal text-primary hover:underline" onClick={() => setSceneTreeView({ hidden: [] })}>
+              Show all
+            </button>
+          )}
+        </DropdownMenuLabel>
+        {choices.map((types) => (
+          <DropdownMenuCheckboxItem key={types[0]} checked={!types.every((t) => view.hidden.includes(t))} onSelect={(e) => e.preventDefault()} onCheckedChange={() => toggleSceneTypes(types)}>
+            <NodeTypeIcon type={types[0]} className="mr-1.5 size-3.5" />
+            {NODE_TYPES[types[0]].label}
+          </DropdownMenuCheckboxItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Node row icons</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={view.icon} onValueChange={(v) => setSceneTreeView({ icon: v as SceneRowIcon })}>
+          {SCENE_ROW_ICONS.map((o) => (
+            <DropdownMenuRadioItem key={o.value} value={o.value} onSelect={(e) => e.preventDefault()}>
+              {o.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function RootRow({ nodes, name, hasLook, open, selected, hasChildren, drop, onClick, onToggle, onDragOver, onDrop }: {
+  nodes: readonly SceneNode[]
   name: string
   hasLook: boolean
   open: boolean
@@ -791,6 +863,7 @@ function RootRow({ name, hasLook, open, selected, hasChildren, drop, onClick, on
                 <Palette />
               </span>
             )}
+            <SceneViewMenu nodes={nodes} />
           </div>
         </div>
       </ContextMenuTrigger>
@@ -853,7 +926,11 @@ export function SceneTree() {
   }, [ctx.justCreatedLayer?.n])
 
   const prevRows = React.useRef<RowInfo[]>([])
-  const rows = useMemo(() => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(walkPanel(nodes, { closed: true })))), [nodes])
+  const treeView = useSceneTreeView()
+  const rows = useMemo(
+    () => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(visibleEntries(walkPanel(nodes, { closed: true }), treeView.hidden)))),
+    [nodes, treeView.hidden]
+  )
   const { selectNode, clearSelection, toggleCollapsed, toggleNodeLock, toggleNodeVisibility, renameNode, moveNodes } = ctx
   const viewRef = React.useRef(view)
   viewRef.current = view
@@ -941,6 +1018,7 @@ export function SceneTree() {
       <ContextMenuTrigger className="block min-h-full h-full w-full">
         <div className="flex min-h-full w-full flex-col" data-testid="scene-tree" onClick={() => ctx.setFocusedDomain('layers')}>
           <RootRow
+            nodes={nodes}
             name={ctx.mapName}
             hasLook={ctx.mapHasLook}
             open={rootOpen}
