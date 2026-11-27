@@ -8,6 +8,10 @@
     {
       "id": "has_pokedex",
       "name": "Received the Pokedex"
+    },
+    {
+      "id": "gallery_light",
+      "name": "Gallery: light switch"
     }
   ],
   "variables": [
