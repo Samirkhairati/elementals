@@ -216,6 +216,7 @@ export function PropertiesPanel() {
   const rotatable = node.type === 'group' || node.type === 'entity' || node.type === 'picture'
   const rotation = rotatable ? ((node as { rotation?: number }).rotation ?? 0) : 0
   const hasLayerZ = isLayerNode(node) && node.type !== 'collision'
+  const drawingSummary = drawingSummaryOf(node, entity)
 
   return (
     <div className="flex w-full flex-col gap-3 text-left" data-testid="node-inspector">
@@ -259,6 +260,9 @@ export function PropertiesPanel() {
       {anchor && (
         <Card
           caps
+          collapsible
+          openKey="props.card.Transform"
+          summary={`x ${anchor.x}, y ${anchor.y}${rotation ? ` · ${rotation}°` : ''}`}
           title="Transform"
           info={
             picture
@@ -332,7 +336,7 @@ export function PropertiesPanel() {
 
       {/* drawing */}
       {(isBranch(node) || picture || hasLayerZ) && (
-        <Card caps title="Drawing">
+        <Card caps collapsible openKey="props.card.Drawing" summary={drawingSummary} title="Drawing">
           {hasLayerZ && (
             <Field label="Z-index" info={`Draw order of the layer in the game: higher draws on top, equal keeps the list order. It adds to the z of the Nodes above it (like Godot): this layer draws at ${zTotal}`}>
               <NumberField value={(node as { z?: number }).z ?? 0} integer disabled={locked} aria-label="Layer z-index" onCommit={(z) => ctx.editNode(node.id, { z })} />
@@ -420,9 +424,21 @@ export function PropertiesPanel() {
       {node.type === 'terrain' && <TerrainKindsCard node={node} tilesets={ctx.tilesets} disabled={locked} onChange={(kinds) => ctx.editNode(node.id, { kinds })} />}
 
       {/* variables: what its events remember (Godot's exported vars; self switches are bools here) */}
-      {node.type === 'entity' && <VariablesCard scope="node" vars={node.vars} entities={ctx.entities} disabled={locked} onChange={(vars) => ctx.editNode(node.id, { vars })} />}
+      {node.type === 'entity' && <VariablesCard scope="node" openKey="props.card.Variables" vars={node.vars} entities={ctx.entities} disabled={locked} onChange={(vars) => ctx.editNode(node.id, { vars })} />}
     </div>
   )
+}
+
+/** "z 2 · opacity 0.5" for the closed Drawing card: what it holds that is not the default. */
+function drawingSummaryOf(node: SceneNode, entity: EntityData | undefined): string {
+  const z = (node as { z?: number }).z
+  const opacity = (node as { opacity?: number }).opacity
+  const depth = entity?.components.Transform?.depth
+  const parts = [`z ${z ?? 0}`]
+  if (typeof depth === 'number') parts.push(`depth ${depth}`)
+  if (opacity !== undefined && opacity !== 1) parts.push(`opacity ${opacity}`)
+  if (node.type !== 'picture' && (node as { pickAsOne?: boolean }).pickAsOne) parts.push('pick as one')
+  return parts.join(' · ')
 }
 
 function EntityBadges({ entity }: { entity: EntityData }) {

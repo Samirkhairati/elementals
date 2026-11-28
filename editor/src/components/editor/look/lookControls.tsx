@@ -524,6 +524,7 @@ export function LookSection({ title, icon, visible = true, onToggleVisible, onRe
     <Card
       collapsible
       defaultOpen={defaultOpen}
+      openKey={typeof title === 'string' ? `look.section.${title}` : undefined}
       title={title}
       icon={icon}
       summary={summary}

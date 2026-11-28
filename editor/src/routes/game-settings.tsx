@@ -33,7 +33,7 @@ export function GameSettingsPage() {
       {settings ? (
         <div className="space-y-4" style={{ ['--label-w' as string]: '14rem' }}>
           {GAME_SETTINGS_SCHEMA.map((category) => (
-            <Section key={category.id} title={category.label} info={category.description}>
+            <Section key={category.id} openKey={`gameSettings.${category.id}`} title={category.label} info={category.description}>
               <div className="space-y-1">
                 {category.fields.map((field) => (
                   <SettingRow

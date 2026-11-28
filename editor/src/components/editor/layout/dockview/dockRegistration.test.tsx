@@ -11,6 +11,10 @@ import { DatabaseWrapper, dockviewComponents } from './PanelWrappers'
 import { useDockviewLayout, writeSavedLayout } from './useDockviewLayout'
 import { EditorProvider, type EditorBaseContextValue } from '../EditorContext'
 import type { IDockviewPanelProps } from 'dockview-react'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 interface FakePanel {
   id: string

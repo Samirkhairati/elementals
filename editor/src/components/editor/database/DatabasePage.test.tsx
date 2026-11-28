@@ -4,6 +4,10 @@ import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, crea
 import type { CharacterDef } from '../../../../../shared/engine/characters'
 import { chooseOption, installElectronAPI, uninstallElectronAPI } from '@/test/helpers'
 import { DatabasePage } from './DatabasePage'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 const def = (name: string, image: string, over: Partial<CharacterDef> = {}): CharacterDef => ({

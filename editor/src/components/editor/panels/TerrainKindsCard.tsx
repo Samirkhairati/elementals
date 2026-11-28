@@ -44,6 +44,8 @@ export function TerrainKindsCard({
   return (
     <Card
       caps
+      collapsible
+      openKey="props.card.TerrainKinds"
       title="Terrain kinds"
       summary={tiles.length > 0 ? `${named}/${tiles.length} named` : undefined}
       info="The kind of ground each tile painted on this layer is (tall grass, ice, sand...). Every cell of a tile is that kind wherever it is painted. An On Terrain event node, in any node of the map, fires when someone steps on a kind; give several tiles the same name to make them one kind. Unnamed tiles are plain ground."

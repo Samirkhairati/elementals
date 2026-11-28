@@ -1,7 +1,8 @@
 // Pieces the table browsers share: list / tiles view mode, thumbnails and the tile button.
 
 import { useEffect, useState } from 'react'
-import { LayoutGrid, List } from 'lucide-react'
+import { ChevronDown, ChevronRight, LayoutGrid, List } from 'lucide-react'
+import { useRememberedOpen } from '@/lib/openState'
 import { cn } from '@/lib/utils'
 import { thumbFrame } from '@/lib/characterThumb'
 import { fitZoom } from '@/lib/canvas2d'
@@ -113,15 +114,42 @@ export function groupByFolder<T>(items: T[], idOf: (item: T) => string): { folde
   return [...groups.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([folder, list]) => ({ folder, items: list }))
 }
 
-export function TileGroups<T>({ groups, children }: { groups: { folder: string; items: T[] }[]; children: (item: T) => React.ReactNode }) {
+/**
+ * A group of a Database list (Characters, Objects...): a heading button with a chevron and the count that opens and closes it.
+ * Closed until the author opens it, remembered under `groupKey`; a search (`forceOpen`) shows every match.
+ */
+export function GroupSection({ groupKey, title, count, forceOpen, children }: { groupKey: string; title: string; count: number; forceOpen?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useRememberedOpen(`database.group.${groupKey}`)
+  const shown = open || !!forceOpen
+  return (
+    <section aria-label={title}>
+      <button type="button" aria-expanded={shown} onClick={() => setOpen(!open)} className="mb-1 flex w-full items-center gap-1 text-left text-muted-foreground hover:text-foreground">
+        {shown ? <ChevronDown className="ed-icon shrink-0" /> : <ChevronRight className="ed-icon shrink-0" />}
+        <span className="ed-section-title min-w-0 truncate">{title}</span>
+        <span className="ed-badge">{count}</span>
+      </button>
+      {shown ? children : null}
+    </section>
+  )
+}
+
+export function TileGroups<T>({ groups, groupKey, forceOpen, children }: { groups: { folder: string; items: T[] }[]; groupKey?: string; forceOpen?: boolean; children: (item: T) => React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      {groups.map((g) => (
-        <section key={g.folder || '(root)'}>
-          {g.folder && <div className="ed-section-title mb-1">{g.folder}</div>}
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1.5">{g.items.map(children)}</div>
-        </section>
-      ))}
+      {groups.map((g) => {
+        const tiles = <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1.5">{g.items.map(children)}</div>
+        // Without a `groupKey` (a picker dialog, whose groups are its whole content) the groups are plain sections, always open.
+        return groupKey ? (
+          <GroupSection key={g.folder || '(root)'} groupKey={`${groupKey}.${g.folder}`} title={g.folder} count={g.items.length} forceOpen={forceOpen}>
+            {tiles}
+          </GroupSection>
+        ) : (
+          <section key={g.folder || '(root)'}>
+            {g.folder && <div className="ed-section-title mb-1">{g.folder}</div>}
+            {tiles}
+          </section>
+        )
+      })}
     </div>
   )
 }

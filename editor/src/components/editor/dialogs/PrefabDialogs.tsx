@@ -3,6 +3,7 @@
 // search, sort into folders, rename, delete). Opened from anywhere through `openPrefabDialog`; `PrefabDialogs` is mounted once by the Scene panel.
 
 import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useRememberedPaths } from '@/lib/openState'
 import { ChevronDown, ChevronRight, Folder, FolderInput, Pencil, Search, Sparkles, Stamp, Trash2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -161,16 +162,11 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
   const [renaming, setRenaming] = useState<string | null>(null)
   const [moving, setMoving] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
-  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set())
+  // Folders start closed; the ones the author opened are remembered.
+  const folders = useRememberedPaths('tree.prefabs')
   const tree = useMemo(() => prefabTree(lib.file.prefabs), [lib.file.prefabs])
   const hits = query.trim() ? searchPrefabs(lib.file.prefabs, query) : null
-  const toggle = (path: string) =>
-    setClosed((s) => {
-      const next = new Set(s)
-      if (next.has(path)) next.delete(path)
-      else next.add(path)
-      return next
-    })
+  const toggle = folders.toggle
 
   const row = (p: NodePrefab, depth: number, showFolder = false) => (
     <div key={p.id} className="flex flex-col">
@@ -239,7 +235,7 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
 
   const folderRows = (folder: PrefabFolder, depth: number): ReactNode[] => [
     ...folder.folders.flatMap((sub) => {
-      const open = !closed.has(sub.path)
+      const open = folders.isOpen(sub.path)
       return [
         <div key={`folder:${sub.path}`} className="ed-row group gap-1.5 px-1" style={{ paddingLeft: 4 + depth * 14 }} data-testid={`prefab-folder-row-${sub.path}`}>
           <button type="button" className="flex items-center" aria-label={open ? `Close ${sub.name}` : `Open ${sub.name}`} onClick={() => toggle(sub.path)}>

@@ -1,12 +1,16 @@
 import { chooseOption } from '@/test/helpers'
 import React, { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import type { EventState } from '../../../../../shared/engine/types'
 import { EventEditor } from './EventEditor'
 import { commandNodes, getNode } from '../../../../../shared/engine/graph'
 import { cmd, makeEnv, state, renderWithEnv, sequentialIds } from './eventTestUtils'
 import type { EventEnv } from './eventEnv'
+import { openByDefaultInTests, setRememberedOpen } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const ids = sequentialIds('n')
 beforeEach(() => ids.start())
@@ -214,6 +218,7 @@ describe('EventEditor: state header', () => {
 
   it('appearance override: each override can be switched on, edited and off', () => {
     const { onChange, last } = setup([state('p1')])
+    act(() => setRememberedOpen('event.appearance', false))
     fireEvent.click(screen.getByRole('button', { name: /Appearance override/ }))
     const editor = screen.getByTestId('appearance-editor')
 
@@ -250,6 +255,7 @@ describe('EventEditor: state header', () => {
 
   it('appearance override: a text animation field when the asset has no animations', () => {
     const { last } = setup([state('p1', [], { appearance: { asset: 'characters/hero', animation: '' } })])
+    act(() => setRememberedOpen('event.appearance', false))
     fireEvent.click(screen.getByRole('button', { name: /Appearance override/ }))
     const animation = screen.getByRole('textbox', { name: 'Animation' })
     fireEvent.change(animation, { target: { value: 'wave' } })

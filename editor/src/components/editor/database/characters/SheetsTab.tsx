@@ -57,7 +57,7 @@ export function SheetsTab({ def, onChange, graphics, images = {} }: Props) {
         const source = sheetSource(sheet)
         const isGif = source === 'gif'
         return (
-          <Section key={key} title={key} summary={isGif ? gifSummary(size) : sheetSummary(sheet, size)} info="One picture, or one GIF, and how it is cut into frames.">
+          <Section key={key} openKey={`database.characters.sheet.${key}`} title={key} summary={isGif ? gifSummary(size) : sheetSummary(sheet, size)} info="One picture, or one GIF, and how it is cut into frames.">
             <Field label="Source" info="A spritesheet is a picture of frames side by side that you cut into a grid. A GIF is an animation: its frames are read from the file, so there is nothing to cut, and its animation plays all of them (you set the speed).">
               <Segmented<SheetSource>
                 aria-label={`Source of ${key}`}
@@ -118,7 +118,7 @@ export function SheetsTab({ def, onChange, graphics, images = {} }: Props) {
               <InfoTip>The width and height of one frame in pixels. Calculated from columns and rows; change it only if the image has odd sizes.</InfoTip>
             </FieldRow>
             </>}
-            <Section title="Advanced" summary={isGif ? 'pivot' : `margin ${sheet.margin} · spacing ${sheet.spacing}`} defaultOpen={false}>
+            <Section openKey="database.characters.sheet.advanced" title="Advanced" summary={isGif ? 'pivot' : `margin ${sheet.margin} · spacing ${sheet.spacing}`}>
               {!isGif && (
               <FieldRow>
                 <span className="text-ed-label">Margin</span>

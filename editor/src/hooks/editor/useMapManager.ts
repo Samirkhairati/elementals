@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react'
+import { usePersistedSet } from '@/lib/openState'
 import { MapData } from '@/types/editor'
 import { mapSaveQueue } from '@/lib/saveQueue'
 import { useSyncedState } from '@/hooks/useSyncedState'
@@ -26,7 +27,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
   const [maps, setMaps] = useState<MapData[]>([])
   const [mapFolders, setMapFolders] = useState<string[]>([])
   const [activeMap, setActiveMapOnly, activeMapRef] = useSyncedState<MapData | null>(null)
-  const [expandedMapFolders, setExpandedMapFolders] = useState<Set<string>>(new Set())
+  const [expandedMapFolders, setExpandedMapFolders] = usePersistedSet('tree.panel.maps')
 
   /** Latest active map, readable synchronously. */
   const getActiveMap = useCallback(() => activeMapRef.current, [activeMapRef])
@@ -84,7 +85,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
       else next.add(folder)
       return next
     })
-  }, [])
+  }, [setExpandedMapFolders])
 
   const [deletedMapsHistory, setDeletedMapsHistory] = useState<
     { mapData: MapData; folderPath: string | null; fileName: string }[]

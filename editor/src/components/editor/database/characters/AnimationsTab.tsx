@@ -157,7 +157,7 @@ export function AnimationsTab({ def, onChange, images, sizes, graphics = [], cli
                     <NumberField aria-label="Reference speed" size="sm" value={clip.followSpeed.reference} min={1} step={10} unit="px/s" onCommit={(v) => run(() => updateClip(def, current, { followSpeed: { reference: Math.max(1, v) } }))} />
                   </Field>
                 )}
-                <Section title="Advanced" summary={`playback ${clip.mode ?? 'forward'}`} defaultOpen={false}>
+                <Section openKey="database.characters.clip.advanced" title="Advanced" summary={`playback ${clip.mode ?? 'forward'}`}>
                   <Field label="Playback" stack info="Forward plays frames in order. Reverse plays them backwards. Ping-pong goes forward, then back, which is handy for swaying.">
                     <Segmented<PlaybackMode> aria-label="Playback" value={clip.mode ?? 'forward'} options={[{ value: 'forward', label: 'Forward' }, { value: 'reverse', label: 'Reverse' }, { value: 'pingpong', label: 'Ping-pong' }]} onChange={(v) => run(() => updateClip(def, current, { mode: v === 'forward' ? undefined : v }))} />
                   </Field>

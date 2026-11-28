@@ -1,10 +1,14 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { CharacterDef } from '../../../../../../shared/engine/characters'
 import { newCharacter } from '@/lib/characterEdit'
 import type { PixelData } from '@/lib/sheetDetect'
 import { SheetsTab } from './SheetsTab'
 import { fitZoom } from './SheetGridPreview'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const pixels = vi.hoisted(() => ({ next: null as unknown }))
 vi.mock('@/lib/imagePixels', () => ({

@@ -1,5 +1,5 @@
 import React from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { StageDef } from '../../../../../shared/engine/types'
 import type { CommonEvent } from '../../../../../shared/engine/common'
@@ -9,6 +9,10 @@ import { scanCommonEventUsage, type UsageMap } from '@/lib/databaseUsage'
 import { makeEnv } from '../events/eventTestUtils'
 import { EventEnvProvider } from '../events/eventEnv'
 import { DatabasePanel } from './DatabasePanel'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const noop = () => {}
 

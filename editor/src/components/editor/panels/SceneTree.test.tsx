@@ -9,6 +9,7 @@ import { renderWithScene } from '@/test/sceneHarness'
 import type { SceneNode } from '../../../../../shared/sceneTree'
 import { findNode } from '../../../../../shared/sceneTree'
 import { OPEN_PICTURE_PICKER_EVENT } from '@/lib/picturePickerEvent'
+import { expandAll, getOpenIds, resetSceneOpen, sceneOpenKey } from '@/lib/sceneOpen'
 import { SceneTree, dropWhere } from './SceneTree'
 
 // Draw order (the first node draws first, at the back). The panel lists it top first: Trees, Ground, Deco... see `order`.
@@ -19,9 +20,12 @@ const town = (): SceneNode[] => [
   makeImageLayer('trees', [makePicture('oak', { name: 'Oak', graphicId: 'trees/oak.png', assetId: undefined }), makePicture('pine', { name: 'Pine', crop: { x: 0, y: 0, w: 8, h: 8 } })], { name: 'Trees', z: 5 }),
 ]
 
-function setup(nodes: SceneNode[] = town(), options: { activeLayerId?: string; extra?: Record<string, unknown> } = {}) {
+/** Every node starts closed; most tests want to see the rows, so they open them all first (`closed: true` keeps the real default). */
+function setup(nodes: SceneNode[] = town(), options: { activeLayerId?: string; extra?: Record<string, unknown>; closed?: boolean } = {}) {
   const setConfirmDialog = vi.fn((c: { action: () => void }) => c)
-  const r = renderWithScene(<SceneTree />, makeMap({ nodes }), { activeLayerId: options.activeLayerId, extra: { setConfirmDialog, ...options.extra } as any })
+  const map = makeMap({ nodes })
+  if (!options.closed) expandAll(sceneOpenKey(map), nodes)
+  const r = renderWithScene(<SceneTree />, map, { activeLayerId: options.activeLayerId, extra: { setConfirmDialog, ...options.extra } as any })
   const tree = () => r.map().nodes
   const node = (id: string) => findNode(tree(), id) as any
   const view = () => r.harness().tree.view
@@ -48,6 +52,8 @@ function drag(fromId: string, toId: string, fraction: number) {
 }
 
 afterEach(() => {
+  localStorage.clear()
+  resetSceneOpen()
   act(() => {
     polygonEditStore.set({ selectedShapeId: null })
     canvasToolStore.reset()
@@ -120,14 +126,48 @@ describe('SceneTree: what it lists', () => {
     expect(within(row('s')).getByRole('button', { name: 'Lock Fence' })).toBeInTheDocument()
   })
 
-  it('a closed container hides its children; its button opens it again, without selecting it', () => {
-    const { node, view } = setup()
+  it('a closed container hides its children; its button opens it again, without selecting it or touching the map', () => {
+    const { view, map } = setup()
+    const before = map()
     fireEvent.click(within(row('town')).getByRole('button', { name: 'Close Town' }))
-    expect(node('town').collapsed).toBe(true)
     expect(screen.queryByTestId('scene-row-roofs')).toBeNull()
     expect(view().ids).toEqual([])
     fireEvent.click(within(row('town')).getByRole('button', { name: 'Open Town' }))
     expect(screen.getByTestId('scene-row-roofs')).toBeInTheDocument()
+    expect(map()).toBe(before)
+  })
+
+  it('every node with children starts closed', () => {
+    setup(town(), { closed: true })
+    expect(order()).toEqual(['trees', 'town', 'ground', 'deco'])
+    expect(within(row('town')).getByRole('button', { name: 'Open Town' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('an old saved collapsed flag is ignored, and toggling never writes one', () => {
+    const nodes = town().map((n) => (n.id === 'town' ? ({ ...n, collapsed: true } as SceneNode) : n))
+    const { node } = setup(nodes)
+    expect(screen.getByTestId('scene-row-roofs')).toBeInTheDocument()
+    fireEvent.click(within(row('town')).getByRole('button', { name: 'Close Town' }))
+    expect(node('town').collapsed).toBe(true) // the saved field is neither read nor rewritten
+  })
+
+  it('selecting a node opens what hides its row; the open nodes are remembered per map', () => {
+    const r = setup(town(), { closed: true })
+    expect(screen.queryByTestId('scene-row-roofs')).toBeNull()
+    act(() => r.harness().tree.select('roofs'))
+    expect(screen.getByTestId('scene-row-roofs')).toBeInTheDocument()
+    expect(getOpenIds(sceneOpenKey(r.harness().activeMap)).has('town')).toBe(true)
+    expect(localStorage.getItem('elementals.scene.open./test.json')).toContain('town')
+  })
+
+  it('Expand all and Collapse all are in the map row menu', () => {
+    setup(town(), { closed: true })
+    fireEvent.contextMenu(screen.getByTestId('scene-root'))
+    fireEvent.click(item('Expand all'))
+    expect(order()).toEqual(['trees', 'pine', 'oak', 'town', 'roofs', 'npc', 'ground', 'deco'])
+    fireEvent.contextMenu(screen.getByTestId('scene-root'))
+    fireEvent.click(item('Collapse all'))
+    expect(order()).toEqual(['trees', 'town', 'ground', 'deco'])
   })
 })
 
