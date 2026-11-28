@@ -1,12 +1,20 @@
 // Prefabs: saved node trees the author places again and again (an NPC, a sign, a door...). A prefab is a Node (with or
 // without components) and everything inside it, stored with its anchor at (0, 0) so placing it is a move. The project's
 // prefabs live in project/prefabs.json (the editor's Save as Prefab); a project without that file starts from the
-// built-in ones (shared/engine/prefabs.ts, turned into node trees here). Pure; no DOM or Node imports; type-strippable.
+// built-in ones (shared/engine/prefabs.ts and the installed plugins' `prefabs`, turned into node trees here). Pure; no DOM
+// or Node imports; type-strippable.
 
 import type { EntityNode, SceneNode } from './sceneTree.ts'
 import { cloneWithNewIds, isBranch, nodeAnchor, translateSubtree } from './sceneTree.ts'
 import { entityNodeFrom, type ComponentBag } from './sceneEntity.ts'
 import { PREFABS as ENGINE_PREFABS } from './engine/prefabs.ts'
+import type { Prefab } from './engine/types.ts'
+import { INSTALLED_PLUGINS } from './plugins/installed.ts'
+import type { PluginManifest, PrefabKit } from './plugins/types.ts'
+import { alsoOn, prefabBuilder } from './engine/prefabBuilder.ts'
+import { createDefaultComponent } from './engine/components.ts'
+import { deterministicId } from './engine/ids.ts'
+import { selfSwitchRef } from './engine/variables.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
 import { migrateEntityNodes } from './engine/migrate.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
@@ -22,6 +30,8 @@ export interface NodePrefab {
   folder?: string
   /** The tree, its anchor at (0, 0). */
   node: SceneNode
+  /** A built-in prefab a plugin adds: its id (the menus offer it only while the plugin is on). */
+  plugin?: string
 }
 
 export interface PrefabsFile {
@@ -31,14 +41,30 @@ export interface PrefabsFile {
 /** The folder the built-in prefabs are listed in. */
 export const BUILT_IN_FOLDER = 'Entities'
 
-/** The built-in prefabs as node trees: an entity whose collider became a StaticBody or Area with a CollisionShape. */
-export function builtInPrefabs(): NodePrefab[] {
-  return ENGINE_PREFABS.map((p) => {
+/** The helpers a plugin's `prefabs` builds with. */
+export const PREFAB_KIT: PrefabKit = {
+  builder: prefabBuilder,
+  alsoOn,
+  defaultComponent: createDefaultComponent,
+  selfSwitchRef,
+  deterministicId,
+}
+
+/**
+ * The built-in prefabs as node trees (an entity whose collider became a StaticBody or Area with a CollisionShape): the
+ * core ones, then the ones of the installed plugins (every installed one, so a placed one keeps resolving while its plugin
+ * is off; the menus hide those).
+ */
+export function builtInPrefabs(manifests: readonly PluginManifest[] = INSTALLED_PLUGINS): NodePrefab[] {
+  const plugins = new Map<Prefab, string>()
+  for (const m of manifests) for (const p of m.prefabs?.(PREFAB_KIT) ?? []) plugins.set(p, m.id)
+  return [...ENGINE_PREFABS, ...plugins.keys()].map((p) => {
     const components = cloneJson(p.components) as ComponentBag
     if (isRecord(components.Transform)) components.Transform = { ...components.Transform, x: 0, y: 0 }
     const fields = { id: `prefab-${p.id}`, name: p.name, x: 0, y: 0, ...(p.groups && p.groups.length > 0 ? { groups: [...p.groups] } : {}) }
     const node: EntityNode = entityNodeFrom(fields, components)
-    return { id: p.id, name: p.name, description: p.description, icon: p.icon, folder: BUILT_IN_FOLDER, node }
+    const plugin = plugins.get(p)
+    return { id: p.id, name: p.name, description: p.description, icon: p.icon, folder: BUILT_IN_FOLDER, node, ...(plugin ? { plugin } : {}) }
   }).flatMap((p) => (p.id === 'trigger' ? [p, tileEventPrefab(p)] : [p]))
 }
 

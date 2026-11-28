@@ -1,5 +1,5 @@
 // The scene tree of a map: one tree of nodes for everything a map holds (groups, tile / image / collision / terrain /
-// encounters / objects layers, pictures, collision items, entities), the way Godot's scene tree works. See
+// plugin / objects layers, pictures, collision items, entities), the way Godot's scene tree works. See
 // docs/node-tree-plan.md ("Implementation decisions") for the model and docs/maps.md for the file format (schema 6).
 //
 // A map's `nodes` are the children of the map root. Children are stored in DRAW ORDER: the first child draws first, at
@@ -32,7 +32,7 @@ export type SceneNodeType =
   | 'group'
   | 'tile'
   | 'terrain'
-  | 'encounters'
+  | 'pluginLayer'
   | 'objects'
   | 'picture'
   | 'look'
@@ -249,7 +249,7 @@ export type SceneNode =
   | CollisionTilesNode
   | CollisionShapeNode
   | TerrainNode
-  | EncountersNode
+  | PluginLayerNode
   | ObjectsLayerNode
   | EntityNode
   | AnimatedSpriteNode
@@ -265,8 +265,14 @@ export interface TerrainNode extends NodeBase {
   kinds?: Record<string, string>
 }
 
-export interface EncountersNode extends NodeBase {
-  type: 'encounters'
+/**
+ * A map layer a plugin adds (`kind`: `<pluginId>.<name>`, declared in its manifest's `layers`, shared/plugins/layers.ts):
+ * painted cells the plugin reads, like the Creatures plugin's Encounters (`creatures.encounters`). One of each kind per map.
+ * The core `encounters` layer of schema 12 and before is read as `creatures.encounters` (`typedNodes`).
+ */
+export interface PluginLayerNode extends NodeBase {
+  type: 'pluginLayer'
+  kind: string
   data?: NodeCells
   z?: number
 }
@@ -282,9 +288,9 @@ export type ContainerNode = GroupNode | TileLayerNode | PictureNode | CollisionL
 /** Node: what holds scene nodes (and the map root): a plain Node or one with components (an entity). */
 export type BranchNode = GroupNode | EntityNode
 /** The nodes that are layers of the exported map: a tile layer, the map's static body or one of the gameplay layers. */
-export type LayerNode = TileLayerNode | CollisionLayerNode | TerrainNode | EncountersNode | ObjectsLayerNode
+export type LayerNode = TileLayerNode | CollisionLayerNode | TerrainNode | PluginLayerNode | ObjectsLayerNode
 /** Layers that hold painted cells of a tileset (everything but the static body). */
-export type CellLayerNode = TileLayerNode | TerrainNode | EncountersNode | ObjectsLayerNode
+export type CellLayerNode = TileLayerNode | TerrainNode | PluginLayerNode | ObjectsLayerNode
 /** Layers that hold painted cells (`data`): the cell layers and the static body. */
 export type DataLayerNode = CellLayerNode | CollisionLayerNode
 /** The nodes that are components of an entity. */
@@ -303,7 +309,7 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'picture',
   'look',
   'terrain',
-  'encounters',
+  'pluginLayer',
   'objects',
   'collision',
   'collisionTiles',
@@ -325,9 +331,9 @@ export const isBranch = (node: SceneNode): node is BranchNode => node.type === '
 /** A Node of the scene (with or without components): what the editor shows as "Node". */
 export const isSceneNode = isBranch
 export const isLayerNode = (node: SceneNode): node is LayerNode =>
-  node.type === 'tile' || node.type === 'collision' || node.type === 'terrain' || node.type === 'encounters' || node.type === 'objects'
+  node.type === 'tile' || node.type === 'collision' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects'
 export const isDataLayer = (node: SceneNode): node is DataLayerNode => isCellLayer(node) || node.type === 'collision'
-export const isCellLayer = (node: SceneNode): node is CellLayerNode => node.type === 'tile' || node.type === 'terrain' || node.type === 'encounters' || node.type === 'objects'
+export const isCellLayer = (node: SceneNode): node is CellLayerNode => node.type === 'tile' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects'
 export const isEntityNode = (node: SceneNode): node is EntityNode => node.type === 'entity'
 export const isInstanceNode = (node: SceneNode): node is InstanceNode => node.type === 'instance'
 export const isPictureNode = (node: SceneNode): node is PictureNode => node.type === 'picture'
@@ -453,7 +459,7 @@ export function nodeIds(nodes: readonly SceneNode[]): Set<string> {
 
 // ── placement rules ────────────────────────────────────────────────────────────────────────────────
 
-const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'encounters', 'objects', 'collision', 'entity', 'instance']
+const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'pluginLayer', 'objects', 'collision', 'entity', 'instance']
 const BRANCH_CHILDREN: readonly SceneNodeType[] = [...ROOT_CHILDREN, 'picture', 'look', ...COMPONENT_TYPES]
 const HOLDS: Partial<Record<SceneNodeType, readonly SceneNodeType[]>> = {
   group: BRANCH_CHILDREN,
@@ -464,7 +470,11 @@ const HOLDS: Partial<Record<SceneNodeType, readonly SceneNodeType[]>> = {
   body: ['collisionShape'],
   area: ['collisionTiles', 'collisionShape'],
 }
-const SINGLETON_TYPES: readonly SceneNodeType[] = ['terrain', 'encounters']
+const SINGLETON_TYPES: readonly SceneNodeType[] = ['terrain']
+
+/** What a map holds at most one of: its type, and for a plugin layer its kind too. */
+const singletonKey = (type: SceneNodeType, kind?: string): string | null => (SINGLETON_TYPES.includes(type) ? type : type === 'pluginLayer' ? `pluginLayer:${kind ?? ''}` : null)
+const singletonKeyOf = (node: SceneNode): string | null => singletonKey(node.type, node.type === 'pluginLayer' ? node.kind : undefined)
 
 /** The slot a child takes in its parent when a parent holds at most one of it (one look, one sprite, one movement...). */
 function slotOf(parent: SceneNode | undefined, type: SceneNodeType): string | null {
@@ -487,7 +497,7 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  * Whether a node of `childType` may sit directly under the node at the end of `parentPath` (the path from the root; empty
  * = the map root):
  *
- *  - the root holds the scene nodes (Node, TileMap, Terrain, Encounters, Objects, the map's StaticBody,
+ *  - the root holds the scene nodes (Node, TileMap, Terrain, a plugin's layer, Objects, the map's StaticBody,
  *    Entity); a Node hold them too, and Sprites (every sprite sits in one: its z, look and y-sort come
  *    from there) and a Look;
  *  - a TileMap and a Sprite hold only a Look (a sprite inside a sprite makes no sense);
@@ -498,14 +508,14 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  *  - every other node holds nothing.
  *
  * A parent holds at most one Look, an entity at most one of each component but Area and its body
- * one shape (an Area holds any number of shapes and tiles items). With `nodes` given, a map also has at most one `terrain` and one `encounters` node. `movingId` is a node
+ * one shape (an Area holds any number of shapes and tiles items). With `nodes` given, a map also has at most one `terrain` and one plugin layer of each `kind`. `movingId` is a node
  * that is being moved: it (and what is below it) does not count against itself.
  */
-export function canHold(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes?: readonly SceneNode[], movingId?: string): boolean {
-  return holds(parentPath, childType, nodes, movingId, true)
+export function canHold(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes?: readonly SceneNode[], movingId?: string, kind?: string): boolean {
+  return holds(parentPath, childType, nodes, movingId, true, kind)
 }
 
-function holds(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean): boolean {
+function holds(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean, kind?: string): boolean {
   if (!childTypesOf(parentPath).includes(childType)) return false
   const parent = parentPath[parentPath.length - 1]
   const slot = checkSlot ? slotOf(parent, childType) : null
@@ -513,9 +523,10 @@ function holds(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes
     const siblings = parent ? childrenOf(parent) : (nodes ?? NO_NODES)
     if (siblings.some((c) => c.id !== movingId && slotOf(parent, c.type) === slot)) return false
   }
-  if (nodes && SINGLETON_TYPES.includes(childType)) {
+  const key = singletonKey(childType, kind)
+  if (nodes && key !== null) {
     // The moving node (and everything below it) is leaving its place, so it does not count against itself.
-    return !walk(nodes).some((e) => e.node.type === childType && e.node.id !== movingId && !e.ancestors.some((a) => a.id === movingId))
+    return !walk(nodes).some((e) => singletonKeyOf(e.node) === key && e.node.id !== movingId && !e.ancestors.some((a) => a.id === movingId))
   }
   return true
 }
@@ -532,7 +543,7 @@ export function canPlace(parentPath: readonly SceneNode[], node: SceneNode, node
 }
 
 function placesUnder(parentPath: readonly SceneNode[], node: SceneNode, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean): boolean {
-  if (!holds(parentPath, node.type, nodes, movingId, checkSlot)) return false
+  if (!holds(parentPath, node.type, nodes, movingId, checkSlot, node.type === 'pluginLayer' ? node.kind : undefined)) return false
   if (!isContainer(node)) return true
   const here = [...parentPath, node]
   // The singleton rule counts the whole map; inside a subtree it is the subtree's own count that must stay within one.
@@ -546,13 +557,15 @@ function slotFree(parent: SceneNode, child: SceneNode): boolean {
   return slot === null || !childrenOf(parent).some((c) => c !== child && slotOf(parent, c.type) === slot)
 }
 
-function subtreeHasTwo(node: SceneNode, type: SceneNodeType): boolean {
-  return walk([node]).filter((e) => e.node.type === type).length > 1
+// Two nodes of the subtree that a map holds only one of (two Terrains, two plugin layers of a kind).
+function subtreeHasTwo(node: SceneNode): boolean {
+  const keys = walk([node]).map((e) => singletonKeyOf(e.node)).filter((k): k is string => k !== null)
+  return new Set(keys).size < keys.length
 }
 
 function placeable(nodes: readonly SceneNode[], parentPath: readonly SceneNode[], node: SceneNode, movingId?: string): boolean {
   if (!canPlace(parentPath, node, nodes, movingId)) return false
-  return !SINGLETON_TYPES.some((t) => subtreeHasTwo(node, t))
+  return !subtreeHasTwo(node)
 }
 
 // ── changing the tree ──────────────────────────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@
 import { useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { Folder, Search } from 'lucide-react'
 import { prefabTree, searchPrefabs, type NodePrefab, type PrefabFolder } from '../../../../../shared/prefabs'
+import { usePluginProject } from '@/plugins/pluginProject'
 import { NamedIcon } from './icons'
 
 interface ItemProps {
@@ -53,9 +54,12 @@ function FolderItems({ folder, parts, onPick }: { folder: PrefabFolder; parts: P
   )
 }
 
-export function PrefabMenuItems({ prefabs, parts, onPick, footer }: { prefabs: readonly NodePrefab[]; parts: PrefabMenuParts; onPick: (p: NodePrefab) => void; footer?: ReactNode }) {
+export function PrefabMenuItems({ prefabs: all, parts, onPick, footer }: { prefabs: readonly NodePrefab[]; parts: PrefabMenuParts; onPick: (p: NodePrefab) => void; footer?: ReactNode }) {
   const { Item, Separator } = parts
   const [query, setQuery] = useState('')
+  // A plugin's built-in scenes (the Trainer of Creatures) are offered while the plugin is on.
+  const enabled = usePluginProject().project.enabled
+  const prefabs = useMemo(() => all.filter((p) => !p.plugin || enabled.includes(p.plugin)), [all, enabled])
   const tree = useMemo(() => prefabTree(prefabs), [prefabs])
   const hits = query.trim() ? searchPrefabs(prefabs, query) : null
   return (

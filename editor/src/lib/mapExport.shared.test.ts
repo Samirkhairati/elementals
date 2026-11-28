@@ -100,6 +100,11 @@ function legacyConvert(mapToExport: any, tilesets: TilesetInfo[]) {
     }
     const props: any[] = []
     if (layer.z !== undefined) props.push({ name: 'z', type: 'int', value: Number(layer.z) })
+    // Since the Encounters layer is the Creatures plugin's (a plugin layer), it is data: hidden, tagged with its kind.
+    if (layer.type === 'encounters') {
+      exportLayer.visible = false
+      props.push({ name: 'kind', type: 'string', value: 'creatures.encounters' }, { name: 'plugin', type: 'string', value: 'creatures' })
+    }
     if (props.length > 0) exportLayer.properties = props
     return exportLayer
   })

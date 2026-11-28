@@ -111,12 +111,12 @@ and `entitiesIndex`. The map itself keeps `name`, size, `pixelWidth` / `pixelHei
   panel lists them last-first, so the top row is drawn on top.
 * Types: `group` (`ySort?`), `tile` (`data`, `z?`, `look?`), `image` (`z?`, `ySort?`, `look?`; holds `picture` and `group`), `picture`
   (today's picture fields), `collision` (`data`, `z?`; holds `collisionTiles` and `collisionShape`), `collisionTiles`, `collisionShape`
-  (`points`, `closed`), `terrain`, `encounters`, `objects` (`data`, `z?`) and `entity` (`x`, `y`, `components`, the node id is the
+  (`points`, `closed`), `terrain`, `pluginLayer` (a plugin's painted layer, with its `kind`: the Creatures plugin's Encounters; an old `encounters` node is read back as one), `objects` (`data`, `z?`) and `entity` (`x`, `y`, `components`, the node id is the
   entity id). A collision layer's cells are its `data`; a cell's `group` is the id of a `collisionTiles` child (none or unknown =
   the first one).
 * **Placement** (`canHold`): the root and groups outside image and collision layers hold everything but `picture`,
   `collisionTiles` and `collisionShape`; an image layer (and the groups below it) holds `picture` and `group`; a collision layer
-  holds the two collision item types; leaves hold nothing; a map has at most one `terrain` and one `encounters` node.
+  holds the two collision item types; leaves hold nothing; a map has at most one `terrain` node and one `pluginLayer` of each kind.
 * **Inherited**: a node is hidden or locked when any ancestor is; y-sort is the nearest value set (picture, groups, image layer,
   groups above), off when none; opacity multiplies down (`isVisible`, `isLocked`, `effectiveYSort`, `effectiveOpacity`).
 
@@ -178,7 +178,7 @@ The top toolbar shows only the tools that fit the selected node (`lib/canvasTool
 
 | Selected | Tools (shortcut) |
 |---|---|
-| TileMap / Terrain / Encounters | Brush (B), Eraser (E), Rectangle fill (M), Paint bucket (G), Tile picker (I), Hand (H); paint modes for brush, rectangle and bucket |
+| TileMap / Terrain / plugin layers (Encounters) | Brush (B), Eraser (E), Rectangle fill (M), Paint bucket (G), Tile picker (I), Hand (H); paint modes for brush, rectangle and bucket |
 | Collision layer or one of its items, an entity's Area | Move (V), Resize (S), Edit points (A), Pen (P), Rectangle shape (R), the four paint tools, Hand |
 | An entity's StaticBody or its CollisionShape | Move, Resize, Edit points, Pen, Rectangle shape, Hand (no painting: a body holds one shape) |
 | An entity's polygon collider being drawn (Collider › Draw on map) | Move, Edit points, Pen, Hand |

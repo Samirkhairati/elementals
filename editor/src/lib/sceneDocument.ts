@@ -26,12 +26,12 @@ export const isSceneDoc = (map: Pick<MapData, 'scene'> | null | undefined): bool
 export const sceneDocId = (map: Pick<MapData, 'scene'>): string | undefined => map.scene?.id
 
 /** The node types that only make sense in a map: tiles are keyed by map cells, so they cannot travel with a scene. */
-export const MAP_ONLY_TYPES: readonly SceneNodeType[] = ['tile', 'terrain', 'encounters', 'objects', 'collision', 'collisionTiles']
+export const MAP_ONLY_TYPES: readonly SceneNodeType[] = ['tile', 'terrain', 'pluginLayer', 'objects', 'collision', 'collisionTiles']
 
 export const isMapOnlyType = (type: SceneNodeType): boolean => MAP_ONLY_TYPES.includes(type)
 
 /** What a scene document says about the map-only things (shown as an InfoTip / title where they are hidden or disabled). */
-export const MAP_ONLY_REASON = 'A scene has no map cells: tiles, terrain, encounters and the map collision belong to maps, so they cannot travel with a scene.'
+export const MAP_ONLY_REASON = 'A scene has no map cells: tiles, terrain, plugin layers (Encounters...) and the map collision belong to maps, so they cannot travel with a scene.'
 
 /** The scene as a document: the root with its anchor in the middle of a blank map. */
 export function sceneAsMap(id: string, file: SceneFile): MapData {

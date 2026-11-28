@@ -104,7 +104,6 @@ function defaultLayers(): Record<string, unknown>[] {
   return [
     layer('collisions', 'collision'),
     layer('terrain', 'terrain'),
-    layer('encounters', 'encounters'),
     layer('decorations', 'tile', { z: 20 }),
     layer('building', 'tile', { z: 10 }),
     layer('ground', 'tile', { z: 1 }),

@@ -438,7 +438,8 @@ export function typedNodes(nodes: readonly unknown[], version?: number): SceneNo
   if (hit) return hit
   const legacy = typeof version === 'number' && version < 8
   const typed = needsTyping(nodes, legacy) ? typedList(nodes, top(legacy)) : (nodes as SceneNode[])
-  const out = hasComponentNodes(typed) ? componentNodesToFields(typed) : typed
+  const fields = hasComponentNodes(typed) ? componentNodesToFields(typed) : typed
+  const out = hasEncountersNodes(fields) ? encountersToPluginLayers(fields) : fields
   typedCache.set(nodes, out)
   return out
 }
@@ -552,4 +553,35 @@ export function relativeZ(nodes: SceneNode[]): SceneNode[] {
     return changed ? out : list
   }
   return visit(nodes, 0)
+}
+
+// ── the core Encounters layer -> the Creatures plugin's layer ────────────────────────────────────────
+//
+// Up to schema 12 the map had a core `encounters` layer (where wild encounters happen). It belongs to the Creatures plugin:
+// it is read as that plugin's map layer, a `pluginLayer` of kind `creatures.encounters` (the same cells; shared/plugins/layers.ts).
+
+/** The kind the old core `encounters` layer is read as. */
+export const LEGACY_ENCOUNTERS_KIND = 'creatures.encounters'
+
+/** Whether a tree still holds an old core `encounters` node. */
+export function hasEncountersNodes(list: readonly unknown[]): boolean {
+  return list.some((n) => isRecord(n) && (n.type === 'encounters' || (Array.isArray(n.children) && hasEncountersNodes(n.children))))
+}
+
+/** Every `encounters` node as the Creatures plugin's layer. Pure; the same array when there is none. */
+export function encountersToPluginLayers(nodes: SceneNode[]): SceneNode[] {
+  let changed = false
+  const out = nodes.map((node) => {
+    const raw = node as unknown as Rec
+    if (raw.type === 'encounters') {
+      changed = true
+      return { ...raw, type: 'pluginLayer', kind: LEGACY_ENCOUNTERS_KIND } as unknown as SceneNode
+    }
+    if (!Array.isArray(raw.children)) return node
+    const inner = encountersToPluginLayers(raw.children as SceneNode[])
+    if (inner === raw.children) return node
+    changed = true
+    return { ...raw, children: inner } as unknown as SceneNode
+  })
+  return changed ? out : nodes
 }

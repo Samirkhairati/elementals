@@ -4,3 +4,4 @@ export * from './sdk.ts';
 export * from './registry.ts';
 export * from './installed.ts';
 export * from './components.ts';
+export * from './layers.ts';

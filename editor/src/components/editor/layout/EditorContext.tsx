@@ -183,7 +183,8 @@ export interface EditorBaseContextValue
   /** A click on a picture of an image layer (the canvas and the Scene panel). */
   selectImage: (layerId: string, imageId: string, mode?: SelectMode) => void
   /** Makes a node (inside `anchorId` when it holds that type, else next to it; null = the top of the map); undefined = next to the selection. */
-  createNode: (type: NewNodeType, anchorId?: string | null) => void
+  /** `kind` names the plugin layer when `type` is `pluginLayer`. */
+  createNode: (type: NewNodeType, anchorId?: string | null, kind?: string) => void
   /** Deletes nodes with a confirmation (none for pictures and collision items, which undo brings back). */
   requestDeleteNodes: (ids: readonly string[]) => void
 

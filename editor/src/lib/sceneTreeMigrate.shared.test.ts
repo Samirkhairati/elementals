@@ -475,11 +475,12 @@ describe.each([...real, ...synthetic])('%s', (_name, source) => {
 
   it('keeps every layer, picture and entity', () => {
     // An old map lists its layers; a tree (an autosaved map) holds them as nodes. Image layers become Nodes.
-    const LAYERS = ['tile', 'collision', 'terrain', 'encounters', 'objects']
+    const LAYERS = ['tile', 'collision', 'terrain', 'pluginLayer', 'objects']
     const raw = (list: any[]): any[] => list.flatMap((n) => [n, ...raw(Array.isArray(n?.children) ? n.children : [])])
     const before: any[] = source.nodes ? raw(source.nodes) : (source.layers ?? []).map((l: any) => (l.type === 'polygons' ? { ...l, type: 'collision' } : l))
     const nodes: SceneNode[] = v6.nodes
-    expect(walk(nodes).filter((e) => LAYERS.includes(e.node.type)).length).toBe(before.filter((l) => LAYERS.includes(l.type)).length)
+    // (an old Encounters layer is the Creatures plugin's layer now)
+    expect(walk(nodes).filter((e) => LAYERS.includes(e.node.type)).length).toBe(before.filter((l) => LAYERS.includes(l.type) || l.type === 'encounters').length)
     const pictures = source.nodes ? before.filter((n) => n.type === 'picture').length : before.reduce((n: number, l: any) => n + (l.images?.length ?? 0), 0)
     expect(allPictures(nodes).length).toBe(pictures)
     const entities = source.nodes ? before.filter((n) => n.type === 'entity') : (source.entities ?? [])

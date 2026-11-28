@@ -9,6 +9,7 @@
 import { cleanPoints, minPoints } from '../../../shared/collisionShapes'
 import type { PropBag } from '@/types/editor'
 import { ICON_PATHS } from '@/lib/iconPaths'
+import { isPluginComponent, pluginComponentType } from '../../../shared/plugins/components'
 import type { ColliderProps, SightProps, SpriteAssetMeta, SpriteProps } from '../../../shared/engine/types'
 import { normalizeSight } from '../../../shared/engine/sight'
 import { TILE_SIZE, anchorToTile, tileToAnchor } from '../../../shared/engine/constants'
@@ -400,7 +401,11 @@ export function entityIconName(entity: EntityLike): string {
   const states = (c.Event?.states as { graph?: { nodes?: { type?: string }[] } }[] | undefined) ?? []
   const hasWarp = states.some((p) => p?.graph?.nodes?.some((node) => node?.type === 'warp'))
   if (tag === 'warp' || hasWarp) return 'door-open'
-  if (tag === 'trainer') return 'swords'
+  // A plugin component tells what the entity is (Trainer Team of Creatures: swords).
+  for (const kind of Object.keys(c)) {
+    const icon = isPluginComponent(kind) ? pluginComponentType(kind)?.icon : undefined
+    if (icon && Object.hasOwn(ICON_PATHS, icon)) return icon
+  }
   if (tag === 'npc' || c.Movement?.controller === 'wander' || c.Movement?.controller === 'player' || c.Movement?.controller === 'patrol' || c.Movement?.controller === 'follow') return 'user'
   if (tag === 'sign') return 'signpost'
   if (tag === 'chest') return 'package'

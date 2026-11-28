@@ -127,7 +127,6 @@ describe('createMap', () => {
     expect(map.layers.map((l) => (l as { name: string }).name)).toEqual([
       'collisions',
       'terrain',
-      'encounters',
       'decorations',
       'building',
       'ground',
@@ -135,7 +134,7 @@ describe('createMap', () => {
     const onDisk = readJson('town_square.json');
     expect(onDisk).toMatchObject({ name: 'Town Square', width: 20, height: 30, entities: [] });
     expect(onDisk.layers).toEqual(map.layers);
-    expect(new Set(onDisk.layers.map((l: { id: string }) => l.id)).size).toBe(6);
+    expect(new Set(onDisk.layers.map((l: { id: string }) => l.id)).size).toBe(5);
   });
 
   it('generates unique file names', () => {

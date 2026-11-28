@@ -102,6 +102,12 @@ export function checkPlugins(manifests: readonly PluginManifest[]): string[] {
       componentKinds.add(t.kind);
       checkFields(t.props, `component "${t.kind}"`, manifests, problems, true);
     }
+    const layerKinds = new Set<string>();
+    for (const l of m.layers ?? []) {
+      if (!own(l.kind)) problems.push(`plugin "${m.id}": map layer "${l.kind}" must be named "${prefix}<name>"`);
+      if (layerKinds.has(l.kind)) problems.push(`plugin "${m.id}": map layer "${l.kind}" is defined twice`);
+      layerKinds.add(l.kind);
+    }
     for (const c of m.categories ?? []) {
       if (c.id !== m.id && !own(c.id)) problems.push(`plugin "${m.id}": category "${c.id}" must be "${m.id}" or "${prefix}<name>"`);
     }

@@ -81,6 +81,8 @@ import {
   type WalkEntry,
 } from '../../../../../shared/sceneTree'
 import { nodeInfoOf } from '../../../../../shared/nodeTypes'
+import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
+import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { entityView, sceneIndex, type SceneIndex } from '@/lib/sceneIndex'
 import { SCENE_ROOT_ID, canDrop, countWithin, topLevelIds, type DropWhere, type NewNodeType } from '@/lib/sceneOps'
 import { useEditorClipboard } from '@/store/editorClipboard'
@@ -161,14 +163,16 @@ const ICONS: Record<string, LucideIcon> = {
 }
 
 /** The icon of a node type, in its colour. */
-export function NodeTypeIcon({ type, className }: { type: SceneNodeType; className?: string }) {
-  const info = nodeInfoOf({ type })
+export function NodeTypeIcon({ type, kind, className }: { type: SceneNodeType; kind?: string; className?: string }) {
+  const info = nodeInfoOf({ type, kind })
   const Icon = ICONS[info.icon] ?? (hasIcon(info.icon) ? iconByName(info.icon) : LayersIcon)
   return <Icon className={className} style={{ color: info.accent }} />
 }
 
+const kindOf = (node: SceneNode) => (node.type === 'pluginLayer' ? node.kind : undefined)
+
 function NodeIcon({ node }: { node: SceneNode }) {
-  return <NodeTypeIcon type={node.type} />
+  return <NodeTypeIcon type={node.type} kind={kindOf(node)} />
 }
 
 /** A short readout of a component node's settings for its row. */
@@ -189,7 +193,7 @@ function NodeGlyph({ node, entity }: { node: SceneNode; entity?: EntityData }) {
   const mode = useSceneTreeView().icon
   const key = entity ? (typeof entity.components.Sprite?.asset === 'string' ? entity.components.Sprite.asset : '') : node.type === 'picture' ? imagePickKey(node) : ''
   const asset = key && mode !== 'type' ? assets?.[key] : undefined
-  const icon = <NodeTypeIcon type={node.type} />
+  const icon = <NodeTypeIcon type={node.type} kind={kindOf(node)} />
   if (!asset) return <span className="flex size-[var(--icon-size)] shrink-0 items-center justify-center">{icon}</span>
   const thumb = <SpriteThumb asset={asset} size={20} />
   if (mode === 'picture') return <span className="flex size-[var(--icon-size)] shrink-0 items-center justify-center" data-testid="row-picture">{thumb}</span>
@@ -545,9 +549,11 @@ const NOT_OFFERED: readonly SceneNodeType[] = ['objects', 'entity']
  * parent already has one of it (one Look, one sprite per Node, one terrain per map...). A pick
  * makes it; where a Node may go, the project's prefabs are offered next to it.
  */
-function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { parentPath: readonly SceneNode[]; nodes: readonly SceneNode[]; onPick: (type: SceneNodeType) => void; onPrefab: (prefab: NodePrefab) => void; onManage: () => void }) {
+function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { parentPath: readonly SceneNode[]; nodes: readonly SceneNode[]; onPick: (type: SceneNodeType, kind?: string) => void; onPrefab: (prefab: NodePrefab) => void; onManage: () => void }) {
   const bindings = useBindings()
   const prefabs = useSceneLibrary().prefabs
+  // The map layers of the plugins switched on (Encounters of Creatures...), offered in place of the generic plugin layer.
+  const pluginLayers = pluginLayerTypes(enabledManifests(usePluginProject().project))
   // A scene document has no map cells: the map-only nodes are not offered in it.
   const isScene = useEditorSelector(selectIsScene)
   const types = childTypesOf(parentPath).filter((t) => !NOT_OFFERED.includes(t) && !(isScene && isMapOnlyType(t)))
@@ -561,7 +567,18 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
           {categories.length > 1 && <div className="px-2 pb-0.5 pt-1 text-[10px] uppercase tracking-wide text-muted-foreground">{CATEGORY_LABELS[category]}</div>}
           {types
             .filter((t) => NODE_TYPES[t].category === category)
-            .map((type) => {
+            .flatMap((type) => {
+              if (type === 'pluginLayer') {
+                return pluginLayers.map((layer) => {
+                  const free = canHold(parentPath, type, nodes, undefined, layer.kind)
+                  return (
+                    <ContextMenuItem key={layer.kind} disabled={!free} title={free ? `${layer.description} (${layer.plugin} plugin)` : 'A map has one of these'} onClick={() => onPick(type, layer.kind)} data-testid={`add-node-${layer.kind}`}>
+                      <NodeTypeIcon type={type} kind={layer.kind} />
+                      {layer.label}
+                    </ContextMenuItem>
+                  )
+                })
+              }
               const info = NODE_TYPES[type]
               const free = canHold(parentPath, type, nodes)
               return (
@@ -608,14 +625,14 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
 /** Makes a node of `type` inside the node `parentId` (null = the map root): sprites are picked from the library first, prefabs placed on the map. */
 function useAddNode() {
   const ctx = useEditorSelector(selectMenu)
-  const add = (type: SceneNodeType, parentId: string | null) => {
+  const add = (type: SceneNodeType, parentId: string | null, kind?: string) => {
     if (type === 'picture') {
       // The picture picker places the sprite into the selected Node.
       if (parentId) ctx.selectNode(parentId)
       openPicturePicker()
       return
     }
-    ctx.createNode(type as NewNodeType, parentId)
+    ctx.createNode(type as NewNodeType, parentId, kind)
   }
   const prefab = (p: NodePrefab, parentId: string | null) => ctx.startPlacement({ name: p.name, prefab: p, parentId })
   const manage = (parentId: string | null) => setTimeout(() => openPrefabDialog({ mode: 'manage', parentId }), 0)
@@ -722,7 +739,7 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
             Add Child Node
           </ContextMenuSubTrigger>
           <ContextMenuSubContent>
-            <AddNodeItems parentPath={path} nodes={nodes} onPick={(type) => addNode.add(type, id)} onPrefab={(p) => addNode.prefab(p, id)} onManage={() => addNode.manage(id)} />
+            <AddNodeItems parentPath={path} nodes={nodes} onPick={(type, kind) => addNode.add(type, id, kind)} onPrefab={(p) => addNode.prefab(p, id)} onManage={() => addNode.manage(id)} />
           </ContextMenuSubContent>
         </ContextMenuSub>
       )}
@@ -815,7 +832,7 @@ function RootMenu() {
           Add Child Node
         </ContextMenuSubTrigger>
         <ContextMenuSubContent>
-          <AddNodeItems parentPath={[]} nodes={nodes} onPick={(type) => addNode.add(type, null)} onPrefab={(p) => addNode.prefab(p, null)} onManage={() => addNode.manage(null)} />
+          <AddNodeItems parentPath={[]} nodes={nodes} onPick={(type, kind) => addNode.add(type, null, kind)} onPrefab={(p) => addNode.prefab(p, null)} onManage={() => addNode.manage(null)} />
         </ContextMenuSubContent>
       </ContextMenuSub>
       <ContextMenuSeparator />

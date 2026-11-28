@@ -48,11 +48,25 @@ function withUniqueTileLayerNames(tiled: any): any {
   return { ...tiled, layers }
 }
 
+// The Encounters layer became the Creatures plugin's layer (a plugin layer of kind `creatures.encounters`): it is data the
+// plugin reads, exported hidden and tagged with its kind and plugin.
+function withPluginEncounters(tiled: any, source: any): any {
+  const encounters = new Set<string>((source.layers ?? []).filter((l: any) => l.type === 'encounters').map((l: any) => l.name))
+  if (encounters.size === 0) return tiled
+  const layers = tiled.layers.map((l: any) =>
+    l.type === 'tilelayer' && encounters.has(l.name)
+      ? { ...l, visible: false, properties: [...(l.properties ?? []), { name: 'kind', type: 'string', value: 'creatures.encounters' }, { name: 'plugin', type: 'string', value: 'creatures' }] }
+      : l
+  )
+  return { ...tiled, layers }
+}
+
 // Every fixture exports byte for byte as before (but for empty image layers): a group of pictures in an image layer became
 // a Node in a Node, which stays in its parent's run of sprites (shared/sceneLayers.ts), so it is still part of the one
 // object group.
-function expectSameExport(_name: string, out: any, golden: any) {
-  expect(serializeTiledMap(out)).toBe(JSON.stringify(withUniqueTileLayerNames(withoutEmptyImageLayers(expected(golden))), null, 2))
+function expectSameExport(name: string, out: any, golden: any) {
+  const source = read(`${name}.map.json`)
+  expect(serializeTiledMap(out)).toBe(JSON.stringify(withPluginEncounters(withUniqueTileLayerNames(withoutEmptyImageLayers(expected(golden))), source), null, 2))
 }
 
 describe('the tree exporter matches the schema 5 exporter', () => {

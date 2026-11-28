@@ -21,8 +21,8 @@ const commandTypes = (entity: any): string[] => {
 
 describe('PREFABS', () => {
   it('provides the documented set with unique ids', () => {
-    expect(PREFABS.map((p) => p.id)).toEqual(['npc', 'sign', 'chest', 'door', 'building-door', 'trigger', 'item-ball', 'trainer'])
-    expect(PREFABS.map((p) => p.name)).toEqual(['NPC', 'Sign', 'Chest', 'Door / Warp', 'Building Door', 'Trigger Zone', 'Item Ball', 'Trainer'])
+    expect(PREFABS.map((p) => p.id)).toEqual(['npc', 'sign', 'chest', 'door', 'building-door', 'trigger', 'item-ball'])
+    expect(PREFABS.map((p) => p.name)).toEqual(['NPC', 'Sign', 'Chest', 'Door / Warp', 'Building Door', 'Trigger Zone', 'Item Ball'])
     for (const p of PREFABS) {
       expect(p.description.length).toBeGreaterThan(10)
       expect(p.icon).toMatch(/^[a-z][a-z-]*$/)
@@ -97,19 +97,6 @@ describe('PREFABS', () => {
     expect(taken.appearance).toEqual({ visible: false })
     expect(taken.solid).toBe(false)
     expect(taken.conditions).toEqual([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true }])
-  })
-
-  it('Trainer: a Sight, spotted or talked to it walks up, talks and starts the Creatures plugin\'s planned battle', () => {
-    const e = instantiatePrefab(getPrefab('trainer')!, { x: 16, y: 32 })
-    expect(e.components.Sight).toMatchObject({ range: 4, width: 1, spread: 0 })
-    expect(commandTypes(e)).toEqual(['emote', 'approach', 'showText', 'creatures.startBattle', 'setVar', 'showText'])
-    const challenge = e.components.Event!.states[0]
-    const entries = entryNodes(challenge.graph)
-    expect(entries.map((n) => n.type)).toEqual(['onInteract', 'onSpotted'])
-    expect(entries[1].params).toMatchObject({ when: 'spotted', blocks: true })
-    // both start the same commands (fresh ids follow the wires)
-    expect(entries[1].out).toEqual(entries[0].out)
-    expect(COMMAND_CATALOG['creatures.startBattle'].status).toBe('planned')
   })
 })
 

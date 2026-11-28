@@ -81,6 +81,31 @@ has the pure helpers (`pluginComponentTypes`, `pluginComponentType`, `pluginComp
   declares are registered, and none while the plugin is off.
 * Maps saved by the short-lived editor that stored them as `plugin` child nodes are read back as components (`typedNodes`).
 
+## Map layers
+
+A plugin may add **map layers** of painted cells (`layers` in the manifest, `PluginLayerDef`: `kind` `<pluginId>.<name>`,
+label, description, lucide icon, accent colour). Creatures adds **Encounters** (`creatures.encounters`: where wild creatures can
+appear). `shared/plugins/layers.ts` has `pluginLayerTypes` / `pluginLayerType`.
+
+* **Tree**: one node type for all of them, `pluginLayer` (`{ type: 'pluginLayer', kind, data?, z? }`), at the map root like
+  Terrain, **one per kind per map** (`singletonKey`, `canHold(..., kind)`). Its row shows the plugin's label, icon and colour
+  (`nodeInfoOf({ type, kind })`). Map-only: a scene has none.
+* **Editor**: Add Child Node on the map lists the layers of the enabled plugins (disabled once the map has one); painting works
+  like Terrain. The map check warns about a second layer of a kind and about a kind no installed plugin defines.
+* **Export**: a hidden tile layer (data, never drawn) with the properties `kind` and `plugin`; left out while its plugin is off.
+  The game plugin reads it in `onMapLoaded` by its `kind`.
+* Old maps: the core `encounters` layer is read back as the `creatures.encounters` layer (`typedNodes`, cells kept). New maps no
+  longer start with an Encounters layer.
+
+## Prefabs
+
+A plugin may ship **built-in scenes** (`prefabs: (kit) => Prefab[]` in the manifest, ids `<pluginId>.<name>`). The function gets
+a `PrefabKit` (`builder`, `alsoOn`, `defaultComponent`, `selfSwitchRef`, `deterministicId`) instead of importing the engine's
+prefab helpers, because a manifest is loaded by `shared/engine/commands.ts` and must not import back into it. `builtInPrefabs()`
+(`shared/prefabs.ts`) adds them after the core ones with `plugin` set; they stay resolvable while the plugin is off (a placed one
+keeps working) but the scene menus hide them. Creatures ships the **Trainer** (`creatures.trainer`: a Sight, a Trainer Team, and
+an event that walks up, talks and starts the battle when it spots the player or is talked to).
+
 ## Game runtime
 
 `PluginHost` (`game/src/plugins/PluginHost.ts`), made by the `Game` scene:
@@ -114,6 +139,8 @@ A skeleton for now (`shared/plugins/creatures/manifest.ts`, `game/src/plugins/cr
 * settings: party size, level cap, wild encounters on/off;
 * collections: Elements, Species (stats, elements, sprite, learnset, evolution), Moves, Trainers (team, reward);
 * commands: Give Creature and Heal Party (implemented), Start Battle (planned, yields, `won` / `lost` branches);
+* map layer: **Encounters** (`creatures.encounters`, one per map);
+* built-in scene: **Trainer** (`creatures.trainer`);
 * component: **Trainer Team** (`creatures.trainerTeam`: a trainer of the database and/or the team listed on the character); the game
   makes a `TrainerTeamComponent` and the `creatures.trainers` service's `teamOf(entity)` gives the team Start Battle will use;
 * condition: Party has (a species, or any creature, at least N);
@@ -123,5 +150,5 @@ Battles, catching, wild encounters, experience and evolution are to come, inside
 
 ## Not there yet
 
-See docs/future-issues.md "Plugins": plugin map node types (nodes that draw or have a shape), plugin scenes, a preload hook for a
-plugin's own assets, and moving the `encounters` map layer (core data today, creature-specific) into the Creatures plugin.
+See docs/future-issues.md "Plugins": plugin node types that draw or have a shape (beyond painted map layers), a preload hook for a
+plugin's own assets, and the game side of Encounters (nothing reads the layer yet).

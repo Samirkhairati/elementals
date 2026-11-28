@@ -42,7 +42,7 @@ const image = (id: string, pictures: { id: string; graphicId: string; x: number;
 
 describe('LAYER_SCENERY', () => {
   it('says what every layer type contributes: tiles are drawn, gameplay data is not (sprites are drawn as runs)', () => {
-    const all: LayerType[] = ['tile', 'collision', 'terrain', 'objects', 'encounters']
+    const all: LayerType[] = ['tile', 'collision', 'terrain', 'objects', 'pluginLayer']
     expect(Object.keys(LAYER_SCENERY).sort()).toEqual([...all].sort())
     expect(all.filter((t) => LAYER_SCENERY[t] !== 'none').sort()).toEqual(['tile'])
   })

@@ -5,6 +5,7 @@
 // Pure.
 
 import { definePlugin, num, opts, recordLabel, str } from '../sdk.ts';
+import { trainerPrefab } from './prefabs.ts';
 
 export const CREATURES = 'creatures';
 
@@ -18,6 +19,8 @@ export const CREATURE_COLLECTIONS = {
 
 /** Node type kinds the plugin adds to the scene tree. */
 export const CREATURE_COMPONENTS = { trainerTeam: 'creatures.trainerTeam' } as const;
+/** The map layers the plugin adds. */
+export const CREATURE_LAYERS = { encounters: 'creatures.encounters' } as const;
 
 const LEVEL = { kind: 'number', min: 1, max: 100, step: 1 } as const;
 
@@ -142,6 +145,18 @@ export const creaturesManifest = definePlugin({
       defaults: { trainer: '', team: [] },
     },
   ],
+
+  layers: [
+    {
+      kind: CREATURE_LAYERS.encounters,
+      label: 'Encounters',
+      description: 'Where wild creatures can appear: paint the tiles (one per map)',
+      icon: 'leaf',
+      accent: '#4ade80',
+    },
+  ],
+
+  prefabs: (kit) => [trainerPrefab(kit)],
 
   commands: [
     {

@@ -5,42 +5,13 @@
 // simply invisible until the author picks a sprite): characters/player, objects/sign, objects/chest,
 // objects/item-ball. The chest asset is expected to have frame 0 = closed and frame 1 = open.
 
-import type { Command, Condition, EngineEntity, EntityComponents, EventState, EventTrigger, StateAppearance, Prefab } from './types.ts';
+import type { EngineEntity, EntityComponents, Prefab } from './types.ts';
 import { cloneEntity, createDefaultComponent } from './components.ts';
-import { createCommand } from './commands.ts';
-import { commandsToGraph } from './graph.ts';
-import { EVENT_NODE_DEFS, triggerToEventNode } from './eventNodes.ts';
-import { newId, deterministicId } from './ids.ts';
+import { newId } from './ids.ts';
+import { prefabBuilder as builder } from './prefabBuilder.ts';
 import { cloneJson } from './util.ts';
 import { selfSwitchRef } from './variables.ts';
 
-function builder(prefabId: string) {
-  let n = 0;
-  const idFn = () => deterministicId(`prefab/${prefabId}/${++n}`);
-  const cmd = (type: string, params?: Record<string, unknown>): Command => createCommand(type, params, idFn);
-  const state = (
-    name: string,
-    commands: Command[],
-    extra: { conditions?: Condition[]; trigger?: EventTrigger; solid?: boolean | null; appearance?: StateAppearance; bump?: boolean } = {},
-  ): EventState =>
-    // Written the old way (one trigger per state) and turned into an event node, as the migration does.
-    triggerToEventNode(
-      {
-        id: idFn(),
-        name,
-        conditions: extra.conditions ?? [],
-        trigger: extra.trigger ?? 'interact',
-        blocks: true,
-        graph: commandsToGraph(commands, idFn),
-        faceOnInteract: true,
-        solid: extra.solid ?? null,
-        appearance: extra.appearance ?? {},
-      },
-      // `bump`: a walk-into door also starts On Bump (its StaticBody stops the player before it can step in).
-      { solid: extra.bump === true },
-    ) as EventState;
-  return { cmd, state };
-}
 
 function buildNpc(): Prefab {
   const { cmd, state } = builder('npc');
@@ -193,47 +164,7 @@ function buildItemBall(): Prefab {
   };
 }
 
-/** Adds an event node of `type` that starts the same commands as the state's first event node (wired below it). */
-function alsoOn(state: EventState, type: string, id: string): EventState {
-  const first = state.graph.nodes[0];
-  const node = { id, type, params: cloneJson(EVENT_NODE_DEFS[type]?.defaultParams ?? {}), out: cloneJson(first?.out ?? {}), x: first?.x ?? 0, y: (first?.y ?? 0) + 140 };
-  return { ...state, graph: { ...state.graph, nodes: [...state.graph.nodes, node] } };
-}
-
-function buildTrainer(): Prefab {
-  const { cmd, state } = builder('trainer');
-  return {
-    id: 'trainer',
-    name: 'Trainer',
-    description: 'A trainer who spots the player (Sight, 4 tiles ahead): "!", walks up and challenges them to a battle (Creatures plugin); talking to them does the same. Beaten, they only talk.',
-    icon: 'swords',
-    components: {
-      Transform: createDefaultComponent('Transform', { depth: 20 }),
-      Sprite: createDefaultComponent('Sprite', { asset: 'characters/player', facing: 'down' }),
-      Collider: createDefaultComponent('Collider'),
-      Area: createDefaultComponent('Area'),
-      Movement: createDefaultComponent('Movement', { controller: 'none', speed: 120 }),
-      Sight: createDefaultComponent('Sight', { range: 4 }),
-      Event: {
-        states: [
-          alsoOn(state('Challenge', [
-            cmd('emote', { target: 'self', emote: '!', ms: 800, wait: true }),
-            cmd('approach', { target: 'self', other: 'other' }),
-            cmd('showText', { text: 'Let\'s battle!' }),
-            cmd('creatures.startBattle', { kind: 'trainer', trainer: '' }),
-            cmd('setVar', { ref: selfSwitchRef('A'), op: 'set', operand: 'const', value: true }),
-          ]), 'onSpotted', deterministicId('prefab/trainer/spotted')),
-          state('Defeated', [cmd('showText', { text: 'You beat me fair and square.' })], {
-            conditions: [{ kind: 'var', ref: selfSwitchRef('A'), op: '==', value: true }],
-          }),
-        ],
-      },
-    },
-    groups: ['trainer'],
-  };
-}
-
-export const PREFABS: Prefab[] = [buildNpc(), buildSign(), buildChest(), buildDoor(), buildBuildingDoor(), buildTrigger(), buildItemBall(), buildTrainer()];
+export const PREFABS: Prefab[] = [buildNpc(), buildSign(), buildChest(), buildDoor(), buildBuildingDoor(), buildTrigger(), buildItemBall()];
 
 export function getPrefab(id: string): Prefab | undefined {
   return PREFABS.find((p) => p.id === id);

@@ -144,12 +144,15 @@ Left for later:
 
 ## Plugins
 
-- **Plugins cannot add map node types yet** (they can add entity components: docs/plugins.md "Components"). A node that draws or
-  has a shape of its own (a wild-encounter zone painted on the map) would need `NODE_TYPES` and the placement rules to accept
-  namespaced plugin types, and the exporter to pass them to the plugin.
-- **The `encounters` map layer is creature-specific core data**: it belongs to the Creatures plugin. Move it there once
-  plugins can add node types (keep reading old maps).
-- **Plugins cannot contribute scenes** (the Trainer prefab is a core built-in that uses `creatures.startBattle`).
+- **Plugins add painted map layers, components and built-in scenes, not other node types** (docs/plugins.md). A node that
+  draws or has a shape of its own (an encounter zone as a polygon) would need `NODE_TYPES` and the placement rules to accept
+  namespaced types. Painted cells (`pluginLayer`) cover Encounters for now.
+- **Nothing in the game reads the Encounters layer yet**: wild encounters are still to come in the Creatures plugin
+  (`onMapLoaded` reads the hidden tile layer by its `kind`).
+- **Plugin prefab ids are not checked by `checkPlugins`** (namespace, duplicates): calling `prefabs` there would need the
+  `PrefabKit`; the test in `pluginLayers.shared.test.ts` covers the installed one.
+- **A Pokémon name left in core**: the game UI's bitmap font key `PokemonFont` (`fonts/PokemonFont2.*`, Preloader and the
+  HUDs). Cosmetic; rename it together with the font files.
 - **No preload hook for a plugin's own assets** (battle backgrounds, cries): `Preloader` only loads the core manifests.
 - **The plugin bundle is one file with every enabled plugin's records**: fine for hundreds of species, worth splitting per
   plugin (or per collection) if a game ships thousands of records.

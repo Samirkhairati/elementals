@@ -9,6 +9,7 @@ import type { EntityLike } from './engine/migrate.ts'
 import { validateEntity } from './engine/validate.ts'
 import { isRecord } from './engine/util.ts'
 import { isPluginComponent, pluginComponentType } from './plugins/components.ts'
+import { pluginLayerType } from './plugins/layers.ts'
 import { minPoints } from './collisionShapes.ts'
 import { NODE_TYPES, canHold } from './sceneTree.ts'
 import type { EntityNode, SceneNode, SceneNodeType } from './sceneTree.ts'
@@ -377,6 +378,7 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
   const exportedNames = new Map<string, number>()
   const counts: Record<string, number> = {}
   let anyCollision = false
+  const pluginLayerCounts = new Map<string, number>()
 
   const visit = (list: unknown[], path: SceneNode[], at: string) => {
     list.forEach((node: unknown, i: number) => {
@@ -402,6 +404,15 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
       if (node.z !== undefined && !isFiniteNumber(node.z)) errors.push(`${label}: z must be a finite number`)
       // (an old boolean y-sort became the Node's `ySort: true` when the map was typed; anything else is left for this report)
       if (node.ySort !== undefined && (node.ySort !== true || (type !== 'group' && type !== 'entity'))) errors.push(`${label}: ySort must be true, on a Node`)
+      if (type === 'pluginLayer') {
+        if (typeof node.kind !== 'string' || !isPluginComponent(node.kind)) errors.push(`${label}: kind must be a plugin map layer ("<plugin>.<name>")`)
+        else {
+          const n = (pluginLayerCounts.get(node.kind) ?? 0) + 1
+          pluginLayerCounts.set(node.kind, n)
+          if (n === 2) warnings.push(`more than one "${node.kind}" layer; a map has one`)
+          if (!pluginLayerType(node.kind)) warnings.push(`${label}: no installed plugin defines the map layer "${node.kind}"; it is exported as a plain tile layer the plugin never reads`)
+        }
+      }
       if (!canHold(path, type, undefined, node.id as string)) {
         const parent = path[path.length - 1]
         errors.push(`${label}: a ${type} node cannot sit ${parent ? `in a ${parent.type} node` : 'at the top of the map'}`)
@@ -415,11 +426,11 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
       if (type === 'look' && !isRecord(node.look)) errors.push(`${label}: look must be an object`)
       if (type !== 'look' && node.look !== undefined) warnings.push(`${label}: only a TileMap, Sprite, Node takes a look (a Look node inside it); it is dropped on export`)
       if (type === 'animatedSprite' && !isRecord(node.props)) errors.push(`${label}: props must be an object`)
-      if (type === 'tile' || type === 'terrain' || type === 'encounters' || type === 'objects') {
+      if (type === 'tile' || type === 'terrain' || type === 'pluginLayer' || type === 'objects') {
         const name = typeof node.name === 'string' ? node.name : ''
         exportedNames.set(name, (exportedNames.get(name) ?? 0) + 1)
       }
-      if (type === 'tile' || type === 'terrain' || type === 'encounters' || type === 'objects') validateCells(node.data, false, label, cellCtx, errors, warnings)
+      if (type === 'tile' || type === 'terrain' || type === 'pluginLayer' || type === 'objects') validateCells(node.data, false, label, cellCtx, errors, warnings)
       if (type === 'collision') {
         anyCollision = true
         validateCells(node.data, true, label, cellCtx, errors, warnings)
@@ -439,9 +450,7 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
   }
   visit(nodes, [], 'nodes')
 
-  for (const type of ['terrain', 'encounters']) {
-    if ((counts[type] ?? 0) > 1) warnings.push(`${counts[type]} ${type} layers; a map has one`)
-  }
+  if ((counts.terrain ?? 0) > 1) warnings.push(`${counts.terrain} terrain layers; a map has one`)
   // Every collision layer's tiles go into the one exported `collision` layer (shapes keep the layer's name).
   if (anyCollision) exportedNames.set('collision', (exportedNames.get('collision') ?? 0) + 1)
   for (const [name, count] of exportedNames) {

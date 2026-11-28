@@ -390,9 +390,9 @@ export function EditorPage() {
     }
   })
 
-  const handleCreateNode = useStableCallback((type: NewNodeType, anchorId?: string | null) => {
+  const handleCreateNode = useStableCallback((type: NewNodeType, anchorId?: string | null, kind?: string) => {
     setFocusedDomain('layers')
-    layerManager.createNode(type, anchorId)
+    layerManager.createNode(type, anchorId, kind)
   })
 
   // The look of a subject shows in the Properties panel while its Look node is selected (the map's: while its Look row is).

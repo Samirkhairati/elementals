@@ -130,7 +130,7 @@ function imageObjects(run: SpriteRun, nextId: () => number): TiledObject[] {
 export interface ExportOptions {
   /**
    * The plugins the project uses (`project/plugins.json`): a component of a plugin that is not in it is left out of the
-   * export. Without it every plugin component is exported.
+   * export, and so is a map layer of such a plugin. Without it every plugin component and layer is exported.
    */
   enabledPlugins?: readonly string[]
 }
@@ -235,6 +235,8 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       return [imageLayer]
     }
     const { node: layer, ancestors } = entry
+    // A plugin's map layer (Encounters of Creatures...) is the plugin's data: left out while its plugin is off.
+    if (layer.type === 'pluginLayer' && options.enabledPlugins && !options.enabledPlugins.includes(pluginOfComponent(layer.kind) ?? '')) return []
     const visible = isVisible(layer, ancestors)
     if (layer.type === 'collision') {
       const out: TiledLayer[] = []
@@ -292,7 +294,8 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       name: tiledLayerType(layer) === 'tilelayer' ? tileLayerName(layer.name) : layer.name,
       opacity: 1,
       type: tiledLayerType(layer),
-      visible,
+      // A plugin layer is data the plugin reads (by its `kind`), never drawn, like the collision layer.
+      visible: layer.type === 'pluginLayer' ? false : visible,
       width: map.width,
       x: 0,
       y: 0,
@@ -314,6 +317,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       }
       if (Object.keys(byGid).length > 0) props.push({ name: 'kind', type: 'string', value: 'terrain' }, { name: 'terrainKinds', type: 'string', value: JSON.stringify(byGid) })
     }
+    if (layer.type === 'pluginLayer') props.push({ name: 'kind', type: 'string', value: layer.kind }, { name: 'plugin', type: 'string', value: pluginOfComponent(layer.kind) ?? '' })
     if (props.length > 0) {
       exportLayer.properties = props
     }

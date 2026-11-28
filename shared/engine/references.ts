@@ -311,7 +311,7 @@ export function rewriteTilesetId<M extends RefMap>(map: M, from: string, to: str
   };
   if (map.nodes) {
     const typed = typedNodes(map.nodes, map.schemaVersion);
-    const nodes = mapTree(typed, (node) => (node.type === 'tile' || node.type === 'terrain' || node.type === 'encounters' || node.type === 'objects' || node.type === 'collision' ? retile(node as never) : node));
+    const nodes = mapTree(typed, (node) => (node.type === 'tile' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects' || node.type === 'collision' ? retile(node as never) : node));
     return nodes === typed ? { map, changed: false } : { map: { ...map, nodes }, changed: true };
   }
   if (!map.layers) return { map, changed: false };

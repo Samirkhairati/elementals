@@ -3,7 +3,8 @@
 // installed plugins on or off in `project/plugins.json`. See docs/plugins.md.
 // Pure: no DOM or Node imports, no enums (Node strips the types of this file when the scripts import it).
 
-import type { CommandDef, FieldDef, SummaryContext } from '../engine/types.ts';
+import type { Command, CommandDef, ComponentPropsMap, ComponentType, Condition, EventState, EventTrigger, FieldDef, Prefab, StateAppearance, SummaryContext } from '../engine/types.ts';
+import type { VarRef } from '../engine/variables.ts';
 import type { SettingField } from '../gameSettings.ts';
 
 /**
@@ -89,6 +90,37 @@ export interface PluginComponentDef {
   defaults: Record<string, unknown>;
 }
 
+/**
+ * A map layer the plugin adds (`PluginLayerNode` in shared/sceneTree.ts): painted cells the plugin reads, one per map (the
+ * Creatures plugin's Encounters: where wild creatures can appear). Painted with any tileset tile; exported as a tile layer
+ * with the property `kind` = this kind, left out while the plugin is off.
+ */
+export interface PluginLayerDef {
+  /** `<pluginId>.<name>`, e.g. `creatures.encounters`. */
+  kind: string;
+  label: string;
+  /** One line for the Add Child Node menu. */
+  description: string;
+  /** Lucide icon name in kebab-case (`leaf`). */
+  icon: string;
+  /** Hex colour of the icon. */
+  accent: string;
+}
+
+/** What a plugin's `prefabs` builds ready-made entities with (shared/engine/prefabBuilder.ts and friends). */
+export interface PrefabKit {
+  /** `cmd(type, params)` and `state(name, commands, extra)` with ids made from `prefabId`. */
+  builder(prefabId: string): {
+    cmd(type: string, params?: Record<string, unknown>): Command;
+    state(name: string, commands: Command[], extra?: { conditions?: Condition[]; trigger?: EventTrigger; solid?: boolean | null; appearance?: StateAppearance; bump?: boolean }): EventState;
+  };
+  /** Adds an event node of `type` that starts the same commands as the state's first event node. */
+  alsoOn(state: EventState, type: string, id: string): EventState;
+  defaultComponent<T extends ComponentType>(type: T, overrides?: Partial<ComponentPropsMap[T]>): ComponentPropsMap[T];
+  selfSwitchRef(key?: string): VarRef;
+  deterministicId(seed: string): string;
+}
+
 export interface PluginManifest {
   /** Lower-case id (`creatures`). Everything the plugin adds is namespaced with it (`creatures.giveCreature`). */
   id: string;
@@ -110,6 +142,15 @@ export interface PluginManifest {
   collections?: CollectionDef[];
   /** Components the plugin adds to entities (see PluginComponentDef). */
   components?: PluginComponentDef[];
+  /** Map layers the plugin adds (see PluginLayerDef). */
+  layers?: PluginLayerDef[];
+  /**
+   * Ready-made prefabs the plugin adds to the built-in ones (ids `<pluginId>.<name>`), offered while it is on in a project that
+   * has no prefabs file of its own (shared/prefabs.ts `builtInPrefabs`). A function: they are built when asked for, since the
+   * command catalog imports the manifests and a prefab is made of commands: the helpers come in `kit`, so a manifest imports
+   * nothing of the engine's that loads the catalog.
+   */
+  prefabs?: (kit: PrefabKit) => Prefab[];
   /** The plugin's settings (Plugins page), the same kinds of fields as the Game Settings. */
   settings?: SettingField[];
 }

@@ -50,7 +50,7 @@ import {
 
 const tile = (id: string, extra: Partial<SceneNode> = {}): SceneNode => ({ id, type: 'tile', name: id, ...extra }) as SceneNode
 const terrain = (id: string): SceneNode => ({ id, type: 'terrain', name: id })
-const encounters = (id: string): SceneNode => ({ id, type: 'encounters', name: id })
+const pluginLayer = (id: string, kind = 'creatures.encounters'): SceneNode => ({ id, type: 'pluginLayer', name: id, kind })
 const group = (id: string, children: SceneNode[] = [], extra: Partial<GroupNode> = {}): GroupNode => ({ id, type: 'group', name: id, children, ...extra })
 // a Node holding sprites (an image layer before schema 7)
 const image = (id: string, children: SceneNode[] = [], extra: Partial<BranchNode> = {}): BranchNode => ({ id, type: 'group', name: id, children, ...extra }) as BranchNode
@@ -178,14 +178,14 @@ describe('canHold', () => {
   const holds = (path: SceneNode[]) => types.filter((t) => canHold(path, t))
 
   it('lets the root hold the scene nodes, but no Sprite (a sprite sits in a Node)', () => {
-    expect(holds([]).sort()).toEqual(['collision', 'encounters', 'entity', 'group', 'instance', 'objects', 'terrain', 'tile'])
+    expect(holds([]).sort()).toEqual(['collision', 'entity', 'group', 'instance', 'objects', 'pluginLayer', 'terrain', 'tile'])
   })
 
   it('lets a Node hold the scene nodes, Sprites, a Look and the shaped components, at any depth', () => {
     // Movement, Sight, Event and y-sort are not nodes any more (schema 12): they are fields of the Node
     // `plugin`: a plugin's node type (which kinds a parent may hold is the plugin's to say).
     const components = ['animatedSprite', 'area', 'body']
-    const branch = ['collision', 'encounters', 'entity', 'group', 'instance', 'look', 'objects', 'picture', 'terrain', 'tile', ...components].sort()
+    const branch = ['collision', 'entity', 'group', 'instance', 'look', 'objects', 'picture', 'pluginLayer', 'terrain', 'tile', ...components].sort()
     expect(holds([group('g')]).sort()).toEqual(branch)
     expect(holds([group('outer'), image('i'), group('g'), group('h')]).sort()).toEqual(branch)
   })
@@ -227,12 +227,15 @@ describe('canHold', () => {
     expect(canHold([group('g', [look])], 'look', undefined, 'l')).toBe(true)
   })
 
-  it('allows one terrain and one encounters node per map', () => {
+  it('allows one terrain per map and one plugin layer of each kind', () => {
     const tree = sample()
     expect(canHold([], 'terrain')).toBe(true)
     expect(canHold([], 'terrain', tree)).toBe(false)
-    expect(canHold([], 'encounters', tree)).toBe(true)
-    expect(canHold([], 'encounters', [...tree, encounters('e')])).toBe(false)
+    expect(canHold([], 'pluginLayer', tree, undefined, 'creatures.encounters')).toBe(true)
+    expect(canHold([], 'pluginLayer', [...tree, pluginLayer('e')], undefined, 'creatures.encounters')).toBe(false)
+    // another kind is another slot
+    expect(canHold([], 'pluginLayer', [...tree, pluginLayer('e')], undefined, 'fishing.spots')).toBe(true)
+    expect(canHold([], 'pluginLayer', [...tree, pluginLayer('e')], 'e', 'creatures.encounters')).toBe(true)
     // a node that is being moved does not count against itself
     expect(canHold([], 'terrain', tree, 'water')).toBe(true)
     expect(canHold([], 'terrain', [group('g', [terrain('t')])], 'g')).toBe(true)
@@ -283,7 +286,7 @@ describe('insertNode', () => {
     expect(insertNode(tree, null, tile('ground'))).toBe(tree) // the id is taken
     expect(insertNode(tree, null, terrain('t2'))).toBe(tree) // one terrain per map
     expect(insertNode(tree, null, group('g', [tile('houses')]))).toBe(tree) // an id below is taken
-    expect(insertNode(tree, null, group('g2', [encounters('a'), encounters('b')]))).toBe(tree) // two encounters in one subtree
+    expect(insertNode(tree, null, group('g2', [pluginLayer('a'), pluginLayer('b')]))).toBe(tree) // two Encounters layers in one subtree
     expect(insertNode(tree, 'birds', picture('b3')).length).toBe(tree.length)
     expect(findNode(insertNode(tree, 'birds', picture('b3')), 'b3')).toBeDefined()
     expect(findNode(insertNode(tree, 'walls', shape('s2')), 's2')).toBeDefined()

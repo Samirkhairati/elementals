@@ -40,6 +40,7 @@ import { sceneIndex } from '@/lib/sceneIndex'
 import { NO_SELECTION, pruneSelection, selectNode, type SelectMode } from '@/lib/sceneSelection'
 import { collisionLayerLike, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
 import { getCanvasViewRect } from '@/lib/look/lookView'
+import { pluginLayerType } from '../../../../shared/plugins/layers'
 import { moveTileGroup, nextTileGroupName } from '../../../../shared/collisionLayers'
 import type { CollisionShape } from '../../../../shared/collisionShapes'
 import { useImageItems } from './useImageItems'
@@ -161,7 +162,7 @@ export function useLayerManager(tree: SceneTreeApi) {
 
   /** Makes a node of `type` (inside `anchorId` when it holds that type, else next to it in the nearest place that does), opens its name for typing and selects it. */
   const createNode = useCallback(
-    (type: NewNodeType, anchorId?: string | null) => {
+    (type: NewNodeType, anchorId?: string | null, kind?: string) => {
       let made: string | null = null
       commit(
         (prev) => {
@@ -170,10 +171,11 @@ export function useLayerManager(tree: SceneTreeApi) {
           const selected = sel ? sceneIndex(prev).byId.get(sel)?.node : undefined
           const home = selected && (isLayerNode(selected) || isBranch(selected)) ? selected.id : null
           const anchor = anchorId === undefined ? home : anchorId
-          const parentPath = parentPathFor(prev, type, anchor)
+          const parentPath = parentPathFor(prev, type, anchor, kind)
           const id = newId()
           const parent = parentPath[parentPath.length - 1]
-          let made0 = makeNode(type, id, newNodeName(siblingNames(prev, parent?.id ?? null), type), parent?.type)
+          const name = type === 'pluginLayer' ? (pluginLayerType(kind ?? '')?.label ?? 'Layer') : newNodeName(siblingNames(prev, parent?.id ?? null), type)
+          let made0 = makeNode(type, id, name, parent?.type, kind)
           // A new Node gets an anchor: its parent's, else the middle of the map view (on a tile anchor), so it is on screen.
           if (made0.type === 'group') made0 = { ...made0, ...newNodeAnchor(parent) }
           const result = addNode(prev, made0, anchor)

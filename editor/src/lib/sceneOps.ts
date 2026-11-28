@@ -79,7 +79,6 @@ export function newNodeName(siblings: Iterable<string>, type: SceneNodeType): st
   const base: Partial<Record<SceneNodeType, string>> = {
     collision: 'Collision',
     terrain: 'Terrain',
-    encounters: 'Encounters',
     objects: 'Objects',
     group: 'Node',
     collisionTiles: 'Tiles',
@@ -112,7 +111,7 @@ const isComponentType = (type: SceneNodeType) => NODE_TYPES[type]?.category === 
  * CollisionShape of an entity's StaticBody is a one-tile box; one of an Area or of the map's StaticBody is an empty
  * polygon, drawn with the Pen or the Rectangle shape tool. A new StaticBody or Area holds nothing.
  */
-export function makeNode(type: NewNodeType, id: string, name: string, parentType?: SceneNodeType): SceneNode {
+export function makeNode(type: NewNodeType, id: string, name: string, parentType?: SceneNodeType, kind?: string): SceneNode {
   switch (type) {
     case 'group':
     case 'tile':
@@ -135,19 +134,21 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
       const { visible: _v, ...props } = createDefaultComponent('Sprite') as unknown as Record<string, unknown>
       return { id, type, name, props }
     }
+    case 'pluginLayer':
+      // A plugin's map layer (Encounters of the Creatures plugin...): painted tiles of one kind.
+      return { id, type, name, kind: kind ?? '' }
     case 'collisionTiles':
     case 'terrain':
-    case 'encounters':
     case 'objects':
       return { id, type, name } as SceneNode
   }
 }
 
-const SPECIAL_LAYERS: readonly SceneNodeType[] = ['collision', 'terrain', 'encounters']
+const SPECIAL_LAYERS: readonly SceneNodeType[] = ['collision', 'terrain', 'pluginLayer']
 
 /**
  * Where a new node goes among the children of `parent`: the top (last), except that a TileMap, Node goes below
- * the special layers (collision, terrain, encounters) that sit at the top, which stay on top by default.
+ * the special layers (collision, terrain, plugin layers) that sit at the top, which stay on top by default.
  */
 export function defaultIndex(children: readonly SceneNode[], type: SceneNodeType): number {
   if (type !== 'tile' && type !== 'group') return children.length
@@ -160,19 +161,19 @@ export function defaultIndex(children: readonly SceneNode[], type: SceneNodeType
  * The container a new node of `type` goes into when made next to / from `anchorId`: the anchor itself when it holds that
  * type, else the nearest container above it that does (up to the map root, the empty path).
  */
-export function parentPathFor(nodes: readonly SceneNode[], type: SceneNodeType, anchorId?: string | null): readonly SceneNode[] {
+export function parentPathFor(nodes: readonly SceneNode[], type: SceneNodeType, anchorId?: string | null, kind?: string): readonly SceneNode[] {
   const path = anchorId ? findPath(nodes as SceneNode[], anchorId) : undefined
   if (path) {
     const anchor = path[path.length - 1]
-    if (isContainer(anchor) && canHold(path, type, nodes)) return path
-    for (let i = path.length - 1; i >= 0; i--) if (canHold(path.slice(0, i), type, nodes)) return path.slice(0, i)
+    if (isContainer(anchor) && canHold(path, type, nodes, undefined, kind)) return path
+    for (let i = path.length - 1; i >= 0; i--) if (canHold(path.slice(0, i), type, nodes, undefined, kind)) return path.slice(0, i)
   }
   return []
 }
 
-/** `node` made at the default place next to `anchorId` (see `parentPathFor`); the same tree and null when it is refused (one terrain / encounters per map). */
+/** `node` made at the default place next to `anchorId` (see `parentPathFor`); the same tree and null when it is refused (one terrain per map, one layer of each plugin kind). */
 export function addNode(nodes: SceneNode[], node: SceneNode, anchorId?: string | null): { nodes: SceneNode[]; node: SceneNode | null } {
-  const path = parentPathFor(nodes, node.type, anchorId)
+  const path = parentPathFor(nodes, node.type, anchorId, node.type === 'pluginLayer' ? node.kind : undefined)
   const parent = path[path.length - 1] as ContainerNode | undefined
   const children = parent ? parent.children : nodes
   const next = insertNode(nodes, parent?.id ?? null, node, defaultIndex(children, node.type))

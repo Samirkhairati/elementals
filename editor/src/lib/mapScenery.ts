@@ -19,7 +19,7 @@ export const LAYER_SCENERY: Record<LayerType, 'tiles' | 'none'> = {
   // gameplay data and editor-only structure: not scenery
   collision: 'none',
   terrain: 'none',
-  encounters: 'none',
+  pluginLayer: 'none',
   objects: 'none',
 }
 
