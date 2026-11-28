@@ -105,12 +105,13 @@ import { useSceneLibrary } from '@/lib/sceneLibrary'
 import { makeInstanceLocal, revertAllOverrides, setEditable } from '@/lib/instanceEdits'
 import { PrefabMenuItems, type PrefabMenuParts } from '../ui/PrefabMenuItems'
 import type { NodePrefab } from '../../../../../shared/prefabs'
-import { linkedPrefab, openPrefabDialog, openScene, PrefabDialogs } from '../dialogs/PrefabDialogs'
+import { linkedPrefab, openPrefabDialog, openScene } from '../dialogs/PrefabDialogs'
+import { isMapOnlyType, MAP_ONLY_REASON } from '@/lib/sceneDocument'
 import { usePolygonEdit } from '@/lib/polygonEditStore'
 import { setLookView, useLookView } from '@/lib/look/lookView'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { YSortBadge } from '../ui/YSortBadge'
-import { Badge, IconButton } from '../ui/controls'
+import { Badge, IconButton, InfoTip } from '../ui/controls'
 import { NamedIcon } from '../ui/icons'
 import { RenameInput } from '../ui/RenameInput'
 import { SpriteThumb } from '../sprites/SpriteThumb'
@@ -507,6 +508,7 @@ const selectMenu = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
   openKey: sceneOpenKey(c.activeMap),
   mapHasLook: !!c.activeMap?.look,
+  isScene: !!c.activeMap?.scene,
   openLook: c.openLook,
   setLook: c.setLook,
   view: c.selectionView,
@@ -528,6 +530,8 @@ const NO_NODES: SceneNode[] = []
 
 const CONTEXT_PARTS: PrefabMenuParts = { Item: ContextMenuItem, Sub: ContextMenuSub, SubTrigger: ContextMenuSubTrigger, SubContent: ContextMenuSubContent, Separator: ContextMenuSeparator }
 
+const selectIsScene = (c: EditorContextValue) => !!c.activeMap?.scene
+
 const CATEGORY_LABELS: Record<NodeCategory, string> = { scene: 'Scene', drawing: 'Drawing', collision: 'Collision', entity: 'Entity', component: 'Components' }
 
 /** Types kept for old maps only, or made another way: never offered as such (an entity is a Node given a component). */
@@ -541,7 +545,9 @@ const NOT_OFFERED: readonly SceneNodeType[] = ['objects', 'entity']
 function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { parentPath: readonly SceneNode[]; nodes: readonly SceneNode[]; onPick: (type: SceneNodeType) => void; onPrefab: (prefab: NodePrefab) => void; onManage: () => void }) {
   const bindings = useBindings()
   const prefabs = useSceneLibrary().prefabs
-  const types = childTypesOf(parentPath).filter((t) => !NOT_OFFERED.includes(t))
+  // A scene document has no map cells: the map-only nodes are not offered in it.
+  const isScene = useEditorSelector(selectIsScene)
+  const types = childTypesOf(parentPath).filter((t) => !NOT_OFFERED.includes(t) && !(isScene && isMapOnlyType(t)))
   const keyOf: Partial<Record<SceneNodeType, string>> = { tile: describeBindings('layer.new', bindings), group: describeBindings('layer.newFolder', bindings) }
   const categories = (Object.keys(CATEGORY_LABELS) as NodeCategory[]).filter((c) => types.some((t) => NODE_TYPES[t].category === c))
   return (
@@ -586,6 +592,12 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
           )}
         </React.Fragment>
       ))}
+      {isScene && (
+        <div className="flex items-center gap-1 px-2 pb-1 pt-1.5 text-[10px] text-muted-foreground" data-testid="map-only-note">
+          Map-only nodes are not offered
+          <InfoTip>{MAP_ONLY_REASON}</InfoTip>
+        </div>
+      )}
     </>
   )
 }
@@ -814,8 +826,8 @@ function RootMenu() {
       </ContextMenuItem>
       <ContextMenuSeparator />
       <ContextMenuItem
-        disabled={ctx.mapHasLook}
-        title={ctx.mapHasLook ? 'The map has a look: select its Look row' : 'Colour grading of the whole map'}
+        disabled={ctx.mapHasLook || ctx.isScene}
+        title={ctx.isScene ? 'A scene has no look of its own: add a Look to a node of it' : ctx.mapHasLook ? 'The map has a look: select its Look row' : 'Colour grading of the whole map'}
         onClick={() => {
           ctx.setLook({ kind: 'map' }, {}, true)
           ctx.openLook({ kind: 'map' })
@@ -841,6 +853,7 @@ const selectPanel = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
   hasActiveMap: !!c.activeMap,
   mapName: c.activeMap ? c.activeMap.name || c.activeMap.fileName || 'Scene' : '',
+  isScene: !!c.activeMap?.scene,
   mapHasLook: !!c.activeMap?.look,
   openLook: c.openLook,
   setLook: c.setLook,
@@ -910,9 +923,11 @@ function SceneViewMenu({ nodes }: { nodes: readonly SceneNode[] }) {
   )
 }
 
-function RootRow({ nodes, name, hasLook, open, selected, hasChildren, drop, onClick, onToggle, onDragOver, onDrop }: {
+function RootRow({ nodes, name, scene, hasLook, open, selected, hasChildren, drop, onClick, onToggle, onDragOver, onDrop }: {
   nodes: readonly SceneNode[]
   name: string
+  /** The document is a scene, not a map. */
+  scene: boolean
   hasLook: boolean
   open: boolean
   selected: boolean
@@ -938,11 +953,11 @@ function RootRow({ nodes, name, hasLook, open, selected, hasChildren, drop, onCl
           }}
           onDragOver={onDragOver}
           onDrop={onDrop}
-          title="The map: everything in it is below this node"
+          title={scene ? 'The scene being edited: its root is below this row' : 'The map: everything in it is below this node'}
         >
           {open && hasChildren && <span aria-hidden className="pointer-events-none absolute bottom-[-1px] top-1/2 w-px" style={{ left: lineX(0), background: LINE }} />}
           <Chevron open={open} show={hasChildren} name={name} onToggle={onToggle} />
-          <MapIcon className="ed-icon" style={{ color: '#93c5fd' }} />
+          {scene ? <Package className="ed-icon" style={{ color: '#fcd34d' }} /> : <MapIcon className="ed-icon" style={{ color: '#93c5fd' }} />}
           <span className="ed-row-label font-medium" title={name}>
             {name}
           </span>
@@ -1113,6 +1128,7 @@ export function SceneTree() {
           <RootRow
             nodes={nodes}
             name={ctx.mapName}
+            scene={ctx.isScene}
             hasLook={ctx.mapHasLook}
             open={rootOpen}
             selected={view.ids.length === 0 && !mapLookOpen}
@@ -1167,8 +1183,7 @@ export function SceneTree() {
                 handlers={handlers}
               />
             ))}
-          {rows.length === 0 && <div className="ed-empty">Nothing in this map yet: right-click the map to add a node.</div>}
-          <PrefabDialogs />
+          {rows.length === 0 && <div className="ed-empty">{ctx.isScene ? 'Nothing in this scene yet.' : 'Nothing in this map yet: right-click the map to add a node.'}</div>}
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>

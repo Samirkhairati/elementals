@@ -1,9 +1,10 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo, useRef } from 'react'
 import { usePersistedSet } from '@/lib/openState'
 import { MapData } from '@/types/editor'
 import { mapSaveQueue } from '@/lib/saveQueue'
 import { useSyncedState } from '@/hooks/useSyncedState'
 import { migrateMap } from '../../../../shared/engine/migrate'
+import { isSceneDoc } from '@/lib/sceneDocument'
 
 /**
  * Old maps (SpriteView, Interactable, layers and entities of schema 5 ...) become canonical, as one scene tree
@@ -26,8 +27,14 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
 
   const [maps, setMaps] = useState<MapData[]>([])
   const [mapFolders, setMapFolders] = useState<string[]>([])
+  /** Scenes opened in their own tabs (lib/sceneDocument.ts): documents like maps, saved to their scene file, never listed with the maps. */
+  const [sceneDocs, setSceneDocs] = useState<MapData[]>([])
   const [activeMap, setActiveMapOnly, activeMapRef] = useSyncedState<MapData | null>(null)
   const [expandedMapFolders, setExpandedMapFolders] = usePersistedSet('tree.panel.maps')
+  const sceneDocsRef = useRef<MapData[]>([])
+  sceneDocsRef.current = sceneDocs
+  /** Every open document: the project's maps and the scenes open in tabs (what the dock looks tabs up in). */
+  const documents = useMemo(() => (sceneDocs.length === 0 ? maps : [...maps, ...sceneDocs]), [maps, sceneDocs])
 
   /** Latest active map, readable synchronously. */
   const getActiveMap = useCallback(() => activeMapRef.current, [activeMapRef])
@@ -43,13 +50,14 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
       if (nextActive === prevActive) return
       setActiveMapOnly(nextActive)
       if (nextActive) {
-        setMaps(prevMaps =>
-          prevMaps.map(m =>
+        const update = (list: MapData[]) =>
+          list.map(m =>
             m.fileName === nextActive.fileName && (m.folderPath || null) === (nextActive.folderPath || null)
               ? nextActive
               : m
           )
-        )
+        if (isSceneDoc(nextActive)) setSceneDocs(update)
+        else setMaps(update)
       }
     },
     [activeMapRef, setActiveMapOnly]
@@ -95,10 +103,33 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
   >([])
 
   const onSelectMap = useCallback((raw: MapData) => {
-    const m = migrateLoadedMap(raw)
+    // A scene document is built clean by `sceneAsMap`: no map migration.
+    const m = isSceneDoc(raw) ? raw : migrateLoadedMap(raw)
     setActiveMapAndSync(m)
     onMapSelected?.(m)
   }, [onMapSelected, setActiveMapAndSync])
+
+  /** Opens a scene document: added to the open documents (or the one already open is kept) and selected. */
+  const openSceneDoc = useCallback((doc: MapData) => {
+    const open = sceneDocsRef.current.find(d => d.fileName === doc.fileName)
+    if (!open) setSceneDocs(prev => [...prev, doc])
+    const m = open ?? doc
+    setActiveMapAndSync(m)
+    onMapSelected?.(m)
+  }, [onMapSelected, setActiveMapAndSync])
+
+  /** The root of an open scene document renamed (the scene file was renamed from the Maps panel). */
+  const renameSceneDoc = useCallback((sceneId: string, name: string) => {
+    const rename = (m: MapData): MapData => (m.nodes[0] ? { ...m, nodes: [{ ...m.nodes[0], name }, ...m.nodes.slice(1)] } : m)
+    const active = activeMapRef.current
+    if (active?.scene?.id === sceneId) setActiveMapAndSync(rename(active))
+    else setSceneDocs(prev => prev.map(d => (d.scene?.id === sceneId ? rename(d) : d)))
+  }, [activeMapRef, setActiveMapAndSync])
+
+  /** A scene's tab was closed (or its file deleted): the document goes. */
+  const closeSceneDoc = useCallback((sceneId: string) => {
+    setSceneDocs(prev => prev.filter(d => d.fileName !== sceneId))
+  }, [])
 
   const handleDeleteMap = useCallback((folderPath: string | null, fileName: string) => {
     const targetMap =
@@ -195,6 +226,10 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
 
   return {
     maps,
+    documents,
+    openSceneDoc,
+    renameSceneDoc,
+    closeSceneDoc,
     setMaps,
     mapFolders,
     setMapFolders,

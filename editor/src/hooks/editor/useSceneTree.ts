@@ -10,7 +10,9 @@ import type { Dispatch, SetStateAction } from 'react'
 import type { MapData } from '@/types/editor'
 import type { SceneNode } from '../../../../shared/sceneTree'
 import { promoteNodes, walkPanel } from '../../../../shared/sceneTree'
-import { sceneIndex, type SceneIndex } from '@/lib/sceneIndex'
+import { currentSceneResolver, sceneIndex, type SceneIndex } from '@/lib/sceneIndex'
+import { keepSceneRoot, newInstanceProblem } from '@/lib/sceneDocument'
+import { useSceneLibrary } from '@/lib/sceneLibrary'
 import { routeInstanceEdits } from '@/lib/instanceEdits'
 import {
   NO_SELECTION,
@@ -38,11 +40,16 @@ export interface UseSceneTreeOptions {
   setActiveMap: Dispatch<SetStateAction<MapData | null>>
   /** Called once per committed change, after the new tree is readable through `getNodes()`. */
   onCommitHistory?: (nodes: SceneNode[]) => void
+  /** A change was refused (a scene instancing itself): the message for the author. */
+  onRefused?: (message: string) => void
 }
 
-export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHistory }: UseSceneTreeOptions) {
+export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHistory, onRefused }: UseSceneTreeOptions) {
   const nodes = activeMap?.nodes ?? NO_NODES
-  const index = useMemo(() => sceneIndex(nodes), [nodes])
+  // The instances expand through the scene library: a scene saved in another tab changes what this tree stands for.
+  const libraryVersion = useSceneLibrary().version
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const index = useMemo(() => sceneIndex(nodes), [nodes, libraryVersion])
 
   /** The latest tree, readable synchronously. */
   const getNodes = useCallback(() => getActiveMap()?.nodes ?? NO_NODES, [getActiveMap])
@@ -55,13 +62,24 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
       const prev = getNodes()
       // A Node given a component becomes an entity, whatever made the change (add, paste, drop, prefab).
       // Edits of what a scene instance owns are kept as overrides of that instance (lib/instanceEdits.ts).
-      const next = promoteNodes(routeInstanceEdits(prev, updater))
+      let next = promoteNodes(routeInstanceEdits(prev, updater))
+      // A scene document keeps its one root (and no map-only nodes): what the change did elsewhere is moved under it or refused.
+      const doc = getActiveMap()
+      if (doc?.scene) {
+        next = keepSceneRoot(prev, next)
+        // A scene cannot hold itself: an instance that would close the loop is refused, with a message.
+        const problem = newInstanceProblem(doc.scene.id, prev, next, currentSceneResolver)
+        if (problem) {
+          onRefused?.(problem)
+          return
+        }
+      }
       if (next === prev) return
       setActiveMap((m) => (m ? { ...m, nodes: next } : m))
       onCommitHistory?.(next)
       onAfter?.(next)
     },
-    [getNodes, setActiveMap, onCommitHistory]
+    [getNodes, getActiveMap, setActiveMap, onCommitHistory, onRefused]
   )
 
   /** A change that is saved with the map but is not an undo step (a stroke in progress). */

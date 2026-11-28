@@ -12,6 +12,7 @@ import {
   Gamepad2,
   Scaling, Settings2 } from 'lucide-react'
 import { MapData } from '@/types/editor'
+import { ScenesSection, type ScenesSectionProps } from './ScenesSection'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -62,6 +63,8 @@ interface MapsPanelProps {
   handleMapSettings?: (m: MapData) => void
   handleMapDrop: (e: React.DragEvent, targetFolder: string | null) => void
   onSelectMap: (m: MapData) => void
+  /** The scenes of the library, listed under the maps (omitted: no Scenes section). */
+  scenes?: ScenesSectionProps
 }
 
 export function MapsPanel({
@@ -84,6 +87,7 @@ export function MapsPanel({
   handleMapSettings,
   handleMapDrop,
   onSelectMap,
+  scenes,
 }: MapsPanelProps) {
   const [draggedFileName, setDraggedFileName] = useState<string | null>(null)
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null)
@@ -328,8 +332,9 @@ export function MapsPanel({
 
   if (maps.length === 0 && mapFolders.length === 0) {
     return (
+      <>
       <ContextMenu>
-        <ContextMenuTrigger className="block h-full w-full">
+        <ContextMenuTrigger className="block w-full">
           <div
             className="ed-empty"
             onDragOver={(e) => e.preventDefault()}
@@ -347,12 +352,15 @@ export function MapsPanel({
           onOpenCreateFolder={() => openCreateFolder(null)}
         />
       </ContextMenu>
+      {scenes && <ScenesSection {...scenes} />}
+      </>
     )
   }
 
   return (
+    <div className="flex min-h-full w-full flex-col">
     <ContextMenu>
-      <ContextMenuTrigger className="block min-h-full h-full w-full">
+      <ContextMenuTrigger className="block min-h-[3rem] w-full flex-1">
         <div
           className="flex min-h-full h-full w-full flex-col gap-0.5"
           onDragOver={(e) => e.preventDefault()}
@@ -370,5 +378,7 @@ export function MapsPanel({
         onOpenCreateFolder={() => openCreateFolder(null)}
       />
     </ContextMenu>
+    {scenes && <ScenesSection {...scenes} />}
+    </div>
   )
 }

@@ -103,6 +103,11 @@ export interface MapData {
   nodes: SceneNode[]
   /** 6 = one tree of nodes. Set when the map is loaded/migrated. */
   schemaVersion?: number
+  /**
+   * Set on a **scene document**: a scene opened in its own tab (`lib/sceneDocument.ts`). Such a map is never written to
+   * project/maps: it saves back to its scene file. `nodes` holds the scene's root alone.
+   */
+  scene?: { id: string; description?: string; icon?: string }
 }
 
 /** Per-map settings, exported as map properties for the game. */
