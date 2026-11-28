@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeGroup, makeLayer, makeMap, makePicture } from '@/test/helpers'
-import { nodeAnchor, walk, type SceneNode } from '../../../shared/sceneTree'
+import { nodeAnchor, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
 import { inheritedScene, instanceOf, sceneFromNode, type SceneFile } from '../../../shared/scenes'
 import {
   SCENE_DOC_FOLDER,
@@ -36,8 +36,8 @@ describe('scene documents: sceneAsMap / mapAsScene', () => {
     const file = { ...lamp(), description: 'A lamp post', icon: 'lamp' }
     expect(mapAsScene(sceneAsMap('lamp', file))).toEqual(file)
     const moved = sceneAsMap('lamp', file)
-    const root = moved.nodes[0] as SceneNode & { x: number; y: number }
-    const back = mapAsScene({ ...moved, nodes: [{ ...root, x: root.x + 64, y: root.y + 32 }] })
+    // Moved on the canvas (what it holds goes along).
+    const back = mapAsScene({ ...moved, nodes: [translateSubtree(moved.nodes[0], 64, 32)] })
     expect(nodeAnchor(back.root)).toEqual({ x: 0, y: 0 })
     expect(nodeAnchor(walk([back.root]).find((e) => e.node.id === 'bulb')!.node)).toEqual({ x: 4, y: -20 })
   })
