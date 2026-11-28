@@ -1,0 +1,182 @@
+// The script SDK (shared/script) and the parts of the engine contract it touches: the Script component, the Call Script command.
+import { describe, it, expect } from 'vitest'
+import {
+  cleanPropValue,
+  cleanPropValues,
+  defineResource,
+  defineScript,
+  isScriptDef,
+  moduleMetadata,
+  paramNames,
+  parseScriptNodeType,
+  prop,
+  scriptCommandDefs,
+  scriptConditionDefs,
+  scriptMetadata,
+  scriptNodeType,
+} from '../../../shared/script/index'
+import { COMMAND_CATALOG, COMMAND_CATEGORIES, createCommand, getCommandDef, migrateEntity, normalizeProps, validateEntity, createDefaultComponent } from '../../../shared/engine/index'
+
+describe('prop', () => {
+  it('builds each kind with its default and options', () => {
+    expect(prop.number(3, { info: 'How many', min: 1, step: 1 })).toEqual({ kind: 'number', default: 3, info: 'How many', min: 1, step: 1 })
+    expect(prop.number()).toEqual({ kind: 'number', default: 0 })
+    expect(prop.text('x')).toEqual({ kind: 'text', default: 'x' })
+    expect(prop.bool(true)).toEqual({ kind: 'bool', default: true })
+    expect(prop.select(['a', 'b'], 'b')).toEqual({ kind: 'select', default: 'b', options: ['a', 'b'] })
+    expect(prop.select(['a', 'b']).default).toBe('a')
+    expect(prop.node('door')).toEqual({ kind: 'node', default: 'door' })
+    expect(prop.tile({ col: 2, row: 3 }).default).toEqual({ col: 2, row: 3 })
+    expect(prop.group('guards').kind).toBe('group')
+    expect(prop.facing('left').default).toBe('left')
+    expect(prop.color().default).toBe('#ffffff')
+  })
+
+  it('cleans values against the property: wrong kinds fall back to the default, numbers are clamped', () => {
+    const n = prop.number(2, { min: 1, max: 5 })
+    expect(cleanPropValue(n, 99)).toBe(5)
+    expect(cleanPropValue(n, '3')).toBe(3)
+    expect(cleanPropValue(n, 'x')).toBe(2)
+    expect(cleanPropValue(prop.bool(true), 'no')).toBe(true)
+    expect(cleanPropValue(prop.select(['a', 'b'], 'a'), 'c')).toBe('a')
+    expect(cleanPropValue(prop.select(['a', 'b'], 'a'), 'b')).toBe('b')
+    expect(cleanPropValue(prop.facing('up'), 'sideways')).toBe('up')
+    expect(cleanPropValue(prop.tile(), { col: 1.7, row: 2 })).toEqual({ col: 1, row: 2 })
+    expect(cleanPropValue(prop.tile({ col: 5, row: 5 }), { col: 'a' })).toEqual({ col: 5, row: 5 })
+    expect(cleanPropValue(prop.text('d'), 5)).toBe('d')
+  })
+
+  it('gives every property a value and drops unknown names', () => {
+    const defs = { speed: prop.number(2), spot: prop.tile({ col: 1, row: 1 }), label: prop.text('l') }
+    const values = cleanPropValues(defs, { speed: 4, extra: 1 })
+    expect(values).toEqual({ speed: 4, spot: { col: 1, row: 1 }, label: 'l' })
+    // a default that is an object is copied, not shared
+    expect(values.spot).not.toBe(defs.spot.default)
+    expect(cleanPropValues(undefined, { a: 1 })).toEqual({})
+  })
+})
+
+describe('defineScript / metadata', () => {
+  const door = defineScript({
+    props: { open: prop.bool(false, { info: 'Starts open' }), speed: prop.number(1) },
+    signals: ['opened', 'closed'],
+    state: () => ({ n: 0 }),
+    processAlways: true,
+    methods: {
+      async toggle(openIt: boolean, _delay = 0, ...rest: number[]): Promise<boolean> {
+        void rest
+        return openIt
+      },
+      peek: () => 1,
+    },
+    commands: { open: { label: 'Open the door', description: 'Opens it.', params: [{ key: 'by', label: 'By', kind: 'number' }], run() {} } },
+    conditions: { isOpen: { label: 'Door is open', test: () => true } },
+    events: { knocked: { label: 'When knocked', description: 'Someone knocks.' } },
+  })
+
+  it('marks the definition and keeps it as written', () => {
+    expect(isScriptDef(door)).toBe(true)
+    expect(isScriptDef({})).toBe(false)
+    expect(door.signals).toEqual(['opened', 'closed'])
+  })
+
+  it('describes it as JSON: props, signals, methods with parameter names, graph nodes', () => {
+    const meta = scriptMetadata(door)
+    expect(meta.props).toEqual([
+      { name: 'open', kind: 'bool', default: false, info: 'Starts open' },
+      { name: 'speed', kind: 'number', default: 1 },
+    ])
+    expect(meta.signals).toEqual(['opened', 'closed'])
+    expect(meta.methods).toEqual([
+      { name: 'toggle', params: ['openIt', '_delay', 'rest'] },
+      { name: 'peek', params: [] },
+    ])
+    expect(meta.commands).toEqual([{ name: 'open', label: 'Open the door', description: 'Opens it.', params: [{ key: 'by', label: 'By', kind: 'number' }] }])
+    expect(meta.conditions).toEqual([{ name: 'isOpen', label: 'Door is open', description: '', params: [] }])
+    expect(meta.events).toEqual([{ name: 'knocked', label: 'When knocked', description: 'Someone knocks.', params: [] }])
+    expect(meta.processAlways).toBe(true)
+    expect(JSON.parse(JSON.stringify(meta))).toEqual(meta)
+  })
+
+  it('reads parameter names of the forms a method is written in', () => {
+    expect(paramNames(function (a: number, b: string) { return [a, b] })).toEqual(['a', 'b'])
+    expect(paramNames((x: number) => x)).toEqual(['x'])
+    expect(paramNames({ async go(floor: number, speed = 2) { return [floor, speed] } }.go)).toEqual(['floor', 'speed'])
+    expect(paramNames(null)).toEqual([])
+  })
+
+  it('a file may only declare resources: the metadata collects the ones it exports and the script lists', () => {
+    const quests = defineResource({ id: 'demo.quests', label: 'Quests', fields: [{ key: 'reward', label: 'Reward', kind: 'number' }], defaults: { reward: 0 } })
+    const items = defineResource({ id: 'demo.items', label: 'Items', fields: [] })
+    expect(items.defaults).toEqual({})
+    const onlyResources = moduleMetadata({ quests })
+    expect(onlyResources.script).toBe(false)
+    expect(onlyResources.resources.map((r) => r.id)).toEqual(['demo.quests'])
+    const both = moduleMetadata({ default: defineScript({ resources: [items] }), quests, again: quests })
+    expect(both.script).toBe(true)
+    expect(both.resources.map((r) => r.id)).toEqual(['demo.items', 'demo.quests'])
+  })
+})
+
+describe('graph nodes of scripts', () => {
+  const meta = scriptMetadata(
+    defineScript({
+      commands: { goTo: { label: 'Go to floor', description: 'Moves.', params: [{ key: 'floor', label: 'Floor', kind: 'number', min: 1 }, { key: 'kind', label: 'Kind', kind: 'select', options: [{ label: 'A', value: 'a' }] }], run() {} } },
+      conditions: { at: { label: 'At floor', params: [{ key: 'floor', label: 'Floor', kind: 'number' }], test: () => true } },
+      events: { arrived: { label: 'When it arrives' } },
+    }),
+  )
+
+  it('names a node script.<id>.<name> and reads the name back', () => {
+    expect(scriptNodeType('demo/elevator', 'goTo')).toBe('script.demo/elevator.goTo')
+    expect(parseScriptNodeType('script.demo/elevator.goTo')).toEqual({ scriptId: 'demo/elevator', name: 'goTo' })
+    expect(parseScriptNodeType('script.a.b.c')).toEqual({ scriptId: 'a.b', name: 'c' })
+    expect(parseScriptNodeType('creatures.giveCreature')).toBeNull()
+    expect(parseScriptNodeType('script.nodot')).toBeNull()
+  })
+
+  it('commands and events become catalog entries (an event is an entry node), conditions a plugin-shaped definition', () => {
+    const defs = scriptCommandDefs('demo/elevator', meta)
+    const byType = Object.fromEntries(defs.map((d) => [d.type, d]))
+    expect(byType['script.demo/elevator.goTo']).toMatchObject({ label: 'Go to floor', category: 'script', status: 'implemented', yields: true, defaultParams: { floor: 1, kind: 'a' } })
+    expect(byType['script.demo/elevator.goTo'].entry).toBeUndefined()
+    expect(byType['script.demo/elevator.goTo'].summarize({ floor: 2, kind: 'a' })).toBe('Go to floor: 2, a')
+    expect(byType['script.demo/elevator.arrived']).toMatchObject({ entry: true, category: 'script' })
+    const [cond] = scriptConditionDefs('demo/elevator', meta)
+    expect(cond).toMatchObject({ kind: 'script.demo/elevator.at', label: 'At floor', defaultParams: { floor: 0 } })
+    expect(cond.describe({ floor: 3 })).toBe('At floor: 3')
+  })
+})
+
+describe('the Script component', () => {
+  it('normalises to a script id and free-form props', () => {
+    expect(normalizeProps('Script', undefined)).toEqual({ script: '', props: {} })
+    expect(normalizeProps('Script', { script: 'demo/elevator', props: { floors: 3 }, junk: 1 })).toEqual({ script: 'demo/elevator', props: { floors: 3 } })
+    expect(normalizeProps('Script', { script: 5, props: [1] })).toEqual({ script: '', props: {} })
+    const made = createDefaultComponent('Script', { script: 'a' })
+    expect(made).toEqual({ script: 'a', props: {} })
+  })
+
+  it('is kept by the entity migration and valid', () => {
+    const e = migrateEntity({ id: 'e', name: 'e', x: 16, y: 32, components: { Transform: { x: 16, y: 32, depth: 20, free: false }, Script: { script: 'demo/boulder', props: {} } } }).value
+    expect(e.components.Script).toEqual({ script: 'demo/boulder', props: {} })
+    expect(Object.keys(e.components)).toEqual(['Transform', 'Script'])
+    const issues = validateEntity(e).filter((i) => i.path?.startsWith('components.Script'))
+    expect(issues).toEqual([])
+  })
+})
+
+describe('Call Script', () => {
+  it('is a command of the script category with a target, an optional autoload, a method, arguments and wait', () => {
+    const def = getCommandDef('callScript')!
+    expect(def.category).toBe('script')
+    expect(def.params.map((p) => p.key)).toEqual(['target', 'autoload', 'method', 'args', 'wait'])
+    expect(COMMAND_CATEGORIES.map((c) => c.id)).toContain('script')
+    expect(COMMAND_CATALOG.callScript.status).toBe('implemented')
+    const cmd = createCommand('callScript', { method: 'goTo', args: [{ value: '2' }] })
+    expect(cmd.params).toMatchObject({ target: 'self', method: 'goTo', wait: true })
+    expect(def.summarize({ method: 'goTo', target: 'self' })).toBe('Call goTo of this event')
+    expect(def.summarize({ method: 'time', autoload: 'clock' })).toBe('Call time of autoload "clock"')
+    expect(def.yields).toBeTypeOf('function')
+  })
+})

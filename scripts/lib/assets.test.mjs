@@ -255,11 +255,13 @@ describe('sync', () => {
     assert.deepEqual(
       applied.map((a) => a.rel).sort(),
       [
+        'data/autoloads.json',
         'data/characters.json',
         'data/common.json',
         'data/database.json',
         'data/looks.json',
         'data/plugins.json',
+        'data/resources.json',
         'data/settings.json',
         'data/shaders.json',
         'data/tilesets.json',

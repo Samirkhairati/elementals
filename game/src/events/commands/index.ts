@@ -4,5 +4,6 @@ import "./flow";
 import "./state";
 import "./character";
 import "./screen";
+import "./script";
 
 export { COMMAND_HANDLERS, registerCommandHandler, unregisterCommandHandler } from "./registry";
