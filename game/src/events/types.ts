@@ -129,8 +129,19 @@ export interface EventContext {
   random(): number;
   /** Common event for `callCommonEvent`; without it every call is skipped with a warning. */
   getCommonEvent?(id: string): CommonEvent | undefined;
+  /** Calls methods of project scripts (the Call Script command); without it every call is skipped with a warning. */
+  scripts?: ScriptBridge;
   /** Evaluates the conditions plugins add (game/src/plugins); without it they are false. */
   pluginCondition?: (condition: PluginCondition, ctx: ConditionContext) => boolean;
+}
+
+/** What the script host (game/src/scripting) offers the event commands: calling a script's methods. */
+export interface ScriptBridge {
+  /**
+   * Calls `method` of the script attached to `entity` (or of the autoload `autoload`). The promise resolves with its result
+   * (a method that fails is reported by the script host and resolves undefined); null when there is no such script or method.
+   */
+  call(target: { entity: Entity } | { autoload: string }, method: string, args: unknown[]): Promise<unknown> | null;
 }
 
 export interface CommandRuntime {

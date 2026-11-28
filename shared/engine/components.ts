@@ -25,7 +25,7 @@ import { cleanTriggerAreas } from './triggerAreas.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 
-export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event'] as const satisfies readonly ComponentType[];
+export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script'] as const satisfies readonly ComponentType[];
 
 export function isComponentType(value: unknown): value is ComponentType {
   return typeof value === 'string' && (COMPONENT_TYPES as readonly string[]).includes(value);
@@ -251,6 +251,17 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'group', label: 'Group', kind: 'group', help: 'Only nodes in this group are spotted. Empty = anyone the setting above allows.' },
     ],
   },
+  Script: {
+    type: 'Script',
+    label: 'Script',
+    description: 'A TypeScript script of the project runs on this node: its lifecycle, methods, signals and graph nodes. Its exported properties appear as fields.',
+    icon: 'file-code',
+    accent: 'emerald',
+    category: 'logic',
+    singleton: true,
+    defaultProps: { script: '', props: {} },
+    fields: [{ key: 'script', label: 'Script', kind: 'text', placeholder: 'e.g. demo/elevator', help: 'The script file below project/scripts, without .ts.' }],
+  },
   Event: {
     type: 'Event',
     label: 'Event',
@@ -460,6 +471,8 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
   if (type === 'Collider' || type === 'Area') Object.assign(out, colliderShape(input));
   // A Patrol path is a list of tile points (no schema field: the Movement card edits it).
   if (type === 'Movement') out.path = cleanPath(input.path);
+  // A script's property values are free-form JSON (the script's own definitions clean them, see shared/script).
+  if (type === 'Script') out.props = isRecord(input.props) ? cloneJson(input.props) : {};
   // Area nodes made of tiles and shapes (or several of them): where events trigger, see triggerAreas.ts.
   if ((type === 'Collider' || type === 'Area') && Array.isArray(input.areas)) {
     const areas = cleanTriggerAreas(input.areas);

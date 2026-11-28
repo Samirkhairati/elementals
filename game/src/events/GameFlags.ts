@@ -209,6 +209,19 @@ export class GameFlags {
   }
 
   /**
+   * The value a node or map variable holds right now, or undefined when nothing was set or declared for that name (the type is
+   * not known here: scripts read variables by name only).
+   */
+  public peekVar(scope: "node" | "map", mapId: string, ownerId: string, name: string): VarValue | undefined {
+    if (scope === "map") {
+      const key = `${mapId}/${name}`;
+      return this.mapVars.get(key) ?? this.initials.get(key);
+    }
+    const key = selfSwitchKey(mapId, ownerId, name);
+    return this.nodeVars.get(key) ?? this.selfSwitches.get(key) ?? this.initials.get(key);
+  }
+
+  /**
    * Writes a variable (the value is made to fit its type). A game stage takes a value id of that stage (false and
    * unchanged when it has no such value); everything else always succeeds.
    */

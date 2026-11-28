@@ -154,3 +154,19 @@ Left for later:
 - **The plugin bundle is one file with every enabled plugin's records**: fine for hundreds of species, worth splitting per
   plugin (or per collection) if a game ships thousands of records.
 - **Plugin records have no folders UI yet** (`folder` is stored and shown, not editable) and no reorder.
+
+## Scripts (phase 4)
+
+- **A script cannot hear a bump.** The TriggerSystem starts On Bump event nodes only; it sends no `bumped` signal, so the boulder demo needs an
+  On Bump node leading to its command. A built-in `bumped` signal (and `body_entered` / `body_exited` sent while a script listens: the
+  TriggerSystem only sends them while an On Signal node does, see `listenedSignals`) would let a script work without graph wiring.
+- **Script graph nodes live in `COMMAND_CATALOG` while a `ScriptHost` runs** (the host adds and removes entries of that shared object). The
+  editor builds the same entries from the script metadata; a catalog that is a function of "the project's scripts" instead of a global
+  would be cleaner, and `EventComponent.entriesOf` caches per state, so an event node added by a hot reload is found only after a map reload.
+- **Script event nodes (`events`) cannot name an Area or a signal sender**: they take the params the script declares; the TriggerSystem
+  filters (`who`, `area`) are those of the built-in event nodes only.
+- **`NodeRef.tween` moves the anchor without collision** and skips the Platform carry (a tweened platform does not take its riders); use a
+  Move Route (`move`, `moveTo`) for anything that walks.
+- **Autoload and node-script state is not saved** (`this.state` is plain JSON in memory): the save system has no hook for scripts yet
+  (plugins have `save` / `load`).
+- **Script props are only cleaned by kind**: no per-prop validation in the editor yet, a `node` prop is an editor id (renaming the node breaks it).

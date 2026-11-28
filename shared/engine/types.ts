@@ -14,7 +14,7 @@ import type { VarCondition, VarDecl } from './variables.ts';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
 /** Component names used in maps (`entity.components[<name>]`). */
-export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event';
+export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script';
 
 /** Names that existed before schemaVersion 2; accepted on load and converted by `migrateEntity`. */
 export type LegacyComponentType =
@@ -154,6 +154,14 @@ export interface MovementProps {
   platformAuto: boolean;
   /** platform controller only: the tiles of its Area can be walked on while it stands still (a bridge over water, an elevator floor). */
   opensTiles: boolean;
+}
+
+/** Script: a TypeScript script of `project/scripts` runs on the node (docs/scenes-and-scripting-plan.md "Phase 4"). */
+export interface ScriptProps {
+  /** The script's id: its path below `project/scripts` without `.ts` (`demo/elevator`). Empty = none. */
+  script: string;
+  /** The values of the script's exported properties by name (cleaned against the script's own definitions when it starts). */
+  props: Record<string, unknown>;
 }
 
 export type SightDirection = 'front' | 'back' | 'left' | 'right';
@@ -473,6 +481,7 @@ export type CoreCommandCategory =
   | 'map'
   | 'audio'
   | 'rpg'
+  | 'script'
   | 'advanced';
 
 /** A core category or one a plugin adds (its id is the plugin's, or `<pluginId>.<name>`). */
@@ -731,6 +740,7 @@ export interface EntityComponents {
   Movement?: MovementProps;
   Sight?: SightProps;
   Event?: EventProps;
+  Script?: ScriptProps;
 }
 
 export interface EngineEntity {

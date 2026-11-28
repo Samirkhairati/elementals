@@ -32,7 +32,12 @@ export const MANIFEST_KEYS = {
   looks: "manifest:looks",
   shaders: "manifest:shaders",
   plugins: "manifest:plugins",
+  autoloads: "manifest:autoloads",
+  resources: "manifest:resources",
 } as const;
+
+/** Cache key of the records of one resource table (`data/resources/<id>.json`). */
+export const resourceKey = (id: string): string => `resource:${id}`;
 
 export const MANIFEST_URLS = {
   characters: "data/characters.json",
@@ -43,7 +48,12 @@ export const MANIFEST_URLS = {
   looks: "data/looks.json",
   shaders: "data/shaders.json",
   plugins: "data/plugins.json",
+  autoloads: "data/autoloads.json",
+  resources: "data/resources.json",
 } as const;
+
+/** Where the records of a resource table are (`id` is the table's id as `data/resources.json` lists it). */
+export const resourceUrl = (id: string): string => `data/resources/${id}.json`;
 
 /** Data loaded from the manifests, shared by the whole game (filled by the Preloader). */
 export const gameData: { database: GameDatabase; tilesets: TilesetEntry[]; common: Map<string, CommonEvent> } = {
