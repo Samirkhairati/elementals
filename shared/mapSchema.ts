@@ -8,6 +8,7 @@ import { LEGACY_COMPONENT_TYPES, listLegacyComponents, migrateEntity } from './e
 import type { EntityLike } from './engine/migrate.ts'
 import { validateEntity } from './engine/validate.ts'
 import { isRecord } from './engine/util.ts'
+import { isPluginComponent, pluginComponentType } from './plugins/components.ts'
 import { minPoints } from './collisionShapes.ts'
 import { NODE_TYPES, canHold } from './sceneTree.ts'
 import type { EntityNode, SceneNode, SceneNodeType } from './sceneTree.ts'
@@ -218,7 +219,12 @@ function validateEntityRecord(entity: Rec, label: string, seen: Set<string>, opt
     return
   }
   for (const [type, props] of Object.entries(entity.components)) {
-    if (!(COMPONENT_TYPES as readonly string[]).includes(type) && !(LEGACY_COMPONENT_TYPES as readonly string[]).includes(type)) {
+    // A plugin's component (`creatures.trainerTeam`): its fields and plugin are checked by the engine's checks below.
+    if (isPluginComponent(type) && !pluginComponentType(type)) {
+      warnings.push(`${label}: no installed plugin defines the component "${type}" (the game ignores it)`)
+      continue
+    }
+    if (!(COMPONENT_TYPES as readonly string[]).includes(type) && !(LEGACY_COMPONENT_TYPES as readonly string[]).includes(type) && !isPluginComponent(type)) {
       errors.push(`${label}: unknown component type "${type}"`)
       continue
     }

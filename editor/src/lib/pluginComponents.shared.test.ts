@@ -5,6 +5,7 @@ import { isPluginComponent, pluginComponentDefaults, pluginComponentType, plugin
 import { componentsOfEntity, entityWithComponents } from '../../../shared/sceneEntity'
 import { convertEditorMapToTiled } from '../../../shared/mapExport'
 import { validateEntity } from '../../../shared/engine/validate'
+import { validateEditorMap } from '../../../shared/mapSchema'
 import type { EntityNode } from '../../../shared/sceneTree'
 import { typedNodes } from '../../../shared/sceneTreeMigrate'
 
@@ -65,6 +66,14 @@ describe('plugin components', () => {
     expect(issues({ [KIND]: team }, [])).toContain('plugin-off')
     expect(issues({ 'gone.thing': {} })).toContain('unknown-component')
     expect(issues({ [KIND]: 'nope' })).toContain('bad-component')
+  })
+
+  it('are accepted by the map check (an unknown one is a warning, not an error)', () => {
+    const map = (components: Record<string, unknown>): any => ({ name: 'm', width: 4, height: 4, schemaVersion: 12, nodes: [entity(components)] })
+    expect(validateEditorMap(map({ [KIND]: team })).errors).toEqual([])
+    const unknown = validateEditorMap(map({ 'gone.thing': {} }))
+    expect(unknown.errors).toEqual([])
+    expect(unknown.warnings.join(' ')).toContain('gone.thing')
   })
 
   it('export with the entity, left out while their plugin is off', () => {
