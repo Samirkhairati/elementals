@@ -179,8 +179,8 @@ function remapValue(value: unknown, ids: ReadonlyMap<string, string>): unknown {
   return value
 }
 
-// An entity moved by the anchor keeps its Transform component in step (and its derived `free`), as moving one in the editor does.
-function syncTransforms(node: SceneNode): SceneNode {
+/** An entity moved by the anchor keeps its Transform component in step (and its derived `free`), as moving one in the editor does. */
+export function syncTransforms(node: SceneNode): SceneNode {
   let out: SceneNode = node
   if (node.type === 'entity') {
     const t = isRecord(node.components?.Transform) ? node.components.Transform : undefined

@@ -218,6 +218,9 @@ describe('scene files', () => {
     expect(f.root).toMatchObject({ name: 'Thing', x: 0, y: 0 })
     expect((f.root as any).locked).toBeUndefined()
     expect((f.root as any).children[0]).toMatchObject({ x: 4, y: 6 })
+    // An entity's Transform goes to the origin with its anchor (it would keep the map position otherwise).
+    const npc: any = { id: 'e', type: 'entity', name: 'E', x: 464, y: 288, components: { Transform: { x: 464, y: 288, depth: 20 } }, children: [] }
+    expect((sceneFromNode(npc, 'Npc').root as any).components.Transform).toMatchObject({ x: 0, y: 0, depth: 20 })
     expect(instanceOf('a/b', 'i', 'I', 3, 4)).toEqual({ id: 'i', type: 'instance', name: 'I', scene: 'a/b', x: 3, y: 4 })
   })
 })
