@@ -149,6 +149,14 @@ the map), not yet dragged on the canvas like a shape's points.
 
 ## Phase 3: scenes
 
+**Status (first half implemented):** scene files and their store, the scene library (replacing the prefab library), the Instance node with
+overrides, Editable Children, Make Local, Revert All Overrides, inheritance (New Inherited Scene), export flattening, `missing-scene` /
+`scene-cycle` validation, the scene menus and dialogs. **Open (a later step):** document tabs and opening a scene as a map
+(`open-scene` is dispatched and logged only), the node type registry with property schemas and the schema-built inspector,
+per-property revert arrows in the Properties panel (`overriddenPaths` / `revertOverride` exist), plugin node types, the *Scene Workshop*
+demo, moving a scene file between folders with its instances rewritten (legacy prefab folders can be moved, scene files cannot yet).
+See docs/maps.md "Scenes and instances".
+
 * **Maps and prefabs are scenes** (`project/scenes/**.json`; a map is a scene whose root is a Map node). Prefabs
   become real **instances**: an Instance node points at a scene and stores only overrides; editing the scene updates
   every instance (with "editable children" and per-property revert). Scenes can inherit another scene.

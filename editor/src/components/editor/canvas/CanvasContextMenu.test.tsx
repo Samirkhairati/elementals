@@ -74,7 +74,7 @@ describe('CanvasContextMenu creating nodes', () => {
       />,
     )
     fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Node' }), { key: 'ArrowRight' })
-    if (prefab) fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Prefab' }), { key: 'ArrowRight' })
+    if (prefab) fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Instance Scene' }), { key: 'ArrowRight' })
   }
   let n = 0
   const newId = () => `n${++n}`
@@ -91,22 +91,22 @@ describe('CanvasContextMenu creating nodes', () => {
     expect(made(place)).toMatchObject({ type: 'group', x: 117, y: 83 })
   })
 
-  it('Node › Prefab places a copy of the prefab tree there, linked to the prefab', () => {
+  it('Node › Instance Scene places an instance of the scene there', () => {
     const place = vi.fn()
     open(place, true, true)
     // the built-in prefabs are in their folder
     fireEvent.keyDown(screen.getByTestId('prefab-folder-Entities'), { key: 'ArrowRight' })
     fireEvent.click(screen.getByRole('menuitem', { name: 'NPC' }))
-    const node = made(place) as SceneNode & { x: number; y: number; prefab?: string }
-    expect(node).toMatchObject({ type: 'entity', name: 'NPC', x: 112, y: 96, prefab: 'npc' })
+    const node = made(place) as SceneNode & { x: number; y: number; scene?: string }
+    expect(node).toMatchObject({ type: 'instance', name: 'NPC', x: 112, y: 96, scene: 'prefabs/npc' })
     expect(node.id).toMatch(/^n\d+$/)
   })
 
-  it('Node › Prefab searches every folder', () => {
+  it('Node › Instance Scene searches every folder', () => {
     const place = vi.fn()
     open(place, true, true)
     fireEvent.change(screen.getByLabelText('Search prefabs'), { target: { value: 'sign' } })
-    fireEvent.click(screen.getByTestId('prefab-sign'))
-    expect(made(place)).toMatchObject({ name: 'Sign', prefab: 'sign' })
+    fireEvent.click(screen.getByTestId('prefab-prefabs/sign'))
+    expect(made(place)).toMatchObject({ type: 'instance', name: 'Sign', scene: 'prefabs/sign' })
   })
 })

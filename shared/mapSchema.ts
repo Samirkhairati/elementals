@@ -9,7 +9,7 @@ import type { EntityLike } from './engine/migrate.ts'
 import { validateEntity } from './engine/validate.ts'
 import { isRecord } from './engine/util.ts'
 import { minPoints } from './collisionShapes.ts'
-import { NODE_TYPES, canHold, walk } from './sceneTree.ts'
+import { NODE_TYPES, canHold } from './sceneTree.ts'
 import type { EntityNode, SceneNode, SceneNodeType } from './sceneTree.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
@@ -347,21 +347,18 @@ function validateShapeNode(node: Rec, label: string, errors: string[], warnings:
   if (node.points.length < minPoints(node.closed !== false)) warnings.push(`${label}: too few points to collide; it is dropped on export`)
 }
 
-/** The Instance nodes of a tree: their own fields, and with a scene list the scenes they point at. */
-function validateInstances(nodes: readonly SceneNode[], options: ValidateEditorMapOptions, errors: string[], warnings: string[]): void {
-  for (const { node } of walk(nodes)) {
-    if (node.type !== 'instance') continue
-    const label = `instance "${node.name}"`
-    const rec = node as unknown as Rec
-    if (typeof node.scene !== 'string' || node.scene.length === 0) errors.push(`${label}: scene must be a scene id`)
-    if (rec.overrides !== undefined && !isRecord(rec.overrides)) errors.push(`${label}: overrides must be an object`)
-    if (rec.added !== undefined && !isRecord(rec.added)) errors.push(`${label}: added must be an object`)
-    if (Array.isArray(rec.children) && rec.children.length > 0) warnings.push(`${label}: an instance holds no children of its own; they are ignored`)
-  }
-  if (!options.scenes) return
-  for (const p of expandTree(nodes, options.scenes).problems) {
-    if (p.code === 'scene-cycle') errors.push(`scene-cycle: ${p.message} (instance ${p.nodeId})`)
-    else warnings.push(`missing-scene: ${p.message} (instance ${p.nodeId}); it is exported as an empty Node`)
+/** The scenes' problems of a tree's instances (missing scene, cycle), when a scene list is given; a malformed tree is left to the node checks. */
+function instanceProblemsOf(nodes: SceneNode[], options: ValidateEditorMapOptions, errors: string[], warnings: string[]): SceneNode[] {
+  if (!options.scenes) return nodes
+  try {
+    const expanded = expandTree(nodes, options.scenes)
+    for (const p of expanded.problems) {
+      if (p.code === 'scene-cycle') errors.push(`scene-cycle: ${p.message} (instance ${p.nodeId})`)
+      else warnings.push(`missing-scene: ${p.message} (instance ${p.nodeId}); it is exported as an empty Node`)
+    }
+    return expanded.nodes
+  } catch {
+    return nodes
   }
 }
 
@@ -404,6 +401,11 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
         errors.push(`${label}: a ${type} node cannot sit ${parent ? `in a ${parent.type} node` : 'at the top of the map'}`)
       }
 
+      if (type === 'instance') {
+        if (typeof node.scene !== 'string' || node.scene.length === 0) errors.push(`${label}: scene must be a scene id`)
+        if (node.overrides !== undefined && !isRecord(node.overrides)) errors.push(`${label}: overrides must be an object`)
+        if (node.added !== undefined && !isRecord(node.added)) errors.push(`${label}: added must be an object`)
+      }
       if (type === 'look' && !isRecord(node.look)) errors.push(`${label}: look must be an object`)
       if (type !== 'look' && node.look !== undefined) warnings.push(`${label}: only a TileMap, Sprite, Node takes a look (a Look node inside it); it is dropped on export`)
       if (type === 'animatedSprite' && !isRecord(node.props)) errors.push(`${label}: props must be an object`)
@@ -478,8 +480,7 @@ export function validateEditorMap(data: unknown, options: ValidateEditorMapOptio
   if (Array.isArray(data.nodes)) {
     // A schema 6 tree is checked as the schema 7 tree it loads as (the editor and the exporter both type it first).
     const typed = typedNodes(data.nodes, typeof data.schemaVersion === 'number' ? data.schemaVersion : undefined)
-    validateInstances(typed, options, errors, warnings)
-    validateNodes(options.scenes ? expandTree(typed, options.scenes).nodes : typed, cellCtx, options, errors, warnings)
+    validateNodes(instanceProblemsOf(typed, options, errors, warnings), cellCtx, options, errors, warnings)
   } else if (!Array.isArray(data.layers)) {
     errors.push('map.layers must be an array')
   } else {

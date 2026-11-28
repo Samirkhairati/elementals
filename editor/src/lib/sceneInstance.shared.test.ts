@@ -47,6 +47,12 @@ describe('expandInstance', () => {
     expect(e.children[0]).toMatchObject({ x: 64, y: 96 })
   })
 
+  it('keeps a Script component and maps scene ids inside its props', () => {
+    const scripted: any = { ...lamp(), components: { Transform: { x: 0, y: 0, depth: 20 }, Script: { script: 'door', props: { glow: 'lamp-sprite', speed: 3 } } } }
+    const { node } = expandInstance(inst('i1', 's', { x: 32, y: 32 }), library({ s: file(scripted) }))
+    expect((node as any).components.Script).toEqual({ script: 'door', props: { glow: 'i1/lamp-sprite', speed: 3 } })
+  })
+
   it('applies overrides as a sparse deep patch (null removes)', () => {
     const { node } = expandInstance(inst('i1', 'lamp', { overrides: { lamp: { components: { Movement: { speed: 3 } } }, 'lamp-sprite': { name: 'Bright', graphicId: null } } }), resolve)
     const e = node as any

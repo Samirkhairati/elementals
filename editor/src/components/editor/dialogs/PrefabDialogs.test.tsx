@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { PrefabDialogs, openPrefabDialog, prefabNamed } from './PrefabDialogs'
-import { getPrefabLibrary, updatePrefabs } from '@/lib/prefabLibrary'
+import { getSceneLibrary } from '@/lib/sceneLibrary'
 import { renderWithScene } from '@/test/sceneHarness'
 import { makeGroup, makeMap, makePicture } from '@/test/helpers'
 import { builtInPrefabs } from '../../../../../shared/prefabs'
@@ -10,62 +10,80 @@ import { findNode } from '../../../../../shared/sceneTree'
 
 afterEach(() => {
   act(() => openPrefabDialog(null))
-  updatePrefabs(() => builtInPrefabs())
 })
 
 const house = () => makeGroup('house', [makePicture('door', { x: 110, y: 200 })], { name: 'House', x: 100, y: 200 })
+const scenes = () => getSceneLibrary().prefabs
 
-describe('prefab dialogs', () => {
-  it('finds the prefab a name would replace, whatever its case', () => {
+describe('scene dialogs', () => {
+  it('finds the scene a name would replace, whatever its case', () => {
     expect(prefabNamed(builtInPrefabs(), '  npc ')?.id).toBe('npc')
     expect(prefabNamed(builtInPrefabs(), 'Castle')).toBeUndefined()
   })
 
-  it('Save as New Prefab stores the node tree at the origin and links the node to it', () => {
+  it('Save Branch as Scene writes the tree at the origin as a scene and replaces the branch by an instance', () => {
     const r = renderWithScene(<PrefabDialogs />, makeMap({ nodes: [house()] }))
     act(() => openPrefabDialog({ mode: 'save', nodeId: 'house' }))
-    expect(screen.getByLabelText('Prefab name')).toHaveValue('House')
+    expect(screen.getByLabelText('Scene name')).toHaveValue('House')
     expect(screen.getByText(/and the 1 node inside it/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Save prefab' }))
-    const saved = getPrefabLibrary().file.prefabs.find((p) => p.id === 'house')!
+    fireEvent.click(screen.getByRole('button', { name: 'Save scene' }))
+    const saved = scenes().find((p) => p.id === 'house')!
+    expect(saved.source).toBe('file')
     expect(saved.node).toMatchObject({ x: 0, y: 0, name: 'House' })
-    expect((findNode(r.map().nodes, 'house') as any).prefab).toBe('house')
+    expect(findNode(r.map().nodes, 'house')).toBeUndefined()
+    expect(r.map().nodes[0]).toMatchObject({ type: 'instance', scene: 'house', x: 100, y: 200, name: 'House' })
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('Save as New Prefab never replaces one: a taken name is refused, and the name it offers is free', () => {
-    const sign = makeGroup('house', [], { name: 'Sign', x: 0, y: 0 })
+  it('without the replace option the branch stays and is linked to the scene', () => {
+    const r = renderWithScene(<PrefabDialogs />, makeMap({ nodes: [makeGroup('kept', [], { name: 'Kept', x: 0, y: 0 })] }))
+    act(() => openPrefabDialog({ mode: 'save', nodeId: 'kept' }))
+    fireEvent.click(screen.getByLabelText(/Replace the branch/))
+    fireEvent.click(screen.getByRole('button', { name: 'Save scene' }))
+    expect((findNode(r.map().nodes, 'kept') as any).prefab).toBe('kept')
+  })
+
+  it('Save Branch as Scene never replaces one: a taken name is refused, and the name it offers is free', () => {
+    const sign = makeGroup('house', [], { name: 'NPC', x: 0, y: 0 })
     renderWithScene(<PrefabDialogs />, makeMap({ nodes: [sign] }))
     act(() => openPrefabDialog({ mode: 'save', nodeId: 'house' }))
-    expect(screen.getByLabelText('Prefab name')).toHaveValue('Sign 2')
-    fireEvent.change(screen.getByLabelText('Prefab name'), { target: { value: 'sign' } })
-    expect(screen.getByTestId('prefab-clash')).toHaveTextContent('There is a prefab "Sign" already')
-    expect(screen.getByRole('button', { name: 'Save prefab' })).toBeDisabled()
+    expect(screen.getByLabelText('Scene name')).toHaveValue('NPC 2')
+    fireEvent.change(screen.getByLabelText('Scene name'), { target: { value: 'npc' } })
+    expect(screen.getByTestId('prefab-clash')).toHaveTextContent('There is a scene "NPC" already')
+    expect(screen.getByRole('button', { name: 'Save scene' })).toBeDisabled()
   })
 
-  it('Update Prefab replaces the prefab the node is linked to, keeping its id and name', () => {
-    const linked = makeGroup('house', [makePicture('door', { x: 110, y: 200 })], { name: 'My house', x: 100, y: 200, prefab: 'sign' } as any)
+  it('Update Scene writes the node over the scene it is linked to, keeping its id', () => {
+    const linked = makeGroup('mine', [makePicture('door', { x: 110, y: 200 })], { name: 'My npc', x: 100, y: 200, prefab: 'npc' } as any)
     renderWithScene(<PrefabDialogs />, makeMap({ nodes: [linked] }))
-    act(() => openPrefabDialog({ mode: 'update', nodeId: 'house' }))
-    expect(screen.getByRole('dialog')).toHaveTextContent('Replace the prefab "Sign"')
-    fireEvent.click(screen.getByRole('button', { name: 'Update prefab' }))
-    const sign = getPrefabLibrary().file.prefabs.filter((p) => p.id === 'sign')
-    expect(sign).toHaveLength(1)
-    expect(sign[0].name).toBe('Sign')
-    expect(sign[0].node.type).toBe('group')
-    expect(screen.queryByRole('dialog')).toBeNull()
+    act(() => openPrefabDialog({ mode: 'update', nodeId: 'mine' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('Replace the scene "NPC"')
+    fireEvent.click(screen.getByRole('button', { name: 'Update scene' }))
+    const npc = scenes().filter((p) => p.id === 'prefabs/npc')
+    expect(npc).toHaveLength(1)
+    expect(npc[0].source).toBe('file')
+    expect(npc[0].name).toBe('NPC')
+    expect(npc[0].node.type).toBe('group')
   })
 
-  it('the prefab list renames and deletes (asking first)', () => {
+  it('New Inherited Scene writes a scene whose root is an instance of the original', () => {
+    renderWithScene(<PrefabDialogs />, makeMap({ nodes: [] }))
+    act(() => openPrefabDialog({ mode: 'inherit', sceneId: 'prefabs/sign' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create scene' }))
+    const made = scenes().find((p) => p.node.type === 'instance')!
+    expect(made.node).toMatchObject({ type: 'instance', scene: 'prefabs/sign' })
+  })
+
+  it('the scene list renames and deletes (asking first)', () => {
     renderWithScene(<PrefabDialogs />, makeMap({ nodes: [] }))
     act(() => openPrefabDialog({ mode: 'manage', parentId: null }))
-    fireEvent.click(screen.getByRole('button', { name: 'Rename NPC' }))
-    const input = screen.getByLabelText('Prefab name')
-    fireEvent.change(input, { target: { value: 'Villager' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Sign' }))
+    const input = screen.getByLabelText('Scene name')
+    fireEvent.change(input, { target: { value: 'Billboard' } })
     fireEvent.keyDown(input, { key: 'Enter' })
-    expect(getPrefabLibrary().file.prefabs.find((p) => p.id === 'npc')?.name).toBe('Villager')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Villager' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Delete prefab' }))
-    expect(getPrefabLibrary().file.prefabs.some((p) => p.id === 'npc')).toBe(false)
+    expect(scenes().find((p) => p.id === 'prefabs/sign')?.name).toBe('Billboard')
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Billboard' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete scene' }))
+    expect(scenes().some((p) => p.id === 'prefabs/sign')).toBe(false)
   })
 })

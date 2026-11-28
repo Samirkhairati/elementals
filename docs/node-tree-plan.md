@@ -370,3 +370,19 @@ Look, see below). What works like a component is stored on the Node it belongs t
   editor's subjects (`lookSubjects`, `LookPanel`), the dock layout (`entityFocus` for a selected Look), the toolbar's open
   Look, the drop shadow menu, the Scene panel's Look swap and drag, the exporter's `effectiveLook` and the migration of
   schema 7's `look` fields: a separate, larger change.
+
+## Instance nodes (scenes, phase 3)
+
+* **Instance** (`type: 'instance'`, `InstanceNode` in `shared/sceneTree.ts`, table entry `NODE_TYPES.instance`, icon `package`) is a
+  Node that stands for a whole scene file (`project/scenes/<id>.json`). It may sit where a Node may (the map root, a Node, an
+  entity) and holds **no stored children**: `scene` (the scene id), an anchor (`x`, `y`, `rotation`), `name`, `visible`,
+  `locked`, `groups`, `overrides`, `editable?` and `added?`. No schema bump: maps without instances are unchanged.
+* `shared/sceneInstance.ts` expands it (`expandInstance`, `expandTree`, cached per instance object / tree array while the scenes are
+  the same objects). The editor draws, selects and validates the **expanded** tree (`sceneIndex(nodes).nodes`; `.source` is the
+  stored tree, `.owners` / `.instances` / `.expansions` say who owns what); only the stored tree is saved. The exporter
+  flattens instances first, the game never sees one.
+* Edits of nodes an instance owns go through `routeInstanceEdits` (`editor/src/lib/instanceEdits.ts`, called by
+  `useSceneTree.commit`): the same edit runs on the stored and on the expanded tree and what it did to owned nodes is kept
+  as overrides (`setOverride`) or, for new children, as `added`.
+* Still open (a later step): the node type registry with property schemas, plugin node types, per-property revert arrows in
+  the Properties panel (`overriddenPaths` / `revertOverride` are ready), scene tabs.

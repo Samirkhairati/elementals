@@ -17,7 +17,7 @@ export interface SceneLibrary {
   /** Every scene, in the order the menus list them (files, legacy, built-in). */
   entries: SceneEntry[]
   /** The same as prefabs for the menus (an entry is a prefab-shaped record whose id is the scene id). */
-  prefabs: NodePrefab[]
+  prefabs: SceneEntry[]
   /** Bumps on every change. */
   version: number
   error: string | null
@@ -29,7 +29,7 @@ export const SCENE_LIBRARY_EVENT = 'scene-library-changed'
 let fileEntries: SceneEntry[] = []
 /** The legacy prefabs.json list; null = the project has none (the built-in ones are shown, in `builtIn`). */
 let legacy: NodePrefab[] | null = null
-let builtIn: NodePrefab[] = builtInPrefabs()
+const builtIn: NodePrefab[] = builtInPrefabs()
 let state: SceneLibrary = compute(false, 0, null)
 const listeners = new Set<() => void>()
 let loading: Promise<void> | null = null

@@ -2,6 +2,7 @@ import { MapData, TilesetData } from '@/types/editor'
 // The conversion and validation live in /shared so the editor and scripts/export-maps.mjs use the same code.
 import { collectUsedTilesetIds, convertEditorMapToTiled, serializeTiledMap } from '../../../shared/mapExport'
 import { validateEditorMap, validateTiledMap } from '../../../shared/mapSchema'
+import { currentSceneResolver } from '@/lib/sceneIndex'
 import type { EditorMap, TilesetInfo } from '../../../shared/mapTypes'
 
 function loadImageSize(dataUrl: string): Promise<{ w: number; h: number }> {
@@ -33,7 +34,7 @@ export async function buildGameMapJson(
     : mapToExportRaw
 
   // Measure the images of the tilesets the map actually uses.
-  const used = new Set(collectUsedTilesetIds(mapToExport))
+  const used = new Set(collectUsedTilesetIds(mapToExport, currentSceneResolver))
   const tilesetInfos: TilesetInfo[] = []
   for (const ts of tilesets) {
     const dim = used.has(ts.fileName) ? await loadImageSize(ts.dataUrl) : { w: 0, h: 0 }
@@ -48,12 +49,12 @@ export async function buildGameMapJson(
     }
   }
 
-  const editorCheck = validateEditorMap(mapToExport, { tilesets: tilesetInfos })
+  const editorCheck = validateEditorMap(mapToExport, { tilesets: tilesetInfos, scenes: currentSceneResolver })
   if (!editorCheck.ok) {
     return { ok: false, error: formatErrors(`The map "${mapToExport?.name}" is invalid:`, editorCheck.errors) }
   }
 
-  const tiledMap = convertEditorMapToTiled(mapToExport, tilesetInfos)
+  const tiledMap = convertEditorMapToTiled(mapToExport, tilesetInfos, currentSceneResolver)
   const tiledCheck = validateTiledMap(tiledMap)
   if (!tiledCheck.ok) {
     return { ok: false, error: formatErrors('The exported map would be invalid:', tiledCheck.errors) }
