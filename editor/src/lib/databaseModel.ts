@@ -46,7 +46,7 @@ export const DATABASE_TABLES: readonly DatabaseTable[] = [
 /** The tables of the given (enabled) plugins' collections. */
 export function pluginTables(plugins: readonly PluginManifest[]): DatabaseTable[] {
   return plugins.flatMap((p) =>
-    (p.collections ?? []).map((c) => ({ id: collectionKey(p.id, c.id), label: c.label, group: c.group ?? 'game', icon: c.icon, access: 'editable' as const, status: 'ready' as const, info: `${c.info} (${p.name} plugin)`, plugin: p.id })),
+    (p.collections ?? []).map((c) => ({ id: collectionKey(p.id, c.id), label: c.label, group: c.group ?? 'game', icon: c.icon, access: 'editable' as const, status: 'ready' as const, info: p.name ? `${c.info} (${p.name} plugin)` : c.info, plugin: p.id })),
   )
 }
 

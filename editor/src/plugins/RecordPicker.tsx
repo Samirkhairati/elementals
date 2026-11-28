@@ -3,15 +3,14 @@
 
 import React, { useMemo } from 'react'
 import { X } from 'lucide-react'
-import { INSTALLED_PLUGINS, findCollection } from '../../../shared/plugins'
 import { PickerField, type PickerItem } from '@/components/editor/events/pickers'
-import { usePluginProject } from './pluginProject'
+import { findAnyCollection, usePluginProject } from './pluginProject'
 
 function useRecordItems(collection: string) {
   const { records } = usePluginProject()
   const list = useMemo(() => records[collection] ?? [], [records, collection])
   const items = useMemo<PickerItem[]>(() => list.map((r) => ({ id: r.id, label: r.name, sub: r.id === r.name ? undefined : r.id, group: r.folder })), [list])
-  const found = findCollection(INSTALLED_PLUGINS, collection)
+  const found = findAnyCollection(collection)
   const noun = (found?.collection.singular ?? found?.collection.label ?? 'record').toLowerCase()
   return { list, items, noun, label: found?.collection.label ?? collection }
 }

@@ -52,7 +52,14 @@ const pluginsRoute = createRoute({
   component: KeptView,
 })
 
-const routeTree = rootRoute.addChildren([indexRoute, editorRoute, databaseRoute, gameSettingsRoute, pluginsRoute, assetsRoute, settingsRoute])
+const scriptsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/scripts',
+  component: KeptView,
+  validateSearch: (s: Record<string, unknown>) => ({ id: typeof s.id === 'string' ? s.id : undefined }),
+})
+
+const routeTree = rootRoute.addChildren([indexRoute, editorRoute, databaseRoute, gameSettingsRoute, pluginsRoute, scriptsRoute, assetsRoute, settingsRoute])
 const hashHistory = createHashHistory()
 
 export const router = createRouter({

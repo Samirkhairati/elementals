@@ -122,7 +122,8 @@ function ParamControl({ param, value, onChange }: { param: ShaderParam; value: n
 
 // ── the code editor ─────────────────────────────────────────────────────────────────────────────
 
-function CodeEditor({ value, onChange, onSave, area }: { value: string; onChange: (v: string) => void; onSave: () => void; area: React.RefObject<HTMLTextAreaElement | null> }) {
+/** A monospace code box with line numbers, Tab indent and Ctrl/Cmd+S (shared with the Scripts page). */
+export function CodeEditor({ value, onChange, onSave, area, label = 'Shader source' }: { value: string; onChange: (v: string) => void; onSave: () => void; area: React.RefObject<HTMLTextAreaElement | null>; label?: string }) {
   const gutter = useRef<HTMLDivElement>(null)
   const lines = value.split('\n').length
   return (
@@ -132,7 +133,7 @@ function CodeEditor({ value, onChange, onSave, area }: { value: string; onChange
       </div>
       <textarea
         ref={area}
-        aria-label="Shader source"
+        aria-label={label}
         spellCheck={false}
         wrap="off"
         value={value}

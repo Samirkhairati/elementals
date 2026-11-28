@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Search, Sparkles, Swords, ToggleLeft, X, Zap, type LucideIcon } from 'lucide-react'
+import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Search, Sparkles, Swords, Table2, ToggleLeft, X, Zap, type LucideIcon } from 'lucide-react'
 import { GROUP_LABELS, characterCounts, databaseTables, getTable, unusedGraphics, type DatabaseTable, type TableGroup } from '@/lib/databaseModel'
 import { collectionView } from '@/plugins/CollectionTable'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
@@ -18,7 +18,7 @@ import { ImportDialog } from './ImportDialog'
 import { acceptable, dropCandidates, graphicImporter, looseFiles, pickCandidates, pickFolderCandidates, tilesetImporter, type Candidate, type ImportResult, type Importer } from './importFlow'
 import type { LibraryControls, TableProps } from './shared'
 
-const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Zap, Flame, Swords, Puzzle }
+const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Zap, Flame, Swords, Puzzle, Scroll, Table2 }
 
 export interface DatabaseSearch {
   table?: string
@@ -82,7 +82,7 @@ export function DatabasePage() {
   const [query, setQuery] = useState('')
   const [mode, setMode] = useViewMode(search.table ?? 'graphics')
   const plugins = usePluginProject()
-  const tables = useMemo(() => databaseTables(enabledManifests(plugins.project)), [plugins.project])
+  const tables = useMemo(() => databaseTables(enabledManifests(plugins.project, plugins.resourceManifests)), [plugins.project, plugins.resourceManifests])
   const table = getTable(search.table, tables) ?? getTable('graphics', tables)!
   const view = viewFor(table)
   const selected = search.id ?? ''

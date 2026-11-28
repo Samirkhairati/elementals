@@ -603,6 +603,8 @@ export interface ValidationContext {
   enabledPlugins?: readonly string[];
   /** Record ids of each plugin collection (`<pluginId>.<collectionId>`), for `record` fields. A missing collection is not checked. */
   recordIds?: Record<string, readonly string[]>;
+  /** Ids of the project's scripts. With it, a Script component or a script graph node whose script is gone is reported (`missing-script`). */
+  scriptIds?: readonly string[];
 }
 
 export interface CommandIssue {

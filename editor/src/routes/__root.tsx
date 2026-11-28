@@ -10,6 +10,8 @@ import { DatabasePage } from '@/components/editor/database/DatabasePage'
 import { SettingsPage } from '@/routes/settings'
 import { GameSettingsPage } from '@/routes/game-settings'
 import { PluginsPage } from '@/routes/plugins'
+import { ScriptsPage } from '@/components/editor/scripts/ScriptsPage'
+import { loadScriptProject } from '@/scripts/scriptProject'
 import { rememberViewSearch } from '@/lib/viewMemory'
 import { ViewActiveContext } from '@/lib/viewActive'
 
@@ -26,6 +28,7 @@ const KEPT_VIEWS: Record<string, ComponentType> = {
   '/database': DatabasePage,
   '/game-settings': GameSettingsPage,
   '/plugins': PluginsPage,
+  '/scripts': ScriptsPage,
   '/settings': SettingsPage,
 }
 
@@ -76,6 +79,11 @@ function KeptViews() {
 export function RootComponent() {
   const mode = useThemeStore(state => state.mode)
   const accentColor = useThemeStore(state => state.accentColor)
+
+  // The scripts' graph nodes, conditions and resource tables reach the palette, the condition menu and the Database from the start.
+  useEffect(() => {
+    void loadScriptProject()
+  }, [])
 
   useEffect(() => {
     if (mode === 'dark') {
