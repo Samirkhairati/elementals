@@ -237,7 +237,7 @@
         0,
         0,
         0,
-        0,
+        112,
         0,
         0,
         112,
@@ -844,6 +844,72 @@
                       "y": 16,
                       "free": false,
                       "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c63f1195-225c-4340-9847-70f333032012",
+      "name": "To the Scene Workshop",
+      "x": 112,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 112,
+          "y": 288,
+          "depth": 20
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "c53d57d6-94c9-46b1-a716-a6ee1ed87b02",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e4c6027c-e3a5-425d-b026-13eee5622d91",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ae960d6c-42b9-498d-861b-34096d32b867"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ae960d6c-42b9-498d-861b-34096d32b867",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-scenes",
+                      "x": 13,
+                      "y": 12,
+                      "free": false,
+                      "facing": "up",
                       "fade": true
                     },
                     "out": {},

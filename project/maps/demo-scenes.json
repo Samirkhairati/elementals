@@ -1,0 +1,4224 @@
+{
+  "name": "Scene Workshop",
+  "width": 26,
+  "height": 16,
+  "schemaVersion": 12,
+  "nodes": [
+    {
+      "id": "10feaea3-2909-4b47-bb1b-42f365dc79bd",
+      "type": "group",
+      "name": "Ground",
+      "children": [
+        {
+          "id": "063ba3d6-98af-4b13-a3a3-48e2eda1eb4e",
+          "type": "tile",
+          "name": "ground",
+          "data": {
+            "0": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "1": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "2": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "3": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "4": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "5": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "6": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "7": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "8": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "9": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "10": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "11": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "12": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "13": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "14": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "15": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "16": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "17": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "18": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "19": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "20": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "21": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "22": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "23": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "24": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "25": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "26": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "27": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "28": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "29": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "30": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "31": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "32": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "33": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "34": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "35": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "36": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "37": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "38": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "39": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "40": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "41": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "42": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "43": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "44": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "45": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "46": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "47": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "48": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "49": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "50": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "51": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "52": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "53": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "54": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "55": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "56": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "57": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "58": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "59": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "60": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "61": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "62": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "63": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "64": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "65": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "66": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "67": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "68": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "69": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "70": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "71": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "72": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "73": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "74": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "75": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "76": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "77": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "78": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "79": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "80": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "81": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "82": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "83": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "84": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "85": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "86": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "87": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "88": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "89": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "90": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "91": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "92": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "93": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "94": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "95": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "96": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "97": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "98": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "99": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "100": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "101": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "102": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "103": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "104": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "105": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "106": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "107": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "108": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "109": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "110": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "111": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "112": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "113": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "114": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "115": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "116": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "117": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "118": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "119": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "120": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "121": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "122": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "123": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "124": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "125": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "126": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "127": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "128": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "129": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "130": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "131": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "132": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "133": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "134": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "135": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "136": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "137": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "138": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "139": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "140": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "141": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "142": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "143": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "144": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "145": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "146": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "147": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "148": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "149": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "150": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "151": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "152": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "153": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "154": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "155": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "156": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "157": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "158": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "159": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "160": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "161": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "162": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "163": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "164": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "165": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "166": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "167": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "168": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "169": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "170": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "171": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "172": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "173": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "174": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "175": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "176": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "177": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "178": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "179": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "180": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "181": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "182": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "183": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "184": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "185": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "186": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "187": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "188": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "189": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "190": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "191": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "192": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "193": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "194": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "195": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "196": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "197": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "198": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "199": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "200": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "201": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "202": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "203": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "204": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "205": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "206": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "207": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "208": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "209": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "210": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "211": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "212": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "213": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "214": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "215": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "216": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "217": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "218": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "219": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "220": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "221": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "222": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "223": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "224": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "225": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "226": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "227": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "228": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "229": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "230": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "231": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "232": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "233": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "234": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "235": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "236": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "237": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "238": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "239": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "240": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "241": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "242": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "243": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "244": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "245": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "246": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "247": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "248": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "249": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "250": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "251": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "252": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "253": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "254": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "255": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "256": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "257": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "258": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "259": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "260": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "261": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "262": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "263": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "264": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "265": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "266": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "267": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "268": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "269": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "270": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "271": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "272": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "273": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "274": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "275": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "276": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "277": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "278": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "279": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "280": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "281": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "282": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "283": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "284": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "285": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "286": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "287": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "288": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "289": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "290": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "291": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "292": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "293": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "294": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "295": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "296": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "297": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "298": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "299": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "300": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "301": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "302": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "303": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "304": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "305": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "306": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "307": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "308": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "309": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "310": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "311": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "312": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "313": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "314": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "315": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "316": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "317": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "318": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "319": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "320": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "321": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "322": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "323": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "324": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "325": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "326": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "327": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "328": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "329": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "330": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "331": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "332": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "333": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "334": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "335": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "336": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "337": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "338": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "339": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "340": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "341": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "342": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "343": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "344": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "345": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "346": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "347": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "348": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "349": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "350": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "351": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "352": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "353": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "354": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "355": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "356": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "357": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "358": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "359": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "360": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "361": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "362": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "363": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "364": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "365": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "366": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "367": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "368": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "369": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "370": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "371": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "372": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "373": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "374": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "375": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "376": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "377": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "378": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "379": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "380": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "381": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "382": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "383": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "384": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "385": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "386": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "387": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "388": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "389": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "390": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "391": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "392": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "393": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "394": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "395": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "396": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "397": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "398": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "399": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "400": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "401": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "402": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "403": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "404": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "405": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "406": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "407": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "408": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "409": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "410": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "411": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "412": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "413": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "414": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            },
+            "415": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 1
+            }
+          }
+        },
+        {
+          "id": "b21497b0-8963-4dcc-bfa4-02a66a1cc5f4",
+          "type": "tile",
+          "name": "sand",
+          "data": {
+            "235": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "236": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "237": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "238": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "239": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "240": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "241": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "242": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "243": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "244": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "245": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "246": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "247": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "248": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "249": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "250": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "251": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "252": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "253": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "254": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "255": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "256": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "257": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "258": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "273": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "299": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "325": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "351": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            },
+            "377": {
+              "tilesetId": "outside.png",
+              "x": 6,
+              "y": 0
+            }
+          }
+        },
+        {
+          "id": "0fce83df-99dc-4e19-9b12-143578df880c",
+          "type": "tile",
+          "name": "mats",
+          "data": {
+            "377": {
+              "tilesetId": "outside.png",
+              "x": 7,
+              "y": 0
+            }
+          }
+        },
+        {
+          "id": "b6d63a75-b9f2-4545-9915-7291bcb7fd2d",
+          "type": "tile",
+          "name": "stones",
+          "data": {
+            "0": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "1": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "2": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "3": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "4": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "5": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "6": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "7": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "8": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "9": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "10": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "11": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "12": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "13": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "14": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "15": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "16": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "17": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "18": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "19": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "20": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "21": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "22": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "23": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "24": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "25": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "26": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "51": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "52": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "77": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "78": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "103": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "104": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "129": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "130": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "155": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "156": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "181": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "182": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "207": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "208": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "233": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "234": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "259": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "260": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "285": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "286": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "311": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "312": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "337": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "338": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "363": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "364": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "389": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "390": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "391": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "392": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "393": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "394": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "395": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "396": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "397": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "398": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "399": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "400": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "401": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "402": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "403": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "404": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "405": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "406": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "407": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "408": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "409": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "410": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "411": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "412": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "413": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "414": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            },
+            "415": {
+              "tilesetId": "outside.png",
+              "x": 0,
+              "y": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "3317465e-f47f-4f7d-a765-c56b5903b60f",
+      "type": "group",
+      "name": "Stations",
+      "ySort": true,
+      "children": [
+        {
+          "id": "c90ef081-bdfc-4b2a-9aef-67c27c190fbb",
+          "type": "entity",
+          "name": "Sign: Scene Workshop",
+          "x": 400,
+          "y": 384,
+          "components": {
+            "Transform": {
+              "x": 400,
+              "y": 384,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "4957ec1b-edda-4240-a8f3-9f973a39e1eb",
+                  "name": "Read",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "3bb22ab9-3148-402c-9945-0615609b246a",
+                        "type": "onInteract",
+                        "params": {
+                          "area": "",
+                          "range": 1,
+                          "mustFace": false,
+                          "side": "",
+                          "face": false,
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "d523a6d1-7b3e-425f-a7d8-aecd3feac44c"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "d523a6d1-7b3e-425f-a7d8-aecd3feac44c",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Scene Workshop",
+                          "text": "Welcome to the Scene Workshop! Every character here is placed from a scene (project/scenes/demo): copies with overrides, an inherited scene, a nested instance, editable children and a plugin component."
+                        },
+                        "out": {
+                          "next": "62edcd04-d7b4-4ab7-9abd-7c3fe20e4615"
+                        },
+                        "x": 280,
+                        "y": 0
+                      },
+                      {
+                        "id": "62edcd04-d7b4-4ab7-9abd-7c3fe20e4615",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Scene Workshop",
+                          "text": "Read the sign by each station. The scenes open in their own tab from the Scenes list in the Maps panel. The mat at the bottom takes you back to the Pokécentre."
+                        },
+                        "out": {},
+                        "x": 560,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "c90ef081-bdfc-4b2a-9aef-67c27c190fbb:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "objects/sign",
+                "facing": "down",
+                "animation": "",
+                "animSpeed": 1,
+                "frame": 0,
+                "offsetX": 0,
+                "offsetY": 0,
+                "scale": 1,
+                "flipX": false,
+                "tint": "",
+                "opacity": 1
+              }
+            },
+            {
+              "id": "c90ef081-bdfc-4b2a-9aef-67c27c190fbb:body",
+              "type": "body",
+              "name": "StaticBody",
+              "children": [
+                {
+                  "id": "c90ef081-bdfc-4b2a-9aef-67c27c190fbb:body-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "c90ef081-bdfc-4b2a-9aef-67c27c190fbb:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "c90ef081-bdfc-4b2a-9aef-67c27c190fbb:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6aac38fe-0b93-41a4-81ab-55653807c313",
+          "type": "entity",
+          "name": "Way out",
+          "x": 432,
+          "y": 480,
+          "components": {
+            "Transform": {
+              "x": 432,
+              "y": 480,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "46ea1910-7259-44f0-bd1a-94d54eee2052",
+                  "name": "Leave",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "bc73dd56-4888-4929-a2b9-657fe196dfd2",
+                        "type": "onEnter",
+                        "params": {
+                          "area": "",
+                          "who": "player",
+                          "group": "",
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "7e5711a9-ee46-4c55-ae33-f19bb11b720e"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "7e5711a9-ee46-4c55-ae33-f19bb11b720e",
+                        "type": "warp",
+                        "params": {
+                          "map": "pokecentre",
+                          "x": 3,
+                          "y": 7,
+                          "free": false,
+                          "facing": "down",
+                          "fade": true
+                        },
+                        "out": {},
+                        "x": 280,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "6aac38fe-0b93-41a4-81ab-55653807c313:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "6aac38fe-0b93-41a4-81ab-55653807c313:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ccd677bf-0866-44a7-8eb4-f0ec48179449",
+          "type": "entity",
+          "name": "Sign: Many copies",
+          "x": 80,
+          "y": 128,
+          "components": {
+            "Transform": {
+              "x": 80,
+              "y": 128,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "0f71ef1e-b307-4cc9-8787-5cc19ce9fa9f",
+                  "name": "Read",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "413e0ce5-796c-4ad5-8f8e-98ab427deaee",
+                        "type": "onInteract",
+                        "params": {
+                          "area": "",
+                          "range": 1,
+                          "mustFace": false,
+                          "side": "",
+                          "face": false,
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "7a03e5ea-d5dd-4157-886b-377aad1d21a6"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "7a03e5ea-d5dd-4157-886b-377aad1d21a6",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Many copies",
+                          "text": "Each villager here is an Instance node of the scene demo/villager: it stores only where it stands and what it changes."
+                        },
+                        "out": {
+                          "next": "7a7b90d0-b869-443e-b4e8-00c2919323bf"
+                        },
+                        "x": 280,
+                        "y": 0
+                      },
+                      {
+                        "id": "7a7b90d0-b869-443e-b4e8-00c2919323bf",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Many copies",
+                          "text": "Mira (the green one) has overrides: her name, picture and line. Select her: the changed fields have a revert arrow, and the Scene panel marks her \"changed\"."
+                        },
+                        "out": {},
+                        "x": 560,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "ccd677bf-0866-44a7-8eb4-f0ec48179449:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "objects/sign",
+                "facing": "down",
+                "animation": "",
+                "animSpeed": 1,
+                "frame": 0,
+                "offsetX": 0,
+                "offsetY": 0,
+                "scale": 1,
+                "flipX": false,
+                "tint": "",
+                "opacity": 1
+              }
+            },
+            {
+              "id": "ccd677bf-0866-44a7-8eb4-f0ec48179449:body",
+              "type": "body",
+              "name": "StaticBody",
+              "children": [
+                {
+                  "id": "ccd677bf-0866-44a7-8eb4-f0ec48179449:body-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ccd677bf-0866-44a7-8eb4-f0ec48179449:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "ccd677bf-0866-44a7-8eb4-f0ec48179449:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4e4293ee-abd4-4bb3-b7ef-b118cdc710b6",
+          "type": "instance",
+          "name": "Villager",
+          "scene": "demo/villager",
+          "x": 144,
+          "y": 160
+        },
+        {
+          "id": "aae0bec1-e2ad-4794-b921-bb2b3fe3d807",
+          "type": "instance",
+          "name": "Villager",
+          "scene": "demo/villager",
+          "x": 208,
+          "y": 224
+        },
+        {
+          "id": "23beb7ae-0652-486f-9e4c-15de4332a241",
+          "type": "instance",
+          "name": "Mira",
+          "scene": "demo/villager",
+          "x": 112,
+          "y": 256,
+          "overrides": {
+            "bdb5c374-ab40-4900-8b36-b65b438e14a5": {
+              "components": {
+                "Event": {
+                  "states": [
+                    {
+                      "id": "7208ec49-b1dc-4866-a2a3-7874164c2733",
+                      "name": "Talk",
+                      "conditions": [],
+                      "graph": {
+                        "nodes": [
+                          {
+                            "id": "1f20bc6c-7b48-4671-a94a-132f30769ded",
+                            "type": "onInteract",
+                            "params": {
+                              "area": "",
+                              "range": 1,
+                              "mustFace": false,
+                              "side": "",
+                              "face": true,
+                              "blocks": true,
+                              "priority": 0
+                            },
+                            "out": {
+                              "next": "0437ca70-7ba0-44f4-a4b3-e70c135afd45"
+                            },
+                            "x": 0,
+                            "y": 0
+                          },
+                          {
+                            "id": "0437ca70-7ba0-44f4-a4b3-e70c135afd45",
+                            "type": "showText",
+                            "params": {
+                              "speaker": "Mira",
+                              "text": "I am Mira: the same scene as the others, but my name, picture and this line are overrides kept on the map. Revert them and I'm a plain villager again."
+                            },
+                            "out": {},
+                            "x": 280,
+                            "y": 0
+                          }
+                        ],
+                        "frames": []
+                      },
+                      "solid": null,
+                      "appearance": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "bdb5c374-ab40-4900-8b36-b65b438e14a5:sprite": {
+              "props": {
+                "asset": "characters/npc-green"
+              }
+            }
+          }
+        },
+        {
+          "id": "b2fe04ab-a41d-4f4e-b871-3ebbdef4202d",
+          "type": "entity",
+          "name": "Sign: Inherited scene",
+          "x": 304,
+          "y": 128,
+          "components": {
+            "Transform": {
+              "x": 304,
+              "y": 128,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "273dc5bc-d43a-4bf0-b48b-a1419c53d069",
+                  "name": "Read",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "797f8c25-f6c6-4e73-8b66-28ad02d53601",
+                        "type": "onInteract",
+                        "params": {
+                          "area": "",
+                          "range": 1,
+                          "mustFace": false,
+                          "side": "",
+                          "face": false,
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "b89dfe56-8435-425f-b92b-8940b5f263fc"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "b89dfe56-8435-425f-b92b-8940b5f263fc",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Inherited scene",
+                          "text": "The guards are instances of demo/guard, a scene made with New Inherited Scene… on demo/villager (right-click a scene in the Scenes list)."
+                        },
+                        "out": {
+                          "next": "52df2257-f5ba-4c0e-8f70-2156558420f5"
+                        },
+                        "x": 280,
+                        "y": 0
+                      },
+                      {
+                        "id": "52df2257-f5ba-4c0e-8f70-2156558420f5",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Inherited scene",
+                          "text": "Its root is an Instance of demo/villager with overrides: red, standing still, a Sight and its own event. Walk into their view."
+                        },
+                        "out": {},
+                        "x": 560,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "b2fe04ab-a41d-4f4e-b871-3ebbdef4202d:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "objects/sign",
+                "facing": "down",
+                "animation": "",
+                "animSpeed": 1,
+                "frame": 0,
+                "offsetX": 0,
+                "offsetY": 0,
+                "scale": 1,
+                "flipX": false,
+                "tint": "",
+                "opacity": 1
+              }
+            },
+            {
+              "id": "b2fe04ab-a41d-4f4e-b871-3ebbdef4202d:body",
+              "type": "body",
+              "name": "StaticBody",
+              "children": [
+                {
+                  "id": "b2fe04ab-a41d-4f4e-b871-3ebbdef4202d:body-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "b2fe04ab-a41d-4f4e-b871-3ebbdef4202d:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "b2fe04ab-a41d-4f4e-b871-3ebbdef4202d:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "644fa422-c94e-49e1-a2f5-df0c78cf2403",
+          "type": "instance",
+          "name": "Guard",
+          "scene": "demo/guard",
+          "x": 368,
+          "y": 128
+        },
+        {
+          "id": "b6d5f1d9-f506-4f81-bc6b-fcc58345b660",
+          "type": "instance",
+          "name": "Guard",
+          "scene": "demo/guard",
+          "x": 464,
+          "y": 128
+        },
+        {
+          "id": "e3f1d066-2bc1-427f-9ac2-2a4c650d572a",
+          "type": "entity",
+          "name": "Sign: Nested instance",
+          "x": 592,
+          "y": 128,
+          "components": {
+            "Transform": {
+              "x": 592,
+              "y": 128,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "94d9d55d-b037-499c-ad1a-a3033bc47283",
+                  "name": "Read",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "95e1a0d0-06d1-43da-8fb4-5d7b8352c9e1",
+                        "type": "onInteract",
+                        "params": {
+                          "area": "",
+                          "range": 1,
+                          "mustFace": false,
+                          "side": "",
+                          "face": false,
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "fb0d21c5-b2e5-4c68-899f-d97a2a62081e"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "fb0d21c5-b2e5-4c68-899f-d97a2a62081e",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Nested instance",
+                          "text": "The camp is an Instance of demo/camp, a scene that itself holds an Instance of demo/villager (the camper). Scenes can be placed inside scenes."
+                        },
+                        "out": {},
+                        "x": 280,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "e3f1d066-2bc1-427f-9ac2-2a4c650d572a:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "objects/sign",
+                "facing": "down",
+                "animation": "",
+                "animSpeed": 1,
+                "frame": 0,
+                "offsetX": 0,
+                "offsetY": 0,
+                "scale": 1,
+                "flipX": false,
+                "tint": "",
+                "opacity": 1
+              }
+            },
+            {
+              "id": "e3f1d066-2bc1-427f-9ac2-2a4c650d572a:body",
+              "type": "body",
+              "name": "StaticBody",
+              "children": [
+                {
+                  "id": "e3f1d066-2bc1-427f-9ac2-2a4c650d572a:body-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "e3f1d066-2bc1-427f-9ac2-2a4c650d572a:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "e3f1d066-2bc1-427f-9ac2-2a4c650d572a:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "9fd7300f-242b-4d2a-b413-27cb18437e42",
+          "type": "instance",
+          "name": "Camp",
+          "scene": "demo/camp",
+          "x": 688,
+          "y": 160
+        },
+        {
+          "id": "49b0745f-e1fa-4d3a-ba1d-a9dd1e35a796",
+          "type": "entity",
+          "name": "Sign: Editable children",
+          "x": 592,
+          "y": 320,
+          "components": {
+            "Transform": {
+              "x": 592,
+              "y": 320,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "42f013b5-3919-48b4-8e1b-2bc46f3cf559",
+                  "name": "Read",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "118f31a5-50ff-44a5-bf9e-2f87fe0153ba",
+                        "type": "onInteract",
+                        "params": {
+                          "area": "",
+                          "range": 1,
+                          "mustFace": false,
+                          "side": "",
+                          "face": false,
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "c09250a3-0b75-40f1-8c1f-d737a7e17159"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "c09250a3-0b75-40f1-8c1f-d737a7e17159",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Editable children",
+                          "text": "This camp has Editable Children on (right-click it in the Scene panel): its chest and camper show in the Scene panel and can be changed here. Each change is an override of that inner node."
+                        },
+                        "out": {
+                          "next": "30b6519c-63b3-4b7b-967d-259702ec5d2c"
+                        },
+                        "x": 280,
+                        "y": 0
+                      },
+                      {
+                        "id": "30b6519c-63b3-4b7b-967d-259702ec5d2c",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Editable children",
+                          "text": "Its camper is green and its chest says something else; the camp above is untouched."
+                        },
+                        "out": {},
+                        "x": 560,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "49b0745f-e1fa-4d3a-ba1d-a9dd1e35a796:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "objects/sign",
+                "facing": "down",
+                "animation": "",
+                "animSpeed": 1,
+                "frame": 0,
+                "offsetX": 0,
+                "offsetY": 0,
+                "scale": 1,
+                "flipX": false,
+                "tint": "",
+                "opacity": 1
+              }
+            },
+            {
+              "id": "49b0745f-e1fa-4d3a-ba1d-a9dd1e35a796:body",
+              "type": "body",
+              "name": "StaticBody",
+              "children": [
+                {
+                  "id": "49b0745f-e1fa-4d3a-ba1d-a9dd1e35a796:body-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "49b0745f-e1fa-4d3a-ba1d-a9dd1e35a796:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "49b0745f-e1fa-4d3a-ba1d-a9dd1e35a796:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5793916a-bbb6-44c2-badb-fcd1b369894a",
+          "type": "instance",
+          "name": "Camp (edited)",
+          "scene": "demo/camp",
+          "x": 688,
+          "y": 352,
+          "editable": true,
+          "overrides": {
+            "e8590261-4914-46f7-a9d1-11d929280e85": {
+              "components": {
+                "Event": {
+                  "states": [
+                    {
+                      "id": "db59dd29-e5b6-4b92-a7c4-22a05335fa1a",
+                      "name": "Talk",
+                      "conditions": [],
+                      "graph": {
+                        "nodes": [
+                          {
+                            "id": "9c1e0c42-3518-4f56-a044-79649d4143e2",
+                            "type": "onInteract",
+                            "params": {
+                              "area": "",
+                              "range": 1,
+                              "mustFace": false,
+                              "side": "",
+                              "face": true,
+                              "blocks": true,
+                              "priority": 0
+                            },
+                            "out": {
+                              "next": "1ba59fb0-5c51-4304-8601-3b8012a95c39"
+                            },
+                            "x": 0,
+                            "y": 0
+                          },
+                          {
+                            "id": "1ba59fb0-5c51-4304-8601-3b8012a95c39",
+                            "type": "showText",
+                            "params": {
+                              "speaker": "Camp chest",
+                              "text": "This chest belongs to the camp with Editable Children: its line is an override stored on the map, the scene demo/camp is unchanged."
+                            },
+                            "out": {},
+                            "x": 280,
+                            "y": 0
+                          }
+                        ],
+                        "frames": []
+                      },
+                      "solid": null,
+                      "appearance": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "97d8e8e7-de69-422a-8bf7-aecb453144cf/bdb5c374-ab40-4900-8b36-b65b438e14a5:sprite": {
+              "props": {
+                "asset": "characters/npc-green"
+              }
+            }
+          }
+        },
+        {
+          "id": "c00b1629-1cf3-4345-9f43-20110997f13d",
+          "type": "entity",
+          "name": "Sign: Plugin component",
+          "x": 80,
+          "y": 352,
+          "components": {
+            "Transform": {
+              "x": 80,
+              "y": 352,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "6ce9c2bb-6a40-4d69-8dfb-73eada7e6047",
+                  "name": "Read",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "045c5aa8-9f3a-41f1-8e87-3e7c893a0eae",
+                        "type": "onInteract",
+                        "params": {
+                          "area": "",
+                          "range": 1,
+                          "mustFace": false,
+                          "side": "",
+                          "face": false,
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "22687674-2f0e-4b3b-8d5e-aad30a6dda60"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "22687674-2f0e-4b3b-8d5e-aad30a6dda60",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Plugin component",
+                          "text": "This guard has the Creatures plugin's Trainer Team component, added on the map as an override (Properties > Add component > Trainer Team)."
+                        },
+                        "out": {
+                          "next": "7d9952e6-80c1-4b8a-a051-f9c9b9e409c9"
+                        },
+                        "x": 280,
+                        "y": 0
+                      },
+                      {
+                        "id": "7d9952e6-80c1-4b8a-a051-f9c9b9e409c9",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "Plugin component",
+                          "text": "Plugin components sit among the entity's components like Sight or Event, not as nodes. Start Battle (planned) battles the team listed there."
+                        },
+                        "out": {},
+                        "x": 560,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "c00b1629-1cf3-4345-9f43-20110997f13d:sprite",
+              "type": "animatedSprite",
+              "name": "AnimatedSprite",
+              "props": {
+                "asset": "objects/sign",
+                "facing": "down",
+                "animation": "",
+                "animSpeed": 1,
+                "frame": 0,
+                "offsetX": 0,
+                "offsetY": 0,
+                "scale": 1,
+                "flipX": false,
+                "tint": "",
+                "opacity": 1
+              }
+            },
+            {
+              "id": "c00b1629-1cf3-4345-9f43-20110997f13d:body",
+              "type": "body",
+              "name": "StaticBody",
+              "children": [
+                {
+                  "id": "c00b1629-1cf3-4345-9f43-20110997f13d:body-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "c00b1629-1cf3-4345-9f43-20110997f13d:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "c00b1629-1cf3-4345-9f43-20110997f13d:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "992b2672-4d9b-4659-97d2-0efaa43e19f7",
+          "type": "instance",
+          "name": "Guard trainer",
+          "scene": "demo/guard",
+          "x": 176,
+          "y": 384,
+          "overrides": {
+            "6d53d3bc-30fa-4ceb-b209-de55997ae799": {
+              "components": {
+                "creatures.trainerTeam": {
+                  "trainer": "",
+                  "team": []
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2f4e1420-90be-4002-9afc-eca80cc0c257",
+      "type": "collision",
+      "name": "collision",
+      "data": {
+        "0": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "1": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "2": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "3": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "4": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "5": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "6": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "7": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "8": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "9": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "10": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "11": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "12": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "13": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "14": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "15": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "16": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "17": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "18": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "19": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "20": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "21": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "22": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "23": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "24": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "25": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "26": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "51": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "52": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "77": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "78": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "103": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "104": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "129": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "130": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "155": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "156": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "181": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "182": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "207": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "208": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "233": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "234": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "259": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "260": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "285": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "286": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "311": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "312": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "337": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "338": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "363": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "364": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "389": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "390": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "391": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "392": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "393": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "394": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "395": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "396": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "397": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "398": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "399": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "400": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "401": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "402": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "403": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "404": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "405": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "406": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "407": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "408": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "409": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "410": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "411": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "412": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "413": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "414": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        },
+        "415": {
+          "tilesetId": "__collision__",
+          "x": 0,
+          "y": 0,
+          "group": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8"
+        }
+      },
+      "children": [
+        {
+          "id": "8865d6ea-f04c-4f1f-8e72-c39cdf2fb6e8",
+          "type": "collisionTiles",
+          "name": "Tiles"
+        }
+      ]
+    }
+  ]
+}

@@ -23,6 +23,7 @@
     "demo:gallery": "node scripts/demos/trigger-gallery.mjs",
     "demo:behaviours": "node scripts/demos/behaviours.mjs",
     "demo:scripts": "node scripts/demos/scripts.mjs",
+    "demo:scenes": "node scripts/demos/scenes.mjs",
     "assets:sync": "node scripts/sync-assets.mjs --write",
     "assets:check": "node scripts/sync-assets.mjs --check",
     "assets:migrate": "node scripts/migrate-characters.mjs",

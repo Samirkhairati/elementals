@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "bdb5c374-ab40-4900-8b36-b65b438e14a5",
+    "type": "entity",
+    "name": "Villager",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20
+      },
+      "Movement": {
+        "controller": "wander",
+        "speed": 80,
+        "canRun": true,
+        "wanderRadius": 2,
+        "wanderInterval": 4000,
+        "pathMode": "loop",
+        "pathWait": 1000,
+        "platformAuto": true,
+        "opensTiles": true,
+        "followTarget": "",
+        "followDistance": 1,
+        "path": []
+      },
+      "Event": {
+        "states": [
+          {
+            "id": "4e44b8ac-d53c-4c8f-a8b5-70f27e48b466",
+            "name": "Talk",
+            "conditions": [],
+            "graph": {
+              "nodes": [
+                {
+                  "id": "43f42ae6-a0ed-4f35-b475-6319dfea9a0f",
+                  "type": "onInteract",
+                  "params": {
+                    "area": "",
+                    "range": 1,
+                    "mustFace": false,
+                    "side": "",
+                    "face": true,
+                    "blocks": true,
+                    "priority": 0
+                  },
+                  "out": {
+                    "next": "2ad23ec6-b565-4828-b5c3-64f245fc551b"
+                  },
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "id": "2ad23ec6-b565-4828-b5c3-64f245fc551b",
+                  "type": "showText",
+                  "params": {
+                    "speaker": "Villager",
+                    "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (Maps panel) and change me: every villager here changes with me."
+                  },
+                  "out": {},
+                  "x": 280,
+                  "y": 0
+                }
+              ],
+              "frames": []
+            },
+            "solid": null,
+            "appearance": {}
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "bdb5c374-ab40-4900-8b36-b65b438e14a5:sprite",
+        "type": "animatedSprite",
+        "name": "AnimatedSprite",
+        "props": {
+          "asset": "characters/npc-blue",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1
+        }
+      },
+      {
+        "id": "bdb5c374-ab40-4900-8b36-b65b438e14a5:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "bdb5c374-ab40-4900-8b36-b65b438e14a5:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 32,
+              "height": 32,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "bdb5c374-ab40-4900-8b36-b65b438e14a5:area",
+        "type": "area",
+        "name": "Area",
+        "children": [
+          {
+            "id": "bdb5c374-ab40-4900-8b36-b65b438e14a5:area-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 32,
+              "height": 32,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "groups": [
+      "npc",
+      "villagers"
+    ]
+  },
+  "description": "A wandering villager who talks (Scene Workshop demo)",
+  "icon": "user"
+}

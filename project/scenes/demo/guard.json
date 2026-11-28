@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "6d53d3bc-30fa-4ceb-b209-de55997ae799",
+    "type": "instance",
+    "name": "Guard",
+    "scene": "demo/villager",
+    "x": 0,
+    "y": 0,
+    "overrides": {
+      "bdb5c374-ab40-4900-8b36-b65b438e14a5": {
+        "components": {
+          "Movement": {
+            "controller": "none"
+          },
+          "Sight": {
+            "range": 3,
+            "width": 1,
+            "spread": 0,
+            "offsetX": 0,
+            "offsetY": -16,
+            "directions": [
+              "front"
+            ],
+            "facing": "own",
+            "blockedBy": "walls and bodies",
+            "who": "player",
+            "group": ""
+          },
+          "Event": {
+            "states": [
+              {
+                "id": "49109d9b-e82e-4a76-836d-3478fc98f227",
+                "name": "Watch",
+                "conditions": [],
+                "graph": {
+                  "nodes": [
+                    {
+                      "id": "78373b39-158f-47d1-aaee-2ac775e5ea2b",
+                      "type": "onSpotted",
+                      "params": {
+                        "when": "spotted",
+                        "blocks": true,
+                        "priority": 0
+                      },
+                      "out": {
+                        "next": "1ca37d6b-2543-4faa-a227-58744abae14b"
+                      },
+                      "x": 0,
+                      "y": 0
+                    },
+                    {
+                      "id": "1ca37d6b-2543-4faa-a227-58744abae14b",
+                      "type": "emote",
+                      "params": {
+                        "target": "self",
+                        "emote": "!",
+                        "text": "",
+                        "ms": 800,
+                        "wait": true
+                      },
+                      "out": {
+                        "next": "76504cf2-f3aa-41ac-8ab0-b32811231340"
+                      },
+                      "x": 280,
+                      "y": 0
+                    },
+                    {
+                      "id": "76504cf2-f3aa-41ac-8ab0-b32811231340",
+                      "type": "showText",
+                      "params": {
+                        "speaker": "Guard",
+                        "text": "Halt! I am demo/guard, an inherited scene: an Instance of demo/villager that only stores what it changes (red, standing still, Sight, this event)."
+                      },
+                      "out": {},
+                      "x": 560,
+                      "y": 0
+                    },
+                    {
+                      "id": "762bafe8-57bc-49e6-a2e1-682a04bb4978",
+                      "type": "onInteract",
+                      "params": {
+                        "area": "",
+                        "range": 1,
+                        "mustFace": false,
+                        "side": "",
+                        "face": true,
+                        "blocks": true,
+                        "priority": 0
+                      },
+                      "out": {
+                        "next": "607bb78f-7af8-4911-8d4f-d40b963aa30c"
+                      },
+                      "x": 0,
+                      "y": 180
+                    },
+                    {
+                      "id": "607bb78f-7af8-4911-8d4f-d40b963aa30c",
+                      "type": "showText",
+                      "params": {
+                        "speaker": "Guard",
+                        "text": "Everything else comes from demo/villager: change the villager scene and I change too."
+                      },
+                      "out": {},
+                      "x": 280,
+                      "y": 180
+                    }
+                  ],
+                  "frames": []
+                },
+                "solid": null,
+                "appearance": {}
+              }
+            ]
+          }
+        }
+      },
+      "bdb5c374-ab40-4900-8b36-b65b438e14a5:sprite": {
+        "props": {
+          "asset": "characters/npc-red",
+          "facing": "down"
+        }
+      }
+    }
+  },
+  "description": "A guard: inherits demo/villager (Scene Workshop demo)",
+  "icon": "shield"
+}
