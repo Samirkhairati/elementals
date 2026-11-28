@@ -1,0 +1,71 @@
+# Scripting v2, scenes as maps, camera and player scene
+
+The work asked for on 2026-11-29: close the gaps of phase 4 (scripts), make the scripting system scalable, let maps and scenes meet,
+add a Camera node and make the player a scene. Every item has tests and a demo. This file is the checklist; tick items as they land
+(commit hash after the item).
+
+Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
+
+## A. Fixes
+
+* [ ] A1 Built-in signals reach scripts: a script's `connect('body_entered', ...)` counts as listening (TriggerSystem
+  `listenedSignals` also asks the runtime for the names scripts listen to).
+* [ ] A2 A save system: `game/src/core/saveGame.ts` collects the map, the player, game flags, appearance, plugins and scripts into one
+  JSON snapshot (slots in localStorage); commands **Save Game** / **Load Game**; scripts get `save()` / `load(data)` (node scripts by
+  node id, autoloads by name) and `game.save(slot)` / `game.load(slot)`.
+* [ ] A3 Typed, named Call Script arguments: a method may declare `params` (FieldDefs) next to its function
+  (`methods: { goTo: { params: [...], run(p) {...} } }`); Call Script shows a field per param and stores `values: { floor: 2 }`; the game
+  cleans values by the declaration; the positional `args` list stays for plain functions and old graphs.
+* [ ] A4 Validation: Call Script names a method the target's script has (`missing-method`), argument count / required params.
+* [ ] A5 Node props survive renames: the Script card shows the node's current name, warns when the node is gone (`missing-node`).
+* [ ] A6 `tween` with `{ collide: true }` stops at walls/bodies; x/y tweens carry Platform riders.
+
+## B. Authoring
+
+* [ ] B1 Monaco on the Scripts page with the TypeScript worker and the SDK types (autocomplete, hover, red underlines).
+* [ ] B2 `npm run scripts:check` (tsc + guard-rail lint over `project/scripts`), part of `verify`.
+* [ ] B3 Errors with file:line (scripts are type-stripped position-preserving so stack lines are the source's), `game.log` / `this.log`
+  to a log list in the debug HUD.
+* [ ] B4 `docs/script-api.md` generated from `shared/script/types.ts` (`npm run scripts:docs`, a test checks it is current).
+* [ ] B5 New Script from a template (NPC behaviour, puzzle piece, autoload, command pack, hook).
+
+## C. API
+
+* [ ] C1 `game.run(type, params, { self?, other? })`: any catalog command (core, plugin, script) from a script, awaited.
+* [ ] C2 Plugins and scripts: `game.plugin(id)` (what the GamePlugin's `scriptApi` gives); **hooks** declared in a manifest
+  (`hooks: { id: { label, mode: 'one' | 'chain' } }`), implemented by scripts (`hooks: { 'creatures.x': { run } }`), called by the plugin
+  (`ctx.scripts.hook(...)`), a `script` field kind that picks a script implementing a hook. Creatures uses it.
+* [ ] C3 Signals with data: `signals: { arrived: { floor: 'number' } }` (array form kept), `emit(name, data)`, listeners get `data`,
+  `await node.signal('arrived')`.
+* [ ] C4 Declared vars: `vars: { visits: prop.number(0) }` become node variables (declared, typed, shown in the editor's pickers).
+* [ ] C5 Runtime scenes: `game.spawn(sceneId, at)`, `node.destroy()` (scenes exported to `data/scenes/`).
+* [ ] C6 More game: `game.camera`, `game.input.held(dir)` / `on(key)` for every key, `game.findPath`, `node.canSee`, `game.random`
+  (seedable), `game.ui` (toast / custom text).
+* [ ] C7 Typed autoload handles: `game.autoload<typeof Clock>('clock')`.
+
+## D. Scale
+
+* [ ] D1 Shared modules: plain `.ts` helpers imported by scripts (not scripts themselves) work everywhere and are documented.
+* [ ] D2 Per-script timing (ms per frame) in the debug HUD.
+* [ ] D3 Project script tests: `project/scripts/**/*.test.ts` run with a rig (`npm run scripts:test`, part of `verify`).
+* [ ] D4 Guard rails: no DOM / network globals in project scripts (lint in `scripts:check`).
+* [ ] D5 Script packs: a folder with `pack.ts` (`definePack`: id, name, settings, autoloads) shown on the Scripts page.
+
+## E. Graph data (phase 5, first part)
+
+* [ ] E1 A param takes a value from a variable or a signal's data (`{ $var: ref }` / `{ $signal: 'floor' }`), shown in the editor.
+* [ ] E2 Call Script can store its result in a variable.
+
+## Maps, scenes, camera, player
+
+* [ ] S1 Camera node (`camera`: follow target, offset, lag, zoom, limits, current), the game's camera driven by it; commands Camera
+  Follow / Pan / Zoom / Reset; `game.camera`. The game settings are the defaults.
+* [ ] S2 The player is a scene (`scenes/player.json`, built in, editable); Game Settings › Player scene; `spawnPlayer` places it.
+* [ ] S3 Tiles in scenes: TileMap / collision tiles in a scene keyed by col,row from the origin; instances stamp them into the map.
+* [ ] S4 Map-rooted scenes: a scene whose root is a Map node is a map (`isMapScene`); maps read as scenes through one function.
+* [ ] S5 Play scene: the editor's Play button and the game's `?scene=<id>` put a scene into an empty test map with the player.
+
+## Demos
+
+* [ ] Script Lab 2 (`demo-scripts2`): hooks, run commands, signals with data, spawn, save / load, typed Call Script, camera.
+* [ ] Camera & Player demo (`demo-camera`).
