@@ -10,6 +10,8 @@ import { convertEditorMapToTiled, serializeTiledMap } from '../../shared/mapExpo
 import { validateEditorMap, validateTiledMap } from '../../shared/mapSchema.ts'
 import { readPngSize } from '../../shared/png.ts'
 import { collectScenes, resolverOf } from '../../shared/scenes.ts'
+import { INSTALLED_PLUGINS } from '../../shared/plugins/installed.ts'
+import { normalizePluginProject } from '../../shared/plugins/registry.ts'
 import { atomicWriteFile } from './atomicWrite.mjs'
 
 // Re-exported: the writes below go through it, and the tests exercise it from here.
@@ -178,10 +180,22 @@ export function describeDrift(converted, existing) {
  * Converts and validates every map under mapsDir and compares it with `<gameDir>/<slug>.json`.
  * Returns { results, gameOnly } (both sorted); never writes anything.
  */
+/** The plugins the project has switched on (`project/plugins.json`; the ones on by default without one): plugin nodes of the others export nothing. */
+export function loadEnabledPlugins(file) {
+  let raw = null
+  try {
+    raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch {
+    raw = null
+  }
+  return normalizePluginProject(raw, INSTALLED_PLUGINS).enabled
+}
+
 export function checkMaps({ mapsDir, tilesetsDir, gameDir, scenesDir, prefabsFile }) {
   const tilesets = loadTilesets(tilesetsDir)
   // Instances are flattened with the project's scenes (beside the maps unless told otherwise).
   const scenes = loadScenes(scenesDir ?? path.join(path.dirname(mapsDir), 'scenes'), prefabsFile ?? path.join(path.dirname(mapsDir), 'prefabs.json'))
+  const enabledPlugins = loadEnabledPlugins(path.join(path.dirname(mapsDir), 'plugins.json'))
   const sources = listFiles(mapsDir, '.json')
   const results = []
   const bySlug = new Map()
@@ -209,7 +223,7 @@ export function checkMaps({ mapsDir, tilesetsDir, gameDir, scenesDir, prefabsFil
     result.warnings.push(...editorCheck.warnings)
     if (!editorCheck.ok) continue
 
-    const tiled = convertEditorMapToTiled(editorMap, tilesets, scenes)
+    const tiled = convertEditorMapToTiled(editorMap, tilesets, scenes, { enabledPlugins })
     const tiledCheck = validateTiledMap(tiled)
     result.warnings.push(...tiledCheck.warnings)
     if (!tiledCheck.ok) {

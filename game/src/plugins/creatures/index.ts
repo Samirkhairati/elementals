@@ -2,13 +2,21 @@
 // Creature, Heal Party and the "Party has" condition. Battles, catching and wild encounters come next and plug in
 // here: a battle is a scene added with `ctx.scenes.add` and run by the Start Battle handler (`ctx.scenes.run`), wild
 // encounters a system reading the map's encounter layer in `onMapLoaded`.
-import { CREATURE_COLLECTIONS, CREATURES } from "@shared/plugins/creatures/manifest.ts";
+import { CREATURE_COLLECTIONS, CREATURE_NODE_KINDS, CREATURES } from "@shared/plugins/creatures/manifest.ts";
+import type { Entity } from "@/ecs/Entity";
 import { num, str } from "@/events/commands/params";
 import type { GamePlugin } from "../types";
 import { Party } from "./party";
+import { readTrainerTeam, TrainerTeamComponent, type TrainerTeamMember } from "./TrainerTeamComponent";
 
 /** The API other plugins get with `ctx.use("creatures.party")`. */
 export type CreaturesPartyApi = Party;
+
+/** The API other plugins get with `ctx.use("creatures.trainers")`. */
+export interface CreaturesTrainersApi {
+  /** The team an entity battles with: its Trainer Team node's own list, else its trainer's team from the database. */
+  teamOf(entity: Entity): { trainer: string; team: TrainerTeamMember[] } | undefined;
+}
 
 export const creaturesGamePlugin: GamePlugin = {
   id: CREATURES,
@@ -18,8 +26,22 @@ export const creaturesGamePlugin: GamePlugin = {
     // Conditions on the party are evaluated again whenever it changes.
     const unsubscribe = party.subscribe(() => ctx.refreshStates());
     ctx.provide("party", party);
+    const trainers: CreaturesTrainersApi = {
+      teamOf(entity) {
+        const node = ctx.world.getComponent(entity, TrainerTeamComponent);
+        if (!node) return undefined;
+        if (node.team.length > 0) return { trainer: node.trainer, team: [...node.team] };
+        const record = ctx.record(CREATURE_COLLECTIONS.trainers, node.trainer);
+        if (node.trainer !== "" && !record) ctx.warn(`Trainer Team: no trainer "${node.trainer}"`);
+        return { trainer: node.trainer, team: [...readTrainerTeam({ team: record?.team }).team] };
+      },
+    };
+    ctx.provide("trainers", trainers);
 
     return {
+      components: {
+        [CREATURE_NODE_KINDS.trainerTeam]: (props) => [readTrainerTeam(props)],
+      },
       commands: {
         "creatures.giveCreature": (node, rt) => {
           const id = str(node.params, "species");

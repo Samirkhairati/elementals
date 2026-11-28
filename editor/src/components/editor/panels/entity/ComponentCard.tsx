@@ -1,5 +1,5 @@
 import React from 'react'
-import { Trash2 } from 'lucide-react'
+import { RotateCcw, Trash2 } from 'lucide-react'
 import { ComponentType, type PropBag } from '@/types/editor'
 import { COMPONENT_REGISTRY, isFieldVisible } from '@/lib/componentRegistry'
 import { normalizeSight } from '../../../../../../shared/engine/sight'
@@ -7,6 +7,7 @@ import { ComponentFieldEditor } from './ComponentFieldEditor'
 import { CUSTOM_EDITORS } from '../../inspector/customEditors'
 import { TransformFields } from '../../inspector/TransformFields'
 import { Card, IconButton } from '../../ui/controls'
+import { joinSummary, overriddenSummary, type PropOverrides } from '@/lib/nodeOverrides'
 import { accentVar, NamedIcon } from '../../ui/icons'
 
 interface ComponentCardProps {
@@ -19,6 +20,8 @@ interface ComponentCardProps {
   /** All components of the entity (custom editors may need siblings, e.g. Sprite + Collider). */
   components?: Record<string, PropBag>
   onRemove: () => void
+  /** The component's properties that differ from the scene it comes from (a node of an instance): a revert arrow each. */
+  overrides?: PropOverrides
 }
 
 /** One-line summary shown in the collapsed header (and next to the title). */
@@ -51,7 +54,7 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
   }
 }
 
-export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps, entityId = '', components = {}, onRemove }: ComponentCardProps) {
+export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps, entityId = '', components = {}, onRemove, overrides }: ComponentCardProps) {
   // A Sight shows what the game reads: old data (a line / a cone) fills the new fields the way the game takes it.
   const props = type === 'Sight' ? (normalizeSight(saved) as unknown as PropBag) : saved
   const schema = COMPONENT_REGISTRY[type]
@@ -61,7 +64,7 @@ export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps,
 
   const changeMany = (patch: PropBag) =>
     onUpdateProps ? onUpdateProps(patch) : Object.entries(patch).forEach(([k, v]) => onUpdateProp(k, v))
-  const summary = componentSummary(type, props)
+  const summary = joinSummary(componentSummary(type, props), overriddenSummary(overrides))
 
   return (
     <Card
@@ -76,11 +79,18 @@ export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps,
       className="text-left"
       data-testid={`component-card-${type}`}
       actions={
-        !schema.required && (
-          <IconButton tone="danger" title={`Remove ${schema.label}`} aria-label={`Remove ${schema.label}`} onClick={onRemove}>
-            <Trash2 />
-          </IconButton>
-        )
+        <>
+          {overrides && (
+            <IconButton title="Revert to the scene's values" aria-label={`Revert ${schema.label} to the scene`} data-testid={`revert-component-${type}`} onClick={() => overrides.revert()}>
+              <RotateCcw />
+            </IconButton>
+          )}
+          {!schema.required && (
+            <IconButton tone="danger" title={`Remove ${schema.label}`} aria-label={`Remove ${schema.label}`} onClick={onRemove}>
+              <Trash2 />
+            </IconButton>
+          )}
+        </>
       }
     >
       {CustomEditor ? (
@@ -90,7 +100,15 @@ export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps,
       ) : (
         schema.fields
           .filter((field) => isFieldVisible(field, props))
-          .map((field) => <ComponentFieldEditor key={field.key} field={field} value={props[field.key]} onChange={(val) => onUpdateProp(field.key, val)} />)
+          .map((field) => (
+            <ComponentFieldEditor
+              key={field.key}
+              field={field}
+              value={props[field.key]}
+              onChange={(val) => onUpdateProp(field.key, val)}
+              override={overrides?.has(field.key) ? { onRevert: () => overrides.revert([field.key]) } : undefined}
+            />
+          ))
       )}
     </Card>
   )

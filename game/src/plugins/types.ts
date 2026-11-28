@@ -7,6 +7,7 @@ import type { GameFlags } from "@/events/GameFlags";
 import type { Inventory } from "@/events/Inventory";
 import type { CommandHandler } from "@/events/types";
 import type { FireOptions } from "@/events/TriggerSystem";
+import type { PluginComponentExpander } from "@/ecs/pluginComponents";
 
 /**
  * The game side of a plugin (its data side is the manifest in shared/plugins). `activate` runs once when the Game scene
@@ -25,6 +26,13 @@ export interface GamePluginInstance {
   commands?: Record<string, CommandHandler>;
   /** Evaluators of the plugin's condition kinds. */
   conditions?: Record<string, (condition: PluginCondition, ctx: ConditionContext) => boolean>;
+  /**
+   * Turns the component of one of the plugin's node types (`<pluginId>.<name>`, exported from a plugin node in an entity)
+   * into the runtime components of that entity: it gets the node's props and the entity, and returns the components to
+   * add (ECS component objects, which systems and event handlers read with `world.getComponent`). Not called while the
+   * plugin is off.
+   */
+  components?: Record<string, PluginComponentExpander>;
   /** ECS systems added to the world (ordered by `priority` with the engine's). */
   systems?: System[];
   /** A map was loaded and its entities placed; `raw` is the exported map JSON (read it with world/tiledRaw.ts). */

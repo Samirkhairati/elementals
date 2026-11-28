@@ -1075,7 +1075,7 @@ export function validateConditions(conditions: unknown, ctx: ValidationContext =
   return issues;
 }
 
-function pluginName(id: string): string {
+export function pluginName(id: string): string {
   return INSTALLED_PLUGINS.find((p) => p.id === id)?.name ?? id;
 }
 

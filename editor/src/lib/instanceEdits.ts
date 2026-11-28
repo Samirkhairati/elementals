@@ -17,7 +17,7 @@ import {
   type InstanceNode,
   type SceneNode,
 } from '../../../shared/sceneTree'
-import { expandTree, INSTANCE_FIELDS, makeLocal, sceneNodeIdOf, setOverride, type SceneResolver } from '../../../shared/sceneInstance'
+import { expandTree, INSTANCE_FIELDS, makeLocal, overriddenPaths, revertOverride, sceneNodeIdOf, setOverride, type SceneResolver } from '../../../shared/sceneInstance'
 import { instanceOf } from '../../../shared/scenes'
 import { currentSceneResolver, sceneIndex } from './sceneIndex'
 
@@ -136,6 +136,29 @@ export const setEditable = (nodes: SceneNode[], id: string, editable: boolean): 
     const { editable: _e, ...rest } = n
     return editable ? { ...rest, editable: true } : (rest as InstanceNode)
   })
+
+/**
+ * The instance that owns the (expanded) node `id` with its override of these properties removed (`paths`, dot separated:
+ * `x`, `components.Movement.speed`; none = every override of the node), so they show the scene's values again. Run it on
+ * the stored tree: where `id` is not an instance's node (an expanded tree, a plain node) the same tree comes back.
+ */
+export function revertNodeOverrides(nodes: SceneNode[], id: string, paths?: readonly string[], resolve: SceneResolver = currentSceneResolver): SceneNode[] {
+  const index = sceneIndex(nodes)
+  const instanceId = index.owners.get(id)
+  const instance = instanceId ? index.instances.get(instanceId) : undefined
+  if (!instance) return nodes
+  let next = instance
+  for (const path of paths && paths.length > 0 ? paths : [undefined]) next = revertOverride(next, id, resolve, path)
+  return next === instance ? nodes : updateNode(nodes, instance.id, () => next)
+}
+
+/** What the Properties panel needs of the overrides of a node of an instance: its overridden property paths. */
+export function overriddenPathsOf(nodes: readonly SceneNode[], id: string, resolve: SceneResolver = currentSceneResolver): string[] {
+  const index = sceneIndex(nodes as SceneNode[])
+  const instanceId = index.owners.get(id)
+  const instance = instanceId ? index.instances.get(instanceId) : undefined
+  return instance ? overriddenPaths(instance, id, resolve) : []
+}
 
 /** The instance without any override or added node. */
 export const revertAllOverrides = (nodes: SceneNode[], id: string): SceneNode[] =>

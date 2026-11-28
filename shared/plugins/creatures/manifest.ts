@@ -16,6 +16,9 @@ export const CREATURE_COLLECTIONS = {
   trainers: 'creatures.trainers',
 } as const;
 
+/** Node type kinds the plugin adds to the scene tree. */
+export const CREATURE_NODE_KINDS = { trainerTeam: 'creatures.trainerTeam' } as const;
+
 const LEVEL = { kind: 'number', min: 1, max: 100, step: 1 } as const;
 
 export const creaturesManifest = definePlugin({
@@ -116,6 +119,30 @@ export const creaturesManifest = definePlugin({
     },
   ],
 
+  nodeTypes: [
+    {
+      kind: CREATURE_NODE_KINDS.trainerTeam,
+      label: 'Trainer Team',
+      description: 'The creatures this character battles with: pick a trainer of the database, or list the team on the node',
+      icon: 'swords',
+      accent: '#f59e0b',
+      props: [
+        { key: 'trainer', label: 'Trainer', kind: 'record', collection: CREATURE_COLLECTIONS.trainers, help: 'A trainer of the database: its team, prize money and what it says when beaten.' },
+        {
+          key: 'team',
+          label: 'Team',
+          kind: 'list',
+          help: 'Leave empty to battle with the trainer\'s own team; a list here replaces it (a different team for this one character).',
+          fields: [
+            { key: 'species', label: 'Species', kind: 'record', collection: CREATURE_COLLECTIONS.species },
+            { key: 'level', label: 'Level', ...LEVEL },
+          ],
+        },
+      ],
+      defaults: { trainer: '', team: [] },
+    },
+  ],
+
   commands: [
     {
       type: 'creatures.giveCreature',
@@ -151,7 +178,7 @@ export const creaturesManifest = definePlugin({
       icon: 'swords',
       params: [
         { key: 'kind', label: 'Against', kind: 'select', options: opts(['trainer', 'A trainer'], ['wild', 'A wild creature']) },
-        { key: 'trainer', label: 'Trainer', kind: 'record', collection: CREATURE_COLLECTIONS.trainers, required: true, visibleWhen: { key: 'kind', in: ['trainer'] } },
+        { key: 'trainer', label: 'Trainer', kind: 'record', collection: CREATURE_COLLECTIONS.trainers, visibleWhen: { key: 'kind', in: ['trainer'] }, help: 'Empty: the Trainer Team node of the character that runs this event.' },
         { key: 'species', label: 'Species', kind: 'record', collection: CREATURE_COLLECTIONS.species, required: true, visibleWhen: { key: 'kind', in: ['wild'] } },
         { key: 'level', label: 'Level', ...LEVEL, visibleWhen: { key: 'kind', in: ['wild'] } },
         { key: 'canLose', label: 'Game goes on when lost', kind: 'boolean', help: 'Off: losing sends the player back to the last healing spot. On: the event takes its Lost path.' },

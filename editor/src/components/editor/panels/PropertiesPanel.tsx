@@ -5,7 +5,7 @@
 // shows the look editor instead; the map's look while its Look row in the Scene panel is open.
 
 import React, { useEffect } from 'react'
-import { Link2, Link2Off, Lock, LockOpen, Plus, Trash2 } from 'lucide-react'
+import { Link2, Link2Off, Lock, LockOpen, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,15 +15,20 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { EntityData, ComponentType, type PropBag } from '@/types/editor'
-import { NODE_TYPES, effectiveZ, isBranch, isLayerNode, nodeAnchor, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
+import { NODE_TYPES, childrenOf, effectiveZ, isBranch, isLayerNode, nodeAnchor, type PluginNode, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
+import { nodeInfoOf, pluginNodeTypes, pluginOfNodeKind, type NodeProp, type NodeTypeInfo } from '../../../../../shared/nodeTypes'
 import { entityOf, sceneIndex } from '@/lib/sceneIndex'
 import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
 import { COMPONENT_TYPES } from '../../../../../shared/engine/components'
 import { entityIconName, summarizeEntity } from '@/lib/entityVisuals'
-import { groupsInTree } from '@/lib/sceneOps'
+import { groupsInTree, makePluginNode } from '@/lib/sceneOps'
+import { overriddenPathsOf, revertAllOverrides, revertNodeOverrides, setEditable } from '@/lib/instanceEdits'
+import { joinSummary, overriddenSummary, propOverrides, type PropOverrides } from '@/lib/nodeOverrides'
+import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { GroupsField } from '../ui/GroupsField'
 import { getLookView, setLookView, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
 import { ComponentCard } from './entity/ComponentCard'
+import { NodePropsFields, storedValue } from './NodePropsCard'
 import { SignalsCard } from './entity/SignalsCard'
 import { VariablesCard } from './entity/VariablesCard'
 import { TerrainKindsCard } from './TerrainKindsCard'
@@ -44,6 +49,9 @@ const selectProperties = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
   tilesets: c.tilesets,
   editNode: c.editNode,
+  editTree: c.editTree,
+  addPlacedNode: c.addPlacedNode,
+  deleteNodes: c.deleteNodes,
   placeNodeAt: c.placeNodeAt,
   rotateNodeTo: c.rotateNodeTo,
   setNodeGroupsOf: c.setNodeGroupsOf,
@@ -71,12 +79,12 @@ function EntityGlyph({ entity }: { entity: EntityData }) {
 const YSORT_INFO = 'The sprites inside this Node draw sorted by their feet among the characters: a character walking behind a tree is hidden by it, one in front covers its trunk. Everything below it sorts too.'
 
 /** What a Node can be given: every component but its Transform (it has one once it is an entity), and y-sort. */
-function AddComponentMenu({ entity, ySort, addComponent }: { entity: EntityData; ySort?: { add: () => void }; addComponent?: (entityId: string, type: ComponentType) => void }) {
+function AddComponentMenu({ entity, ySort, addComponent, pluginTypes = [], addPlugin }: { entity: EntityData; ySort?: { add: () => void }; addComponent?: (entityId: string, type: ComponentType) => void; pluginTypes?: readonly NodeTypeInfo[]; addPlugin?: (kind: string) => void }) {
   const available = COMPONENT_TYPES.filter((type) => {
     const schema = COMPONENT_REGISTRY[type]
     return schema && type !== 'Transform' && !(schema.singleton && entity.components[type])
   })
-  if (available.length === 0 && !ySort) return null
+  if (available.length === 0 && !ySort && pluginTypes.length === 0) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -116,6 +124,17 @@ function AddComponentMenu({ entity, ySort, addComponent }: { entity: EntityData;
             </DropdownMenuItem>
           )
         })}
+        {pluginTypes.map((t) => (
+          <DropdownMenuItem key={t.kind} onClick={() => t.kind && addPlugin?.(t.kind)} className="flex items-start gap-2 px-2 py-2" aria-label={`Add ${t.label}`}>
+            <span className="mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-md" style={{ background: `${t.accent}29`, color: t.accent }}>
+              <NamedIcon name={t.icon} className="ed-icon" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-ed-body text-foreground">{t.label}</span>
+              <span className="block text-ed-label leading-4 text-muted-foreground">{t.description}</span>
+            </span>
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -164,6 +183,40 @@ function OriginPicker({ x, y, disabled, onPick }: { x: number; y: number; disabl
   )
 }
 
+/** A plugin node type's own fields, built from its schema (a plugin node is a component of its entity). */
+function PluginNodeCard({ node, info, enabled, disabled, overrides, onChange, onRemove }: { node: PluginNode; info: NodeTypeInfo; enabled: boolean; disabled: boolean; overrides?: PropOverrides; onChange: (prop: NodeProp, value: unknown) => void; onRemove: () => void }) {
+  const sprites = useEditorSelector((c: EditorContextValue) => c.spriteAssets)
+  const spriteList = React.useMemo(() => Object.entries(sprites ?? {}).map(([id]) => ({ id, name: id })), [sprites])
+  return (
+    <Card
+      collapsible
+      defaultOpen
+      openKey={`props.card.plugin.${node.kind}`}
+      icon={<span style={{ color: info.accent }}><NamedIcon name={info.icon} /></span>}
+      title={info.label}
+      summary={joinSummary(!enabled && 'plugin off', overriddenSummary(overrides))}
+      info={info.description}
+      className="text-left"
+      data-testid={`plugin-node-${node.kind}`}
+      actions={
+        <>
+          {overrides && (
+            <IconButton title="Revert to the scene's values" aria-label={`Revert ${info.label} to the scene`} data-testid="revert-plugin-node" onClick={() => overrides.revert()}>
+              <RotateCcw />
+            </IconButton>
+          )}
+          <IconButton tone="danger" title={`Remove ${info.label}`} aria-label={`Remove ${info.label}`} disabled={disabled} onClick={onRemove}>
+            <Trash2 />
+          </IconButton>
+        </>
+      }
+    >
+      {!enabled && <div className="text-ed-label text-amber-400" data-testid="plugin-off">The {pluginOfNodeKind(node.kind)} plugin is off in this project: the game skips this node.</div>}
+      <NodePropsFields props={info.props} values={node.props ?? {}} disabled={disabled} overrides={overrides} sprites={spriteList} onChange={onChange} />
+    </Card>
+  )
+}
+
 /** The node's groups (any node may be in groups; an entity's are what the game's event nodes filter by). */
 function GroupsRow({ node, groups, setGroups, disabled }: { node: SceneNode; groups: readonly string[]; setGroups: (groups: string[]) => void; disabled?: boolean }) {
   return (
@@ -177,6 +230,7 @@ export function PropertiesPanel() {
   const ctx = useEditorSelector(selectProperties)
   const lookView = useLookView()
   const [carry, setCarry] = React.useState(true)
+  const plugins = usePluginProject()
 
   // Picking a node closes the map's look.
   useEffect(() => {
@@ -207,8 +261,28 @@ export function PropertiesPanel() {
   const locked = node.locked === true || nodeEntry.ancestors.some((a) => a.locked === true)
   // Where it draws in the game: its z added to the z of the Nodes above it.
   const zTotal = effectiveZ(node, nodeEntry.ancestors) ?? 0
-  const kind = NODE_TYPES[node.type]
+  const kind = nodeInfoOf(node as { type: SceneNode['type']; kind?: string })
   const anchor = nodeAnchor(node)
+  // A node of a scene instance keeps only what differs from its scene: those properties get a revert arrow.
+  const revertOf = (targetId: string) => (paths: string[]) => ctx.editTree((n) => revertNodeOverrides(n, targetId, paths))
+  const ownPaths = overriddenPathsOf(ctx.nodes, node.id)
+  const nodeOv = propOverrides(ownPaths.filter((p) => !p.startsWith('components.')), '', revertOf(node.id))
+  const componentOv = (type: string) => propOverrides(ownPaths, `components.${type}.`, revertOf(node.id))
+  const keysOverridden = (keys: readonly string[]) => keys.filter((k) => nodeOv?.has(k)).length
+  const instance = index.instances.get(node.id)
+  const enabledIds = plugins.loaded ? plugins.project.enabled : undefined
+  const pluginOn = (kindName: string) => !enabledIds || enabledIds.includes(pluginOfNodeKind(kindName) ?? '')
+  const pluginChildren = childrenOf(node).filter((c): c is PluginNode => c.type === 'plugin')
+  const spriteNode = node.type === 'entity' ? childrenOf(node).find((c) => c.type === 'animatedSprite') : undefined
+  const spriteOv = spriteNode ? propOverrides(overriddenPathsOf(ctx.nodes, spriteNode.id), 'props.', revertOf(spriteNode.id)) : undefined
+  const setPluginProp = (pn: PluginNode) => (prop: NodeProp, value: unknown) => ctx.editNode(pn.id, { props: { ...(pn.props ?? {}), [prop.key]: value } })
+  const addablePlugins = pluginNodeTypes(enabledManifests(plugins.project)).filter(
+    (t) => t.kind && (t.parents ?? ['group', 'entity']).includes(node.type) && !pluginChildren.some((c) => c.kind === t.kind)
+  )
+  const addPlugin = (pluginKind: string) => {
+    const names = childrenOf(node).map((c) => c.name)
+    ctx.addPlacedNode((newId) => makePluginNode(pluginKind, newId(), names), node.id)
+  }
   const entity = node.type === 'entity' ? ctx.entities.find((e) => e.id === node.id) : undefined
   // A plain Node has no components yet: giving it one makes it an entity (the same commands act on it).
   const componentOwner: EntityData | undefined = entity ?? (node.type === 'group' ? ({ id: node.id, name: node.name, x: node.x ?? 0, y: node.y ?? 0, components: {} } as unknown as EntityData) : undefined)
@@ -216,7 +290,16 @@ export function PropertiesPanel() {
   const rotatable = node.type === 'group' || node.type === 'entity' || node.type === 'picture'
   const rotation = rotatable ? ((node as { rotation?: number }).rotation ?? 0) : 0
   const hasLayerZ = isLayerNode(node) && node.type !== 'collision'
-  const drawingSummary = drawingSummaryOf(node, entity)
+  // Where it draws in the game, for the help of its z field.
+  const zHelp = kind.props.find((p) => p.key === 'z')?.help
+  const dynamicHelp: Record<string, string> = zHelp ? { z: `${zHelp}. It draws at ${zTotal} here.` } : {}
+  const drawingKeys = kind.props.filter((p) => !p.custom && (p.section ?? 'drawing') === 'drawing').map((p) => p.key)
+  const drawingOverridden = keysOverridden(drawingKeys)
+  const drawingSummary = joinSummary(drawingSummaryOf(node, entity), drawingOverridden > 0 && `${drawingOverridden} overridden`)
+  const transformKeys = ['x', 'y', 'rotation', ...kind.props.filter((p) => p.section === 'transform').map((p) => p.key)]
+  const transformOverridden = keysOverridden(transformKeys)
+  const revertKeys = (...keys: string[]) => nodeOv?.revert(keys)
+  const overrideOf = (...keys: string[]) => (keys.some((k) => nodeOv?.has(k)) ? { onRevert: () => revertKeys(...keys) } : undefined)
 
   return (
     <div className="flex w-full flex-col gap-3 text-left" data-testid="node-inspector">
@@ -262,7 +345,7 @@ export function PropertiesPanel() {
           caps
           collapsible
           openKey="props.card.Transform"
-          summary={`x ${anchor.x}, y ${anchor.y}${rotation ? ` · ${rotation}°` : ''}`}
+          summary={joinSummary(`x ${anchor.x}, y ${anchor.y}${rotation ? ` · ${rotation}°` : ''}`, transformOverridden > 0 && `${transformOverridden} overridden`)}
           title="Transform"
           info={
             picture
@@ -283,14 +366,14 @@ export function PropertiesPanel() {
             ) : undefined
           }
         >
-          <Field label={!picture && !carry ? 'Origin' : 'Position'}>
+          <Field label={!picture && !carry ? 'Origin' : 'Position'} override={overrideOf('x', 'y')}>
             <div className="grid w-full grid-cols-2 gap-1">
               <NumberField value={anchor.x} unit="x" disabled={locked} aria-label="Position X" onCommit={(x) => ctx.placeNodeAt(node.id, x, anchor.y, carry)} />
               <NumberField value={anchor.y} unit="y" disabled={locked} aria-label="Position Y" onCommit={(y) => ctx.placeNodeAt(node.id, anchor.x, y, carry)} />
             </div>
           </Field>
           {rotatable && (
-            <Field label="Rotation" info={picture ? 'Degrees, clockwise, around the origin' : 'Degrees, clockwise, around the anchor: turns its AnimatedSprite and the sprites and nodes inside it'}>
+            <Field label="Rotation" override={overrideOf('rotation')} info={picture ? 'Degrees, clockwise, around the origin' : 'Degrees, clockwise, around the anchor: turns its AnimatedSprite and the sprites and nodes inside it'}>
               <div className="flex w-full items-center gap-2">
                 <Slider
                   aria-label="Rotation slider"
@@ -310,7 +393,7 @@ export function PropertiesPanel() {
           )}
           {picture && (
             <>
-              <Field label="Origin" info="Where on the picture its anchor sits, as fractions of its size: 0.5, 1 is the bottom centre">
+              <Field label="Origin" override={overrideOf('originX', 'originY')} info="Where on the picture its anchor sits, as fractions of its size: 0.5, 1 is the bottom centre">
                 <div className="flex w-full items-center gap-2">
                   <OriginPicker x={picture.originX ?? 0.5} y={picture.originY ?? 1} disabled={locked} onPick={(ox, oy) => ctx.editNode(picture.id, { originX: ox === 0.5 ? undefined : ox, originY: oy === 1 ? undefined : oy })} />
                   <div className="grid min-w-0 flex-1 grid-cols-2 gap-1">
@@ -319,7 +402,7 @@ export function PropertiesPanel() {
                   </div>
                 </div>
               </Field>
-              <Field label="Flip">
+              <Field label="Flip" override={overrideOf('flipX', 'flipY')}>
                 <div className="flex items-center gap-3">
                   <label className="flex items-center gap-1.5 text-ed-label">
                     <Toggle checked={!!picture.flipX} disabled={locked} aria-label="Flip horizontally" onChange={(flipX) => ctx.editNode(picture.id, { flipX: flipX || undefined })} /> X
@@ -337,21 +420,6 @@ export function PropertiesPanel() {
       {/* drawing */}
       {(isBranch(node) || picture || hasLayerZ) && (
         <Card caps collapsible openKey="props.card.Drawing" summary={drawingSummary} title="Drawing">
-          {hasLayerZ && (
-            <Field label="Z-index" info={`Draw order of the layer in the game: higher draws on top, equal keeps the list order. It adds to the z of the Nodes above it (like Godot): this layer draws at ${zTotal}`}>
-              <NumberField value={(node as { z?: number }).z ?? 0} integer disabled={locked} aria-label="Layer z-index" onCommit={(z) => ctx.editNode(node.id, { z })} />
-            </Field>
-          )}
-          {picture && (
-            <>
-              <Field label="Z-index" info="Draw order among the sprites next to it; higher draws on top">
-                <NumberField value={picture.z ?? 0} integer disabled={locked} aria-label="Sprite z-index" onCommit={(z) => ctx.editNode(picture.id, { z })} />
-              </Field>
-              <Field label="Opacity">
-                <NumberField value={picture.opacity ?? 1} min={0} max={1} step={0.05} disabled={locked} aria-label="Sprite opacity" onCommit={(o) => ctx.editNode(picture.id, { opacity: o === 1 ? undefined : o })} />
-              </Field>
-            </>
-          )}
           {entity && (
             <Field label="Depth" info="Where this entity draws among the characters in the game (the player is 20): higher draws on top, equal depths sort by feet. It applies to its AnimatedSprite and, when it has none, to its y-sorted sprites. Plain Nodes use Z-index and YSort instead">
               <NumberField
@@ -363,19 +431,7 @@ export function PropertiesPanel() {
               />
             </Field>
           )}
-          {isBranch(node) && (
-            <>
-              <Field label="Z-index" info={`Game depth of what is inside: higher draws on top. It adds to the z of the Nodes above it, and the z of the Nodes and layers inside adds to it (like Godot): this Node draws at ${zTotal}`}>
-                <NumberField value={node.z ?? 0} integer disabled={locked} aria-label="Node z-index" onCommit={(z) => ctx.editNode(node.id, { z })} />
-              </Field>
-              <Field label="Opacity" info="Multiplies the opacity of the sprites inside (1 = opaque)">
-                <NumberField value={node.opacity ?? 1} min={0} max={1} step={0.05} disabled={locked} aria-label="Node opacity" onCommit={(o) => ctx.editNode(node.id, { opacity: o === 1 ? undefined : o })} />
-              </Field>
-              <Field label="Pick as one" info="A click on one of its sprites on the map picks all of them (select this node in the Scene panel to pick single ones)">
-                <Toggle aria-label="Pick sprites as one" checked={node.pickAsOne === true} onChange={(on) => ctx.editNode(node.id, { pickAsOne: on ? true : undefined })} />
-              </Field>
-            </>
-          )}
+          <NodePropsFields props={kind.props} values={node as unknown as Record<string, unknown>} disabled={locked} overrides={nodeOv} help={dynamicHelp} onChange={(prop, value) => ctx.editNode(node.id, { [prop.key]: storedValue(prop, value) })} />
         </Card>
       )}
 
@@ -384,7 +440,7 @@ export function PropertiesPanel() {
         <div className="flex flex-col gap-2" data-testid="components-section">
           <div className="flex h-row items-center justify-between">
             <span className="ed-section-title">Components</span>
-            <AddComponentMenu entity={componentOwner} ySort={node.ySort ? undefined : { add: () => ctx.setNodeYSort(node.id, true) }} addComponent={ctx.addComponent} />
+            <AddComponentMenu entity={componentOwner} ySort={node.ySort ? undefined : { add: () => ctx.setNodeYSort(node.id, true) }} addComponent={ctx.addComponent} pluginTypes={addablePlugins} addPlugin={addPlugin} />
           </div>
           {node.ySort && (
             <Card
@@ -412,9 +468,61 @@ export function PropertiesPanel() {
               onUpdateProp={(key, val) => ctx.updateComponentProp(componentOwner.id, type, key, val)}
               onUpdateProps={(patch) => ctx.updateComponentProps(componentOwner.id, type, patch)}
               onRemove={() => ctx.removeComponent(componentOwner.id, type)}
+              overrides={type === 'Sprite' ? spriteOv : componentOv(type)}
             />
           ))}
+          {pluginChildren.map((pn) => {
+            const info = nodeInfoOf(pn)
+            return (
+              <PluginNodeCard
+                key={pn.id}
+                node={pn}
+                info={info}
+                enabled={pluginOn(pn.kind)}
+                disabled={locked}
+                overrides={propOverrides(overriddenPathsOf(ctx.nodes, pn.id), 'props.', revertOf(pn.id))}
+                onChange={setPluginProp(pn)}
+                onRemove={() => ctx.deleteNodes([pn.id])}
+              />
+            )
+          })}
         </div>
+      )}
+
+      {/* the instance: whose scene this is */}
+      {instance && (
+        <Card
+          collapsible
+          defaultOpen
+          openKey="props.card.Instance"
+          icon={<NamedIcon name="package" />}
+          title="Instance"
+          summary={joinSummary(instance.scene, instance.editable && 'editable children')}
+          info="A placed copy of a scene: editing the scene updates it here, and what you change on this copy is kept as an override (marked with a revert arrow)."
+          data-testid="instance-card"
+          actions={
+            instance.overrides || instance.added ? (
+              <IconButton title="Revert all overrides of this instance" aria-label="Revert all overrides" disabled={locked} onClick={() => ctx.editTree((n) => revertAllOverrides(n, instance.id))}>
+                <RotateCcw />
+              </IconButton>
+            ) : undefined
+          }
+        >
+          <NodePropsFields props={NODE_TYPES.instance.props} values={{ editable: instance.editable === true }} disabled={locked} onChange={(_prop, value) => ctx.editTree((n) => setEditable(n, instance.id, value === true))} />
+        </Card>
+      )}
+
+      {/* a plugin node of its own (an Area's, or one selected alone) */}
+      {node.type === 'plugin' && (
+        <PluginNodeCard
+          node={node}
+          info={kind}
+          enabled={pluginOn(node.kind)}
+          disabled={locked}
+          overrides={propOverrides(ownPaths, 'props.', revertOf(node.id))}
+          onChange={setPluginProp(node)}
+          onRemove={() => ctx.deleteNodes([node.id])}
+        />
       )}
 
       {/* signals: what it sends and who reacts */}

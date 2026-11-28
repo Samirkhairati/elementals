@@ -95,6 +95,13 @@ export function checkPlugins(manifests: readonly PluginManifest[]): string[] {
       collections.add(c.id);
       checkFields(c.fields, `collection "${collectionKey(m.id, c.id)}"`, manifests, problems, true);
     }
+    const nodeKinds = new Set<string>();
+    for (const t of m.nodeTypes ?? []) {
+      if (!own(t.kind)) problems.push(`plugin "${m.id}": node type "${t.kind}" must be named "${prefix}<name>"`);
+      if (nodeKinds.has(t.kind)) problems.push(`plugin "${m.id}": node type "${t.kind}" is defined twice`);
+      nodeKinds.add(t.kind);
+      checkFields(t.props, `node type "${t.kind}"`, manifests, problems, true);
+    }
     for (const c of m.categories ?? []) {
       if (c.id !== m.id && !own(c.id)) problems.push(`plugin "${m.id}": category "${c.id}" must be "${m.id}" or "${prefix}<name>"`);
     }
