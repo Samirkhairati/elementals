@@ -167,7 +167,7 @@ function OriginPicker({ x, y, disabled, onPick }: { x: number; y: number; disabl
 /** The node's groups (any node may be in groups; an entity's are what the game's event nodes filter by). */
 function GroupsRow({ node, groups, setGroups, disabled }: { node: SceneNode; groups: readonly string[]; setGroups: (groups: string[]) => void; disabled?: boolean }) {
   return (
-    <Field label="Groups" info="Groups it is in, like Godot's groups (npc, guards, pushable...). An event node can react only to someone in a group (On Enter › Who › Someone in a group), and later scripts find nodes by them.">
+    <Field label="Groups" stack info="Groups it is in, like Godot's groups (npc, guards, pushable...). An event node can react only to someone in a group (On Enter › Who › Someone in a group), and later scripts find nodes by them.">
       <GroupsField groups={node.groups ?? []} suggestions={groups} disabled={disabled} onChange={setGroups} />
     </Field>
   )
