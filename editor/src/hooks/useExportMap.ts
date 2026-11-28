@@ -3,6 +3,7 @@ import { MapData, TilesetData } from '@/types/editor'
 import { collectUsedTilesetIds, convertEditorMapToTiled, serializeTiledMap } from '../../../shared/mapExport'
 import { validateEditorMap, validateTiledMap } from '../../../shared/mapSchema'
 import { currentSceneResolver } from '@/lib/sceneIndex'
+import { getPluginProjectState } from '@/plugins/pluginProject'
 import type { EditorMap, TilesetInfo } from '../../../shared/mapTypes'
 
 function loadImageSize(dataUrl: string): Promise<{ w: number; h: number }> {
@@ -54,7 +55,7 @@ export async function buildGameMapJson(
     return { ok: false, error: formatErrors(`The map "${mapToExport?.name}" is invalid:`, editorCheck.errors) }
   }
 
-  const tiledMap = convertEditorMapToTiled(mapToExport, tilesetInfos, currentSceneResolver)
+  const tiledMap = convertEditorMapToTiled(mapToExport, tilesetInfos, currentSceneResolver, { enabledPlugins: getPluginProjectState().loaded ? getPluginProjectState().project.enabled : undefined })
   const tiledCheck = validateTiledMap(tiledMap)
   if (!tiledCheck.ok) {
     return { ok: false, error: formatErrors('The exported map would be invalid:', tiledCheck.errors) }

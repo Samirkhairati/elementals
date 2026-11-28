@@ -23,18 +23,42 @@ interface FieldProps {
   stack?: boolean
   htmlFor?: string
   className?: string
+  /** The field differs from the scene it belongs to (a node of an instance): the label gets the overridden accent and a revert arrow. */
+  override?: FieldOverride
   children: React.ReactNode
 }
 
-/** `label | control` row on the shared 88px label column. */
-export function Field({ label, hint, info, stack, htmlFor, className, children }: FieldProps) {
+/** An overridden field: what reverting it does. */
+export interface FieldOverride {
+  onRevert: () => void
+}
+
+/** The little arrow that puts an overridden property back to the scene's value. */
+export function RevertButton({ onRevert, label }: { onRevert: () => void; label?: string }) {
   return (
-    <div className={cn('ed-field', className)} data-stack={stack ? 'true' : undefined}>
+    <button
+      type="button"
+      className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-teal-400 hover:bg-teal-400/15"
+      title="Revert to the scene's value"
+      aria-label={label ? `Revert ${label}` : "Revert to the scene's value"}
+      data-testid="revert-override"
+      onClick={onRevert}
+    >
+      <RotateCcw className="size-3" />
+    </button>
+  )
+}
+
+/** `label | control` row on the shared 88px label column. */
+export function Field({ label, hint, info, stack, htmlFor, className, override, children }: FieldProps) {
+  return (
+    <div className={cn('ed-field', className)} data-stack={stack ? 'true' : undefined} data-overridden={override ? 'true' : undefined}>
       <div className="flex min-w-0 items-center gap-1">
-        <label className="ed-label" htmlFor={htmlFor} title={hint}>
+        <label className={cn('ed-label', override && 'text-teal-400')} htmlFor={htmlFor} title={hint}>
           {label}
         </label>
         {info ? <InfoTip>{info}</InfoTip> : null}
+        {override ? <RevertButton onRevert={override.onRevert} label={typeof label === 'string' ? label : undefined} /> : null}
       </div>
       {/* Controls sit on the right edge so switches, segmented controls and inputs line up; stacked fields start at the left. */}
       <div className={cn('flex min-w-0 items-center gap-2', stack ? 'justify-start' : 'justify-end')}>{children}</div>

@@ -10,6 +10,7 @@ import { validateEntity } from './engine/validate.ts'
 import { isRecord } from './engine/util.ts'
 import { minPoints } from './collisionShapes.ts'
 import { NODE_TYPES, canHold } from './sceneTree.ts'
+import { nodeTypeInfo } from './nodeTypes.ts'
 import type { EntityNode, SceneNode, SceneNodeType } from './sceneTree.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
@@ -396,7 +397,7 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
       if (node.z !== undefined && !isFiniteNumber(node.z)) errors.push(`${label}: z must be a finite number`)
       // (an old boolean y-sort became the Node's `ySort: true` when the map was typed; anything else is left for this report)
       if (node.ySort !== undefined && (node.ySort !== true || (type !== 'group' && type !== 'entity'))) errors.push(`${label}: ySort must be true, on a Node`)
-      if (!canHold(path, type, undefined, node.id as string)) {
+      if (!canHold(path, type, undefined, node.id as string, type === 'plugin' && typeof node.kind === 'string' ? node.kind : undefined)) {
         const parent = path[path.length - 1]
         errors.push(`${label}: a ${type} node cannot sit ${parent ? `in a ${parent.type} node` : 'at the top of the map'}`)
       }
@@ -405,6 +406,11 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
         if (typeof node.scene !== 'string' || node.scene.length === 0) errors.push(`${label}: scene must be a scene id`)
         if (node.overrides !== undefined && !isRecord(node.overrides)) errors.push(`${label}: overrides must be an object`)
         if (node.added !== undefined && !isRecord(node.added)) errors.push(`${label}: added must be an object`)
+      }
+      if (type === 'plugin') {
+        if (typeof node.kind !== 'string' || !node.kind.includes('.')) errors.push(`${label}: kind must be a plugin node kind ("<plugin>.<name>")`)
+        if (!isRecord(node.props)) errors.push(`${label}: props must be an object`)
+        else if (typeof node.kind === 'string' && !nodeTypeInfo(node.kind)) warnings.push(`${label}: no installed plugin defines the node type "${node.kind}"; it is exported as a component the game ignores`)
       }
       if (type === 'look' && !isRecord(node.look)) errors.push(`${label}: look must be an object`)
       if (type !== 'look' && node.look !== undefined) warnings.push(`${label}: only a TileMap, Sprite, Node takes a look (a Look node inside it); it is dropped on export`)

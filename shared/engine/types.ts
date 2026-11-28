@@ -446,6 +446,8 @@ export interface FieldDef {
   collection?: string;
   /** `list` fields: the fields of one entry. */
   fields?: FieldDef[];
+  /** The value of an unset field (node properties in shared/nodeTypes.ts; plugin node types give theirs as `defaults`). */
+  default?: unknown;
 }
 
 /** Props of every component type, by name. */

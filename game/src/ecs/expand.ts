@@ -26,6 +26,7 @@ import { EntityInfoComponent } from "./components/EntityInfoComponent";
 import { EventComponent } from "./components/EventComponent";
 import { ScriptComponent } from "./components/ScriptComponent";
 import { isOffGrid } from "@shared/engine/placement.ts";
+import { expanderOfPluginComponent, isPluginComponentKind } from "./pluginComponents";
 
 export interface ExpandContext {
   sprites: SpriteRegistry;
@@ -79,6 +80,7 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
  *  - Sight     -> SightComponent (the TriggerSystem sends spotted / lost)
  *  - Event     -> EventComponent (states; the state selector applies state overrides later)
  *  - Script    -> ScriptComponent (the ScriptSystem runs the project script on it)
+ *  - plugin nodes (`creatures.trainerTeam`...) -> what their plugin's `components` hook makes (ecs/pluginComponents.ts)
  *  - `groups`  -> GroupsComponent
  *  - `parent`  -> ParentComponent (it moves, turns and hides with the entity it sits in)
  *
@@ -90,7 +92,8 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
   const components: Record<string, unknown> = isRecord(entity.components) ? entity.components : {};
 
   for (const type of Object.keys(components)) {
-    if (!isComponentType(type)) ctx.warn(`[ECS] Unknown component type: ${type}`);
+    // A plugin's component (`creatures.trainerTeam`) is the plugin's business: nothing happens while its plugin is off.
+    if (!isComponentType(type) && !isPluginComponentKind(type)) ctx.warn(`[ECS] Unknown component type: ${type}`);
   }
 
   const transform = normalizeProps("Transform", components.Transform);
@@ -144,6 +147,19 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
   if (components.Script !== undefined) {
     const script = normalizeProps("Script", components.Script);
     if (script.script !== "") out.push(new ScriptComponent(script.script, script.props));
+  }
+
+  // Components of plugin node types: the plugin that owns the kind (while it runs) makes their runtime components.
+  for (const [type, props] of Object.entries(components)) {
+    if (!isPluginComponentKind(type)) continue;
+    const expander = expanderOfPluginComponent(type);
+    if (!expander || !isRecord(props)) continue;
+    try {
+      const made = expander(props, entity);
+      if (Array.isArray(made)) out.push(...made);
+    } catch (err) {
+      ctx.warn(`[ECS] entity "${entity.name ?? entity.id ?? "?"}": plugin component ${type} failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   const groups = Array.isArray(entity.groups) ? entity.groups.filter((g): g is string => typeof g === "string") : [];

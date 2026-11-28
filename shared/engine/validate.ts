@@ -2,7 +2,8 @@
 
 import type { EntityIssue, FieldDef, IssueSeverity, ValidationContext } from './types.ts';
 import { COMPONENT_SCHEMAS, isComponentType } from './components.ts';
-import { validateCommands, validateConditions } from './commands.ts';
+import { isPluginOn, pluginName, validateCommands, validateConditions } from './commands.ts';
+import { nodeTypeInfo } from '../nodeTypes.ts';
 import { validateGraph } from './graph.ts';
 import { isFacing } from './constants.ts';
 import { isLegacyComponentType } from './migrate.ts';
@@ -52,6 +53,26 @@ function checkField(field: FieldDef, value: unknown, path: string, add: (s: Issu
   }
 }
 
+// A component of a plugin node type (`creatures.trainerTeam`): the game ignores it while its plugin is off.
+function validatePluginComponent(type: string, props: unknown, base: string, ctx: ValidationContext, add: (s: IssueSeverity, code: string, msg: string, p?: string) => void): void {
+  const def = nodeTypeInfo(type);
+  if (!def) {
+    add('warning', 'unknown-component', `No installed plugin defines the component "${type}" (the game ignores it)`, base);
+    return;
+  }
+  if (!isPluginOn(def.plugin, ctx.enabledPlugins)) add('warning', 'plugin-off', `"${def.label}" needs the ${pluginName(def.plugin ?? "")} plugin, which is off (the game ignores it)`, base);
+  if (!isRecord(props)) {
+    add('error', 'bad-component', `Component ${type} must be an object`, base);
+    return;
+  }
+  for (const field of def.props) {
+    if (!SIMPLE_FIELD_KINDS.includes(field.kind) || !Object.hasOwn(props, field.key)) continue;
+    checkField(field, props[field.key], `${base}.${field.key}`, add);
+  }
+}
+
+const SIMPLE_FIELD_KINDS: readonly FieldDef['kind'][] = ['number', 'boolean', 'select', 'color'];
+
 /** Validates one entity (canonical components expected; legacy ones are reported as warnings). */
 export function validateEntity(entity: unknown, ctx: ValidationContext = {}): EntityIssue[] {
   const issues: EntityIssue[] = [];
@@ -82,6 +103,10 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
     const base = `components.${type}`;
     if (isLegacyComponentType(type)) {
       add('warning', 'legacy-component', `Legacy component ${type} (it is converted on load/export)`, base);
+      continue;
+    }
+    if (type.indexOf('.') > 0) {
+      validatePluginComponent(type, props, base, ctx, add);
       continue;
     }
     if (!isComponentType(type)) {

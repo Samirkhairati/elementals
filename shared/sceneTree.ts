@@ -17,6 +17,7 @@ import { cellGroupId, collisionItems, shiftCells } from './collisionLayers.ts'
 import type { CollisionItem, CollisionLayerLike } from './collisionLayers.ts'
 import { cloneJson } from './engine/util.ts'
 import { isOffGrid } from './engine/placement.ts'
+import { NODE_TYPES, nodeTypeInfo, DEFAULT_PLUGIN_NODE_PARENTS } from './nodeTypes.ts'
 
 // ── node types ─────────────────────────────────────────────────────────────────────────────────────
 //
@@ -43,6 +44,7 @@ export type SceneNodeType =
   | 'body'
   | 'area'
   | 'instance'
+  | 'plugin'
 
 /** Cells of a layer node: the map cell index -> the tile (a collision layer's cells are `__collision__` markers). */
 export type NodeCells = Record<number | string, EditorTile>
@@ -239,6 +241,17 @@ export interface InstanceNode extends NodeBase {
   added?: Record<string, SceneNode[]>
 }
 
+/**
+ * A node a plugin adds (shared/nodeTypes.ts, `PluginManifest.nodeTypes`): a leaf holding the values of its type's fields. It
+ * is a component of the entity it sits in, named after its `kind` (`creatures.trainerTeam`).
+ */
+export interface PluginNode extends NodeBase {
+  type: 'plugin'
+  /** `<pluginId>.<name>`. */
+  kind: string
+  props: Record<string, unknown>
+}
+
 export type SceneNode =
   | GroupNode
   | TileLayerNode
@@ -255,6 +268,7 @@ export type SceneNode =
   | BodyNode
   | AreaNode
   | InstanceNode
+  | PluginNode
 
 export interface TerrainNode extends NodeBase {
   type: 'terrain'
@@ -287,59 +301,13 @@ export type CellLayerNode = TileLayerNode | TerrainNode | EncountersNode | Objec
 /** Layers that hold painted cells (`data`): the cell layers and the static body. */
 export type DataLayerNode = CellLayerNode | CollisionLayerNode
 /** The nodes that are components of an entity. */
-export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode
+export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode | PluginNode
 
 // ── the type table ─────────────────────────────────────────────────────────────────────────────────
+// The table itself (labels, icons, property schemas, plugin node types) is the node type registry, shared/nodeTypes.ts.
 
-/** Where a type is offered in the Add Node menu. */
-export type NodeCategory = 'scene' | 'drawing' | 'collision' | 'entity' | 'component'
-
-export interface NodeTypeInfo {
-  type: SceneNodeType
-  label: string
-  /** What the Add Node menu says about it. */
-  description: string
-  /** lucide icon name (kebab-case). */
-  icon: string
-  /** Hex colour of the icon. */
-  accent: string
-  /** Holds children. */
-  container: boolean
-  category: NodeCategory
-  /** Which common inspector sections apply: the node section (name, visible, locked), drawing (opacity, z) and look. */
-  sections: { node: boolean; drawing: boolean; look: boolean }
-}
-
-const section = (drawing: boolean, look: boolean) => ({ node: true, drawing, look })
-const info = (type: SceneNodeType, label: string, description: string, icon: string, accent: string, container: boolean, category: NodeCategory, drawing = false, look = false): NodeTypeInfo => ({
-  type,
-  label,
-  description,
-  icon,
-  accent,
-  container,
-  category,
-  sections: section(drawing, look),
-})
-
-/** One entry per node type; data only. */
-export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
-  group: info('group', 'Node', 'An anchor you place on the map; holds other nodes and components (add an Area with a CollisionShape to make it trigger events). Its z, opacity, look and y-sort pass down to what is inside', 'circle-dot', '#60a5fa', true, 'scene', true, true),
-  tile: info('tile', 'TileMap', 'Tiles painted from a tileset', 'grid-2x2', '#cbd5e1', true, 'drawing', true, true),
-  terrain: info('terrain', 'Terrain', 'Water, ice and other ground kinds the game reads (one per map)', 'droplet', '#60a5fa', false, 'drawing', true),
-  encounters: info('encounters', 'Encounters', 'Where wild encounters happen (one per map)', 'leaf', '#4ade80', false, 'drawing', true),
-  objects: info('objects', 'Objects Layer', 'Kept for old maps', 'box', '#fbbf24', false, 'drawing', true),
-  picture: info('picture', 'Sprite', 'A picture or the first frame of a sprite, placed anywhere', 'image', '#a78bfa', true, 'drawing', true, true),
-  look: info('look', 'Look', 'Colour grading and drop shadow of its parent (and of what is inside a Node)', 'palette', '#f472b6', false, 'drawing'),
-  collision: info('collision', 'StaticBody', 'The map\'s collision: painted tiles and shapes the player cannot cross', 'brick-wall', '#f87171', true, 'collision', true),
-  collisionTiles: info('collisionTiles', 'Collision Tiles', 'A named set of the painted collision tiles', 'grid-3x3', '#fca5a5', false, 'collision'),
-  collisionShape: info('collisionShape', 'CollisionShape', 'A polygon, a line or a box', 'pentagon', '#fca5a5', false, 'collision'),
-  entity: info('entity', 'Node', 'A Node with components: a character, object or trigger', 'circle-dot', '#60a5fa', true, 'entity', true, true),
-  animatedSprite: info('animatedSprite', 'AnimatedSprite', 'What the entity looks like: a sprite asset and its animations', 'clapperboard', '#c084fc', false, 'component'),
-  body: info('body', 'StaticBody', 'Makes the entity solid: nothing walks through its shape', 'brick-wall', '#f87171', true, 'component'),
-  instance: info('instance', 'Instance', 'A placed copy of a scene: it keeps only what you change; editing the scene updates every instance', 'package', '#2dd4bf', false, 'scene', true),
-  area: info('area', 'Area', 'Where the entity\'s events trigger and its body signals come from: painted tiles and shapes, like a StaticBody (a Node can have several)', 'scan', '#38bdf8', true, 'component'),
-}
+export { NODE_TYPES, nodeTypeInfo, nodeInfoOf } from './nodeTypes.ts'
+export type { NodeCategory, NodeTypeInfo, NodeProp } from './nodeTypes.ts'
 
 /** Every node type, in the order the Add Node menu lists them. */
 export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
@@ -357,13 +325,14 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'animatedSprite',
   'body',
   'area',
+  'plugin',
   'instance',
 ]
 
 // ── type guards ────────────────────────────────────────────────────────────────────────────────────
 
 const CONTAINER_TYPES: ReadonlySet<SceneNodeType> = new Set(Object.values(NODE_TYPES).filter((t) => t.container).map((t) => t.type))
-const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area']
+const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area', 'plugin']
 
 export const isContainer = (node: SceneNode): node is ContainerNode => CONTAINER_TYPES.has(node.type)
 export const isBranch = (node: SceneNode): node is BranchNode => node.type === 'group' || node.type === 'entity'
@@ -516,7 +485,7 @@ function slotOf(parent: SceneNode | undefined, type: SceneNodeType): string | nu
   if (type === 'look') return type
   if (!parent) return null
   // Every component once per entity, except Areas: a Node may have several.
-  if (isBranch(parent) && COMPONENT_TYPES.includes(type) && type !== 'area') return type
+  if (isBranch(parent) && COMPONENT_TYPES.includes(type) && type !== 'area' && type !== 'plugin') return type
   if (parent.type === 'body' && type === 'collisionShape') return 'shape'
   return null
 }
@@ -546,13 +515,22 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  * one shape (an Area holds any number of shapes and tiles items). With `nodes` given, a map also has at most one `terrain` and one `encounters` node. `movingId` is a node
  * that is being moved: it (and what is below it) does not count against itself.
  */
-export function canHold(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes?: readonly SceneNode[], movingId?: string): boolean {
-  return holds(parentPath, childType, nodes, movingId, true)
+export function canHold(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes?: readonly SceneNode[], movingId?: string, kind?: string): boolean {
+  return holds(parentPath, childType, nodes, movingId, true, kind)
 }
 
-function holds(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean): boolean {
-  if (!childTypesOf(parentPath).includes(childType)) return false
+// A plugin node sits where its plugin says (a Node or an entity unless it names others); no kind given (the menu asking in general) fits anywhere a component may.
+function pluginMaySit(parentType: SceneNodeType, kind: string | undefined): boolean {
+  if (!kind) return true
+  return (nodeTypeInfo(kind)?.parents ?? DEFAULT_PLUGIN_NODE_PARENTS).includes(parentType)
+}
+
+function holds(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean, kind?: string): boolean {
   const parent = parentPath[parentPath.length - 1]
+  // A plugin node type may also name other containers as its parents (an Area, say): that is the plugin's say, not this table's.
+  const named = childType === 'plugin' && !!kind && !!parent && isContainer(parent) && (nodeTypeInfo(kind)?.parents ?? []).includes(parent.type)
+  if (!named && !childTypesOf(parentPath).includes(childType)) return false
+  if (childType === 'plugin' && parent && !pluginMaySit(parent.type, kind)) return false
   const slot = checkSlot ? slotOf(parent, childType) : null
   if (slot !== null) {
     const siblings = parent ? childrenOf(parent) : (nodes ?? NO_NODES)
@@ -577,7 +555,7 @@ export function canPlace(parentPath: readonly SceneNode[], node: SceneNode, node
 }
 
 function placesUnder(parentPath: readonly SceneNode[], node: SceneNode, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean): boolean {
-  if (!holds(parentPath, node.type, nodes, movingId, checkSlot)) return false
+  if (!holds(parentPath, node.type, nodes, movingId, checkSlot, node.type === 'plugin' ? node.kind : undefined)) return false
   if (!isContainer(node)) return true
   const here = [...parentPath, node]
   // The singleton rule counts the whole map; inside a subtree it is the subtree's own count that must stay within one.

@@ -32,6 +32,7 @@ import {
   type SceneNode,
   type SceneNodeType,
 } from '../../../shared/sceneTree'
+import { nodeTypeInfo, pluginNodeDefaults } from '../../../shared/nodeTypes'
 import { ENTITIES_GROUP_ID } from '../../../shared/sceneTreeMigrate'
 import { assignNewCells, hasNewCells, nextTileGroupName, shiftCells } from '../../../shared/collisionLayers'
 import { cloneEntity, createDefaultComponent } from '../../../shared/engine/components'
@@ -103,9 +104,15 @@ export function copyName(name: string, taken: Set<string>): string {
 // ── making layers and groups ───────────────────────────────────────────────────────────────────────
 
 /** Every type the Add Node menu makes with `makeNode` (an entity is made by the entity manager, a sprite by placing it). */
-export type NewNodeType = Exclude<SceneNodeType, 'entity' | 'instance'>
+export type NewNodeType = Exclude<SceneNodeType, 'entity' | 'instance' | 'plugin'>
 
 const isComponentType = (type: SceneNodeType) => NODE_TYPES[type]?.category === 'component'
+
+/** A new node of a plugin's node type (Add Child Node): its defaults as props, named after its type. */
+export function makePluginNode(kind: string, id: string, siblings: Iterable<string>): SceneNode {
+  const label = nodeTypeInfo(kind)?.label ?? kind
+  return { id, type: 'plugin', name: uniqueName(label, new Set(siblings)), kind, props: pluginNodeDefaults(kind) }
+}
 
 /**
  * An empty node of a type (no id clash is checked here). `parentType` is the type of the node it goes into: a

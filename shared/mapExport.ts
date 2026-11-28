@@ -15,6 +15,7 @@ import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacit
 import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { expandedNodes, type SceneResolver } from './sceneInstance.ts'
 import { engineEntityOf } from './sceneEntity.ts'
+import { pluginOfNodeKind } from './nodeTypes.ts'
 import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
@@ -126,7 +127,15 @@ function imageObjects(run: SpriteRun, nextId: () => number): TiledObject[] {
  * have a zero size are skipped (their tiles become empty), exactly like the historic export hook.
  * Run validateEditorMap first to turn those cases into explicit errors.
  */
-export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[], scenes: SceneResolver = NO_SCENES): TiledMap {
+export interface ExportOptions {
+  /**
+   * The plugins the project uses (`project/plugins.json`): a plugin node of a plugin that is not in it exports nothing (its
+   * component is left out). Without it every plugin node is exported.
+   */
+  enabledPlugins?: readonly string[]
+}
+
+export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[], scenes: SceneResolver = NO_SCENES, options: ExportOptions = {}): TiledMap {
   // Legacy entities (SpriteView, Interactable, ...) are converted so the game only ever sees the
   // canonical components; the exported map is always stamped with the schema version.
   const migratedMap = migrateMap(map).value
@@ -339,7 +348,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     version: '1.10',
     width: map.width,
     schemaVersion: typeof migrated.schemaVersion === 'number' ? migrated.schemaVersion : SCHEMA_VERSION,
-    entities: exportEntities(nodes),
+    entities: exportEntities(nodes, options.enabledPlugins),
     ...(map.vars && map.vars.length > 0 ? { vars: normalizeVarDecls(map.vars) } : {}),
   }
 }
@@ -349,13 +358,23 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
  * eye of an entity row (or of a Node above it) hides it in the editor only, as it always did; whether it starts shown
  * in the game is its AnimatedSprite's eye (`Sprite.visible`).
  */
-function exportEntities(nodes: readonly SceneNode[]): EngineEntity[] {
+function exportEntities(nodes: readonly SceneNode[], enabledPlugins?: readonly string[]): EngineEntity[] {
   return walk(nodes).flatMap(({ node, ancestors }) => {
     if (node.type !== 'entity') return []
-    const entity = engineEntityOf(node) as unknown as EngineEntity
+    const entity = withEnabledPlugins(engineEntityOf(node) as unknown as EngineEntity, enabledPlugins)
     const parent = owningEntity(ancestors)
     return [parent ? { ...entity, parent: parent.id } : entity]
   })
+}
+
+// The entity without the components of plugin node types whose plugin is off.
+function withEnabledPlugins(entity: EngineEntity, enabled: readonly string[] | undefined): EngineEntity {
+  if (!enabled) return entity
+  const off = Object.keys(entity.components).filter((k) => k.includes('.') && !enabled.includes(pluginOfNodeKind(k) ?? ''))
+  if (off.length === 0) return entity
+  const components = { ...entity.components } as Record<string, unknown>
+  for (const k of off) delete components[k]
+  return { ...entity, components } as EngineEntity
 }
 
 /** The one true serialization (2-space JSON, no trailing newline) used by the editor and the CLI. */

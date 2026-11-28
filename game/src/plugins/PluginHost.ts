@@ -7,6 +7,7 @@ import type { EventRuntime } from "@/events/EventRuntime";
 import type { TriggerSystem } from "@/events/TriggerSystem";
 import { registerCommandHandler, unregisterCommandHandler } from "@/events/commands/registry";
 import type { CommandHandler } from "@/events/types";
+import { registerPluginComponent, unregisterPluginComponent, type PluginComponentExpander } from "@/ecs/pluginComponents";
 import type { GamePlugin, GamePluginContext, GamePluginInstance, PluginBus, PluginScenes } from "./types";
 
 export interface PluginHostOptions {
@@ -52,6 +53,7 @@ export class PluginHost {
   public readonly bundle: PluginBundle;
   private active: Active[] = [];
   private readonly handlers: Array<{ type: string; handler: CommandHandler }> = [];
+  private readonly expanders: Array<{ kind: string; expander: PluginComponentExpander }> = [];
   private readonly conditions = new Map<string, (condition: PluginCondition, ctx: ConditionContext) => boolean>();
   private readonly systems: System[] = [];
   private readonly disposers: Array<() => void> = [];
@@ -155,10 +157,12 @@ export class PluginHost {
       }
     }
     for (const { type, handler } of this.handlers) unregisterCommandHandler(type, handler);
+    for (const { kind, expander } of this.expanders) unregisterPluginComponent(kind, expander);
     if (this.ports) for (const s of this.systems) this.ports.world.removeSystem(s);
     for (const dispose of this.disposers.splice(0)) dispose();
     this.ports?.runtime.setPluginConditions(null);
     this.handlers.length = 0;
+    this.expanders.length = 0;
     this.systems.length = 0;
     this.conditions.clear();
     this.services.clear();
@@ -206,6 +210,14 @@ export class PluginHost {
         continue;
       }
       this.conditions.set(kind, fn);
+    }
+    for (const [kind, expander] of Object.entries(instance.components ?? {})) {
+      if (!manifest.nodeTypes?.some((t) => t.kind === kind)) {
+        this.warn(`[Plugins] "${manifest.id}" has a component hook for "${kind}", which its manifest does not declare as a node type; ignored`);
+        continue;
+      }
+      registerPluginComponent(kind, expander);
+      this.expanders.push({ kind, expander });
     }
     for (const system of instance.systems ?? []) {
       ports.world.addSystem(system);
