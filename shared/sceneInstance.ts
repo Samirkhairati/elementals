@@ -418,13 +418,61 @@ export function setOverride(instance: InstanceNode, edited: SceneNode, resolve: 
   if (local === undefined) return instance
   const base = walk([baseExpansion(instance, resolve).node]).find((e) => e.node.id === edited.id)?.node
   if (!base) return instance
-  const patch = diffOverride(base, edited)
+  const patch = localPatch(instance, base, edited, edited.id === instance.id)
   const overrides = { ...(instance.overrides ?? {}) }
   if (patch) overrides[local] = patch
   else delete overrides[local]
   if (same(overrides, instance.overrides ?? {})) return instance
   const { overrides: _old, ...rest } = instance
   return Object.keys(overrides).length > 0 ? { ...rest, overrides } : (rest as InstanceNode)
+}
+
+// The patch of an edit made in the expanded tree, in the scene's own space: a position or turn is un-done by the instance's
+// anchor (overrides apply before it), the Transform component follows the node's position by itself, and the root's own
+// instance fields (name, eye, lock, groups, anchor) are the instance's, not overrides.
+function localPatch(instance: InstanceNode, base: SceneNode, edited: SceneNode, isRoot: boolean): NodePatch | undefined {
+  let target = edited
+  if (isRoot) {
+    const keep: Record<string, unknown> = {}
+    for (const k of INSTANCE_FIELDS) keep[k] = (base as unknown as Record<string, unknown>)[k]
+    const t = (base as unknown as { components?: Record<string, unknown> }).components?.Transform
+    const e = edited as unknown as { components?: Record<string, unknown> }
+    target = { ...edited, ...keep, ...(t !== undefined && e.components ? { components: { ...e.components, Transform: t } } : {}) } as SceneNode
+    for (const k of INSTANCE_FIELDS) if (keep[k] === undefined) delete (target as unknown as Record<string, unknown>)[k]
+  }
+  const patch = diffOverride(base, target)
+  if (!patch || isRoot) return patch
+  const anchor = nodeAnchor(target)
+  const baseAnchor = nodeAnchor(base)
+  if (anchor && baseAnchor && ('x' in patch || 'y' in patch)) {
+    const a = toLocal(instance, anchor.x, anchor.y)
+    const b = toLocal(instance, baseAnchor.x, baseAnchor.y)
+    if (a.x !== b.x) patch.x = a.x
+    else delete patch.x
+    if (a.y !== b.y) patch.y = a.y
+    else delete patch.y
+    const tr = patch.components
+    if (isRecord(tr) && isRecord(tr.Transform)) {
+      const { x: _x, y: _y, free: _f, ...rest } = tr.Transform
+      const components = { ...tr }
+      if (Object.keys(rest).length > 0) components.Transform = rest
+      else delete components.Transform
+      if (Object.keys(components).length > 0) patch.components = components
+      else delete patch.components
+    }
+  }
+  if (typeof patch.rotation === 'number') patch.rotation = Math.round((patch.rotation - (instance.rotation ?? 0)) * 1000) / 1000
+  return Object.keys(patch).length > 0 ? patch : undefined
+}
+
+function toLocal(instance: InstanceNode, x: number, y: number): { x: number; y: number } {
+  const dx = x - (instance.x ?? 0)
+  const dy = y - (instance.y ?? 0)
+  const rad = (-(instance.rotation ?? 0) * Math.PI) / 180
+  const cos = Math.cos(rad)
+  const sin = Math.sin(rad)
+  const r = (v: number) => Math.round(v * 1000) / 1000
+  return { x: r(dx * cos - dy * sin), y: r(dx * sin + dy * cos) }
 }
 
 /**

@@ -21,9 +21,34 @@ import {
 import { componentsOfEntity } from '../../../shared/sceneEntity'
 import { runDrawOrder, sceneLayers } from '../../../shared/sceneLayers'
 import type { LookSet } from '../../../shared/look/types'
+import { expandTree, type ExpandedTree, type InstanceProblem, type SceneResolver } from '../../../shared/sceneInstance'
+import type { InstanceNode } from '../../../shared/sceneTree'
+
+let resolver: SceneResolver = () => undefined
+
+/** The scene library the instances expand through (set by `lib/sceneLibrary.ts`). */
+export function setSceneResolver(next: SceneResolver): void {
+  resolver = next
+}
+/** Finds a scene by id through the current library. */
+export const currentSceneResolver: SceneResolver = (id) => resolver(id)
+
+/** The tree with its instances expanded (the same array when it has none). Cached per tree while the scenes are unchanged. */
+export const expandedNodes = (nodes: readonly SceneNode[]): SceneNode[] => expandTree(nodes, resolver).nodes
 
 export interface SceneIndex {
+  /** The tree as drawn: instances expanded into their scene's nodes (ids `<instance id>/<scene node id>`). */
   nodes: readonly SceneNode[]
+  /** The stored tree (what is saved and edited). */
+  source: readonly SceneNode[]
+  /** Expanded id -> the id of the instance that owns it (the instance's root is its own). Empty without instances. */
+  owners: ReadonlyMap<string, string>
+  /** The stored instances by id; `expansions` has what each stands for. */
+  instances: ReadonlyMap<string, InstanceNode>
+  expansions: ReadonlyMap<string, SceneNode>
+  /** missing-scene / scene-cycle. */
+  problems: readonly InstanceProblem[]
+  expanded: ExpandedTree
   /** Every node, depth first in draw order. */
   entries: readonly WalkEntry[]
   byId: ReadonlyMap<string, WalkEntry>
@@ -55,9 +80,11 @@ export function entityView(node: EntityNode): EntityNode {
 }
 
 /** The index of a tree (the same object for the same `nodes` array). */
-export function sceneIndex(nodes: readonly SceneNode[]): SceneIndex {
-  const hit = cache.get(nodes)
-  if (hit) return hit
+export function sceneIndex(source: readonly SceneNode[]): SceneIndex {
+  const expanded = expandTree(source, resolver)
+  const hit = cache.get(source)
+  if (hit && hit.expanded === expanded) return hit
+  const nodes = expanded.nodes
   const entries = walk(nodes)
   const byId = new Map<string, WalkEntry>()
   const layers: LayerNode[] = []
@@ -74,8 +101,8 @@ export function sceneIndex(nodes: readonly SceneNode[]): SceneIndex {
     } else if (entry.node.type === 'entity') entities.push(entityView(entry.node))
   }
   const spriteHosts = entries.map((e) => e.node).filter((n): n is BranchNode => hosts.has(n as BranchNode))
-  const index: SceneIndex = { nodes, entries, byId, layers, layersTopFirst: layers.slice().reverse(), entities, pictures, spriteHosts }
-  cache.set(nodes, index)
+  const index: SceneIndex = { nodes, source, owners: expanded.owners, instances: expanded.instances, expansions: expanded.expansions, problems: expanded.problems, expanded, entries, byId, layers, layersTopFirst: layers.slice().reverse(), entities, pictures, spriteHosts }
+  cache.set(source, index)
   return index
 }
 

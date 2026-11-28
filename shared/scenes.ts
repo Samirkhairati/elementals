@@ -122,21 +122,41 @@ export function sceneEntryOf(id: string, file: SceneFile): SceneEntry {
  * `scripts/export-maps.mjs` both read the library through it.
  */
 export function collectScenes(files: ReadonlyArray<{ id: string; raw: unknown }>, prefabsRaw: unknown): SceneEntry[] {
-  const out: SceneEntry[] = []
-  const seen = new Set<string>()
+  const fileEntries: SceneEntry[] = []
   for (const { id, raw } of files) {
     const file = cleanSceneFile(raw)
-    if (!file || !isValidSceneId(id) || seen.has(id)) continue
-    seen.add(id)
-    out.push(sceneEntryOf(id, file))
+    if (file && isValidSceneId(id)) fileEntries.push(sceneEntryOf(id, file))
   }
   const stored = prefabsRaw !== null && prefabsRaw !== undefined
-  const source: SceneSource = stored ? 'legacy' : 'builtin'
-  for (const prefab of stored ? cleanPrefabsFile(prefabsRaw).prefabs : builtInPrefabs()) {
+  return mergeScenes(fileEntries, stored ? cleanPrefabsFile(prefabsRaw).prefabs : null)
+}
+
+const legacyEntries = new WeakMap<NodePrefab, SceneEntry>()
+
+/**
+ * Scene file entries, then the legacy prefabs as scenes `prefabs/<id>` (null: the project has no prefabs.json, the built-in
+ * prefabs stand in). A scene file wins over a legacy entry of the same id. Entries of legacy prefabs are cached per prefab
+ * object, so an unchanged one keeps its `SceneFile` (and its instances' caches).
+ */
+export function mergeScenes(fileEntries: readonly SceneEntry[], legacy: readonly NodePrefab[] | null): SceneEntry[] {
+  const out: SceneEntry[] = []
+  const seen = new Set<string>()
+  for (const e of fileEntries) {
+    if (seen.has(e.id)) continue
+    seen.add(e.id)
+    out.push(e)
+  }
+  const source: SceneSource = legacy ? 'legacy' : 'builtin'
+  for (const prefab of legacy ?? builtInPrefabs()) {
     const id = legacyPrefabSceneId(prefab.id)
     if (seen.has(id)) continue
     seen.add(id)
-    out.push({ ...prefab, id, source, file: sceneFileOfPrefab(prefab) })
+    let entry = legacyEntries.get(prefab)
+    if (!entry || entry.source !== source) {
+      entry = { ...prefab, id, source, file: sceneFileOfPrefab(prefab) }
+      legacyEntries.set(prefab, entry)
+    }
+    out.push(entry)
   }
   return out
 }
