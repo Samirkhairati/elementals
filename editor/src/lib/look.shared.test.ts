@@ -232,7 +232,8 @@ describe('looks in maps', () => {
   it('a map without looks exports exactly as before', () => {
     const plain: EditorMap = { ...map, look: undefined, layers: [{ id: 't', name: 'Ground', type: 'tile', visible: true, data: {} }] }
     const tiled = convertEditorMapToTiled(plain, [])
-    expect(tiled.properties).toBeUndefined()
+    // only the map's name, no look
+    expect(tiled.properties).toEqual([{ name: 'name', type: 'string', value: plain.name }])
     expect(tiled.layers[0].properties).toBeUndefined()
   })
 })

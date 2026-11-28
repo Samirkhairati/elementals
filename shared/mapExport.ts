@@ -324,8 +324,11 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     return [exportLayer]
   })
 
-  // The real size of a map that is not a whole number of tiles, and the map settings the game reads.
+  // The map's name as the editor shows it (the game's map switcher lists it), the real size of a map that is not a whole
+  // number of tiles, and the map settings the game reads.
   const mapProps: TiledProperty[] = []
+  const title = typeof map.name === 'string' ? map.name.trim() : ''
+  if (title) mapProps.push({ name: 'name', type: 'string', value: title })
   const px = mapPixelSize(map)
   if (px.width !== map.width * TILE_SIZE || px.height !== map.height * TILE_SIZE) {
     mapProps.push({ name: 'pixelWidth', type: 'int', value: px.width }, { name: 'pixelHeight', type: 'int', value: px.height })

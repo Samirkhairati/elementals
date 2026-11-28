@@ -1,4 +1,11 @@
 {
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Scene Workshop"
+    }
+  ],
   "compressionlevel": -1,
   "height": 16,
   "infinite": false,

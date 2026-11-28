@@ -1,5 +1,9 @@
 import { Scene, GameObjects } from 'phaser';
 import { MAPS } from '@/constants/assets';
+import { mapTitle } from '@/world/mapProps';
+
+/** A map in the switcher: its id and the name the editor shows. */
+interface MapEntry { key: string; name: string }
 
 export class MapSwitcherHUD {
     private container: GameObjects.Container;
@@ -9,9 +13,13 @@ export class MapSwitcherHUD {
     private isOpen: boolean = false;
     private selectedIndex: number = 0;
     private onSelect: (mapKey: string) => void;
+    private maps: MapEntry[];
 
     constructor(scene: Scene, onSelect: (mapKey: string) => void) {
         this.onSelect = onSelect;
+        // Every map is loaded by the Preloader: list each by the name the editor shows (its id when it has none).
+        this.maps = MAPS.map(({ key }) => ({ key, name: mapTitle(scene.cache.tilemap.get(key)?.data, key) }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
 
         this.container = scene.add.container(40, 40);
         this.container.setScrollFactor(0);
@@ -25,7 +33,7 @@ export class MapSwitcherHUD {
         this.container.add(this.headerText);
 
         const startY = 20 + this.headerText.height;
-        MAPS.forEach((map, index) => {
+        this.maps.forEach((map, index) => {
             const item = scene.add.bitmapText(20, startY + (index * 72), 'PokemonFont', map.name, 72);
             item.setInteractive({ useHandCursor: true });
             
@@ -54,13 +62,13 @@ export class MapSwitcherHUD {
 
     moveSelection(delta: number) {
         if (!this.isOpen) return;
-        this.selectedIndex = (this.selectedIndex + delta + MAPS.length) % MAPS.length;
+        this.selectedIndex = (this.selectedIndex + delta + this.maps.length) % this.maps.length;
         this.updateMenu();
     }
 
     confirm() {
         if (!this.isOpen) return;
-        this.onSelect(MAPS[this.selectedIndex].key);
+        this.onSelect(this.maps[this.selectedIndex].key);
         this.toggle();
     }
 
@@ -71,7 +79,7 @@ export class MapSwitcherHUD {
         this.menuItems.forEach((item, index) => {
             const isSelected = index === this.selectedIndex;
             // Using '*' because '>' is missing from PokemonFont2
-            item.setText(isSelected ? `* ${MAPS[index].name}` : `  ${MAPS[index].name}`);
+            item.setText(isSelected ? `* ${this.maps[index].name}` : `  ${this.maps[index].name}`);
             
             if (item.width > maxWidth) maxWidth = item.width;
             totalHeight += 72; // Approximate height per line

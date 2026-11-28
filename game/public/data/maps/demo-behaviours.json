@@ -1,4 +1,11 @@
 {
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Behaviour Park"
+    }
+  ],
   "compressionlevel": -1,
   "height": 22,
   "infinite": false,

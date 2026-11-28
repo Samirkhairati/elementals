@@ -14,6 +14,12 @@ export interface MapProps {
   playerZ: number;
 }
 
+/** The map's name as the editor shows it (the `name` property the exporter writes), else its id (the file name). */
+export function mapTitle(raw: unknown, id: string): string {
+  const name = tiledProps(raw).name;
+  return typeof name === "string" && name.trim() ? name.trim() : id;
+}
+
 export function readMapProps(raw: unknown): MapProps {
   const map = isRecord(raw) ? raw : {};
   const props = tiledProps(map);

@@ -109,7 +109,10 @@ function legacyConvert(mapToExport: any, tilesets: TilesetInfo[]) {
     return exportLayer
   })
 
+  // Since the map switcher lists maps by name, the map's name is the first map property.
+  const title = typeof mapToExport.name === 'string' ? mapToExport.name.trim() : ''
   const tiledMap = {
+    ...(title ? { properties: [{ name: 'name', type: 'string', value: title }] } : {}),
     compressionlevel: -1,
     height: mapToExport.height,
     infinite: false,

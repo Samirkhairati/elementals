@@ -293,7 +293,8 @@ describe('writeMaps / atomicWriteFile', () => {
     writeMaps(again, { gameDir: sb.gameDir, outDir: b, only: ['new', 'old'] })
     assert.deepEqual(snapshot(a), snapshot(b))
     const text = snapshot(a)['new.json']
-    assert.ok(text.startsWith('{\n  "compressionlevel": -1,\n'), '2-space indent, sorted keys')
+    // the map properties (the map's name) come first, then the Tiled fields
+    assert.match(text, /^\{\n  "(properties|compressionlevel)": /, '2-space indent, sorted keys')
     assert.equal(text.endsWith('\n'), false)
     assert.deepEqual(JSON.parse(text), results.find((r) => r.name === 'new').tiled)
   })

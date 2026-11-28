@@ -61,12 +61,20 @@ function withPluginEncounters(tiled: any, source: any): any {
   return { ...tiled, layers }
 }
 
+// The map's name is written as the first map property (the game's map switcher lists maps by the name the editor shows).
+function withMapName(tiled: any, source: any): any {
+  const title = typeof source.name === 'string' ? source.name.trim() : ''
+  if (!title) return tiled
+  const { properties, ...rest } = tiled
+  return { properties: [{ name: 'name', type: 'string', value: title }, ...(properties ?? [])], ...rest }
+}
+
 // Every fixture exports byte for byte as before (but for empty image layers): a group of pictures in an image layer became
 // a Node in a Node, which stays in its parent's run of sprites (shared/sceneLayers.ts), so it is still part of the one
 // object group.
 function expectSameExport(name: string, out: any, golden: any) {
   const source = read(`${name}.map.json`)
-  expect(serializeTiledMap(out)).toBe(JSON.stringify(withPluginEncounters(withUniqueTileLayerNames(withoutEmptyImageLayers(expected(golden))), source), null, 2))
+  expect(serializeTiledMap(out)).toBe(JSON.stringify(withMapName(withPluginEncounters(withUniqueTileLayerNames(withoutEmptyImageLayers(expected(golden))), source), source), null, 2))
 }
 
 describe('the tree exporter matches the schema 5 exporter', () => {

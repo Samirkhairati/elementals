@@ -26,7 +26,10 @@ const REMOVED = ['wander', 'playerController', 'mover', 'patrol', 'follow', 'pla
 describe('schema 12: component-like nodes leave the tree', () => {
   it('exports a schema 11 map with every component node exactly as the schema 11 exporter did', () => {
     const out = serializeTiledMap(convertEditorMapToTiled(oldMap(), []))
-    expect(out).toBe(text('components-v11.tiled.json').replace('"schemaVersion": 11', `"schemaVersion": ${SCHEMA_VERSION}`))
+    // (the map's name became the first map property, for the game's map switcher)
+    const before = JSON.parse(text('components-v11.tiled.json').replace('"schemaVersion": 11', `"schemaVersion": ${SCHEMA_VERSION}`))
+    const { properties, ...rest } = before
+    expect(out).toBe(JSON.stringify({ properties: [{ name: 'name', type: 'string', value: oldMap().name }, ...(properties ?? [])], ...rest }, null, 2))
     // and there is something to compare: every controller, the sight, the events and the y-sorted sprites are in it
     const exported = JSON.parse(out)
     const controllers = exported.entities.map((e: any) => e.components.Movement?.controller).filter(Boolean)

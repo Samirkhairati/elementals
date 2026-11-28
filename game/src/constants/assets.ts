@@ -4,13 +4,9 @@
 
 const mapFiles = import.meta.glob('../../public/data/maps/*.json');
 
+// The map ids in a stable order (the first one is where the game starts without ?map=). The names shown in the map
+// switcher come from the maps themselves (`mapTitle`, the name the editor shows).
 export const MAPS = Object.keys(mapFiles).map(path => {
-    const fileName = path.split('/').pop()!;
-    const key = fileName.replace('.json', '');
-    
-    // Capitalize first letter and add space before numbers (e.g. "map1" -> "Map 1")
-    let name = key.charAt(0).toUpperCase() + key.slice(1);
-    name = name.replace(/(\d+)/g, ' $1').trim();
-    
-    return { name, key };
-}).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    const key = path.split('/').pop()!.replace('.json', '');
+    return { key };
+}).sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true, sensitivity: 'base' }));

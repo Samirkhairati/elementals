@@ -1,4 +1,11 @@
 {
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "pokecentre"
+    }
+  ],
   "compressionlevel": -1,
   "height": 10,
   "infinite": false,

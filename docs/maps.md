@@ -278,7 +278,7 @@ A map is a size in pixels with a grid of 32 px tiles over it. `width` x `height`
 
 ## Map settings
 
-Right-click a map > **Settings…**: `settings.playerZ`, the depth the player draws at in the game (default 20, the usual character depth); tile and image layers with a higher `z` draw over the player. Y-sorted pictures sort among the characters at this depth. Exported as the map property `playerZ`; the game spawns the player with it (`spawnPlayer(..., depth)`). The dialog also shows the size, with a Resize… button.
+Right-click a map > **Settings…**: `settings.playerZ`, the depth the player draws at in the game (default 20, the usual character depth); tile and image layers with a higher `z` draw over the player. Y-sorted pictures sort among the characters at this depth. Exported as the map property `playerZ`; the game spawns the player with it (`spawnPlayer(..., depth)`). The map's `name` is exported as the map property `name`: the game's map switcher lists maps by it (`mapTitle` in `world/mapProps.ts`; the map id, the file name, when a map has none), so it shows the names the editor shows. The dialog also shows the size, with a Resize… button.
 
 ## Y-sorting
 

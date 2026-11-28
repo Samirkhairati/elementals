@@ -1,4 +1,11 @@
 {
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Script Lab"
+    }
+  ],
   "compressionlevel": -1,
   "height": 26,
   "infinite": false,

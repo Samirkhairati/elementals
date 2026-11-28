@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { readMapProps } from "./mapProps";
+import { mapTitle, readMapProps } from "./mapProps";
+
+describe("mapTitle", () => {
+  it("is the name the editor shows, else the map id", () => {
+    expect(mapTitle({ properties: [{ name: "name", value: " Script Lab " }] }, "demo-scripts")).toBe("Script Lab");
+    expect(mapTitle({ properties: [{ name: "name", value: "" }] }, "demo-scripts")).toBe("demo-scripts");
+    expect(mapTitle({}, "city")).toBe("city");
+    expect(mapTitle(undefined, "city")).toBe("city");
+  });
+});
 
 describe("readMapProps", () => {
   it("defaults to the whole tile grid and the usual player depth", () => {
