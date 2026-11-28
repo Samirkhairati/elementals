@@ -17,7 +17,7 @@ export const CREATURE_COLLECTIONS = {
 } as const;
 
 /** Node type kinds the plugin adds to the scene tree. */
-export const CREATURE_NODE_KINDS = { trainerTeam: 'creatures.trainerTeam' } as const;
+export const CREATURE_COMPONENTS = { trainerTeam: 'creatures.trainerTeam' } as const;
 
 const LEVEL = { kind: 'number', min: 1, max: 100, step: 1 } as const;
 
@@ -119,11 +119,11 @@ export const creaturesManifest = definePlugin({
     },
   ],
 
-  nodeTypes: [
+  components: [
     {
-      kind: CREATURE_NODE_KINDS.trainerTeam,
+      kind: CREATURE_COMPONENTS.trainerTeam,
       label: 'Trainer Team',
-      description: 'The creatures this character battles with: pick a trainer of the database, or list the team on the node',
+      description: 'The creatures this character battles with: pick a trainer of the database, or list the team here',
       icon: 'swords',
       accent: '#f59e0b',
       props: [

@@ -17,7 +17,7 @@ import { cellGroupId, collisionItems, shiftCells } from './collisionLayers.ts'
 import type { CollisionItem, CollisionLayerLike } from './collisionLayers.ts'
 import { cloneJson } from './engine/util.ts'
 import { isOffGrid } from './engine/placement.ts'
-import { NODE_TYPES, nodeTypeInfo, DEFAULT_PLUGIN_NODE_PARENTS } from './nodeTypes.ts'
+import { NODE_TYPES } from './nodeTypes.ts'
 
 // ── node types ─────────────────────────────────────────────────────────────────────────────────────
 //
@@ -44,7 +44,6 @@ export type SceneNodeType =
   | 'body'
   | 'area'
   | 'instance'
-  | 'plugin'
 
 /** Cells of a layer node: the map cell index -> the tile (a collision layer's cells are `__collision__` markers). */
 export type NodeCells = Record<number | string, EditorTile>
@@ -241,17 +240,6 @@ export interface InstanceNode extends NodeBase {
   added?: Record<string, SceneNode[]>
 }
 
-/**
- * A node a plugin adds (shared/nodeTypes.ts, `PluginManifest.nodeTypes`): a leaf holding the values of its type's fields. It
- * is a component of the entity it sits in, named after its `kind` (`creatures.trainerTeam`).
- */
-export interface PluginNode extends NodeBase {
-  type: 'plugin'
-  /** `<pluginId>.<name>`. */
-  kind: string
-  props: Record<string, unknown>
-}
-
 export type SceneNode =
   | GroupNode
   | TileLayerNode
@@ -268,7 +256,6 @@ export type SceneNode =
   | BodyNode
   | AreaNode
   | InstanceNode
-  | PluginNode
 
 export interface TerrainNode extends NodeBase {
   type: 'terrain'
@@ -301,10 +288,10 @@ export type CellLayerNode = TileLayerNode | TerrainNode | EncountersNode | Objec
 /** Layers that hold painted cells (`data`): the cell layers and the static body. */
 export type DataLayerNode = CellLayerNode | CollisionLayerNode
 /** The nodes that are components of an entity. */
-export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode | PluginNode
+export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode
 
 // ── the type table ─────────────────────────────────────────────────────────────────────────────────
-// The table itself (labels, icons, property schemas, plugin node types) is the node type registry, shared/nodeTypes.ts.
+// The table itself (labels, icons, property schemas) is the node type registry, shared/nodeTypes.ts.
 
 export { NODE_TYPES, nodeTypeInfo, nodeInfoOf } from './nodeTypes.ts'
 export type { NodeCategory, NodeTypeInfo, NodeProp } from './nodeTypes.ts'
@@ -325,14 +312,13 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'animatedSprite',
   'body',
   'area',
-  'plugin',
   'instance',
 ]
 
 // ── type guards ────────────────────────────────────────────────────────────────────────────────────
 
 const CONTAINER_TYPES: ReadonlySet<SceneNodeType> = new Set(Object.values(NODE_TYPES).filter((t) => t.container).map((t) => t.type))
-const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area', 'plugin']
+const COMPONENT_TYPES: readonly SceneNodeType[] = ['animatedSprite', 'body', 'area']
 
 export const isContainer = (node: SceneNode): node is ContainerNode => CONTAINER_TYPES.has(node.type)
 export const isBranch = (node: SceneNode): node is BranchNode => node.type === 'group' || node.type === 'entity'
@@ -485,7 +471,7 @@ function slotOf(parent: SceneNode | undefined, type: SceneNodeType): string | nu
   if (type === 'look') return type
   if (!parent) return null
   // Every component once per entity, except Areas: a Node may have several.
-  if (isBranch(parent) && COMPONENT_TYPES.includes(type) && type !== 'area' && type !== 'plugin') return type
+  if (isBranch(parent) && COMPONENT_TYPES.includes(type) && type !== 'area') return type
   if (parent.type === 'body' && type === 'collisionShape') return 'shape'
   return null
 }
@@ -515,22 +501,13 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  * one shape (an Area holds any number of shapes and tiles items). With `nodes` given, a map also has at most one `terrain` and one `encounters` node. `movingId` is a node
  * that is being moved: it (and what is below it) does not count against itself.
  */
-export function canHold(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes?: readonly SceneNode[], movingId?: string, kind?: string): boolean {
-  return holds(parentPath, childType, nodes, movingId, true, kind)
+export function canHold(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes?: readonly SceneNode[], movingId?: string): boolean {
+  return holds(parentPath, childType, nodes, movingId, true)
 }
 
-// A plugin node sits where its plugin says (a Node or an entity unless it names others); no kind given (the menu asking in general) fits anywhere a component may.
-function pluginMaySit(parentType: SceneNodeType, kind: string | undefined): boolean {
-  if (!kind) return true
-  return (nodeTypeInfo(kind)?.parents ?? DEFAULT_PLUGIN_NODE_PARENTS).includes(parentType)
-}
-
-function holds(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean, kind?: string): boolean {
+function holds(parentPath: readonly SceneNode[], childType: SceneNodeType, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean): boolean {
+  if (!childTypesOf(parentPath).includes(childType)) return false
   const parent = parentPath[parentPath.length - 1]
-  // A plugin node type may also name other containers as its parents (an Area, say): that is the plugin's say, not this table's.
-  const named = childType === 'plugin' && !!kind && !!parent && isContainer(parent) && (nodeTypeInfo(kind)?.parents ?? []).includes(parent.type)
-  if (!named && !childTypesOf(parentPath).includes(childType)) return false
-  if (childType === 'plugin' && parent && !pluginMaySit(parent.type, kind)) return false
   const slot = checkSlot ? slotOf(parent, childType) : null
   if (slot !== null) {
     const siblings = parent ? childrenOf(parent) : (nodes ?? NO_NODES)
@@ -555,7 +532,7 @@ export function canPlace(parentPath: readonly SceneNode[], node: SceneNode, node
 }
 
 function placesUnder(parentPath: readonly SceneNode[], node: SceneNode, nodes: readonly SceneNode[] | undefined, movingId: string | undefined, checkSlot: boolean): boolean {
-  if (!holds(parentPath, node.type, nodes, movingId, checkSlot, node.type === 'plugin' ? node.kind : undefined)) return false
+  if (!holds(parentPath, node.type, nodes, movingId, checkSlot)) return false
   if (!isContainer(node)) return true
   const here = [...parentPath, node]
   // The singleton rule counts the whole map; inside a subtree it is the subtree's own count that must stay within one.

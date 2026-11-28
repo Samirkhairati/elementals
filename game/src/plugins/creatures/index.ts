@@ -2,7 +2,7 @@
 // Creature, Heal Party and the "Party has" condition. Battles, catching and wild encounters come next and plug in
 // here: a battle is a scene added with `ctx.scenes.add` and run by the Start Battle handler (`ctx.scenes.run`), wild
 // encounters a system reading the map's encounter layer in `onMapLoaded`.
-import { CREATURE_COLLECTIONS, CREATURE_NODE_KINDS, CREATURES } from "@shared/plugins/creatures/manifest.ts";
+import { CREATURE_COLLECTIONS, CREATURE_COMPONENTS, CREATURES } from "@shared/plugins/creatures/manifest.ts";
 import type { Entity } from "@/ecs/Entity";
 import { num, str } from "@/events/commands/params";
 import type { GamePlugin } from "../types";
@@ -40,7 +40,7 @@ export const creaturesGamePlugin: GamePlugin = {
 
     return {
       components: {
-        [CREATURE_NODE_KINDS.trainerTeam]: (props) => [readTrainerTeam(props)],
+        [CREATURE_COMPONENTS.trainerTeam]: (props) => [readTrainerTeam(props)],
       },
       commands: {
         "creatures.giveCreature": (node, rt) => {

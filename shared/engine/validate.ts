@@ -3,7 +3,7 @@
 import type { EntityIssue, FieldDef, IssueSeverity, ValidationContext } from './types.ts';
 import { COMPONENT_SCHEMAS, isComponentType } from './components.ts';
 import { isPluginOn, pluginName, validateCommands, validateConditions } from './commands.ts';
-import { nodeTypeInfo } from '../nodeTypes.ts';
+import { pluginComponentType } from '../plugins/components.ts';
 import { validateGraph } from './graph.ts';
 import { isFacing } from './constants.ts';
 import { isLegacyComponentType } from './migrate.ts';
@@ -53,14 +53,14 @@ function checkField(field: FieldDef, value: unknown, path: string, add: (s: Issu
   }
 }
 
-// A component of a plugin node type (`creatures.trainerTeam`): the game ignores it while its plugin is off.
+// A component a plugin adds (`creatures.trainerTeam`): the game ignores it while its plugin is off.
 function validatePluginComponent(type: string, props: unknown, base: string, ctx: ValidationContext, add: (s: IssueSeverity, code: string, msg: string, p?: string) => void): void {
-  const def = nodeTypeInfo(type);
+  const def = pluginComponentType(type);
   if (!def) {
     add('warning', 'unknown-component', `No installed plugin defines the component "${type}" (the game ignores it)`, base);
     return;
   }
-  if (!isPluginOn(def.plugin, ctx.enabledPlugins)) add('warning', 'plugin-off', `"${def.label}" needs the ${pluginName(def.plugin ?? "")} plugin, which is off (the game ignores it)`, base);
+  if (!isPluginOn(def.plugin, ctx.enabledPlugins)) add('warning', 'plugin-off', `"${def.label}" needs the ${pluginName(def.plugin)} plugin, which is off (the game ignores it)`, base);
   if (!isRecord(props)) {
     add('error', 'bad-component', `Component ${type} must be an object`, base);
     return;

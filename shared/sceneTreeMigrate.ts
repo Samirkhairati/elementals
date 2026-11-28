@@ -449,7 +449,9 @@ export function typedNodes(nodes: readonly unknown[], version?: number): SceneNo
 //  * Wander / PlayerController / Mover / Patrol / Follow / Platform (the first one) -> `components.Movement` of the entity
 //    (`{ controller, ...props }`: wander / player / none / patrol / follow / platform), Sight -> `components.Sight`,
 //    Event -> `components.Event` (the same props, so play does not change; a Node holding one becomes an entity);
-//  * a YSort -> `ySort: true` on its Node or entity (a hidden YSort was switched off: no field).
+//  * a YSort -> `ySort: true` on its Node or entity (a hidden YSort was switched off: no field);
+//  * a plugin node (`{ type: 'plugin', kind: 'creatures.trainerTeam', props }`, briefly made by the editor) -> the
+//    component named after its kind (shared/plugins/components.ts).
 // Ids of the removed nodes are gone; nothing refers to them (event graphs name entities, not their component nodes).
 
 /** The movement node types of schema 11 and the Movement `controller` each one stood for. */
@@ -466,7 +468,9 @@ export const LEGACY_MOVEMENT_CONTROLLERS: Readonly<Record<string, string>> = {
 const isLegacyComponentChild = (c: unknown): boolean =>
   isRecord(c) &&
   typeof c.type === 'string' &&
-  (c.type in LEGACY_MOVEMENT_CONTROLLERS || c.type === 'sight' || c.type === 'event' || (c.type === 'ySort' && !Array.isArray(c.children)))
+  (c.type in LEGACY_MOVEMENT_CONTROLLERS || c.type === 'sight' || c.type === 'event' || (c.type === 'ySort' && !Array.isArray(c.children)) || isPluginNode(c))
+
+const isPluginNode = (c: Rec): boolean => c.type === 'plugin' && typeof c.kind === 'string' && c.kind.indexOf('.') > 0
 
 /** Whether a tree still holds a node that schema 12 turned into a component or a field. */
 export function hasComponentNodes(list: readonly unknown[]): boolean {
@@ -504,6 +508,8 @@ function withComponentFields(node: TypedGroupNode | EntityNode): SceneNode {
   if (movement) fields.Movement = { controller: LEGACY_MOVEMENT_CONTROLLERS[str(movement.type)], ...propsOf(movement) }
   if (sight) fields.Sight = propsOf(sight)
   if (event) fields.Event = propsOf(event)
+  // The first plugin node of a kind wins; one the entity already has as a component keeps that.
+  for (const c of list) if (isPluginNode(c) && fields[str(c.kind)] === undefined && !(node.type === 'entity' && isRecord(node.components) && str(c.kind) in node.components)) fields[str(c.kind)] = propsOf(c)
   const base = { ...node, children: rest }
   if (ySort) base.ySort = true
   if (base.type === 'entity') return { ...base, components: { ...base.components, ...fields } } as EntityNode

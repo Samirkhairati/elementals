@@ -80,7 +80,7 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
  *  - Sight     -> SightComponent (the TriggerSystem sends spotted / lost)
  *  - Event     -> EventComponent (states; the state selector applies state overrides later)
  *  - Script    -> ScriptComponent (the ScriptSystem runs the project script on it)
- *  - plugin nodes (`creatures.trainerTeam`...) -> what their plugin's `components` hook makes (ecs/pluginComponents.ts)
+ *  - plugin components (`creatures.trainerTeam`...) -> what their plugin's `components` hook makes (ecs/pluginComponents.ts)
  *  - `groups`  -> GroupsComponent
  *  - `parent`  -> ParentComponent (it moves, turns and hides with the entity it sits in)
  *
@@ -149,7 +149,7 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
     if (script.script !== "") out.push(new ScriptComponent(script.script, script.props));
   }
 
-  // Components of plugin node types: the plugin that owns the kind (while it runs) makes their runtime components.
+  // Plugin components: the plugin that owns the kind (while it runs) makes their runtime components.
   for (const [type, props] of Object.entries(components)) {
     if (!isPluginComponentKind(type)) continue;
     const expander = expanderOfPluginComponent(type);

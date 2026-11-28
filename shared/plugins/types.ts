@@ -5,7 +5,6 @@
 
 import type { CommandDef, FieldDef, SummaryContext } from '../engine/types.ts';
 import type { SettingField } from '../gameSettings.ts';
-import type { SceneNodeType } from '../sceneTree.ts';
 
 /**
  * A condition kind a plugin adds (state conditions and the Conditional Branch). The condition is stored as
@@ -69,27 +68,25 @@ export interface CollectionFile {
 }
 
 /**
- * A node type a plugin adds to the scene tree (the Add Child Node menu offers it while the plugin is on). It is stored as
- * one generic node (`{ type: 'plugin', kind, props }`, a leaf) and exports as a component of the entity it sits in named
- * after its kind (`components['creatures.trainerTeam'] = props`); the plugin's game part turns that component into its
- * own runtime component (`GamePluginInstance.components`). The inspector builds its fields from `props`.
+ * A component a plugin adds (Properties panel › Add component offers it while the plugin is on). Like Movement or Sight it
+ * draws nothing, so it is not a node of the scene tree: it is stored in the entity's own components under its kind
+ * (`components['creatures.trainerTeam'] = props`) and exported as it is; the plugin's game part turns it into its own
+ * runtime component (`GamePluginInstance.components`). The Properties panel builds its card from `props`.
  */
-export interface PluginNodeTypeDef {
+export interface PluginComponentDef {
   /** `<pluginId>.<name>`, e.g. `creatures.trainerTeam`. */
   kind: string;
   label: string;
-  /** One line for the Add Child Node menu. */
+  /** One line for the Add component menu. */
   description: string;
   /** Lucide icon name in kebab-case (`users`). */
   icon: string;
   /** Hex colour of the icon. */
   accent: string;
-  /** The node's fields, edited in the Properties panel (any kind a collection record uses, `record` and `list` too). */
+  /** The component's fields, edited in the Properties panel (any kind a collection record uses, `record` and `list` too). */
   props: FieldDef[];
-  /** Values a new node starts with (and the ones an unset field shows). */
+  /** Values a new component starts with (and the ones an unset field shows). */
   defaults: Record<string, unknown>;
-  /** Which node types may hold it. Default: a Node or an entity. */
-  parents?: SceneNodeType[];
 }
 
 export interface PluginManifest {
@@ -111,8 +108,8 @@ export interface PluginManifest {
   commands?: CommandDef[];
   conditions?: ConditionDef[];
   collections?: CollectionDef[];
-  /** Node types the plugin adds to the scene tree (see PluginNodeTypeDef). */
-  nodeTypes?: PluginNodeTypeDef[];
+  /** Components the plugin adds to entities (see PluginComponentDef). */
+  components?: PluginComponentDef[];
   /** The plugin's settings (Plugins page), the same kinds of fields as the Game Settings. */
   settings?: SettingField[];
 }

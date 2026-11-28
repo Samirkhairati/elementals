@@ -6,6 +6,7 @@ import { useCallback, useMemo } from 'react'
 import type { EntityData, ComponentType, PropBag } from '@/types/editor'
 import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
 import { createDefaultComponent } from '../../../../shared/engine/components'
+import { isPluginComponent, pluginComponentDefaults } from '../../../../shared/plugins/components'
 import { withDerivedFree } from '../../../../shared/engine/placement'
 import { withCharacterDepth } from '@/lib/entityDepth'
 import { addEntity, deleteNodes, duplicateNodes, patchNode, renameNode, setVisible } from '@/lib/sceneOps'
@@ -15,6 +16,9 @@ import { entityFromGroup, updateNode, type EntityNode, type SceneNode } from '..
 import { entityNodeFrom, entityWithComponents, type ComponentBag } from '../../../../shared/sceneEntity'
 import { useStableArray } from '@/hooks/useShallowStable'
 import type { SceneTreeApi } from './useSceneTree'
+
+/** The name of a plugin's component (`<pluginId>.<name>`, shared/plugins/components.ts). */
+export type PluginComponentKind = `${string}.${string}`
 
 const newId = () => crypto.randomUUID()
 
@@ -162,15 +166,20 @@ export function useEntityManager(tree: SceneTreeApi) {
 
   // ── Component Management on Selected Entity ───────────────────────────────
   const addComponent = useCallback(
-    (entityId: string, type: ComponentType) => {
+    (entityId: string, type: ComponentType | PluginComponentKind) => {
       editEntity(entityId, (e) => {
-        const schema = COMPONENT_REGISTRY[type]
+        // A plugin's component (`creatures.trainerTeam`): one per entity, made from its defaults.
+        if (isPluginComponent(type)) {
+          const own = e.components as Record<string, PropBag | undefined>
+          return own[type] ? e : { ...e, components: { ...e.components, [type]: pluginComponentDefaults(type) as PropBag } }
+        }
+        const schema = COMPONENT_REGISTRY[type as ComponentType]
         if (!schema) return e
 
         // Check singleton constraint
-        if (schema.singleton && e.components[type]) return e
+        if (schema.singleton && e.components[type as ComponentType]) return e
 
-        const defaultProps = createDefaultComponent(type) as unknown as PropBag
+        const defaultProps = createDefaultComponent(type as ComponentType) as unknown as PropBag
         if (type === 'Transform') {
           defaultProps.x = e.x
           defaultProps.y = e.y
@@ -182,11 +191,11 @@ export function useEntityManager(tree: SceneTreeApi) {
   )
 
   const removeComponent = useCallback(
-    (entityId: string, type: ComponentType) => {
+    (entityId: string, type: ComponentType | PluginComponentKind) => {
       editEntity(entityId, (e) => {
-        const updated = { ...e.components }
+        const updated: Record<string, PropBag | undefined> = { ...e.components }
         delete updated[type]
-        return { ...e, components: updated }
+        return { ...e, components: updated as EntityData['components'] }
       })
     },
     [editEntity]
@@ -219,7 +228,7 @@ export function useEntityManager(tree: SceneTreeApi) {
 
   /** Set several props of one component in a single commit (one history step, one save). */
   const updateComponentProps = useCallback(
-    (entityId: string, type: ComponentType, props: PropBag) => {
+    (entityId: string, type: ComponentType | PluginComponentKind, props: PropBag) => {
       editEntity(entityId, (e) => {
         let nextX = e.x
         let nextY = e.y
@@ -227,7 +236,8 @@ export function useEntityManager(tree: SceneTreeApi) {
           if ('x' in props) nextX = Number(props.x) || 0
           if ('y' in props) nextY = Number(props.y) || 0
         }
-        const components = { ...e.components, [type]: { ...(e.components[type] || {}), ...props } }
+        const own = e.components as Record<string, PropBag | undefined>
+        const components = { ...e.components, [type]: { ...(own[type] || {}), ...props } }
         return withDerivedFree({
           ...e,
           x: nextX,

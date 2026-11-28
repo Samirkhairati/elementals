@@ -184,7 +184,7 @@ describe('canHold', () => {
   it('lets a Node hold the scene nodes, Sprites, a Look and the shaped components, at any depth', () => {
     // Movement, Sight, Event and y-sort are not nodes any more (schema 12): they are fields of the Node
     // `plugin`: a plugin's node type (which kinds a parent may hold is the plugin's to say).
-    const components = ['animatedSprite', 'area', 'body', 'plugin']
+    const components = ['animatedSprite', 'area', 'body']
     const branch = ['collision', 'encounters', 'entity', 'group', 'instance', 'look', 'objects', 'picture', 'terrain', 'tile', ...components].sort()
     expect(holds([group('g')]).sort()).toEqual(branch)
     expect(holds([group('outer'), image('i'), group('g'), group('h')]).sort()).toEqual(branch)

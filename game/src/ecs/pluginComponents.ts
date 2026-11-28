@@ -1,7 +1,7 @@
 import type { EngineEntity } from "@shared/engine/index.ts";
 
 /**
- * Turns a plugin node's component (`components['creatures.trainerTeam']`, exported from a plugin node type) into the runtime
+ * Turns a plugin's component (`components['creatures.trainerTeam']`, shared/plugins/components.ts) into the runtime
  * components of its entity. Returns them (or nothing); they are added to the entity next to the engine's own.
  */
 export type PluginComponentExpander = (props: Record<string, unknown>, entity: EngineEntity) => unknown[] | void;

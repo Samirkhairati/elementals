@@ -15,7 +15,7 @@ import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacit
 import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { expandedNodes, type SceneResolver } from './sceneInstance.ts'
 import { engineEntityOf } from './sceneEntity.ts'
-import { pluginOfNodeKind } from './nodeTypes.ts'
+import { isPluginComponent, pluginOfComponent } from './plugins/components.ts'
 import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
@@ -129,8 +129,8 @@ function imageObjects(run: SpriteRun, nextId: () => number): TiledObject[] {
  */
 export interface ExportOptions {
   /**
-   * The plugins the project uses (`project/plugins.json`): a plugin node of a plugin that is not in it exports nothing (its
-   * component is left out). Without it every plugin node is exported.
+   * The plugins the project uses (`project/plugins.json`): a component of a plugin that is not in it is left out of the
+   * export. Without it every plugin component is exported.
    */
   enabledPlugins?: readonly string[]
 }
@@ -367,10 +367,10 @@ function exportEntities(nodes: readonly SceneNode[], enabledPlugins?: readonly s
   })
 }
 
-// The entity without the components of plugin node types whose plugin is off.
+// The entity without the components of plugins that are off.
 function withEnabledPlugins(entity: EngineEntity, enabled: readonly string[] | undefined): EngineEntity {
   if (!enabled) return entity
-  const off = Object.keys(entity.components).filter((k) => k.includes('.') && !enabled.includes(pluginOfNodeKind(k) ?? ''))
+  const off = Object.keys(entity.components).filter((k) => isPluginComponent(k) && !enabled.includes(pluginOfComponent(k) ?? ''))
   if (off.length === 0) return entity
   const components = { ...entity.components } as Record<string, unknown>
   for (const k of off) delete components[k]

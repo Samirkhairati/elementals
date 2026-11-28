@@ -121,7 +121,7 @@ describe('installed game plugins', () => {
   });
 });
 
-describe('Trainer Team node (a plugin node type)', () => {
+describe('Trainer Team component (a plugin component)', () => {
   const entity = (team: unknown) => ({ id: 'ace', name: 'Ace', components: { Transform: { x: 16, y: 32 }, 'creatures.trainerTeam': { trainer: 'ace', team } } }) as never;
 
   it('reads what the editor stores, and cleans what a hand-edited file may hold', () => {

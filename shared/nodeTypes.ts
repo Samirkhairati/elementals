@@ -1,16 +1,14 @@
-// The node type registry: everything the editor and the exporter know about each kind of node in one table, built-in
-// types and the ones plugins add. Per type: its label, description, icon, colour, where the Add Child Node menu lists it,
-// which common inspector sections apply and its PROPERTY SCHEMA (`props`): the fields kept on the node itself, as the same
-// `FieldDef` the component registry and plugin collections use. The Properties panel builds a node's own fields from it;
-// custom editors stay for what a form cannot say (position and rotation with carry, the origin picker, looks, the sprite
-// picker, events, terrain kinds, signals, variables).
+// The node type registry: everything the editor and the exporter know about each kind of node in one table. Per type: its
+// label, description, icon, colour, where the Add Child Node menu lists it, which common inspector sections apply and its
+// PROPERTY SCHEMA (`props`): the fields kept on the node itself, as the same `FieldDef` the component registry and plugin
+// collections use. The Properties panel builds a node's own fields from it; custom editors stay for what a form cannot say
+// (position and rotation with carry, the origin picker, looks, the sprite picker, events, terrain kinds, signals, variables).
+// Only what draws or has a shape is a node: components (core and plugin ones, shared/plugins/components.ts) are not here.
 //
-// `NODE_TYPES` (also exported from sceneTree.ts) is the table of the built-in types; `nodeTypeInfo` is the one lookup for a
-// type or a plugin node kind. Pure: no DOM or Node imports, no enums; the scene tree types are imported as types only.
+// `NODE_TYPES` (also exported from sceneTree.ts) is the table. Pure: no DOM or Node imports, no enums; the scene tree types are
+// imported as types only.
 
 import type { FieldDef } from './engine/types.ts'
-import { INSTALLED_PLUGINS } from './plugins/installed.ts'
-import type { PluginManifest, PluginNodeTypeDef } from './plugins/types.ts'
 import type { SceneNodeType } from './sceneTree.ts'
 
 /** Where a type is offered in the Add Node menu. */
@@ -44,13 +42,6 @@ export interface NodeTypeInfo {
   sections: { node: boolean; drawing: boolean; look: boolean }
   /** The fields kept on the node itself. */
   props: NodeProp[]
-  /** A plugin node type: its kind (`creatures.trainerTeam`) and the plugin it comes from. */
-  kind?: string
-  plugin?: string
-  /** Values a new node starts with (plugin node types). */
-  defaults?: Record<string, unknown>
-  /** Which node types may hold it (plugin node types). */
-  parents?: readonly SceneNodeType[]
 }
 
 const section = (drawing: boolean, look: boolean) => ({ node: true, drawing, look })
@@ -119,59 +110,12 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   body: info('body', 'StaticBody', 'Makes the entity solid: nothing walks through its shape', 'brick-wall', '#f87171', true, 'component'),
   instance: info('instance', 'Instance', 'A placed copy of a scene: it keeps only what you change; editing the scene updates every instance', 'package', '#2dd4bf', false, 'scene', true, false, INSTANCE_PROPS),
   area: info('area', 'Area', "Where the entity's events trigger and its body signals come from: painted tiles and shapes, like a StaticBody (a Node can have several)", 'scan', '#38bdf8', true, 'component'),
-  plugin: info('plugin', 'Plugin Node', 'A node a plugin adds: it becomes a component of its entity', 'puzzle', '#a3a3a3', false, 'component'),
 }
 
-// ── plugin node types ──────────────────────────────────────────────────────────────────────────────
-
-/** Where a plugin node may sit unless its plugin says otherwise. */
-export const DEFAULT_PLUGIN_NODE_PARENTS: readonly SceneNodeType[] = ['group', 'entity']
-
-/** The info of a plugin node type (`plugin` = the manifest's id). */
-export function pluginNodeInfo(def: PluginNodeTypeDef, plugin: string): NodeTypeInfo {
-  return {
-    ...NODE_TYPES.plugin,
-    label: def.label,
-    description: def.description,
-    icon: def.icon,
-    accent: def.accent,
-    props: def.props.map((p) => ({ ...p, ...(p.default === undefined && Object.hasOwn(def.defaults, p.key) ? { default: def.defaults[p.key] } : {}) })),
-    kind: def.kind,
-    plugin,
-    defaults: def.defaults,
-    parents: def.parents ?? DEFAULT_PLUGIN_NODE_PARENTS,
-  }
+/** The info of a built-in node type; undefined for anything else. */
+export function nodeTypeInfo(type: string): NodeTypeInfo | undefined {
+  return Object.hasOwn(NODE_TYPES, type) ? NODE_TYPES[type as SceneNodeType] : undefined
 }
 
-/** Every plugin node type of the manifests, with its plugin. */
-export function pluginNodeTypes(manifests: readonly PluginManifest[] = INSTALLED_PLUGINS): NodeTypeInfo[] {
-  return manifests.flatMap((m) => (m.nodeTypes ?? []).map((def) => pluginNodeInfo(def, m.id)))
-}
-
-/**
- * The one lookup: a built-in node type (`group`, `picture`...) or a plugin node kind (`creatures.trainerTeam`). Undefined
- * for a kind of a plugin that is not installed (`nodeInfoOf` falls back to the generic plugin entry then).
- */
-export function nodeTypeInfo(typeOrKind: string, manifests: readonly PluginManifest[] = INSTALLED_PLUGINS): NodeTypeInfo | undefined {
-  if (Object.hasOwn(NODE_TYPES, typeOrKind)) return NODE_TYPES[typeOrKind as SceneNodeType]
-  if (!typeOrKind.includes('.')) return undefined
-  return pluginNodeTypes(manifests).find((t) => t.kind === typeOrKind)
-}
-
-/** What a node is as the editor lists it: its type's info, or its plugin kind's for a plugin node. */
-export function nodeInfoOf(node: { type: SceneNodeType; kind?: string }, manifests: readonly PluginManifest[] = INSTALLED_PLUGINS): NodeTypeInfo {
-  if (node.type === 'plugin' && typeof node.kind === 'string') return nodeTypeInfo(node.kind, manifests) ?? NODE_TYPES.plugin
-  return NODE_TYPES[node.type]
-}
-
-/** The plugin a node kind belongs to (`creatures` for `creatures.trainerTeam`). */
-export function pluginOfNodeKind(kind: string): string | undefined {
-  const dot = kind.indexOf('.')
-  return dot > 0 ? kind.slice(0, dot) : undefined
-}
-
-/** A new plugin node's props: its type's defaults (a fresh copy). */
-export function pluginNodeDefaults(kind: string, manifests: readonly PluginManifest[] = INSTALLED_PLUGINS): Record<string, unknown> {
-  const defaults = nodeTypeInfo(kind, manifests)?.defaults ?? {}
-  return JSON.parse(JSON.stringify(defaults)) as Record<string, unknown>
-}
+/** What a node is as the editor lists it. */
+export const nodeInfoOf = (node: { type: SceneNodeType }): NodeTypeInfo => NODE_TYPES[node.type]

@@ -212,8 +212,8 @@ export class PluginHost {
       this.conditions.set(kind, fn);
     }
     for (const [kind, expander] of Object.entries(instance.components ?? {})) {
-      if (!manifest.nodeTypes?.some((t) => t.kind === kind)) {
-        this.warn(`[Plugins] "${manifest.id}" has a component hook for "${kind}", which its manifest does not declare as a node type; ignored`);
+      if (!manifest.components?.some((c) => c.kind === kind)) {
+        this.warn(`[Plugins] "${manifest.id}" has a component hook for "${kind}", which its manifest does not declare as a component; ignored`);
         continue;
       }
       registerPluginComponent(kind, expander);

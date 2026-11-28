@@ -15,13 +15,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { EntityData, ComponentType, type PropBag } from '@/types/editor'
-import { NODE_TYPES, childrenOf, effectiveZ, isBranch, isLayerNode, nodeAnchor, walk, type PluginNode, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
-import { nodeInfoOf, pluginNodeTypes, pluginOfNodeKind, type NodeProp, type NodeTypeInfo } from '../../../../../shared/nodeTypes'
+import { NODE_TYPES, childrenOf, effectiveZ, isBranch, isLayerNode, nodeAnchor, walk, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
+import { nodeInfoOf, type NodeProp } from '../../../../../shared/nodeTypes'
+import { isPluginComponent, pluginComponentType, pluginComponentTypes, pluginOfComponent, type PluginComponentInfo } from '../../../../../shared/plugins/components'
 import { entityOf, sceneIndex } from '@/lib/sceneIndex'
 import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
 import { COMPONENT_TYPES } from '../../../../../shared/engine/components'
 import { entityIconName, summarizeEntity } from '@/lib/entityVisuals'
-import { groupsInTree, makePluginNode } from '@/lib/sceneOps'
+import { groupsInTree } from '@/lib/sceneOps'
+import type { PluginComponentKind } from '@/hooks/editor/useEntityManager'
 import { overriddenPathsOf, revertAllOverrides, revertNodeOverrides, setEditable } from '@/lib/instanceEdits'
 import { joinSummary, overriddenSummary, propOverrides, type PropOverrides } from '@/lib/nodeOverrides'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
@@ -79,7 +81,7 @@ function EntityGlyph({ entity }: { entity: EntityData }) {
 const YSORT_INFO = 'The sprites inside this Node draw sorted by their feet among the characters: a character walking behind a tree is hidden by it, one in front covers its trunk. Everything below it sorts too.'
 
 /** What a Node can be given: every component but its Transform (it has one once it is an entity), and y-sort. */
-function AddComponentMenu({ entity, ySort, addComponent, pluginTypes = [], addPlugin }: { entity: EntityData; ySort?: { add: () => void }; addComponent?: (entityId: string, type: ComponentType) => void; pluginTypes?: readonly NodeTypeInfo[]; addPlugin?: (kind: string) => void }) {
+function AddComponentMenu({ entity, ySort, addComponent, pluginTypes = [], addPlugin }: { entity: EntityData; ySort?: { add: () => void }; addComponent?: (entityId: string, type: ComponentType) => void; pluginTypes?: readonly PluginComponentInfo[]; addPlugin?: (kind: PluginComponentKind) => void }) {
   const available = COMPONENT_TYPES.filter((type) => {
     const schema = COMPONENT_REGISTRY[type]
     return schema && type !== 'Transform' && !(schema.singleton && entity.components[type])
@@ -125,7 +127,7 @@ function AddComponentMenu({ entity, ySort, addComponent, pluginTypes = [], addPl
           )
         })}
         {pluginTypes.map((t) => (
-          <DropdownMenuItem key={t.kind} onClick={() => t.kind && addPlugin?.(t.kind)} className="flex items-start gap-2 px-2 py-2" aria-label={`Add ${t.label}`}>
+          <DropdownMenuItem key={t.kind} onClick={() => addPlugin?.(t.kind as PluginComponentKind)} className="flex items-start gap-2 px-2 py-2" aria-label={`Add ${t.label}`}>
             <span className="mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-md" style={{ background: `${t.accent}29`, color: t.accent }}>
               <NamedIcon name={t.icon} className="ed-icon" />
             </span>
@@ -183,25 +185,37 @@ function OriginPicker({ x, y, disabled, onPick }: { x: number; y: number; disabl
   )
 }
 
-/** A plugin node type's own fields, built from its schema (a plugin node is a component of its entity). */
-function PluginNodeCard({ node, info, enabled, disabled, overrides, onChange, onRemove }: { node: PluginNode; info: NodeTypeInfo; enabled: boolean; disabled: boolean; overrides?: PropOverrides; onChange: (prop: NodeProp, value: unknown) => void; onRemove: () => void }) {
+/** What a component of a plugin that is not installed shows as (it can only be removed). */
+const unknownPluginComponent = (kind: string): PluginComponentInfo => ({
+  kind,
+  plugin: pluginOfComponent(kind) ?? '',
+  label: kind,
+  description: 'No installed plugin defines this component: the game ignores it.',
+  icon: 'puzzle',
+  accent: '#a3a3a3',
+  props: [],
+  defaults: {},
+})
+
+/** A plugin's component (`creatures.trainerTeam`), its fields built from the plugin's schema. */
+function PluginComponentCard({ info, values, enabled, disabled, overrides, onChange, onRemove }: { info: PluginComponentInfo; values: Record<string, unknown>; enabled: boolean; disabled: boolean; overrides?: PropOverrides; onChange: (prop: NodeProp, value: unknown) => void; onRemove: () => void }) {
   const sprites = useEditorSelector((c: EditorContextValue) => c.spriteAssets)
   const spriteList = React.useMemo(() => Object.entries(sprites ?? {}).map(([id]) => ({ id, name: id })), [sprites])
   return (
     <Card
       collapsible
       defaultOpen
-      openKey={`props.card.plugin.${node.kind}`}
+      openKey={`props.card.plugin.${info.kind}`}
       icon={<span style={{ color: info.accent }}><NamedIcon name={info.icon} /></span>}
       title={info.label}
       summary={joinSummary(!enabled && 'plugin off', overriddenSummary(overrides))}
       info={info.description}
       className="text-left"
-      data-testid={`plugin-node-${node.kind}`}
+      data-testid={`plugin-component-${info.kind}`}
       actions={
         <>
           {overrides && (
-            <IconButton title="Revert to the scene's values" aria-label={`Revert ${info.label} to the scene`} data-testid="revert-plugin-node" onClick={() => overrides.revert()}>
+            <IconButton title="Revert to the scene's values" aria-label={`Revert ${info.label} to the scene`} data-testid="revert-plugin-component" onClick={() => overrides.revert()}>
               <RotateCcw />
             </IconButton>
           )}
@@ -211,8 +225,8 @@ function PluginNodeCard({ node, info, enabled, disabled, overrides, onChange, on
         </>
       }
     >
-      {!enabled && <div className="text-ed-label text-amber-400" data-testid="plugin-off">The {pluginOfNodeKind(node.kind)} plugin is off in this project: the game skips this node.</div>}
-      <NodePropsFields props={info.props} values={node.props ?? {}} disabled={disabled} overrides={overrides} sprites={spriteList} onChange={onChange} />
+      {!enabled && <div className="text-ed-label text-amber-400" data-testid="plugin-off">The {info.plugin} plugin is off in this project: the game skips this component.</div>}
+      <NodePropsFields props={info.props} values={values} disabled={disabled} overrides={overrides} sprites={spriteList} onChange={onChange} />
     </Card>
   )
 }
@@ -271,8 +285,7 @@ export function PropertiesPanel() {
   const keysOverridden = (keys: readonly string[]) => keys.filter((k) => nodeOv?.has(k)).length
   const instance = index.instances.get(node.id)
   const enabledIds = plugins.loaded ? plugins.project.enabled : undefined
-  const pluginOn = (kindName: string) => !enabledIds || enabledIds.includes(pluginOfNodeKind(kindName) ?? '')
-  const pluginChildren = childrenOf(node).filter((c): c is PluginNode => c.type === 'plugin')
+  const pluginOn = (kindName: string) => !enabledIds || enabledIds.includes(pluginOfComponent(kindName) ?? '')
   const spriteNode = node.type === 'entity' ? childrenOf(node).find((c) => c.type === 'animatedSprite') : undefined
   const spriteOv = spriteNode ? propOverrides(overriddenPathsOf(ctx.nodes, spriteNode.id), 'props.', revertOf(spriteNode.id)) : undefined
   // The Collider and Area cards show the StaticBody / Area child nodes and their shapes: their overrides, reverted in one step.
@@ -285,17 +298,14 @@ export function PropertiesPanel() {
     return { has: () => false, keys: [], count, revert: () => ctx.editTree((n) => per.reduce((acc, t) => revertNodeOverrides(acc, t.id, t.paths), n)) }
   }
   const colliderSolid = (node.type === 'entity' ? (node.components as Record<string, { isSolid?: boolean } | undefined> | undefined) : undefined)?.Collider?.isSolid !== false
-  const setPluginProp = (pn: PluginNode) => (prop: NodeProp, value: unknown) => ctx.editNode(pn.id, { props: { ...(pn.props ?? {}), [prop.key]: value } })
-  const addablePlugins = pluginNodeTypes(enabledManifests(plugins.project)).filter(
-    (t) => t.kind && (t.parents ?? ['group', 'entity']).includes(node.type) && !pluginChildren.some((c) => c.kind === t.kind)
-  )
-  const addPlugin = (pluginKind: string) => {
-    const names = childrenOf(node).map((c) => c.name)
-    ctx.addPlacedNode((newId) => makePluginNode(pluginKind, newId(), names), node.id)
-  }
   const entity = node.type === 'entity' ? ctx.entities.find((e) => e.id === node.id) : undefined
   // A plain Node has no components yet: giving it one makes it an entity (the same commands act on it).
   const componentOwner: EntityData | undefined = entity ?? (node.type === 'group' ? ({ id: node.id, name: node.name, x: node.x ?? 0, y: node.y ?? 0, components: {} } as unknown as EntityData) : undefined)
+  // Plugin components (`creatures.trainerTeam`) sit in the entity's components beside the engine's own.
+  const ownComponents = (componentOwner?.components ?? {}) as Record<string, PropBag | undefined>
+  const pluginKinds = Object.keys(ownComponents).filter((k) => isPluginComponent(k) && ownComponents[k] !== undefined) as PluginComponentKind[]
+  const addablePlugins = pluginComponentTypes(enabledManifests(plugins.project)).filter((t) => !ownComponents[t.kind])
+  const addPlugin = (pluginKind: PluginComponentKind) => componentOwner && ctx.addComponent(componentOwner.id, pluginKind)
   const picture = node.type === 'picture' ? node : undefined
   const rotatable = node.type === 'group' || node.type === 'entity' || node.type === 'picture'
   const rotation = rotatable ? ((node as { rotation?: number }).rotation ?? 0) : 0
@@ -481,21 +491,18 @@ export function PropertiesPanel() {
               overrides={type === 'Sprite' ? spriteOv : type === 'Collider' ? childOv(colliderSolid ? ['body'] : ['body', 'area']) : type === 'Area' ? childOv(['area']) : componentOv(type)}
             />
           ))}
-          {pluginChildren.map((pn) => {
-            const info = nodeInfoOf(pn)
-            return (
-              <PluginNodeCard
-                key={pn.id}
-                node={pn}
-                info={info}
-                enabled={pluginOn(pn.kind)}
-                disabled={locked}
-                overrides={propOverrides(overriddenPathsOf(ctx.nodes, pn.id), 'props.', revertOf(pn.id))}
-                onChange={setPluginProp(pn)}
-                onRemove={() => ctx.deleteNodes([pn.id])}
-              />
-            )
-          })}
+          {pluginKinds.map((pk) => (
+            <PluginComponentCard
+              key={pk}
+              info={pluginComponentType(pk) ?? unknownPluginComponent(pk)}
+              values={ownComponents[pk] ?? {}}
+              enabled={pluginOn(pk)}
+              disabled={locked}
+              overrides={componentOv(pk)}
+              onChange={(prop, value) => ctx.updateComponentProps(componentOwner.id, pk, { [prop.key]: value })}
+              onRemove={() => ctx.removeComponent(componentOwner.id, pk)}
+            />
+          ))}
         </div>
       )}
 
@@ -520,19 +527,6 @@ export function PropertiesPanel() {
         >
           <NodePropsFields props={NODE_TYPES.instance.props} values={{ editable: instance.editable === true }} disabled={locked} onChange={(_prop, value) => ctx.editTree((n) => setEditable(n, instance.id, value === true))} />
         </Card>
-      )}
-
-      {/* a plugin node of its own (an Area's, or one selected alone) */}
-      {node.type === 'plugin' && (
-        <PluginNodeCard
-          node={node}
-          info={kind}
-          enabled={pluginOn(node.kind)}
-          disabled={locked}
-          overrides={propOverrides(ownPaths, 'props.', revertOf(node.id))}
-          onChange={setPluginProp(node)}
-          onRemove={() => ctx.deleteNodes([node.id])}
-        />
       )}
 
       {/* signals: what it sends and who reacts */}

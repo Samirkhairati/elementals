@@ -27,8 +27,8 @@ export interface GamePluginInstance {
   /** Evaluators of the plugin's condition kinds. */
   conditions?: Record<string, (condition: PluginCondition, ctx: ConditionContext) => boolean>;
   /**
-   * Turns the component of one of the plugin's node types (`<pluginId>.<name>`, exported from a plugin node in an entity)
-   * into the runtime components of that entity: it gets the node's props and the entity, and returns the components to
+   * Turns one of the plugin's components (`<pluginId>.<name>`, in an entity's `components`, see shared/plugins/components.ts)
+   * into the runtime components of that entity: it gets the component's props and the entity, and returns the components to
    * add (ECS component objects, which systems and event handlers read with `world.getComponent`). Not called while the
    * plugin is off.
    */

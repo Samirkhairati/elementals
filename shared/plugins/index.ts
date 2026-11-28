@@ -3,3 +3,4 @@ export * from './types.ts';
 export * from './sdk.ts';
 export * from './registry.ts';
 export * from './installed.ts';
+export * from './components.ts';

@@ -9,13 +9,13 @@
 //                                                        list each one in `areas` (engine/triggerAreas.ts), the box around them
 //                                                        all being the box
 //
-//   Plugin node (`plugin`)             -> a component named after its kind (`creatures.trainerTeam`: its props); a plugin's game
-//                                                        part turns it into its own runtime component
+//   A plugin's component (`creatures.trainerTeam`, shared/plugins/components.ts) is one of the node's own `components`, like
+//   Movement: it is not a node.
 //
 // `componentsOfEntity` reads the bag of components the game and the editor's entity code work with; `entityWithComponents`
 // writes a bag back (the child nodes keep their ids, names and order when they did not change). Pure; type-strippable.
 
-import type { AnimatedSpriteNode, AreaNode, BodyNode, CollisionShapeNode, EntityNode, PluginNode, SceneNode, ShapeBox } from './sceneTree.ts'
+import type { AnimatedSpriteNode, AreaNode, BodyNode, CollisionShapeNode, EntityNode, SceneNode, ShapeBox } from './sceneTree.ts'
 import { NODE_TYPES, childrenOf } from './sceneTree.ts'
 import { cloneJson, deepEqual, isRecord } from './engine/util.ts'
 import { isOffGrid } from './engine/placement.ts'
@@ -123,8 +123,6 @@ export function componentsOfEntity(node: EntityNode): ComponentBag {
   } else if (areas.length > 0) {
     out.Area = areasBag(node, areas)
   }
-  // A plugin node is a component named after its kind (the first one of a kind wins).
-  for (const c of children) if (c.type === 'plugin' && out[c.kind] === undefined) out[c.kind] = isRecord(c.props) ? cloneJson(c.props) : {}
   const ordered = inComponentOrder(out)
   bags.set(node, ordered)
   return ordered
@@ -196,23 +194,6 @@ function shapedChild(type: 'body' | 'area', existing: SceneNode | undefined, geo
   return { ...base, children: [...others, nextShape] } as BodyNode | AreaNode
 }
 
-/** A component name of a plugin: `<pluginId>.<name>`. */
-const isPluginKind = (key: string): boolean => key.indexOf('.') > 0
-
-// The plugin child nodes of an entity as its bag wants them: one per plugin kind in the bag (its props updated, a new one made), none for a kind that is gone.
-function pluginChildren(children: SceneNode[], components: ComponentBag, idFor: IdFor): SceneNode[] {
-  const wanted = Object.entries(components).filter((e): e is [string, Bag] => isPluginKind(e[0]) && isRecord(e[1]))
-  let next = children
-  for (const [kind, props] of wanted) {
-    const existing = next.find((c): c is PluginNode => c.type === 'plugin' && c.kind === kind)
-    if (existing && deepEqual(existing.props, props)) continue
-    const made: PluginNode = existing ? { ...existing, props: cloneJson(props) } : { id: idFor(`plugin-${kind.slice(kind.indexOf('.') + 1)}`), type: 'plugin', name: kind.slice(kind.indexOf('.') + 1), kind, props: cloneJson(props) }
-    next = existing ? next.map((c) => (c === existing ? made : c)) : [...next, made]
-  }
-  const keep = (c: SceneNode) => c.type !== 'plugin' || components[c.kind] !== undefined
-  return next.every(keep) ? next : next.filter(keep)
-}
-
 const withoutAreas = (g: Bag): Bag => {
   const { areas: _a, ...rest } = g
   return rest
@@ -231,8 +212,7 @@ const geometryOf = (props: Bag): Bag => {
  */
 export function entityWithComponents(node: EntityNode, components: ComponentBag, taken: (id: string) => boolean = () => false): EntityNode {
   const own: ComponentBag = {}
-  // A name of a plugin (`creatures.trainerTeam`) is a plugin child node, not one of the entity's own components.
-  for (const [key, value] of Object.entries(components)) if (!(NODE_COMPONENTS as readonly string[]).includes(key) && !isPluginKind(key) && value !== undefined) own[key] = value
+  for (const [key, value] of Object.entries(components)) if (!(NODE_COMPONENTS as readonly string[]).includes(key) && value !== undefined) own[key] = value
   const before = childrenOf(node) as SceneNode[]
   const existingIds = new Set(before.flatMap((c) => [c.id, ...childrenOf(c).map((g) => g.id)]))
   const idFor = idMaker(node.id, (id) => existingIds.has(id) || taken(id))
@@ -251,7 +231,6 @@ export function entityWithComponents(node: EntityNode, components: ComponentBag,
     if (!areaGeometry) children = children.filter((c) => c.type !== 'area')
   } else children = setChild(children, (c) => c.type === 'area', (e) => shapedChild('area', e, areaGeometry, solid ? boxOnly : withoutAreas, idFor))
 
-  children = pluginChildren(children, components, idFor)
 
   const sameOwn = deepEqual(own, isRecord(node.components) ? node.components : {})
   if (sameOwn && children === before && Array.isArray(node.children)) return node
