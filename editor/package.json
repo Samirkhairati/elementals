@@ -60,6 +60,7 @@
     "dockview-react": "^7.0.4",
     "konva": "^10.5.0",
     "lucide-react": "^1.25.0",
+    "monaco-editor": "0.57.0",
     "react-konva": "^19.2.7",
     "tailwind-merge": "^3.6.0",
     "zustand": "^5.0.14"

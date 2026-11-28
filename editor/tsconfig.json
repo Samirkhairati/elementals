@@ -2,7 +2,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "monaco-editor": ["./node_modules/monaco-editor/esm/vs/index.d.ts"],
+      "monaco-editor/*": ["./node_modules/monaco-editor/esm/vs/*"]
     },
     "target": "ESNext",
     "useDefineForClassFields": true,

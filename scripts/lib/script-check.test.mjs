@@ -1,0 +1,87 @@
+// scripts/scripts-check.mjs: the project's scripts are type-checked against the SDK and kept inside the guard rails.
+import { test, describe, afterEach } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { checkScripts, formatProblems, guardRailProblems, loadTypeScript } from './script-check.mjs'
+import { makeTmpDir } from './test-helpers.mjs'
+
+const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts-check.mjs')
+const ts = loadTypeScript()
+
+const roots = []
+afterEach(() => {
+  while (roots.length) fs.rmSync(roots.pop(), { recursive: true, force: true })
+})
+
+function scriptsDir(files) {
+  const root = makeTmpDir('elementals-script-check-')
+  roots.push(root)
+  const dir = path.join(root, 'scripts')
+  for (const [rel, text] of Object.entries(files)) {
+    const file = path.join(dir, rel)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, text)
+  }
+  fs.mkdirSync(dir, { recursive: true })
+  return { root, dir }
+}
+
+const GOOD = `import { defineScript, prop } from 'elementals'
+import { double } from '../lib/math.ts'
+export default defineScript({
+  props: { n: prop.number(2) },
+  methods: { twice() { return double(this.props.n) } },
+})
+`
+
+describe('checkScripts', () => {
+  test('a script and a helper it imports pass', () => {
+    const { root, dir } = scriptsDir({ 'demo/a.ts': GOOD, 'lib/math.ts': 'export const double = (n: number): number => n * 2\n' })
+    const result = checkScripts(dir, { ts, baseDir: root })
+    assert.deepEqual(result.files, ['scripts/demo/a.ts', 'scripts/lib/math.ts'])
+    assert.deepEqual(result.problems, [])
+  })
+
+  test('type errors come with file:line:col; DOM and network names do not exist', () => {
+    const { root, dir } = scriptsDir({
+      'demo/b.ts': `import { defineScript } from 'elementals'\nexport default defineScript({\n  ready() {\n    this.node.flyTo(3)\n    window.alert('x')\n    void fetch('http://x')\n  },\n})\n`,
+    })
+    const { problems } = checkScripts(dir, { ts, baseDir: root })
+    const at = problems.map((p) => `${p.file}:${p.line} ${p.code}`)
+    assert.ok(at.includes('scripts/demo/b.ts:4 TS2339'), at.join(', '))
+    assert.ok(problems.some((p) => p.line === 5 && /window/.test(p.message)))
+    assert.ok(problems.some((p) => p.line === 6 && /fetch/.test(p.message)))
+    assert.match(formatProblems(problems), /^scripts\/demo\/b\.ts:4:15 {2}error TS2339/m)
+  })
+
+  test('the guard rails: eval, Function, dynamic import, require, globalThis, imports from outside', () => {
+    const text = [
+      "import fs from 'node:fs'",
+      "import x from '../../outside.ts'",
+      "import { y } from './near.ts'",
+      'eval("1")',
+      'new Function("return 1")',
+      'void import("./near.ts")',
+      'globalThis.foo = 1',
+      'const o = { globalThis: 1 }',
+      'void o, fs, x, y',
+    ].join('\n')
+    const codes = guardRailProblems(ts, '/p/scripts/a.ts', text, '/p/scripts').map((p) => `${p.line}:${p.code}`)
+    assert.deepEqual(codes, ['1:guard-import', '2:guard-import', '4:guard-eval', '5:guard-function', '6:guard-dynamic-import', '7:guard-global'])
+  })
+
+  test('the CLI exits 1 on an error and prints the problems, 0 when clean', () => {
+    const bad = scriptsDir({ 'a.ts': 'const n: number = "x"\nexport default n\n' })
+    const r1 = spawnSync(process.execPath, [CLI, '--dir', bad.root], { encoding: 'utf8', cwd: bad.root })
+    assert.equal(r1.status, 1, r1.stderr)
+    assert.match(r1.stdout, /scripts\/a\.ts:1:7 {2}error TS2322/)
+    assert.match(r1.stdout, /1 script file, 1 error, 0 warnings/)
+    const good = scriptsDir({ 'a.ts': 'export const n = 1\n' })
+    const r2 = spawnSync(process.execPath, [CLI, '--dir', good.root, '--json'], { encoding: 'utf8', cwd: good.root })
+    assert.equal(r2.status, 0, r2.stderr)
+    assert.deepEqual(JSON.parse(r2.stdout).problems, [])
+  })
+})

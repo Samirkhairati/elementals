@@ -24,9 +24,10 @@
     "demo:behaviours": "node scripts/demos/behaviours.mjs",
     "demo:scripts": "node scripts/demos/scripts.mjs",
     "demo:scenes": "node scripts/demos/scenes.mjs",
+    "scripts:check": "node scripts/scripts-check.mjs",
     "assets:sync": "node scripts/sync-assets.mjs --write",
     "assets:check": "node scripts/sync-assets.mjs --check",
     "assets:migrate": "node scripts/migrate-characters.mjs",
-    "verify": "npm run typecheck && npm run lint && npm run test"
+    "verify": "npm run typecheck && npm run lint && npm run scripts:check && npm run test"
   }
 }

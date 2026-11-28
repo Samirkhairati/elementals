@@ -22,8 +22,8 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 ## B. Authoring
 
-* [ ] B1 Monaco on the Scripts page with the TypeScript worker and the SDK types (autocomplete, hover, red underlines).
-* [ ] B2 `npm run scripts:check` (tsc + guard-rail lint over `project/scripts`), part of `verify`.
+* [x] B1 Monaco on the Scripts page with the TypeScript worker and the SDK types (autocomplete, hover, red underlines).
+* [x] B2 `npm run scripts:check` (tsc + guard-rail lint over `project/scripts`), part of `verify`.
 * [ ] B3 Errors with file:line (scripts are type-stripped position-preserving so stack lines are the source's), `game.log` / `this.log`
   to a log list in the debug HUD.
 * [ ] B4 `docs/script-api.md` generated from `shared/script/types.ts` (`npm run scripts:docs`, a test checks it is current).
@@ -48,7 +48,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 * [ ] D1 Shared modules: plain `.ts` helpers imported by scripts (not scripts themselves) work everywhere and are documented.
 * [ ] D2 Per-script timing (ms per frame) in the debug HUD.
 * [ ] D3 Project script tests: `project/scripts/**/*.test.ts` run with a rig (`npm run scripts:test`, part of `verify`).
-* [ ] D4 Guard rails: no DOM / network globals in project scripts (lint in `scripts:check`).
+* [x] D4 Guard rails: no DOM / network globals in project scripts (lint in `scripts:check`).
 * [ ] D5 Script packs: a folder with `pack.ts` (`definePack`: id, name, settings, autoloads) shown on the Scripts page.
 
 ## E. Graph data (phase 5, first part)

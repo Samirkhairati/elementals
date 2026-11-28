@@ -56,7 +56,10 @@ const scriptsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/scripts',
   component: KeptView,
-  validateSearch: (s: Record<string, unknown>) => ({ id: typeof s.id === 'string' ? s.id : undefined }),
+  validateSearch: (s: Record<string, unknown>) => {
+    const line = typeof s.line === 'number' ? s.line : typeof s.line === 'string' ? Number(s.line) : NaN
+    return { id: typeof s.id === 'string' ? s.id : undefined, line: Number.isInteger(line) && line > 0 ? line : undefined }
+  },
 })
 
 const routeTree = rootRoute.addChildren([indexRoute, editorRoute, databaseRoute, gameSettingsRoute, pluginsRoute, scriptsRoute, assetsRoute, settingsRoute])

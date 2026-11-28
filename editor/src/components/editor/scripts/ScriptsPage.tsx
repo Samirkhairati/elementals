@@ -31,7 +31,7 @@ import {
   setAutoload,
   useScriptProject,
 } from '@/scripts/scriptProject'
-import { CodeEditor } from '../database/ShadersPage'
+import { ScriptCodeEditor } from '@/scripts/ScriptCodeEditor'
 import { DetailHeader, EmptyDetail } from '../database/parts'
 import { EdButton, InfoTip } from '../ui/controls'
 import { InlineConfirm } from '../ui/InlineConfirm'
@@ -41,6 +41,8 @@ import { ScriptTree, readOpenFolders, writeOpenFolders } from './ScriptTree'
 
 export interface ScriptsSearch {
   id?: string
+  /** A line to show in the script (an error's file:line). */
+  line?: number
 }
 
 type Prompt =
@@ -61,7 +63,6 @@ export function ScriptsPage() {
   const [prompt, setPrompt] = useState<Prompt>(null)
   const [confirmDelete, setConfirmDelete] = useState<ScriptTreeNode | null>(null)
   const [message, setMessage] = useState<string | null>(null)
-  const area = useRef<HTMLTextAreaElement>(null)
 
   // Shown again (the file may have been edited elsewhere): read the files and their details anew.
   const wasActive = useRef(active)
@@ -74,6 +75,7 @@ export function ScriptsPage() {
   const current = project.scripts.find((s) => s.id === selected) ?? null
   const draft = current ? (drafts[current.id] ?? current.source) : ''
   const dirty = !!current && draft !== current.source
+  const files = useMemo(() => project.scripts.map((s) => ({ id: s.id, source: drafts[s.id] ?? s.source })), [project.scripts, drafts])
   const dirtyIds = useMemo(() => new Set(project.scripts.filter((s) => drafts[s.id] !== undefined && drafts[s.id] !== s.source).map((s) => s.id)), [project.scripts, drafts])
   const tree = useMemo(() => buildScriptTree(ids, project.folders, query), [ids, project.folders, query])
   const autoloadSet = useMemo(() => new Set(project.autoloads.map((a) => a.script)), [project.autoloads])
@@ -282,7 +284,14 @@ export function ScriptsPage() {
             {note && <p role="alert" className="text-destructive">{note}</p>}
             <div className="flex min-h-0 flex-1 gap-4">
               <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-                <CodeEditor label="Script source" value={draft} onChange={(v) => setDrafts((cur) => ({ ...cur, [current.id]: v }))} onSave={() => void save()} area={area} />
+                <ScriptCodeEditor
+                  scriptId={current.id}
+                  value={draft}
+                  files={files}
+                  line={search.line}
+                  onChange={(v) => setDrafts((cur) => ({ ...cur, [current.id]: v }))}
+                  onSave={() => void save()}
+                />
               </div>
               <div className="flex w-[320px] shrink-0 flex-col gap-3 overflow-y-auto">
                 {info?.error ? <ErrorView error={info.error} /> : null}

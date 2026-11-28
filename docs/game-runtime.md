@@ -197,6 +197,12 @@ export default defineScript({
   cleans `project/resources/<id>.json` with `normalizeRecords` against the definitions read by `scripts/script-meta.mjs` in a child Node (records of an
   undeclared table, or when the scripts cannot be read, are copied as they are with a warning) into `data/resources/<id>.json` + `data/resources.json`;
   Boot / Preloader load them, `game.resources(id)` gives the records.
+* **Checking scripts**: `npm run scripts:check` (part of `verify`; `scripts/lib/script-check.mjs`) type-checks `project/scripts/**/*.ts` against the
+  SDK with the game package's TypeScript and the options of `project/scripts/tsconfig.json` (the lib is ES only, so `window`, `document`, `fetch`,
+  `localStorage` are not names) and applies the guard rails: no `eval` / `Function`, no dynamic `import()` / `require`, no `globalThis`, imports only
+  of `elementals` and of files inside `project/scripts`. Problems print as `file:line:col  error CODE  message`. The editor's Scripts page uses
+  Monaco (`editor/src/scripts/monaco/`: the TypeScript worker with every `shared/` source as an extra lib and every project script as a model,
+  so the same errors are underlined while typing, with completion and hover); `#/scripts?id=<id>&line=<n>` opens a script at a line.
 * **Tests**: `test/scriptRig.ts` (`makeScriptRig`: the event rig plus movement, routes, platforms, triggers, a wall / terrain function and a host);
   `scripting/ScriptHost.test.ts` is the runtime, `scripting/demoScripts.test.ts` the demos (`project/scripts/demo/*`, `autoload/clock`: elevator, surf,
   boulder, switchboard, clock, resources). Metadata for the editor: `node scripts/script-meta.mjs [--dir <project>]` prints
