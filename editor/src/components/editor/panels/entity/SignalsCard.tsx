@@ -21,15 +21,26 @@ import { createDefaultEventState } from '../../../../../../shared/engine/compone
 import { entryNodes, updateNodeParams } from '../../../../../../shared/engine/graph'
 import { BUILT_IN_SIGNALS, PER_AREA_SIGNALS, SIGNAL_FROM_SELF, builtInSignalsOf, connectionsTo, eventStatesOf, signalAreasOf, signalsEmittedBy } from '../../../../../../shared/engine/signals'
 import { openEventEditor } from '@/lib/openEventEditor'
+import { metaOf, useScriptProject } from '@/scripts/scriptProject'
+import type { SignalMeta } from '../../../../../../shared/script/types'
 import { Card, EdButton } from '../../ui/controls'
 
 const statesOf = (e: EntityData): EventState[] => eventStatesOf(e)
 
-/** The signals `entity` sends: the built-in ones (an Area's, a Sight's), then its own Emit Signal names. */
-export function signalsSentBy(entity: EntityData): string[] {
-  const own = signalsEmittedBy(statesOf(entity))
-  const builtIn = builtInSignalsOf(entity.components)
-  return [...builtIn, ...own.filter((n) => !builtIn.includes(n))]
+/** The signals `entity` sends: the built-in ones (an Area's, a Sight's), then its own Emit Signal names, then the ones its script declares. */
+export function signalsSentBy(entity: EntityData, scriptSignals: readonly string[] = []): string[] {
+  const out = [...builtInSignalsOf(entity.components)]
+  for (const n of [...signalsEmittedBy(statesOf(entity)), ...scriptSignals]) if (!out.includes(n)) out.push(n)
+  return out
+}
+
+/** The signals the script of `entity` declares, with their data (none while the script's details are not known). */
+export function useScriptSignals(entity: EntityData): SignalMeta[] {
+  const project = useScriptProject()
+  const id = typeof entity.components.Script?.script === 'string' ? (entity.components.Script.script as string) : ''
+  const meta = id ? metaOf(id, project) : null
+  if (!meta) return []
+  return meta.signalData ?? meta.signals.map((name) => ({ name, data: [] }))
 }
 
 /** One Area a body signal comes from (its node id, which a state listens to as `signalFrom`). */
@@ -67,16 +78,16 @@ const AREA_SIGNAL_NAMES = PER_AREA_SIGNALS.map((s) => s.name)
  * What the card lists: for an Area node, its own body signals; for a Node whose Areas each send their own (several
  * Areas, or one of tiles / shapes), one group per Area and then its Emit Signal names; otherwise one list.
  */
-export function signalGroups(entity: EntityData, area?: SignalVia): SignalGroup[] {
+export function signalGroups(entity: EntityData, area?: SignalVia, scriptSignals: readonly string[] = []): SignalGroup[] {
   const areas = signalAreasOf(entity.components)
   if (area) {
     // A single plain Area is the entity itself in the game: its states listen to the entity.
     const listed = areas.some((a) => a.id === area.id)
     return [{ key: area.id, title: area.name || 'Area', via: listed ? area : undefined, names: AREA_SIGNAL_NAMES }]
   }
-  if (areas.length === 0) return [{ key: 'node', names: signalsSentBy(entity) }]
+  if (areas.length === 0) return [{ key: 'node', names: signalsSentBy(entity, scriptSignals) }]
   // What the Areas do not send one by one: near, sight, bump, animation and the Emit Signal names.
-  const rest = signalsSentBy(entity).filter((n) => !AREA_SIGNAL_NAMES.includes(n))
+  const rest = signalsSentBy(entity, scriptSignals).filter((n) => !AREA_SIGNAL_NAMES.includes(n))
   return [
     ...areas.map((a) => ({ key: a.id, title: a.name || 'Area', via: a, names: AREA_SIGNAL_NAMES })),
     ...(rest.length > 0 ? [{ key: 'node', title: 'This node', names: rest }] : []),
@@ -93,7 +104,8 @@ interface SignalsCardProps {
 }
 
 export function SignalsCard({ entity, entities, disabled, area, updateComponentProps }: SignalsCardProps) {
-  const groups = signalGroups(entity, area)
+  const scriptSignals = useScriptSignals(entity)
+  const groups = signalGroups(entity, area, scriptSignals.map((s) => s.name))
   const empty = groups.every((g) => g.names.length === 0)
   const nameOf = (id: string) => entities.find((e) => e.id === id)?.name || id
   const connect = (signal: string, receiver: EntityData, via?: SignalVia) => {
@@ -112,11 +124,11 @@ export function SignalsCard({ entity, entities, disabled, area, updateComponentP
       openKey="props.card.Signals"
       summary={`${sent} sent · ${connected} connected`}
       title={area ? `Signals · ${area.name || 'Area'}` : 'Signals'}
-      info="What this node sends when something happens to it; the state that reacts gets the one who caused it as Other. With an Area (a CollisionShape or painted tiles): body_entered / body_exited (a character steps into or out of it), area_entered / area_exited (another node's Area starts or stops touching it), interacted (the player presses the action key at it) and near_entered / near_exited (the player comes within 4 tiles). Each Area of a node sends its own, and a state can listen to one Area or to the whole node. With a Sight: spotted / lost. With a solid body or Movement: bumped (it walked into something, or something into it). With a Sprite: animation_finished (an animation that does not loop ended). Other names: sent by an Emit Signal node in its event. Connect adds a state that starts on the signal to the entity that should react."
+      info="What this node sends when something happens to it; the state that reacts gets the one who caused it as Other. With an Area (a CollisionShape or painted tiles): body_entered / body_exited (a character steps into or out of it), area_entered / area_exited (another node's Area starts or stops touching it), interacted (the player presses the action key at it) and near_entered / near_exited (the player comes within 4 tiles). Each Area of a node sends its own, and a state can listen to one Area or to the whole node. With a Sight: spotted / lost. With a solid body or Movement: bumped (it walked into something, or something into it). With a Sprite: animation_finished (an animation that does not loop ended). Other names: sent by an Emit Signal node in its event, or declared by its script (with the data it carries). Connect adds a state that starts on the signal to the entity that should react."
       data-testid="signals-card"
     >
       {empty ? (
-        <div className="text-ed-label text-muted-foreground">Sends no signals. Add an Area, a Sight, a solid body, a Sprite, or an Emit Signal node to its event.</div>
+        <div className="text-ed-label text-muted-foreground">Sends no signals. Add an Area, a Sight, a solid body, a Sprite, an Emit Signal node to its event, or a script that declares signals.</div>
       ) : (
         <div className="flex flex-col gap-3">
           {groups.map((group) => (
@@ -125,13 +137,19 @@ export function SignalsCard({ entity, entities, disabled, area, updateComponentP
               <ul className="flex flex-col gap-2">
                 {group.names.map((signal) => {
                   const builtIn = BUILT_IN_SIGNALS.find((s) => s.name === signal)
+                  const declared = scriptSignals.find((s) => s.name === signal)
+                  const data = declared?.data.map((d) => `${d.name}: ${d.kind}`).join(', ')
                   const links = connectionsTo(entities, entity.id, [signal], group.via?.id)
                   return (
                     <li key={signal} className="flex flex-col gap-1" data-testid={groups.length > 1 ? `signal-${group.key}-${signal}` : `signal-${signal}`}>
                       <div className="flex items-center gap-1.5">
                         <RadioTower className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                        <span className="min-w-0 flex-1 truncate font-mono text-ed-body" title={builtIn?.help ?? 'Sent by an Emit Signal node of this entity'}>
+                        <span
+                          className="min-w-0 flex-1 truncate font-mono text-ed-body"
+                          title={builtIn?.help ?? (declared ? `Sent by the script with emit('${signal}'${data ? ', { ... }' : ''})${data ? `; its data: ${data}` : ''}` : 'Sent by an Emit Signal node of this entity')}
+                        >
                           {signal}
+                          {data && <span className="ml-1 text-ed-label text-muted-foreground">({data})</span>}
                         </span>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

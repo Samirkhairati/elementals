@@ -146,6 +146,14 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
     if (type === 'Script') {
       if (typeof props.script !== 'string' || props.script === '') add('warning', 'no-script', 'The Script component has no script picked', `${base}.script`);
       else if (ctx.scriptIds && !ctx.scriptIds.includes(props.script)) add('error', 'missing-script', `Script "${props.script}" does not exist`, `${base}.script`);
+      else {
+        const nodeProps = ctx.scriptNodeProps?.[props.script] ?? [];
+        const values = isRecord(props.props) ? props.props : {};
+        for (const name of nodeProps) {
+          const id = values[name];
+          if (typeof id === 'string' && id !== '' && ctx.entityIds && !ctx.entityIds.includes(id)) add('warning', 'missing-node', `Script property "${name}" names a node that is not on this map ("${id}")`, `${base}.props.${name}`);
+        }
+      }
     }
 
     if (type === 'Sprite' && typeof props.asset === 'string' && props.asset !== '' && ctx.spriteIds && !ctx.spriteIds.includes(props.asset)) {

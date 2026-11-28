@@ -38,10 +38,15 @@ export function MetaView({ meta }: { meta: ScriptMeta }) {
         {meta.props.map((p) => <Row key={p.name} name={p.name} sub={`${p.kind}, default ${show(p.default)}`} title={p.info} />)}
       </Group>
       <Group title="Signals" count={meta.signals.length} info="Signals the script sends; the Signals card of a node connects events to them.">
-        {meta.signals.map((s) => <Row key={s} name={s} />)}
+        {meta.signals.map((s) => {
+          const data = meta.signalData?.find((d) => d.name === s)?.data ?? []
+          return <Row key={s} name={s} sub={data.length > 0 ? data.map((d) => `${d.name}: ${d.kind}`).join(', ') : undefined} />
+        })}
       </Group>
       <Group title="Methods" count={meta.methods.length} info="What the Call Script command and other scripts can call.">
-        {meta.methods.map((m) => <Row key={m.name} name={`${m.name}(${m.params.join(', ')})`} />)}
+        {meta.methods.map((m) => (
+          <Row key={m.name} name={`${m.name}(${m.fields ? m.fields.map((f) => `${f.key}: ${f.kind}`).join(', ') : m.params.join(', ')})`} sub={m.fields ? 'declared params' : undefined} title={m.description} />
+        ))}
       </Group>
       <Group title="Commands" count={meta.commands.length} info="Graph actions the script adds to the event palette.">
         {meta.commands.map((c) => <Row key={c.name} name={c.name} sub={c.label} title={c.description} />)}

@@ -131,6 +131,21 @@ describe('Script component card', () => {
     expect(screen.getByTestId('missing-script')).toHaveTextContent('missing-script')
   })
 
+  it('a node property shows the current name of its node, and warns when the node is gone (missing-node)', () => {
+    const PANEL: ScriptMeta = { ...META, props: [{ name: 'door', kind: 'node', default: '' }] }
+    resetScriptProjectForTests({ scripts: [{ id: 'demo/panel', source: '' }], info: { 'demo/panel': { meta: PANEL, error: null } } })
+    const env = makeEnv({ entityId: 'self-1', entities: [{ id: 'self-1', name: 'Panel' }, { id: 'd1', name: 'Front Door' }] })
+    const card = (props: Record<string, unknown>) => (
+      <ScriptCardBody entityId="self-1" value={{ script: 'demo/panel', props }} components={{}} onChange={() => {}} onChangeMany={() => {}} nodeName="Panel" openScript={() => {}} />
+    )
+    const { unmount } = renderWithEnv(card({ door: 'd1' }), env)
+    expect(screen.getByTestId('script-editor-card')).toHaveTextContent('Front Door')
+    expect(screen.queryByTestId('missing-node')).toBeNull()
+    unmount()
+    renderWithEnv(card({ door: 'gone' }), env)
+    expect(screen.getByTestId('missing-node')).toHaveTextContent('Door: the node it names is not on this map')
+  })
+
   it('shows the load error of a broken script', () => {
     setup({ script: 'demo/broken', props: {} })
     expect(screen.getByTestId('script-error')).toHaveTextContent('SyntaxError: nope')

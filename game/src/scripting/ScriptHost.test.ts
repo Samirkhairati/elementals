@@ -120,6 +120,18 @@ describe("lifecycle", () => {
   });
 });
 
+describe("node properties", () => {
+  it("a node property naming a node that is not on the map is reported once when the script starts (missing-node)", async () => {
+    rig = makeScriptRig({ scripts: { "t/p": defineScript({ props: { door: prop.node(), lamp: prop.node() } }) } });
+    rig.add({ id: "lamp1", sprite: false, collider: false });
+    node("panel", "t/p", { door: "gone", lamp: "lamp1" });
+    await rig.frames(2);
+    const missing = rig.warnings.filter((w) => w.includes("missing-node"));
+    expect(missing).toHaveLength(1);
+    expect(missing[0]).toContain('"door"');
+  });
+});
+
 describe("NodeRef", () => {
   it("reads and writes its node: position, tile, facing, visible, groups, teleport", async () => {
     let ref: import("elementals").NodeRef | null = null;

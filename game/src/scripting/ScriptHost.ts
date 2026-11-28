@@ -338,6 +338,7 @@ export class ScriptHost {
     for (const inst of fresh) {
       if (inst.phase !== "entered") continue;
       inst.phase = "ready";
+      this.checkNodeProps(inst);
       this.invoke(inst, "ready", () => inst.def.ready?.call(inst.self));
     }
     // States that read script conditions can be picked now that the scripts run.
@@ -361,6 +362,16 @@ export class ScriptHost {
     this.instances.delete(inst);
     if (inst.entity !== null && this.byEntity.get(inst.entity) === inst) this.byEntity.delete(inst.entity);
     if (inst.autoload && this.autoloads.get(inst.autoload) === inst) this.autoloads.delete(inst.autoload);
+  }
+
+  /** A node property naming a node that is not on the map (deleted, or the script moved to another map) is reported once (`missing-node`). */
+  private checkNodeProps(inst: Instance): void {
+    const defs: PropDefs = inst.def.props ?? {};
+    const values = cleanPropValues(defs, inst.rawProps);
+    for (const [name, def] of Object.entries(defs)) {
+      const id = def.kind === "node" ? String(values[name] ?? "") : "";
+      if (id && this.findEntity(id) === undefined) this.warnOnce(`missing-node:${inst.id}:${name}`, `[Script] ${inst.id}: the property "${name}" names the node "${id}", which is not on this map (missing-node)`);
+    }
   }
 
   /** The values of the script's properties from the node's; a node property resolves to its NodeRef when read. */

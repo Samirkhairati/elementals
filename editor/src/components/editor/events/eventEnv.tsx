@@ -141,6 +141,11 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
     for (const [id, info] of Object.entries(scripts.info)) if (info?.meta) methods[id] = info.meta.methods
     return { methods, autoloads: scripts.autoloads }
   }, [scripts.metaLoaded, scripts.info, scripts.autoloads])
+  // The signals the map's scripts declare (On Signal offers them too).
+  const scriptSignalNames = useMemo(
+    () => c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' ? (scripts.info[e.components.Script.script as string]?.meta?.signals ?? []) : [])),
+    [c.entities, scripts.info],
+  )
   const env = useMemo<EventEnv>(() => {
     const owner = c.entities.find((e) => e.id === entityId)
     return {
@@ -154,7 +159,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       sprites: c.spriteList.map((s) => ({ id: s.id, name: s.meta.name || s.id, kind: s.meta.kind })),
       entities: c.entities.map((e) => ({ id: e.id, name: e.name })),
       signalAreas: c.entities.flatMap((e) => signalAreasOf(e.components).map((a) => ({ ...a, entityId: e.id }))),
-      signals: knownSignals(c.entities),
+      signals: [...new Set([...knownSignals(c.entities), ...scriptSignalNames])],
       areas: owner ? signalAreasOf(owner.components) : [],
       hasArea: owner ? !!owner.components.Area : undefined,
       hasSight: owner ? !!owner.components.Sight : undefined,
@@ -182,6 +187,6 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       scriptCalls,
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

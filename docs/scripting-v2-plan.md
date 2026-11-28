@@ -17,7 +17,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
   (`methods: { goTo: { params: [...], run(p) {...} } }`); Call Script shows a field per param and stores `values: { floor: 2 }`; the game
   cleans values by the declaration; the positional `args` list stays for plain functions and old graphs.
 * [x] A4 Validation: Call Script names a method the target's script has (`missing-method`), argument count / required params.
-* [ ] A5 Node props survive renames: the Script card shows the node's current name, warns when the node is gone (`missing-node`).
+* [x] A5 Node props survive renames: the Script card shows the node's current name, warns when the node is gone (`missing-node`).
 * [x] A6 `tween` with `{ collide: true }` stops at walls/bodies; x/y tweens carry Platform riders.
 
 ## B. Authoring

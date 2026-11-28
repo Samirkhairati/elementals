@@ -2,7 +2,7 @@
 // editor read with scripts/script-meta.mjs). Open script jumps to the Scripts page; New script for this node makes one from the
 // template and attaches it. A script that does not exist or does not load shows its problem right here.
 
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { FilePlus, FileCode2, RotateCcw } from 'lucide-react'
 import { isRecord } from '../../../../../shared/engine/util'
@@ -79,6 +79,7 @@ function PropControl({ def, value, onChange, id }: { def: PropMeta; value: unkno
 /** The card's body (needs an event env around it, the script store, and what to do for Open script). */
 export function ScriptCardBody({ entityId, value, onChange, onChangeMany, nodeName, openScript }: CustomEditorProps & { nodeName: string; openScript: (id: string) => void }) {
   const project = useScriptProject()
+  const env = useEventEnv()
   const scriptId = typeof value.script === 'string' ? value.script : ''
   const stored = isRecord(value.props) ? value.props : {}
   const known = project.scripts.some((s) => s.id === scriptId)
@@ -126,15 +127,23 @@ export function ScriptCardBody({ entityId, value, onChange, onChangeMany, nodeNa
       {meta?.props.map((p) => {
         const current = propValue(p, stored)
         const changed = Object.hasOwn(stored, p.name)
+        const missingNode = p.kind === 'node' && typeof current === 'string' && current !== '' && !env.entities.some((e) => e.id === current)
         return (
-          <Field key={p.name} label={p.label ?? prettyName(p.name)} info={p.info} htmlFor={`script-${entityId}-${p.name}`}>
-            {changed && (
-              <IconButton title={`Reset ${p.label ?? prettyName(p.name)} to its default`} onClick={() => resetProp(p.name)}>
-                <RotateCcw />
-              </IconButton>
+          <Fragment key={p.name}>
+            <Field label={p.label ?? prettyName(p.name)} info={p.info} htmlFor={`script-${entityId}-${p.name}`}>
+              {changed && (
+                <IconButton title={`Reset ${p.label ?? prettyName(p.name)} to its default`} onClick={() => resetProp(p.name)}>
+                  <RotateCcw />
+                </IconButton>
+              )}
+              <PropControl id={`script-${entityId}-${p.name}`} def={p} value={current} onChange={(v) => setProp(p.name, v)} />
+            </Field>
+            {missingNode && (
+              <p role="alert" className="text-ed-label text-amber-400" data-testid="missing-node">
+                {p.label ?? prettyName(p.name)}: the node it names is not on this map (missing-node).
+              </p>
             )}
-            <PropControl id={`script-${entityId}-${p.name}`} def={p} value={current} onChange={(v) => setProp(p.name, v)} />
-          </Field>
+          </Fragment>
         )
       })}
       {meta && meta.props.length === 0 && <p className="ed-hint">This script has no exported properties.</p>}

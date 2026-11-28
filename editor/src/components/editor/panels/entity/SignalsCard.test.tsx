@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { resetScriptProjectForTests } from '@/scripts/scriptProject'
+import type { ScriptMeta } from '../../../../../../shared/script/types'
 import type { EntityData } from '@/types/editor'
 import { SIGNAL_FROM_SELF, nodeHearsSignal, signalNodesOf } from '../../../../../../shared/engine/signals'
-import { connectState, signalGroups } from './SignalsCard'
+import { SignalsCard, connectState, signalGroups } from './SignalsCard'
 
 const entity = (id: string, components: Record<string, unknown>): EntityData => ({ id, name: id.toUpperCase(), x: 0, y: 0, components }) as unknown as EntityData
 const AREA_NAMES = ['body_entered', 'body_exited', 'area_entered', 'area_exited', 'interacted']
@@ -66,5 +69,25 @@ describe('connectState', () => {
     const door = entity('door', twoAreas)
     expect(fromOf(connectState(door, door, 'body_entered'))).toBe(SIGNAL_FROM_SELF)
     expect(fromOf(connectState(entity('npc', {}), door, 'body_entered'))).toBe('door')
+  })
+})
+
+describe('signals a script declares', () => {
+  afterEach(() => resetScriptProjectForTests())
+  const lift = entity('lift', { Script: { script: 'demo/lift', props: {} } })
+
+  it('come after the built-in and Emit Signal names', () => {
+    expect(signalGroups(lift, undefined, ['arrived'])).toEqual([{ key: 'node', names: ['arrived'] }])
+    expect(signalGroups(entity('x', { Area: { width: 32, height: 32 }, Script: {} }), undefined, ['arrived'])[0].names.at(-1)).toBe('arrived')
+  })
+
+  it('the card lists them with their data and connects them like any other', () => {
+    const meta = { script: true, props: [], signals: ['arrived'], signalData: [{ name: 'arrived', data: [{ name: 'floor', kind: 'number' }] }], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false } as ScriptMeta
+    resetScriptProjectForTests({ scripts: [{ id: 'demo/lift', source: '' }], info: { 'demo/lift': { meta, error: null } } })
+    render(<SignalsCard entity={lift} entities={[lift]} updateComponentProps={() => {}} />)
+    expect(screen.getByTestId('signals-card')).toHaveTextContent('1 sent')
+    fireEvent.click(within(screen.getByTestId('signals-card')).getAllByRole('button')[0])
+    expect(screen.getByTestId('signal-arrived')).toHaveTextContent('arrived(floor: number)')
+    expect(screen.getByRole('button', { name: 'Connect arrived' })).toBeInTheDocument()
   })
 })

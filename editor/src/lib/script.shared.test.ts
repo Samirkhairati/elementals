@@ -19,7 +19,7 @@ import {
   scriptNodeType,
 } from '../../../shared/script/index'
 import { COMMAND_CATALOG, COMMAND_CATEGORIES, calledScriptId, createCommand, getCommandDef, migrateEntity, normalizeProps, validateCommandParams, validateEntity, createDefaultComponent } from '../../../shared/engine/index'
-import type { CallScriptContext, ValidationContext } from '../../../shared/engine/types'
+import type { CallScriptContext, FieldDef, ValidationContext } from '../../../shared/engine/types'
 
 describe('prop', () => {
   it('builds each kind with its default and options', () => {
@@ -168,6 +168,13 @@ describe('the Script component', () => {
     const issues = validateEntity(e).filter((i) => i.path?.startsWith('components.Script'))
     expect(issues).toEqual([])
   })
+
+  it('a node property naming a node that is not on the map is reported (missing-node)', () => {
+    const e = migrateEntity({ id: 'e', name: 'e', x: 16, y: 32, components: { Transform: { x: 16, y: 32, depth: 20, free: false }, Script: { script: 'demo/panel', props: { door: 'gone', lamp: 'l1' } } } }).value
+    const ctx = { scriptIds: ['demo/panel'], scriptNodeProps: { 'demo/panel': ['door', 'lamp'] }, entityIds: ['e', 'l1'] } as never
+    const issues = validateEntity(e, ctx).filter((i) => i.code === 'missing-node')
+    expect(issues.map((i) => i.path)).toEqual(['components.Script.props.door'])
+  })
 })
 
 describe('Call Script', () => {
@@ -186,16 +193,17 @@ describe('Call Script', () => {
 })
 
 describe('methods with declared params', () => {
+  const params: FieldDef[] = [
+    { key: 'floor', label: 'Floor', kind: 'number', default: 1, min: 0, max: 3, required: true },
+    { key: 'fast', label: 'Fast', kind: 'boolean', default: false },
+    { key: 'face', label: 'Face', kind: 'facing' },
+    { key: 'who', label: 'Who', kind: 'target' },
+  ]
   const lift = defineScript({
     methods: {
       goTo: {
         description: 'Rides to a floor.',
-        params: [
-          { key: 'floor', label: 'Floor', kind: 'number', default: 1, min: 0, max: 3, required: true },
-          { key: 'fast', label: 'Fast', kind: 'boolean', default: false },
-          { key: 'face', label: 'Face', kind: 'facing' },
-          { key: 'who', label: 'Who', kind: 'target' },
-        ],
+        params,
         run(v) {
           return v
         },
@@ -215,9 +223,9 @@ describe('methods with declared params', () => {
   })
 
   it('values are cleaned against the params: text read as numbers and booleans, ranges kept, wrong kinds fall back to the default', () => {
-    expect(cleanMethodValues((goTo as { params: never[] }).params, { floor: '2', fast: 'true', face: 'up', who: { entity: 'a' } })).toEqual({ floor: 2, fast: true, face: 'up', who: { entity: 'a' } })
-    expect(cleanMethodValues((goTo as { params: never[] }).params, { floor: 9, fast: 'maybe', face: 'sideways' })).toEqual({ floor: 3, fast: false })
-    expect(cleanMethodValues((goTo as { params: never[] }).params, {})).toEqual({ floor: 1, fast: false })
+    expect(cleanMethodValues(params, { floor: '2', fast: 'true', face: 'up', who: { entity: 'a' } })).toEqual({ floor: 2, fast: true, face: 'up', who: { entity: 'a' } })
+    expect(cleanMethodValues(params, { floor: 9, fast: 'maybe', face: 'sideways' })).toEqual({ floor: 3, fast: false })
+    expect(cleanMethodValues(params, {})).toEqual({ floor: 1, fast: false })
   })
 
   it('a declared method gets one object: from named values, from one object, or from positional args in order', () => {

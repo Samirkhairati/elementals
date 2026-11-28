@@ -608,6 +608,8 @@ export interface ValidationContext {
   recordIds?: Record<string, readonly string[]>;
   /** Ids of the project's scripts. With it, a Script component or a script graph node whose script is gone is reported (`missing-script`). */
   scriptIds?: readonly string[];
+  /** The node properties of each script (names). With it and `entityIds`, a Script component's node property naming a node that is gone is reported (`missing-node`). */
+  scriptNodeProps?: Record<string, readonly string[]>;
   /**
    * What Call Script can check (`missing-method`, the values of a method's params): the methods of each script as read
    * from its metadata, which script each node runs, the autoloads, and the event's own node id. Without it nothing is said.
