@@ -14,7 +14,7 @@ export type CreaturesPartyApi = Party;
 
 /** The API other plugins get with `ctx.use("creatures.trainers")`. */
 export interface CreaturesTrainersApi {
-  /** The team an entity battles with: its Trainer Team node's own list, else its trainer's team from the database. */
+  /** The team an entity battles with: its Trainer Team component's own list, else its trainer's team from the database. */
   teamOf(entity: Entity): { trainer: string; team: TrainerTeamMember[] } | undefined;
 }
 

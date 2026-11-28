@@ -1,4 +1,4 @@
-/** The Trainer Team node of an entity (`creatures.trainerTeam`): which trainer it is and, when set, the team it battles with instead. */
+/** The Trainer Team component of an entity (`creatures.trainerTeam`): which trainer it is and, when set, the team it battles with instead. */
 export interface TrainerTeamMember {
   species: string;
   level: number;

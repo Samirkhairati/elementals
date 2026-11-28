@@ -178,7 +178,7 @@ export const creaturesManifest = definePlugin({
       icon: 'swords',
       params: [
         { key: 'kind', label: 'Against', kind: 'select', options: opts(['trainer', 'A trainer'], ['wild', 'A wild creature']) },
-        { key: 'trainer', label: 'Trainer', kind: 'record', collection: CREATURE_COLLECTIONS.trainers, visibleWhen: { key: 'kind', in: ['trainer'] }, help: 'Empty: the Trainer Team node of the character that runs this event.' },
+        { key: 'trainer', label: 'Trainer', kind: 'record', collection: CREATURE_COLLECTIONS.trainers, visibleWhen: { key: 'kind', in: ['trainer'] }, help: 'Empty: the Trainer Team component of the character that runs this event.' },
         { key: 'species', label: 'Species', kind: 'record', collection: CREATURE_COLLECTIONS.species, required: true, visibleWhen: { key: 'kind', in: ['wild'] } },
         { key: 'level', label: 'Level', ...LEVEL, visibleWhen: { key: 'kind', in: ['wild'] } },
         { key: 'canLose', label: 'Game goes on when lost', kind: 'boolean', help: 'Off: losing sends the player back to the last healing spot. On: the event takes its Lost path.' },
