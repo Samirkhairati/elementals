@@ -10,6 +10,7 @@ import * as gameSettingsStore from './gameSettingsStore.js';
 import * as lookStore from './lookStore.js';
 import * as pluginStore from './pluginStore.js';
 import * as prefabStore from './prefabStore.js';
+import * as sceneStore from './sceneStore.js';
 import * as tilesetStore from './tilesetStore.js';
 import * as graphicStore from './graphicStore.js';
 
@@ -206,6 +207,17 @@ export function createProjectChannels(
     // ── prefabs (project/prefabs.json: saved node trees; editor-only) ──
     'get-prefabs': () => toResult(() => prefabStore.getPrefabs(root)),
     'save-prefabs': (prefabs: unknown) => toResult(() => prefabStore.savePrefabs(root, prefabs)),
+
+    // ── scenes (project/scenes/**.json: saved node trees, the id is the path; editor-only) ──
+    'list-scenes': () =>
+      toResult(() => {
+        const result = sceneStore.listScenes(path.join(root, sceneStore.SCENES_DIR));
+        for (const w of result.warnings) console.warn(`[scenes] ${w.file}: ${w.error}`);
+        return result;
+      }),
+    'save-scene': (id: string, scene: unknown) => toResult(() => sceneStore.saveScene(path.join(root, sceneStore.SCENES_DIR), id, scene)),
+    'delete-scene': (id: string) => toResult(() => sceneStore.deleteScene(path.join(root, sceneStore.SCENES_DIR), id)),
+    'rename-scene': (from: string, to: string) => toResult(() => sceneStore.renameScene(path.join(root, sceneStore.SCENES_DIR), from, to)),
 
     // ── common events ──
     'get-common-events': () =>
