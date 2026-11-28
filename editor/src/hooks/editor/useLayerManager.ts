@@ -237,6 +237,8 @@ export function useLayerManager(tree: SceneTreeApi) {
   const renameNodeTo = useCallback((id: string, name: string) => commit((prev) => renameNode(prev, id, name)), [commit])
 
   /** A patch of fields (`z`, `look`, ...) applied to a node in one undo step. */
+  /** Any edit of the stored tree in one undo step (what an instance's edits go through too: `routeInstanceEdits`). */
+  const editTree = useCallback((fn: (nodes: SceneNode[]) => SceneNode[]) => commit(fn), [commit])
   const editNode = useCallback((id: string, patch: Record<string, unknown>) => commit((prev) => patchNode(prev, id, patch)), [commit])
 
   /** Puts a node's anchor at (x, y), what is below it moving along unless `carry` is false (its origin moves alone). */
@@ -452,6 +454,7 @@ export function useLayerManager(tree: SceneTreeApi) {
     selectImage,
     addCollisionTiles,
     editNode,
+    editTree,
     addPlacedNode,
     placeNodeAt,
     translateNodesBy,

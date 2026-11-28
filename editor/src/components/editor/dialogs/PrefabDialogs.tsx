@@ -1,23 +1,27 @@
-// The prefab dialogs of the Scene panel: Save as New Prefab (a Node and everything inside it, under a name no prefab has),
-// Update Prefab (puts the node in place of the prefab it was placed from or saved as) and Prefabs (the project's prefabs: place,
-// search, sort into folders, rename, delete). Opened from anywhere through `openPrefabDialog`; `PrefabDialogs` is mounted once by the Scene panel.
+// The scene dialogs of the Scene panel: Save Branch as Scene (a Node and everything inside it written to a scene file under a name
+// no scene has; optionally replacing the branch by an instance of it), Update Scene (puts the node in place of the scene it was
+// placed from or saved as), New Inherited Scene and Scenes (the project's scenes: place, search, rename, delete). Opened from
+// anywhere through `openPrefabDialog`; `PrefabDialogs` is mounted once by the Scene panel. (The file keeps its old name.)
 
 import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useRememberedPaths } from '@/lib/openState'
-import { ChevronDown, ChevronRight, Folder, FolderInput, Pencil, Search, Sparkles, Stamp, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, ExternalLink, Folder, FolderInput, Pencil, Search, Sparkles, Split, Stamp, Trash2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { NODE_TYPES, walk, type SceneNode } from '../../../../../shared/sceneTree'
-import { cleanFolder, movePrefabFolder, prefabFolders, prefabFromNode, prefabId, prefabTree, searchPrefabs, type NodePrefab, type PrefabFolder } from '../../../../../shared/prefabs'
-import { deletePrefab, renamePrefab, savePrefab, updatePrefabs, usePrefabLibrary } from '@/lib/prefabLibrary'
+import { cleanFolder, movePrefabFolder, prefabFolders, prefabTree, searchPrefabs, type NodePrefab, type PrefabFolder } from '../../../../../shared/prefabs'
+import { inheritedScene, newSceneId, sceneFromNode, type SceneEntry } from '../../../../../shared/scenes'
+import { deleteSceneEntry, renameSceneEntry, saveSceneFile, setLegacyFolder, updateLegacyPrefabs, useSceneLibrary } from '@/lib/sceneLibrary'
+import { replaceWithInstance } from '@/lib/instanceEdits'
 import { sceneIndex } from '@/lib/sceneIndex'
 import { IconButton } from '../ui/controls'
 import { InlineConfirm } from '../ui/InlineConfirm'
 import { RenameInput } from '../ui/RenameInput'
+import { InfoTip } from '../ui/controls'
 import { NamedIcon } from '../ui/icons'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 
-type DialogState = { mode: 'save'; nodeId: string } | { mode: 'update'; nodeId: string } | { mode: 'manage'; parentId: string | null } | null
+type DialogState = { mode: 'save'; nodeId: string } | { mode: 'update'; nodeId: string } | { mode: 'inherit'; sceneId: string } | { mode: 'manage'; parentId: string | null } | null
 
 let dialog: DialogState = null
 const listeners = new Set<() => void>()
@@ -26,13 +30,15 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l)
 }
 
-/** Opens Save as New Prefab or Update Prefab for a node, or the prefab list (placing goes into `parentId`). */
+/** Opens Save Branch as Scene or Update Scene for a node, New Inherited Scene for a scene, or the scene list (placing goes into `parentId`). */
 export function openPrefabDialog(next: DialogState): void {
   dialog = next
   for (const l of listeners) l()
 }
 
-const select = (c: EditorContextValue) => ({ nodes: c.activeMap?.nodes, editNode: c.editNode, startPlacement: c.startPlacement })
+const select = (c: EditorContextValue) => ({ nodes: c.activeMap?.nodes, editNode: c.editNode, editTree: c.editTree, startPlacement: c.startPlacement })
+
+const newId = () => crypto.randomUUID()
 
 /** The prefab a name would replace: the one with that name (any case), else none. */
 export function prefabNamed(prefabs: readonly NodePrefab[], name: string): NodePrefab | undefined {
@@ -40,14 +46,16 @@ export function prefabNamed(prefabs: readonly NodePrefab[], name: string): NodeP
   return prefabs.find((p) => p.name.trim().toLowerCase() === key)
 }
 
-/** The prefab a node is linked to (placed from it, or saved as it), when it still exists. */
+/** The scene a node is linked to (placed from a legacy prefab, saved as a scene, or made local), when it still exists. */
 export function linkedPrefab(prefabs: readonly NodePrefab[], node: SceneNode): NodePrefab | undefined {
-  return 'prefab' in node && typeof node.prefab === 'string' ? prefabs.find((p) => p.id === node.prefab) : undefined
+  if (!('prefab' in node) || typeof node.prefab !== 'string') return undefined
+  const link = node.prefab
+  return prefabs.find((p) => p.id === link) ?? prefabs.find((p) => p.id === `prefabs/${link}`)
 }
 
 /** `base`, else `base 2`, `base 3`...: the first name no prefab has (any case). */
 function freePrefabName(prefabs: readonly NodePrefab[], base: string): string {
-  const clean = base.trim() || 'Prefab'
+  const clean = base.trim() || 'Scene'
   if (!prefabNamed(prefabs, clean)) return clean
   const stem = clean.replace(/ \d+$/, '')
   for (let n = 2; ; n++) if (!prefabNamed(prefabs, `${stem} ${n}`)) return `${stem} ${n}`
@@ -77,18 +85,20 @@ function FolderPathInput({ id, value, onChange, prefabs }: { id: string; value: 
 
 function SavePrefab({ node, onClose }: { node: SceneNode; onClose: () => void }) {
   const ctx = useEditorSelector(select)
-  const lib = usePrefabLibrary()
-  const [name, setName] = useState(() => freePrefabName(lib.file.prefabs, node.name))
+  const lib = useSceneLibrary()
+  const [name, setName] = useState(() => freePrefabName(lib.prefabs, node.name))
   const [folder, setFolder] = useState(() => lastFolder)
-  const clash = prefabNamed(lib.file.prefabs, name)
+  const [replace, setReplace] = useState(true)
+  const clash = prefabNamed(lib.prefabs, name)
 
   const save = () => {
     const clean = name.trim()
     if (!clean || clash) return
-    const id = prefabId(clean, lib.file.prefabs.map((p) => p.id))
+    const id = newSceneId(folder, clean, lib.prefabs.map((p) => p.id))
     lastFolder = cleanFolder(folder) ?? ''
-    savePrefab(prefabFromNode(node, id, clean, { icon: 'package', folder }))
-    ctx.editNode(node.id, { prefab: id })
+    saveSceneFile(id, sceneFromNode(node, clean, { icon: 'package' }))
+    if (replace) ctx.editTree((nodes) => replaceWithInstance(nodes, node.id, id, newId))
+    else ctx.editNode(node.id, { prefab: id })
     onClose()
   }
 
@@ -100,30 +110,83 @@ function SavePrefab({ node, onClose }: { node: SceneNode; onClose: () => void })
       }}
     >
       <DialogHeader>
-        <DialogTitle>Save as New Prefab</DialogTitle>
-        <DialogDescription>{nodeSummary(node)}, with its anchor as the prefab&apos;s origin.</DialogDescription>
+        <DialogTitle>Save Branch as Scene</DialogTitle>
+        <DialogDescription>{nodeSummary(node)}, with its anchor as the scene&apos;s origin.</DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-1.5 py-3">
         <label className="ed-label" htmlFor="prefab-name">
-          Prefab name
+          Scene name
         </label>
         <Input id="prefab-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus onFocus={(e) => e.currentTarget.select()} />
         {clash && (
           <p className="text-ed-label text-destructive" data-testid="prefab-clash">
-            There is a prefab &quot;{clash.name}&quot; already: pick another name, or use Update Prefab on a node placed from it.
+            There is a scene &quot;{clash.name}&quot; already: pick another name, or use Update Scene on a node linked to it.
           </p>
         )}
         <label className="ed-label mt-2" htmlFor="prefab-folder">
           Folder
         </label>
-        <FolderPathInput id="prefab-folder" value={folder} onChange={setFolder} prefabs={lib.file.prefabs} />
+        <FolderPathInput id="prefab-folder" value={folder} onChange={setFolder} prefabs={lib.prefabs} />
+        <label className="mt-2 flex items-center gap-2 text-ed-label">
+          <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+          Replace the branch by an instance of the scene
+          <InfoTip>The branch becomes one Instance node standing where it was. Without it the branch stays as plain nodes, linked to the scene so Update Scene can write it back.</InfoTip>
+        </label>
       </div>
       <DialogFooter className="gap-2 sm:space-x-0">
         <button type="button" onClick={onClose} className="ed-btn">
           Cancel
         </button>
         <button type="submit" className="ed-btn" data-variant="primary" data-dialog-confirm disabled={!name.trim() || !!clash}>
-          Save prefab
+          Save scene
+        </button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+/** New Inherited Scene: a scene whose root is an Instance of `scene`. */
+function InheritScene({ scene, onClose }: { scene: NodePrefab; onClose: () => void }) {
+  const lib = useSceneLibrary()
+  const [name, setName] = useState(() => freePrefabName(lib.prefabs, `${scene.name} (inherited)`))
+  const [folder, setFolder] = useState(() => lastFolder)
+  const clash = prefabNamed(lib.prefabs, name)
+  const save = () => {
+    const clean = name.trim()
+    if (!clean || clash) return
+    const id = newSceneId(folder, clean, lib.prefabs.map((p) => p.id))
+    lastFolder = cleanFolder(folder) ?? ''
+    saveSceneFile(id, { ...inheritedScene(scene.id, newId(), clean), icon: scene.icon ?? 'package' })
+    onClose()
+  }
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        save()
+      }}
+    >
+      <DialogHeader>
+        <DialogTitle>New Inherited Scene</DialogTitle>
+        <DialogDescription>A new scene that starts as &quot;{scene.name}&quot; and keeps only what you change; editing the original updates it.</DialogDescription>
+      </DialogHeader>
+      <div className="flex flex-col gap-1.5 py-3">
+        <label className="ed-label" htmlFor="prefab-name">
+          Scene name
+        </label>
+        <Input id="prefab-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus onFocus={(e) => e.currentTarget.select()} />
+        {clash && <p className="text-ed-label text-destructive">There is a scene &quot;{clash.name}&quot; already.</p>}
+        <label className="ed-label mt-2" htmlFor="prefab-folder">
+          Folder
+        </label>
+        <FolderPathInput id="prefab-folder" value={folder} onChange={setFolder} prefabs={lib.prefabs} />
+      </div>
+      <DialogFooter className="gap-2 sm:space-x-0">
+        <button type="button" onClick={onClose} className="ed-btn">
+          Cancel
+        </button>
+        <button type="submit" className="ed-btn" data-variant="primary" data-dialog-confirm disabled={!name.trim() || !!clash}>
+          Create scene
         </button>
       </DialogFooter>
     </form>
@@ -132,15 +195,15 @@ function SavePrefab({ node, onClose }: { node: SceneNode; onClose: () => void })
 
 function UpdatePrefab({ node, prefab, onClose }: { node: SceneNode; prefab: NodePrefab; onClose: () => void }) {
   const update = () => {
-    savePrefab(prefabFromNode(node, prefab.id, prefab.name, { description: prefab.description, icon: prefab.icon ?? 'package', folder: prefab.folder }))
+    saveSceneFile(prefab.id, sceneFromNode(node, prefab.name, { ...(prefab.description ? { description: prefab.description } : {}), icon: prefab.icon ?? 'package' }))
     onClose()
   }
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Update Prefab</DialogTitle>
+        <DialogTitle>Update Scene</DialogTitle>
         <DialogDescription>
-          Replace the prefab &quot;{prefab.name}&quot; with {nodeSummary(node)}. Nodes placed from it before keep what they have.
+          Replace the scene &quot;{prefab.name}&quot; with {nodeSummary(node)}. Every instance of it, on every map, shows the new version.
         </DialogDescription>
       </DialogHeader>
       <DialogFooter className="gap-2 sm:space-x-0">
@@ -148,7 +211,7 @@ function UpdatePrefab({ node, prefab, onClose }: { node: SceneNode; prefab: Node
           Cancel
         </button>
         <button type="button" onClick={update} className="ed-btn" data-variant="primary" data-dialog-confirm>
-          Update prefab
+          Update scene
         </button>
       </DialogFooter>
     </>
@@ -157,15 +220,15 @@ function UpdatePrefab({ node, prefab, onClose }: { node: SceneNode; prefab: Node
 
 function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose: () => void }) {
   const ctx = useEditorSelector(select)
-  const lib = usePrefabLibrary()
+  const lib = useSceneLibrary()
   const [query, setQuery] = useState('')
   const [renaming, setRenaming] = useState<string | null>(null)
   const [moving, setMoving] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
   // Folders start closed; the ones the author opened are remembered.
   const folders = useRememberedPaths('tree.prefabs')
-  const tree = useMemo(() => prefabTree(lib.file.prefabs), [lib.file.prefabs])
-  const hits = query.trim() ? searchPrefabs(lib.file.prefabs, query) : null
+  const tree = useMemo(() => prefabTree(lib.prefabs), [lib.prefabs])
+  const hits = query.trim() ? searchPrefabs(lib.prefabs, query) : null
   const toggle = folders.toggle
 
   const row = (p: NodePrefab, depth: number, showFolder = false) => (
@@ -173,7 +236,7 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
       <div className="ed-row group gap-2 px-1" style={{ paddingLeft: 4 + depth * 14 }}>
         <NamedIcon name={p.icon ?? 'package'} className="text-muted-foreground" />
         {renaming === p.id ? (
-          <RenameInput initial={p.name} label="Prefab name" onRename={(name) => renamePrefab(p.id, name)} onClose={() => setRenaming(null)} />
+          <RenameInput initial={p.name} label="Scene name" onRename={(name) => renameSceneEntry(p.id, name)} onClose={() => setRenaming(null)} />
         ) : (
           <span className="ed-row-label" title={p.description ?? p.name} onDoubleClick={() => setRenaming(p.id)}>
             {p.name}
@@ -193,9 +256,17 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
         >
           <Stamp />
         </IconButton>
-        <IconButton aria-label={`Move ${p.name} to a folder`} title="Move to a folder" onClick={() => setMoving(moving === p.id ? null : p.id)}>
-          <FolderInput />
+        <IconButton aria-label={`Open ${p.name}`} title="Open the scene in its own tab" onClick={() => openScene(p.id)}>
+          <ExternalLink />
         </IconButton>
+        <IconButton aria-label={`New scene inheriting ${p.name}`} title="New Inherited Scene…" onClick={() => openPrefabDialog({ mode: 'inherit', sceneId: p.id })}>
+          <Split />
+        </IconButton>
+        {(p as SceneEntry).source !== 'file' && (
+          <IconButton aria-label={`Move ${p.name} to a folder`} title="Move to a folder" onClick={() => setMoving(moving === p.id ? null : p.id)}>
+            <FolderInput />
+          </IconButton>
+        )}
         <IconButton aria-label={`Rename ${p.name}`} title="Rename" onClick={() => setRenaming(p.id)}>
           <Pencil />
         </IconButton>
@@ -208,9 +279,9 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
           <span className="ed-label shrink-0">Folder</span>
           <FolderField
             initial={p.folder ?? ''}
-            prefabs={lib.file.prefabs}
+            prefabs={lib.prefabs}
             onDone={(folder) => {
-              if (folder !== null) updatePrefabs((list) => list.map((x) => (x.id === p.id ? withFolder(x, folder) : x)))
+              if (folder !== null) setLegacyFolder(p.id, cleanFolder(folder))
               setMoving(null)
             }}
           />
@@ -219,15 +290,15 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
       {deleting === p.id && (
         <InlineConfirm
           label={`Delete ${p.name}?`}
-          confirmLabel="Delete prefab"
+          confirmLabel="Delete scene"
           onConfirm={() => {
-            deletePrefab(p.id)
+            deleteSceneEntry(p.id)
             setDeleting(null)
           }}
           onCancel={() => setDeleting(null)}
           className="mx-1 mb-1"
         >
-          Delete the prefab &quot;{p.name}&quot;? Nodes already placed from it stay on their maps.
+          Delete the scene &quot;{p.name}&quot;? Its instances become empty Nodes (a missing scene) until you restore it.
         </InlineConfirm>
       )}
     </div>
@@ -246,7 +317,7 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
             <RenameInput
               initial={sub.path}
               label="Folder path"
-              onRename={(to) => updatePrefabs((list) => movePrefabFolder(list, sub.path, to))}
+              onRename={(to) => updateLegacyPrefabs((list) => movePrefabFolder(list, sub.path, to))}
               onClose={() => setRenaming(null)}
             />
           ) : (
@@ -267,17 +338,17 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Prefabs</DialogTitle>
-        <DialogDescription>Saved node trees of this project, in folders. Save a Node as a new prefab from its right-click menu; a node placed from a prefab can update it from there too.</DialogDescription>
+        <DialogTitle>Scenes</DialogTitle>
+        <DialogDescription>Saved node trees of this project (project/scenes), in folders. Save a Node as a scene from its right-click menu; place one as an instance.</DialogDescription>
       </DialogHeader>
       <div className="flex items-center gap-1.5 pt-2">
         <Search className="size-3.5 text-muted-foreground" />
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search prefabs…" aria-label="Search prefabs" className="h-7" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search scenes…" aria-label="Search scenes" className="h-7" />
       </div>
       <div className="flex max-h-[50vh] flex-col gap-0.5 overflow-y-auto py-2" data-testid="prefab-list">
-        {lib.file.prefabs.length === 0 && <div className="ed-empty">No prefabs yet</div>}
+        {lib.prefabs.length === 0 && <div className="ed-empty">No scenes yet</div>}
         {hits ? hits.map((p) => row(p, 0, true)) : folderRows(tree, 0)}
-        {hits && hits.length === 0 && <div className="ed-empty">No prefab matches</div>}
+        {hits && hits.length === 0 && <div className="ed-empty">No scene matches</div>}
       </div>
       <DialogFooter>
         <button type="button" onClick={onClose} className="ed-btn" data-dialog-confirm>
@@ -286,13 +357,6 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
       </DialogFooter>
     </>
   )
-}
-
-/** A prefab with another folder (blank = the top level). */
-function withFolder(p: NodePrefab, folder: string): NodePrefab {
-  const { folder: _old, ...rest } = p
-  const clean = cleanFolder(folder)
-  return clean ? { ...rest, folder: clean } : rest
 }
 
 /** The folder field of a prefab row: Enter or leaving it moves the prefab (blank = the top level), Esc cancels. */
@@ -338,19 +402,28 @@ function FolderField({ initial, prefabs, onDone }: { initial: string; prefabs: r
   )
 }
 
+/** Asks the editor to open a scene in its own tab (the tab strip comes in a later step: for now it is only logged). */
+export function openScene(sceneId: string): void {
+  window.dispatchEvent(new CustomEvent('open-scene', { detail: { id: sceneId } }))
+  console.info(`[scenes] open-scene ${sceneId}: scene tabs are not available yet`)
+}
+
 export function PrefabDialogs() {
   const state = useSyncExternalStore(subscribe, () => dialog)
   const ctx = useEditorSelector(select)
   const close = () => openPrefabDialog(null)
-  const lib = usePrefabLibrary()
-  const node = state && state.mode !== 'manage' && ctx.nodes ? sceneIndex(ctx.nodes).byId.get(state.nodeId)?.node : undefined
-  const target = state?.mode === 'update' && node ? linkedPrefab(lib.file.prefabs, node) : undefined
-  const open = state?.mode === 'manage' || (state?.mode === 'save' && !!node) || !!target
+  const lib = useSceneLibrary()
+  const node = state && (state.mode === 'save' || state.mode === 'update') && ctx.nodes ? sceneIndex(ctx.nodes).byId.get(state.nodeId)?.node : undefined
+  const inherit = state?.mode === 'inherit' ? lib.prefabs.find((p) => p.id === state.sceneId) : undefined
+  const target = state?.mode === 'update' && node ? linkedPrefab(lib.prefabs, node) : undefined
+  const open = state?.mode === 'manage' || (state?.mode === 'save' && !!node) || !!target || !!inherit
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent>
         {state?.mode === 'manage' ? (
           <ManagePrefabs parentId={state.parentId} onClose={close} />
+        ) : inherit ? (
+          <InheritScene key={inherit.id} scene={inherit} onClose={close} />
         ) : node && target ? (
           <UpdatePrefab key={node.id} node={node} prefab={target} onClose={close} />
         ) : node && state?.mode === 'save' ? (

@@ -13,9 +13,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { DropShadowDropdownItem } from '../look/DropShadowMenuItem'
 import { Plus, Sparkles, Copy, CopyPlus, Trash2, Pipette, CircleDot } from 'lucide-react'
-import { usePrefabLibrary } from '@/lib/prefabLibrary'
+import { useSceneLibrary } from '@/lib/sceneLibrary'
 import { PrefabMenuItems, type PrefabMenuParts } from '../ui/PrefabMenuItems'
-import { placePrefab } from '../../../../../shared/prefabs'
+import { instanceOf } from '../../../../../shared/scenes'
 import type { SceneNode } from '../../../../../shared/sceneTree'
 import { EntityData, ComponentType, type PropBag } from '@/types/editor'
 
@@ -78,7 +78,7 @@ export function CanvasContextMenu({
   placeMultipleKeys,
   snapToGrid = true,
 }: CanvasContextMenuProps) {
-  const prefabs = usePrefabLibrary().file.prefabs
+  const prefabs = useSceneLibrary().prefabs
   const { isOpen, x, y, target } = menuState
   const tileX = target?.tileX ?? 0
   const tileY = target?.tileY ?? 0
@@ -198,14 +198,14 @@ export function CanvasContextMenu({
                     <DropdownMenuSub>
                       <DropdownMenuSubTrigger>
                         <Sparkles className="text-amber-400" />
-                        Prefab
+                        Instance Scene
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent className="w-60">
                         <PrefabMenuItems
                           prefabs={prefabs}
                           parts={DROPDOWN_PARTS}
                           onPick={(prefab) => {
-                            if (onPlaceNode) onPlaceNode((newId) => placePrefab(prefab, at.x, at.y, newId))
+                            if (onPlaceNode) onPlaceNode((newId) => instanceOf(prefab.id, newId(), prefab.name, at.x, at.y))
                             onClose()
                           }}
                         />

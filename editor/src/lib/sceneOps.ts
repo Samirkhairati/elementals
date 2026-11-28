@@ -103,7 +103,7 @@ export function copyName(name: string, taken: Set<string>): string {
 // ── making layers and groups ───────────────────────────────────────────────────────────────────────
 
 /** Every type the Add Node menu makes with `makeNode` (an entity is made by the entity manager, a sprite by placing it). */
-export type NewNodeType = Exclude<SceneNodeType, 'entity'>
+export type NewNodeType = Exclude<SceneNodeType, 'entity' | 'instance'>
 
 const isComponentType = (type: SceneNodeType) => NODE_TYPES[type]?.category === 'component'
 

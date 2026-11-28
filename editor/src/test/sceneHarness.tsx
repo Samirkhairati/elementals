@@ -52,6 +52,7 @@ export function sceneContext(h: ReturnType<typeof useSceneHarness>): Partial<Edi
     createNode: l.createNode,
     renameNode: l.renameNode,
     editNode: l.editNode,
+    editTree: l.editTree,
     addCollisionTiles: l.addCollisionTiles,
     setCollisionShapes: l.setCollisionShapes,
     moveCollisionTiles: l.moveCollisionTiles,

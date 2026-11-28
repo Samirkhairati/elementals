@@ -1,6 +1,7 @@
 // The Database page's data model: the table registry (the extensibility point, docs/database-and-characters-spec.md §7.2)
 // and the pure helpers its tables use (graphic tree, usage, map summaries, counters). No React, no IPC.
 
+import { expandedNodes } from '@/lib/sceneIndex'
 import { characterGraphics, isValidGraphicId, validateCharacterSet, type CharacterInfo, type GraphicInfo } from '../../../shared/engine/graphics'
 import { TILE_SIZE } from '../../../shared/engine/constants'
 import { allEntities, isDataLayer, layerNodes, type SceneNode } from '../../../shared/sceneTree'
@@ -146,7 +147,7 @@ export function tilesetUsage(maps: readonly MapLike[]): Record<string, TilesetUs
   const out: Record<string, TilesetUse[]> = {}
   for (const m of maps) {
     const byTileset = new Map<string, Set<string>>()
-    for (const layer of layerNodes(nodesOfMap(m) as SceneNode[])) {
+    for (const layer of layerNodes(expandedNodes(nodesOfMap(m) as SceneNode[]))) {
       if (!isDataLayer(layer)) continue
       for (const t of Object.values(layer.data ?? {})) {
         if (!byTileset.has(t.tilesetId)) byTileset.set(t.tilesetId, new Set())
@@ -179,7 +180,7 @@ export interface MapSummary {
 export function summarizeMap(map: MapLike): MapSummary {
   // (markers such as the collision layers' `__collision__` tile are not tilesets)
   const tilesets = new Set<string>()
-  const nodes = nodesOfMap(map) as SceneNode[]
+  const nodes = expandedNodes(nodesOfMap(map) as SceneNode[])
   const layers = layerNodes(nodes)
   const entities = allEntities(nodes)
   for (const layer of layers) if (isDataLayer(layer)) for (const t of Object.values(layer.data ?? {})) if (!t.tilesetId.startsWith('__')) tilesets.add(t.tilesetId)

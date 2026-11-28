@@ -82,6 +82,7 @@ export interface EditorBaseContextValue
       | 'setNodesYSort'
       | 'renameNode'
       | 'editNode'
+      | 'editTree'
       | 'placeNodeAt'
       | 'addPlacedNode'
       | 'translateNodesBy'

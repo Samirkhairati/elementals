@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useViewActive } from '@/lib/viewActive'
-import { loadPrefabLibrary } from '@/lib/prefabLibrary'
+import { loadSceneLibrary } from '@/lib/sceneLibrary'
 import { graphicAssets } from '@/lib/graphicAssets'
 import type { MapData } from '@/types/editor'
 import { mapSize, type HistorySnapshot } from '@/lib/history'
@@ -36,7 +36,7 @@ import type { LookSet } from '../../../shared/look/types'
 import { setLookView, type LookSubjectRef } from '@/lib/look/lookView'
 import { selectedSubject } from '@/lib/look/lookEdit'
 import { lookNodeOf } from '../../../shared/sceneTree'
-import { placePrefab } from '../../../shared/prefabs'
+import { instanceOf } from '../../../shared/scenes'
 import { setMapLook, setNodeLook } from '@/lib/look/lookSubjects'
 import { countWithin, topLevelIds, type NewNodeType } from '@/lib/sceneOps'
 import { sceneIndex, pictureLocked } from '@/lib/sceneIndex'
@@ -145,7 +145,8 @@ export function EditorPage() {
     if (!pending) return
     if (pending.prefab) {
       const prefab = pending.prefab
-      layerManager.addPlacedNode((newId) => placePrefab(prefab, x, y, newId), pending.parentId)
+      // An instance of the scene: it keeps only what the author changes.
+      layerManager.addPlacedNode((newId) => instanceOf(prefab.id, newId(), prefab.name, x, y), pending.parentId)
     } else {
       entityManager.createEntity(pending.name, x, y, pending.components, pending.parentId)
     }
@@ -191,7 +192,7 @@ export function EditorPage() {
     void loadData()
     void sprites.reload()
     void db.reload()
-    void loadPrefabLibrary(true)
+    void loadSceneLibrary(true)
   }, [shown, loadData, sprites, db])
 
   // ── Dialogs Hook ─────────────────────────────────────────────────────────
@@ -495,6 +496,7 @@ export function EditorPage() {
     createNode: handleCreateNode,
     renameNode: layerManager.renameNode,
     editNode: layerManager.editNode,
+    editTree: layerManager.editTree,
     addPlacedNode: layerManager.addPlacedNode,
     placeNodeAt: layerManager.placeNodeAt,
     translateNodesBy: layerManager.translateNodesBy,

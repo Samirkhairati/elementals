@@ -11,6 +11,7 @@ import type { MapData } from '@/types/editor'
 import type { SceneNode } from '../../../../shared/sceneTree'
 import { promoteNodes, walkPanel } from '../../../../shared/sceneTree'
 import { sceneIndex, type SceneIndex } from '@/lib/sceneIndex'
+import { routeInstanceEdits } from '@/lib/instanceEdits'
 import {
   NO_SELECTION,
   clearSelection as clearSel,
@@ -53,7 +54,8 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
       // Computed from the live map, *outside* of any React updater: side effects below run exactly once.
       const prev = getNodes()
       // A Node given a component becomes an entity, whatever made the change (add, paste, drop, prefab).
-      const next = promoteNodes(updater(prev))
+      // Edits of what a scene instance owns are kept as overrides of that instance (lib/instanceEdits.ts).
+      const next = promoteNodes(routeInstanceEdits(prev, updater))
       if (next === prev) return
       setActiveMap((m) => (m ? { ...m, nodes: next } : m))
       onCommitHistory?.(next)

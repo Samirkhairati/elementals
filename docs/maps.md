@@ -301,3 +301,46 @@ it, docs/engine-design.md "Entities inside entities"). Sprites in plain Nodes ha
 
 **Flips.** `flipX` / `flipY` mirror a picture in place, inside its own box, in the editor as in the game (Phaser's
 `setFlip`, Godot's `flip_h` / `flip_v`); only a turn changes the box a picture covers.
+
+## Scenes and instances (phase 3)
+
+A **scene** is a saved node tree: `project/scenes/<id>.json`, `{ schemaVersion, kind: 'node', root, description?, icon? }`, its id
+the path below `project/scenes/` without `.json` (`npcs/villager`). The root is one Node (or entity) with its anchor at (0, 0),
+or an Instance of another scene (an **inherited scene**, Godot's New Inherited Scene). Maps stay in `project/maps/`.
+`shared/scenes.ts` (pure) has the file type, `cleanSceneFile` (migrates like a map tree), ids and `collectScenes`;
+`editor/electron/ipc/sceneStore.ts` stores them (`list-scenes`, `save-scene`, `delete-scene`, `rename-scene`; the browser harness
+serves the same channels).
+
+The editor's scene library (`editor/src/lib/sceneLibrary.ts`) lists the scene files, then the legacy `project/prefabs.json`
+entries as read-only scenes `prefabs/<id>` (saving one writes `project/scenes/prefabs/<id>.json` and drops it from
+`prefabs.json`), then the built-in prefabs when the project has no `prefabs.json`. Nothing is written until the author saves.
+
+An **Instance** node:
+
+```json
+{ "id": "6f1c...", "type": "instance", "name": "Lamp A", "scene": "props/lamp", "x": 160, "y": 224,
+  "overrides": { "<scene node id>": { "components": { "Movement": { "speed": 30 } }, "name": "Red lamp" } },
+  "editable": true,
+  "added": { "<scene node id>": [ { "id": "...", "type": "picture", "...": "..." } ] } }
+```
+
+* Expansion (`expandInstance(instance, resolve)`): the scene's root with the overrides applied (a sparse deep patch per scene
+  node id, `null` removes a property), turned and moved to the anchor, ids `<instance id>` for the root and
+  `<instance id>/<scene node id>` below (nested instances nest: `a/b/c`), every exact-string reference of a scene node id inside the
+  scene's nodes (event targets, Script props, collision cells' tiles item...) mapped to the new id, then the `added` nodes
+  appended under the node they were added to (they keep the map's own ids). The root takes the instance's name, eye, lock and
+  groups. A missing scene expands to an empty Node (`missing-scene`, a warning), a scene that instances itself directly or
+  not is refused the same way (`scene-cycle`, an error); `validateEditorMap(map, { scenes })` reports both.
+* Overrides keys are the scene's own expansion ids: a node of a scene the scene instances is `<inner instance id>/<its node id>`;
+  an inherited scene's root is its Instance, so its nodes are `<root id>/<node id>`.
+* `diffOverride`, `setOverride`, `revertOverride`, `overriddenPaths`, `makeLocal` are the editing API.
+* **Editable Children** (row menu): the scene's nodes show under the instance (dimmed) and each edit made to them in the Scene
+  panel, Properties or on the map is stored as an override (a position is stored in the scene's own space). With it off a click
+  on one of its sprites picks the whole instance. **Make Local** turns an instance into a plain copy (fresh ids, overrides baked in,
+  linked to the scene so Update Scene can write it back); **Revert All Overrides** clears them; **Open Scene** dispatches the window
+  event `open-scene` (`detail.id`) and logs, the tab UI is a later step.
+* Menus: **Save Branch as Scene…** (name and folder, optionally replacing the branch by an instance of it), **Update Scene "x"…**
+  (on a node linked to a scene), **New Inherited Scene…** and **Instance Scene** (the place menus) in the Scenes list.
+* **Export**: `convertEditorMapToTiled(map, tilesets, scenes)` expands instances first, so a map with an instance exports exactly like the
+  same map with the instance replaced by its expansion (golden test `mapExport.instances.shared.test.ts`). `scripts/export-maps.mjs` and
+  `maps:check` load `project/scenes/**.json`, then `prefabs.json` (built-ins when absent); the editor's Export passes its library.
