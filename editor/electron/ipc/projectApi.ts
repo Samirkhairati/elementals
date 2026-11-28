@@ -10,6 +10,8 @@ import * as gameSettingsStore from './gameSettingsStore.js';
 import * as lookStore from './lookStore.js';
 import * as pluginStore from './pluginStore.js';
 import * as prefabStore from './prefabStore.js';
+import * as scriptStore from './scriptStore.js';
+import { readScriptMeta } from './scriptMeta.js';
 import * as tilesetStore from './tilesetStore.js';
 import * as graphicStore from './graphicStore.js';
 
@@ -207,6 +209,33 @@ export function createProjectChannels(
     'get-prefabs': () => toResult(() => prefabStore.getPrefabs(root)),
     'save-prefabs': (prefabs: unknown) => toResult(() => prefabStore.savePrefabs(root, prefabs)),
 
+    // ── scripts (project/scripts/**.ts, autoloads.json, resources/<id>.json; saving refreshes the game's copies) ──
+    'list-scripts': () => toResult(() => scriptStore.listScripts(root)),
+    'save-script': async (id: string, source: string) => withAssetSync(toResult(() => scriptStore.saveScript(root, id, source))),
+    'create-script': async (id: string, source: string) => withAssetSync(toResult(() => scriptStore.saveScript(root, id, source, true))),
+    'delete-script': async (id: string) => withAssetSync(toResult(() => scriptStore.deleteScript(root, id))),
+    'rename-script': async (id: string, newId: string) => withAssetSync(toResult(() => scriptStore.renameScript(root, id, newId))),
+    'create-script-folder': (folder: string) => toResult(() => scriptStore.createScriptFolder(root, folder)),
+    'rename-script-folder': async (folder: string, newFolder: string) => withAssetSync(toResult(() => scriptStore.renameScriptFolder(root, folder, newFolder))),
+    'delete-script-folder': async (folder: string) => withAssetSync(toResult(() => scriptStore.deleteScriptFolder(root, folder))),
+    // What each script declares (read by a child Node 24); a failure is a readable error, never a crash.
+    'get-script-meta': async () => {
+      try {
+        return { success: true, ...(await readScriptMeta(root)) };
+      } catch (e) {
+        return { success: false, error: e instanceof Error ? e.message : String(e) };
+      }
+    },
+    'get-autoloads': () => toResult(() => scriptStore.getAutoloads(root)),
+    'save-autoloads': async (autoloads: unknown) => withAssetSync(toResult(() => scriptStore.saveAutoloads(root, autoloads))),
+    'get-resources': () =>
+      toResult(() => {
+        const result = scriptStore.listResources(root);
+        for (const w of result.warnings) console.warn(`[resources] ${w.file}: ${w.error}`);
+        return result;
+      }),
+    'save-resource': async (id: string, file: unknown) => withAssetSync(toResult(() => scriptStore.saveResource(root, id, file))),
+
     // ── common events ──
     'get-common-events': () =>
       toResult(() => {
@@ -220,4 +249,4 @@ export function createProjectChannels(
 }
 
 /** Channels that need a native dialog / window and therefore live in the main process only. */
-export const DIALOG_CHANNELS = ['pick-tileset-file', 'pick-sprite-file', 'pick-image-files', 'pick-image-folder', 'stage-image', 'export-map'] as const;
+export const DIALOG_CHANNELS = ['open-script-file', 'pick-tileset-file', 'pick-sprite-file', 'pick-image-files', 'pick-image-folder', 'stage-image', 'export-map'] as const;

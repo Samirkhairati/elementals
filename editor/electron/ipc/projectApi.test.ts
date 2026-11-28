@@ -31,7 +31,7 @@ describe('channel table', () => {
   });
 
   it('is registered by the main-process handlers (dialogs included)', () => {
-    const handlers = ['mapHandlers', 'tilesetHandlers', 'spriteHandlers']
+    const handlers = ['mapHandlers', 'tilesetHandlers', 'spriteHandlers', 'scriptHandlers']
       .map((f) => fs.readFileSync(path.join(here, `${f}.ts`), 'utf8'))
       .join('\n');
     for (const channel of DIALOG_CHANNELS) expect(handlers).toContain(`'${channel}'`);
