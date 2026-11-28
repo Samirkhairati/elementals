@@ -5,6 +5,7 @@ import { defineScript, prop } from "elementals";
 import { tileToAnchor } from "@shared/engine/index.ts";
 import { cmd, state } from "@/test/rig";
 import { makeScriptRig, nodes, when, type ScriptRig } from "@/test/scriptRig";
+import { definitionsOf } from "./registry";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { gameState } from "@/core/GameState";
@@ -790,5 +791,19 @@ describe("autoloads and resources", () => {
     node("a", "t/res");
     await rig.frames(1);
     expect(n).toBe(0);
+  });
+});
+
+describe("helper modules", () => {
+  it("a file without a default script is a helper: not a script, but scripts that import it run", async () => {
+    const tileDistance = (a: { col: number; row: number }, b: { col: number; row: number }) => Math.abs(a.col - b.col) + Math.abs(a.row - b.row);
+    const helper = { tileDistance, DIRECTIONS: ["up", "down"] };
+    const user = defineScript({ ready() { this.game.vars.dist = helper.tileDistance({ col: 0, row: 0 }, this.node.tile); } });
+    const { scripts } = definitionsOf({ "../project-scripts/lib/grid.ts": helper, "../project-scripts/demo/user.ts": { default: user } });
+    expect([...scripts.keys()]).toEqual(["demo/user"]);
+    rig = makeScriptRig({ scripts: Object.fromEntries(scripts) });
+    node("u", "demo/user", {}, { col: 3, row: 4 });
+    await rig.frames(1);
+    expect(rig.runtime.flags.getVariable("dist")).toBe(7);
   });
 });

@@ -3,12 +3,14 @@ import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, crea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetScriptProjectForTests } from '@/scripts/scriptProject'
 import { ScriptsPage } from './ScriptsPage'
+import { scriptTemplate } from '../../../../../shared/script/templates'
 
 const META = { script: true, props: [{ name: 'speed', kind: 'number', default: 2 }], signals: ['arrived'], methods: [{ name: 'goTo', params: ['floor'] }], commands: [], conditions: [], events: [], resources: [], processAlways: false }
 
 interface Calls {
   saved: [string, string][]
   created: string[]
+  createdSources?: string[]
   autoloads: unknown[]
 }
 
@@ -24,8 +26,9 @@ function fakeApi(calls: Calls) {
       scripts = scripts.map((s) => (s.id === id ? { id, source } : s))
       return { success: true, script: { id, source } }
     },
-    createScript: async (id: string) => {
+    createScript: async (id: string, source?: string) => {
       calls.created.push(id)
+      ;(calls.createdSources ??= []).push(source ?? '')
       scripts = [...scripts, { id, source: '' }]
       return { success: true, script: { id, source: '' } }
     },
@@ -97,6 +100,20 @@ describe('ScriptsPage', () => {
     fireEvent.change(input, { target: { value: 'lift' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create script' }))
     await vi.waitFor(() => expect(calls.created).toEqual(['demo/lift']))
+  })
+
+  it('starts the new script from the template picked in the dialog', async () => {
+    const calls = await setup()
+    fireEvent.click(screen.getByRole('button', { name: 'New script' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByTestId('template-description')).toHaveTextContent('A property, a signal')
+    fireEvent.click(within(dialog).getByRole('combobox'))
+    fireEvent.click(await screen.findByRole('option', { name: 'Puzzle piece' }))
+    expect(within(dialog).getByTestId('template-description')).toHaveTextContent('pressure plate')
+    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'plate' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create script' }))
+    await vi.waitFor(() => expect(calls.created).toEqual(['plate']))
+    expect(calls.createdSources?.[0]).toBe(scriptTemplate('puzzle').source)
   })
 
   it('refuses a name a script has, in the dialog', async () => {

@@ -1,5 +1,7 @@
 // Pure helpers of the Scripts page: ids, the starter template, the folder tree and the autoload names.
 
+import { scriptTemplate } from '../../../shared/script/templates'
+
 /** Mirrors `isValidScriptId` in electron/ipc/scriptStore.ts: segments of letters, digits, `-` and `_` joined with `/`. */
 const SEGMENT = '[A-Za-z0-9][A-Za-z0-9_-]*'
 const ID = new RegExp(`^${SEGMENT}(/${SEGMENT})*$`)
@@ -36,41 +38,8 @@ export function scriptIdFromName(name: string): string {
   return base || 'new-script'
 }
 
-export const NEW_SCRIPT_TEMPLATE = `// A script runs on a node (Properties > Add component > Script) or, listed as an autoload, for the whole game.
-// Ctrl/Cmd+S saves it; the game reloads it while it runs.
-import { defineScript, prop } from 'elementals'
-
-export default defineScript({
-  // Exported properties: fields in the Script component, read as this.props.<name>.
-  props: {
-    greeting: prop.text('Hello!', { info: 'What this node says when the game starts.' }),
-  },
-
-  // Signals this script sends (this.node.emit('done')); events can listen to them.
-  signals: ['done'],
-
-  // The instance's own storage (this.state), kept when the script is hot-reloaded.
-  state: () => ({ frames: 0 }),
-
-  // Every node of the map exists. It may wait.
-  async ready() {
-    await this.node.say(this.props.greeting)
-  },
-
-  // Every frame while the game runs (dt in milliseconds).
-  process(dt) {
-    this.state.frames++
-  },
-
-  // Called from an event graph (the Call Script command) or from other scripts.
-  methods: {
-    async greet(times: number) {
-      for (let i = 0; i < times; i++) await this.node.say(this.props.greeting)
-      this.node.emit('done')
-    },
-  },
-})
-`
+/** The basic template (the Script card's New script for this node starts from it). */
+export const NEW_SCRIPT_TEMPLATE = scriptTemplate('basic').source
 
 export interface ScriptTreeNode {
   kind: 'folder' | 'file'

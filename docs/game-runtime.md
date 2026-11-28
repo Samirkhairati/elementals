@@ -202,6 +202,12 @@ export default defineScript({
   cleans `project/resources/<id>.json` with `normalizeRecords` against the definitions read by `scripts/script-meta.mjs` in a child Node (records of an
   undeclared table, or when the scripts cannot be read, are copied as they are with a warning) into `data/resources/<id>.json` + `data/resources.json`;
   Boot / Preloader load them, `game.resources(id)` gives the records.
+* **Helper modules** (D1): a file of `project/scripts` without a default `defineScript` is a module other scripts import
+  (`import { tileDistance } from '../lib/grid.ts'`): the sync copies it, the game's registry skips it as a script (`definitionsOf`), the
+  editor shows it as "declares no script" and does not offer it on nodes, and a hot reload of it reaches the scripts that import it.
+  **New script** starts from a template (`shared/script/templates.ts`: basic, NPC behaviour, puzzle piece, autoload, command pack,
+  helper module), each checked to pass `scripts:check`. **`docs/script-api.md`** is the SDK reference, generated from
+  `shared/script/types.ts` and `sdk.ts` by `npm run scripts:docs` (a test fails when it is stale).
 * **Checking scripts**: `npm run scripts:check` (part of `verify`; `scripts/lib/script-check.mjs`) type-checks `project/scripts/**/*.ts` against the
   SDK with the game package's TypeScript and the options of `project/scripts/tsconfig.json` (the lib is ES only, so `window`, `document`, `fetch`,
   `localStorage` are not names) and applies the guard rails: no `eval` / `Function`, no dynamic `import()` / `require`, no `globalThis`, imports only

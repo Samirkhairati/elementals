@@ -16,6 +16,8 @@ export interface NameDialogProps {
   problem: (value: string) => string | null
   onConfirm: (value: string) => void
   onClose: () => void
+  /** More fields under the name (New script: the template). */
+  extra?: React.ReactNode
 }
 
 export function NameDialog({ open, ...rest }: NameDialogProps) {
@@ -26,7 +28,7 @@ export function NameDialog({ open, ...rest }: NameDialogProps) {
   )
 }
 
-function NameForm({ title, description, label, initial, confirmLabel, problem, onConfirm, onClose }: Omit<NameDialogProps, 'open'>) {
+function NameForm({ title, description, label, initial, confirmLabel, problem, onConfirm, onClose, extra }: Omit<NameDialogProps, 'open'>) {
   const [value, setValue] = useState(initial)
   const clean = value.trim()
   const issue = clean ? problem(clean) : null
@@ -45,6 +47,7 @@ function NameForm({ title, description, label, initial, confirmLabel, problem, o
         <label className="ed-label" htmlFor="script-name-field">{label}</label>
         <Input id="script-name-field" value={value} onChange={(e) => setValue(e.target.value)} autoFocus onFocus={(e) => e.currentTarget.select()} spellCheck={false} />
         {issue && <p role="alert" className="text-ed-label text-destructive">{issue}</p>}
+        {extra}
       </div>
       <DialogFooter className="gap-2 sm:space-x-0">
         <button type="button" onClick={onClose} className="ed-btn">Cancel</button>

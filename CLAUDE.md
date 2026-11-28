@@ -31,6 +31,7 @@ npm install --prefix editor
 | `npm run maps:check` / `maps:export` | compare / write `project/maps` -> `game/public/data/maps` (see Maps) |
 | `npm run assets:sync` / `assets:check` | copy used graphics and write the manifests under `game/public/` |
 | `npm run scripts:check` | type-check `project/scripts` against the SDK + the script guard rails (part of `verify`) |
+| `npm run scripts:docs` | regenerate `docs/script-api.md` from `shared/script` (a test fails when it is stale) |
 
 Run one test file: `cd editor && npx vitest run src/lib/paintOps.test.ts` (same in `game/`). Tests sit next to the code (`x.ts` + `x.test.ts`).
 Editor vitest has two projects, `renderer` (jsdom) and `electron` (node).
@@ -177,5 +178,5 @@ editor  --writes-->  project/maps/*.json (editor map format, tile index keyed)
 ## Docs
 
 `docs/engine-design.md` (components, migration, sprites) · `docs/game-runtime.md` (boot, events, animation, loading) · `docs/event-graph-spec.md` (graph events) ·
-`docs/database-and-characters-spec.md` (database + characters v2) · `docs/maps.md` (formats, export, image layers) · `docs/looks.md` (colour grading, masks, profiles, shaders) · `docs/plugins.md` (plugin architecture, the Creatures plugin) · `docs/future-issues.md` (known scaling/cleanup items to look at later; **add to it whenever you notice one**) · `docs/editor-harness.md` (browser harness) ·
+`docs/database-and-characters-spec.md` (database + characters v2) · `docs/maps.md` (formats, export, image layers) · `docs/looks.md` (colour grading, masks, profiles, shaders) · `docs/plugins.md` (plugin architecture, the Creatures plugin) · `docs/script-api.md` (the script SDK reference, generated) · `docs/future-issues.md` (known scaling/cleanup items to look at later; **add to it whenever you notice one**) · `docs/editor-harness.md` (browser harness) ·
 `docs/event-triggers-proposal.md` (implemented; the design and why) and `docs/picture-drawing-proposal.md` (proposal awaiting a decision) · `docs/node-tree-plan.md` (phases 1–4 implemented: the scene tree of schema 6 maps; phases 5–6 open) · `docs/scenes-and-scripting-plan.md` (Godot-like scenes, scripts and event nodes; phase 1 implemented = schema 10, phase 2 implemented but the on-canvas Path editing, phases 3 and 4 implemented, phases 5, 6 open, issues #52–#58) · `roadmaps/event-editor.md` · `game/refactor_game.md` (ECS migration plan) · `README.md` (quick start, worktree launcher).

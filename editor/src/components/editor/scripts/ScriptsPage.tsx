@@ -10,7 +10,6 @@ import {
   ancestorFolders,
   buildScriptTree,
   joinScriptPath,
-  NEW_SCRIPT_TEMPLATE,
   scriptBaseName,
   scriptFolderOf,
   scriptIdProblem,
@@ -32,6 +31,8 @@ import {
   useScriptProject,
 } from '@/scripts/scriptProject'
 import { ScriptCodeEditor } from '@/scripts/ScriptCodeEditor'
+import { SCRIPT_TEMPLATES, scriptTemplate } from '../../../../../shared/script/templates'
+import { Select } from '../ui/fields'
 import { DetailHeader, EmptyDetail } from '../database/parts'
 import { EdButton, InfoTip } from '../ui/controls'
 import { InlineConfirm } from '../ui/InlineConfirm'
@@ -61,6 +62,7 @@ export function ScriptsPage() {
   const [open, setOpen] = useState<Set<string>>(readOpenFolders)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [prompt, setPrompt] = useState<Prompt>(null)
+  const [templateId, setTemplateId] = useState('basic')
   const [confirmDelete, setConfirmDelete] = useState<ScriptTreeNode | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -134,7 +136,7 @@ export function ScriptsPage() {
     if (!p) return
     if (p.kind === 'newScript') {
       const id = joinScriptPath(p.folder, value)
-      void run(createScript(id, NEW_SCRIPT_TEMPLATE), () => {
+      void run(createScript(id, scriptTemplate(templateId).source), () => {
         openFolder(p.folder)
         pick(id)
       })
@@ -182,8 +184,15 @@ export function ScriptsPage() {
     if (prompt.kind === 'newScript')
       return {
         title: 'New script',
-        description: prompt.folder ? <>In <code>{prompt.folder}</code>. It starts from a template with a property, a signal, <code>ready</code>, <code>process</code> and a method.</> : 'It starts from a template with a property, a signal, ready, process and a method.',
+        description: prompt.folder ? <>In <code>{prompt.folder}</code>.</> : undefined,
         label: 'Script name',
+        extra: (
+          <>
+            <label className="ed-label mt-2" htmlFor="script-template-field">Start from</label>
+            <Select id="script-template-field" value={templateId} options={SCRIPT_TEMPLATES.map((t) => ({ value: t.id, label: t.label }))} onChange={setTemplateId} />
+            <p className="text-ed-label text-muted-foreground" data-testid="template-description">{scriptTemplate(templateId).description}</p>
+          </>
+        ),
         initial: uniqueScriptId('new-script', ids.map((id) => (scriptFolderOf(id) === prompt.folder ? scriptBaseName(id) : ''))),
         confirmLabel: 'Create script',
         problem: (v: string) => scriptIdProblem(joinScriptPath(prompt.folder, v), ids),

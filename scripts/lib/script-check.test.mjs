@@ -85,3 +85,14 @@ describe('checkScripts', () => {
     assert.deepEqual(JSON.parse(r2.stdout).problems, [])
   })
 })
+
+describe('the New script templates', () => {
+  test('every template passes the check', async () => {
+    const { SCRIPT_TEMPLATES } = await import('../../shared/script/templates.ts')
+    const files = Object.fromEntries(SCRIPT_TEMPLATES.map((t) => [`templates/${t.id}.ts`, t.source]))
+    const { root, dir } = scriptsDir(files)
+    const { problems } = checkScripts(dir, { ts, baseDir: root })
+    assert.deepEqual(problems, [], formatProblems(problems))
+    assert.ok(SCRIPT_TEMPLATES.length >= 6)
+  })
+})

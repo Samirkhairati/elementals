@@ -26,8 +26,8 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 * [x] B2 `npm run scripts:check` (tsc + guard-rail lint over `project/scripts`), part of `verify`.
 * [x] B3 Errors with file:line (scripts are type-stripped position-preserving so stack lines are the source's), `game.log`
   to a log list in the debug HUD (`this.log` was left out: it would take the name `log` from the script's methods).
-* [ ] B4 `docs/script-api.md` generated from `shared/script/types.ts` (`npm run scripts:docs`, a test checks it is current).
-* [ ] B5 New Script from a template (NPC behaviour, puzzle piece, autoload, command pack, hook).
+* [x] B4 `docs/script-api.md` generated from `shared/script/types.ts` (`npm run scripts:docs`, a test checks it is current).
+* [~] B5 New Script from a template (NPC behaviour, puzzle piece, autoload, command pack, helper module; the hook template comes with C2).
 
 ## C. API
 
@@ -45,7 +45,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 ## D. Scale
 
-* [ ] D1 Shared modules: plain `.ts` helpers imported by scripts (not scripts themselves) work everywhere and are documented.
+* [x] D1 Shared modules: plain `.ts` helpers imported by scripts (not scripts themselves) work everywhere and are documented.
 * [ ] D2 Per-script timing (ms per frame) in the debug HUD.
 * [ ] D3 Project script tests: `project/scripts/**/*.test.ts` run with a rig (`npm run scripts:test`, part of `verify`).
 * [x] D4 Guard rails: no DOM / network globals in project scripts (lint in `scripts:check`).
