@@ -1,5 +1,5 @@
 import { tileToAnchor, type Facing } from "@shared/engine/index.ts";
-import type { Ease, MoveOutcome, NodeRef, Point, SignalSender, TileRef, TweenProps, VarsApi, ScriptVarValue } from "@shared/script/index.ts";
+import type { Ease, TweenOptions, MoveOutcome, NodeRef, Point, SignalSender, TileRef, TweenProps, VarsApi, ScriptVarValue } from "@shared/script/index.ts";
 import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
@@ -33,7 +33,7 @@ export interface NodeEnv {
   lock(): () => void;
   /** Calls a method of the script on an entity; null when there is no such script or method. */
   call(entity: Entity, method: string, args: unknown[]): Promise<unknown> | null;
-  tween(entity: Entity, props: TweenProps, ms: number, ease: Ease): Promise<void>;
+  tween(entity: Entity, props: TweenProps, ms: number, options: TweenOptions): Promise<void>;
   /** Runs the code of a script safely (errors are reported, not thrown). */
   safe(where: string, fn: () => void): void;
   /** The warning the host raises once (a method that does not exist ...). */
@@ -239,8 +239,9 @@ export class NodeRefImpl implements NodeRef {
     return this.env.runtime.ops.moveRoute(this.entity as Entity, steps.map((s) => ({ type: s })), this.env.signal);
   }
 
-  public tween(props: TweenProps, ms: number, ease: Ease = "linear"): Promise<void> {
-    return this.alive ? this.env.tween(this.entity as Entity, props, ms, ease) : Promise.resolve();
+  public tween(props: TweenProps, ms: number, ease: Ease | TweenOptions = "linear"): Promise<void> {
+    const options: TweenOptions = typeof ease === "string" ? { ease } : ease;
+    return this.alive ? this.env.tween(this.entity as Entity, props, ms, options) : Promise.resolve();
   }
 
   public async say(text: string): Promise<void> {
@@ -263,8 +264,8 @@ export class NodeRefImpl implements NodeRef {
     }
   }
 
-  public emit(signal: string): void {
-    if (this.alive) this.env.runtime.sendSignal(this.entity as Entity, signal);
+  public emit(signal: string, data?: Readonly<Record<string, unknown>>): void {
+    if (this.alive) this.env.runtime.sendSignal(this.entity as Entity, signal, undefined, undefined, data === undefined ? undefined : { ...data });
   }
 
   public connect(signal: string, fn: (sender: SignalSender) => void): () => void;
@@ -274,14 +275,38 @@ export class NodeRefImpl implements NodeRef {
     if (!fn) return () => {};
     // Two arguments: this node's signals (an autoload has no node: anyone's); a node or id: that one's; null: anyone's.
     const fromId = typeof a === "function" ? (this.entity === null ? null : this.id) : a === null ? null : typeof a === "string" ? a : a.id;
-    const off = this.env.runtime.onSignal((s) => {
+    const stop = this.env.runtime.onSignal((s) => {
       if (s.name !== signal || (fromId !== null && s.senderId !== fromId)) return;
       const node = this.env.ref(s.sender);
       if (!node) return;
-      this.env.safe(`signal ${signal}`, () => fn({ node, cause: s.cause === undefined ? null : this.env.ref(s.cause) }));
+      this.env.safe(`signal ${signal}`, () => fn({ node, cause: s.cause === undefined ? null : this.env.ref(s.cause), data: s.data ?? {} }));
     });
+    // Built-in signals (body_entered, bumped ...) are only made while someone listens: this connection counts.
+    const release = this.env.runtime.listenSignal(signal);
+    const off = () => {
+      stop();
+      release();
+    };
     this.env.own(off);
     return off;
+  }
+
+  public signal(name: string, from?: NodeRef | string | null): Promise<SignalSender> {
+    return new Promise<SignalSender>((resolve, reject) => {
+      const envSignal = this.env.signal;
+      if (envSignal.aborted) return reject(new Error("the script ended"));
+      const off: () => void = from === undefined ? this.connect(name, (sender) => done(sender)) : this.connect(name, from, (sender) => done(sender));
+      const onAbort = () => {
+        off();
+        reject(new Error("the script ended"));
+      };
+      const done = (sender: SignalSender) => {
+        off();
+        envSignal.removeEventListener("abort", onAbort);
+        resolve(sender);
+      };
+      envSignal.addEventListener("abort", onAbort, { once: true });
+    });
   }
 
   public async runEvent(stateName?: string): Promise<boolean> {

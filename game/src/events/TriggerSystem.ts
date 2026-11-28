@@ -1088,7 +1088,8 @@ export class TriggerSystem extends System {
 
   /** Names that active On Signal nodes listen to right now (empty: nothing listens, nothing to look for). */
   private listenedSignals(world: World): Set<string> {
-    const out = new Set<string>();
+    // Scripts listen too (`connect`): their names count like an On Signal node's.
+    const out = new Set<string>(this.runtime.scriptListenedSignals);
     for (const m of this.entries(world, "onSignal")) {
       const name = signalOfNode(m.node);
       if (name) out.add(name);

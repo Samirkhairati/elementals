@@ -103,6 +103,15 @@ export class WorldEntityOps implements EntityOps {
     this.stepQuery = query;
   }
 
+  /** Whether the entity's feet would be stopped going from one anchor to another: map tiles, static shapes, solid bodies, characters. */
+  public moveBlocked(entity: Entity, fromX: number, fromY: number, toX: number, toY: number): boolean {
+    const query = this.stepQuery;
+    if (!query) return false;
+    if (!query.isWalkable(toX, toY, entity)) return true;
+    if (query.stepBlocked?.(fromX, fromY, toX, toY, entity)) return true;
+    return query.characterBlocks?.(entity, toX, toY, undefined, fromX, fromY) ?? false;
+  }
+
   public stepsToward(entity: Entity, other: Entity): Facing[] | null {
     const a = this.world.getComponent(entity, TransformComponent);
     const b = this.world.getComponent(other, TransformComponent);

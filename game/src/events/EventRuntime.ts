@@ -18,7 +18,7 @@ import { GameClock } from "./GameClock";
 import { StateSelector } from "./StateSelector";
 import { WorldEntityOps } from "./WorldEntityOps";
 import { EventInterpreter, type RunResult } from "./EventInterpreter";
-import type { EventContext, EventUI, MapService, ScriptBridge } from "./types";
+import type { EventContext, EventUI, MapService, SaveService, ScriptBridge } from "./types";
 
 const NO_SIGNALS: SentSignal[] = [];
 
@@ -64,6 +64,8 @@ export interface SentSignal {
   via?: string;
   /** Who made it send it (the body that stepped in or out): the listener's command target Other. */
   cause?: Entity;
+  /** What it carries (a script's `emit(name, data)`): plain values by name. */
+  data?: Readonly<Record<string, unknown>>;
 }
 
 export interface RunningEvent {
@@ -123,7 +125,11 @@ export class EventRuntime {
   /** Set by the script host (game/src/scripting): evaluates the conditions scripts add (`script.<id>.<name>`). */
   private scriptConditionFn: ((condition: PluginCondition, ctx: ConditionContext) => boolean) | null = null;
   private scriptBridge: ScriptBridge | null = null;
+  /** Saved games (set by the Game scene); the Save / Load commands skip without it. */
+  public saves: SaveService | null = null;
   private readonly signalListeners = new Set<(signal: SentSignal) => void>();
+  /** Signal names scripts listen to (`connect`), counted: the TriggerSystem only makes the built-in ones while someone listens. */
+  private readonly listenedNames = new Map<string, number>();
   private readonly pluginCondition = (condition: PluginCondition, ctx: ConditionContext): boolean => {
     if (condition.kind.startsWith("script.")) return this.scriptConditionFn?.(condition, ctx) ?? false;
     return this.pluginConditionFn?.(condition, ctx) ?? false;
@@ -209,10 +215,17 @@ export class EventRuntime {
    * Queues a signal sent by `sender` (`via`: the id of its Area node it came from; `cause`: who made it send it, the
    * body that stepped in); the TriggerSystem starts the On Signal nodes that listen to it.
    */
-  public sendSignal(sender: Entity, name: string, via?: string, cause?: Entity): void {
+  public sendSignal(sender: Entity, name: string, via?: string, cause?: Entity, data?: Readonly<Record<string, unknown>>): void {
     const clean = name.trim();
     if (!clean) return;
-    const signal: SentSignal = { name: clean, sender, senderId: this.editorIdOf(sender), ...(via ? { via } : {}), ...(cause !== undefined ? { cause } : {}) };
+    const signal: SentSignal = {
+      name: clean,
+      sender,
+      senderId: this.editorIdOf(sender),
+      ...(via ? { via } : {}),
+      ...(cause !== undefined ? { cause } : {}),
+      ...(data !== undefined ? { data } : {}),
+    };
     this.signals.push(signal);
     for (const listener of [...this.signalListeners]) {
       try {
@@ -227,6 +240,29 @@ export class EventRuntime {
   public onSignal(listener: (signal: SentSignal) => void): () => void {
     this.signalListeners.add(listener);
     return () => this.signalListeners.delete(listener);
+  }
+
+  /**
+   * Says that something outside the graphs (a script's `connect`) listens to `name`, so the built-in signal of that name is
+   * made (the TriggerSystem skips the work for signals nobody listens to). Returns the release; counted per call.
+   */
+  public listenSignal(name: string): () => void {
+    const clean = name.trim();
+    if (!clean) return () => {};
+    this.listenedNames.set(clean, (this.listenedNames.get(clean) ?? 0) + 1);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      const left = (this.listenedNames.get(clean) ?? 1) - 1;
+      if (left > 0) this.listenedNames.set(clean, left);
+      else this.listenedNames.delete(clean);
+    };
+  }
+
+  /** The signal names scripts listen to right now. */
+  public get scriptListenedSignals(): ReadonlySet<string> {
+    return new Set(this.listenedNames.keys());
   }
 
   /** Installs (or with null removes) the script host's evaluator of the conditions scripts add; states are re-selected on the next update. */
@@ -463,6 +499,7 @@ export class EventRuntime {
       random: this.random,
       getCommonEvent: (id) => this.commonEvent(id),
       ...(this.scriptBridge ? { scripts: this.scriptBridge } : {}),
+      ...(this.saves ? { saves: this.saves } : {}),
       pluginCondition: this.pluginCondition,
     };
   }

@@ -5,8 +5,8 @@ import {
   scriptCommandDefs,
   scriptNodeType,
   type AutoloadHandle,
-  type Ease,
   type Facing,
+  type TweenOptions,
   type FireOptions,
   type GameApi,
   type NodeRef,
@@ -25,13 +25,19 @@ import { EntityInfoComponent } from "@/ecs/components/EntityInfoComponent";
 import { GroupsComponent } from "@/ecs/components/GroupsComponent";
 import { ScriptComponent } from "@/ecs/components/ScriptComponent";
 import { ParentComponent } from "@/ecs/components/ParentComponent";
+import { PlatformComponent } from "@/ecs/components/PlatformComponent";
+import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
+import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
+import { platformCovers } from "@/ecs/systems/PlatformSystem";
+import { tileOfAnchor } from "@/ecs/systems/AIPathSystem";
 import { gameState } from "@/core/GameState";
 import { EventBus, Events } from "@/utils/EventBus";
 import type { EventRuntime } from "@/events/EventRuntime";
 import type { TriggerSystem } from "@/events/TriggerSystem";
 import type { ConditionContext } from "@/events/conditions";
 import { registerCommandHandler, unregisterCommandHandler } from "@/events/commands/registry";
-import { CancelledError, type CommandHandler, type ScriptBridge } from "@/events/types";
+import { CancelledError, type CommandHandler, type SaveService, type ScriptBridge } from "@/events/types";
+import { jsonClone, slotName, type ScriptsSave } from "@/core/saveGame";
 import type { AutoloadEntry } from "./data";
 import { scriptErrors, type ScriptErrors } from "./errors";
 import { NodeRefImpl, easing, varsProxy, type NodeEnv } from "./nodeRef";
@@ -55,6 +61,8 @@ export interface ScriptHostOptions {
   warn?: (message: string) => void;
   /** Whether the game waits (a cutscene runs or input is locked): `process` is skipped then, unless `processAlways`. */
   isPaused?: () => boolean;
+  /** Saved games (`game.save` / `game.load`); without it they resolve false. */
+  saves?: SaveService;
 }
 
 /** A script running: on an entity, or (an autoload) on nothing. */
@@ -91,6 +99,9 @@ interface Tween {
   ms: number;
   elapsed: number;
   ease: (t: number) => number;
+  collide: boolean;
+  /** Bodies standing on the platform when it set off: moved by the same amount. */
+  riders: Entity[];
   signal: AbortSignal;
   resolve: () => void;
 }
@@ -129,6 +140,9 @@ export class ScriptHost {
   private readonly disposers: Array<() => void> = [];
   private lockCounter = 0;
   private active = false;
+  private readonly saves?: SaveService;
+  /** Saved node-script data of a game being loaded, by node id: handed to the instances its map creates, then dropped. */
+  private pendingNodes = new Map<string, unknown>();
 
   constructor(options: ScriptHostOptions) {
     this.world = options.world;
@@ -141,6 +155,7 @@ export class ScriptHost {
     this.errors = options.errors ?? scriptErrors;
     this.warnFn = options.warn ?? ((m) => console.warn(m));
     this.pausedFn = options.isPaused ?? (() => this.runtime.isBlocking || gameState.isInputLocked);
+    this.saves = options.saves;
     this.system = new ScriptSystem(this);
   }
 
@@ -214,6 +229,46 @@ export class ScriptHost {
     },
   };
 
+  // ── saved games ───────────────────────────────────────────────────────────────────────────────
+
+  /** The scripts' part of a saved game: every autoload and node script that keeps state (`persist`, or its own `save`). */
+  public saveState(): ScriptsSave {
+    const out: ScriptsSave = { autoloads: {}, nodes: {} };
+    for (const inst of this.instances) {
+      if (inst.phase === "gone") continue;
+      const data = this.saveOf(inst);
+      if (data === undefined) continue;
+      if (inst.autoload) out.autoloads[inst.autoload] = data;
+      else if (inst.entity !== null) {
+        const id = this.runtime.editorIdOf(inst.entity);
+        if (id) out.nodes[id] = data;
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Puts back a saved game's script part: the autoloads at once, the node scripts when the saved map's nodes appear (call
+   * it before that map is loaded; what no new instance takes is dropped after the next frame).
+   */
+  public loadState(saved: ScriptsSave): void {
+    for (const [name, data] of Object.entries(saved.autoloads)) {
+      const inst = this.autoloads.get(name);
+      if (inst) this.loadInto(inst, data);
+    }
+    this.pendingNodes = new Map(Object.entries(saved.nodes));
+  }
+
+  private saveOf(inst: Instance): unknown {
+    if (typeof inst.def.save === "function") return jsonClone(this.invoke(inst, "save", () => inst.def.save?.call(inst.self)));
+    return inst.def.persist ? jsonClone(inst.state) : undefined;
+  }
+
+  private loadInto(inst: Instance, data: unknown): void {
+    if (typeof inst.def.load === "function") this.invoke(inst, "load", () => inst.def.load?.call(inst.self, data));
+    else if (inst.def.persist && data !== null && typeof data === "object" && !Array.isArray(data)) inst.state = { ...(inst.def.state?.() ?? {}), ...(data as object) };
+  }
+
   // ── every frame ───────────────────────────────────────────────────────────────────────────────
 
   /** Starts the scripts of new entities, advances tweens and runs `process`. Called by the ScriptSystem. */
@@ -239,6 +294,13 @@ export class ScriptHost {
     for (const [entity, comp] of this.world.view(ScriptComponent)) {
       if (this.byEntity.has(entity) || this.unavailable.has(entity)) continue;
       const inst = this.create(comp.script, entity, comp.props);
+      if (inst && this.pendingNodes.size > 0) {
+        const id = this.runtime.editorIdOf(entity);
+        if (this.pendingNodes.has(id)) {
+          this.loadInto(inst, this.pendingNodes.get(id));
+          this.pendingNodes.delete(id);
+        }
+      }
       if (inst) fresh.push(inst);
       else {
         this.unavailable.add(entity);
@@ -246,6 +308,8 @@ export class ScriptHost {
       }
     }
     this.start(fresh);
+    // A loaded game's node data is for the map loaded with it: once its nodes started, the rest is stale.
+    if (fresh.length > 0) this.pendingNodes.clear();
   }
 
   // ── instances ─────────────────────────────────────────────────────────────────────────────────
@@ -484,7 +548,7 @@ export class ScriptHost {
       },
       lock: () => gameState.lockInput(`script:${++this.lockCounter}`),
       call: (entity, method, args) => this.bridge.call({ entity }, method, args),
-      tween: (entity, props, ms, ease) => this.tween(entity, props, ms, ease, signal),
+      tween: (entity, props, ms, options) => this.tween(entity, props, ms, options, signal),
       safe: (where, fn) => {
         if (owner) this.invoke(owner, where, fn);
         else {
@@ -573,6 +637,9 @@ export class ScriptHost {
       terrainAt: (col, row) => this.terrainAt(col, row),
       wait: (ms) => runtime.clock.wait(ms, signal),
       refreshStates: () => runtime.markDirty(),
+      save: (slot) => this.saves?.save(slotName(slot)) ?? Promise.resolve(false),
+      load: (slot) => (this.saves?.exists(slotName(slot)) ? this.saves.load(slotName(slot)) : Promise.resolve(false)),
+      hasSave: (slot) => this.saves?.exists(slotName(slot)) ?? false,
       fire: (event, options?: FireOptions) => {
         const type = event.startsWith("script.") ? event : owner ? scriptNodeType(owner.id, event) : event;
         const entity = (options?.entity as NodeRefImpl | undefined)?.entity ?? undefined;
@@ -584,12 +651,14 @@ export class ScriptHost {
 
   // ── tweens ────────────────────────────────────────────────────────────────────────────────────
 
-  private tween(entity: Entity, props: TweenProps, ms: number, ease: Ease, signal: AbortSignal): Promise<void> {
+  private tween(entity: Entity, props: TweenProps, ms: number, options: TweenOptions, signal: AbortSignal): Promise<void> {
     const transform = this.world.getComponent(entity, TransformComponent);
     const sprite = this.world.getComponent(entity, SpriteComponent);
     const from: Required<TweenProps> = { x: transform?.x ?? 0, y: transform?.y ?? 0, alpha: sprite?.alpha ?? 1, scale: sprite?.scale ?? 1, angle: sprite?.angle ?? 0 };
+    const moves = props.x !== undefined || props.y !== undefined;
+    const riders = moves && options.carry !== false && this.world.hasComponent(entity, PlatformComponent) ? this.standingOn(entity) : [];
     return new Promise<void>((resolve) => {
-      const tween: Tween = { entity, from, to: props, ms: Math.max(0, ms), elapsed: 0, ease: easing(ease), signal, resolve };
+      const tween: Tween = { entity, from, to: props, ms: Math.max(0, ms), elapsed: 0, ease: easing(options.ease), collide: options.collide === true, riders, signal, resolve };
       if (tween.ms === 0) {
         this.applyTween(tween, 1);
         resolve();
@@ -599,7 +668,22 @@ export class ScriptHost {
     });
   }
 
-  private applyTween(t: Tween, progress: number): void {
+  /** The walking bodies standing still on a platform's tiles (its riders when a tween moves it). */
+  private standingOn(platform: Entity): Entity[] {
+    const out: Entity[] = [];
+    for (const [entity, t] of this.world.view(TransformComponent)) {
+      if (entity === platform || this.world.hasComponent(entity, PlatformComponent)) continue;
+      const grid = this.world.getComponent(entity, GridMovementComponent);
+      const free = this.world.getComponent(entity, FreeMovementComponent);
+      if (!grid && !free) continue;
+      if (grid?.isMoving) continue;
+      if (platformCovers(this.world, platform, tileOfAnchor(t.x, t.y))) out.push(entity);
+    }
+    return out;
+  }
+
+  /** Moves the tween on; false when something stopped it (`collide`). */
+  private applyTween(t: Tween, progress: number): boolean {
     const at = (key: keyof Required<TweenProps>): number | undefined => {
       const to = t.to[key];
       return to === undefined ? undefined : t.from[key] + (to - t.from[key]) * t.ease(progress);
@@ -608,14 +692,28 @@ export class ScriptHost {
     const sprite = this.world.getComponent(t.entity, SpriteComponent);
     const x = at("x");
     const y = at("y");
-    if (transform && x !== undefined) transform.x = x;
-    if (transform && y !== undefined) transform.y = y;
+    if (transform && (x !== undefined || y !== undefined)) {
+      const nx = x ?? transform.x;
+      const ny = y ?? transform.y;
+      if (t.collide && this.runtime.ops.moveBlocked(t.entity, transform.x, transform.y, nx, ny)) return false;
+      const dx = nx - transform.x;
+      const dy = ny - transform.y;
+      transform.x = nx;
+      transform.y = ny;
+      for (const rider of t.riders) {
+        const rt = this.world.isAlive(rider) ? this.world.getComponent(rider, TransformComponent) : undefined;
+        if (!rt || this.world.getComponent(rider, GridMovementComponent)?.isMoving) continue;
+        rt.x += dx;
+        rt.y += dy;
+      }
+    }
     const alpha = at("alpha");
     const scale = at("scale");
     const angle = at("angle");
     if (sprite && alpha !== undefined) sprite.alpha = alpha;
     if (sprite && scale !== undefined) sprite.scale = scale;
     if (sprite && angle !== undefined) sprite.angle = angle;
+    return true;
   }
 
   private advanceTweens(dt: number): void {
@@ -627,8 +725,8 @@ export class ScriptHost {
       }
       t.elapsed += dt;
       const progress = Math.min(1, t.elapsed / t.ms);
-      this.applyTween(t, progress);
-      if (progress >= 1) {
+      const moved = this.applyTween(t, progress);
+      if (progress >= 1 || !moved) {
         this.tweens.delete(t);
         t.resolve();
       }

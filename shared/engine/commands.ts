@@ -847,6 +847,32 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     summarize: (p) => `Complete quest ${str(p.id) || '(none)'}`,
   }),
 
+  // Saved games
+  saveGame: def({
+    type: 'saveGame',
+    label: 'Save Game',
+    category: 'state',
+    description: 'Save the game in a slot: the map and where the player stands, every variable, the bag, the plugins and the scripts that keep state.',
+    icon: 'save',
+    params: [{ key: 'slot', label: 'Slot', kind: 'text', placeholder: 'main', help: 'Saves with the same slot name replace each other. Letters, digits, - and _.' }],
+    defaultParams: { slot: 'main' },
+    yields: true,
+    status: 'implemented',
+    summarize: (p) => `Save the game (slot ${str(p.slot) || 'main'})`,
+  }),
+  loadGame: def({
+    type: 'loadGame',
+    label: 'Load Game',
+    category: 'state',
+    description: 'Load a saved game: its map is loaded and the player stands where it was saved. The event that runs this stops (the map changes).',
+    icon: 'folder-open',
+    params: [{ key: 'slot', label: 'Slot', kind: 'text', placeholder: 'main', help: 'The slot a Save Game wrote. Nothing happens when it is empty.' }],
+    defaultParams: { slot: 'main' },
+    yields: true,
+    status: 'implemented',
+    summarize: (p) => `Load the game (slot ${str(p.slot) || 'main'})`,
+  }),
+
   // Script
   callScript: def({
     type: 'callScript',

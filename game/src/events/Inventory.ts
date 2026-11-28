@@ -40,6 +40,13 @@ export class Inventory {
     this.notify("");
   }
 
+  /** Puts back what `toJSON` gave (the bag is emptied first; bad counts are dropped). */
+  public load(counts: Record<string, number> | null | undefined): void {
+    this.counts.clear();
+    for (const [item, qty] of Object.entries(counts ?? {})) if (typeof qty === "number" && Number.isFinite(qty) && qty > 0) this.counts.set(item, Math.trunc(qty));
+    this.notify("");
+  }
+
   public toJSON(): Record<string, number> {
     return Object.fromEntries(this.counts);
   }

@@ -15,6 +15,8 @@ import type {
   ScriptMeta,
   ScriptMethods,
   ScriptThis,
+  SignalDataKind,
+  SignalMeta,
   TileRef,
 } from './types.ts';
 import type { Facing } from '../engine/types.ts';
@@ -146,12 +148,30 @@ export const isScriptDef = (v: unknown): v is ScriptDef => isObject(v) && v.kind
 export const isResourceDef = (v: unknown): v is ResourceDef => isObject(v) && v.kind === 'resource';
 
 /** The JSON-safe description of a script: props, signals, methods, commands, conditions, events, resources. */
+const SIGNAL_DATA_KINDS: readonly SignalDataKind[] = ['number', 'text', 'bool', 'node', 'tile'];
+
+/** A script's signals with their data, from either form of `signals` (a list of names, or names with their data). */
+export function signalsOf(def: Pick<ScriptDef, 'signals'>): SignalMeta[] {
+  const raw = def.signals;
+  if (!raw) return [];
+  if (Array.isArray(raw)) return (raw as readonly unknown[]).filter((n): n is string => typeof n === 'string' && n.trim() !== '').map((name) => ({ name, data: [] }));
+  if (!isObject(raw)) return [];
+  return Object.entries(raw).map(([name, data]) => ({
+    name,
+    data: isObject(data)
+      ? Object.entries(data).map(([key, kind]) => ({ name: key, kind: (SIGNAL_DATA_KINDS as readonly unknown[]).includes(kind) ? (kind as SignalDataKind) : 'text' }))
+      : [],
+  }));
+}
+
 export function scriptMetadata(def: ScriptDef): ScriptMeta {
   const methods: MethodMeta[] = Object.entries(def.methods ?? {}).map(([name, fn]) => ({ name, params: paramNames(fn) }));
+  const signals = signalsOf(def);
   return {
     script: true,
     props: Object.entries(def.props ?? {}).map(([name, p]) => propMeta(name, p)),
-    signals: [...(def.signals ?? [])],
+    signals: signals.map((s) => s.name),
+    signalData: signals,
     methods,
     commands: graphNodes(def.commands),
     conditions: graphNodes(def.conditions),
@@ -165,7 +185,7 @@ export function scriptMetadata(def: ScriptDef): ScriptMeta {
 export function moduleMetadata(mod: Record<string, unknown>): ScriptMeta {
   const base: ScriptMeta = isScriptDef(mod.default)
     ? scriptMetadata(mod.default)
-    : { script: false, props: [], signals: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false };
+    : { script: false, props: [], signals: [], signalData: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false };
   const seen = new Set(base.resources.map((r) => r.id));
   for (const [key, value] of Object.entries(mod)) {
     if (key === 'default' || !isResourceDef(value) || seen.has(value.id)) continue;

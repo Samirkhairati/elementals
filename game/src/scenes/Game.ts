@@ -48,7 +48,7 @@ import { EventRuntime } from "@/events/EventRuntime";
 import { TriggerSystem } from "@/events/TriggerSystem";
 import { BusEventUI } from "@/events/BusEventUI";
 import { CameraEffects } from "@/events/CameraEffects";
-import type { MapService, WarpRequest } from "@/events/types";
+import type { MapService, SaveService, WarpRequest } from "@/events/types";
 import { LookRuntime } from "@/look/LookRuntime";
 import { lookState } from "@/look/lookState";
 import { mapLook, readLooksFile, startProfile, tileLayerLooks } from "@/look/readLooks";
@@ -59,6 +59,8 @@ import { GAME_PLUGINS, PluginHost, eventBusPort, phaserScenes } from "@/plugins"
 import { ScriptHost, readAutoloads, readResourceIndex, readResourceRecords } from "@/scripting";
 import { projectRegistry } from "@/scripting/projectScripts";
 import { resourceKey } from "@/data/gameData";
+import { GameSaves } from "@/core/saveGame";
+import { getEntityFacing } from "@/sprites/spriteState";
 
 const FADE_MS = 250;
 
@@ -72,6 +74,7 @@ export interface GameDebugHandle {
   scripts: ScriptHost;
   spawn(defs: unknown[]): Entity[];
   switchMap(mapId: string, spawn?: SpawnAt): void;
+  saves: GameSaves;
 }
 
 const FOLLOW_OFFSET_Y = 24;
@@ -111,6 +114,8 @@ export class Game extends Scene {
   private gamePlugins!: PluginHost;
   /** The project's scripts (game/src/scripting): one instance per node with a Script, and the autoloads. */
   private scripts!: ScriptHost;
+  /** Saved games (core/saveGame.ts): Save Game / Load Game and the scripts' `game.save` / `game.load`. */
+  private saves!: GameSaves;
 
   constructor() {
     super("Game");
@@ -192,6 +197,11 @@ export class Game extends Scene {
 
     // Scripts: after the plugins, before the first map, so the autoloads exist and the scripts of the map start with it.
     this.spatialSystem.setTerrain((col, row) => this.mapSystem.terrain.kindAt(col, row));
+    const savesPort: SaveService = {
+      save: (slot) => this.saves.save(slot),
+      load: (slot) => this.saves.load(slot),
+      exists: (slot) => this.saves.exists(slot),
+    };
     const resources = new Map(readResourceIndex(this.cache.json.get(MANIFEST_KEYS.resources)).map((id) => [id, readResourceRecords(this.cache.json.get(resourceKey(id)))] as const));
     this.scripts = new ScriptHost({
       world: this.world,
@@ -201,7 +211,24 @@ export class Game extends Scene {
       terrainAt: (col, row) => this.mapSystem.terrain.kindAt(col, row),
       resources,
       autoloads: readAutoloads(this.cache.json.get(MANIFEST_KEYS.autoloads)),
+      saves: savesPort,
     });
+    this.saves = new GameSaves({
+      map: () => this.currentMapKey,
+      player: () => {
+        const player = this.playerEntity;
+        const t = player === undefined ? undefined : this.world.getComponent(player, TransformComponent);
+        return player === undefined || !t ? null : { x: t.x, y: t.y, facing: getEntityFacing(this.world, player) ?? "down" };
+      },
+      flags: { toJSON: () => this.runtime.flags.toJSON(), reset: () => this.runtime.flags.reset(), load: (snap) => this.runtime.flags.load(snap) },
+      inventory: this.runtime.inventory,
+      appearance: this.runtime.appearance,
+      plugins: this.gamePlugins,
+      scripts: this.scripts,
+      resolveMap: (id) => this.mapKeyFor(id),
+      enterMap: (mapKey, at) => this.enterSavedMap(mapKey, at),
+    });
+    this.runtime.saves = savesPort;
     this.scripts.activate();
     this.world.addSystem(this.scripts.system);
 
@@ -409,6 +436,17 @@ export class Game extends Scene {
     if (this.cameraEffects.faded) void this.cameraEffects.fade("in", FADE_MS, never);
   }
 
+  /** A loaded game's map: faded like a warp, the player on the saved pixel facing as saved. */
+  private async enterSavedMap(mapKey: string, at: { x: number; y: number; facing: string }): Promise<void> {
+    const never = new AbortController().signal;
+    await this.cameraEffects.fade("out", FADE_MS, never);
+    await this.characters.ensure(this.charactersOf(mapKey));
+    const tileSize = GAME_CONSTANTS.TILE_SIZE;
+    const facing = (["down", "up", "left", "right"] as const).find((f) => f === at.facing);
+    this.switchMap(mapKey, { col: Math.floor(at.x / tileSize), row: Math.floor((at.y - 1) / tileSize), anchor: { x: at.x, y: at.y }, ...(facing ? { facing } : {}) });
+    void this.cameraEffects.fade("in", FADE_MS, never);
+  }
+
   /** Same-map warp: moves the player to a tile without reloading the map (NPCs keep their state). */
   private teleportPlayer(spawn: SpawnAt) {
     const player = this.playerEntity;
@@ -551,6 +589,7 @@ export class Game extends Scene {
         return result.entities;
       },
       switchMap: (mapId, spawn) => this.switchMap(mapId, spawn),
+      saves: this.saves,
     };
     (window as unknown as { __game?: GameDebugHandle }).__game = handle;
   }

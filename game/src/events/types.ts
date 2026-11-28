@@ -133,6 +133,17 @@ export interface EventContext {
   scripts?: ScriptBridge;
   /** Evaluates the conditions plugins add (game/src/plugins); without it they are false. */
   pluginCondition?: (condition: PluginCondition, ctx: ConditionContext) => boolean;
+  /** Saved games (Save Game / Load Game); without it both commands are skipped with a warning. */
+  saves?: SaveService;
+}
+
+/** Saves and loads the game in named slots (core/saveGame.ts; the Game scene implements it). */
+export interface SaveService {
+  /** Writes the slot; false when nothing could be written (blocked storage). */
+  save(slot: string): Promise<boolean>;
+  /** Restores the slot (the map it was saved on is loaded); false when the slot is empty or unreadable. */
+  load(slot: string): Promise<boolean>;
+  exists(slot: string): boolean;
 }
 
 /** What the script host (game/src/scripting) offers the event commands: calling a script's methods. */

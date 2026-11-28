@@ -82,10 +82,21 @@ export interface TweenProps {
 
 export type Ease = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut';
 
+/** How a tween moves (`node.tween({ x }, 500, { collide: true })`). */
+export interface TweenOptions {
+  ease?: Ease;
+  /** Stops where walls, solid bodies or characters are in the way (default false: it slides through everything). */
+  collide?: boolean;
+  /** Bodies standing on a Platform node ride along (default true for a Platform, which is the only kind that has riders). */
+  carry?: boolean;
+}
+
 export interface SignalSender {
   node: NodeRef;
   /** Who made it send it: the body that stepped into an Area, ... */
   cause: NodeRef | null;
+  /** What the signal carries (`emit(name, { floor: 2 })`); `{}` when nothing. */
+  data: Readonly<Record<string, unknown>>;
 }
 
 /** A node of the running map, over the game's entities. Operations on a node that is gone do nothing. */
@@ -116,17 +127,22 @@ export interface NodeRef {
   move(direction: Facing, steps?: number): Promise<MoveOutcome>;
   /** Walks to a tile (around what is in the way; a platform goes straight). */
   moveTo(tile: TileRef): Promise<MoveOutcome>;
-  /** Slides numbers to new values over `ms` of game time. */
-  tween(props: TweenProps, ms: number, ease?: Ease): Promise<void>;
+  /**
+   * Slides numbers to new values over `ms` of game time. With `{ collide: true }` a move stops at what is in the way (it
+   * resolves early); a Platform carries who stands on it.
+   */
+  tween(props: TweenProps, ms: number, ease?: Ease | TweenOptions): Promise<void>;
   /** Shows text in the dialogue box (the node's name as speaker); resolves when dismissed. Input is locked meanwhile. */
   say(text: string): Promise<void>;
   /** Shows the question and a menu; resolves with the index chosen (-1 when cancelled). */
   ask(question: string, options: readonly string[]): Promise<number>;
-  /** Sends a signal from this node (states listening to it start, `connect` listeners run). */
-  emit(signal: string): void;
+  /** Sends a signal from this node (states listening to it start, `connect` listeners run), with data if it has any. */
+  emit(signal: string, data?: Readonly<Record<string, unknown>>): void;
   /** Runs `fn` when `from` (default: this node; a node or its id) sends the signal. Returns the way to disconnect. */
   connect(signal: string, fn: (sender: SignalSender) => void): () => void;
   connect(signal: string, from: NodeRef | string | null, fn: (sender: SignalSender) => void): () => void;
+  /** Waits for the next time the signal is sent (from: as `connect`): `const { data } = await this.node.signal('arrived', lift)`. */
+  signal(name: string, from?: NodeRef | string | null): Promise<SignalSender>;
   /** Starts the node's event graph (the active state, or the state named so; its first event node). Resolves with whether it ran. */
   runEvent(stateName?: string): Promise<boolean>;
   /** Calls a method of the script on this node. Resolves with its result (undefined when there is none). */
@@ -184,6 +200,12 @@ export interface GameApi {
   refreshStates(): void;
   /** Starts the event nodes this script defines (`events`, by name) in the active states. Returns how many started. */
   fire(event: string, options?: FireOptions): number;
+  /** Saves the game in a slot (default `main`); resolves false when nothing could be written. */
+  save(slot?: string): Promise<boolean>;
+  /** Loads a saved game (its map is loaded: this script may end with it); false when the slot is empty. */
+  load(slot?: string): Promise<boolean>;
+  /** Whether a slot holds a saved game. */
+  hasSave(slot?: string): boolean;
 }
 
 // ── the script ──────────────────────────────────────────────────────────────────────────────────
@@ -207,6 +229,10 @@ export interface ScriptCallContext {
   readonly other: NodeRef | null;
   readonly game: GameApi;
 }
+
+/** The values a signal carries, by name, with their kind. */
+export type SignalDataDef = Readonly<Record<string, SignalDataKind>>;
+export type SignalDataKind = 'number' | 'text' | 'bool' | 'node' | 'tile';
 
 export type ScriptMethods = Record<string, (...args: never[]) => unknown>;
 
@@ -259,12 +285,24 @@ export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?
 export interface ScriptDef<P extends PropDefs = PropDefs, S extends object = object, M extends ScriptMethods = ScriptMethods> {
   readonly kind?: 'script';
   props?: P;
-  /** The signals this script sends (shown in the editor's Signals card). */
-  signals?: readonly string[];
+  /**
+   * The signals this script sends (shown in the editor's Signals card): names, or names with what each carries
+   * (`{ arrived: { floor: 'number' } }`, read by listeners as `data.floor`).
+   */
+  signals?: readonly string[] | Readonly<Record<string, SignalDataDef>>;
   /** The initial storage of an instance (`this.state`). */
   state?: () => S;
   /** `process` also runs while a cutscene runs or input is locked (default: it does not). */
   processAlways?: boolean;
+  /**
+   * The instance's `state` is kept in saved games (Save Game, `game.save`): an autoload's always, a node script's while its
+   * map is the one saved on. Off by default; `save` / `load` replace it when the state needs more care.
+   */
+  persist?: boolean;
+  /** What to keep in a saved game (JSON-safe). Defining it saves the script whatever `persist` says. */
+  save?(): unknown;
+  /** Puts back what `save` returned (or the saved `state` with `persist`), from an older version too: check it. Runs before `enterTree` for a node script. */
+  load?(data: unknown): void;
   /** The node entered the tree: its entity exists; the others of the map may not yet. */
   enterTree?(): void;
   /** Every node of the map exists. May wait. */
@@ -312,11 +350,20 @@ export interface GraphNodeMeta {
   params: FieldDef[];
 }
 
+export interface SignalMeta {
+  name: string;
+  /** What it carries: names and kinds (empty: nothing). */
+  data: Array<{ name: string; kind: SignalDataKind }>;
+}
+
 export interface ScriptMeta {
   /** Whether the file's default export is a script (a file may only declare resources). */
   script: boolean;
   props: PropMeta[];
+  /** The names of the signals it sends. */
   signals: string[];
+  /** The same signals with their data (absent in metadata written before signals carried data). */
+  signalData?: SignalMeta[];
   methods: MethodMeta[];
   commands: GraphNodeMeta[];
   conditions: GraphNodeMeta[];
