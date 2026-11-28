@@ -5,6 +5,9 @@ import { cmd, makeRig, state, type Rig } from '@/test/rig';
 import { PluginHost } from '../PluginHost';
 import { GAME_PLUGINS } from '../installed';
 import { maxHpFor, Party } from './party';
+import { expandEntity } from '@/ecs/expand';
+import { readTrainerTeam, TrainerTeamComponent } from './TrainerTeamComponent';
+import type { CreaturesTrainersApi } from './index';
 
 const SPECIES = { version: 1, records: [{ id: 'sproutle', name: 'Sproutle', hp: 50 }, { id: 'embercub', name: 'Embercub', hp: 40 }] };
 
@@ -115,5 +118,38 @@ describe('installed game plugins', () => {
       expect(Object.keys(instance?.conditions ?? {}).sort(), plugin.id).toEqual((manifest!.conditions ?? []).map((c) => c.kind).sort());
       instance?.destroy?.();
     }
+  });
+});
+
+describe('Trainer Team node (a plugin node type)', () => {
+  const entity = (team: unknown) => ({ id: 'ace', name: 'Ace', components: { Transform: { x: 16, y: 32 }, 'creatures.trainerTeam': { trainer: 'ace', team } } }) as never;
+
+  it('reads what the editor stores, and cleans what a hand-edited file may hold', () => {
+    expect(readTrainerTeam({ trainer: 'ace', team: [{ species: 'sproutle', level: 7.6 }, { species: '' }, 'junk', { species: 'embercub' }] })).toEqual(
+      new TrainerTeamComponent('ace', [{ species: 'sproutle', level: 7 }, { species: 'embercub', level: 5 }]),
+    );
+    expect(readTrainerTeam({})).toEqual(new TrainerTeamComponent('', []));
+  });
+
+  it('becomes a runtime component while the plugin runs, and nothing once it is gone', () => {
+    start();
+    const made = expandEntity(entity([{ species: 'embercub', level: 4 }]));
+    expect(made.find((c) => c instanceof TrainerTeamComponent)).toEqual(new TrainerTeamComponent('ace', [{ species: 'embercub', level: 4 }]));
+    host.destroy();
+    expect(expandEntity(entity([])).some((c) => c instanceof TrainerTeamComponent)).toBe(false);
+  });
+
+  it('teamOf gives the node\'s own team, else the trainer\'s team of the database', () => {
+    const trainers = { version: 1, records: [{ id: 'ace', name: 'Ace', team: [{ species: 'sproutle', level: 9 }], reward: 100, defeatText: '' }] };
+    host = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: buildPluginBundle({ version: 1, enabled: ['creatures'] }, { 'creatures.species': SPECIES, 'creatures.trainers': trainers }, INSTALLED_PLUGINS) });
+    host.activate({ world: rig.world, runtime: rig.runtime, bus: { on: () => () => {}, emit: () => {} }, scenes: { add: () => {}, run: () => Promise.resolve(undefined) } });
+    const api = host.service<CreaturesTrainersApi>('creatures.trainers')!;
+    const own = rig.world.createEntity();
+    rig.world.addComponent(own, new TrainerTeamComponent('ace', [{ species: 'embercub', level: 3 }]));
+    const fromDb = rig.world.createEntity();
+    rig.world.addComponent(fromDb, new TrainerTeamComponent('ace', []));
+    expect(api.teamOf(own)).toEqual({ trainer: 'ace', team: [{ species: 'embercub', level: 3 }] });
+    expect(api.teamOf(fromDb)).toEqual({ trainer: 'ace', team: [{ species: 'sproutle', level: 9 }] });
+    expect(api.teamOf(rig.world.createEntity())).toBeUndefined();
   });
 });
