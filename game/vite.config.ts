@@ -1,11 +1,15 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath, URL } from 'node:url';
+import { SCRIPT_FILE, scriptLines } from './vite-plugin-script-lines';
 
 // Port contract: GAME_PORT (set by scripts/dev.mjs) > PORT (legacy) > 5175.
 const PORT = parseInt(process.env.GAME_PORT || process.env.PORT || '5175', 10);
 const WORKTREE_NAME = process.env.WORKTREE_NAME || process.env.VITE_WORKTREE_NAME || '';
 
 export default defineConfig({
+  // Project scripts keep their lines (error locations name the author's line); esbuild leaves them to the plugin.
+  plugins: [scriptLines(fileURLToPath(new URL('../shared/script', import.meta.url)))],
+  esbuild: { exclude: [/\.js$/, SCRIPT_FILE] },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

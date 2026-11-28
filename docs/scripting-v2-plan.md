@@ -24,8 +24,8 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 * [x] B1 Monaco on the Scripts page with the TypeScript worker and the SDK types (autocomplete, hover, red underlines).
 * [x] B2 `npm run scripts:check` (tsc + guard-rail lint over `project/scripts`), part of `verify`.
-* [ ] B3 Errors with file:line (scripts are type-stripped position-preserving so stack lines are the source's), `game.log` / `this.log`
-  to a log list in the debug HUD.
+* [x] B3 Errors with file:line (scripts are type-stripped position-preserving so stack lines are the source's), `game.log`
+  to a log list in the debug HUD (`this.log` was left out: it would take the name `log` from the script's methods).
 * [ ] B4 `docs/script-api.md` generated from `shared/script/types.ts` (`npm run scripts:docs`, a test checks it is current).
 * [ ] B5 New Script from a template (NPC behaviour, puzzle piece, autoload, command pack, hook).
 

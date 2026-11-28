@@ -41,7 +41,7 @@ import { registerCommandHandler, unregisterCommandHandler } from "@/events/comma
 import { CancelledError, type CommandHandler, type SaveService, type ScriptBridge } from "@/events/types";
 import { jsonClone, slotName, type ScriptsSave } from "@/core/saveGame";
 import type { AutoloadEntry } from "./data";
-import { scriptErrors, type ScriptErrors } from "./errors";
+import { scriptErrors, scriptLogs, type ScriptErrors, type ScriptLogs } from "./errors";
 import { NodeRefImpl, easing, varsProxy, type NodeEnv } from "./nodeRef";
 import type { ScriptRegistry } from "./registry";
 import { ScriptSystem } from "./ScriptSystem";
@@ -60,6 +60,8 @@ export interface ScriptHostOptions {
   autoloads?: readonly AutoloadEntry[];
   /** Where script errors are collected (default: the game's list, shown by the debug HUD). */
   errors?: ScriptErrors;
+  /** Where `game.log` writes (default: the game's one script log). */
+  logs?: ScriptLogs;
   warn?: (message: string) => void;
   /** Whether the game waits (a cutscene runs or input is locked): `process` is skipped then, unless `processAlways`. */
   isPaused?: () => boolean;
@@ -120,6 +122,7 @@ const RESERVED = new Set(["node", "props", "state", "game"]);
 export class ScriptHost {
   public readonly system: ScriptSystem;
   public readonly errors: ScriptErrors;
+  public readonly logs: ScriptLogs;
 
   private readonly world: World;
   private readonly runtime: EventRuntime;
@@ -155,6 +158,7 @@ export class ScriptHost {
     this.resources = options.resources ?? new Map();
     this.autoloadEntries = options.autoloads ?? [];
     this.errors = options.errors ?? scriptErrors;
+    this.logs = options.logs ?? scriptLogs;
     this.warnFn = options.warn ?? ((m) => console.warn(m));
     this.pausedFn = options.isPaused ?? (() => this.runtime.isBlocking || gameState.isInputLocked);
     this.saves = options.saves;
@@ -657,6 +661,10 @@ export class ScriptHost {
       save: (slot) => this.saves?.save(slotName(slot)) ?? Promise.resolve(false),
       load: (slot) => (this.saves?.exists(slotName(slot)) ? this.saves.load(slotName(slot)) : Promise.resolve(false)),
       hasSave: (slot) => this.saves?.exists(slotName(slot)) ?? false,
+      log: (...values) => {
+        const node = owner?.entity != null ? ref(owner.entity)?.id : undefined;
+        this.logs.add(owner ? (node && !owner.autoload ? `${owner.id}:${node}` : owner.autoload ? `${owner.id} (${owner.autoload})` : owner.id) : "game", values);
+      },
       fire: (event, options?: FireOptions) => {
         const type = event.startsWith("script.") ? event : owner ? scriptNodeType(owner.id, event) : event;
         const entity = (options?.entity as NodeRefImpl | undefined)?.entity ?? undefined;

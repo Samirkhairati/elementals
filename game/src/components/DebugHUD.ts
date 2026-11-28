@@ -1,7 +1,7 @@
 import { Scene, GameObjects } from 'phaser';
 import { settingsStore } from '@/core/SettingsStore';
 import { gameState } from '@/core/GameState';
-import { scriptErrors } from '@/scripting/errors';
+import { formatLocation, scriptErrors, scriptLogs } from '@/scripting/errors';
 
 // The debug text is kept small so it covers little of the view (the font's native line is 72).
 const FONT_SIZE = 16;
@@ -76,7 +76,16 @@ export class DebugHUD {
         const problems = scriptErrors.list();
         if (problems.length > 0) {
             lines.push(`Script errors: ${problems.length}`);
-            for (const p of problems.slice(-3)) lines.push(`${p.script}: ${p.where}: ${p.message}`.slice(0, 64) + (p.count > 1 ? ` x${p.count}` : ''));
+            for (const p of problems.slice(-3)) {
+                lines.push(`${p.script}: ${p.where}: ${p.message}`.slice(0, 64) + (p.count > 1 ? ` x${p.count}` : ''));
+                if (p.at) lines.push(`  at ${formatLocation(p.at)}`);
+            }
+        }
+        // What scripts logged (game.log / this.log): the last few
+        const logged = scriptLogs.list();
+        if (logged.length > 0) {
+            lines.push('Script log:');
+            for (const l of logged.slice(-4)) lines.push(`  ${l.source}: ${l.text}`.slice(0, 72));
         }
 
         this.text.setText(lines.join('\n'));

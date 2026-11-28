@@ -153,7 +153,12 @@ export default defineScript({
   locked (`processAlways: true` opts out), `exitTree` when the entity is destroyed (a map change destroys them all; the world calls
   `onEntityDestroyed`), `reloaded` after a hot swap. States that use script conditions are picked again when scripts start (`runtime.markDirty`).
 * **Errors** never stop the game: every call into script code is caught (lifecycle, methods, commands, conditions, signal and key listeners, async
-  rejections), reported once to the console per kind and kept in `scriptErrors` (`scripting/errors.ts`), which the debug HUD lists (last three).
+  rejections), reported once to the console per kind and kept in `scriptErrors` (`scripting/errors.ts`), which the debug HUD lists (last three)
+  with the place in the script (`scriptLocationOf` reads `demo/elevator.ts:14:22` from the stack). The dev server keeps script lines:
+  `vite-plugin-script-lines.ts` blanks the types of `src/project-scripts/**` with Node's `stripTypeScriptTypes` (positions kept) and esbuild leaves
+  those files alone; a file the stripper refuses (an enum, an SDK type imported as a value) goes through esbuild as before. A production build
+  has no script lines. **`game.log(...values)`** writes to `scriptLogs` (the console, and the last four lines in the debug HUD), marked
+  `<script>:<node>` or `<script> (<autoload>)`.
 * **Hot reload** (dev): the sync copies a saved script, Vite re-runs `projectScripts.ts` (it accepts its own update) and `registry.replaceAll` tells the
   host: live instances get the new code (methods are looked up in the current definition), keep `state` (new `state()` fields are added), rebuild their
   props and get `reloaded()`; a script that vanished is ended, one that arrived starts the nodes that waited for it, graph nodes are re-registered.

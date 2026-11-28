@@ -13,7 +13,7 @@ import { gameState } from "@/core/GameState";
 import type { CollisionSystem } from "@/world/CollisionSystem";
 import { ScriptHost } from "@/scripting/ScriptHost";
 import { ScriptRegistry } from "@/scripting/registry";
-import { ScriptErrors } from "@/scripting/errors";
+import { ScriptErrors, ScriptLogs } from "@/scripting/errors";
 import type { AutoloadEntry } from "@/scripting/data";
 
 export interface ScriptRigOptions {
@@ -29,6 +29,8 @@ export interface ScriptRigOptions {
   manual?: boolean;
   /** A player far from everything: the TriggerSystem looks at events only while there is one. */
   player?: boolean;
+  /** Where `game.log` writes (default: a quiet log of the rig's own, `rig.logs`). */
+  logs?: ScriptLogs;
 }
 
 export function makeScriptRig(options: ScriptRigOptions = {}) {
@@ -62,7 +64,9 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
   for (const [id, def] of Object.entries(options.scripts ?? {})) registry.register(id, def);
   const errors = new ScriptErrors();
   errors.log = () => {};
-  const host = new ScriptHost({ world: rig.world, runtime: rig.runtime, registry, triggers, terrainAt: terrain, resources: options.resources, autoloads: options.autoloads, errors, warn: (m) => rig.warnings.push(m) });
+  const logs = options.logs ?? new ScriptLogs();
+  if (!options.logs) logs.out = () => {};
+  const host = new ScriptHost({ world: rig.world, runtime: rig.runtime, registry, triggers, terrainAt: terrain, resources: options.resources, autoloads: options.autoloads, errors, logs, warn: (m) => rig.warnings.push(m) });
   rig.world.addSystem(host.system);
   if (!options.manual) host.activate();
 
@@ -70,6 +74,7 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
     ...rig,
     registry,
     errors,
+    logs,
     host,
     spatial,
     triggers,

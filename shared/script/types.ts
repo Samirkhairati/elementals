@@ -206,6 +206,8 @@ export interface GameApi {
   load(slot?: string): Promise<boolean>;
   /** Whether a slot holds a saved game. */
   hasSave(slot?: string): boolean;
+  /** Writes a line to the script log (the console and the debug HUD), marked with this script and its node. */
+  log(...values: unknown[]): void;
 }
 
 // ── the script ──────────────────────────────────────────────────────────────────────────────────
