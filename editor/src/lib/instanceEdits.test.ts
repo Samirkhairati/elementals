@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- loose node fixtures */
 import { describe, expect, it } from 'vitest'
-import { makeInstanceLocal, replaceWithInstance, revertAllOverrides, routeInstanceEdits, setEditable } from './instanceEdits'
+import { makeInstanceLocal, onInstanceRemovalRefused, refusedRemovalText, replaceWithInstance, revertAllOverrides, routeInstanceEdits, setEditable } from './instanceEdits'
 import { expandInstance } from '../../../shared/sceneInstance'
 import { patchNode, renameNode } from './sceneOps'
 import { setSceneResolver } from './sceneIndex'
-import { findNode, type InstanceNode, type SceneNode } from '../../../shared/sceneTree'
+import { findNode, removeNodes, type InstanceNode, type SceneNode } from '../../../shared/sceneTree'
 import type { SceneFile } from '../../../shared/scenes'
 
 const lamp: any = {
@@ -44,6 +44,17 @@ describe('instance edits', () => {
     expect((next[0] as InstanceNode).overrides).toBeUndefined()
   })
 
+  it('an edit that notes the ids it made notes the stored ones', () => {
+    const tree: SceneNode[] = [inst(), { id: 'g', type: 'group', name: 'G', children: [] } as any]
+    let n = 0
+    let made = ''
+    const next = routeInstanceEdits(tree, (nodes) => {
+      made = `copy-${++n}`
+      return [...nodes, { id: made, type: 'group', name: 'Copy', children: [] } as any]
+    }, resolve)
+    expect(next.map((x) => x.id)).toEqual(['i', 'g', made])
+  })
+
   it('works on a tree with no instance exactly like the plain edit', () => {
     const tree: SceneNode[] = [{ id: 'g', type: 'group', name: 'G', children: [] } as any]
     const out = routeInstanceEdits(tree, (n) => renameNode(n, 'g', 'H'), resolve)
@@ -57,11 +68,29 @@ describe('instance edits', () => {
     expect((revertAllOverrides(tree, 'i')[0] as InstanceNode).overrides).toBeUndefined()
     let n = 0
     const local = makeInstanceLocal(tree, 'i', () => `n${++n}`, resolve)
-    expect(local[0]).toMatchObject({ type: 'entity', id: 'n1', prefab: 'lamp', x: 100, y: 50 })
-    expect(findNode(local, 'n2')).toBeTruthy()
+    expect(local[0]).toMatchObject({ type: 'entity', id: 'i', prefab: 'lamp', x: 100, y: 50 })
+    expect(findNode(local, 'n1')).toBeTruthy()
     tree = [{ id: 'g', type: 'group', name: 'Branch', x: 64, y: 32, children: [] } as any]
     const replaced = replaceWithInstance(tree, 'g', 'lamp', () => 'new')
     expect(replaced[0]).toMatchObject({ type: 'instance', scene: 'lamp', x: 64, y: 32, name: 'Branch' })
     expect(expandInstance(replaced[0] as InstanceNode, resolve).node).toMatchObject({ x: 64, y: 32 })
+  })
+})
+
+describe('removing what an instance owns', () => {
+  it('keeps the scene node and reports the refusal', () => {
+    const seen: string[] = []
+    const stop = onInstanceRemovalRefused((r) => seen.push(refusedRemovalText(r)))
+    const tree: SceneNode[] = [inst({ editable: true })]
+    const next = routeInstanceEdits(tree, (n) => removeNodes(n, ['i/glow']), resolve)
+    stop()
+    expect(next).toEqual(tree)
+    expect(seen).toEqual(['"L" is an instance of the scene "lamp": "Glow" cannot be removed here. Change the scene, or Make Local first.'])
+    // Deleting the instance itself is not a refusal.
+    const gone: string[] = []
+    const stop2 = onInstanceRemovalRefused((r) => gone.push(r.instance.id))
+    expect(routeInstanceEdits(tree, (n) => removeNodes(n, ['i']), resolve)).toEqual([])
+    stop2()
+    expect(gone).toEqual([])
   })
 })

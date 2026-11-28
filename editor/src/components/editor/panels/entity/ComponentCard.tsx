@@ -30,6 +30,8 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       return `${props.width ?? 32}×${props.height ?? 32} ${props.isSolid === false ? 'trigger' : 'solid'}`
     case 'Movement':
       return String(props.controller ?? 'none')
+    case 'Script':
+      return props.script ? String(props.script) : 'no script'
     case 'Area': {
       const areas = Array.isArray(props.areas) ? props.areas.length : 0
       return areas > 0 ? `${areas} area${areas === 1 ? '' : 's'}` : `${props.width ?? 32}×${props.height ?? 32}`

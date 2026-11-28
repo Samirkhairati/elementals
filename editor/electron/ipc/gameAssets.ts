@@ -37,7 +37,7 @@ let nodeBin: string | undefined;
  * A GUI-launched editor often has an older `node` first on its PATH (or none), so look for one that can run the script:
  * the PATH's own if it is new enough, else an nvm / Homebrew install of at least Node 24.
  */
-function findNode(): string {
+export function findNode(): string {
   if (nodeBin) return nodeBin;
   const candidates = ['node'];
   const nvmDir = path.join(process.env.NVM_DIR ?? path.join(os.homedir(), '.nvm'), 'versions', 'node');

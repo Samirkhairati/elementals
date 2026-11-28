@@ -18,6 +18,8 @@ import {
   type PluginRecord,
   type PluginSettingValue,
 } from '../../../shared/plugins'
+import type { ResourceDef } from '../../../shared/script'
+import { resourceManifests } from '@/scripts/resourceTables'
 import { runIpc } from '@/lib/opResult'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS } from '@/lib/saveQueue'
 
@@ -28,6 +30,8 @@ export interface PluginProjectState {
   project: PluginProject
   /** Cleaned records by `<pluginId>.<collectionId>` (every collection of every installed plugin, empty when there is no file). */
   records: Record<string, PluginRecord[]>
+  /** The resource tables the project's scripts declare, as made-up plugins (scripts/resourceTables.ts); their records are in `records` too. */
+  resourceManifests: readonly PluginManifest[]
   error: string | null
   /** Why the game's copy was not refreshed after the last save (project copy, packaged editor), or null. */
   syncNote: string | null
@@ -35,13 +39,13 @@ export interface PluginProjectState {
 
 const manifests: readonly PluginManifest[] = INSTALLED_PLUGINS
 
-function emptyRecords(): Record<string, PluginRecord[]> {
+function emptyRecords(extra: readonly PluginManifest[] = []): Record<string, PluginRecord[]> {
   const out: Record<string, PluginRecord[]> = {}
-  for (const m of manifests) for (const c of m.collections ?? []) out[collectionKey(m.id, c.id)] = []
+  for (const m of [...manifests, ...extra]) for (const c of m.collections ?? []) out[collectionKey(m.id, c.id)] = []
   return out
 }
 
-let state: PluginProjectState = { loaded: false, stored: false, project: normalizePluginProject(null, manifests), records: emptyRecords(), error: null, syncNote: null }
+let state: PluginProjectState = { loaded: false, stored: false, project: normalizePluginProject(null, manifests), records: emptyRecords(), resourceManifests: [], error: null, syncNote: null }
 const listeners = new Set<() => void>()
 let loading: Promise<void> | null = null
 const queue = createSaveQueue({ delayMs: DEFAULT_SAVE_DELAY_MS })
@@ -49,6 +53,11 @@ const queue = createSaveQueue({ delayMs: DEFAULT_SAVE_DELAY_MS })
 function set(next: Partial<PluginProjectState>): void {
   state = { ...state, ...next }
   for (const l of listeners) l()
+}
+
+/** The collection a key names: of an installed plugin, or a resource table of a script. */
+export function findAnyCollection(key: string): ReturnType<typeof findCollection> {
+  return findCollection(manifests, key) ?? findCollection(state.resourceManifests, key)
 }
 
 export const getPluginProjectState = (): PluginProjectState => state
@@ -72,16 +81,44 @@ export function loadPluginProject(force = false): Promise<void> {
       runIpc(() => api.getPluginCollections(), (r) => ({ collections: r.collections })),
     ])
     const raw = p.ok ? (p.raw ?? null) : null
-    const records = emptyRecords()
+    const records = emptyRecords(state.resourceManifests)
     if (c.ok) {
       for (const [key, file] of Object.entries(c.collections ?? {})) {
         const found = findCollection(manifests, key)
         if (found) records[key] = normalizeRecords(found.collection, file)
       }
     }
+    // The resource tables of scripts keep their records in project/resources.
+    Object.assign(records, await loadResourceRecords(state.resourceManifests))
     set({ loaded: true, stored: raw !== null, project: normalizePluginProject(raw, manifests), records, error: !p.ok ? p.error : !c.ok ? c.error : null })
   })()
   return loading
+}
+
+async function loadResourceRecords(extra: readonly PluginManifest[]): Promise<Record<string, PluginRecord[]>> {
+  const out: Record<string, PluginRecord[]> = {}
+  if (extra.length === 0) return out
+  const api = typeof window !== 'undefined' ? window.electronAPI : undefined
+  const r = api?.getResources ? await runIpc(() => api.getResources(), (res) => ({ resources: res.resources })) : null
+  for (const m of extra) {
+    for (const c of m.collections ?? []) {
+      const key = collectionKey(m.id, c.id)
+      out[key] = normalizeRecords(c, r?.ok ? r.resources[key] : [])
+    }
+  }
+  return out
+}
+
+/** The scripts declared these resource tables (after reading them): the Database page lists them with the plugins' tables. */
+export async function setResourceTables(defs: readonly ResourceDef[]): Promise<string[]> {
+  const { manifests: extra, problems } = resourceManifests(defs, manifests.map((m) => m.id))
+  const same = JSON.stringify(extra) === JSON.stringify(state.resourceManifests)
+  if (same) return problems
+  const fresh = await loadResourceRecords(extra)
+  const records = { ...state.records }
+  for (const m of state.resourceManifests) for (const c of m.collections ?? []) delete records[collectionKey(m.id, c.id)]
+  set({ resourceManifests: extra, records: { ...records, ...fresh } })
+  return problems
 }
 
 /** The plugin state, loading it on first use. */
@@ -92,8 +129,8 @@ export function usePluginProject(): PluginProjectState {
 }
 
 /** Manifests of the plugins the project has switched on, in set-up order. */
-export function enabledManifests(project: PluginProject = state.project): PluginManifest[] {
-  return project.enabled.flatMap((id) => manifests.filter((m) => m.id === id))
+export function enabledManifests(project: PluginProject = state.project, resources: readonly PluginManifest[] = state.resourceManifests): PluginManifest[] {
+  return [...project.enabled.flatMap((id) => manifests.filter((m) => m.id === id)), ...resources]
 }
 
 function saveProject(): void {
@@ -122,10 +159,18 @@ export function setPluginSetting(pluginId: string, key: string, value: PluginSet
 
 /** Replaces the records of a collection (cleaned) and saves its file shortly after. */
 export function setRecords(key: string, change: (records: PluginRecord[]) => PluginRecord[]): void {
-  const found = findCollection(manifests, key)
+  const found = findAnyCollection(key)
   if (!found) return
   const next = normalizeRecords(found.collection, change(state.records[key] ?? []))
   set({ records: { ...state.records, [key]: next } })
+  if (!findCollection(manifests, key)) {
+    // A resource table of a script: project/resources/<namespace>.<name>.json.
+    queue.schedule(`collection:${key}`, async () => {
+      const r = await runIpc(() => window.electronAPI?.saveResource(key, { version: 1, records: state.records[key] ?? [] }), (res) => ({ skipped: res.assets?.skipped ?? null }))
+      set(r.ok ? { error: null, syncNote: r.skipped } : { error: r.error })
+    })
+    return
+  }
   queue.schedule(`collection:${key}`, async () => {
     const pluginId = pluginOfName(key) ?? ''
     const r = await runIpc(
@@ -143,7 +188,7 @@ export function flushPluginProject(): Promise<void> {
 /** Tests: back to a project that was never loaded (optionally with a given state). */
 export function resetPluginProjectForTests(next: Partial<PluginProjectState> = {}): void {
   loading = null
-  state = { loaded: true, stored: false, project: normalizePluginProject(null, manifests), records: emptyRecords(), error: null, syncNote: null, ...next }
+  state = { loaded: true, stored: false, project: normalizePluginProject(null, manifests), records: emptyRecords(), resourceManifests: [], error: null, syncNote: null, ...next }
   for (const l of listeners) l()
 }
 
