@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { drawPlan, sceneIndex, type DrawSegment, type SceneIndex } from '@/lib/sceneIndex'
+import { useSceneLibrary } from '@/lib/sceneLibrary'
 import type { EntityData } from '@/types/editor'
 import type { SceneNode } from '../../../../../shared/sceneTree'
 
@@ -25,7 +26,10 @@ export interface CanvasScene {
  */
 export function useDrawPlan(nodes: SceneNode[] | undefined): CanvasScene {
   const tree = nodes ?? NO_NODES
-  const index = useMemo(() => sceneIndex(tree), [tree])
+  // The scene library changing (a scene saved in another tab) re-expands the instances of this tree.
+  const libraryVersion = useSceneLibrary().version
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const index = useMemo(() => sceneIndex(tree), [tree, libraryVersion])
   const plan = drawPlan(index)
   const last = useRef<{ segments: Map<string, DrawSegment>; entities: readonly EntityData[] }>({ segments: new Map(), entities: [] })
 

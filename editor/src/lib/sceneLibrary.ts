@@ -82,7 +82,7 @@ export function loadSceneLibrary(force = false): Promise<void> {
     const prefabs = await runIpc(() => api.getPrefabs(), (res) => ({ prefabs: res.prefabs }))
     const next: SceneEntry[] = []
     if (scenes.ok) {
-      for (const { id, scene } of scenes.scenes) {
+      for (const { id, scene } of scenes.scenes ?? []) {
         const file = cleanSceneFile(scene)
         if (file && isValidSceneId(id)) next.push(sceneEntryOf(id, file))
       }

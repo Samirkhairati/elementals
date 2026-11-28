@@ -1,15 +1,24 @@
 import { useEffect, useRef } from 'react'
 import type { MapData } from '@/types/editor'
 import { mapKey, mapSaveQueue, type SaveQueue } from '@/lib/saveQueue'
+import { mapAsScene } from '@/lib/sceneDocument'
+import { flushSceneLibrary, saveSceneFile } from '@/lib/sceneLibrary'
 
 export interface UseMapAutosaveOptions {
   /** Defaults to the shared `mapSaveQueue`. */
   queue?: SaveQueue
-  /** Defaults to `window.electronAPI.saveMap`. */
+  /** Defaults to `window.electronAPI.saveMap`; a scene document is written to its scene file instead (never project/maps). */
   save?: (map: MapData) => void | Promise<unknown>
 }
 
-const defaultSave = (map: MapData) => window.electronAPI?.saveMap(map.folderPath, map.fileName, map)
+/** A scene document goes into the scene library: every open map's instances of it re-expand, and the file is written now. */
+export function saveSceneDocument(map: MapData): Promise<void> | undefined {
+  if (!map.scene) return undefined
+  saveSceneFile(map.scene.id, mapAsScene(map))
+  return flushSceneLibrary()
+}
+
+const defaultSave = (map: MapData) => (map.scene ? saveSceneDocument(map) : window.electronAPI?.saveMap(map.folderPath, map.fileName, map))
 
 /** One open map: what it was saved as last (or opened with), compared when a save is due. */
 interface Tracked {

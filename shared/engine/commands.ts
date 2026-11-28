@@ -19,6 +19,8 @@ import { cloneJson, isRecord } from './util.ts';
 import { INSTALLED_PLUGINS } from '../plugins/installed.ts';
 import { EVENT_NODE_DEFS } from './eventNodes.ts';
 import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
+import { findScriptConditionDef } from '../script/registry.ts';
+import { SCRIPT_NODE_PREFIX } from '../script/graph.ts';
 import { VAR_TYPE_LABELS, coerceVarValue, normalizeVarRef, opsOfType, varRefLabel } from './variables.ts';
 import type { VarType } from './variables.ts';
 
@@ -103,7 +105,8 @@ export function describeCondition(c: unknown, ctx?: SummaryContext): string {
     case 'hasItem':
       return `Has ${num(c.qty, 1)}× ${str(c.item) || '(no item)'}`;
     default: {
-      const def = typeof c.kind === 'string' ? findConditionDef(INSTALLED_PLUGINS, c.kind) : undefined;
+      const def = typeof c.kind === 'string' ? (findConditionDef(INSTALLED_PLUGINS, c.kind) ?? findScriptConditionDef(c.kind)) : undefined;
+      if (!def && typeof c.kind === 'string' && c.kind.startsWith(SCRIPT_NODE_PREFIX)) return '(condition of a script that is not loaded)';
       if (!def) return typeof c.kind === 'string' && pluginOfName(c.kind) ? `(condition of plugin "${pluginOfName(c.kind)}", not installed)` : '(invalid condition)';
       try {
         return def.describe({ ...def.defaultParams, ...c }, ctx);
@@ -1049,13 +1052,18 @@ export function validateConditions(conditions: unknown, ctx: ValidationContext =
         break;
       default: {
         const kind = typeof c.kind === 'string' ? c.kind : '';
-        const def = findConditionDef(INSTALLED_PLUGINS, kind);
+        const def = findConditionDef(INSTALLED_PLUGINS, kind) ?? findScriptConditionDef(kind);
         const plugin = pluginOfName(kind);
+        if (!def && kind.startsWith(SCRIPT_NODE_PREFIX)) {
+          // Script nodes come from the project's scripts: the editor knows them once it has read the scripts.
+          if (ctx.scriptIds) add('error', 'missing-script', `Condition "${kind}" belongs to a script or a condition that no longer exists`);
+          break;
+        }
         if (!def) {
           add('error', plugin ? 'plugin-missing' : 'bad-condition', plugin ? `Condition "${kind}" belongs to plugin "${plugin}", which is not installed` : `Unknown condition kind "${String(c.kind)}"`);
           break;
         }
-        if (!isPluginOn(def.plugin, ctx.enabledPlugins)) add('warning', 'plugin-off', `"${def.label}" needs the ${pluginName(def.plugin)} plugin, which is off (it never holds)`);
+        if (!isPluginOn((def as { plugin?: string }).plugin, ctx.enabledPlugins)) add('warning', 'plugin-off', `"${def.label}" needs the ${pluginName((def as { plugin?: string }).plugin ?? '')} plugin, which is off (it never holds)`);
         const params = { ...def.defaultParams, ...c };
         for (const field of def.params) {
           if (!isFieldVisible(field, params, def.defaultParams)) continue;
@@ -1253,7 +1261,10 @@ export function validateCommandParams(
   const d = typeof cmd.type === 'string' ? getCommandDef(cmd.type) : undefined;
   if (!d) {
     const plugin = typeof cmd.type === 'string' ? pluginOfName(cmd.type) : undefined;
-    if (plugin) report('error', 'plugin-missing', `Command "${String(cmd.type)}" belongs to plugin "${plugin}", which is not installed`);
+    if (typeof cmd.type === 'string' && cmd.type.startsWith(SCRIPT_NODE_PREFIX)) {
+      // A script's graph node: known only while the scripts are read (the editor); without a list nothing is said.
+      if (ctx.scriptIds) report('error', 'missing-script', `Node "${cmd.type}" belongs to a script or a node that no longer exists`);
+    } else if (plugin) report('error', 'plugin-missing', `Command "${String(cmd.type)}" belongs to plugin "${plugin}", which is not installed`);
     else report('error', 'unknown-command', `Unknown command type "${String(cmd.type)}"`);
     return false;
   }

@@ -4,3 +4,4 @@
 export * from './types.ts';
 export * from './sdk.ts';
 export * from './graph.ts';
+export * from './registry.ts';

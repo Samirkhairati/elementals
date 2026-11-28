@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest'
+import { makeGroup, makeLayer, makeMap, makePicture } from '@/test/helpers'
+import { nodeAnchor, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
+import { inheritedScene, instanceOf, sceneFromNode, type SceneFile } from '../../../shared/scenes'
+import {
+  SCENE_DOC_FOLDER,
+  SCENE_DOC_ORIGIN,
+  countSceneInstances,
+  isSceneDoc,
+  keepSceneRoot,
+  mapAsScene,
+  newInstanceProblem,
+  placementProblem,
+  sceneAsMap,
+  withoutMapOnly,
+} from './sceneDocument'
+
+const lamp = (): SceneFile => sceneFromNode(makeGroup('lamp', [makeGroup('bulb', [], { x: 4, y: -20 }), makePicture('post', { x: 0, y: 0 })], { x: 0, y: 0 }), 'Lamp')
+const resolverOf = (files: Record<string, SceneFile>) => (id: string) => files[id]
+
+describe('scene documents: sceneAsMap / mapAsScene', () => {
+  it('opens a scene as a blank 20 x 15 map holding only its root, the anchor in the middle', () => {
+    const doc = sceneAsMap('props/lamp', lamp())
+    expect(isSceneDoc(doc)).toBe(true)
+    expect(doc).toMatchObject({ width: 20, height: 15, folderPath: SCENE_DOC_FOLDER, fileName: 'props/lamp', scene: { id: 'props/lamp' } })
+    expect(doc.nodes).toHaveLength(1)
+    expect(nodeAnchor(doc.nodes[0])).toEqual(SCENE_DOC_ORIGIN)
+    // What the root holds went along: the bulb is still 4 right and 20 up from it.
+    const bulb = walk(doc.nodes).find((e) => e.node.id === 'bulb')?.node
+    expect(nodeAnchor(bulb as SceneNode)).toEqual({ x: SCENE_DOC_ORIGIN.x + 4, y: SCENE_DOC_ORIGIN.y - 20 })
+    expect(SCENE_DOC_ORIGIN.x).toBeLessThan(20 * 32)
+    expect(SCENE_DOC_ORIGIN.y).toBeLessThan(15 * 32)
+  })
+
+  it('saves back with the root at (0, 0): the round trip is lossless, and a root that was moved is brought back', () => {
+    const file = { ...lamp(), description: 'A lamp post', icon: 'lamp' }
+    expect(mapAsScene(sceneAsMap('lamp', file))).toEqual(file)
+    const moved = sceneAsMap('lamp', file)
+    // Moved on the canvas (what it holds goes along).
+    const back = mapAsScene({ ...moved, nodes: [translateSubtree(moved.nodes[0], 64, 32)] })
+    expect(nodeAnchor(back.root)).toEqual({ x: 0, y: 0 })
+    expect(nodeAnchor(walk([back.root]).find((e) => e.node.id === 'bulb')!.node)).toEqual({ x: 4, y: -20 })
+  })
+
+  it('an inherited scene (its root an Instance) opens and saves like any other', () => {
+    const file = inheritedScene('props/lamp', 'root', 'Tall lamp')
+    const doc = sceneAsMap('props/tall', file)
+    expect(doc.nodes[0]).toMatchObject({ type: 'instance', scene: 'props/lamp', x: SCENE_DOC_ORIGIN.x, y: SCENE_DOC_ORIGIN.y })
+    expect(mapAsScene(doc).root).toMatchObject({ type: 'instance', scene: 'props/lamp', x: 0, y: 0 })
+  })
+
+  it('a map of the project is not a scene document', () => {
+    expect(isSceneDoc(makeMap())).toBe(false)
+  })
+})
+
+describe('scene documents: one root', () => {
+  const root = (children: SceneNode[] = []) => makeGroup('root', children, { x: 0, y: 0 })
+
+  it('a node added at the top level goes under the root, after what it already holds', () => {
+    const prev = [root([makeGroup('a')])]
+    const next = keepSceneRoot(prev, [prev[0], makeGroup('b')])
+    expect(next).toHaveLength(1)
+    expect((next[0] as { children: SceneNode[] }).children.map((c) => c.id)).toEqual(['a', 'b'])
+  })
+
+  it('the root cannot be deleted or cut: the old tree stays', () => {
+    const prev = [root([makeGroup('a')])]
+    expect(keepSceneRoot(prev, [])).toBe(prev)
+    expect(keepSceneRoot(prev, [makeGroup('other')])).toBe(prev)
+  })
+
+  it('renaming or editing inside the root is untouched, and the same array comes back', () => {
+    const prev = [root([makeGroup('a')])]
+    const renamed = [{ ...prev[0], name: 'Lamp' } as SceneNode]
+    expect(keepSceneRoot(prev, renamed)).toBe(renamed)
+  })
+
+  it('map-only nodes (a pasted TileMap, Terrain, the map StaticBody) are dropped, wherever they are', () => {
+    const prev = [root()]
+    const next = keepSceneRoot(prev, [root([makeLayer('tiles'), makeGroup('keep', [makeLayer('inner')])])])
+    expect((next[0] as { children: SceneNode[] }).children.map((c) => c.id)).toEqual(['keep'])
+    expect(withoutMapOnly([makeGroup('g')])).toHaveLength(1)
+    const same = [makeGroup('g')]
+    expect(withoutMapOnly(same)).toBe(same)
+  })
+
+  it('nothing goes at the top of an inherited scene: its root is an Instance and holds no children', () => {
+    const prev: SceneNode[] = [instanceOf('lamp', 'root', 'Tall')]
+    expect(keepSceneRoot(prev, [prev[0], makeGroup('b')])).toBe(prev)
+  })
+})
+
+describe('scene documents: a scene cannot hold itself', () => {
+  const files: Record<string, SceneFile> = {
+    a: sceneFromNode(makeGroup('a', [instanceOf('b', 'ib', 'B')]), 'A'),
+    b: sceneFromNode(makeGroup('b', [instanceOf('c', 'ic', 'C')]), 'B'),
+    c: sceneFromNode(makeGroup('c'), 'C'),
+    d: inheritedScene('a', 'd-root', 'D'),
+  }
+  const resolve = resolverOf(files)
+
+  it('refuses an instance of the scene itself and of any scene that holds it, however deep', () => {
+    expect(placementProblem('a', 'a', resolve)).toMatch(/itself/)
+    expect(placementProblem('c', 'a', resolve)).toMatch(/"a" already holds an instance of "c" \(a > b > c\)/)
+    expect(placementProblem('a', 'd', resolve)).toMatch(/d > a/)
+  })
+
+  it('allows the others', () => {
+    expect(placementProblem('a', 'c', resolve)).toBeNull()
+    expect(placementProblem('c', 'missing', resolve)).toBeNull()
+  })
+
+  it('does not loop on a library that already has a cycle', () => {
+    const loop = resolverOf({ x: sceneFromNode(makeGroup('x', [instanceOf('y', 'iy', 'Y')]), 'X'), y: sceneFromNode(makeGroup('y', [instanceOf('x', 'ix', 'X')]), 'Y') })
+    expect(placementProblem('z', 'x', loop)).toBeNull()
+  })
+
+  it('only the instances a change adds are checked', () => {
+    const before: SceneNode[] = [makeGroup('root', [instanceOf('a', 'old', 'Old')])]
+    const sameAgain = [makeGroup('root', [instanceOf('a', 'old', 'Old'), makeGroup('x')])]
+    expect(newInstanceProblem('c', before, sameAgain, resolve)).toBeNull() // "a" already holds "c" but was there before
+    const added = [makeGroup('root', [instanceOf('a', 'old', 'Old'), instanceOf('a', 'new', 'New')])]
+    expect(newInstanceProblem('c', before, added, resolve)).toMatch(/already holds an instance of "c"/)
+  })
+})
+
+describe('deleting a scene', () => {
+  it('counts the instances on maps and in other scenes', () => {
+    const maps = [
+      makeMap({ nodes: [makeGroup('g', [instanceOf('lamp', 'i1', 'L'), instanceOf('lamp', 'i2', 'L'), instanceOf('other', 'i3', 'O')])] }),
+      makeMap({ nodes: [instanceOf('lamp', 'i4', 'L')] }),
+      // an open scene document is its saved file's business, not a map
+      { ...makeMap({ nodes: [instanceOf('lamp', 'i5', 'L')] }), scene: { id: 'tower' } },
+    ]
+    const scenes = [
+      { id: 'tower', file: sceneFromNode(makeGroup('t', [instanceOf('lamp', 'i6', 'L')]), 'Tower') },
+      { id: 'lamp', file: sceneFromNode(makeGroup('l'), 'Lamp') },
+    ]
+    expect(countSceneInstances('lamp', maps, scenes)).toEqual({ inMaps: 3, inScenes: 1 })
+  })
+})

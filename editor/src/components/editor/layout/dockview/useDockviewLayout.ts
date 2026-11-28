@@ -37,6 +37,8 @@ interface UseDockviewLayoutOptions {
   activeMap?: MapData | null;
   onSelectMap?: (m: MapData) => void;
   onClearActiveMap?: () => void;
+  /** A map or scene tab went away (closed): the editor drops what it kept for it (a scene document). */
+  onTabClosed?: (folderPath: string | null, fileName: string) => void;
   /** A node without a panel of its own is selected (an entity, a Look...): the properties panel fills the right sidebar. */
   entityFocus?: boolean;
   /** A sprite is picked, placed or chosen (and no entity selected): the Graphics panel replaces the tileset panels instead. */
@@ -58,14 +60,14 @@ const RETIRED_PANELS = ['entities', 'properties', 'look'];
 const RENAMED_PANELS: Record<string, string> = { layers: 'SCENE', inspector: 'PROPERTIES', images: 'GRAPHICS' };
 
 export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
-  const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, entityFocus = false, imageFocus = false, collisionFocus = false } = options;
+  const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false } = options;
   const shownRef = useViewActiveRef();
 
   const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : 'tiles';
-  const optionsRef = useRef({ maps, activeMap, onSelectMap, onClearActiveMap, rightFocus });
+  const optionsRef = useRef({ maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus });
   useEffect(() => {
-    optionsRef.current = { maps, activeMap, onSelectMap, onClearActiveMap, rightFocus };
-  }, [maps, activeMap, onSelectMap, onClearActiveMap, rightFocus]);
+    optionsRef.current = { maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus };
+  }, [maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus]);
 
   const apiRef = useRef<DockviewApi | null>(null);
   // What the right column showed last, and the heights of the tileset panels before they were hidden, so coming back
@@ -252,6 +254,9 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
 
     if (maps) maps.api.setSize({ width: sideWidth });
     if (layers) layers.api.setSize({ width: sideWidth });
+    // The Scene panel gets most of the left column: the maps (and scenes) list is short and scrolls.
+    const totalHeight = api.height > 0 ? api.height : (typeof window !== 'undefined' ? window.innerHeight : 800);
+    if (maps && totalHeight > 0) maps.api.setSize({ height: Math.round(totalHeight * 0.32) });
     if (inspector) inspector.api.setSize({ width: sideWidth });
     api.getPanel('images')?.api.setSize({ width: sideWidth });
     api.getPanel('collision')?.api.setSize({ width: sideWidth });
@@ -457,6 +462,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       updateOpenPanels();
       if (!isMapPanelId(panel.id)) return;
       const parsed = parseMapPanelId(panel.id);
+      if (parsed) optionsRef.current.onTabClosed?.(parsed.folderPath, parsed.fileName);
       const currentActive = optionsRef.current.activeMap;
       const wasActive =
         !!parsed &&

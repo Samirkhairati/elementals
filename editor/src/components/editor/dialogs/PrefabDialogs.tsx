@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { NODE_TYPES, walk, type SceneNode } from '../../../../../shared/sceneTree'
 import { cleanFolder, movePrefabFolder, prefabFolders, prefabTree, searchPrefabs, type NodePrefab, type PrefabFolder } from '../../../../../shared/prefabs'
 import { inheritedScene, newSceneId, sceneFromNode, type SceneEntry } from '../../../../../shared/scenes'
+import { SCHEMA_VERSION } from '../../../../../shared/engine/types'
 import { deleteSceneEntry, renameSceneEntry, saveSceneFile, setLegacyFolder, updateLegacyPrefabs, useSceneLibrary } from '@/lib/sceneLibrary'
 import { replaceWithInstance } from '@/lib/instanceEdits'
 import { sceneIndex } from '@/lib/sceneIndex'
@@ -21,7 +22,7 @@ import { InfoTip } from '../ui/controls'
 import { NamedIcon } from '../ui/icons'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 
-type DialogState = { mode: 'save'; nodeId: string } | { mode: 'update'; nodeId: string } | { mode: 'inherit'; sceneId: string } | { mode: 'manage'; parentId: string | null } | null
+type DialogState = { mode: 'new'; folder: string } | { mode: 'save'; nodeId: string } | { mode: 'update'; nodeId: string } | { mode: 'inherit'; sceneId: string } | { mode: 'manage'; parentId: string | null } | null
 
 let dialog: DialogState = null
 const listeners = new Set<() => void>()
@@ -36,7 +37,7 @@ export function openPrefabDialog(next: DialogState): void {
   for (const l of listeners) l()
 }
 
-const select = (c: EditorContextValue) => ({ nodes: c.activeMap?.nodes, editNode: c.editNode, editTree: c.editTree, startPlacement: c.startPlacement })
+const select = (c: EditorContextValue) => ({ nodes: c.activeMap?.nodes, editNode: c.editNode, editTree: c.editTree, startPlacement: c.startPlacement, openScene: c.openScene })
 
 const newId = () => crypto.randomUUID()
 
@@ -139,6 +140,56 @@ function SavePrefab({ node, onClose }: { node: SceneNode; onClose: () => void })
         </button>
         <button type="submit" className="ed-btn" data-variant="primary" data-dialog-confirm disabled={!name.trim() || !!clash}>
           Save scene
+        </button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+/** New Scene: an empty Node root, a name and a folder; it opens in its own tab. */
+function NewScene({ folder: initialFolder, onClose }: { folder: string; onClose: () => void }) {
+  const ctx = useEditorSelector(select)
+  const lib = useSceneLibrary()
+  const [name, setName] = useState(() => freePrefabName(lib.prefabs, 'New Scene'))
+  const [folder, setFolder] = useState(() => initialFolder || lastFolder)
+  const clash = prefabNamed(lib.prefabs, name)
+  const create = () => {
+    const clean = name.trim()
+    if (!clean || clash) return
+    const id = newSceneId(folder, clean, lib.prefabs.map((p) => p.id))
+    lastFolder = cleanFolder(folder) ?? ''
+    saveSceneFile(id, { schemaVersion: SCHEMA_VERSION, kind: 'node', root: { id: newId(), type: 'group', name: clean, children: [] }, icon: 'package' })
+    ctx.openScene(id)
+    onClose()
+  }
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        create()
+      }}
+    >
+      <DialogHeader>
+        <DialogTitle>New Scene</DialogTitle>
+        <DialogDescription>An empty Node saved as a scene file, opened in its own tab. Place it on maps (or in other scenes) as an instance.</DialogDescription>
+      </DialogHeader>
+      <div className="flex flex-col gap-1.5 py-3">
+        <label className="ed-label" htmlFor="prefab-name">
+          Scene name
+        </label>
+        <Input id="prefab-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus onFocus={(e) => e.currentTarget.select()} />
+        {clash && <p className="text-ed-label text-destructive">There is a scene &quot;{clash.name}&quot; already.</p>}
+        <label className="ed-label mt-2" htmlFor="prefab-folder">
+          Folder
+        </label>
+        <FolderPathInput id="prefab-folder" value={folder} onChange={setFolder} prefabs={lib.prefabs} />
+      </div>
+      <DialogFooter className="gap-2 sm:space-x-0">
+        <button type="button" onClick={onClose} className="ed-btn">
+          Cancel
+        </button>
+        <button type="submit" className="ed-btn" data-variant="primary" data-dialog-confirm disabled={!name.trim() || !!clash}>
+          Create scene
         </button>
       </DialogFooter>
     </form>
@@ -402,10 +453,9 @@ function FolderField({ initial, prefabs, onDone }: { initial: string; prefabs: r
   )
 }
 
-/** Asks the editor to open a scene in its own tab (the tab strip comes in a later step: for now it is only logged). */
+/** Asks the editor to open a scene in its own tab (the editor page listens for the `open-scene` window event). */
 export function openScene(sceneId: string): void {
   window.dispatchEvent(new CustomEvent('open-scene', { detail: { id: sceneId } }))
-  console.info(`[scenes] open-scene ${sceneId}: scene tabs are not available yet`)
 }
 
 export function PrefabDialogs() {
@@ -416,12 +466,14 @@ export function PrefabDialogs() {
   const node = state && (state.mode === 'save' || state.mode === 'update') && ctx.nodes ? sceneIndex(ctx.nodes).byId.get(state.nodeId)?.node : undefined
   const inherit = state?.mode === 'inherit' ? lib.prefabs.find((p) => p.id === state.sceneId) : undefined
   const target = state?.mode === 'update' && node ? linkedPrefab(lib.prefabs, node) : undefined
-  const open = state?.mode === 'manage' || (state?.mode === 'save' && !!node) || !!target || !!inherit
+  const open = state?.mode === 'manage' || state?.mode === 'new' || (state?.mode === 'save' && !!node) || !!target || !!inherit
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent>
         {state?.mode === 'manage' ? (
           <ManagePrefabs parentId={state.parentId} onClose={close} />
+        ) : state?.mode === 'new' ? (
+          <NewScene key="new-scene" folder={state.folder} onClose={close} />
         ) : inherit ? (
           <InheritScene key={inherit.id} scene={inherit} onClose={close} />
         ) : node && target ? (

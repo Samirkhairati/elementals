@@ -28,6 +28,10 @@ const noop = () => {};
 const selectMaps = (c: EditorContextValue) => ({
   setFocusedDomain: c.setFocusedDomain,
   maps: c.maps,
+  documents: c.documents,
+  openScene: c.openScene,
+  renameScene: c.renameScene,
+  setConfirmDialog: c.setConfirmDialog,
   mapFolders: c.mapFolders,
   activeMap: c.activeMap,
   expandedMapFolders: c.expandedMapFolders,
@@ -50,6 +54,7 @@ const selectMaps = (c: EditorContextValue) => ({
 
 export function MapsWrapper(_props: IDockviewPanelProps) {
   const ctx = useEditorSelector(selectMaps);
+  const openIds = useMemo(() => new Set(ctx.documents.flatMap((d) => (d.scene ? [d.scene.id] : []))), [ctx.documents]);
   return (
     <div
       onClick={() => ctx.setFocusedDomain('maps')}
@@ -75,6 +80,13 @@ export function MapsWrapper(_props: IDockviewPanelProps) {
         handleMapSettings={ctx.handleMapSettings}
         handleMapDrop={ctx.handleMapDrop}
         onSelectMap={ctx.onSelectMap}
+        scenes={{
+          openScene: ctx.openScene,
+          documents: ctx.documents,
+          openIds,
+          renameScene: ctx.renameScene,
+          setConfirmDialog: ctx.setConfirmDialog,
+        }}
       />
     </div>
   );
@@ -127,7 +139,7 @@ export function ImagesWrapper(_props: IDockviewPanelProps) {
 
 const selectCanvas = (c: EditorContextValue) => ({
   activeMap: c.activeMap,
-  maps: c.maps,
+  maps: c.documents,
   onSelectMap: c.onSelectMap,
   activeTool: c.activeTool,
   paintMode: c.paintMode,

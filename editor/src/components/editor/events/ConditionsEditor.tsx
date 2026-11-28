@@ -13,6 +13,7 @@ import { useEventEnv } from './eventEnv'
 import { buildValidationContext } from './eventModel'
 import { ParamFields } from './ParamForm'
 import { INSTALLED_PLUGINS, findConditionDef } from '../../../../../shared/plugins'
+import { findScriptConditionDef, scriptConditionList } from '../../../../../shared/script/registry'
 import { cloneJson } from '../../../../../shared/engine/util'
 import { defaultVarValue, opsOfType, selfSwitchRef, type VarCondition, type VarRef } from '../../../../../shared/engine/variables'
 import { VarRefPicker, VarValueInput } from './VariablePickers'
@@ -43,11 +44,16 @@ export function conditionKinds(enabled?: readonly string[]): typeof CONDITION_KI
   const fromPlugins = INSTALLED_PLUGINS.filter((p) => !enabled || enabled.includes(p.id)).flatMap((p) =>
     (p.conditions ?? []).map((c) => ({ kind: c.kind as ConditionKind, label: c.label, description: c.description, plugin: p.id })),
   )
-  return [...CONDITION_KINDS, ...fromPlugins]
+  // The conditions of the project's scripts (registered when the editor has read the scripts).
+  const fromScripts = scriptConditionList().map((c) => ({ kind: c.kind as ConditionKind, label: c.label, description: c.description, plugin: 'script' }))
+  return [...CONDITION_KINDS, ...fromPlugins, ...fromScripts]
 }
 
+/** The definition of a plugin's or a script's condition kind. */
+const conditionDefOf = (kind: string) => findConditionDef(INSTALLED_PLUGINS, kind) ?? findScriptConditionDef(kind)
+
 export function defaultCondition(kind: ConditionKind): Condition {
-  const plugin = findConditionDef(INSTALLED_PLUGINS, kind)
+  const plugin = conditionDefOf(kind)
   if (plugin) return { ...cloneJson(plugin.defaultParams), kind: plugin.kind as `${string}.${string}` }
   switch (kind) {
     case 'var':
@@ -90,7 +96,7 @@ function OnOffSelect({ value, onChange, label }: { value: boolean; onChange: (v:
 
 function ConditionRow({ condition, index, onChange, onRemove, problem, kinds }: { condition: Condition; index: number; onChange: (c: Condition) => void; onRemove: () => void; problem?: string; kinds: typeof CONDITION_KINDS }) {
   const n = index + 1
-  const plugin = findConditionDef(INSTALLED_PLUGINS, condition.kind)
+  const plugin = conditionDefOf(condition.kind)
   // A condition of a plugin that is off (or gone) stays selectable as it is.
   const old = OLD_KINDS.find((k) => k.kind === condition.kind)
   const options = kinds.some((k) => k.kind === condition.kind) ? kinds : old ? [...kinds, old] : [...kinds, { kind: condition.kind, label: plugin ? `${plugin.label} (plugin off)` : `${condition.kind} (not installed)`, description: '' }]

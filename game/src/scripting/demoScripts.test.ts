@@ -17,6 +17,8 @@ import surf from "@/project-scripts/demo/surf";
 import boulder from "@/project-scripts/demo/boulder";
 import switchboard from "@/project-scripts/demo/switchboard";
 import clock from "@/project-scripts/autoload/clock";
+import clocksign from "@/project-scripts/demo/clocksign";
+import questboard from "@/project-scripts/demo/questboard";
 import * as resourcesModule from "@/project-scripts/demo/resources";
 import { definitionsOf } from "./registry";
 import { readResourceRecords } from "./data";
@@ -302,7 +304,7 @@ describe("demo/boulder and demo/switchboard", () => {
 
 describe("autoload/clock", () => {
   it("counts in-game minutes as an autoload: time() / minutes() / set(), paused during cutscenes", async () => {
-    rig = makeScriptRig({ scripts: { "autoload/clock": clock }, autoloads: [{ name: "clock", script: "autoload/clock" }] });
+    rig = makeScriptRig({ scripts: { "autoload/clock": clock }, autoloads: [{ name: "clock", script: "autoload/clock" }], player: true });
     const handle = rig.host.autoload("clock")!;
     const time = () => (handle.time as () => string)();
     expect(time()).toBe("08:00");
@@ -361,5 +363,36 @@ describe("demo/resources", () => {
     rig.add({ id: "q", sprite: false, collider: false, script: { script: "t/quests" } });
     await rig.frames(1);
     expect(names).toEqual(["Boulders on switches:50", "Top floor:20"]);
+  });
+});
+
+describe("demo/clocksign and demo/questboard (the Script Lab signs)", () => {
+  it("the clock sign's graph node says the autoload's time", async () => {
+    rig = makeScriptRig({ scripts: { "autoload/clock": clock, "demo/clocksign": clocksign }, autoloads: [{ name: "clock", script: "autoload/clock" }], player: true });
+    rig.ui.autoDismiss = true;
+    rig.add({ id: "sign", sprite: false, collider: false, script: { script: "demo/clocksign" }, states: [state([cmd("script.demo/clocksign.readTime")], { trigger: "onActive" })] });
+    await rig.until(() => rig.ui.texts.length > 0);
+    expect(rig.ui.texts.map((t) => t.text)).toEqual(["The clock reads 08:00."]);
+    expect(rig.errors.list()).toEqual([]);
+  });
+
+  it("without the autoload the clock sign says so", async () => {
+    rig = makeScriptRig({ scripts: { "demo/clocksign": clocksign }, player: true });
+    rig.ui.autoDismiss = true;
+    rig.add({ id: "sign", sprite: false, collider: false, script: { script: "demo/clocksign" }, states: [state([cmd("script.demo/clocksign.readTime")], { trigger: "onActive" })] });
+    await rig.until(() => rig.ui.texts.length > 0);
+    expect(rig.ui.texts[0].text).toMatch(/not running/);
+  });
+
+  it("the quest board reads one line per record of demo.quests", async () => {
+    const records = [
+      { id: "a", name: "First", description: "Do it.", reward: 5, repeatable: false },
+      { id: "b", name: "Second", description: "Again.", reward: 7, repeatable: true },
+    ];
+    rig = makeScriptRig({ scripts: { "demo/questboard": questboard }, resources: new Map([["demo.quests", records]]), player: true });
+    rig.ui.autoDismiss = true;
+    rig.add({ id: "board", sprite: false, collider: false, script: { script: "demo/questboard" }, states: [state([cmd("script.demo/questboard.readQuests")], { trigger: "onActive" })] });
+    await rig.until(() => rig.ui.texts.length >= 2);
+    expect(rig.ui.texts.map((t) => t.text)).toEqual(["First: Do it. Reward: 5 coins.", "Second: Again. Reward: 7 coins (can be done again)."]);
   });
 });

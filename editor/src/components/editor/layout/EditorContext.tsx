@@ -38,6 +38,7 @@ export interface EditorBaseContextValue
   extends Pick<
       MapManager,
       | 'maps'
+      | 'documents'
       | 'mapFolders'
       | 'activeMap'
       | 'expandedMapFolders'
@@ -160,6 +161,12 @@ export interface EditorBaseContextValue
   openLook: (subject?: LookSubjectRef) => void
   /** Called by the dock when the last map tab closed: persists pending edits, then clears the editor state. */
   onClearActiveMap: () => void
+  /** Opens a scene of the library in its own tab (a scene document, lib/sceneDocument.ts). */
+  openScene: (sceneId: string) => void
+  /** Renames a scene (the name of its root; the id, its path, stays) and the open tab of it. */
+  renameScene: (sceneId: string, name: string) => void
+  /** A map or scene tab was closed in the dock. */
+  onTabClosed: (folderPath: string | null, fileName: string) => void
 
   // The scene tree's selection (wrapped to also move focus)
   /** What is selected, from the scene tree: the active layer, the picked pictures, the selected entity... */

@@ -143,6 +143,11 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
       }
     }
 
+    if (type === 'Script') {
+      if (typeof props.script !== 'string' || props.script === '') add('warning', 'no-script', 'The Script component has no script picked', `${base}.script`);
+      else if (ctx.scriptIds && !ctx.scriptIds.includes(props.script)) add('error', 'missing-script', `Script "${props.script}" does not exist`, `${base}.script`);
+    }
+
     if (type === 'Sprite' && typeof props.asset === 'string' && props.asset !== '' && ctx.spriteIds && !ctx.spriteIds.includes(props.asset)) {
       add('warning', 'dangling-sprite', `Sprite asset "${props.asset}" does not exist`, `${base}.asset`);
     }

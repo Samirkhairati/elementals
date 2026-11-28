@@ -240,7 +240,7 @@
         0,
         0,
         0,
-        0,
+        112,
         0,
         112,
         0,
@@ -574,7 +574,7 @@
   "type": "map",
   "version": "1.10",
   "width": 12,
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "entities": [
     {
       "id": "1be88511-c669-48b4-bb95-f9505e89ac89",
@@ -776,6 +776,72 @@
                       "map": "demo-behaviours",
                       "x": 17,
                       "y": 9,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a3f6a42d-c355-4e68-a092-ae37dcbd7691",
+      "name": "To the Script Lab",
+      "x": 208,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 208,
+          "y": 288,
+          "depth": 20
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "f4c62d2a-eb66-4b0d-a321-491f6848919a",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "bc2b425f-6808-4d81-b749-ee328212ca19",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1ac7350e-e0de-4eb8-a599-b0ee41984399"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1ac7350e-e0de-4eb8-a599-b0ee41984399",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-scripts",
+                      "x": 17,
+                      "y": 16,
                       "free": false,
                       "facing": "down",
                       "fade": true

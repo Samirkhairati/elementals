@@ -1,6 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useViewActive } from '@/lib/viewActive'
-import { loadSceneLibrary } from '@/lib/sceneLibrary'
+import { loadSceneLibrary, renameSceneEntry, resolveScene, subscribeSceneLibrary, getSceneLibrary } from '@/lib/sceneLibrary'
+import { SCENE_DOC_FOLDER, sceneAsMap } from '@/lib/sceneDocument'
+import { PrefabDialogs } from '@/components/editor/dialogs/PrefabDialogs'
+import { onInstanceRemovalRefused, refusedRemovalText } from '@/lib/instanceEdits'
 import { graphicAssets } from '@/lib/graphicAssets'
 import type { MapData } from '@/types/editor'
 import { mapSize, type HistorySnapshot } from '@/lib/history'
@@ -95,6 +98,53 @@ export function EditorPage() {
   // ── Single autosave pipeline ─────────────────────────────────────────────
   useMapAutosave(mapManager.activeMap)
 
+  // ── Scenes in their own tabs (lib/sceneDocument.ts) ──────────────────────
+  /** Opens a scene of the library as a document next to the maps (the tab is already there when it is open). */
+  const openScene = useStableCallback(async (sceneId: string) => {
+    const open = mapManager.documents.find((d) => d.scene?.id === sceneId)
+    if (open) return mapManager.openSceneDoc(open)
+    await loadSceneLibrary()
+    const file = resolveScene(sceneId)
+    if (!file) return setNotice({ kind: 'error', text: `The scene "${sceneId}" does not exist.` })
+    mapManager.openSceneDoc(sceneAsMap(sceneId, file))
+  })
+
+  // The instance rows' Open Scene (and anything else that asks) arrives as a window event.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<{ id?: string }>).detail?.id
+      if (typeof id === 'string') void openScene(id)
+    }
+    window.addEventListener('open-scene', onOpen)
+    return () => window.removeEventListener('open-scene', onOpen)
+  }, [openScene])
+
+  /** Renames a scene: its file's root, and the root of the tab that has it open (so the next save does not put the old name back). */
+  const renameScene = useStableCallback((sceneId: string, name: string) => {
+    renameSceneEntry(sceneId, name)
+    mapManager.renameSceneDoc(sceneId, name)
+  })
+
+  /** A scene tab was closed: what it holds is saved, and the document goes. */
+  const handleTabClosed = useStableCallback((folderPath: string | null, fileName: string) => {
+    if (folderPath !== SCENE_DOC_FOLDER) return
+    void mapSaveQueue.flush(mapKey({ folderPath, fileName }))
+    mapManager.closeSceneDoc(fileName)
+  })
+
+  // A scene that left the library (deleted) closes its tab, and nothing of it is saved again.
+  const closeDeletedScenes = useStableCallback(() => {
+    const lib = getSceneLibrary()
+    if (!lib.loaded) return
+    const present = new Set(lib.entries.map((e) => e.id))
+    for (const doc of mapManager.documents) {
+      if (!doc.scene || present.has(doc.scene.id)) continue
+      mapSaveQueue.cancel(mapKey(doc))
+      mapManager.closeSceneDoc(doc.scene.id)
+    }
+  })
+  useEffect(() => subscribeSceneLibrary(closeDeletedScenes), [closeDeletedScenes])
+
   // One history step of the map's scene tree (+ its size and look), read from the open map.
   const commitSnapshot = useStableCallback(() => {
     const map = mapManager.getActiveMap()
@@ -105,6 +155,9 @@ export function EditorPage() {
     })
   })
 
+  // A change a scene document refuses (a scene that would hold itself) tells the author why.
+  const refuseChange = useStableCallback((text: string) => setNotice({ kind: 'error', text }))
+
   // ── Scene tree, layers and entities ──────────────────────────────────────
   // The tree is the open map's `nodes`; the managers are thin wrappers around it.
   const tree = useSceneTree({
@@ -112,6 +165,7 @@ export function EditorPage() {
     getActiveMap: mapManager.getActiveMap,
     setActiveMap: mapManager.setActiveMap,
     onCommitHistory: commitSnapshot,
+    onRefused: refuseChange,
   })
   const layerManager = useLayerManager(tree)
   const entityManager = useEntityManager(tree)
@@ -366,6 +420,8 @@ export function EditorPage() {
     const timer = setTimeout(() => setNotice(null), notice.kind === 'error' ? 9000 : 4000)
     return () => clearTimeout(timer)
   }, [notice])
+  // An edit that tried to remove a scene instance's own nodes (lib/instanceEdits.ts) says why nothing happened.
+  useEffect(() => onInstanceRemovalRefused((refused) => setNotice({ kind: 'info', text: refusedRemovalText(refused) })), [])
 
   /** Right-click > "Export to game": writes game/public/data/maps/<id>.json straight away. */
   const handleExportMapToGame = useStableCallback(async (m: MapData) => {
@@ -466,6 +522,10 @@ export function EditorPage() {
     handleMapDrop: mapManager.handleMapDrop,
     onSelectMap: mapManager.onSelectMap,
     onClearActiveMap: handleDockClearActiveMap,
+    openScene,
+    renameScene,
+    onTabClosed: handleTabClosed,
+    documents: mapManager.documents,
     setConfirmDialog: dialogs.setConfirmDialog,
 
     // Scene tree: selection and node operations
@@ -649,6 +709,7 @@ export function EditorPage() {
       <div className="flex flex-1 overflow-hidden h-full w-full">
         <EditorDockview />
         <EditorDialogs {...dialogs} />
+        <PrefabDialogs />
         <ResizeMapDialog
           map={resizeTarget}
           tilesets={tilesetManager.tilesets}
