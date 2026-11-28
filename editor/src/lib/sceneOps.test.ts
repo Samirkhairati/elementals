@@ -14,7 +14,6 @@ import {
   addEntity,
   addNode,
   canDrop,
-  carryView,
   copiesOf,
   copyName,
   countWithin,
@@ -22,7 +21,6 @@ import {
   deleteNodes,
   dropPlace,
   duplicateNodes,
-  expandTo,
   groupNodes,
   isLockedPlace,
   makeNode,
@@ -175,16 +173,6 @@ describe('flags and fields', () => {
     expect(renameNode(nodes, 'ground', '   ')).toBe(nodes)
     expect(patchNode(nodes, 'oak', { x: 10 })).toBe(nodes)
     expect(findNode(patchNode(nodes, 'oak', { x: 11 }), 'oak')).toMatchObject({ x: 11, y: 20 })
-  })
-
-  it('expandTo opens every container above a node; carryView keeps the open / closed state across an undo', () => {
-    const closed = [makeGroup('g', [makeImageLayer('i', [makePicture('p')], { collapsed: true })], { collapsed: true })]
-    const open = expandTo(closed, 'p')
-    expect(findNode(open, 'g')).not.toHaveProperty('collapsed')
-    expect(findNode(open, 'i')).not.toHaveProperty('collapsed')
-    // the author opened g; undo brings back a tree where it was closed: it stays open
-    const restored = carryView(open, closed)
-    expect(findNode(restored, 'g')).not.toHaveProperty('collapsed')
   })
 })
 

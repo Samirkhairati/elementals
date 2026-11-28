@@ -1,5 +1,6 @@
 import { StrictMode, type ReactNode } from 'react'
 import { describe, it, expect, vi } from 'vitest'
+import { sceneOpenKey, setNodesOpen } from '@/lib/sceneOpen'
 import { act, renderHook } from '@testing-library/react'
 import type { BranchNode, PictureNode, SceneNode } from '../../../../shared/sceneTree'
 import { drawOrderPictures, picturesOf, sortsBelow } from '../../../../shared/sceneTree'
@@ -126,6 +127,7 @@ describe('useLayerManager: multi-layer selection and pin', () => {
 
   it('Shift+click picks the range between the last click and the row, whatever the kinds', () => {
     const { result } = setup([makeLayer('A'), makeGroup('G', [makeLayer('B')]), makeLayer('C')])
+    act(() => setNodesOpen(sceneOpenKey(result.current.activeMap), ['G'], true))
     // the list reads C, G, B, A (top first); A was clicked first
     act(() => result.current.layers.select('C', 'range'))
     expect(new Set(result.current.tree.view.ids)).toEqual(new Set(['A', 'G', 'B', 'C']))

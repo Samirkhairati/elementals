@@ -5,6 +5,10 @@ import { renderWithEditor } from '@/test/editorContext'
 import { resetLookLibrary } from '@/lib/look/lookLibrary'
 import { getLookView, resetLookView } from '@/lib/look/lookView'
 import { LookPanel } from './LookPanel'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 // Draw order: the Node of sprites draws over the TileMap.
 const nodes = [

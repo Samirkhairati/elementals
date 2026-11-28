@@ -437,6 +437,11 @@
     gap: var(--space-2);
   }
 
+  /* A closed card that stays mounted (the Event card) hides its body: `display: flex` above would beat `hidden`. */
+  .ed-card-body[hidden] {
+    display: none;
+  }
+
   .ed-badge {
     font-family: var(--font-mono);
     @apply inline-flex shrink-0 items-center rounded-sm bg-muted/60 text-muted-foreground;

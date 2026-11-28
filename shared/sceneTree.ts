@@ -418,15 +418,16 @@ export function walk(nodes: readonly SceneNode[], ancestors: readonly SceneNode[
 
 /**
  * Every node in the order the panel lists them: a container's children last first (a node, then its children). With
- * `closed`, the children of a collapsed container are left out.
+ * `open` (the ids of the open nodes: the panel's own view state), the children of every other container are left out;
+ * with `closed`, those of a container whose saved `collapsed` flag is set (old maps).
  */
-export function walkPanel(nodes: readonly SceneNode[], options: { closed?: boolean } = {}): WalkEntry[] {
+export function walkPanel(nodes: readonly SceneNode[], options: { closed?: boolean; open?: ReadonlySet<string> } = {}): WalkEntry[] {
   const out: WalkEntry[] = []
   const visit = (list: readonly SceneNode[], above: readonly SceneNode[]) => {
     for (let index = list.length - 1; index >= 0; index--) {
       const node = list[index]
       out.push({ node, ancestors: above, index, depth: above.length })
-      if (isContainer(node) && !(options.closed && node.collapsed)) visit(childrenOf(node), [...above, node])
+      if (isContainer(node) && !(options.closed && node.collapsed) && (!options.open || options.open.has(node.id))) visit(childrenOf(node), [...above, node])
     }
   }
   visit(nodes, NO_NODES)

@@ -103,9 +103,14 @@ export function SignalsCard({ entity, entities, disabled, area, updateComponentP
   // This entity first, then the others of the map.
   const receivers = [entity, ...entities.filter((e) => e.id !== entity.id)]
 
+  const sent = groups.reduce((n, g) => n + g.names.length, 0)
+  const connected = groups.reduce((n, g) => n + g.names.reduce((m, name) => m + connectionsTo(entities, entity.id, [name], g.via?.id).length, 0), 0)
   return (
     <Card
       caps
+      collapsible
+      openKey="props.card.Signals"
+      summary={`${sent} sent · ${connected} connected`}
       title={area ? `Signals · ${area.name || 'Area'}` : 'Signals'}
       info="What this node sends when something happens to it; the state that reacts gets the one who caused it as Other. With an Area (a CollisionShape or painted tiles): body_entered / body_exited (a character steps into or out of it), area_entered / area_exited (another node's Area starts or stops touching it), interacted (the player presses the action key at it) and near_entered / near_exited (the player comes within 4 tiles). Each Area of a node sends its own, and a state can listen to one Area or to the whole node. With a Sight: spotted / lost. With a solid body or Movement: bumped (it walked into something, or something into it). With a Sprite: animation_finished (an animation that does not loop ended). Other names: sent by an Emit Signal node in its event. Connect adds a state that starts on the signal to the entity that should react."
       data-testid="signals-card"

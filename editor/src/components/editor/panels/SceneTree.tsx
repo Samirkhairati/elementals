@@ -40,6 +40,8 @@ import {
   Image as ImageIcon,
   Layers as LayersIcon,
   Leaf,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Lock,
   Pentagon,
   Pencil,
@@ -84,6 +86,7 @@ import { useEditorClipboard } from '@/store/editorClipboard'
 import { describeBindings } from '@/lib/shortcuts'
 import { useBindings } from '@/store/shortcutStore'
 import { imagePickKey, imagePickName } from '@/lib/graphicAssets'
+import { collapseAll, expandAll, sceneOpenKey, toggleNodeOpen, useSceneOpen } from '@/lib/sceneOpen'
 import { SCENE_ROW_ICONS, setSceneTreeView, toggleSceneTypes, typesInTree, useSceneTreeView, visibleEntries, type SceneRowIcon } from '@/lib/sceneTreeView'
 import {
   DropdownMenu,
@@ -312,6 +315,8 @@ interface RowProps {
   drop: DropWhere | null
   /** A collision item is the picked one of its layer. */
   picked: boolean
+  /** The node's children are listed (the panel's view state, not map data). */
+  open: boolean
   handlers: RowHandlers
 }
 
@@ -332,11 +337,16 @@ interface RowHandlers {
 
 const rowStyle = (depth: number): React.CSSProperties => ({ paddingLeft: PAD + depth * INDENT })
 
-const SceneRow = memo(function SceneRow({ info, selected, multi, editing, dragging, drop, picked, handlers }: RowProps) {
+const SceneRow = memo(function SceneRow({ info, selected, multi, editing, dragging, drop, picked, open: openProp, handlers }: RowProps) {
   const { node, depth, instance } = info
   const container = isContainer(node)
   const hasChildren = container && node.children.length > 0
-  const open = hasChildren && node.collapsed !== true
+  const open = hasChildren && openProp
+  // A node picked anywhere (the map, a new node, undo) is scrolled to when its row mounts or becomes the picked one.
+  const rowRef = React.useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (selected) rowRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [selected])
   const hidden = node.visible === false || info.hiddenAbove
   // Nodes an instance owns are the scene's (dimmed): editing one records an override on the instance.
   const owned = info.owned === true
@@ -350,6 +360,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div
+          ref={rowRef}
           className="ed-row group gap-1.5"
           style={rowStyle(depth)}
           data-testid={`scene-row-${node.id}`}
@@ -494,6 +505,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
 
 const selectMenu = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
+  openKey: sceneOpenKey(c.activeMap),
   mapHasLook: !!c.activeMap?.look,
   openLook: c.openLook,
   setLook: c.setLook,
@@ -791,6 +803,16 @@ function RootMenu() {
           <AddNodeItems parentPath={[]} nodes={nodes} onPick={(type) => addNode.add(type, null)} onPrefab={(p) => addNode.prefab(p, null)} onManage={() => addNode.manage(null)} />
         </ContextMenuSubContent>
       </ContextMenuSub>
+      <ContextMenuSeparator />
+      <ContextMenuItem onClick={() => expandAll(ctx.openKey, nodes)} data-testid="expand-all">
+        <ChevronsUpDown />
+        Expand all
+      </ContextMenuItem>
+      <ContextMenuItem onClick={() => collapseAll(ctx.openKey)} data-testid="collapse-all">
+        <ChevronsDownUp />
+        Collapse all
+      </ContextMenuItem>
+      <ContextMenuSeparator />
       <ContextMenuItem
         disabled={ctx.mapHasLook}
         title={ctx.mapHasLook ? 'The map has a look: select its Look row' : 'Colour grading of the whole map'}
@@ -829,7 +851,7 @@ const selectPanel = (c: EditorContextValue) => ({
   renameNode: c.renameNode,
   toggleNodeVisibility: c.toggleNodeVisibility,
   toggleNodeLock: c.toggleNodeLock,
-  toggleCollapsed: c.toggleCollapsed,
+  openKey: sceneOpenKey(c.activeMap),
   moveNodes: c.moveNodes,
 })
 
@@ -997,11 +1019,12 @@ export function SceneTree() {
   // An instance with Editable Children shows its scene's nodes under it (they are the expanded tree's, ids `<instance>/<scene node>`).
   const index = sceneIndex(nodes)
   const panelNodes = useMemo(() => (index.instances.size === 0 ? nodes : mapTree(nodes, (n) => (n.type === 'instance' && n.editable ? index.expansions.get(n.id) ?? n : n))), [nodes, index])
+  const openIds = useSceneOpen(ctx.openKey)
   const rows = useMemo(
-    () => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(visibleEntries(walkPanel(panelNodes, { closed: true }), treeView.hidden), index))),
-    [panelNodes, index, treeView.hidden]
+    () => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(visibleEntries(walkPanel(panelNodes, { open: openIds }), treeView.hidden), index))),
+    [panelNodes, index, treeView.hidden, openIds]
   )
-  const { selectNode, clearSelection, toggleCollapsed, toggleNodeLock, toggleNodeVisibility, renameNode, moveNodes } = ctx
+  const { selectNode, clearSelection, openKey, toggleNodeLock, toggleNodeVisibility, renameNode, moveNodes } = ctx
   const viewRef = React.useRef(view)
   viewRef.current = view
   const nodesRef = React.useRef(nodes)
@@ -1034,7 +1057,7 @@ export function SceneTree() {
         if (mode === 'replace' && v.primaryId === node.id && v.ids.length === 1 && (isLayerNode(node) || isBranch(node))) clearSelection()
         else selectNode(node.id, mode)
       },
-      onChevron: toggleCollapsed,
+      onChevron: (id) => toggleNodeOpen(openKey, id),
       onRename: renameNode,
       onStartRename: (id) => setEditingId(id),
       onStopRename: () => setEditingId(null),
@@ -1077,7 +1100,7 @@ export function SceneTree() {
       renderMenu: (id) => <RowMenu id={id} onRename={(rid) => void setTimeout(() => setEditingId(rid), 60)} />,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectNode, clearSelection, toggleCollapsed, renameNode, toggleNodeVisibility, toggleNodeLock, moveNodes]
+    [selectNode, clearSelection, openKey, renameNode, toggleNodeVisibility, toggleNodeLock, moveNodes]
   )
 
   if (!ctx.hasActiveMap) return <div className="ed-empty">Select a map to view its scene</div>
@@ -1140,6 +1163,7 @@ export function SceneTree() {
                 dragging={draggedSet.has(info.node.id)}
                 drop={dropAt?.id === info.node.id ? dropAt.where : null}
                 picked={pickedItem === info.node.id && isCollisionItem(info.node.type)}
+                open={openIds.has(info.node.id)}
                 handlers={handlers}
               />
             ))}

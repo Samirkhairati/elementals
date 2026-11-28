@@ -218,26 +218,6 @@ function withField<T extends SceneNode>(node: T, key: string, value: unknown, dr
 export const setVisible = (nodes: SceneNode[], id: string, visible: boolean): SceneNode[] => updateNode(nodes, id, (n) => withField(n, 'visible', visible, true))
 /** Locks or unlocks a node. */
 export const setLocked = (nodes: SceneNode[], id: string, locked: boolean): SceneNode[] => updateNode(nodes, id, (n) => withField(n, 'locked', locked, false))
-/** Opening or closing a container in the list (a view change: callers do not record it in the history). */
-export const setCollapsed = (nodes: SceneNode[], id: string, collapsed: boolean): SceneNode[] => updateNode(nodes, id, (n) => (isContainer(n) ? withField(n, 'collapsed', collapsed, false) : n))
-
-/** The tree with every group and layer above `id` opened (a node that was just made or moved into a closed group shows). */
-export function expandTo(nodes: SceneNode[], id: string): SceneNode[] {
-  const path = findPath(nodes, id)
-  if (!path) return nodes
-  return path.slice(0, -1).reduce((acc, a) => (isContainer(a) && a.collapsed ? setCollapsed(acc, a.id, false) : acc), nodes)
-}
-
-/** `restored` with the open / closed state of every container `current` also has: undo does not reopen what the author closed. */
-export function carryView(current: readonly SceneNode[], restored: SceneNode[]): SceneNode[] {
-  const closed = new Map<string, boolean>()
-  for (const { node } of walk(current)) if (isContainer(node)) closed.set(node.id, node.collapsed === true)
-  return mapTree(restored, (n) => {
-    if (!isContainer(n) || !closed.has(n.id)) return n
-    return withField(n, 'collapsed', closed.get(n.id) === true ? true : undefined)
-  })
-}
-
 /** Y-sort of a Node (or entity) on (its `ySort` field is set) or off (the field goes); anything that is not a Node is left alone. */
 export const setYSort = (nodes: SceneNode[], id: string, value: boolean | undefined): SceneNode[] =>
   updateNode(nodes, id, (n) => {

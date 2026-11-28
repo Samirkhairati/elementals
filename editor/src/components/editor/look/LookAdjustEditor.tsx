@@ -42,13 +42,13 @@ const SECTION_KEYS: Record<AdjustSection, (keyof LookAdjust)[]> = {
 export interface LookAdjustEditorProps {
   adjust: LookAdjust | undefined
   onChange: Change<LookAdjust | undefined>
-  /** Sections open at first. */
+  /** Sections open until the author closes them (all closed by default; what he opens is remembered). */
   open?: AdjustSection[]
   /** Offer texture, clarity and dehaze (a look's own adjustments; a mask cannot have them). Default true. */
   detail?: boolean
 }
 
-export function LookAdjustEditor({ adjust, onChange, open = ['light'], detail = true }: LookAdjustEditorProps) {
+export function LookAdjustEditor({ adjust, onChange, open = [], detail = true }: LookAdjustEditorProps) {
   const set = (patch: Partial<LookAdjust>, done: boolean) => onChange(patchAdjust(adjust, patch), done)
   const off = adjust?.off ?? {}
   const toggle = (s: AdjustSection) => {

@@ -2,7 +2,8 @@
 // and appearance override.
 
 import { Select } from '../ui/fields'
-import React, { useMemo, useState } from 'react'
+import React, { useMemo } from 'react'
+import { useRememberedOpen } from '@/lib/openState'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { EventState, StateAppearance, SummaryContext } from '../../../../../shared/engine/types'
 import { EVENT_NODE_DEFS } from '../../../../../shared/engine/eventNodes'
@@ -129,7 +130,7 @@ export interface StateSettingsProps {
 }
 
 export function StateSettings({ state, onChange, onSelectNode, summaryContext }: StateSettingsProps) {
-  const [appearanceOpen, setAppearanceOpen] = useState(false)
+  const [appearanceOpen, setAppearanceOpen] = useRememberedOpen('event.appearance')
   const overrides = Object.keys(state.appearance ?? {}).length
   return (
     <div className="grid gap-3 p-3 md:grid-cols-2 2xl:grid-cols-3" data-testid="state-settings">
@@ -149,7 +150,7 @@ export function StateSettings({ state, onChange, onSelectNode, summaryContext }:
           <button
             type="button"
             aria-expanded={appearanceOpen}
-            onClick={() => setAppearanceOpen((o) => !o)}
+            onClick={() => setAppearanceOpen(!appearanceOpen)}
             className="flex w-full items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
           >
             {appearanceOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}

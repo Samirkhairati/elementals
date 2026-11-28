@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tests read nodes of a partial tree */
-import { afterEach, describe, expect, it } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { PrefabDialogs, openPrefabDialog, prefabNamed } from './PrefabDialogs'
 import { getSceneLibrary } from '@/lib/sceneLibrary'
@@ -7,6 +7,10 @@ import { renderWithScene } from '@/test/sceneHarness'
 import { makeGroup, makeMap, makePicture } from '@/test/helpers'
 import { builtInPrefabs } from '../../../../../shared/prefabs'
 import { findNode } from '../../../../../shared/sceneTree'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 afterEach(() => {
   act(() => openPrefabDialog(null))

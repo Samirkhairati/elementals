@@ -1,5 +1,5 @@
 import React, { StrictMode, useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
 import { createCommand } from '../../../../../shared/engine/commands'
@@ -7,6 +7,10 @@ import { commandsToGraph } from '../../../../../shared/engine/graph'
 import { createDefaultEventState } from '../../../../../shared/engine/components'
 import type { UsageMap } from '@/lib/databaseUsage'
 import { DatabasePanel } from './DatabasePanel'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const SWITCHES: SwitchDef[] = [
   { id: 'met', name: 'Met the guard' },

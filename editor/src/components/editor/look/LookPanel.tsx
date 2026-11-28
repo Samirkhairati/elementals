@@ -343,7 +343,6 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
               <LookShadowEditor
                 shadow={shown.shadow}
                 inherited={layerShadow}
-                defaultOpen={!!shown.shadow}
                 onChange={(shadow, done) => edit((l) => (shadow ? { ...without(l, 'shadow'), shadow } : without(l, 'shadow')), done)}
               />
             ) : null}
