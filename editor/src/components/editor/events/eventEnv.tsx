@@ -10,6 +10,7 @@ import { knownSignals, signalAreasOf } from '../../../../../shared/engine/signal
 import { groupsInTree } from '@/lib/sceneOps'
 import { terrainKindNames } from '../../../../../shared/terrain'
 import { usePluginProject } from '@/plugins/pluginProject'
+import { useScriptProject } from '@/scripts/scriptProject'
 import type { VarDecl } from '../../../../../shared/engine/variables'
 import { walk } from '../../../../../shared/sceneTree'
 
@@ -70,6 +71,10 @@ export interface EventEnv {
    * (tests, hosts that have none) every installed plugin is offered and plugin references are not checked.
    */
   plugins?: { enabled: readonly string[]; records: Record<string, readonly { id: string; name: string }[]> }
+  /** Ids of the project's scripts: a script graph node or condition of a script that is gone is reported (`missing-script`). Without it nothing about scripts is checked. */
+  scriptIds?: readonly string[]
+  /** The script of each entity's Script component by editor id (Call Script offers that script's methods). */
+  entityScripts?: Record<string, string>
 }
 
 const EventEnvContext = createContext<EventEnv | null>(null)
@@ -126,6 +131,8 @@ export function EditorEventEnvProvider({ entityId, children }: { entityId: strin
 function ContextBackedEnv({ entityId, children }: { entityId: string; children: React.ReactNode }) {
   const c = useEditorSelector(selectEnvInputs)
   const { project, records } = usePluginProject()
+  const scripts = useScriptProject()
+  const scriptIds = useMemo(() => (scripts.metaLoaded ? scripts.scripts.map((x) => x.id) : undefined), [scripts.metaLoaded, scripts.scripts])
   const env = useMemo<EventEnv>(() => {
     const owner = c.entities.find((e) => e.id === entityId)
     return {
@@ -163,7 +170,9 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       canUndo: c.historyIndex > 0,
       canRedo: c.historyIndex < c.historyLength - 1,
       plugins: { enabled: project.enabled, records },
+      scriptIds,
+      entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records])
+  }, [entityId, c, project.enabled, records, scriptIds])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

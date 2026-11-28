@@ -18,6 +18,7 @@ import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker,
   TerrainPicker, characterOfTarget, MapPicker, SpritePicker, SignalPicker, SignalSenderPicker, StagePicker, StageValuePicker, SwitchPicker, TargetPicker, VariablePicker } from './pickers'
 import { CheckRow, DraftNumber, DraftText, DraftTextarea, FieldRow, IconButton, SmallButton, inputClass } from './primitives'
 import { useEventEnv } from './eventEnv'
+import { ScriptMethodPicker } from './ScriptMethodPicker'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { RecordListPicker, RecordPicker } from '@/plugins/RecordPicker'
 import { ListEditor } from '@/plugins/SchemaFields'
@@ -131,6 +132,9 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
   const env = useEventEnv()
   const raw = params[field.key] ?? defaults[field.key]
   const set = (value: unknown) => onPatch({ [field.key]: value })
+
+  // Call Script: the methods of the script that will be called.
+  if (commandType === 'callScript' && field.key === 'method') return <ScriptMethodPicker id={id} value={asString(raw)} onChange={set} params={params} />
 
   if (field.kind === 'record' && field.collection) {
     if (field.multiple) return <RecordListPicker collection={field.collection} value={Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : []} onChange={set} label={field.label} />

@@ -162,10 +162,6 @@ export function readAutoloads(raw: unknown): AutoloadEntry[] {
 
 const NO_API = 'The editor API is not available'
 
-function noteSync(assets: { skipped?: string } | undefined): void {
-  set({ syncNote: assets?.skipped ?? null })
-}
-
 async function relist(): Promise<void> {
   const a = api()
   if (!a?.listScripts) return
