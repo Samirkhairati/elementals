@@ -39,7 +39,7 @@ const TabHeaderComponent = (props: IDockviewPanelHeaderProps) => {
   // A scene opened in its own tab: its icon, its id, and a dot while its edits are not written yet.
   return (
     <div className="flex h-full items-center" data-testid="scene-tab" title={`Scene ${parsed?.fileName}`}>
-      <Package className="ml-2.5 -mr-1 size-3.5 shrink-0 text-primary/80" aria-hidden />
+      <Package className="ml-2.5 mr-1 size-3.5 shrink-0 text-primary/80" aria-hidden />
       <DockviewDefaultTab {...props} />
       {unsaved && <span className="mr-1 size-1.5 shrink-0 rounded-full bg-primary" data-testid="scene-tab-unsaved" aria-label="Unsaved changes" />}
     </div>
