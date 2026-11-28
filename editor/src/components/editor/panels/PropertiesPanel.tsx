@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { EntityData, ComponentType, type PropBag } from '@/types/editor'
-import { NODE_TYPES, childrenOf, effectiveZ, isBranch, isLayerNode, nodeAnchor, type PluginNode, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
+import { NODE_TYPES, childrenOf, effectiveZ, isBranch, isLayerNode, nodeAnchor, walk, type PluginNode, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
 import { nodeInfoOf, pluginNodeTypes, pluginOfNodeKind, type NodeProp, type NodeTypeInfo } from '../../../../../shared/nodeTypes'
 import { entityOf, sceneIndex } from '@/lib/sceneIndex'
 import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
@@ -275,6 +275,16 @@ export function PropertiesPanel() {
   const pluginChildren = childrenOf(node).filter((c): c is PluginNode => c.type === 'plugin')
   const spriteNode = node.type === 'entity' ? childrenOf(node).find((c) => c.type === 'animatedSprite') : undefined
   const spriteOv = spriteNode ? propOverrides(overriddenPathsOf(ctx.nodes, spriteNode.id), 'props.', revertOf(spriteNode.id)) : undefined
+  // The Collider and Area cards show the StaticBody / Area child nodes and their shapes: their overrides, reverted in one step.
+  const childOv = (types: readonly SceneNode['type'][]): PropOverrides | undefined => {
+    const per = walk(childrenOf(node).filter((c) => types.includes(c.type)))
+      .map((e) => ({ id: e.node.id, paths: overriddenPathsOf(ctx.nodes, e.node.id) }))
+      .filter((t) => t.paths.length > 0)
+    if (per.length === 0) return undefined
+    const count = per.reduce((n, t) => n + t.paths.length, 0)
+    return { has: () => false, keys: [], count, revert: () => ctx.editTree((n) => per.reduce((acc, t) => revertNodeOverrides(acc, t.id, t.paths), n)) }
+  }
+  const colliderSolid = (node.type === 'entity' ? (node.components as Record<string, { isSolid?: boolean } | undefined> | undefined) : undefined)?.Collider?.isSolid !== false
   const setPluginProp = (pn: PluginNode) => (prop: NodeProp, value: unknown) => ctx.editNode(pn.id, { props: { ...(pn.props ?? {}), [prop.key]: value } })
   const addablePlugins = pluginNodeTypes(enabledManifests(plugins.project)).filter(
     (t) => t.kind && (t.parents ?? ['group', 'entity']).includes(node.type) && !pluginChildren.some((c) => c.kind === t.kind)
@@ -468,7 +478,7 @@ export function PropertiesPanel() {
               onUpdateProp={(key, val) => ctx.updateComponentProp(componentOwner.id, type, key, val)}
               onUpdateProps={(patch) => ctx.updateComponentProps(componentOwner.id, type, patch)}
               onRemove={() => ctx.removeComponent(componentOwner.id, type)}
-              overrides={type === 'Sprite' ? spriteOv : componentOv(type)}
+              overrides={type === 'Sprite' ? spriteOv : type === 'Collider' ? childOv(colliderSolid ? ['body'] : ['body', 'area']) : type === 'Area' ? childOv(['area']) : componentOv(type)}
             />
           ))}
           {pluginChildren.map((pn) => {
