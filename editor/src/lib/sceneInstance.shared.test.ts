@@ -185,13 +185,13 @@ describe('overrides', () => {
     expect(applyPatch(a, undefined)).toBe(a)
   })
 
-  it('makeLocal bakes the expansion into plain nodes with fresh ids and references', () => {
+  it('makeLocal bakes the expansion into plain nodes, the root keeping the instance id, the rest fresh ids and references', () => {
     let n = 0
     const local: any = makeLocal(inst('i', 'lamp', { x: 32, y: 32, name: 'Mine', overrides: { lamp: { components: { Movement: { speed: 7 } } } } }), resolve, () => `n${++n}`)
-    expect(local).toMatchObject({ type: 'entity', name: 'Mine', id: 'n1', x: 32, y: 32 })
+    expect(local).toMatchObject({ type: 'entity', name: 'Mine', id: 'i', x: 32, y: 32 })
     expect(local.components.Movement.speed).toBe(7)
     expect(local.components.Event.target).toBe(local.children[0].id)
-    expect(walk([local]).every((e) => e.node.type !== 'instance' && /^n\d+$/.test(e.node.id))).toBe(true)
+    expect(walk(local.children).every((e) => e.node.type !== 'instance' && /^n\d+$/.test(e.node.id))).toBe(true)
   })
 })
 

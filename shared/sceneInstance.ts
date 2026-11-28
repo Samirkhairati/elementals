@@ -524,12 +524,13 @@ function pathsOf(patch: NodePatch, prefix: string): string[] {
 export const hasOverrides = (instance: InstanceNode): boolean => Object.keys(instance.overrides ?? {}).length > 0 || Object.keys(instance.added ?? {}).length > 0
 
 /**
- * The instance's expansion as plain nodes ("Make Local"): the expanded tree with overrides and added nodes baked in. Ids are
- * made fresh with `newId` (also inside references to them); the root keeps the instance's name, eye and anchor.
+ * The instance's expansion as plain nodes ("Make Local"): the expanded tree with overrides and added nodes baked in. The
+ * root keeps the instance's id (so the selection and events pointing at it stay), name, eye and anchor; the other ids are
+ * made fresh with `newId` (also inside references to them).
  */
 export function makeLocal(instance: InstanceNode, resolve: SceneResolver, newId: () => string): SceneNode {
   const { node } = expandInstance(instance, resolve)
   const ids = new Map<string, string>()
-  for (const e of walk([node])) ids.set(e.node.id, newId())
+  for (const e of walk([node])) ids.set(e.node.id, e.node.id === node.id ? instance.id : newId())
   return remapNode(node, ids)
 }

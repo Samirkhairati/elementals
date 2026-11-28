@@ -66,11 +66,12 @@ export function refusedRemovalText({ instance, names }: RefusedRemoval): string 
  * overrides and added nodes of the owning instance. Without instances it is just `edit(prev)`.
  */
 export function routeInstanceEdits(prev: SceneNode[], edit: (nodes: SceneNode[]) => SceneNode[], resolve: SceneResolver = currentSceneResolver): SceneNode[] {
-  const raw = edit(prev)
   const index = sceneIndex(prev)
-  if (index.instances.size === 0) return raw
+  if (index.instances.size === 0) return edit(prev)
   const expanded = index.nodes as SceneNode[]
+  // The stored tree last: an edit that notes what it made (the ids of copies, a new node to select) notes the stored ones.
   const edited = edit(expanded)
+  const raw = edit(prev)
   let result = sanitizeInstances(prev, raw)
   if (edited === expanded) return result
   const before = new Map(walk(expanded).map((e) => [e.node.id, e.node] as const))
