@@ -8,22 +8,50 @@ import { EditorExtensionProvider, useEditorSelector, type EditorContextValue } f
 import { dockviewComponents } from './dockview/PanelWrappers';
 import { DefaultHeaderActions } from './dockview/HeaderActions';
 import { useDockviewLayout } from './dockview/useDockviewLayout';
-import { isMapPanelId } from './dockview/types';
+import { isMapPanelId, parseMapPanelId } from './dockview/types';
+import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
+import { mapKey, mapSaveQueue } from '@/lib/saveQueue';
+import { Package } from 'lucide-react';
 import { sceneIndex } from '@/lib/sceneIndex';
 import { useLookView } from '@/lib/look/lookView';
 import { EditorTopToolbar } from './EditorTopToolbar';
 import { usePicturePickerOpen } from '@/lib/picturePickerEvent';
 
+/** True while a scene tab has edits waiting to be written (they are, shortly after each change). */
+function useUnsaved(key: string | null): boolean {
+  const [unsaved, setUnsaved] = React.useState(false);
+  React.useEffect(() => {
+    if (!key) return;
+    const poll = () => setUnsaved(mapSaveQueue.hasPending(key));
+    poll();
+    const timer = setInterval(poll, 150);
+    return () => clearInterval(timer);
+  }, [key]);
+  return !!key && unsaved;
+}
+
 const TabHeaderComponent = (props: IDockviewPanelHeaderProps) => {
   const isMap = isMapPanelId(props.api.id);
-  return <DockviewDefaultTab {...props} hideClose={!isMap} />;
+  const parsed = isMap ? parseMapPanelId(props.api.id) : null;
+  const scene = parsed?.folderPath === SCENE_DOC_FOLDER;
+  const unsaved = useUnsaved(scene && parsed ? mapKey(parsed) : null);
+  if (!scene) return <DockviewDefaultTab {...props} hideClose={!isMap} />;
+  // A scene opened in its own tab: its icon, its id, and a dot while its edits are not written yet.
+  return (
+    <div className="flex items-center" data-testid="scene-tab" title={`Scene ${parsed?.fileName}`}>
+      <Package className="ml-2 size-3.5 shrink-0 text-muted-foreground" />
+      <DockviewDefaultTab {...props} />
+      {unsaved && <span className="mr-1 size-1.5 shrink-0 rounded-full bg-primary" data-testid="scene-tab-unsaved" aria-label="Unsaved changes" />}
+    </div>
+  );
 };
 
 const selectDockInputs = (c: EditorContextValue) => {
   const primary = c.selectionView.primaryId ? c.activeMap?.nodes && sceneIndex(c.activeMap.nodes).byId.get(c.selectionView.primaryId)?.node : undefined
   return {
-    maps: c.maps,
+    maps: c.documents,
     activeMap: c.activeMap,
+    onTabClosed: c.onTabClosed,
     onSelectMap: c.onSelectMap,
     onClearActiveMap: c.onClearActiveMap,
     openLook: c.openLook,
@@ -54,6 +82,7 @@ export function EditorDockview() {
     isPanelOpen,
   } = useDockviewLayout({
     maps: parentCtx.maps,
+    onTabClosed: parentCtx.onTabClosed,
     activeMap: parentCtx.activeMap,
     onSelectMap: parentCtx.onSelectMap,
     onClearActiveMap: parentCtx.onClearActiveMap,
