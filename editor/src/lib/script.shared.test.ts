@@ -1,11 +1,14 @@
 // The script SDK (shared/script) and the parts of the engine contract it touches: the Script component, the Call Script command.
 import { describe, it, expect } from 'vitest'
 import {
+  cleanMethodValues,
   cleanPropValue,
   cleanPropValues,
   defineResource,
   defineScript,
+  isMethodDef,
   isScriptDef,
+  methodArguments,
   moduleMetadata,
   paramNames,
   parseScriptNodeType,
@@ -15,7 +18,8 @@ import {
   scriptMetadata,
   scriptNodeType,
 } from '../../../shared/script/index'
-import { COMMAND_CATALOG, COMMAND_CATEGORIES, createCommand, getCommandDef, migrateEntity, normalizeProps, validateEntity, createDefaultComponent } from '../../../shared/engine/index'
+import { COMMAND_CATALOG, COMMAND_CATEGORIES, calledScriptId, createCommand, getCommandDef, migrateEntity, normalizeProps, validateCommandParams, validateEntity, createDefaultComponent } from '../../../shared/engine/index'
+import type { CallScriptContext, ValidationContext } from '../../../shared/engine/types'
 
 describe('prop', () => {
   it('builds each kind with its default and options', () => {
@@ -170,7 +174,7 @@ describe('Call Script', () => {
   it('is a command of the script category with a target, an optional autoload, a method, arguments and wait', () => {
     const def = getCommandDef('callScript')!
     expect(def.category).toBe('script')
-    expect(def.params.map((p) => p.key)).toEqual(['target', 'autoload', 'method', 'args', 'wait'])
+    expect(def.params.map((p) => p.key)).toEqual(['target', 'autoload', 'method', 'values', 'args', 'wait', 'result'])
     expect(COMMAND_CATEGORIES.map((c) => c.id)).toContain('script')
     expect(COMMAND_CATALOG.callScript.status).toBe('implemented')
     const cmd = createCommand('callScript', { method: 'goTo', args: [{ value: '2' }] })
@@ -178,5 +182,97 @@ describe('Call Script', () => {
     expect(def.summarize({ method: 'goTo', target: 'self' })).toBe('Call goTo of this event')
     expect(def.summarize({ method: 'time', autoload: 'clock' })).toBe('Call time of autoload "clock"')
     expect(def.yields).toBeTypeOf('function')
+  })
+})
+
+describe('methods with declared params', () => {
+  const lift = defineScript({
+    methods: {
+      goTo: {
+        description: 'Rides to a floor.',
+        params: [
+          { key: 'floor', label: 'Floor', kind: 'number', default: 1, min: 0, max: 3, required: true },
+          { key: 'fast', label: 'Fast', kind: 'boolean', default: false },
+          { key: 'face', label: 'Face', kind: 'facing' },
+          { key: 'who', label: 'Who', kind: 'target' },
+        ],
+        run(v) {
+          return v
+        },
+      },
+      ring: (times: number) => times,
+    },
+  })
+  const goTo = lift.methods!.goTo
+
+  it('the metadata lists them with their fields and description', () => {
+    expect(isMethodDef(goTo)).toBe(true)
+    expect(isMethodDef(lift.methods!.ring)).toBe(false)
+    const meta = scriptMetadata(lift)
+    expect(meta.methods[0]).toMatchObject({ name: 'goTo', params: ['floor', 'fast', 'face', 'who'], description: 'Rides to a floor.' })
+    expect(meta.methods[0].fields?.map((f) => f.kind)).toEqual(['number', 'boolean', 'facing', 'target'])
+    expect(meta.methods[1]).toEqual({ name: 'ring', params: ['times'] })
+  })
+
+  it('values are cleaned against the params: text read as numbers and booleans, ranges kept, wrong kinds fall back to the default', () => {
+    expect(cleanMethodValues((goTo as { params: never[] }).params, { floor: '2', fast: 'true', face: 'up', who: { entity: 'a' } })).toEqual({ floor: 2, fast: true, face: 'up', who: { entity: 'a' } })
+    expect(cleanMethodValues((goTo as { params: never[] }).params, { floor: 9, fast: 'maybe', face: 'sideways' })).toEqual({ floor: 3, fast: false })
+    expect(cleanMethodValues((goTo as { params: never[] }).params, {})).toEqual({ floor: 1, fast: false })
+  })
+
+  it('a declared method gets one object: from named values, from one object, or from positional args in order', () => {
+    expect(methodArguments(goTo, [], { floor: '2' })).toEqual([{ floor: 2, fast: false }])
+    expect(methodArguments(goTo, [{ floor: 3, fast: true }])).toEqual([{ floor: 3, fast: true }])
+    expect(methodArguments(goTo, [0, true, 'left'])).toEqual([{ floor: 0, fast: true, face: 'left' }])
+  })
+
+  it('a plain method gets its args, or named values in the order of its parameter names', () => {
+    expect(methodArguments(lift.methods!.ring, [1, 2])).toEqual([1, 2])
+    expect(methodArguments(lift.methods!.ring, [], { times: 4, other: 1 })).toEqual([4])
+  })
+})
+
+describe('Call Script validation', () => {
+  const meta = scriptMetadata(
+    defineScript({
+      methods: {
+        goTo: { params: [{ key: 'floor', label: 'Floor', kind: 'number', required: true }, { key: 'sw', label: 'Switch', kind: 'switch' }], run() {} },
+        ring: (times: number) => times,
+      },
+    }),
+  )
+  const cs: CallScriptContext = { methods: { 'world/lift': meta.methods }, entityScripts: { lift: 'world/lift', me: 'world/lift' }, autoloads: [{ name: 'clock', script: 'world/lift' }], ownerId: 'me' }
+  const ctx = { switchIds: ['door'], variableIds: [], stageIds: [], stageValues: {}, mapIds: [], mapSizes: {}, spriteIds: [], entityIds: ['lift', 'me'], callScript: cs } as unknown as ValidationContext
+  const issues = (params: Record<string, unknown>, c: ValidationContext = ctx) => {
+    const out: string[] = []
+    validateCommandParams({ type: 'callScript', params: { target: 'self', autoload: '', method: '', values: {}, args: [], wait: true, result: null, ...params } }, c, (_s, code) => out.push(code))
+    return out
+  }
+
+  it('finds the script called: the autoload, the target node, or self', () => {
+    expect(calledScriptId({ autoload: 'clock' }, 'me', cs.entityScripts, cs.autoloads)).toBe('world/lift')
+    expect(calledScriptId({ target: { entity: 'lift' } }, 'me', cs.entityScripts, cs.autoloads)).toBe('world/lift')
+    expect(calledScriptId({ target: 'self' }, 'x', cs.entityScripts, cs.autoloads)).toBeNull()
+    expect(calledScriptId({ autoload: 'nope' }, 'me', cs.entityScripts, cs.autoloads)).toBeNull()
+  })
+
+  it('reports a method or autoload that does not exist', () => {
+    expect(issues({ method: 'goTo', values: { floor: 1 } })).toEqual([])
+    expect(issues({ method: 'fly' })).toContain('missing-method')
+    expect(issues({ autoload: 'nope', method: 'goTo' })).toContain('missing-autoload')
+  })
+
+  it('checks declared values: a required one unset, a value of the wrong reference, a key the method does not have', () => {
+    expect(issues({ method: 'goTo' })).toContain('missing-param')
+    expect(issues({ method: 'goTo', values: { floor: 1, sw: 'gone' } }).length).toBeGreaterThan(0)
+    expect(issues({ method: 'goTo', values: { floor: 1, sw: 'door' } })).toEqual([])
+    expect(issues({ method: 'goTo', values: { floor: 1, speed: 2 } })).toContain('unknown-param')
+  })
+
+  it('a plain method warns about more arguments than it takes; nothing is checked while the script is unknown', () => {
+    expect(issues({ method: 'ring', args: [{ value: '1' }] })).toEqual([])
+    expect(issues({ method: 'ring', args: [{ value: '1' }, { value: '2' }] })).toContain('extra-args')
+    expect(issues({ method: 'fly' }, { ...ctx, callScript: { ...cs, methods: {} } })).toEqual([])
+    expect(issues({ method: 'fly' }, { ...ctx, callScript: undefined })).toEqual([])
   })
 })

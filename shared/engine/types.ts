@@ -398,6 +398,7 @@ export type FieldKind =
   | 'signalSender' // who must send a signal: '' anyone, 'self', or a node id (an entity or one of its Areas)
   | 'area' // one of the event's own Area nodes ('' = any of them)
   | 'flags' // several of `options` at once, stored as a list of their values
+  | 'scriptValues' // Call Script: the values of the called method's declared params, by key (an object)
   | 'group' // a group name (groups of nodes on the map, or a new one)
   | 'terrain' // a terrain kind name (the kinds the map's Terrain node names, or a new one)
   | 'lookProfile' // a look profile of project/looks.json (time of day, ...)
@@ -607,6 +608,28 @@ export interface ValidationContext {
   recordIds?: Record<string, readonly string[]>;
   /** Ids of the project's scripts. With it, a Script component or a script graph node whose script is gone is reported (`missing-script`). */
   scriptIds?: readonly string[];
+  /**
+   * What Call Script can check (`missing-method`, the values of a method's params): the methods of each script as read
+   * from its metadata, which script each node runs, the autoloads, and the event's own node id. Without it nothing is said.
+   */
+  callScript?: CallScriptContext;
+}
+
+/** A script method as validation sees it (shared/script `MethodMeta`). */
+export interface CallableMethod {
+  name: string;
+  params: string[];
+  fields?: FieldDef[];
+}
+
+export interface CallScriptContext {
+  /** Script id -> its methods. A script missing here is not checked. */
+  methods: Record<string, readonly CallableMethod[]>;
+  /** Node id -> the script it runs. */
+  entityScripts: Record<string, string>;
+  autoloads: readonly { name: string; script: string }[];
+  /** The node whose event is checked (`self`). */
+  ownerId: string;
 }
 
 export interface CommandIssue {

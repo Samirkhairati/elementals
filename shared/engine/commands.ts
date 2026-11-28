@@ -3,6 +3,7 @@
 
 import type {
   BranchDef,
+  CallScriptContext,
   ChoiceOption,
   Command,
   CommandCategory,
@@ -884,16 +885,18 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
       { ...TARGET_FIELD, help: 'The node whose script is called: this event, the player, the one who started it or another entity on the map.' },
       { key: 'autoload', label: 'Autoload', kind: 'text', placeholder: 'e.g. clock', help: 'Call this autoload instead of the target (autoloads are the scripts listed in project/autoloads.json).' },
       { key: 'method', label: 'Method', kind: 'text', required: true, placeholder: 'e.g. goTo', help: 'The name of a method of the script.' },
+      { key: 'values', label: 'Values', kind: 'scriptValues', help: 'The values of the method\'s parameters (a method that declares them: a field per parameter, checked against its kind).' },
       {
         key: 'args',
         label: 'Arguments',
         kind: 'list',
         fields: [{ key: 'value', label: 'Value', kind: 'text', help: 'A number, true / false or text.' }],
-        help: 'Passed to the method in order.',
+        help: 'Passed to the method in order (a plain method without declared parameters).',
       },
       { key: 'wait', label: 'Wait until it is done', kind: 'boolean', help: 'The event continues when the method (a promise) finished; off = it goes on at once.' },
+      { key: 'result', label: 'Store the result in', kind: 'varRef', help: 'A variable that gets what the method returns (a true / false, number or text that fits its type). Waits for the method.' },
     ],
-    defaultParams: { target: 'self', autoload: '', method: '', args: [], wait: true },
+    defaultParams: { target: 'self', autoload: '', method: '', values: {}, args: [], wait: true, result: null },
     status: 'implemented',
     yields: (p) => p.wait !== false,
     summarize: (p, ctx) => `Call ${str(p.method) || '(no method)'} of ${str(p.autoload) ? `autoload "${str(p.autoload)}"` : describeTarget(p.target, ctx)}`,
@@ -1233,6 +1236,10 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
         for (const f of field.fields ?? []) validateField({ ...f, label: `${field.label} ${i + 1}: ${f.label}` }, entry, ctx, report);
       });
       return;
+    case 'scriptValues':
+      // Its values are checked against the called method's params (validateCallScript).
+      if (!isRecord(v)) bad('must be an object');
+      return;
     default:
       if (typeof v !== 'string') bad('must be text');
   }
@@ -1275,6 +1282,51 @@ function validateClips(type: string, params: Record<string, unknown>, ctx: Valid
   }
 }
 
+/** The script a Call Script will call: the autoload's, else the target node's (null when it cannot be known: the player, Other). */
+export function calledScriptId(
+  params: Record<string, unknown>,
+  ownerId: string,
+  entityScripts: Record<string, string> | undefined,
+  autoloads: readonly { name: string; script: string }[],
+): string | null {
+  const autoload = typeof params.autoload === 'string' ? params.autoload.trim() : '';
+  if (autoload) return autoloads.find((a) => a.name === autoload)?.script ?? null;
+  const target = params.target;
+  if (target === undefined || target === 'self') return entityScripts?.[ownerId] ?? null;
+  if (isRecord(target) && typeof target.entity === 'string') return entityScripts?.[target.entity] ?? null;
+  return null;
+}
+
+/** Call Script: the method exists on the script it calls, its declared params get values of their kind, a plain method is not given more arguments than it takes. */
+function validateCallScript(params: Record<string, unknown>, ctx: ValidationContext, cs: CallScriptContext, report: (severity: IssueSeverity, code: string, message: string) => void): void {
+  const method = typeof params.method === 'string' ? params.method.trim() : '';
+  const autoload = typeof params.autoload === 'string' ? params.autoload.trim() : '';
+  if (autoload && !cs.autoloads.some((a) => a.name === autoload)) return report('error', 'missing-autoload', `Autoload "${autoload}" does not exist`);
+  const scriptId = calledScriptId(params, cs.ownerId, cs.entityScripts, cs.autoloads);
+  if (!method || !scriptId) return;
+  const methods = cs.methods[scriptId];
+  if (!methods) return;
+  const m = methods.find((x) => x.name === method);
+  if (!m) return report('error', 'missing-method', `The script "${scriptId}" has no method "${method}"`);
+  const args = Array.isArray(params.args) ? params.args : [];
+  if (m.fields) {
+    const values = isRecord(params.values) ? params.values : {};
+    for (const f of m.fields) {
+      const v = values[f.key];
+      if (v === undefined || v === null || v === '') {
+        if (f.required) report('warning', 'missing-param', `${m.name}: "${f.label}" is not set`);
+        continue;
+      }
+      validateField(f, values, ctx, report);
+    }
+    for (const key of Object.keys(values)) {
+      if (!m.fields.some((f) => f.key === key)) report('warning', 'unknown-param', `${m.name} has no parameter "${key}" (it is ignored)`);
+    }
+  } else if (args.length > m.params.length) {
+    report('warning', 'extra-args', `${m.name}(${m.params.join(', ')}) takes ${m.params.length} argument${m.params.length === 1 ? '' : 's'}, ${args.length} are given`);
+  }
+}
+
 /**
  * Validates one command's type and parameters (shared by command trees and event graphs). Returns
  * false when the type is unknown, in which case nothing else can be checked.
@@ -1304,6 +1356,8 @@ export function validateCommandParams(
     if (!isFieldVisible(field, params, d.defaultParams)) continue;
     validateField(field, params, ctx, report);
   }
+
+  if (cmd.type === 'callScript' && ctx.callScript) validateCallScript(params, ctx, ctx.callScript, report);
 
   if (cmd.type === 'showChoices') {
     const options = Array.isArray(params.options) ? params.options : [];

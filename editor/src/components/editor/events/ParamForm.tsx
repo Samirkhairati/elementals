@@ -18,7 +18,7 @@ import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker,
   TerrainPicker, characterOfTarget, MapPicker, SpritePicker, SignalPicker, SignalSenderPicker, StagePicker, StageValuePicker, SwitchPicker, TargetPicker, VariablePicker } from './pickers'
 import { CheckRow, DraftNumber, DraftText, DraftTextarea, FieldRow, IconButton, SmallButton, inputClass } from './primitives'
 import { useEventEnv } from './eventEnv'
-import { ScriptMethodPicker } from './ScriptMethodPicker'
+import { ScriptMethodPicker, useCalledMethod } from './ScriptMethodPicker'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { RecordListPicker, RecordPicker } from '@/plugins/RecordPicker'
 import { ListEditor } from '@/plugins/SchemaFields'
@@ -301,15 +301,50 @@ export function ParamForm({ command, onPatch }: { command: Command; onPatch: Par
   if (def.params.length === 0) {
     return <p className="text-[11px] text-muted-foreground">This command has no parameters.</p>
   }
+  if (command.type === 'callScript') return <CallScriptForm fields={def.params} params={command.params ?? {}} defaults={def.defaultParams} onPatch={onPatch} />
   return <ParamFields fields={def.params} params={command.params ?? {}} defaults={def.defaultParams} onPatch={onPatch} commandType={command.type} />
 }
 
+/**
+ * Call Script: a method that declares its params gets a field per param (Values, stored by key in `values`); a plain one
+ * the positional Arguments list. While the method is not known both stay, so nothing typed is hidden.
+ */
+function CallScriptForm({ fields, params, defaults, onPatch }: { fields: readonly FieldDef[]; params: Record<string, unknown>; defaults: Record<string, unknown>; onPatch: ParamPatch }) {
+  const method = useCalledMethod(params)
+  const declared = method?.fields
+  const hasValues = isRecord(params.values) && Object.keys(params.values).length > 0
+  const hasArgs = Array.isArray(params.args) && params.args.length > 0
+  const shown = fields.filter((f) => {
+    if (f.key === 'values') return !!declared || (!method && hasValues)
+    if (f.key === 'args') return !declared || hasArgs
+    return true
+  })
+  return <ParamFields fields={shown} params={params} defaults={defaults} onPatch={onPatch} commandType="callScript" methodFields={declared} />
+}
+
 /** The form of a list of FieldDefs (a command's params, a plugin condition's). Fields hidden by `visibleWhen` are left out. */
-export function ParamFields({ fields: all, params, defaults, onPatch, commandType }: { fields: readonly FieldDef[]; params: Record<string, unknown>; defaults: Record<string, unknown>; onPatch: ParamPatch; commandType?: string }) {
+export function ParamFields({ fields: all, params, defaults, onPatch, commandType, methodFields }: { fields: readonly FieldDef[]; params: Record<string, unknown>; defaults: Record<string, unknown>; onPatch: ParamPatch; commandType?: string; methodFields?: readonly FieldDef[] }) {
   const fields = all.filter((f) => isFieldVisible(f, params, defaults))
   return (
     <div data-testid="param-form">
       {fields.map((field) => {
+        if (field.kind === 'scriptValues') {
+          const values = isRecord(params[field.key]) ? (params[field.key] as Record<string, unknown>) : {}
+          // The method is not known (yet): the stored values stay visible, read-only.
+          if (!methodFields)
+            return (
+              <p key={field.key} className="py-1 text-[11px] text-muted-foreground">
+                Values: {Object.entries(values).map(([k, v]) => `${k} = ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`).join(', ')}
+              </p>
+            )
+          if (methodFields.length === 0) return null
+          const defaultsOf = Object.fromEntries(methodFields.flatMap((f) => (f.default === undefined ? [] : [[f.key, f.default]])))
+          return (
+            <div key={field.key} data-testid="script-values" className="my-1 rounded border border-border/60 px-2 py-1">
+              <ParamFields fields={methodFields} params={values} defaults={defaultsOf} onPatch={(patch) => onPatch({ [field.key]: { ...values, ...patch } })} />
+            </div>
+          )
+        }
         if (field.kind === 'boolean') {
           const raw = params[field.key] ?? defaults[field.key]
           return (

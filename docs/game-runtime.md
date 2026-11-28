@@ -129,10 +129,17 @@ which the sync writes once). A script file may also only declare resources (name
 import { defineScript, prop } from 'elementals'
 export default defineScript({
   props: { floors: prop.number(3, { info: 'How many floors' }) },    // this.props.floors: the node's value, cleaned (shared/script/sdk.ts cleanPropValues)
-  signals: ['arrived'],
+  signals: { arrived: { floor: 'number' } },                         // or a list of names: ['arrived']
   state: () => ({ floor: 0 }),                                       // this.state: own storage, kept by a hot reload
+  persist: true,                                                     // saved games keep this.state (or save() / load(data))
   ready() { this.state.floor = 0 },                                  // enterTree / ready / process(dt) / exitTree / reloaded
-  methods: { async goTo(floor: number) { await this.node.moveTo({ col: 4, row: 10 - floor }); this.node.emit('arrived') } },
+  methods: {
+    ring(times: number) { /* a plain method: positional arguments */ },
+    goTo: {                                                          // declared params: Call Script shows a field per param
+      params: [{ key: 'floor', label: 'Floor', kind: 'number', default: 0, min: 0 }],
+      async run({ floor }) { await this.node.moveTo({ col: 4, row: 10 - (floor as number) }); this.node.emit('arrived', { floor }); return floor },
+    },
+  },
   commands: { /* graph actions script.<id>.<name> */ }, conditions: { /* ... */ }, events: { /* ... */ },
 })
 ```
@@ -156,18 +163,28 @@ export default defineScript({
   node's variables: `GameFlags.peekVar` / `setVar`, the type of a written value is its JS type), `teleport`, `play(clip)`, `move(dir, steps)` /
   `moveTo(tile)` (a Move Route through `runtime.ops.moveRoute`, a Promise with `{ completed, blocked }`; `moveTo` plans around walls with the
   SpatialSystem's step query, `WorldEntityOps.stepsToTile`, and goes straight for a Platform), `tween({ x, y, alpha, scale, angle }, ms, ease)` (game
-  time, advanced by the host), `say(text)` / `ask(question, options)` (the event UI, input locked meanwhile), `emit(signal)` / `connect(signal, from?, fn)`
-  (`EventRuntime.sendSignal` / `onSignal`: also the built-in `body_entered` ..., though the TriggerSystem only sends those while an On Signal node
-  listens), `runEvent(stateName?)` (starts that state's first event node, the active state without a name), `call(method, ...args)`, `walkOn(kinds)` and
+  time, advanced by the host; the third argument is an ease or `{ ease, collide, carry }`: `collide` stops the move where the node's step query blocks
+  it, a Platform carries who stands on it unless `carry: false`), `say(text)` / `ask(question, options)` (the event UI, input locked meanwhile),
+  `emit(signal, data?)` / `connect(signal, from?, fn)` (`EventRuntime.sendSignal` / `onSignal`; the listener gets `{ node, cause, data }`, `data` is
+  `{}` when none was sent; also the built-in `body_entered` ...: the TriggerSystem makes a built-in signal while an On Signal node or a script
+  connection listens, `EventRuntime.listenSignal` counts the script ones) and `signal(name, from?)` (a Promise of the next one; it rejects when the
+  script ends), `runEvent(stateName?)` (starts that state's first event node, the active state without a name), `call(method, ...args)`, `walkOn(kinds)` and
   `wait(ms)`. Operations on a node that is gone do nothing.
 * **GameApi** (`this.game`): `player`, `find(nameOrId)`, `group(name)`, `vars` (switches, numbers, stages by id, texts by name), `map { id, vars, change(id, tile?, facing?) }`
   (`runtime.maps.warp`), `input.on('action' | 'cancel', fn)` (the EventBus keys, not while input is locked), `resources(id)`, `autoload(name)`, `terrainAt(col, row)`
-  (the map's Terrain kinds), `wait(ms)`, `refreshStates()`, `fire(event, { entity?, other? })`.
+  (the map's Terrain kinds), `wait(ms)`, `refreshStates()`, `fire(event, { entity?, other? })`, `save(slot?)` / `load(slot?)` / `hasSave(slot?)` (saved games, below).
+* **Saved games** (`core/saveGame.ts`): `GameSaves` collects one JSON snapshot (`SaveSnapshot`, `SAVE_VERSION`: the map, the player's anchor and
+  facing, the flags, the bag, the appearance overrides, each plugin's `save` part, the scripts' part) into a slot of a `SaveStore` (`localSaveStore`:
+  localStorage under `elementals:save:<slot>`; `memorySaveStore` for tests) and puts it back: flags, bag, appearance, plugins and autoloads at once,
+  then the map with the player (`Game.enterSavedMap`), and a node script's part when its node appears (before `enterTree`). A script takes part with
+  `persist: true` (its `state`) or `save()` / `load(data)`; others start fresh. The **Save Game** / **Load Game** commands and `game.save` go through
+  `EventContext.saves` (`SaveService`); `window.__game.saves` in debug.
 * **Walking on terrain**: `NodeRef.walkOn(['water'])` gives the entity a `WalkOnComponent`; `SpatialSystem.isWalkable` then lets it step onto tiles of
   those terrain kinds although the map's collision tile blocks them (`CollisionSystem.isWalkable(x, y, ignoreTiles)`: the map's edge and polygon shapes
   still stop it). `Game` gives the SpatialSystem the terrain (`setTerrain`).
-* **Graphs and scripts.** The **Call Script** command (`events/commands/script.ts`: `target` like any command, or `autoload`, `method`, `args` as a list of
-  `{ value }` read as number / true / false / text, `wait`) calls through `EventContext.scripts` (`ScriptBridge`, installed by the host with
+* **Graphs and scripts.** The **Call Script** command (`events/commands/script.ts`: `target` like any command, or `autoload`, `method`; `values` by key for a method with
+  declared params, each cleaned against its param by `cleanMethodValues`, or `args` as a list of `{ value }` read as number / true / false / text for a
+  plain one, `methodArguments` in `shared/script/sdk.ts`; `wait`; `result`, a variable that gets the method's return value when it fits its type) calls through `EventContext.scripts` (`ScriptBridge`, installed by the host with
   `EventRuntime.setScriptBridge`). A script's `commands` / `conditions` / `events` are registered as `script.<scriptId>.<name>`: commands get a handler
   (`registerCommandHandler`) and a `COMMAND_CATALOG` entry (`scriptCommandDefs`, `shared/script/graph.ts`, category `script`; an event is an `entry`
   node so `EventComponent.entriesOf` finds it), conditions are evaluated through `EventRuntime.setScriptConditions` (kind `script.<id>.<name>`, flat

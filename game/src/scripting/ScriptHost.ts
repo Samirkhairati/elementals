@@ -1,6 +1,8 @@
 import { COMMAND_CATALOG, type PluginCondition } from "@shared/engine/index.ts";
 import {
   cleanPropValues,
+  methodArguments,
+  methodFunction,
   parseScriptNodeType,
   scriptCommandDefs,
   scriptNodeType,
@@ -213,19 +215,19 @@ export class ScriptHost {
     return new Proxy({} as AutoloadHandle, {
       get: (_t, key) => {
         if (key === "state") return inst.state;
-        if (typeof key === "string" && typeof inst.def.methods?.[key] === "function") return (...args: unknown[]) => this.callMethod(inst, key, args);
+        if (typeof key === "string" && methodFunction(inst.def.methods?.[key])) return (...args: unknown[]) => this.callMethod(inst, key, args);
         return undefined;
       },
-      has: (_t, key) => key === "state" || (typeof key === "string" && typeof inst.def.methods?.[key] === "function"),
+      has: (_t, key) => key === "state" || (typeof key === "string" && methodFunction(inst.def.methods?.[key]) !== null),
     });
   }
 
   /** Calls a method of the script on an entity (or autoload); null when there is none. What Call Script and `NodeRef.call` use. */
   public readonly bridge: ScriptBridge = {
-    call: (target, method, args) => {
+    call: (target, method, args, values) => {
       const inst = "autoload" in target ? this.autoloads.get(target.autoload) : this.byEntity.get(target.entity);
-      if (!inst || typeof inst.def.methods?.[method] !== "function") return null;
-      return Promise.resolve(this.callMethod(inst, method, args));
+      if (!inst || !methodFunction(inst.def.methods?.[method])) return null;
+      return Promise.resolve(this.callMethod(inst, method, args, values));
     },
   };
 
@@ -393,7 +395,10 @@ export class ScriptHost {
       Object.defineProperty(inst.self, name, {
         configurable: true,
         enumerable: false,
-        value: (...args: unknown[]) => (inst.def.methods?.[name] as (...a: unknown[]) => unknown).apply(inst.self, args),
+        value: (...args: unknown[]) => {
+          const m = inst.def.methods?.[name];
+          return methodFunction(m)?.apply(inst.self, methodArguments(m, args));
+        },
       });
     }
   }
@@ -410,8 +415,9 @@ export class ScriptHost {
     }
   }
 
-  private callMethod(inst: Instance, name: string, args: unknown[]): unknown {
-    return this.invoke(inst, `method ${name}`, () => (inst.def.methods?.[name] as (...a: unknown[]) => unknown).apply(inst.self, args));
+  private callMethod(inst: Instance, name: string, args: unknown[], values?: Readonly<Record<string, unknown>>): unknown {
+    const m = inst.def.methods?.[name];
+    return this.invoke(inst, `method ${name}`, () => methodFunction(m)?.apply(inst.self, methodArguments(m, args, values)));
   }
 
   // ── hot reload ────────────────────────────────────────────────────────────────────────────────

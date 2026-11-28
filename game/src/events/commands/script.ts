@@ -1,5 +1,6 @@
 import { registerCommandHandler } from "./registry";
 import { bool, str, target } from "./params";
+import { normalizeVarRef, varRefLabel } from "@shared/engine/index.ts";
 
 /** One argument of Call Script: numbers and true / false are read from text, the rest stays text (values already typed are kept). */
 export function parseScriptArg(value: unknown): unknown {
@@ -15,6 +16,13 @@ export function parseScriptArg(value: unknown): unknown {
 export function scriptArgs(raw: unknown): unknown[] {
   if (!Array.isArray(raw)) return [];
   return raw.map((entry) => parseScriptArg(entry !== null && typeof entry === "object" && "value" in entry ? (entry as { value: unknown }).value : entry));
+}
+
+/** The named values of Call Script (a method with declared params): undefined when there are none, so the positional list is used. */
+export function scriptValues(raw: unknown): Record<string, unknown> | undefined {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const entries = Object.entries(raw as Record<string, unknown>).filter(([, v]) => v !== undefined);
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
 /**
@@ -37,8 +45,15 @@ registerCommandHandler("callScript", async (cmd, rt) => {
     who = { entity };
   }
 
-  const promise = ctx.scripts.call(who, method, scriptArgs(cmd.params.args));
+  const values = scriptValues(cmd.params.values);
+  const promise = ctx.scripts.call(who, method, scriptArgs(cmd.params.args), values);
   if (!promise) return ctx.warnOnce(`callScript:missing:${autoload || ctx.entityId}:${method}`, `[Event] Call Script: no script method "${method}" on ${autoload ? `autoload "${autoload}"` : "the target"}; skipped`);
-  if (bool(cmd.params, "wait", true)) await rt.guard(promise);
-  else void promise;
+  const ref = normalizeVarRef(cmd.params.result);
+  if (!bool(cmd.params, "wait", true) && !ref) return void promise;
+  const result = await rt.guard(promise);
+  // The result into a variable (when it fits its type: a number into a number variable ...).
+  if (ref && (typeof result === "boolean" || typeof result === "number" || typeof result === "string")) {
+    const fits = ref.type === "bool" ? typeof result === "boolean" : ref.type === "number" ? typeof result === "number" : typeof result === "string";
+    if (!fits || !ctx.flags.setVar(ref, ctx.getMapId(), ctx.entityId, result)) ctx.warn(`[Event] Call Script ${method}: the result ${JSON.stringify(result)} does not fit ${varRefLabel(ref)}; not stored`);
+  }
 });

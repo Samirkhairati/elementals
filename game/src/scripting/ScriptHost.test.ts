@@ -573,6 +573,71 @@ describe("graphs and scripts", () => {
     expect(rig.warnings.some((w) => w.includes('no script method "nope"'))).toBe(true);
   });
 
+  it("Call Script with declared params passes one object of cleaned values; the result goes into a variable", async () => {
+    const got: unknown[] = [];
+    const lift = defineScript({
+      methods: {
+        goTo: {
+          params: [
+            { key: "floor", label: "Floor", kind: "number", default: 1, max: 3 },
+            { key: "fast", label: "Fast", kind: "boolean", default: false },
+          ],
+          async run(v: Record<string, unknown>) {
+            got.push(v);
+            await Promise.resolve();
+            return (v.floor as number) * 10;
+          },
+        },
+        name: () => "lift",
+        plain(a: number, b: string) {
+          got.push([a, b]);
+        },
+      },
+    });
+    rig = makeScriptRig({ player: true, scripts: { "t/lift": lift } });
+    node("lift", "t/lift");
+    await rig.frames(1);
+    const floorVar = { scope: "game", type: "number", name: "floorV" };
+    await rig.runCommands([cmd("callScript", { target: { entity: "lift" }, method: "goTo", values: { floor: "9", fast: "true" }, result: floorVar })])!.done;
+    expect(got).toEqual([{ floor: 3, fast: true }]);
+    expect(rig.runtime.flags.getVariable("floorV")).toBe(30);
+
+    // positional arguments still reach a declared method, in the params' order
+    await rig.runCommands([cmd("callScript", { target: { entity: "lift" }, method: "goTo", args: [{ value: "2" }] })])!.done;
+    expect(got[1]).toEqual({ floor: 2, fast: false });
+
+    // named values reach a plain method in the order of its parameter names
+    await rig.runCommands([cmd("callScript", { target: { entity: "lift" }, method: "plain", values: { b: "x", a: 4 } })])!.done;
+    expect(got[2]).toEqual([4, "x"]);
+
+    // a result that does not fit the variable is not stored (warned); `wait: false` with a result still waits for it
+    await rig.runCommands([cmd("callScript", { target: { entity: "lift" }, method: "name", wait: false, result: floorVar })])!.done;
+    expect(rig.runtime.flags.getVariable("floorV")).toBe(30);
+    expect(rig.warnings.some((w) => w.includes("does not fit"))).toBe(true);
+    await rig.runCommands([cmd("callScript", { target: { entity: "lift" }, method: "name", result: { scope: "game", type: "text", name: "who" } })])!.done;
+    expect(rig.runtime.flags.getVar({ scope: "game", type: "text", name: "who" }, "", "")).toBe("lift");
+  });
+
+  it("a script calls another's declared method with one object of values (or in order)", async () => {
+    const got: unknown[] = [];
+    rig = makeScriptRig({
+      scripts: {
+        "t/lift": defineScript({ methods: { goTo: { params: [{ key: "floor", label: "Floor", kind: "number", default: 0 }], run(v: Record<string, unknown>) { got.push(v); return v.floor; } } } }),
+        "t/panel": defineScript({
+          async ready() {
+            const lift = this.node.getNode("/lift")!;
+            got.push(await lift.call("goTo", { floor: 2 }));
+            got.push(await lift.call("goTo", 5));
+          },
+        }),
+      },
+    });
+    node("lift", "t/lift");
+    node("panel", "t/panel");
+    await rig.frames(2);
+    expect(got).toEqual([{ floor: 2 }, 2, { floor: 5 }, 5]);
+  });
+
   const widget = defineScript({
     props: { step: prop.number(1) },
     state: () => ({ total: 0, mode: "on" }),

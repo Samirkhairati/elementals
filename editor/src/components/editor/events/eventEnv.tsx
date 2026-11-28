@@ -3,7 +3,7 @@
 // tests (and any other host) can provide their own through <EventEnvProvider>.
 
 import React, { createContext, useContext, useMemo } from 'react'
-import type { SpriteAssetInfo, SpriteKind, StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
+import type { CallableMethod, SpriteAssetInfo, SpriteKind, StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
 import type { MapData, TilesetData } from '@/types/editor'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { knownSignals, signalAreasOf } from '../../../../../shared/engine/signals'
@@ -75,6 +75,8 @@ export interface EventEnv {
   scriptIds?: readonly string[]
   /** The script of each entity's Script component by editor id (Call Script offers that script's methods). */
   entityScripts?: Record<string, string>
+  /** The methods of each script whose details are known, and the autoloads: Call Script's method and values are checked against them. */
+  scriptCalls?: { methods: Record<string, readonly CallableMethod[]>; autoloads: readonly { name: string; script: string }[] }
 }
 
 const EventEnvContext = createContext<EventEnv | null>(null)
@@ -133,6 +135,12 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
   const { project, records } = usePluginProject()
   const scripts = useScriptProject()
   const scriptIds = useMemo(() => (scripts.metaLoaded ? scripts.scripts.map((x) => x.id) : undefined), [scripts.metaLoaded, scripts.scripts])
+  const scriptCalls = useMemo<EventEnv['scriptCalls']>(() => {
+    if (!scripts.metaLoaded) return undefined
+    const methods: Record<string, readonly CallableMethod[]> = {}
+    for (const [id, info] of Object.entries(scripts.info)) if (info?.meta) methods[id] = info.meta.methods
+    return { methods, autoloads: scripts.autoloads }
+  }, [scripts.metaLoaded, scripts.info, scripts.autoloads])
   const env = useMemo<EventEnv>(() => {
     const owner = c.entities.find((e) => e.id === entityId)
     return {
@@ -171,8 +179,9 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       canRedo: c.historyIndex < c.historyLength - 1,
       plugins: { enabled: project.enabled, records },
       scriptIds,
+      scriptCalls,
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

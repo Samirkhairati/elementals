@@ -2,7 +2,10 @@
 // a script (`scriptMetadata`, `moduleMetadata`) and the cleaning of the property values a node gives it. Pure.
 
 import type {
+  BoundMethods,
+  FieldDef,
   GraphNodeMeta,
+  ScriptMethodDef,
   MethodMeta,
   PropDef,
   PropDefs,
@@ -29,7 +32,7 @@ const FACINGS: readonly Facing[] = ['down', 'up', 'left', 'right'];
  * the instance (`this.node`, `this.props`, `this.state`, `this.game`, and the methods).
  */
 export function defineScript<P extends PropDefs = PropDefs, S extends object = Record<string, never>, M extends ScriptMethods = ScriptMethods>(
-  def: ScriptDef<P, S, M> & ThisType<ScriptThis<P, S> & M>,
+  def: ScriptDef<P, S, M> & ThisType<ScriptThis<P, S> & BoundMethods<M>>,
 ): ScriptDef<P, S, M> {
   return { ...def, kind: 'script' } as ScriptDef<P, S, M>;
 }
@@ -147,7 +150,6 @@ const propMeta = (name: string, def: PropDef): PropMeta => ({
 export const isScriptDef = (v: unknown): v is ScriptDef => isObject(v) && v.kind === 'script';
 export const isResourceDef = (v: unknown): v is ResourceDef => isObject(v) && v.kind === 'resource';
 
-/** The JSON-safe description of a script: props, signals, methods, commands, conditions, events, resources. */
 const SIGNAL_DATA_KINDS: readonly SignalDataKind[] = ['number', 'text', 'bool', 'node', 'tile'];
 
 /** A script's signals with their data, from either form of `signals` (a list of names, or names with their data). */
@@ -164,8 +166,89 @@ export function signalsOf(def: Pick<ScriptDef, 'signals'>): SignalMeta[] {
   }));
 }
 
+/** Whether a method is one with declared parameters (an object with `run`). */
+export const isMethodDef = (m: unknown): m is ScriptMethodDef => isObject(m) && typeof m.run === 'function';
+
+/** The function a method runs (a declared one's `run`). */
+export const methodFunction = (m: unknown): ((...args: unknown[]) => unknown) | null =>
+  typeof m === 'function' ? (m as (...args: unknown[]) => unknown) : isMethodDef(m) ? (m.run as (...args: unknown[]) => unknown) : null;
+
+const methodMeta = (name: string, m: unknown): MethodMeta => {
+  if (!isMethodDef(m)) return { name, params: paramNames(m) };
+  const fields = (Array.isArray(m.params) ? m.params : []).map((f) => ({ ...f }));
+  return { name, params: fields.map((f) => f.key), fields, ...(m.description ? { description: m.description } : {}) };
+};
+
+/**
+ * The arguments a method is called with, from what a graph or another script passed: a declared method gets one object of
+ * values cleaned against its params (defaults filled in; positional `args` are taken in the params' order); a plain function
+ * gets `args`, or the named `values` put in the order of its parameter names.
+ */
+export function methodArguments(m: unknown, args: readonly unknown[], values?: Readonly<Record<string, unknown>>): unknown[] {
+  if (isMethodDef(m)) {
+    const fields = Array.isArray(m.params) ? m.params : [];
+    // Named values (Call Script); one object of them (a script's `this.goTo({ floor: 2 })`); else positional, in the params' order.
+    const one = args.length === 1 && isObject(args[0]) && (fields.length === 0 || fields.some((f) => f.key in (args[0] as object))) ? (args[0] as Record<string, unknown>) : null;
+    const given: Record<string, unknown> = values ? { ...values } : one ? { ...one } : {};
+    if (!values && !one) fields.forEach((f, i) => i < args.length && (given[f.key] = args[i]));
+    return [cleanMethodValues(fields, given)];
+  }
+  if (!values) return [...args];
+  return paramNames(m).map((name) => values[name]);
+}
+
+/** Values cleaned against a method's params: a value of the wrong kind falls back to the param's default (else it is left out). */
+export function cleanMethodValues(fields: readonly FieldDef[], raw: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const f of fields) {
+    const value = coerce(f, raw[f.key]);
+    if (value !== undefined) out[f.key] = value;
+    else if (f.default !== undefined) out[f.key] = f.default;
+  }
+  return out;
+}
+
+/** One value for a field: numbers and booleans are read from text (a graph's text box), then range-checked. */
+function coerce(f: FieldDef, v: unknown): unknown {
+  if (v === undefined || v === null || v === '') return undefined;
+  switch (f.kind) {
+    case 'number': {
+      const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v.trim()) : Number.NaN;
+      if (!Number.isFinite(n)) return undefined;
+      let out = n;
+      if (f.min !== undefined) out = Math.max(f.min, out);
+      if (f.max !== undefined) out = Math.min(f.max, out);
+      if (f.step !== undefined && f.step >= 1) out = Math.round(out);
+      return out;
+    }
+    case 'boolean':
+      return typeof v === 'boolean' ? v : v === 'true' ? true : v === 'false' ? false : undefined;
+    case 'select':
+      return typeof v === 'string' && (!f.options || f.options.some((o) => o.value === v)) ? v : undefined;
+    case 'facing':
+      return typeof v === 'string' && (FACINGS as readonly string[]).includes(v) ? v : undefined;
+    case 'flags':
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : undefined;
+    case 'target':
+    case 'position':
+    case 'varRef':
+    case 'varValue':
+    case 'route':
+    case 'choices':
+    case 'conditions':
+    case 'list':
+    case 'scriptValues':
+      // Values that are objects or lists: taken as they are.
+      return v;
+    default:
+      // The rest are names and ids (text).
+      return typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : undefined;
+  }
+}
+
+/** The JSON-safe description of a script: props, signals, methods, commands, conditions, events, resources. */
 export function scriptMetadata(def: ScriptDef): ScriptMeta {
-  const methods: MethodMeta[] = Object.entries(def.methods ?? {}).map(([name, fn]) => ({ name, params: paramNames(fn) }));
+  const methods: MethodMeta[] = Object.entries(def.methods ?? {}).map(([name, m]) => methodMeta(name, m));
   const signals = signalsOf(def);
   return {
     script: true,

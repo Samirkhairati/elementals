@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { COMMAND_CATALOG } from '../../../shared/engine/commands'
 import { validateConditions, validateCommandParams } from '../../../shared/engine/commands'
 import { validateEntity } from '../../../shared/engine/validate'
@@ -9,6 +9,8 @@ import { paletteEntries } from '@/components/editor/events/NodePalette'
 import { conditionKinds, defaultCondition } from '@/components/editor/events/ConditionsEditor'
 import { ScriptCardBody } from '@/components/editor/inspector/ScriptComponentEditor'
 import { ScriptMethodPicker, calledScriptId } from '@/components/editor/events/ScriptMethodPicker'
+import { ParamForm } from '@/components/editor/events/ParamForm'
+import { createCommand } from '../../../shared/engine/commands'
 import { makeEnv, renderWithEnv } from '@/components/editor/events/eventTestUtils'
 import { resourceManifests } from './resourceTables'
 import { registerScriptNodes, resetScriptProjectForTests, type ScriptInfo } from './scriptProject'
@@ -174,6 +176,41 @@ describe('Call Script method picker', () => {
     unmount()
     renderWithEnv(<ScriptMethodPicker value="x" onChange={() => {}} params={{ target: 'player' }} />, env)
     expect(screen.getByRole('textbox')).toHaveValue('x')
+  })
+})
+
+describe('Call Script form', () => {
+  const LIFT: ScriptMeta = {
+    ...META,
+    methods: [
+      { name: 'goTo', params: ['floor', 'fast'], fields: [{ key: 'floor', label: 'Floor', kind: 'number', default: 1 }, { key: 'fast', label: 'Fast', kind: 'boolean' }] },
+      { name: 'ring', params: ['times'] },
+    ],
+  }
+  const env = () => makeEnv({ entityId: 'self-1', entityScripts: { 'self-1': 'demo/lift' } })
+  const render = (params: Record<string, unknown>, onPatch = vi.fn()) => {
+    resetScriptProjectForTests({ scripts: [{ id: 'demo/lift', source: '' }], info: { 'demo/lift': { meta: LIFT, error: null } } })
+    const command = createCommand('callScript', { target: 'self', ...params })
+    renderWithEnv(<ParamForm command={command} onPatch={onPatch} />, env())
+    return onPatch
+  }
+
+  it('a method with declared params gets a field per param (stored in values) and no Arguments list', () => {
+    const onPatch = render({ method: 'goTo', values: { floor: 2 } })
+    const box = screen.getByTestId('script-values')
+    expect(box).toHaveTextContent('Floor')
+    expect(box).toHaveTextContent('Fast')
+    expect(screen.queryByText('Arguments')).toBeNull()
+    expect(screen.getByText('Store the result in')).toBeInTheDocument()
+    fireEvent.click(within(box).getByRole('checkbox'))
+    expect(onPatch).toHaveBeenCalledWith({ values: { floor: 2, fast: true } })
+  })
+
+  it('a plain method keeps the positional Arguments list; the method picker shows the declared params', () => {
+    render({ method: 'ring' })
+    expect(screen.queryByTestId('script-values')).toBeNull()
+    expect(screen.getByText('Arguments')).toBeInTheDocument()
+    expect(screen.getAllByRole('combobox').some((c) => c.textContent?.includes('ring(times)'))).toBe(true)
   })
 })
 

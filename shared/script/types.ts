@@ -234,7 +234,25 @@ export interface ScriptCallContext {
 export type SignalDataDef = Readonly<Record<string, SignalDataKind>>;
 export type SignalDataKind = 'number' | 'text' | 'bool' | 'node' | 'tile';
 
-export type ScriptMethods = Record<string, (...args: never[]) => unknown>;
+/**
+ * A method with declared parameters: Call Script shows a field per parameter and passes the values by name, cleaned against
+ * these definitions (`methods: { goTo: { params: [{ key: 'floor', label: 'Floor', kind: 'number', min: 0 }], run(v) { ... } } }`).
+ * In the script it is called with the values: `this.goTo({ floor: 2 })`.
+ */
+export interface ScriptMethodDef {
+  description?: string;
+  params?: FieldDef[];
+  run(values: Record<string, unknown>): unknown;
+}
+
+/** A method: a plain function (positional arguments, untyped from graphs) or one with declared parameters. */
+export type ScriptMethod = ((...args: never[]) => unknown) | ScriptMethodDef;
+export type ScriptMethods = Record<string, ScriptMethod>;
+
+/** How the script's own code sees its methods: a declared one is a function of its values. */
+export type BoundMethods<M> = {
+  [K in keyof M]: M[K] extends { run: (values: Record<string, unknown>) => infer R } ? (values?: Record<string, unknown>) => R : M[K];
+};
 
 /** A graph node a script adds: an action. `run` may wait (return a promise). `T` is the script's `this`. */
 export interface ScriptCommandDef<T = unknown> {
@@ -315,8 +333,8 @@ export interface ScriptDef<P extends PropDefs = PropDefs, S extends object = obj
   /** Called from graphs (Call Script), other scripts (`node.call`, `game.autoload`) and this script. */
   methods?: M;
   /** Graph actions `script.<id>.<name>`. */
-  commands?: Record<string, ScriptCommandDef<ScriptThis<P, S> & M>>;
-  conditions?: Record<string, ScriptConditionDef<ScriptThis<P, S> & M>>;
+  commands?: Record<string, ScriptCommandDef<ScriptThis<P, S> & BoundMethods<M>>>;
+  conditions?: Record<string, ScriptConditionDef<ScriptThis<P, S> & BoundMethods<M>>>;
   events?: Record<string, ScriptEventDef>;
   /** Resource tables this script declares (it may also export them: `export const quests = defineResource(...)`). */
   resources?: readonly ResourceDef[];
@@ -338,8 +356,11 @@ export interface PropMeta {
 
 export interface MethodMeta {
   name: string;
-  /** Parameter names as written. */
+  /** Parameter names: as written for a plain function, the declared keys for a method with `params`. */
   params: string[];
+  /** The declared parameters (absent for a plain function: Call Script then passes text values in order). */
+  fields?: FieldDef[];
+  description?: string;
 }
 
 export interface GraphNodeMeta {

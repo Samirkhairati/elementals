@@ -250,7 +250,7 @@ export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables'
 }
 
 type ValidationEnv = Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> &
-  Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea' | 'hasSight' | 'scriptIds'>>
+  Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea' | 'hasSight' | 'scriptIds' | 'scriptCalls' | 'entityScripts'>>
 
 /** `states`: the states of the event being checked; their appearances are sprites `self` can show. */
 export function buildValidationContext(env: ValidationEnv, states: readonly EventState[] = []): ValidationContext {
@@ -287,6 +287,8 @@ export function buildValidationContext(env: ValidationEnv, states: readonly Even
     ...(env.commonEvents ? { commonIds: env.commonEvents.map((e) => e.id) } : {}),
     // Likewise scripts: without their ids a script node is not checked.
     ...(env.scriptIds ? { scriptIds: env.scriptIds } : {}),
+    // Call Script is checked against the called script's methods once they are known.
+    ...(env.scriptCalls ? { callScript: { ...env.scriptCalls, entityScripts: env.entityScripts ?? {}, ownerId: env.entityId ?? '' } } : {}),
     // Likewise plugins: without them nothing about plugins is checked.
     ...(env.plugins
       ? { enabledPlugins: env.plugins.enabled, recordIds: Object.fromEntries(Object.entries(env.plugins.records).map(([k, list]) => [k, list.map((r) => r.id)])) }

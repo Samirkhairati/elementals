@@ -8,17 +8,17 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 ## A. Fixes
 
-* [ ] A1 Built-in signals reach scripts: a script's `connect('body_entered', ...)` counts as listening (TriggerSystem
+* [x] A1 Built-in signals reach scripts: a script's `connect('body_entered', ...)` counts as listening (TriggerSystem
   `listenedSignals` also asks the runtime for the names scripts listen to).
-* [ ] A2 A save system: `game/src/core/saveGame.ts` collects the map, the player, game flags, appearance, plugins and scripts into one
+* [x] A2 A save system: `game/src/core/saveGame.ts` collects the map, the player, game flags, appearance, plugins and scripts into one
   JSON snapshot (slots in localStorage); commands **Save Game** / **Load Game**; scripts get `save()` / `load(data)` (node scripts by
   node id, autoloads by name) and `game.save(slot)` / `game.load(slot)`.
-* [ ] A3 Typed, named Call Script arguments: a method may declare `params` (FieldDefs) next to its function
+* [x] A3 Typed, named Call Script arguments: a method may declare `params` (FieldDefs) next to its function
   (`methods: { goTo: { params: [...], run(p) {...} } }`); Call Script shows a field per param and stores `values: { floor: 2 }`; the game
   cleans values by the declaration; the positional `args` list stays for plain functions and old graphs.
-* [ ] A4 Validation: Call Script names a method the target's script has (`missing-method`), argument count / required params.
+* [x] A4 Validation: Call Script names a method the target's script has (`missing-method`), argument count / required params.
 * [ ] A5 Node props survive renames: the Script card shows the node's current name, warns when the node is gone (`missing-node`).
-* [ ] A6 `tween` with `{ collide: true }` stops at walls/bodies; x/y tweens carry Platform riders.
+* [x] A6 `tween` with `{ collide: true }` stops at walls/bodies; x/y tweens carry Platform riders.
 
 ## B. Authoring
 
@@ -35,7 +35,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 * [ ] C2 Plugins and scripts: `game.plugin(id)` (what the GamePlugin's `scriptApi` gives); **hooks** declared in a manifest
   (`hooks: { id: { label, mode: 'one' | 'chain' } }`), implemented by scripts (`hooks: { 'creatures.x': { run } }`), called by the plugin
   (`ctx.scripts.hook(...)`), a `script` field kind that picks a script implementing a hook. Creatures uses it.
-* [ ] C3 Signals with data: `signals: { arrived: { floor: 'number' } }` (array form kept), `emit(name, data)`, listeners get `data`,
+* [x] C3 Signals with data: `signals: { arrived: { floor: 'number' } }` (array form kept), `emit(name, data)`, listeners get `data`,
   `await node.signal('arrived')`.
 * [ ] C4 Declared vars: `vars: { visits: prop.number(0) }` become node variables (declared, typed, shown in the editor's pickers).
 * [ ] C5 Runtime scenes: `game.spawn(sceneId, at)`, `node.destroy()` (scenes exported to `data/scenes/`).
@@ -54,7 +54,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 ## E. Graph data (phase 5, first part)
 
 * [ ] E1 A param takes a value from a variable or a signal's data (`{ $var: ref }` / `{ $signal: 'floor' }`), shown in the editor.
-* [ ] E2 Call Script can store its result in a variable.
+* [x] E2 Call Script can store its result in a variable.
 
 ## Maps, scenes, camera, player
 

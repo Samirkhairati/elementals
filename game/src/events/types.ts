@@ -149,10 +149,11 @@ export interface SaveService {
 /** What the script host (game/src/scripting) offers the event commands: calling a script's methods. */
 export interface ScriptBridge {
   /**
-   * Calls `method` of the script attached to `entity` (or of the autoload `autoload`). The promise resolves with its result
+   * Calls `method` of the script attached to `entity` (or of the autoload `autoload`) with positional `args` or named `values`
+   * (Call Script's fields of a method with declared params). The promise resolves with its result
    * (a method that fails is reported by the script host and resolves undefined); null when there is no such script or method.
    */
-  call(target: { entity: Entity } | { autoload: string }, method: string, args: unknown[]): Promise<unknown> | null;
+  call(target: { entity: Entity } | { autoload: string }, method: string, args: unknown[], values?: Readonly<Record<string, unknown>>): Promise<unknown> | null;
 }
 
 export interface CommandRuntime {
