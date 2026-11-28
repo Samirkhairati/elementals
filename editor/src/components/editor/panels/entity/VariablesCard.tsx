@@ -44,9 +44,11 @@ export interface VariablesCardProps {
   /** Nodes of the map, for the initial value of a Node variable. */
   entities: readonly { id: string; name: string }[]
   disabled?: boolean
+  /** Collapsible and remembered under this key (the Properties panel); always open without one (a dialog). */
+  openKey?: string
 }
 
-export function VariablesCard({ vars, onChange, scope, entities, disabled }: VariablesCardProps) {
+export function VariablesCard({ vars, onChange, scope, entities, disabled, openKey }: VariablesCardProps) {
   const list = vars ?? []
   const names = list.map((d) => d.name)
   const write = (next: VarDecl[]) => onChange(next.length > 0 ? next : undefined)
@@ -55,9 +57,12 @@ export function VariablesCard({ vars, onChange, scope, entities, disabled }: Var
   const nextSelfSwitch = SELF_SWITCH_NAMES.find((n) => !names.includes(n))
   return (
     <Card
+      collapsible={!!openKey}
+      defaultOpen={!openKey}
+      openKey={openKey}
       title="Variables"
       icon={<Variable />}
-      summary={list.length > 0 ? `${list.length}` : undefined}
+      summary={list.length > 0 ? `${list.length} var${list.length === 1 ? '' : 's'}` : 'none'}
       data-testid="variables-card"
       actions={
         <InfoTip label="About variables">

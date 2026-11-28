@@ -40,12 +40,20 @@ import {
   Image as ImageIcon,
   Layers as LayersIcon,
   Leaf,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Lock,
   Pentagon,
   Pencil,
+  Link2,
+  Package,
+  TriangleAlert,
   Plus,
   Stamp,
   Trash2,
+  Undo2,
+  Unlink,
+  ExternalLink,
   Ungroup,
   Unlock,
   Zap,
@@ -64,6 +72,7 @@ import {
   isBranch,
   isContainer,
   isLayerNode,
+  mapTree,
   walk,
   walkPanel,
   type NodeCategory,
@@ -71,12 +80,13 @@ import {
   type SceneNodeType,
   type WalkEntry,
 } from '../../../../../shared/sceneTree'
-import { entityView, sceneIndex } from '@/lib/sceneIndex'
+import { entityView, sceneIndex, type SceneIndex } from '@/lib/sceneIndex'
 import { SCENE_ROOT_ID, canDrop, countWithin, topLevelIds, type DropWhere, type NewNodeType } from '@/lib/sceneOps'
 import { useEditorClipboard } from '@/store/editorClipboard'
 import { describeBindings } from '@/lib/shortcuts'
 import { useBindings } from '@/store/shortcutStore'
 import { imagePickKey, imagePickName } from '@/lib/graphicAssets'
+import { collapseAll, expandAll, sceneOpenKey, toggleNodeOpen, useSceneOpen } from '@/lib/sceneOpen'
 import { SCENE_ROW_ICONS, setSceneTreeView, toggleSceneTypes, typesInTree, useSceneTreeView, visibleEntries, type SceneRowIcon } from '@/lib/sceneTreeView'
 import {
   DropdownMenu,
@@ -91,10 +101,11 @@ import {
 import { summarizeEntity } from '@/lib/entityVisuals'
 import { openEventEditor } from '@/lib/openEventEditor'
 import { openPicturePicker } from '@/lib/picturePickerEvent'
-import { usePrefabLibrary } from '@/lib/prefabLibrary'
+import { useSceneLibrary } from '@/lib/sceneLibrary'
+import { makeInstanceLocal, revertAllOverrides, setEditable } from '@/lib/instanceEdits'
 import { PrefabMenuItems, type PrefabMenuParts } from '../ui/PrefabMenuItems'
 import type { NodePrefab } from '../../../../../shared/prefabs'
-import { linkedPrefab, openPrefabDialog, PrefabDialogs } from '../dialogs/PrefabDialogs'
+import { linkedPrefab, openPrefabDialog, openScene, PrefabDialogs } from '../dialogs/PrefabDialogs'
 import { usePolygonEdit } from '@/lib/polygonEditStore'
 import { setLookView, useLookView } from '@/lib/look/lookView'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
@@ -107,6 +118,7 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuCheckboxItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuSub,
@@ -143,6 +155,7 @@ const ICONS: Record<string, LucideIcon> = {
   'user-round': UserRound,
   'cable-car': CableCar,
   eye: Eye,
+  package: Package,
 }
 
 export function NodeTypeIcon({ type, className }: { type: SceneNodeType; className?: string }) {
@@ -226,7 +239,7 @@ function zTitle(node: SceneNode, above: number): string {
   return above === 0 ? `z-index: higher draws on top in the game; ${what} at ${own}` : `z-index ${own} + ${above} from the Nodes above: ${what} at ${own + above} in the game`
 }
 
-function rowInfos(entries: readonly WalkEntry[]): RowInfo[] {
+function rowInfos(entries: readonly WalkEntry[], scene: SceneIndex): RowInfo[] {
   // The panel lists a container's children last first: the one listed last is the first child (index 0).
   const lastById = new Map<string, boolean>()
   for (const e of entries) lastById.set(e.node.id, e.index === 0)
@@ -242,6 +255,9 @@ function rowInfos(entries: readonly WalkEntry[]): RowInfo[] {
     pictureGroup: isBranch(node) && node.pickAsOne === true,
     inArea: ancestors[ancestors.length - 1]?.type === 'area',
     zAbove: effectiveZ(undefined, ancestors) ?? 0,
+    instance: scene.instances.get(node.id) ?? (node.type === 'instance' ? node : undefined),
+    owned: scene.owners.has(node.id) && !scene.instances.has(node.id),
+    problem: scene.problems.find((p) => p.nodeId === node.id)?.message,
   }))
 }
 
@@ -299,6 +315,8 @@ interface RowProps {
   drop: DropWhere | null
   /** A collision item is the picked one of its layer. */
   picked: boolean
+  /** The node's children are listed (the panel's view state, not map data). */
+  open: boolean
   handlers: RowHandlers
 }
 
@@ -319,12 +337,19 @@ interface RowHandlers {
 
 const rowStyle = (depth: number): React.CSSProperties => ({ paddingLeft: PAD + depth * INDENT })
 
-const SceneRow = memo(function SceneRow({ info, selected, multi, editing, dragging, drop, picked, handlers }: RowProps) {
-  const { node, depth } = info
+const SceneRow = memo(function SceneRow({ info, selected, multi, editing, dragging, drop, picked, open: openProp, handlers }: RowProps) {
+  const { node, depth, instance } = info
   const container = isContainer(node)
   const hasChildren = container && node.children.length > 0
-  const open = hasChildren && node.collapsed !== true
+  const open = hasChildren && openProp
+  // A node picked anywhere (the map, a new node, undo) is scrolled to when its row mounts or becomes the picked one.
+  const rowRef = React.useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (selected) rowRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [selected])
   const hidden = node.visible === false || info.hiddenAbove
+  // Nodes an instance owns are the scene's (dimmed): editing one records an override on the instance.
+  const owned = info.owned === true
   const locked = node.locked === true
   const kind = NODE_TYPES[node.type]
   const entity = node.type === 'entity' ? (entityView(node) as unknown as EntityData) : null
@@ -335,13 +360,15 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div
+          ref={rowRef}
           className="ed-row group gap-1.5"
           style={rowStyle(depth)}
           data-testid={`scene-row-${node.id}`}
           data-node-type={node.type}
           data-selected={selected || picked ? 'true' : undefined}
           data-multi={multi ? 'true' : undefined}
-          data-dim={hidden || dragging ? 'true' : undefined}
+          data-dim={hidden || dragging || owned ? 'true' : undefined}
+          data-instance={instance ? 'true' : undefined}
           data-drop={drop === 'inside' ? 'true' : undefined}
           draggable={!editing && !info.lockedAbove}
           onClick={(e) => handlers.onClick(e, node)}
@@ -356,7 +383,9 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
             <div className={`pointer-events-none absolute right-0 z-30 h-[2px] rounded-full bg-primary ${drop === 'above' ? '-top-[2px]' : '-bottom-[2px]'}`} style={{ left: PAD + depth * INDENT }} data-testid="drop-line" />
           )}
           <Chevron open={open} show={hasChildren} name={node.name} onToggle={() => handlers.onChevron(node.id)} />
-          {entity || node.type === 'picture' ? (
+          {instance ? (
+            <Package className="size-[var(--icon-size)] shrink-0" style={{ color: NODE_TYPES.instance.accent }} />
+          ) : entity || node.type === 'picture' ? (
             <NodeGlyph node={node} entity={entity ?? undefined} />
           ) : node.type === 'collisionTiles' || node.type === 'collisionShape' ? (
             <CollisionItemIcon item={{ kind: node.type === 'collisionTiles' ? 'tiles' : 'shape', closed: node.type === 'collisionShape' ? node.closed : undefined }} className={info.inArea ? 'text-sky-300' : 'text-red-300'} />
@@ -367,12 +396,27 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
           {editing ? (
             <RenameInput initial={label} label={`${kind.label} name`} onRename={(name) => handlers.onRename(node.id, name)} onClose={handlers.onStopRename} className="h-row-sm border-primary/60" />
           ) : (
-            <span className="ed-row-label" title={label}>
+            <span className={`ed-row-label${owned ? ' italic' : ''}`} title={label}>
               {label}
             </span>
           )}
 
           <div className="ed-row-actions" onDoubleClick={(e) => e.stopPropagation()}>
+            {instance && (
+              <span className="ed-badge" data-tone="count" title={`Instance of the scene "${instance.scene}"${instance.editable ? ' (children editable)' : ''}`} data-testid="instance-link">
+                <Link2 />
+              </span>
+            )}
+            {instance && Object.keys(instance.overrides ?? {}).length > 0 && (
+              <span className="ed-badge" title="Properties changed from the scene (right-click: Revert All Overrides)">
+                changed
+              </span>
+            )}
+            {info.problem && (
+              <span className="ed-badge" data-tone="danger" title={info.problem} data-testid="instance-problem">
+                <TriangleAlert />
+              </span>
+            )}
             {info.ySort === 'inherited' && <YSortBadge inherited />}
             {info.pictureGroup && (
               <span className="ed-badge" title="A click on one of its sprites on the map picks all of them (select this row to pick single ones)" data-testid="pick-as-one">
@@ -461,6 +505,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
 
 const selectMenu = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
+  openKey: sceneOpenKey(c.activeMap),
   mapHasLook: !!c.activeMap?.look,
   openLook: c.openLook,
   setLook: c.setLook,
@@ -475,6 +520,7 @@ const selectMenu = (c: EditorContextValue) => ({
   ungroupNode: c.ungroupNode,
   placeMultiple: c.placeMultiple,
   startPlacement: c.startPlacement,
+  editTree: c.editTree,
   setConfirmDialog: c.setConfirmDialog,
 })
 
@@ -494,7 +540,7 @@ const NOT_OFFERED: readonly SceneNodeType[] = ['objects', 'entity']
  */
 function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { parentPath: readonly SceneNode[]; nodes: readonly SceneNode[]; onPick: (type: SceneNodeType) => void; onPrefab: (prefab: NodePrefab) => void; onManage: () => void }) {
   const bindings = useBindings()
-  const prefabs = usePrefabLibrary().file.prefabs
+  const prefabs = useSceneLibrary().prefabs
   const types = childTypesOf(parentPath).filter((t) => !NOT_OFFERED.includes(t))
   const keyOf: Partial<Record<SceneNodeType, string>> = { tile: describeBindings('layer.new', bindings), group: describeBindings('layer.newFolder', bindings) }
   const categories = (Object.keys(CATEGORY_LABELS) as NodeCategory[]).filter((c) => types.some((t) => NODE_TYPES[t].category === c))
@@ -521,7 +567,7 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
             <ContextMenuSub>
               <ContextMenuSubTrigger data-testid="add-prefab">
                 <Sparkles className="text-amber-400" />
-                Prefab
+                Instance Scene
               </ContextMenuSubTrigger>
               <ContextMenuSubContent className="w-60">
                 <PrefabMenuItems
@@ -531,7 +577,7 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
                   footer={
                     <ContextMenuItem onClick={onManage} data-testid="manage-prefabs">
                       <Pencil />
-                      Manage prefabs…
+                      Scenes…
                     </ContextMenuItem>
                   }
                 />
@@ -567,7 +613,7 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
   const bindings = useBindings()
   const addNode = useAddNode()
   const canPaste = useEditorClipboard((s) => s.content?.kind === 'nodes')
-  const prefabs = usePrefabLibrary().file.prefabs
+  const prefabs = useSceneLibrary().prefabs
   const nodes = ctx.nodes ?? NO_NODES
   const index = sceneIndex(nodes)
   const entry = index.byId.get(id)
@@ -611,8 +657,37 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
     }, 0)
   }
 
+  const instance = index.instances.get(id) ?? (node.type === 'instance' ? node : undefined)
+  const owned = index.owners.has(id) && !instance
+  const newId = () => crypto.randomUUID()
+
   return (
     <>
+      {instance && (
+        <>
+          <ContextMenuItem onClick={() => openScene(instance.scene)} title={`Open the scene "${instance.scene}" in its own tab`} data-testid="open-scene">
+            <ExternalLink />
+            Open Scene
+          </ContextMenuItem>
+          <ContextMenuCheckboxItem checked={instance.editable === true} onCheckedChange={(on) => ctx.editTree((n) => setEditable(n, id, on === true))} data-testid="editable-children">
+            Editable Children
+          </ContextMenuCheckboxItem>
+          <ContextMenuItem onClick={() => ctx.editTree((n) => makeInstanceLocal(n, id, newId))} title="Turn it into plain nodes, with the changes baked in; the scene no longer updates it" data-testid="make-local">
+            <Unlink />
+            Make Local
+          </ContextMenuItem>
+          <ContextMenuItem
+            disabled={Object.keys(instance.overrides ?? {}).length === 0 && Object.keys(instance.added ?? {}).length === 0}
+            onClick={() => ctx.editTree((n) => revertAllOverrides(n, id))}
+            title="Forget every change made to this instance: it looks like the scene again"
+            data-testid="revert-overrides"
+          >
+            <Undo2 />
+            Revert All Overrides
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+        </>
+      )}
       {eventOwner && (
         <ContextMenuItem
           onClick={() => {
@@ -648,7 +723,7 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
         <Edit2 />
         Rename
       </ContextMenuItem>
-      {!item && (
+      {!item && !owned && (
         <>
           <ContextMenuItem onClick={() => ctx.copyNodes(tops)}>
             <Copy />
@@ -673,17 +748,17 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
           )}
         </>
       )}
-      {isBranch(node) && (
+      {isBranch(node) && !instance && (
         <>
           <ContextMenuSeparator />
-          <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'save', nodeId: id }), 0)} title="Save this node and everything inside it as a new prefab to place again" data-testid="save-prefab">
+          <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'save', nodeId: id }), 0)} title="Save this node and everything inside it as a scene file to place again as instances" data-testid="save-prefab">
             <Sparkles className="text-amber-400" />
-            Save as New Prefab…
+            Save Branch as Scene…
           </ContextMenuItem>
           {linked && (
-            <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'update', nodeId: id }), 0)} title={`Replace the prefab "${linked.name}" with this node`} data-testid="update-prefab">
+            <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'update', nodeId: id }), 0)} title={`Replace the scene "${linked.name}" with this node`} data-testid="update-prefab">
               <RefreshCw className="text-amber-400" />
-              Update Prefab &quot;{linked.name}&quot;…
+              Update Scene &quot;{linked.name}&quot;…
             </ContextMenuItem>
           )}
         </>
@@ -703,7 +778,7 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
         </ContextMenuItem>
       )}
       <ContextMenuSeparator />
-      <ContextMenuItem onClick={confirmDelete} destructive>
+      <ContextMenuItem onClick={confirmDelete} destructive disabled={owned} title={owned ? 'Part of the scene: change the scene itself (Open Scene)' : undefined}>
         <Trash2 />
         {tops.length > 1 ? `Delete ${tops.length} nodes` : `Delete ${NODE_TYPES[node.type].label}`}
       </ContextMenuItem>
@@ -728,6 +803,16 @@ function RootMenu() {
           <AddNodeItems parentPath={[]} nodes={nodes} onPick={(type) => addNode.add(type, null)} onPrefab={(p) => addNode.prefab(p, null)} onManage={() => addNode.manage(null)} />
         </ContextMenuSubContent>
       </ContextMenuSub>
+      <ContextMenuSeparator />
+      <ContextMenuItem onClick={() => expandAll(ctx.openKey, nodes)} data-testid="expand-all">
+        <ChevronsUpDown />
+        Expand all
+      </ContextMenuItem>
+      <ContextMenuItem onClick={() => collapseAll(ctx.openKey)} data-testid="collapse-all">
+        <ChevronsDownUp />
+        Collapse all
+      </ContextMenuItem>
+      <ContextMenuSeparator />
       <ContextMenuItem
         disabled={ctx.mapHasLook}
         title={ctx.mapHasLook ? 'The map has a look: select its Look row' : 'Colour grading of the whole map'}
@@ -766,7 +851,7 @@ const selectPanel = (c: EditorContextValue) => ({
   renameNode: c.renameNode,
   toggleNodeVisibility: c.toggleNodeVisibility,
   toggleNodeLock: c.toggleNodeLock,
-  toggleCollapsed: c.toggleCollapsed,
+  openKey: sceneOpenKey(c.activeMap),
   moveNodes: c.moveNodes,
 })
 
@@ -931,11 +1016,15 @@ export function SceneTree() {
 
   const prevRows = React.useRef<RowInfo[]>([])
   const treeView = useSceneTreeView()
+  // An instance with Editable Children shows its scene's nodes under it (they are the expanded tree's, ids `<instance>/<scene node>`).
+  const index = sceneIndex(nodes)
+  const panelNodes = useMemo(() => (index.instances.size === 0 ? nodes : mapTree(nodes, (n) => (n.type === 'instance' && n.editable ? index.expansions.get(n.id) ?? n : n))), [nodes, index])
+  const openIds = useSceneOpen(ctx.openKey)
   const rows = useMemo(
-    () => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(visibleEntries(walkPanel(nodes, { closed: true }), treeView.hidden)))),
-    [nodes, treeView.hidden]
+    () => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(visibleEntries(walkPanel(panelNodes, { open: openIds }), treeView.hidden), index))),
+    [panelNodes, index, treeView.hidden, openIds]
   )
-  const { selectNode, clearSelection, toggleCollapsed, toggleNodeLock, toggleNodeVisibility, renameNode, moveNodes } = ctx
+  const { selectNode, clearSelection, openKey, toggleNodeLock, toggleNodeVisibility, renameNode, moveNodes } = ctx
   const viewRef = React.useRef(view)
   viewRef.current = view
   const nodesRef = React.useRef(nodes)
@@ -968,7 +1057,7 @@ export function SceneTree() {
         if (mode === 'replace' && v.primaryId === node.id && v.ids.length === 1 && (isLayerNode(node) || isBranch(node))) clearSelection()
         else selectNode(node.id, mode)
       },
-      onChevron: toggleCollapsed,
+      onChevron: (id) => toggleNodeOpen(openKey, id),
       onRename: renameNode,
       onStartRename: (id) => setEditingId(id),
       onStopRename: () => setEditingId(null),
@@ -1011,7 +1100,7 @@ export function SceneTree() {
       renderMenu: (id) => <RowMenu id={id} onRename={(rid) => void setTimeout(() => setEditingId(rid), 60)} />,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectNode, clearSelection, toggleCollapsed, renameNode, toggleNodeVisibility, toggleNodeLock, moveNodes]
+    [selectNode, clearSelection, openKey, renameNode, toggleNodeVisibility, toggleNodeLock, moveNodes]
   )
 
   if (!ctx.hasActiveMap) return <div className="ed-empty">Select a map to view its scene</div>
@@ -1074,6 +1163,7 @@ export function SceneTree() {
                 dragging={draggedSet.has(info.node.id)}
                 drop={dropAt?.id === info.node.id ? dropAt.where : null}
                 picked={pickedItem === info.node.id && isCollisionItem(info.node.type)}
+                open={openIds.has(info.node.id)}
                 handlers={handlers}
               />
             ))}

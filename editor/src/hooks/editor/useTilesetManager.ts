@@ -1,11 +1,12 @@
 import { useState, useCallback } from 'react'
+import { usePersistedSet } from '@/lib/openState'
 import { TilesetData } from '@/types/editor'
 
 export function useTilesetManager() {
   const [tilesets, setTilesets] = useState<TilesetData[]>([])
   const [folders, setFolders] = useState<string[]>([])
   const [activeTileset, setActiveTileset] = useState<TilesetData | null>(null)
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set())
+  const [expandedFolders, setExpandedFolders] = usePersistedSet('tree.panel.tilesets')
   const [tilesetDimensions, setTilesetDimensions] = useState<{ width: number; height: number } | null>(null)
   const [hoverTile, setHoverTile] = useState<{ x: number; y: number } | null>(null)
   const [tilesetSelectionStart, setTilesetSelectionStart] = useState<{ x: number; y: number } | null>(null)
@@ -27,7 +28,7 @@ export function useTilesetManager() {
       else next.add(folder)
       return next
     })
-  }, [])
+  }, [setExpandedFolders])
 
   return {
     tilesets,

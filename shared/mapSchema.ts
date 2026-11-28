@@ -13,6 +13,7 @@ import { NODE_TYPES, canHold } from './sceneTree.ts'
 import type { EntityNode, SceneNode, SceneNodeType } from './sceneTree.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
+import { expandTree, type SceneResolver } from './sceneInstance.ts'
 
 /** Mirrors `LayerType` in editor/src/types/editor.ts (checked at compile time by the editor tests). */
 export const LAYER_TYPES = ['tile', 'collision', 'terrain', 'objects', 'encounters', 'image', 'folder'] as const
@@ -109,6 +110,12 @@ function checkFinite(value: unknown, path: string, errors: string[], depth = 0):
 }
 
 export interface ValidateEditorMapOptions {
+  /**
+   * The scenes instances point at. When given, instances are expanded before the nodes are checked (the entities of a scene
+   * are validated like the map's own) and an instance of a missing scene (warning) or of a scene that instances itself
+   * (error) is reported. Without it instances are only checked for their own fields.
+   */
+  scenes?: SceneResolver
   /**
    * Tilesets that exist. When given, every tilesetId used by a tile must be one of their `fileName`s
    * (or `__collision__`), and tile coordinates are bounds-checked against the image size when known.
@@ -340,6 +347,21 @@ function validateShapeNode(node: Rec, label: string, errors: string[], warnings:
   if (node.points.length < minPoints(node.closed !== false)) warnings.push(`${label}: too few points to collide; it is dropped on export`)
 }
 
+/** The scenes' problems of a tree's instances (missing scene, cycle), when a scene list is given; a malformed tree is left to the node checks. */
+function instanceProblemsOf(nodes: SceneNode[], options: ValidateEditorMapOptions, errors: string[], warnings: string[]): SceneNode[] {
+  if (!options.scenes) return nodes
+  try {
+    const expanded = expandTree(nodes, options.scenes)
+    for (const p of expanded.problems) {
+      if (p.code === 'scene-cycle') errors.push(`scene-cycle: ${p.message} (instance ${p.nodeId})`)
+      else warnings.push(`missing-scene: ${p.message} (instance ${p.nodeId}); it is exported as an empty Node`)
+    }
+    return expanded.nodes
+  } catch {
+    return nodes
+  }
+}
+
 /**
  * The `nodes` of a schema 7 map: every node has a unique id, a name and a known type, sits where the placement rules allow
  * (`canHold` in shared/sceneTree.ts) and has the fields of its type in the right shape.
@@ -379,6 +401,11 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
         errors.push(`${label}: a ${type} node cannot sit ${parent ? `in a ${parent.type} node` : 'at the top of the map'}`)
       }
 
+      if (type === 'instance') {
+        if (typeof node.scene !== 'string' || node.scene.length === 0) errors.push(`${label}: scene must be a scene id`)
+        if (node.overrides !== undefined && !isRecord(node.overrides)) errors.push(`${label}: overrides must be an object`)
+        if (node.added !== undefined && !isRecord(node.added)) errors.push(`${label}: added must be an object`)
+      }
       if (type === 'look' && !isRecord(node.look)) errors.push(`${label}: look must be an object`)
       if (type !== 'look' && node.look !== undefined) warnings.push(`${label}: only a TileMap, Sprite, Node takes a look (a Look node inside it); it is dropped on export`)
       if (type === 'animatedSprite' && !isRecord(node.props)) errors.push(`${label}: props must be an object`)
@@ -452,7 +479,8 @@ export function validateEditorMap(data: unknown, options: ValidateEditorMapOptio
   // ── layers ──
   if (Array.isArray(data.nodes)) {
     // A schema 6 tree is checked as the schema 7 tree it loads as (the editor and the exporter both type it first).
-    validateNodes(typedNodes(data.nodes, typeof data.schemaVersion === 'number' ? data.schemaVersion : undefined), cellCtx, options, errors, warnings)
+    const typed = typedNodes(data.nodes, typeof data.schemaVersion === 'number' ? data.schemaVersion : undefined)
+    validateNodes(instanceProblemsOf(typed, options, errors, warnings), cellCtx, options, errors, warnings)
   } else if (!Array.isArray(data.layers)) {
     errors.push('map.layers must be an array')
   } else {

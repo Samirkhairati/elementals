@@ -7,6 +7,10 @@ import { EventComponentEditor, OPEN_EVENT_EDITOR_EVENT } from './EventComponentE
 import { CUSTOM_EDITORS } from '../inspector/customEditors'
 import { EditorProvider, type EditorBaseContextValue } from '../layout/EditorContext'
 import { cmd, state, renderWithEnv, sequentialIds } from './eventTestUtils'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const ids = sequentialIds('n')
 beforeEach(() => ids.start())

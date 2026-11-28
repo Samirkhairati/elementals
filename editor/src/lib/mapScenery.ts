@@ -4,6 +4,7 @@
 // which showed up as a blank preview. Anything that draws a map preview calls this, and LAYER_SCENERY forces a decision
 // for every layer type, so a new type cannot be forgotten silently.
 
+import { expandedNodes } from '@/lib/sceneIndex'
 import type { SpriteAssetInfo } from '../../../shared/engine/types'
 import { TILE_SIZE } from '../../../shared/engine/constants'
 import type { LayerType, MapData } from '@/types/editor'
@@ -58,7 +59,7 @@ export function drawMapScenery(ctx: CanvasRenderingContext2D, map: SceneryMap, o
   const unresolved: ItemPoint[] = []
   const bleed = opts.bleed ?? 0
   // The tree's layers in draw order (layer nodes and runs of sprites), leaving out what a hidden node hides.
-  for (const entry of sceneLayers(map.nodes, { shownOnly: true })) {
+  for (const entry of sceneLayers(expandedNodes(map.nodes), { shownOnly: true })) {
     if (entry.kind === 'sprites') {
       for (const { node: it } of runDrawOrder(entry)) {
         const resolved = opts.assets ? resolveImageItem(it, opts.assets) : null

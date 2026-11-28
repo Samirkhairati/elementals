@@ -11,6 +11,10 @@ import { makeEnv, renderWithEnv } from '@/components/editor/events/eventTestUtil
 import type { DatabaseData } from '@/components/editor/database/useDatabaseData'
 import { CollectionBrowser, CollectionDetail, CollectionToolbar, recordIdFor, recordUsers } from './CollectionTable'
 import { flushPluginProject, getPluginProjectState, loadPluginProject, resetPluginProjectForTests, setRecords } from './pluginProject'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const SPECIES = 'creatures.species'
 

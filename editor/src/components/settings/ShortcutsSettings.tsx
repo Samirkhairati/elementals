@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRememberedPaths } from '@/lib/openState'
 import { ChevronDown, ChevronRight, RotateCcw, X } from 'lucide-react'
 import { ConfirmDialog } from '@/components/editor/dialogs/ConfirmDialog'
 import { InfoTip } from '@/components/editor/ui/controls'
@@ -19,7 +20,8 @@ export function ShortcutsSettings() {
   const mac = isMac()
   const [recording, setRecording] = useState<string | null>(null)
   const [pending, setPending] = useState<Pending | null>(null)
-  const [closed, setClosed] = useState<Set<string>>(new Set())
+  // Groups start closed; the ones opened are remembered.
+  const groupState = useRememberedPaths('settings.shortcuts')
   const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
@@ -95,7 +97,7 @@ export function ShortcutsSettings() {
       )}
 
       {groups.map(group => {
-        const open = !closed.has(group)
+        const open = groupState.isOpen(group)
         const changed = SHORTCUT_ACTIONS.filter(a => a.group === group && a.id in overrides).length
         return (
         <section key={group} className="rounded-lg border bg-card/40">
@@ -104,7 +106,7 @@ export function ShortcutsSettings() {
               type="button"
               aria-expanded={open}
               className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
-              onClick={() => setClosed(s => { const n = new Set(s); if (n.has(group)) n.delete(group); else n.add(group); return n })}
+              onClick={() => groupState.toggle(group)}
             >
               {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
               <span className="flex-1">{group}</span>

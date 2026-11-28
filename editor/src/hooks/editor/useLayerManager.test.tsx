@@ -6,6 +6,7 @@ import { collisionShapeNodes } from '../../../../shared/sceneTree'
 import { createSaveQueue } from '@/lib/saveQueue'
 import { useMapAutosave } from '@/hooks/useMapAutosave'
 import { lockedNode, shown } from '@/lib/sceneIndex'
+import { getOpenIds, sceneOpenKey, toggleNodeOpen } from '@/lib/sceneOpen'
 import { makeGroup, makeLayer, makeMap } from '@/test/helpers'
 import { useSceneHarness } from '@/test/sceneHarness'
 
@@ -171,10 +172,12 @@ describe('useLayerManager on the scene tree (StrictMode)', () => {
     })
 
     it('a layer created inside a group goes in as its top layer, opens the group and is selected', () => {
-      const nodes = held().map((n) => (n.id === 'F' ? ({ ...n, collapsed: true } as SceneNode) : n))
-      const { result } = setup(nodes)
+      const { result } = setup(held())
+      const key = sceneOpenKey(result.current.activeMap)
+      expect(getOpenIds(key).has('F')).toBe(false)
       act(() => result.current.layers.createNode('tile', 'F'))
       const group = result.current.tree.nodes.find((n) => n.id === 'F') as { children: SceneNode[]; collapsed?: boolean }
+      expect(getOpenIds(key).has('F')).toBe(true)
       expect(group.children).toHaveLength(3)
       expect(group.children[2]).toMatchObject({ type: 'tile' })
       expect(group.collapsed).toBeUndefined()
@@ -195,14 +198,16 @@ describe('useLayerManager on the scene tree (StrictMode)', () => {
       expect(result.current.tree.nodes.map((n) => n.id)).toEqual(['c'])
     })
 
-    it('opening or closing a group is saved but is not an undo step', () => {
+    it('opening or closing a group is view state: the map is untouched and it is not an undo step', () => {
       const { result, onCommitHistory } = setup(held())
-      act(() => result.current.layers.toggleCollapsed('F'))
-      expect(result.current.tree.nodes[0]).toMatchObject({ collapsed: true })
-      expect(result.current.activeMap!.nodes[0]).toMatchObject({ collapsed: true })
+      const before = result.current.activeMap!.nodes
+      const key = sceneOpenKey(result.current.activeMap)
+      act(() => toggleNodeOpen(key, 'F'))
+      expect(getOpenIds(key).has('F')).toBe(true)
+      act(() => toggleNodeOpen(key, 'F'))
+      expect(getOpenIds(key).has('F')).toBe(false)
+      expect(result.current.activeMap!.nodes).toBe(before)
       expect(onCommitHistory).not.toHaveBeenCalled()
-      act(() => result.current.layers.toggleCollapsed('F'))
-      expect(result.current.tree.nodes[0]).not.toHaveProperty('collapsed')
     })
 
     it('dragging a layer into a group moves it there; a layer dropped on a leaf lands beside it', () => {

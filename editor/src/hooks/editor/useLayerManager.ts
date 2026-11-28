@@ -14,7 +14,6 @@ import {
   copiesOf,
   deleteNodes,
   duplicateNodes,
-  expandTo,
   groupNodes,
   makeNode,
   newNodeName,
@@ -28,7 +27,6 @@ import {
   addAreaTo,
   translateNodes,
   renameNode,
-  setCollapsed,
   setLocked,
   setVisible,
   setYSort,
@@ -40,7 +38,7 @@ import {
 } from '@/lib/sceneOps'
 import { sceneIndex } from '@/lib/sceneIndex'
 import { NO_SELECTION, pruneSelection, selectNode, type SelectMode } from '@/lib/sceneSelection'
-import { collisionLayerLike, insertNode, isBranch, isContainer, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
+import { collisionLayerLike, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
 import { getCanvasViewRect } from '@/lib/look/lookView'
 import { moveTileGroup, nextTileGroupName } from '../../../../shared/collisionLayers'
 import type { CollisionShape } from '../../../../shared/collisionShapes'
@@ -63,7 +61,7 @@ function newNodeAnchor(parent: SceneNode | undefined): { x: number; y: number } 
 }
 
 export function useLayerManager(tree: SceneTreeApi) {
-  const { commit, commitView, getNodes, getIndex, getGrid, getSelection, setSelection, view, index, select, selectMany } = tree
+  const { commit, reveal, getNodes, getIndex, getGrid, getSelection, setSelection, view, index, select, selectMany } = tree
 
   /** Pinned: a right-drag samples every selected layer (not just the active one) and painting writes back to all of them. */
   const [pinSelection, setPinSelection] = useState(false)
@@ -161,17 +159,6 @@ export function useLayerManager(tree: SceneTreeApi) {
     [commit]
   )
 
-  /** Opening or closing a container in the list is a view change: it is saved with the map but is not an undo step. */
-  const toggleCollapsed = useCallback(
-    (id: string) => {
-      commitView((prev) => {
-        const node = sceneIndex(prev).byId.get(id)?.node
-        return node && isContainer(node) ? setCollapsed(prev, id, node.collapsed !== true) : prev
-      })
-    },
-    [commitView]
-  )
-
   /** Makes a node of `type` (inside `anchorId` when it holds that type, else next to it in the nearest place that does), opens its name for typing and selects it. */
   const createNode = useCallback(
     (type: NewNodeType, anchorId?: string | null) => {
@@ -192,7 +179,7 @@ export function useLayerManager(tree: SceneTreeApi) {
           const result = addNode(prev, made0, anchor)
           if (!result.node) return prev
           made = result.node.id
-          return expandTo(result.nodes, result.node.id)
+          return result.nodes
         },
         () => {
           if (!made) return
@@ -219,7 +206,7 @@ export function useLayerManager(tree: SceneTreeApi) {
           const next = node.type === 'entity' ? addEntity(prev, node, anchor) : addNode(prev, node, anchor).nodes
           if (next === prev) return prev
           made = node.id
-          return expandTo(next, node.id)
+          return next
         },
         () => made && select(made)
       )
@@ -250,6 +237,8 @@ export function useLayerManager(tree: SceneTreeApi) {
   const renameNodeTo = useCallback((id: string, name: string) => commit((prev) => renameNode(prev, id, name)), [commit])
 
   /** A patch of fields (`z`, `look`, ...) applied to a node in one undo step. */
+  /** Any edit of the stored tree in one undo step (what an instance's edits go through too: `routeInstanceEdits`). */
+  const editTree = useCallback((fn: (nodes: SceneNode[]) => SceneNode[]) => commit(fn), [commit])
   const editNode = useCallback((id: string, patch: Record<string, unknown>) => commit((prev) => patchNode(prev, id, patch)), [commit])
 
   /** Puts a node's anchor at (x, y), what is below it moving along unless `carry` is false (its origin moves alone). */
@@ -419,10 +408,12 @@ export function useLayerManager(tree: SceneTreeApi) {
     (ids: readonly string[], targetId: string, where: DropWhere) => {
       commit((prev) => {
         const next = moveNodesTo(prev, ids, targetId, where)
-        return next === prev ? prev : expandTo(next, targetId)
+        return next
       })
+      // A drop into a closed group opens it; one above / below a row opens what hides that row.
+      reveal(targetId, where === 'inside')
     },
-    [commit]
+    [commit, reveal]
   )
 
   const handleCreateLayer = useCallback(() => createNode('tile', null), [createNode])
@@ -463,6 +454,7 @@ export function useLayerManager(tree: SceneTreeApi) {
     selectImage,
     addCollisionTiles,
     editNode,
+    editTree,
     addPlacedNode,
     placeNodeAt,
     translateNodesBy,
@@ -476,7 +468,6 @@ export function useLayerManager(tree: SceneTreeApi) {
     toggleNodeLock,
     setNodeYSort,
     setPickAsOne,
-    toggleCollapsed,
     deleteNodes: deleteNodesById,
     copyNodes,
     pasteNodes,

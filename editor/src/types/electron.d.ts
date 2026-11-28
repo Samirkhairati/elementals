@@ -96,6 +96,11 @@ interface ElectronAPI {
   saveAutoloads: (autoloads: unknown) => Promise<({ success: true; autoloads: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getResources: () => Promise<({ success: true; resources: Record<string, unknown>; warnings: { file: string; error: string }[] }) | IpcFailure>;
   saveResource: (id: string, file: unknown) => Promise<({ success: true; file: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  /** Every project/scenes/**.json: its id (the path without .json) and the raw file. */
+  listScenes: () => Promise<({ success: true; scenes: { id: string; scene: unknown }[]; warnings: { file: string; error: string }[] }) | IpcFailure>;
+  saveScene: (id: string, scene: unknown) => Promise<({ success: true; id: string }) | IpcFailure>;
+  deleteScene: (id: string) => Promise<({ success: true; id: string }) | IpcFailure>;
+  renameScene: (from: string, to: string) => Promise<({ success: true; from: string; to: string }) | IpcFailure>;
   listShaders: () => Promise<({ success: true; shaders: { id: string; source: string }[] }) | IpcFailure>;
   saveShader: (id: string, source: string) => Promise<({ success: true; shader: { id: string; source: string }; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   deleteShader: (id: string) => Promise<({ success: true; id: string }) | IpcFailure>;

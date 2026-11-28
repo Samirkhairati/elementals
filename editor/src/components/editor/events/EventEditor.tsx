@@ -2,6 +2,7 @@
 // It is a pure function of `states`; every edit calls `onChange(newStates)` exactly once.
 
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useRememberedOpen } from '@/lib/openState'
 import { AlertCircle, AlertTriangle, ChevronDown, ChevronRight, MousePointerClick, Redo2, Undo2 } from 'lucide-react'
 import type { EventGraph, EventState } from '../../../../../shared/engine/types'
 import { getCommandDef } from '../../../../../shared/engine/commands'
@@ -72,7 +73,7 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
   const [selectedStateId, setSelectedStateId] = useState<string>(states[0].id)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [rightTab, setRightTab] = useState<'node' | 'problems'>('node')
-  const [settingsOpen, setSettingsOpen] = useState(true)
+  const [settingsOpen, setSettingsOpen] = useRememberedOpen('event.stateSettings')
   const formRef = useRef<HTMLDivElement>(null)
 
   const state = states.find((p) => p.id === selectedStateId) ?? states[0]
@@ -166,7 +167,7 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
         <div className="shrink-0 border-b border-border bg-muted/10">
           <button
             type="button"
-            onClick={() => setSettingsOpen((o) => !o)}
+            onClick={() => setSettingsOpen(!settingsOpen)}
             aria-expanded={settingsOpen}
             className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-accent/40"
           >

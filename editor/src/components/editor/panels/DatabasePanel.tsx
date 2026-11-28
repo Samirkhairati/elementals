@@ -1,13 +1,14 @@
 import { Radio } from '../ui/fields'
 import { NumberField as SharedNumberField } from '../ui/controls'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, ChevronUp, Copy, Pencil, Plus, Search, Trash2, TriangleAlert } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, ChevronUp, Copy, Pencil, Plus, Search, Trash2, TriangleAlert } from 'lucide-react'
 import type { CommonEvent } from '../../../../../shared/engine/common'
 import type { EventGraph, StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
 import { cn } from '@/lib/utils'
 import { countAccess, countEvents, describeRefs, scanCommonEventUsage, scanDatabaseUsage, type UsageMap, type UsageRef } from '@/lib/databaseUsage'
 import { CommonEventDialog } from '../events/CommonEventDialog'
 import { InlineConfirm } from '../ui/InlineConfirm'
+import { useRememberedOpen, useRememberedPaths } from '@/lib/openState'
 
 export interface DatabasePanelProps {
   switches: SwitchDef[]
@@ -174,6 +175,28 @@ interface Row {
   folder?: string
 }
 
+/** The heading of a Database group: a button that opens or closes it (closed until the author opens it, remembered per group). */
+function GroupHeading({ label, count, open, onToggle }: { label: string; count: number; open: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-1 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground">
+      {open ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
+      <h3 className="min-w-0 truncate">
+        {label} <span className="ml-1 rounded bg-muted px-1 font-normal normal-case">{count}</span>
+      </h3>
+    </button>
+  )
+}
+
+/** A folder heading inside a group: closed until opened, remembered per folder. */
+function FolderHeading({ folder, open, onToggle }: { folder: string; open: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full items-center gap-1 text-left text-[10px] font-medium text-muted-foreground hover:text-foreground">
+      {open ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
+      <span className="min-w-0 truncate">{folder}</span>
+    </button>
+  )
+}
+
 interface SectionProps {
   kind: Kind
   title: string
@@ -191,6 +214,8 @@ interface SectionProps {
 function Section({ kind, title, rows, usage, query, onAdd, onRename, onInitial, onFolder, onRemove, emptyText }: SectionProps) {
   const [expanded, setExpanded] = useState<string | null>(null)
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [open, setOpen] = useRememberedOpen(`database.group.${kind}`)
+  const folders = useRememberedPaths(`database.folder.${kind}`)
 
   const nameCounts = useMemo(() => {
     const m = new Map<string, number>()
@@ -202,6 +227,8 @@ function Section({ kind, title, rows, usage, query, onAdd, onRename, onInitial, 
   const visible = q ? rows.filter((r) => r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || (r.folder ?? '').toLowerCase().includes(q)) : rows
   const columns = kind === 'variable' ? 4 : 3
   const noun = kind === 'switch' ? 'switch' : 'variable'
+  // Searching shows every match, whatever is closed.
+  const shown = open || q !== ''
 
   const validateFor = (row: Row) => (name: string): string | null => {
     const n = normalizeName(name)
@@ -213,18 +240,19 @@ function Section({ kind, title, rows, usage, query, onAdd, onRename, onInitial, 
   return (
     <section aria-label={title} data-testid={kind === 'switch' ? 'switches-section' : 'variables-section'}>
       <div className="flex items-center justify-between gap-2 pb-1 pt-3">
-        <h3 className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {title} <span className="ml-1 rounded bg-muted px-1 font-normal normal-case">{rows.length}</span>
-        </h3>
+        <GroupHeading label={title} count={rows.length} open={shown} onToggle={() => setOpen(!open)} />
         <button
           type="button"
-          onClick={onAdd}
+          onClick={() => {
+            setOpen(true)
+            onAdd()
+          }}
           className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[11px] font-medium text-primary-foreground hover:opacity-90"
         >
           <Plus className="h-3 w-3" /> Add {noun}
         </button>
       </div>
-      {rows.length === 0 ? (
+      {!shown ? null : rows.length === 0 ? (
         <p className="rounded border border-dashed border-border/70 px-2 py-3 text-center text-[11px] text-muted-foreground">{emptyText}</p>
       ) : visible.length === 0 ? (
         <p className="px-2 py-2 text-center text-[11px] text-muted-foreground">No {noun} matches “{query}”.</p>
@@ -243,13 +271,13 @@ function Section({ kind, title, rows, usage, query, onAdd, onRename, onInitial, 
               ...(group.folder
                 ? [
                     <tr key={`folder:${group.folder}`} data-folder={group.folder}>
-                      <th colSpan={columns} scope="colgroup" className="px-1 pb-0.5 pt-2 text-left text-[10px] font-medium text-muted-foreground">
-                        {group.folder}
+                      <th colSpan={columns} scope="colgroup" className="px-1 pb-0.5 pt-2 text-left">
+                        <FolderHeading folder={group.folder} open={q !== '' || folders.isOpen(group.folder)} onToggle={() => folders.toggle(group.folder)} />
                       </th>
                     </tr>,
                   ]
                 : []),
-              ...group.rows.map((row) => {
+              ...(group.folder && q === '' && !folders.isOpen(group.folder) ? [] : group.rows).map((row) => {
               const refs = usage[row.id]
               const events = countEvents(refs)
               const duplicate = (nameCounts.get(normalizeName(row.name)) ?? 0) > 1
@@ -370,7 +398,10 @@ interface StagesSectionProps {
 function StagesSection({ stages, usage, query, onAdd, onRename, onRemove, onAddValue, onRenameValue, onRemoveValue, onMoveValue, onInitial, onFolder }: StagesSectionProps) {
   const [expanded, setExpanded] = useState<string | null>(null)
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [open, setOpen] = useRememberedOpen('database.group.stage')
+  const folders = useRememberedPaths('database.folder.stage')
   const q = query.trim().toLowerCase()
+  const shown = open || q !== ''
   const visible = q
     ? stages.filter((st) => st.name.toLowerCase().includes(q) || st.id.toLowerCase().includes(q) || (st.folder ?? '').toLowerCase().includes(q) || st.values.some((v) => v.name.toLowerCase().includes(q)))
     : stages
@@ -378,14 +409,12 @@ function StagesSection({ stages, usage, query, onAdd, onRename, onRemove, onAddV
   return (
     <section aria-label="Stages" data-testid="stages-section">
       <div className="flex items-center justify-between gap-2 pb-1 pt-3">
-        <h3 className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Stages <span className="ml-1 rounded bg-muted px-1 font-normal normal-case">{stages.length}</span>
-        </h3>
-        <button type="button" onClick={onAdd} className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[11px] font-medium text-primary-foreground hover:opacity-90">
+        <GroupHeading label="Stages" count={stages.length} open={shown} onToggle={() => setOpen(!open)} />
+        <button type="button" onClick={() => { setOpen(true); onAdd() }} className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[11px] font-medium text-primary-foreground hover:opacity-90">
           <Plus className="h-3 w-3" /> Add stage
         </button>
       </div>
-      {stages.length === 0 ? (
+      {!shown ? null : stages.length === 0 ? (
         <p className="rounded border border-dashed border-border/70 px-2 py-3 text-center text-[11px] text-muted-foreground">
           No stages yet. A stage is progress through named steps, like a quest: Not started → Accepted → Done. Use it instead of several switches.
         </p>
@@ -395,9 +424,9 @@ function StagesSection({ stages, usage, query, onAdd, onRename, onRemove, onAddV
         <div className="space-y-2">
           {groupByFolder(visible).map((group) => (
             <div key={group.folder} data-folder={group.folder || undefined}>
-              {group.folder && <p className="px-1 pb-0.5 text-[10px] font-medium text-muted-foreground">{group.folder}</p>}
+              {group.folder && <FolderHeading folder={group.folder} open={q !== '' || folders.isOpen(group.folder)} onToggle={() => folders.toggle(group.folder)} />}
               <ul className="space-y-2">
-                {group.rows.map((stage) => {
+                {(group.folder && q === '' && !folders.isOpen(group.folder) ? [] : group.rows).map((stage) => {
                   const refs = usage[stage.id]
                   const events = countEvents(refs)
                   const isConfirming = confirming === stage.id
@@ -660,7 +689,9 @@ function CommonEventsSection({
   onOpen: (id: string) => void
 }) {
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [open, setOpen] = useRememberedOpen('database.group.commonEvent')
   const q = query.trim().toLowerCase()
+  const shown = open || q !== ''
   const visible = q ? events.filter((e) => e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)) : events
   const validateFor = (row: CommonEvent) => (name: string): string | null => {
     const n = normalizeName(name)
@@ -670,14 +701,12 @@ function CommonEventsSection({
   return (
     <section aria-label="Common events" data-testid="common-events-section">
       <div className="flex items-center justify-between gap-2 pb-1 pt-3">
-        <h3 className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Common events <span className="ml-1 rounded bg-muted px-1 font-normal normal-case">{events.length}</span>
-        </h3>
-        <button type="button" onClick={onAdd} className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[11px] font-medium text-primary-foreground hover:opacity-90">
+        <GroupHeading label="Common events" count={events.length} open={shown} onToggle={() => setOpen(!open)} />
+        <button type="button" onClick={() => { setOpen(true); onAdd() }} className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[11px] font-medium text-primary-foreground hover:opacity-90">
           <Plus className="h-3 w-3" /> Add common event
         </button>
       </div>
-      {events.length === 0 ? (
+      {!shown ? null : events.length === 0 ? (
         <p className="rounded border border-dashed border-border/70 px-2 py-3 text-center text-[11px] text-muted-foreground">No common events yet. A common event is a shared graph any event can call, like “Heal the party”.</p>
       ) : visible.length === 0 ? (
         <p className="px-2 py-2 text-center text-[11px] text-muted-foreground">No common event matches “{query}”.</p>

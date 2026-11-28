@@ -79,7 +79,14 @@ interface InstanceOwner {
  */
 function instanceOwner(index: SceneIndex, pictureId: string, picked: readonly string[]): InstanceOwner | null {
   if (picked.includes(pictureId)) return null
-  const root = index.byId.get(pictureId)?.ancestors.find((a) => isBranch(a) && typeof a.prefab === 'string' && a.prefab !== '')
+  // A scene instance with Editable Children off is picked as a whole; with it on its sprites are picked one by one.
+  const instanceId = index.owners.get(pictureId)
+  const instance = instanceId ? index.instances.get(instanceId) : undefined
+  const root = instance
+    ? instance.editable
+      ? undefined
+      : index.byId.get(instance.id)?.node
+    : index.byId.get(pictureId)?.ancestors.find((a) => isBranch(a) && typeof a.prefab === 'string' && a.prefab !== '')
   const at = root ? nodeAnchor(root) : null
   if (!root || !at) return null
   const bodies = walk([root]).filter((e) => e.node.type === 'collision').map((e) => e.node.id)

@@ -12,6 +12,7 @@ import * as pluginStore from './pluginStore.js';
 import * as prefabStore from './prefabStore.js';
 import * as scriptStore from './scriptStore.js';
 import { readScriptMeta } from './scriptMeta.js';
+import * as sceneStore from './sceneStore.js';
 import * as tilesetStore from './tilesetStore.js';
 import * as graphicStore from './graphicStore.js';
 
@@ -235,6 +236,16 @@ export function createProjectChannels(
         return result;
       }),
     'save-resource': async (id: string, file: unknown) => withAssetSync(toResult(() => scriptStore.saveResource(root, id, file))),
+    // ── scenes (project/scenes/**.json: saved node trees, the id is the path; editor-only) ──
+    'list-scenes': () =>
+      toResult(() => {
+        const result = sceneStore.listScenes(path.join(root, sceneStore.SCENES_DIR));
+        for (const w of result.warnings) console.warn(`[scenes] ${w.file}: ${w.error}`);
+        return result;
+      }),
+    'save-scene': (id: string, scene: unknown) => toResult(() => sceneStore.saveScene(path.join(root, sceneStore.SCENES_DIR), id, scene)),
+    'delete-scene': (id: string) => toResult(() => sceneStore.deleteScene(path.join(root, sceneStore.SCENES_DIR), id)),
+    'rename-scene': (from: string, to: string) => toResult(() => sceneStore.renameScene(path.join(root, sceneStore.SCENES_DIR), from, to)),
 
     // ── common events ──
     'get-common-events': () =>

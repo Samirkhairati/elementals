@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Trash2 } from 'lucide-react'
 import { ComponentType, type PropBag } from '@/types/editor'
 import { COMPONENT_REGISTRY, isFieldVisible } from '@/lib/componentRegistry'
@@ -32,6 +32,16 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       return String(props.controller ?? 'none')
     case 'Script':
       return props.script ? String(props.script) : 'no script'
+    case 'Area': {
+      const areas = Array.isArray(props.areas) ? props.areas.length : 0
+      return areas > 0 ? `${areas} area${areas === 1 ? '' : 's'}` : `${props.width ?? 32}×${props.height ?? 32}`
+    }
+    case 'Sight': {
+      const s = normalizeSight(props)
+      return `${s.range} tiles · ${s.spread > 0 ? `cone ${s.spread}°` : s.width > 1 ? `${s.width} wide` : 'beam'}`
+    }
+    case 'Transform':
+      return `x ${props.x ?? 0}, y ${props.y ?? 0}`
     case 'Event': {
       const states = Array.isArray(props.states) ? props.states.length : 0
       return `${states} state${states === 1 ? '' : 's'}`
@@ -42,7 +52,6 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
 }
 
 export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps, entityId = '', components = {}, onRemove }: ComponentCardProps) {
-  const [isExpanded, setIsExpanded] = useState(true)
   // A Sight shows what the game reads: old data (a line / a cone) fills the new fields the way the game takes it.
   const props = type === 'Sight' ? (normalizeSight(saved) as unknown as PropBag) : saved
   const schema = COMPONENT_REGISTRY[type]
@@ -57,8 +66,7 @@ export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps,
   return (
     <Card
       collapsible
-      open={isExpanded}
-      onOpenChange={setIsExpanded}
+      openKey={`props.card.component.${type}`}
       // The Event card stays mounted while collapsed: its dialog opens from window events (double-click on the canvas, "Edit event").
       keepMounted={type === 'Event'}
       accent={accentVar(schema.accent)}

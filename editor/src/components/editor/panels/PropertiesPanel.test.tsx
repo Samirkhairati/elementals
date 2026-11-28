@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tests read nodes of a partial tree */
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { openByDefaultInTests, resetRememberedOpen } from '@/lib/openState'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { PropertiesPanel } from './PropertiesPanel'
 import { renderWithScene } from '@/test/sceneHarness'
@@ -9,6 +10,9 @@ import { createDefaultEventProps } from '../../../../../shared/engine/components
 import { signalNodesOf } from '../../../../../shared/engine/signals'
 import { vi } from 'vitest'
 import * as eventEditor from '@/lib/openEventEditor'
+
+// Cards start closed; most tests here look inside them (the last block checks the real default).
+beforeEach(() => openByDefaultInTests())
 
 /** The panel on a real scene tree, with `select` picking a node as the Scene panel would. */
 function setup(nodes: SceneNode[], selected?: string) {
@@ -241,5 +245,25 @@ describe('PropertiesPanel', () => {
   it('Signals: an entity without an Area or Emit Signal says how to send one', () => {
     setup([elder()], 'e1')
     expect(within(screen.getByTestId('signals-card')).getByText(/Sends no signals/)).toBeInTheDocument()
+  })
+})
+
+describe('PropertiesPanel: cards start closed', () => {
+  beforeEach(() => resetRememberedOpen())
+
+  it('every card is closed with a one-line summary; opening one is remembered for every node', () => {
+    const { select } = setup([elder({ Sight: { range: 4, spread: 89 } }), makeEntity('e2', { name: 'Guard', x: 32, y: 64, components: { Transform: { x: 32, y: 64, depth: 10 } } })], 'e1')
+    const transform = screen.getByRole('button', { name: /Transform/ })
+    expect(transform).toHaveAttribute('aria-expanded', 'false')
+    expect(transform).toHaveTextContent('x 80, y 128')
+    expect(screen.queryByLabelText('Position X')).toBeNull()
+    expect(within(screen.getByTestId('component-card-Sight')).getAllByRole('button', { name: /Sight/ })[0]).toHaveTextContent('4 tiles · cone 89°')
+    expect(screen.getByRole('button', { name: /Signals/ })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: /Variables/ })).toHaveTextContent('none')
+    fireEvent.click(transform)
+    expect(screen.getByLabelText('Position X')).toBeInTheDocument()
+    select('e2')
+    expect(screen.getByLabelText('Position X')).toBeInTheDocument()
+    expect(localStorage.getItem('elementals.open.props.card.Transform')).toBe('1')
   })
 })

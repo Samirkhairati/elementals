@@ -1,7 +1,7 @@
 // The Scene panel's rows: what each row shows besides its node (connector lines, inherited state), and keeping the
 // row objects that did not change so their (memoised) rows skip rendering.
 
-import type { SceneNode } from '../../../../../shared/sceneTree'
+import type { InstanceNode, SceneNode } from '../../../../../shared/sceneTree'
 
 export interface RowInfo {
   node: SceneNode
@@ -23,6 +23,12 @@ export interface RowInfo {
   inArea?: boolean
   /** The z of the Nodes above it, which its own z adds to (schema 9). */
   zAbove?: number
+  /** The row is an instance of a scene. */
+  instance?: InstanceNode
+  /** The row is a node of a scene an instance stands for (dimmed; edits become overrides). */
+  owned?: boolean
+  /** missing-scene / scene-cycle. */
+  problem?: string
 }
 
 /** A row's info is the same as before (the row can skip rendering). Nodes keep their identity while unchanged. */
@@ -37,6 +43,9 @@ function sameRowInfo(a: RowInfo, b: RowInfo): boolean {
     a.pictureGroup === b.pictureGroup &&
     a.inArea === b.inArea &&
     a.zAbove === b.zAbove &&
+    a.instance === b.instance &&
+    a.owned === b.owned &&
+    a.problem === b.problem &&
     a.through.length === b.through.length &&
     a.through.every((t, i) => t === b.through[i])
   )

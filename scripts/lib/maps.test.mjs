@@ -77,6 +77,30 @@ describe('loadTilesets', () => {
   })
 })
 
+describe('checkMaps with scenes', () => {
+  test('an instance is flattened with the scene files beside the maps and the legacy prefabs', () => {
+    const lamp = { id: 'lamp', type: 'entity', name: 'Lamp', x: 0, y: 0, components: { Transform: { x: 0, y: 0, depth: 20 } }, children: [] }
+    const map = sampleEditorMap({ name: 'town' })
+    map.nodes = [...(map.nodes ?? []), { id: 'inst', type: 'instance', name: 'Lamp A', scene: 'props/lamp', x: 64, y: 96 }]
+    const sb = sandbox({ 'town.json': map })
+    writeJson(path.join(sb.root, 'scenes', 'props', 'lamp.json'), { schemaVersion: 12, kind: 'node', root: lamp })
+    const { results } = checkMaps(sb)
+    const town = results.find((r) => r.name === 'town')
+    assert.deepEqual(town.errors, [])
+    assert.deepEqual(town.warnings.filter((w) => w.includes('scene')), [])
+    assert.deepEqual(town.tiled.entities.filter((e) => e.id === 'inst').map((e) => [e.name, e.x, e.y]), [['Lamp A', 64, 96]])
+    assert.equal(JSON.stringify(town.tiled).includes('"instance"'), false)
+  })
+
+  test('an instance of a missing scene warns and exports an empty Node', () => {
+    const map = sampleEditorMap({ name: 'town' })
+    map.nodes = [...(map.nodes ?? []), { id: 'inst', type: 'instance', name: 'Ghost', scene: 'gone' }]
+    const { results } = checkMaps(sandbox({ 'town.json': map }))
+    assert.match(results[0].warnings.join('\n'), /missing-scene/)
+    assert.deepEqual(results[0].errors, [])
+  })
+})
+
 describe('checkMaps statuses', () => {
   test('MISSING_IN_GAME, IN_SYNC, DRIFTED and INVALID', () => {
     const sb = sandbox({

@@ -5,7 +5,7 @@ import { KIND_LABELS, KIND_ORDER, characterKind } from '@/lib/characterEdit'
 import { Badge, EdButton } from '../ui/controls'
 import { CharacterEditor } from './characters/CharacterEditor'
 import { NewCharacterWizard } from './characters/NewCharacterWizard'
-import { CharacterThumb, Tile, TileGroups } from './browse'
+import { CharacterThumb, GroupSection, Tile, TileGroups } from './browse'
 import type { DatabaseData } from './useDatabaseData'
 import { ListRow, ListRows } from './parts'
 import type { TableProps } from './shared'
@@ -25,7 +25,7 @@ export function CharactersBrowser({ data, query, selected, onSelect, mode }: Tab
 
   if (mode === 'tiles') {
     return (
-      <TileGroups groups={groups}>
+      <TileGroups groups={groups} groupKey="characters" forceOpen={q !== ''}>
         {(c) => <Tile key={c.id} selected={selected === c.id} name={c.def.name || c.id} title={`${c.id} · used in ${used[c.id] ?? 0}`} hint={`used ${used[c.id] ?? 0}`} thumb={<CharacterThumb def={c.def} images={images} sizes={sizes} size={56} />} badge={problem(c.id)} onClick={() => onSelect(c.id)} />}
       </TileGroups>
     )
@@ -33,8 +33,7 @@ export function CharactersBrowser({ data, query, selected, onSelect, mode }: Tab
   return (
     <div className="flex flex-col gap-3">
       {groups.map((g) => (
-        <section key={g.folder} aria-label={g.folder}>
-          <div className="ed-section-title mb-1">{g.folder}</div>
+        <GroupSection key={g.folder} groupKey={`characters.${g.folder}`} title={g.folder} count={g.items.length} forceOpen={q !== ''}>
           <ListRows>
             {g.items.map((c) => (
               <li key={c.id}>
@@ -54,7 +53,7 @@ export function CharactersBrowser({ data, query, selected, onSelect, mode }: Tab
               </li>
             ))}
           </ListRows>
-        </section>
+        </GroupSection>
       ))}
     </div>
   )

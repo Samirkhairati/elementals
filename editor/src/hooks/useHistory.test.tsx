@@ -5,7 +5,6 @@ import type { SceneNode } from '../../../shared/sceneTree'
 import type { HistorySnapshot } from '@/lib/history'
 import { makeEntity, makeImageLayer, makeLayer, makeMap, makePicture } from '@/test/helpers'
 import { useSceneHarness } from '@/test/sceneHarness'
-import { carryView } from '@/lib/sceneOps'
 import { useHistory } from './useHistory'
 
 const wrapper = ({ children }: { children: ReactNode }) => <StrictMode>{children}</StrictMode>
@@ -92,7 +91,7 @@ describe('useHistory (StrictMode)', () => {
       )
     }
     const apply = (result: { current: ReturnType<typeof setup>['result']['current'] }) => (s: HistorySnapshot) =>
-      result.current.setActiveMap((m) => (m ? { ...m, nodes: carryView(m.nodes, s.nodes) } : m))
+      result.current.setActiveMap((m) => (m ? { ...m, nodes: s.nodes } : m))
 
     it('undo/redo restore both layers and entities', () => {
       const { result } = setup()
