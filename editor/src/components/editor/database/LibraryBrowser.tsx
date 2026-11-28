@@ -3,6 +3,7 @@
 // decides what that means (and rewrites references).
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRememberedPaths } from '@/lib/openState'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { ChevronDown, ChevronRight, FolderPlus, Pencil, Trash2, X } from 'lucide-react'
 import { canMoveFolder } from '@/lib/assetOps'
@@ -45,6 +46,8 @@ interface Props {
   onDeleteMany?: (selection: LibrarySelection) => void
   /** "picture" / "tileset", for the selection bar. */
   noun?: string
+  /** Where the open folders are remembered (the noun when not given). */
+  treeKey?: string
   /** What to say when there is nothing at all. */
   emptyText: string
   /** Importing: the highlighted folder, and files dragged in from outside. */
@@ -59,11 +62,11 @@ const readDrag = (e: React.DragEvent): DragPayload | null => {
   }
 }
 
-export function LibraryBrowser({ items, folders, query, mode, selected, onSelect, thumb, badge, hint, onMove, folderActions, onDeleteItem, onDeleteMany, noun = 'item', emptyText, library }: Props) {
+export function LibraryBrowser({ items, folders, query, mode, selected, onSelect, thumb, badge, hint, onMove, folderActions, onDeleteItem, onDeleteMany, noun = 'item', treeKey, emptyText, library }: Props) {
   const tree = useMemo(() => buildLibraryTree(items, folders, query), [items, folders, query])
   const searching = query.trim() !== ''
-  // Folders start closed; this holds the ones the user opened.
-  const [opened, setOpened] = useState<Set<string>>(new Set())
+  // Folders start closed; the ones the author opened are remembered per kind of tree (`lib/openState.ts`).
+  const folderState = useRememberedPaths(`tree.${treeKey ?? noun}`)
   // What is being dragged lives in a ref too: dragover must know it at once, and the browser forbids reading
   // dataTransfer there. The state only drives the highlight, and is set after the drag has started (changing the DOM
   // inside dragstart makes Chromium cancel the drag).
@@ -79,13 +82,11 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
   useEffect(() => {
     if (selectedFolder === undefined) return
     const parts = selectedFolder.split('/').filter(Boolean)
-    setOpened((s) => {
-      const add = parts.map((_, i) => parts.slice(0, i + 1).join('/')).filter((p) => !s.has(p))
-      return add.length ? new Set([...s, ...add]) : s
-    })
+    folderState.open(parts.map((_, i) => parts.slice(0, i + 1).join('/')))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedFolder])
-  const toggle = (path: string) => setOpened((s) => { const n = new Set(s); if (n.has(path)) n.delete(path); else n.add(path); return n })
-  const isOpen = (path: string) => searching || opened.has(path)
+  const toggle = folderState.toggle
+  const isOpen = (path: string) => searching || folderState.isOpen(path)
 
   // What is picked, minus whatever has gone since (deleted, moved, filtered away by a rename).
   const known = useMemo(() => {

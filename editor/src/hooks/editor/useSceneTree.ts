@@ -1,10 +1,11 @@
 // The scene tree of the open map and what is selected in it. The tree is the active map's `nodes`: this hook holds no copy
 // of it, it reads the map and writes changes back through the map manager's synchronous setter (so several changes in one
-// tick compose). Every change goes through `commit` (one history step, one save) or `commitView` (a list view change such as
-// opening a group: saved with the map, no history step). The flat views (layers, entities, pictures, lookups by id) are
+// tick compose). Every change goes through `commit` (one history step, one save) or `commitView` (a change that is saved
+// with the map but is no history step, such as a paint stroke in progress). Which nodes are open in the Scene panel is not
+// the map's: it is per-map view state (`lib/sceneOpen.ts`). The flat views (layers, entities, pictures, lookups by id) are
 // `sceneIndex(nodes)`, computed once per tree identity.
 
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import type { MapData } from '@/types/editor'
 import type { SceneNode } from '../../../../shared/sceneTree'
@@ -22,6 +23,7 @@ import {
   type SelectMode,
   type SelectionView,
 } from '@/lib/sceneSelection'
+import { getOpenIds, revealNode, sceneOpenKey, useSceneOpen } from '@/lib/sceneOpen'
 import { useSyncedState } from '@/hooks/useSyncedState'
 
 const NO_NODES: SceneNode[] = []
@@ -60,7 +62,7 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
     [getNodes, setActiveMap, onCommitHistory]
   )
 
-  /** A change that is saved with the map but is not an undo step (opening and closing groups in the list). */
+  /** A change that is saved with the map but is not an undo step (a stroke in progress). */
   const commitView = useCallback(
     (updater: (prev: SceneNode[]) => SceneNode[]) => {
       const prev = getNodes()
@@ -85,17 +87,22 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
   }, [selection, index])
 
   /** The ids of the rows the panel lists, top to bottom (closed groups hide theirs): the order a shift-click range runs in. */
-  const rows = useMemo(() => walkPanel(nodes, { closed: true }).map((e) => e.node.id), [nodes])
+  const openKey = sceneOpenKey(activeMap)
+  const openIds = useSceneOpen(openKey)
+  const rows = useMemo(() => walkPanel(nodes, { open: openIds }).map((e) => e.node.id), [nodes, openIds])
+
+  /** Opens what hides `id` in the Scene panel (and `id` itself with `self`: a node that was dropped into a closed group). */
+  const reveal = useCallback((id: string, self = false) => revealNode(openKey, getNodes(), id, self), [openKey, getNodes])
 
   /** A click on a node: only it, added or removed (`toggle`), or the range to it (`range`). */
   const select = useCallback(
     (id: string, mode: SelectMode = 'replace') => {
       const tree = getNodes()
       const idx = sceneIndex(tree)
-      const rowIds = mode === 'range' ? walkPanel(tree, { closed: true }).map((e) => e.node.id) : []
+      const rowIds = mode === 'range' ? walkPanel(tree, { open: getOpenIds(openKey) }).map((e) => e.node.id) : []
       setSelection((sel) => selectNode(sel, idx, id, mode, rowIds))
     },
-    [getNodes, setSelection]
+    [getNodes, setSelection, openKey]
   )
 
   /** Exactly these nodes are selected. */
@@ -105,6 +112,12 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
     },
     [getIndex, setSelection]
   )
+
+  // Whatever selects a node (a click on the map, the list, a new node, undo) opens what hides its row.
+  useEffect(() => {
+    if (view.primaryId) revealNode(openKey, getNodes(), view.primaryId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, openKey])
 
   const clearSelection = useCallback(() => setSelection((sel) => clearSel(sel)), [setSelection])
 
@@ -138,6 +151,8 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
     getIndex,
     commit,
     commitView,
+    reveal,
+    openKey,
     selection,
     getSelection,
     setSelection,

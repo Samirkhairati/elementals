@@ -6,6 +6,7 @@ import type { MapData } from '@/types/editor'
 import type { EditorContextValue } from '@/components/editor/layout/EditorContext'
 import { walk, type TileLayerNode } from '../../../shared/sceneTree'
 import { sceneIndex } from '@/lib/sceneIndex'
+import { sceneOpenKey, toggleNodeOpen } from '@/lib/sceneOpen'
 import { installElectronAPI, makeLayer, makeMap, uninstallElectronAPI } from '@/test/helpers'
 
 // Dockview needs real layout; replace the shell with a probe that exposes the real context.
@@ -139,15 +140,18 @@ describe('EditorPage wiring', () => {
     expect(walk(payload.nodes).filter((e) => e.node.type === 'objects' || e.node.type === 'tile')).toHaveLength(2)
   })
 
-  it('opening or closing a group is saved but is not an undo step', async () => {
+  it('opening or closing a group is view state: no history step, no save, the map is untouched', async () => {
     await mount()
     act(() => ctx.createNode('group', null))
+    await waitFor(() => expect(saveMap).toHaveBeenCalledTimes(1), { timeout: 1500 })
     const group = ctx.activeMap!.nodes.find(n => n.type === 'group')!
     const steps = ctx.historyLength
-    act(() => ctx.toggleCollapsed(group.id))
+    const nodes = ctx.activeMap!.nodes
+    act(() => toggleNodeOpen(sceneOpenKey(ctx.activeMap), group.id))
     expect(ctx.historyLength).toBe(steps)
-    await waitFor(() => expect(saveMap).toHaveBeenCalledTimes(1), { timeout: 1500 })
-    expect((saveMap.mock.calls[0][2] as MapData).nodes.find(n => n.type === 'group')).toMatchObject({ name: 'Node', collapsed: true })
+    expect(ctx.activeMap!.nodes).toBe(nodes)
+    await sleep(SAVE_DELAY + 100)
+    expect(saveMap).toHaveBeenCalledTimes(1)
   })
 
   it('moving an entity into a group and undoing it', async () => {

@@ -96,7 +96,6 @@ export interface EditorBaseContextValue
       | 'toggleNodeLock'
       | 'setNodeYSort'
       | 'setPickAsOne'
-      | 'toggleCollapsed'
       | 'deleteNodes'
       | 'copyNodes'
       | 'pasteNodes'

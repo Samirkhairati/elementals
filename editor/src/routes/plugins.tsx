@@ -114,7 +114,7 @@ function PluginCard({ manifest: m, on, settings, blockedBy, onToggle }: { manife
       </ul>
       {on && m.settings?.length ? (
         <div className="mt-3">
-          <Section title="Settings">
+          <Section openKey={`plugins.settings.${m.id}`} title="Settings">
             <div className="space-y-1">
               {m.settings.map((field) => (
                 <SettingRow key={field.key} field={field} value={settings[field.key] ?? field.default} onChange={(value) => setPluginSetting(m.id, field.key, value)} />

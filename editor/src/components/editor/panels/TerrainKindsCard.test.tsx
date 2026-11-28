@@ -1,8 +1,12 @@
 import React from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { TerrainKindsCard } from './TerrainKindsCard'
 import type { TerrainNode } from '../../../../../shared/sceneTree'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const node: TerrainNode = {
   id: 't',

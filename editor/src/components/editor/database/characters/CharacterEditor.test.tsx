@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { entitiesOfMap } from '../../../../../../shared/sceneTreeMigrate'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
@@ -7,6 +7,10 @@ import { validateCharacter } from '../../../../../../shared/engine/characters'
 import { newCharacter, newGifCharacter } from '@/lib/characterEdit'
 import { chooseOption, installElectronAPI, uninstallElectronAPI } from '@/test/helpers'
 import { DatabasePage } from '../DatabasePage'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 const SIZE = { width: 128, height: 192 }

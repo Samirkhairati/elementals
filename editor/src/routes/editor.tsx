@@ -38,7 +38,7 @@ import { selectedSubject } from '@/lib/look/lookEdit'
 import { lookNodeOf } from '../../../shared/sceneTree'
 import { placePrefab } from '../../../shared/prefabs'
 import { setMapLook, setNodeLook } from '@/lib/look/lookSubjects'
-import { carryView, countWithin, topLevelIds, type NewNodeType } from '@/lib/sceneOps'
+import { countWithin, topLevelIds, type NewNodeType } from '@/lib/sceneOps'
 import { sceneIndex, pictureLocked } from '@/lib/sceneIndex'
 import { NO_SELECTION, selectNode as selectNodeOf, type SelectMode } from '@/lib/sceneSelection'
 
@@ -210,7 +210,7 @@ export function EditorPage() {
   const applySnapshot = useStableCallback((snapshot: HistorySnapshot) => {
     mapManager.setActiveMap(m => {
       if (!m) return m
-      const next = { ...m, nodes: carryView(m.nodes, snapshot.nodes), ...snapshot.size }
+      const next = { ...m, nodes: snapshot.nodes, ...snapshot.size }
       if (snapshot.look === undefined) return next
       const { look: _old, ...rest } = next
       return snapshot.look ? { ...rest, look: snapshot.look } : rest
@@ -509,7 +509,6 @@ export function EditorPage() {
     toggleNodeLock: layerManager.toggleNodeLock,
     setNodeYSort: layerManager.setNodeYSort,
     setPickAsOne: layerManager.setPickAsOne,
-    toggleCollapsed: layerManager.toggleCollapsed,
     deleteNodes: layerManager.deleteNodes,
     requestDeleteNodes,
     copyNodes: layerManager.copyNodes,

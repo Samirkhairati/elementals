@@ -5,6 +5,7 @@ import { makeEntity, makeGroup, makeMap } from '@/test/helpers'
 import { renderWithScene } from '@/test/sceneHarness'
 import type { SceneNode } from '../../../../../shared/sceneTree'
 import { getSceneTreeView, resetSceneTreeView, setSceneTreeView } from '@/lib/sceneTreeView'
+import { expandAll, sceneOpenKey } from '@/lib/sceneOpen'
 import { SceneTree } from './SceneTree'
 
 afterEach(() => resetSceneTreeView())
@@ -14,7 +15,9 @@ const town = (): SceneNode[] => [
 ]
 
 function setup(nodes: SceneNode[] = town()) {
-  return renderWithScene(<SceneTree />, makeMap({ nodes }), { extra: { spriteAssets: { 'characters/elder': { id: 'characters/elder' } } } as any })
+  const map = makeMap({ nodes })
+  expandAll(sceneOpenKey(map), nodes)
+  return renderWithScene(<SceneTree />, map, { extra: { spriteAssets: { 'characters/elder': { id: 'characters/elder' } } } as any })
 }
 
 const typesShown = () => screen.getAllByTestId(/^scene-row-/).map((r) => r.dataset.nodeType)

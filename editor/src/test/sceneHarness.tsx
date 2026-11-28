@@ -63,7 +63,6 @@ export function sceneContext(h: ReturnType<typeof useSceneHarness>): Partial<Edi
     toggleNodeLock: l.toggleNodeLock,
     setNodeYSort: l.setNodeYSort,
     setPickAsOne: l.setPickAsOne,
-    toggleCollapsed: l.toggleCollapsed,
     deleteNodes: l.deleteNodes,
     requestDeleteNodes: l.deleteNodes,
     copyNodes: l.copyNodes,

@@ -1,7 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it } from 'vitest'
 import { ShortcutsSettings } from './ShortcutsSettings'
 import { useShortcutStore } from '@/store/shortcutStore'
+import { openByDefaultInTests } from '@/lib/openState'
+
+// Cards, folders and groups start closed; these tests look inside them.
+beforeEach(() => openByDefaultInTests())
 
 afterEach(() => useShortcutStore.getState().resetAll())
 

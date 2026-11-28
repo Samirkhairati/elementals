@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import { ChevronDown, ChevronRight, Eye, EyeOff, Info, Magnet, Maximize, Minus, Plus, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useDismiss } from '@/hooks/useDismiss'
+import { useRememberedOpen } from '@/lib/openState'
 import { MAX_ZOOM, MIN_ZOOM, sliderToZoom, zoomLabel, zoomToSlider } from '@/lib/zoom'
 import { startFrameLoop } from '@/lib/frameLoop'
 
@@ -568,7 +569,10 @@ interface CardProps {
   /** Collapsible when given: controlled by `open` + `onOpenChange`, or uncontrolled from `defaultOpen`. */
   collapsible?: boolean
   open?: boolean
+  /** Closed unless given. */
   defaultOpen?: boolean
+  /** Remembers what the author opened under this key (`lib/openState.ts`), shared by every card with the same key. */
+  openKey?: string
   onOpenChange?: (open: boolean) => void
   /** Hide the body while closed instead of unmounting it (it holds state or listeners that must live on). */
   keepMounted?: boolean
@@ -581,8 +585,8 @@ interface CardProps {
 }
 
 /** The one card of the editor: accent-striped head (title, icon, summary, actions), then a padded body. */
-export function Card({ title, caps, icon, accent, summary, info, infoLabel, actions, collapsible, open: openProp, defaultOpen = true, onOpenChange, keepMounted, dim, className, bodyClassName, children, ...rest }: CardProps) {
-  const [own, setOwn] = useState(defaultOpen)
+export function Card({ title, caps, icon, accent, summary, info, infoLabel, actions, collapsible, open: openProp, defaultOpen = false, openKey, onOpenChange, keepMounted, dim, className, bodyClassName, children, ...rest }: CardProps) {
+  const [own, setOwn] = useRememberedOpen(openKey ?? null, defaultOpen)
   const open = !collapsible || (openProp ?? own)
   const toggle = () => {
     setOwn(!open)
@@ -625,9 +629,9 @@ function CardTitle({ title, caps, icon, summary }: { title: React.ReactNode; cap
 }
 
 /** Collapsible card that shows a one-line summary while closed. */
-export function Section({ title, summary, info, defaultOpen = true, children }: { title: React.ReactNode; summary?: React.ReactNode; info?: React.ReactNode; defaultOpen?: boolean; children: React.ReactNode }) {
+export function Section({ title, summary, info, defaultOpen = false, openKey, children }: { title: React.ReactNode; summary?: React.ReactNode; info?: React.ReactNode; defaultOpen?: boolean; openKey?: string; children: React.ReactNode }) {
   return (
-    <Card collapsible defaultOpen={defaultOpen} title={title} summary={summary} info={info}>
+    <Card collapsible defaultOpen={defaultOpen} openKey={openKey} title={title} summary={summary} info={info}>
       {children}
     </Card>
   )

@@ -1,10 +1,16 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach } from 'vitest'
 import { cleanup } from '@testing-library/react'
+import { resetRememberedOpen } from '@/lib/openState'
+import { resetSceneOpen } from '@/lib/sceneOpen'
 
 // Globals are not enabled, so RTL cannot auto-register cleanup.
 afterEach(() => {
   cleanup()
+  // What the author opened (cards, folders, scene nodes) is remembered in localStorage and memory: every test starts closed.
+  globalThis.localStorage?.clear()
+  resetRememberedOpen()
+  resetSceneOpen()
 })
 
 // React Flow (the event graph canvas) measures nodes with ResizeObserver and reads the viewport transform
