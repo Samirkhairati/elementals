@@ -1,0 +1,326 @@
+// The types of the script SDK (docs/scenes-and-scripting-plan.md "Phase 4"): what a script file defines (`ScriptDef`), what
+// `this` is inside it (`ScriptThis`), and the two interfaces the game implements for it (`NodeRef`, `GameApi`).
+// Pure: only `import type`, no enums, namespaces or parameter properties (Node strips the types of these files).
+
+import type { FieldDef, Facing } from '../engine/types.ts';
+
+export type { FieldDef, Facing };
+
+/** A tile of the map. */
+export interface TileRef {
+  col: number;
+  row: number;
+}
+
+/** A point in map pixels (an anchor: the bottom-centre of whatever stands on the tile). */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** What a variable holds. */
+export type ScriptVarValue = boolean | number | string;
+
+/** Variables of a node, the map or the game by name: read and write them like fields (`node.vars.opened = true`). */
+export type VarsApi = Record<string, ScriptVarValue | undefined>;
+
+// ── exported properties ─────────────────────────────────────────────────────────────────────────
+
+/** The kinds of exported property; the editor shows a field of that kind, the script reads the value in `this.props`. */
+export type PropKind = 'number' | 'text' | 'bool' | 'select' | 'node' | 'tile' | 'group' | 'facing' | 'color';
+
+/** One exported property: its kind, default and the settings of its field. `T` is what `this.props.<name>` is. */
+export interface PropDef<T = unknown, K extends PropKind = PropKind> {
+  readonly kind: K;
+  readonly default: T;
+  /** Shown in the (i) of the field. */
+  readonly info?: string;
+  readonly label?: string;
+  readonly min?: number;
+  readonly max?: number;
+  readonly step?: number;
+  readonly options?: readonly string[];
+  /** Type-level only: the value's type (never set). */
+  readonly __value?: T;
+}
+
+export interface PropOptions {
+  info?: string;
+  label?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+}
+
+export type PropDefs = Record<string, PropDef>;
+
+/** What `this.props` holds, from the property definitions: a node property is a NodeRef (null when it names nothing). */
+export type PropValues<P extends PropDefs> = {
+  readonly [K in keyof P]: P[K] extends PropDef<infer V, infer Kind> ? (Kind extends 'node' ? NodeRef | null : V) : never;
+};
+
+// ── NodeRef and the game API (implemented by the game, game/src/scripting) ──────────────────────
+
+export interface MoveOutcome {
+  /** Every step was taken (a step something blocked is skipped, not a failure). */
+  completed: boolean;
+  /** Steps that could not be taken. */
+  blocked: number;
+}
+
+export interface TweenProps {
+  /** Anchor position in map pixels. */
+  x?: number;
+  y?: number;
+  /** Sprite opacity 0..1. */
+  alpha?: number;
+  /** Sprite scale. */
+  scale?: number;
+  /** Sprite angle, degrees. */
+  angle?: number;
+}
+
+export type Ease = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut';
+
+export interface SignalSender {
+  node: NodeRef;
+  /** Who made it send it: the body that stepped into an Area, ... */
+  cause: NodeRef | null;
+}
+
+/** A node of the running map, over the game's entities. Operations on a node that is gone do nothing. */
+export interface NodeRef {
+  /** Editor id of the node. */
+  readonly id: string;
+  readonly name: string;
+  /** False once the node was removed (map change). */
+  readonly alive: boolean;
+  /** Anchor in map pixels. */
+  readonly position: Point;
+  readonly tile: TileRef;
+  facing: Facing;
+  visible: boolean;
+  readonly groups: readonly string[];
+  isInGroup(group: string): boolean;
+  readonly parent: NodeRef | null;
+  readonly children: NodeRef[];
+  /** A node by path of names: `'Lamp'` (a child), `'../Door'` (a sibling), `'Lamp/Light'`, `'/Name'` (anywhere on the map). */
+  getNode(path: string): NodeRef | null;
+  /** The node's variables (the declared ones and any other name). */
+  readonly vars: VarsApi;
+  /** Sets the position at once (a tile, or pixels). */
+  teleport(to: TileRef | Point): void;
+  /** Plays an animation clip of its character; resolves when a clip that does not loop ended. */
+  play(clip: string): Promise<void>;
+  /** Walks `steps` tiles with a Move Route (collision applies). */
+  move(direction: Facing, steps?: number): Promise<MoveOutcome>;
+  /** Walks to a tile (around what is in the way; a platform goes straight). */
+  moveTo(tile: TileRef): Promise<MoveOutcome>;
+  /** Slides numbers to new values over `ms` of game time. */
+  tween(props: TweenProps, ms: number, ease?: Ease): Promise<void>;
+  /** Shows text in the dialogue box (the node's name as speaker); resolves when dismissed. Input is locked meanwhile. */
+  say(text: string): Promise<void>;
+  /** Shows the question and a menu; resolves with the index chosen (-1 when cancelled). */
+  ask(question: string, options: readonly string[]): Promise<number>;
+  /** Sends a signal from this node (states listening to it start, `connect` listeners run). */
+  emit(signal: string): void;
+  /** Runs `fn` when `from` (default: this node; a node or its id) sends the signal. Returns the way to disconnect. */
+  connect(signal: string, fn: (sender: SignalSender) => void): () => void;
+  connect(signal: string, from: NodeRef | string | null, fn: (sender: SignalSender) => void): () => void;
+  /** Starts the node's event graph (the active state, or the state named so; its first event node). Resolves with whether it ran. */
+  runEvent(stateName?: string): Promise<boolean>;
+  /** Calls a method of the script on this node. Resolves with its result (undefined when there is none). */
+  call(method: string, ...args: unknown[]): Promise<unknown>;
+  /** Lets this node also walk on tiles of these terrain kinds although the map blocks them (null: no more). */
+  walkOn(kinds: readonly string[] | null): void;
+  wait(ms: number): Promise<void>;
+}
+
+export interface ResourceRecord {
+  id: string;
+  name: string;
+  [field: string]: unknown;
+}
+
+/** An autoload as other scripts see it: its state, and its methods as functions. */
+export interface AutoloadHandle {
+  readonly state: Record<string, unknown>;
+  readonly [method: string]: unknown;
+}
+
+export interface FireOptions {
+  /** Only this node's event nodes (default: every node's). */
+  entity?: NodeRef;
+  /** Who caused it: the command target Other. */
+  other?: NodeRef;
+}
+
+export interface GameApi {
+  readonly player: NodeRef | null;
+  /** A node of the map by editor id or name. */
+  find(nameOrId: string): NodeRef | null;
+  /** Every node of the map in the group. */
+  group(name: string): NodeRef[];
+  /** The game's variables by name (switches, numbers, stages, texts). */
+  readonly vars: VarsApi;
+  readonly map: {
+    readonly id: string;
+    readonly vars: VarsApi;
+    /** Goes to another map (or moves the player on this one). */
+    change(id: string, tile?: TileRef, facing?: Facing): Promise<void>;
+  };
+  readonly input: {
+    /** Runs `fn` when the player presses the key (not while input is locked). Returns the way to stop. */
+    on(key: 'action' | 'cancel', fn: () => void): () => void;
+    readonly locked: boolean;
+  };
+  /** The records of a resource table. */
+  resources(id: string): readonly ResourceRecord[];
+  autoload(name: string): AutoloadHandle | null;
+  /** The kind of ground of a tile (the map's Terrain kinds, '' = none). */
+  terrainAt(col: number, row: number): string;
+  wait(ms: number): Promise<void>;
+  /** Event states are picked again on the next frame (call it when something a script condition reads changed). */
+  refreshStates(): void;
+  /** Starts the event nodes this script defines (`events`, by name) in the active states. Returns how many started. */
+  fire(event: string, options?: FireOptions): number;
+}
+
+// ── the script ──────────────────────────────────────────────────────────────────────────────────
+
+/** `this` inside a lifecycle method, a method, a command, a condition. */
+export interface ScriptThis<P extends PropDefs = PropDefs, S extends object = Record<string, never>> {
+  /** The node the script is attached to (a stand-in without a place for an autoload). */
+  readonly node: NodeRef;
+  /** The exported properties with the node's values. */
+  readonly props: PropValues<P>;
+  /** The script's own storage (what `state()` returned); it survives a hot reload. */
+  state: S;
+  readonly game: GameApi;
+}
+
+/** What a script command, condition or event node gets besides its params. */
+export interface ScriptCallContext {
+  /** The node whose event graph runs the command. */
+  readonly self: NodeRef;
+  /** Whoever started the run (who entered, interacted, bumped ...); null when nobody did. */
+  readonly other: NodeRef | null;
+  readonly game: GameApi;
+}
+
+export type ScriptMethods = Record<string, (...args: never[]) => unknown>;
+
+/** A graph node a script adds: an action. `run` may wait (return a promise). `T` is the script's `this`. */
+export interface ScriptCommandDef<T = unknown> {
+  label: string;
+  description?: string;
+  icon?: string;
+  params?: FieldDef[];
+  run(this: T, params: Record<string, unknown>, ctx: ScriptCallContext): void | Promise<void>;
+}
+
+/** A condition a script adds (for states and the Conditional Branch). */
+export interface ScriptConditionDef<T = unknown> {
+  label: string;
+  description?: string;
+  params?: FieldDef[];
+  test(this: T, params: Record<string, unknown>, ctx: ScriptCallContext): boolean;
+}
+
+/** An event node ("When ...") a script adds: the script starts it with `this.game.fire('<name>')`. */
+export interface ScriptEventDef {
+  label: string;
+  description?: string;
+  icon?: string;
+  params?: FieldDef[];
+}
+
+/** A table of typed records (shown on the Database page, stored in `project/resources/<id>.json`). */
+export interface ResourceDef {
+  readonly kind: 'resource';
+  /** `<namespace>.<name>`, lower-case (`demo.quests`). */
+  id: string;
+  /** Plural, as the table is named. */
+  label: string;
+  /** One record (default: the label). */
+  singular?: string;
+  /** Lucide icon name in PascalCase. */
+  icon?: string;
+  /** Shown in the (i) of the table. */
+  info?: string;
+  /** The fields of a record besides `id`, `name` and `folder`. */
+  fields: FieldDef[];
+  /** Values a new record starts with. */
+  defaults: Record<string, unknown>;
+}
+
+export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?: Record<string, unknown> };
+
+export interface ScriptDef<P extends PropDefs = PropDefs, S extends object = object, M extends ScriptMethods = ScriptMethods> {
+  readonly kind?: 'script';
+  props?: P;
+  /** The signals this script sends (shown in the editor's Signals card). */
+  signals?: readonly string[];
+  /** The initial storage of an instance (`this.state`). */
+  state?: () => S;
+  /** `process` also runs while a cutscene runs or input is locked (default: it does not). */
+  processAlways?: boolean;
+  /** The node entered the tree: its entity exists; the others of the map may not yet. */
+  enterTree?(): void;
+  /** Every node of the map exists. May wait. */
+  ready?(): void | Promise<void>;
+  /** Every frame (dt in ms) while the game runs: not while a cutscene runs or input is locked, unless `processAlways`. */
+  process?(dt: number): void;
+  exitTree?(): void;
+  /** The code was replaced while the game runs (hot reload): the instance kept its `state`. */
+  reloaded?(): void;
+  /** Called from graphs (Call Script), other scripts (`node.call`, `game.autoload`) and this script. */
+  methods?: M;
+  /** Graph actions `script.<id>.<name>`. */
+  commands?: Record<string, ScriptCommandDef<ScriptThis<P, S> & M>>;
+  conditions?: Record<string, ScriptConditionDef<ScriptThis<P, S> & M>>;
+  events?: Record<string, ScriptEventDef>;
+  /** Resource tables this script declares (it may also export them: `export const quests = defineResource(...)`). */
+  resources?: readonly ResourceDef[];
+}
+
+// ── metadata (JSON-safe, for the editor) ────────────────────────────────────────────────────────
+
+export interface PropMeta {
+  name: string;
+  kind: PropKind;
+  default: unknown;
+  info?: string;
+  label?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: string[];
+}
+
+export interface MethodMeta {
+  name: string;
+  /** Parameter names as written. */
+  params: string[];
+}
+
+export interface GraphNodeMeta {
+  name: string;
+  label: string;
+  description: string;
+  icon?: string;
+  params: FieldDef[];
+}
+
+export interface ScriptMeta {
+  /** Whether the file's default export is a script (a file may only declare resources). */
+  script: boolean;
+  props: PropMeta[];
+  signals: string[];
+  methods: MethodMeta[];
+  commands: GraphNodeMeta[];
+  conditions: GraphNodeMeta[];
+  events: GraphNodeMeta[];
+  resources: ResourceDef[];
+  processAlways: boolean;
+}

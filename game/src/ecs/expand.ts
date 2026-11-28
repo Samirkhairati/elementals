@@ -24,6 +24,7 @@ import { PlatformComponent } from "./components/PlatformComponent";
 import { GroupsComponent } from "./components/GroupsComponent";
 import { EntityInfoComponent } from "./components/EntityInfoComponent";
 import { EventComponent } from "./components/EventComponent";
+import { ScriptComponent } from "./components/ScriptComponent";
 import { isOffGrid } from "@shared/engine/placement.ts";
 
 export interface ExpandContext {
@@ -77,6 +78,7 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
  *  - Movement  -> GridMovement (+ FreeMovement + PlayerControl for `player`, + AIWander / AIPatrol / AIFollow, + Platform)
  *  - Sight     -> SightComponent (the TriggerSystem sends spotted / lost)
  *  - Event     -> EventComponent (states; the state selector applies state overrides later)
+ *  - Script    -> ScriptComponent (the ScriptSystem runs the project script on it)
  *  - `groups`  -> GroupsComponent
  *  - `parent`  -> ParentComponent (it moves, turns and hides with the entity it sits in)
  *
@@ -137,6 +139,11 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
   if (components.Event !== undefined) {
     const event = normalizeProps("Event", components.Event);
     out.push(new EventComponent(event.states, spriteProps, baseSolid));
+  }
+
+  if (components.Script !== undefined) {
+    const script = normalizeProps("Script", components.Script);
+    if (script.script !== "") out.push(new ScriptComponent(script.script, script.props));
   }
 
   const groups = Array.isArray(entity.groups) ? entity.groups.filter((g): g is string => typeof g === "string") : [];

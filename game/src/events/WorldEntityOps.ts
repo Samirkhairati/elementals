@@ -25,6 +25,7 @@ import type { EntityOps, PlayAnimationOptions, RouteOutcome } from "./types";
 import { stepAllowed, tileOfAnchor, type StepQuery } from "@/ecs/systems/AIPathSystem";
 import { findPath, gridDistance } from "@/ai/gridPath";
 import { EmoteComponent } from "@/ecs/components/EmoteComponent";
+import { PlatformComponent } from "@/ecs/components/PlatformComponent";
 
 function tintToHex(tint: number | undefined): string {
   return tint === undefined ? "" : `#${(tint & 0xffffff).toString(16).padStart(6, "0")}`;
@@ -116,6 +117,27 @@ export class WorldEntityOps implements EntityOps {
       ? (s: { col: number; row: number }, t: { col: number; row: number }) => stepAllowed(query, world, entity, s, t)
       : (s: { col: number; row: number }, t: { col: number; row: number }) => gridDistance(t, goal) < gridDistance(s, goal);
     return findPath(from, beside, canStep, 600);
+  }
+
+  /**
+   * The steps that walk `entity` to `tile`, around what is in the way: [] when it stands there, null when there is no way (or no
+   * collision queries). A platform goes straight (columns first) through anything, as its own path does.
+   */
+  public stepsToTile(entity: Entity, tile: { col: number; row: number }): Facing[] | null {
+    const t = this.world.getComponent(entity, TransformComponent);
+    if (!t) return null;
+    const from = tileOfAnchor(t.x, t.y);
+    const straight = (): Facing[] => {
+      const out: Facing[] = [];
+      for (let c = from.col; c !== tile.col; c += Math.sign(tile.col - c)) out.push(tile.col > c ? "right" : "left");
+      for (let r = from.row; r !== tile.row; r += Math.sign(tile.row - r)) out.push(tile.row > r ? "down" : "up");
+      return out;
+    };
+    if (this.world.hasComponent(entity, PlatformComponent) || !this.stepQuery) return straight();
+    const query = this.stepQuery;
+    const world = this.world;
+    const goal = (s: { col: number; row: number }) => s.col === tile.col && s.row === tile.row;
+    return findPath(from, goal, (s, to) => stepAllowed(query, world, entity, s, to), 800);
   }
 
   public moveRoute(entity: Entity, steps: RouteStep[], signal?: AbortSignal): Promise<RouteOutcome> {

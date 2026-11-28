@@ -38,9 +38,10 @@ export class CollisionSystem {
    * Checks if a world coordinate is walkable.
    * @param x World X coordinate (logical)
    * @param y World Y coordinate (logical, bottom center of entity)
+   * @param ignoreTiles Leave the collision tiles out (an entity that may walk on a terrain kind); the map's edge and shapes still stop it
    * @returns True if walkable, false otherwise
    */
-  public isWalkable(x: number, y: number): boolean {
+  public isWalkable(x: number, y: number, ignoreTiles = false): boolean {
     if (!this.map) return true;
 
     const tileSize = GAME_CONSTANTS.TILE_SIZE;
@@ -54,6 +55,8 @@ export class CollisionSystem {
 
     // 2. Closed polygons (a point on the bottom edge counts as the tile above, like the tile query)
     for (const shape of this.shapes) if (pointInShape(shape, x, y - 1)) return false;
+
+    if (ignoreTiles) return true;
 
     // 3. Tile-based collision check
     // If the map does not have a designated collision layer, the map is considered walkable.

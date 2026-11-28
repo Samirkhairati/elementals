@@ -1,0 +1,638 @@
+import { COMMAND_CATALOG, type PluginCondition } from "@shared/engine/index.ts";
+import {
+  cleanPropValues,
+  parseScriptNodeType,
+  scriptCommandDefs,
+  scriptNodeType,
+  type AutoloadHandle,
+  type Ease,
+  type Facing,
+  type FireOptions,
+  type GameApi,
+  type NodeRef,
+  type PropDefs,
+  type ResourceRecord,
+  type ScriptCallContext,
+  type ScriptDef,
+  type TileRef,
+  type TweenProps,
+} from "@shared/script/index.ts";
+import type { World } from "@/ecs/World";
+import type { Entity } from "@/ecs/Entity";
+import { TransformComponent } from "@/ecs/components/TransformComponent";
+import { SpriteComponent } from "@/ecs/components/SpriteComponent";
+import { EntityInfoComponent } from "@/ecs/components/EntityInfoComponent";
+import { GroupsComponent } from "@/ecs/components/GroupsComponent";
+import { ScriptComponent } from "@/ecs/components/ScriptComponent";
+import { ParentComponent } from "@/ecs/components/ParentComponent";
+import { gameState } from "@/core/GameState";
+import { EventBus, Events } from "@/utils/EventBus";
+import type { EventRuntime } from "@/events/EventRuntime";
+import type { TriggerSystem } from "@/events/TriggerSystem";
+import type { ConditionContext } from "@/events/conditions";
+import { registerCommandHandler, unregisterCommandHandler } from "@/events/commands/registry";
+import { CancelledError, type CommandHandler, type ScriptBridge } from "@/events/types";
+import type { AutoloadEntry } from "./data";
+import { scriptErrors, type ScriptErrors } from "./errors";
+import { NodeRefImpl, easing, varsProxy, type NodeEnv } from "./nodeRef";
+import type { ScriptRegistry } from "./registry";
+import { ScriptSystem } from "./ScriptSystem";
+
+export interface ScriptHostOptions {
+  world: World;
+  runtime: EventRuntime;
+  registry: ScriptRegistry;
+  /** Starts the event nodes scripts define (`game.fire`); without it they never start. */
+  triggers?: Pick<TriggerSystem, "fire">;
+  /** The kind of ground of a tile (the map's Terrain kinds). */
+  terrainAt?: (col: number, row: number) => string;
+  /** The records of the resource tables by id. */
+  resources?: ReadonlyMap<string, readonly ResourceRecord[]>;
+  /** Scripts that live for the whole game with no node. */
+  autoloads?: readonly AutoloadEntry[];
+  /** Where script errors are collected (default: the game's list, shown by the debug HUD). */
+  errors?: ScriptErrors;
+  warn?: (message: string) => void;
+  /** Whether the game waits (a cutscene runs or input is locked): `process` is skipped then, unless `processAlways`. */
+  isPaused?: () => boolean;
+}
+
+/** A script running: on an entity, or (an autoload) on nothing. */
+interface Instance {
+  readonly id: string;
+  /** The autoload's name; '' for a node's script. */
+  readonly autoload: string;
+  readonly entity: Entity | null;
+  readonly rawProps: Record<string, unknown>;
+  def: ScriptDef;
+  state: object;
+  props: Record<string, unknown>;
+  phase: "entered" | "ready" | "gone";
+  readonly self: Record<string, unknown>;
+  scope: Scope;
+  readonly controller: AbortController;
+  readonly disposers: Set<() => void>;
+}
+
+/** The world as one instance sees it: its own references (the same entity gives the same object), connections and lifetime. */
+interface Scope {
+  readonly owner: Instance | null;
+  readonly refs: Map<Entity, NodeRefImpl>;
+  readonly env: NodeEnv;
+  readonly game: GameApi;
+  readonly detached: NodeRefImpl;
+  ref(entity: Entity | undefined): NodeRef | null;
+}
+
+interface Tween {
+  entity: Entity;
+  from: Required<TweenProps>;
+  to: TweenProps;
+  ms: number;
+  elapsed: number;
+  ease: (t: number) => number;
+  signal: AbortSignal;
+  resolve: () => void;
+}
+
+const isThenable = (v: unknown): v is PromiseLike<unknown> => typeof v === "object" && v !== null && typeof (v as { then?: unknown }).then === "function";
+const RESERVED = new Set(["node", "props", "state", "game"]);
+
+/**
+ * Runs the project's scripts over the game (docs/game-runtime.md "Scripts"): one instance per entity with a Script component
+ * (created when it appears, ended when it is destroyed or the map changes) and one per autoload (for the whole game). It owns
+ * what a script reaches: its `NodeRef`s, the `GameApi`, the tweens, and the graph nodes scripts add (`script.<id>.<name>`).
+ * Every call into script code is caught: the error is reported once (scripts/errors.ts) and the game goes on.
+ */
+export class ScriptHost {
+  public readonly system: ScriptSystem;
+  public readonly errors: ScriptErrors;
+
+  private readonly world: World;
+  private readonly runtime: EventRuntime;
+  private readonly registry: ScriptRegistry;
+  private readonly triggers?: Pick<TriggerSystem, "fire">;
+  private readonly terrainAt: (col: number, row: number) => string;
+  private readonly resources: ReadonlyMap<string, readonly ResourceRecord[]>;
+  private readonly autoloadEntries: readonly AutoloadEntry[];
+  private readonly warnFn: (message: string) => void;
+  private readonly pausedFn: () => boolean;
+  private readonly hostController = new AbortController();
+  private readonly instances = new Set<Instance>();
+  private readonly byEntity = new Map<Entity, Instance>();
+  private readonly autoloads = new Map<string, Instance>();
+  /** Entities whose script could not be started (not found); tried again when the registry changes. */
+  private readonly unavailable = new Set<Entity>();
+  private readonly tweens = new Set<Tween>();
+  private readonly registered: Array<{ type: string; handler?: CommandHandler }> = [];
+  private readonly warned = new Set<string>();
+  private readonly disposers: Array<() => void> = [];
+  private lockCounter = 0;
+  private active = false;
+
+  constructor(options: ScriptHostOptions) {
+    this.world = options.world;
+    this.runtime = options.runtime;
+    this.registry = options.registry;
+    this.triggers = options.triggers;
+    this.terrainAt = options.terrainAt ?? (() => "");
+    this.resources = options.resources ?? new Map();
+    this.autoloadEntries = options.autoloads ?? [];
+    this.errors = options.errors ?? scriptErrors;
+    this.warnFn = options.warn ?? ((m) => console.warn(m));
+    this.pausedFn = options.isPaused ?? (() => this.runtime.isBlocking || gameState.isInputLocked);
+    this.system = new ScriptSystem(this);
+  }
+
+  // ── lifecycle of the host ─────────────────────────────────────────────────────────────────────
+
+  /** Hooks the host into the runtime (Call Script, script conditions), adds the graph nodes and starts the autoloads. */
+  public activate(): void {
+    if (this.active) return;
+    this.active = true;
+    this.runtime.setScriptBridge(this.bridge);
+    this.runtime.setScriptConditions((condition, ctx) => this.evaluateCondition(condition, ctx));
+    this.refreshGraphNodes();
+    this.disposers.push(this.registry.subscribe(() => this.onRegistryChanged()));
+    const fresh: Instance[] = [];
+    for (const entry of this.autoloadEntries) {
+      const inst = this.create(entry.script, null, {}, entry.name);
+      if (inst) fresh.push(inst);
+      else this.warnOnce(`autoload:${entry.name}`, `[Script] autoload "${entry.name}": no script "${entry.script}"`);
+    }
+    this.start(fresh);
+  }
+
+  /** Ends every instance and takes everything the host added back out. */
+  public destroy(): void {
+    for (const inst of [...this.instances]) this.exit(inst);
+    for (const d of this.disposers.splice(0)) d();
+    this.unregisterGraphNodes();
+    if (this.active) {
+      this.runtime.setScriptBridge(null);
+      this.runtime.setScriptConditions(null);
+    }
+    this.active = false;
+    for (const t of this.tweens) t.resolve();
+    this.tweens.clear();
+    this.hostController.abort();
+  }
+
+  // ── queries ───────────────────────────────────────────────────────────────────────────────────
+
+  /** The script ids running on nodes right now (autoloads included), once each per instance. */
+  public get instanceIds(): string[] {
+    return [...this.instances].map((i) => i.id);
+  }
+
+  /** The running instance on an entity: its `state`, its props (for tests and the debug handle). */
+  public inspect(entity: Entity): { id: string; state: object; props: Record<string, unknown>; ready: boolean } | undefined {
+    const inst = this.byEntity.get(entity);
+    return inst && { id: inst.id, state: inst.state, props: inst.props, ready: inst.phase === "ready" };
+  }
+
+  /** An autoload as scripts see it (`game.autoload(name)`). */
+  public autoload(name: string): AutoloadHandle | null {
+    const inst = this.autoloads.get(name);
+    if (!inst) return null;
+    return new Proxy({} as AutoloadHandle, {
+      get: (_t, key) => {
+        if (key === "state") return inst.state;
+        if (typeof key === "string" && typeof inst.def.methods?.[key] === "function") return (...args: unknown[]) => this.callMethod(inst, key, args);
+        return undefined;
+      },
+      has: (_t, key) => key === "state" || (typeof key === "string" && typeof inst.def.methods?.[key] === "function"),
+    });
+  }
+
+  /** Calls a method of the script on an entity (or autoload); null when there is none. What Call Script and `NodeRef.call` use. */
+  public readonly bridge: ScriptBridge = {
+    call: (target, method, args) => {
+      const inst = "autoload" in target ? this.autoloads.get(target.autoload) : this.byEntity.get(target.entity);
+      if (!inst || typeof inst.def.methods?.[method] !== "function") return null;
+      return Promise.resolve(this.callMethod(inst, method, args));
+    },
+  };
+
+  // ── every frame ───────────────────────────────────────────────────────────────────────────────
+
+  /** Starts the scripts of new entities, advances tweens and runs `process`. Called by the ScriptSystem. */
+  public tick(dt: number): void {
+    this.sync();
+    this.advanceTweens(dt);
+    const paused = this.pausedFn();
+    for (const inst of [...this.instances]) {
+      if (inst.phase !== "ready" || !inst.def.process || (paused && !inst.def.processAlways)) continue;
+      this.invoke(inst, "process", () => inst.def.process?.call(inst.self, dt));
+    }
+  }
+
+  /** An entity was destroyed (map change, removed): its script's `exitTree` runs. */
+  public entityDestroyed(entity: Entity): void {
+    this.unavailable.delete(entity);
+    const inst = this.byEntity.get(entity);
+    if (inst) this.exit(inst);
+  }
+
+  private sync(): void {
+    const fresh: Instance[] = [];
+    for (const [entity, comp] of this.world.view(ScriptComponent)) {
+      if (this.byEntity.has(entity) || this.unavailable.has(entity)) continue;
+      const inst = this.create(comp.script, entity, comp.props);
+      if (inst) fresh.push(inst);
+      else {
+        this.unavailable.add(entity);
+        this.warnOnce(`missing:${comp.script}`, `[Script] no script "${comp.script}" (a node uses it)`);
+      }
+    }
+    this.start(fresh);
+  }
+
+  // ── instances ─────────────────────────────────────────────────────────────────────────────────
+
+  private create(id: string, entity: Entity | null, rawProps: Record<string, unknown>, autoload = ""): Instance | null {
+    const def = this.registry.get(id);
+    if (!def) return null;
+    const controller = new AbortController();
+    const inst = { id, autoload, entity, rawProps: { ...rawProps }, def, phase: "entered", controller, disposers: new Set(), self: {} } as unknown as Instance & { scope: Scope };
+    inst.scope = this.makeScope(inst);
+    inst.state = def.state?.() ?? {};
+    inst.props = this.buildProps(inst);
+    this.defineSelf(inst);
+    this.instances.add(inst);
+    if (entity !== null) this.byEntity.set(entity, inst);
+    if (autoload) this.autoloads.set(autoload, inst);
+    return inst;
+  }
+
+  /** `enterTree` for every new instance, then `ready` (every node of the map exists by now). */
+  private start(fresh: Instance[]): void {
+    if (fresh.length === 0) return;
+    for (const inst of fresh) if (inst.phase !== "gone") this.invoke(inst, "enterTree", () => inst.def.enterTree?.call(inst.self));
+    for (const inst of fresh) {
+      if (inst.phase !== "entered") continue;
+      inst.phase = "ready";
+      this.invoke(inst, "ready", () => inst.def.ready?.call(inst.self));
+    }
+    // States that read script conditions can be picked now that the scripts run.
+    this.runtime.markDirty();
+  }
+
+  private exit(inst: Instance): void {
+    if (inst.phase === "gone") return;
+    const wasStarted = inst.phase === "ready";
+    inst.phase = "gone";
+    if (wasStarted) this.invoke(inst, "exitTree", () => inst.def.exitTree?.call(inst.self));
+    inst.controller.abort();
+    for (const d of [...inst.disposers]) {
+      try {
+        d();
+      } catch (err) {
+        this.errors.report(inst.id, "disconnect", err);
+      }
+    }
+    inst.disposers.clear();
+    this.instances.delete(inst);
+    if (inst.entity !== null && this.byEntity.get(inst.entity) === inst) this.byEntity.delete(inst.entity);
+    if (inst.autoload && this.autoloads.get(inst.autoload) === inst) this.autoloads.delete(inst.autoload);
+  }
+
+  /** The values of the script's properties from the node's; a node property resolves to its NodeRef when read. */
+  private buildProps(inst: Instance): Record<string, unknown> {
+    const defs: PropDefs = inst.def.props ?? {};
+    const values = cleanPropValues(defs, inst.rawProps);
+    const out: Record<string, unknown> = {};
+    for (const [name, def] of Object.entries(defs)) {
+      if (def.kind === "node") Object.defineProperty(out, name, { enumerable: true, get: () => inst.scope.ref(this.findEntity(String(values[name] ?? ""))) });
+      else Object.defineProperty(out, name, { enumerable: true, value: values[name] });
+    }
+    return out;
+  }
+
+  /** The `this` of the script: node, props, state, game and the methods (looked up in the current definition, so a reload takes effect). */
+  private defineSelf(inst: Instance): void {
+    Object.defineProperties(inst.self, {
+      node: { get: () => (inst.entity === null ? inst.scope.detached : (inst.scope.ref(inst.entity) ?? inst.scope.detached)) },
+      props: { get: () => inst.props },
+      state: { get: () => inst.state, set: (value: object) => (inst.state = value) },
+      game: { value: inst.scope.game },
+    });
+    this.bindMethods(inst);
+  }
+
+  private bindMethods(inst: Instance): void {
+    for (const name of Object.keys(inst.def.methods ?? {})) {
+      if (RESERVED.has(name)) {
+        this.warnOnce(`reserved:${inst.id}:${name}`, `[Script] ${inst.id}: a method cannot be called "${name}"`);
+        continue;
+      }
+      Object.defineProperty(inst.self, name, {
+        configurable: true,
+        enumerable: false,
+        value: (...args: unknown[]) => (inst.def.methods?.[name] as (...a: unknown[]) => unknown).apply(inst.self, args),
+      });
+    }
+  }
+
+  /** Runs script code: an error (thrown, or of a promise it returned) is reported and the call gives undefined. */
+  private invoke(inst: Instance, where: string, fn: () => unknown): unknown {
+    try {
+      const result = fn();
+      if (isThenable(result)) return Promise.resolve(result).then(undefined, (err: unknown) => void this.errors.report(inst.id, where, err));
+      return result;
+    } catch (err) {
+      this.errors.report(inst.id, where, err);
+      return undefined;
+    }
+  }
+
+  private callMethod(inst: Instance, name: string, args: unknown[]): unknown {
+    return this.invoke(inst, `method ${name}`, () => (inst.def.methods?.[name] as (...a: unknown[]) => unknown).apply(inst.self, args));
+  }
+
+  // ── hot reload ────────────────────────────────────────────────────────────────────────────────
+
+  private onRegistryChanged(): void {
+    this.unavailable.clear();
+    this.refreshGraphNodes();
+    for (const inst of [...this.instances]) {
+      const def = this.registry.get(inst.id);
+      if (!def) this.exit(inst);
+      else if (def !== inst.def) this.swap(inst, def);
+    }
+  }
+
+  /** New code for a live instance: its `state` stays (fields the new code adds start at their initial value). */
+  private swap(inst: Instance, def: ScriptDef): void {
+    inst.def = def;
+    inst.state = { ...(def.state?.() ?? {}), ...inst.state };
+    inst.props = this.buildProps(inst);
+    this.bindMethods(inst);
+    this.invoke(inst, "reloaded", () => def.reloaded?.call(inst.self));
+  }
+
+  // ── graph nodes scripts add ───────────────────────────────────────────────────────────────────
+
+  private refreshGraphNodes(): void {
+    this.unregisterGraphNodes();
+    for (const id of this.registry.ids()) {
+      const def = this.registry.get(id);
+      if (!def) continue;
+      for (const d of scriptCommandDefs(id, this.registry.metaOf(def))) {
+        COMMAND_CATALOG[d.type] = d;
+        if (d.entry) {
+          this.registered.push({ type: d.type });
+          continue;
+        }
+        const parsed = parseScriptNodeType(d.type);
+        if (!parsed) continue;
+        const handler = this.commandHandler(parsed.scriptId, parsed.name);
+        registerCommandHandler(d.type, handler);
+        this.registered.push({ type: d.type, handler });
+      }
+    }
+  }
+
+  private unregisterGraphNodes(): void {
+    for (const { type, handler } of this.registered.splice(0)) {
+      delete COMMAND_CATALOG[type];
+      if (handler) unregisterCommandHandler(type, handler);
+    }
+  }
+
+  /** Whose `this` a graph node of a script runs with: the script on the event's own node, on the one who started it, or any running one. */
+  private instanceFor(scriptId: string, entity?: Entity, other?: Entity): Instance | undefined {
+    for (const e of [entity, other]) {
+      const inst = e === undefined ? undefined : this.byEntity.get(e);
+      if (inst && inst.id === scriptId) return inst;
+    }
+    return [...this.instances].find((i) => i.id === scriptId);
+  }
+
+  private commandHandler(scriptId: string, name: string): CommandHandler {
+    return async (node, rt) => {
+      const def = this.registry.get(scriptId)?.commands?.[name];
+      if (!def) return rt.ctx.warnOnce(`script:gone:${node.type}`, `[Script] "${node.type}" is not defined any more; skipped`);
+      const inst = this.instanceFor(scriptId, rt.ctx.entity, rt.ctx.other);
+      if (!inst) return rt.ctx.warnOnce(`script:no-instance:${node.type}`, `[Script] "${node.type}" needs a node with the script "${scriptId}" (or an autoload of it) running; skipped`);
+      const ctx: ScriptCallContext = {
+        self: inst.scope.ref(rt.ctx.entity) ?? inst.scope.detached,
+        other: rt.ctx.other === undefined ? null : inst.scope.ref(rt.ctx.other),
+        game: inst.scope.game,
+      };
+      try {
+        await rt.guard(Promise.resolve(def.run.call(inst.self as never, node.params, ctx)));
+      } catch (err) {
+        if (err instanceof CancelledError) throw err;
+        this.errors.report(scriptId, `command ${name}`, err);
+      }
+    };
+  }
+
+  private evaluateCondition(condition: PluginCondition, ctx: ConditionContext): boolean {
+    const parsed = parseScriptNodeType(condition.kind);
+    const def = parsed ? this.registry.get(parsed.scriptId)?.conditions?.[parsed.name] : undefined;
+    if (!parsed || !def) return false;
+    const entity = this.runtime.ops.findByEditorId(ctx.entityId);
+    const inst = this.instanceFor(parsed.scriptId, entity);
+    if (!inst) return false;
+    const call: ScriptCallContext = { self: inst.scope.ref(entity) ?? inst.scope.detached, other: null, game: inst.scope.game };
+    try {
+      return def.test.call(inst.self as never, condition, call) === true;
+    } catch (err) {
+      this.errors.report(parsed.scriptId, `condition ${parsed.name}`, err);
+      return false;
+    }
+  }
+
+  // ── what a script reaches ─────────────────────────────────────────────────────────────────────
+
+  private warnOnce(key: string, message: string): void {
+    if (this.warned.has(key)) return;
+    this.warned.add(key);
+    this.warnFn(message);
+  }
+
+  /** An entity by editor id, else by name. */
+  private findEntity(nameOrId: string): Entity | undefined {
+    if (nameOrId === "") return undefined;
+    const byId = this.runtime.ops.findByEditorId(nameOrId);
+    if (byId !== undefined) return byId;
+    for (const [entity, info] of this.world.view(EntityInfoComponent)) if (info.name === nameOrId) return entity;
+    return undefined;
+  }
+
+  private makeScope(owner: Instance | null): Scope {
+    const refs = new Map<Entity, NodeRefImpl>();
+    const signal = owner ? owner.controller.signal : this.hostController.signal;
+    const scopeRef = (entity: Entity | undefined): NodeRef | null => {
+      if (entity === undefined || !this.world.isAlive(entity)) return null;
+      let ref = refs.get(entity);
+      if (!ref) refs.set(entity, (ref = new NodeRefImpl(env, entity)));
+      return ref;
+    };
+    const env: NodeEnv = {
+      world: this.world,
+      runtime: this.runtime,
+      signal,
+      ref: scopeRef,
+      roots: () => this.world.view(EntityInfoComponent).filter(([e]) => !this.world.hasComponent(e, ParentComponent)).map(([e]) => e),
+      byName: (name) => this.findEntity(name),
+      own: (dispose) => {
+        if (owner) owner.disposers.add(dispose);
+        else this.disposers.push(dispose);
+      },
+      lock: () => gameState.lockInput(`script:${++this.lockCounter}`),
+      call: (entity, method, args) => this.bridge.call({ entity }, method, args),
+      tween: (entity, props, ms, ease) => this.tween(entity, props, ms, ease, signal),
+      safe: (where, fn) => {
+        if (owner) this.invoke(owner, where, fn);
+        else {
+          try {
+            fn();
+          } catch (err) {
+            this.errors.report("(game)", where, err);
+          }
+        }
+      },
+      warnOnce: (key, message) => this.warnOnce(key, message),
+    };
+    const detached = new NodeRefImpl(env, null);
+    const scope: Scope = { owner, refs, env, detached, ref: scopeRef, game: this.makeGame(owner, signal, scopeRef, env) };
+    return scope;
+  }
+
+  private makeGame(owner: Instance | null, signal: AbortSignal, ref: (entity: Entity | undefined) => NodeRef | null, env: NodeEnv): GameApi {
+    const runtime = this.runtime;
+    const world = this.world;
+    const gameVars = varsProxy(
+      (name) => {
+        const f = runtime.flags;
+        if (f.hasSwitch(name)) return f.getSwitch(name);
+        if (f.hasVariable(name)) return f.getVariable(name);
+        if (f.hasStage(name)) return f.getStage(name);
+        const text = f.getVar({ scope: "game", type: "text", name }, runtime.mapId, "");
+        return text === "" ? undefined : text;
+      },
+      (name, value) => {
+        const f = runtime.flags;
+        if (typeof value === "boolean") f.setSwitch(name, value);
+        else if (typeof value === "number") {
+          if (f.hasStage(name)) return;
+          f.setVariable(name, value);
+        } else if (f.hasStage(name)) f.setStage(name, value);
+        else f.setVar({ scope: "game", type: "text", name }, runtime.mapId, "", value);
+      },
+    );
+    const mapVars = varsProxy(
+      (name) => runtime.flags.peekVar("map", runtime.mapId, "", name),
+      (name, value) => void runtime.flags.setVar({ scope: "map", type: typeof value === "boolean" ? "bool" : typeof value === "number" ? "number" : "text", name }, runtime.mapId, "", value),
+    );
+    return {
+      get player() {
+        return ref(runtime.ops.findPlayer());
+      },
+      find: (nameOrId) => ref(this.findEntity(nameOrId)),
+      group: (name) => {
+        const out: NodeRef[] = [];
+        for (const [entity, groups] of world.view(GroupsComponent)) {
+          const r = groups.has(name) ? ref(entity) : null;
+          if (r) out.push(r);
+        }
+        return out;
+      },
+      vars: gameVars,
+      map: {
+        get id() {
+          return runtime.mapId;
+        },
+        vars: mapVars,
+        change: (id: string, tile?: TileRef, facing?: Facing) => {
+          const here = ref(runtime.ops.findPlayer())?.tile ?? { col: 0, row: 0 };
+          return runtime.maps.warp({ map: id, x: (tile ?? here).col, y: (tile ?? here).row, ...(facing ? { facing } : {}), fade: true });
+        },
+      },
+      input: {
+        on: (key, fn) => {
+          const event = key === "action" ? Events.INPUT_ACTION : Events.INPUT_CANCEL;
+          const handler = () => {
+            if (gameState.isInputLocked || runtime.isBlocking) return;
+            env.safe(`input ${key}`, fn);
+          };
+          EventBus.on(event, handler);
+          const off = () => EventBus.off(event, handler);
+          env.own(off);
+          return off;
+        },
+        get locked() {
+          return gameState.isInputLocked || runtime.isBlocking;
+        },
+      },
+      resources: (id) => this.resources.get(id) ?? [],
+      autoload: (name) => this.autoload(name),
+      terrainAt: (col, row) => this.terrainAt(col, row),
+      wait: (ms) => runtime.clock.wait(ms, signal),
+      refreshStates: () => runtime.markDirty(),
+      fire: (event, options?: FireOptions) => {
+        const type = event.startsWith("script.") ? event : owner ? scriptNodeType(owner.id, event) : event;
+        const entity = (options?.entity as NodeRefImpl | undefined)?.entity ?? undefined;
+        const other = (options?.other as NodeRefImpl | undefined)?.entity ?? undefined;
+        return this.triggers?.fire(world, type, { ...(entity !== undefined ? { entity } : {}), ...(other !== undefined ? { other } : {}) }) ?? 0;
+      },
+    };
+  }
+
+  // ── tweens ────────────────────────────────────────────────────────────────────────────────────
+
+  private tween(entity: Entity, props: TweenProps, ms: number, ease: Ease, signal: AbortSignal): Promise<void> {
+    const transform = this.world.getComponent(entity, TransformComponent);
+    const sprite = this.world.getComponent(entity, SpriteComponent);
+    const from: Required<TweenProps> = { x: transform?.x ?? 0, y: transform?.y ?? 0, alpha: sprite?.alpha ?? 1, scale: sprite?.scale ?? 1, angle: sprite?.angle ?? 0 };
+    return new Promise<void>((resolve) => {
+      const tween: Tween = { entity, from, to: props, ms: Math.max(0, ms), elapsed: 0, ease: easing(ease), signal, resolve };
+      if (tween.ms === 0) {
+        this.applyTween(tween, 1);
+        resolve();
+        return;
+      }
+      this.tweens.add(tween);
+    });
+  }
+
+  private applyTween(t: Tween, progress: number): void {
+    const at = (key: keyof Required<TweenProps>): number | undefined => {
+      const to = t.to[key];
+      return to === undefined ? undefined : t.from[key] + (to - t.from[key]) * t.ease(progress);
+    };
+    const transform = this.world.getComponent(t.entity, TransformComponent);
+    const sprite = this.world.getComponent(t.entity, SpriteComponent);
+    const x = at("x");
+    const y = at("y");
+    if (transform && x !== undefined) transform.x = x;
+    if (transform && y !== undefined) transform.y = y;
+    const alpha = at("alpha");
+    const scale = at("scale");
+    const angle = at("angle");
+    if (sprite && alpha !== undefined) sprite.alpha = alpha;
+    if (sprite && scale !== undefined) sprite.scale = scale;
+    if (sprite && angle !== undefined) sprite.angle = angle;
+  }
+
+  private advanceTweens(dt: number): void {
+    for (const t of [...this.tweens]) {
+      if (t.signal.aborted || !this.world.isAlive(t.entity)) {
+        this.tweens.delete(t);
+        t.resolve();
+        continue;
+      }
+      t.elapsed += dt;
+      const progress = Math.min(1, t.elapsed / t.ms);
+      this.applyTween(t, progress);
+      if (progress >= 1) {
+        this.tweens.delete(t);
+        t.resolve();
+      }
+    }
+  }
+}
+

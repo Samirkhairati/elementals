@@ -105,6 +105,8 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
       if (type === 'Movement') known.add('path');
       // The old line / cone of a Sight is still read (normalizeSight), not a mistake.
       if (type === 'Sight') known.add('shape');
+      // A script's property values are its own (cleaned against the script's definitions).
+      if (type === 'Script') known.add('props');
       for (const key of Object.keys(props)) {
         if (!known.has(key)) add('warning', 'unknown-prop', `${type} has an unknown property "${key}"`, `${base}.${key}`);
       }

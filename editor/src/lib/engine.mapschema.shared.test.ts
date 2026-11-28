@@ -17,7 +17,7 @@ const entity = (components: Record<string, any>, extra: Record<string, any> = {}
 
 describe('validateEditorMap + engine validation', () => {
   it('shared lists', () => {
-    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event'])
+    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script'])
     expect([...LEGACY_COMPONENT_TYPES]).toContain('Interactable')
     // the Tag became the entity's groups (schema 10)
     expect([...LEGACY_COMPONENT_TYPES]).toContain('Tag')

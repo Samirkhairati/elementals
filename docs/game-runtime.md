@@ -118,6 +118,73 @@ plugin's manifest and handled by its `GamePlugin` (`game/src/plugins/`), which t
 The host also adds plugin condition evaluators (`EventRuntime.setPluginConditions`), systems, `onMapLoaded` / `update` hooks and plugin
 scenes (`ctx.scenes.run`). See docs/plugins.md.
 
+## Scripts (`game/src/scripting`, docs/scenes-and-scripting-plan.md "Phase 4")
+TypeScript scripts of the project (`project/scripts/**/*.ts`) run over the ECS. The game never reads `project/`: `assets:sync` copies the
+scripts to `game/src/project-scripts/` (generated, with a README saying so; stale copies are deleted; `assets:check` reports drift) and
+`scripting/projectScripts.ts` registers them with `import.meta.glob` into `projectRegistry` (`scripting/registry.ts`, id = path without `.ts`).
+`elementals` is the SDK `shared/script/` (Vite alias, `game/tsconfig` paths, vitest alias; for the author's IDE `project/scripts/tsconfig.json`,
+which the sync writes once). A script file may also only declare resources (named exports of `defineResource`).
+
+```ts
+import { defineScript, prop } from 'elementals'
+export default defineScript({
+  props: { floors: prop.number(3, { info: 'How many floors' }) },    // this.props.floors: the node's value, cleaned (shared/script/sdk.ts cleanPropValues)
+  signals: ['arrived'],
+  state: () => ({ floor: 0 }),                                       // this.state: own storage, kept by a hot reload
+  ready() { this.state.floor = 0 },                                  // enterTree / ready / process(dt) / exitTree / reloaded
+  methods: { async goTo(floor: number) { await this.node.moveTo({ col: 4, row: 10 - floor }); this.node.emit('arrived') } },
+  commands: { /* graph actions script.<id>.<name> */ }, conditions: { /* ... */ }, events: { /* ... */ },
+})
+```
+
+* **Component.** `{ Script: { script: '<id>', props: {...} } }` (`ScriptProps`, `shared/engine/types.ts`; `expand.ts` makes a `ScriptComponent`). A node with
+  one is an entity. The script of the map's entities is made when it appears.
+* **ScriptHost** (`ScriptHost.ts`; one per Game scene, made after the plugin host) owns the instances and everything a script reaches; the
+  **ScriptSystem** (priority 340: after movement / platforms, before the TriggerSystem, so the scripts of new entities exist when On Activated or
+  On Map Enter call them) is its place in the world. One instance per entity with a Script and one per autoload. Lifecycle: `enterTree` for every
+  new instance, then `ready` (the map's entities exist; it may be async), `process(dt)` every frame **unless** a blocking event runs or input is
+  locked (`processAlways: true` opts out), `exitTree` when the entity is destroyed (a map change destroys them all; the world calls
+  `onEntityDestroyed`), `reloaded` after a hot swap. States that use script conditions are picked again when scripts start (`runtime.markDirty`).
+* **Errors** never stop the game: every call into script code is caught (lifecycle, methods, commands, conditions, signal and key listeners, async
+  rejections), reported once to the console per kind and kept in `scriptErrors` (`scripting/errors.ts`), which the debug HUD lists (last three).
+* **Hot reload** (dev): the sync copies a saved script, Vite re-runs `projectScripts.ts` (it accepts its own update) and `registry.replaceAll` tells the
+  host: live instances get the new code (methods are looked up in the current definition), keep `state` (new `state()` fields are added), rebuild their
+  props and get `reloaded()`; a script that vanished is ended, one that arrived starts the nodes that waited for it, graph nodes are re-registered.
+* **NodeRef** (`nodeRef.ts`, interface in `shared/script/types.ts`) is a view of one entity, per instance (so `a === b` within a script and its
+  connections end with it): `id` / `name` / `alive`, `position` / `tile` / `facing` / `visible` / `groups`, `parent` / `children` / `getNode(path)`
+  (`'Lamp'`, `'Lamp/Light'`, `'../Door'` where `..` above a node with no parent is the map's top level, `'/Name'` anywhere), `vars` (a proxy over the
+  node's variables: `GameFlags.peekVar` / `setVar`, the type of a written value is its JS type), `teleport`, `play(clip)`, `move(dir, steps)` /
+  `moveTo(tile)` (a Move Route through `runtime.ops.moveRoute`, a Promise with `{ completed, blocked }`; `moveTo` plans around walls with the
+  SpatialSystem's step query, `WorldEntityOps.stepsToTile`, and goes straight for a Platform), `tween({ x, y, alpha, scale, angle }, ms, ease)` (game
+  time, advanced by the host), `say(text)` / `ask(question, options)` (the event UI, input locked meanwhile), `emit(signal)` / `connect(signal, from?, fn)`
+  (`EventRuntime.sendSignal` / `onSignal`: also the built-in `body_entered` ..., though the TriggerSystem only sends those while an On Signal node
+  listens), `runEvent(stateName?)` (starts that state's first event node, the active state without a name), `call(method, ...args)`, `walkOn(kinds)` and
+  `wait(ms)`. Operations on a node that is gone do nothing.
+* **GameApi** (`this.game`): `player`, `find(nameOrId)`, `group(name)`, `vars` (switches, numbers, stages by id, texts by name), `map { id, vars, change(id, tile?, facing?) }`
+  (`runtime.maps.warp`), `input.on('action' | 'cancel', fn)` (the EventBus keys, not while input is locked), `resources(id)`, `autoload(name)`, `terrainAt(col, row)`
+  (the map's Terrain kinds), `wait(ms)`, `refreshStates()`, `fire(event, { entity?, other? })`.
+* **Walking on terrain**: `NodeRef.walkOn(['water'])` gives the entity a `WalkOnComponent`; `SpatialSystem.isWalkable` then lets it step onto tiles of
+  those terrain kinds although the map's collision tile blocks them (`CollisionSystem.isWalkable(x, y, ignoreTiles)`: the map's edge and polygon shapes
+  still stop it). `Game` gives the SpatialSystem the terrain (`setTerrain`).
+* **Graphs and scripts.** The **Call Script** command (`events/commands/script.ts`: `target` like any command, or `autoload`, `method`, `args` as a list of
+  `{ value }` read as number / true / false / text, `wait`) calls through `EventContext.scripts` (`ScriptBridge`, installed by the host with
+  `EventRuntime.setScriptBridge`). A script's `commands` / `conditions` / `events` are registered as `script.<scriptId>.<name>`: commands get a handler
+  (`registerCommandHandler`) and a `COMMAND_CATALOG` entry (`scriptCommandDefs`, `shared/script/graph.ts`, category `script`; an event is an `entry`
+  node so `EventComponent.entriesOf` finds it), conditions are evaluated through `EventRuntime.setScriptConditions` (kind `script.<id>.<name>`, flat
+  params, the same routing as plugin conditions), and `this.game.fire('<name>')` starts the active states' event nodes of that type through
+  `TriggerSystem.fire`. Everything is taken out again when the host is destroyed. A command or condition runs with `this` = the script on the event's
+  node, else on Other, else the first running instance of that script (an autoload counts); `(params, ctx)` gives `ctx.self`, `ctx.other`, `ctx.game`.
+* **Autoloads** (`data/autoloads.json`, `project/autoloads.json`): instances with no node (`this.node` is a stand-in that does nothing), made at
+  `ScriptHost.activate`, living across maps; `game.autoload(name)` returns a proxy of their methods (called directly: their return value as is, errors
+  caught) and `state`. **Resources**: `defineResource({ id, label, fields, defaults })` declares a table shaped like a plugin collection; the sync
+  cleans `project/resources/<id>.json` with `normalizeRecords` against the definitions read by `scripts/script-meta.mjs` in a child Node (records of an
+  undeclared table, or when the scripts cannot be read, are copied as they are with a warning) into `data/resources/<id>.json` + `data/resources.json`;
+  Boot / Preloader load them, `game.resources(id)` gives the records.
+* **Tests**: `test/scriptRig.ts` (`makeScriptRig`: the event rig plus movement, routes, platforms, triggers, a wall / terrain function and a host);
+  `scripting/ScriptHost.test.ts` is the runtime, `scripting/demoScripts.test.ts` the demos (`project/scripts/demo/*`, `autoload/clock`: elevator, surf,
+  boulder, switchboard, clock, resources). Metadata for the editor: `node scripts/script-meta.mjs [--dir <project>]` prints
+  `{ scripts: [{ id, meta | error }] }` (see `shared/script/sdk.ts` `moduleMetadata`); nothing is written.
+
 ## Animation (`AnimatorComponent`, `AnimationSystem`, `RenderBridgeSystem`)
 Every sprite has a character (`SpriteRegistry` holds v2 `CharacterDef`s; the v1 `sprites.json` manifest is migrated on load,
 `shared/engine/characterMigrate.ts`). Texture keys `sprite:<id>:<sheetKey>`, animation keys `sprite:<id>:<clip>[-<facing>]`.

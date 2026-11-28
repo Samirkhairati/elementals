@@ -18,7 +18,7 @@ import { GameClock } from "./GameClock";
 import { StateSelector } from "./StateSelector";
 import { WorldEntityOps } from "./WorldEntityOps";
 import { EventInterpreter, type RunResult } from "./EventInterpreter";
-import type { EventContext, EventUI, MapService } from "./types";
+import type { EventContext, EventUI, MapService, ScriptBridge } from "./types";
 
 const NO_SIGNALS: SentSignal[] = [];
 
@@ -120,7 +120,14 @@ export class EventRuntime {
   private readonly disposers: Array<() => void> = [];
   /** Set by the plugin host (game/src/plugins): evaluates the conditions plugins add. */
   private pluginConditionFn: ((condition: PluginCondition, ctx: ConditionContext) => boolean) | null = null;
-  private readonly pluginCondition = (condition: PluginCondition, ctx: ConditionContext): boolean => this.pluginConditionFn?.(condition, ctx) ?? false;
+  /** Set by the script host (game/src/scripting): evaluates the conditions scripts add (`script.<id>.<name>`). */
+  private scriptConditionFn: ((condition: PluginCondition, ctx: ConditionContext) => boolean) | null = null;
+  private scriptBridge: ScriptBridge | null = null;
+  private readonly signalListeners = new Set<(signal: SentSignal) => void>();
+  private readonly pluginCondition = (condition: PluginCondition, ctx: ConditionContext): boolean => {
+    if (condition.kind.startsWith("script.")) return this.scriptConditionFn?.(condition, ctx) ?? false;
+    return this.pluginConditionFn?.(condition, ctx) ?? false;
+  };
 
   constructor(options: EventRuntimeOptions) {
     this.world = options.world;
@@ -205,7 +212,32 @@ export class EventRuntime {
   public sendSignal(sender: Entity, name: string, via?: string, cause?: Entity): void {
     const clean = name.trim();
     if (!clean) return;
-    this.signals.push({ name: clean, sender, senderId: this.editorIdOf(sender), ...(via ? { via } : {}), ...(cause !== undefined ? { cause } : {}) });
+    const signal: SentSignal = { name: clean, sender, senderId: this.editorIdOf(sender), ...(via ? { via } : {}), ...(cause !== undefined ? { cause } : {}) };
+    this.signals.push(signal);
+    for (const listener of [...this.signalListeners]) {
+      try {
+        listener(signal);
+      } catch (err) {
+        this.warn(`[Event] a signal listener for "${clean}" threw: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+
+  /** Runs `listener` for every signal sent from now on, as it is sent (scripts' `connect`). Returns the way to stop. */
+  public onSignal(listener: (signal: SentSignal) => void): () => void {
+    this.signalListeners.add(listener);
+    return () => this.signalListeners.delete(listener);
+  }
+
+  /** Installs (or with null removes) the script host's evaluator of the conditions scripts add; states are re-selected on the next update. */
+  public setScriptConditions(fn: ((condition: PluginCondition, ctx: ConditionContext) => boolean) | null): void {
+    this.scriptConditionFn = fn;
+    this.dirty = true;
+  }
+
+  /** Installs (or with null removes) what the Call Script command calls through. */
+  public setScriptBridge(bridge: ScriptBridge | null): void {
+    this.scriptBridge = bridge;
   }
 
   /** The signals sent since the last call (the queue is emptied). */
@@ -388,6 +420,7 @@ export class EventRuntime {
   public destroy(): void {
     this.cancelAll();
     this.finishListeners.clear();
+    this.signalListeners.clear();
     for (const d of this.disposers.splice(0)) d();
   }
 
@@ -429,6 +462,7 @@ export class EventRuntime {
       warnOnce: (key, m) => this.warnOnce(key, m),
       random: this.random,
       getCommonEvent: (id) => this.commonEvent(id),
+      ...(this.scriptBridge ? { scripts: this.scriptBridge } : {}),
       pluginCondition: this.pluginCondition,
     };
   }

@@ -1,0 +1,3 @@
+{
+  "autoloads": [{ "name": "clock", "script": "autoload/clock" }]
+}
