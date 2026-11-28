@@ -8,7 +8,6 @@ import { PlayerControlComponent } from "../components/PlayerControlComponent";
 import { MoveRouteComponent } from "../components/MoveRouteComponent";
 import { Direction, MovementType } from "@/utils/Direction";
 import { GAME_CONSTANTS } from "@/constants/game";
-import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
 
 /** The slice of SpatialSystem the wander AI needs (lets tests inject a stub). */
@@ -33,7 +32,8 @@ const STEP_OFFSETS: ReadonlyArray<{ dir: Direction; dx: number; dy: number }> = 
  * the actual step, so collision, easing and animation are shared with the player.
  *
  * Rules:
- * - runs only in tile-based movement mode (MovementSystem only steps GridMovement then);
+ * - runs in both movement modes: an NPC has no free movement, so MovementSystem takes its tile steps even while the
+ *   player moves freely;
  * - the idle timer only advances while the entity is standing still and input is not locked
  *   (dialogue / menu open freezes every wanderer; there is no per-NPC lock notion);
  * - every `interval` ms it picks one random cardinal direction among those whose target tile is
@@ -59,7 +59,6 @@ export class AIWanderSystem extends System {
   }
 
   public update(world: World, delta: number): void {
-    const isTileBased = settingsStore.tileBasedMovement;
     const isLocked = gameState.isInputLocked;
     const tileSize = GAME_CONSTANTS.TILE_SIZE;
 
@@ -76,7 +75,7 @@ export class AIWanderSystem extends System {
         this.initHome(wander, transform, tileSize);
       }
 
-      if (!isTileBased || isLocked || grid.isMoving) continue;
+      if (isLocked || grid.isMoving) continue;
 
       wander.timer += delta;
       if (wander.timer < wander.interval) continue;

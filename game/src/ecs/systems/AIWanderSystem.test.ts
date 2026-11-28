@@ -240,14 +240,14 @@ describe('AIWanderSystem decision logic', () => {
     expect(grid.pendingDirection).toBe(Direction.DOWN);
   });
 
-  it('is inactive in free-movement mode', () => {
+  it('keeps wandering while the player moves freely (T)', () => {
     const world = new World();
     const { grid } = addNpc(world, { interval: 100 });
     world.addSystem(new AIWanderSystem(walkability(), seq(0, PICK.DOWN)));
     settingsStore.tileBasedMovement = false;
     world.update(0);
-    world.update(10_000);
-    expect(grid.pendingDirection).toBeNull();
+    world.update(200);
+    expect(grid.pendingDirection).toBe(Direction.DOWN);
   });
 
   it('never drives the player, and ignores entities without GridMovement', () => {
@@ -328,6 +328,20 @@ describe('AIWanderSystem + MovementSystem integration', () => {
 
     for (let i = 0; i < 8; i++) world.update(16); // 100ms step, next wander is 200ms away
     expect(grid.isMoving).toBe(false);
+    expect([transform.x, transform.y]).toEqual([px(11), py(10)]);
+    movement.destroy(world);
+  });
+
+  it('walks its tile step while the player moves freely (T)', () => {
+    const { world, spatial, movement } = build();
+    const { transform } = addNpc(world, { tx: 10, ty: 10, radius: 3, interval: 200, speed: 320 });
+    world.addSystem(spatial);
+    world.addSystem(new AIWanderSystem(spatial, seq(0, PICK.RIGHT)));
+    world.addSystem(movement);
+    settingsStore.tileBasedMovement = false;
+
+    world.update(0);
+    for (let i = 0; i < 22; i++) world.update(16);
     expect([transform.x, transform.y]).toEqual([px(11), py(10)]);
     movement.destroy(world);
   });
