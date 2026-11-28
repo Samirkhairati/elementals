@@ -11,6 +11,7 @@ export const MAIN_VIEWS: MainView[] = [
   { title: 'Database', url: '/database' },
   { title: 'Game Settings', url: '/game-settings' },
   { title: 'Plugins', url: '/plugins' },
+  { title: 'Scripts', url: '/scripts' },
   { title: 'Settings', url: '/settings' },
 ]
 

@@ -12,6 +12,7 @@ import {
   CircleDot,
   Crown,
   Eye,
+  FileCode2,
   Route,
   CableCar,
   DoorOpen,
@@ -54,6 +55,7 @@ import {
 } from 'lucide-react'
 
 const ICONS: Record<string, LucideIcon> = {
+  'file-code': FileCode2,
   box: Box,
   'arrow-down-wide-narrow': ArrowDownWideNarrow,
   'box-select': BoxSelect,

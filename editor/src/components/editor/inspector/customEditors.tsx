@@ -4,6 +4,7 @@ import { ColliderComponentEditor } from './ColliderComponentEditor'
 import { MovementComponentEditor } from './MovementComponentEditor'
 import type { PropBag } from '@/types/editor'
 import { EventComponentEditor } from '../events/EventComponentEditor'
+import { ScriptComponentEditor } from './ScriptComponentEditor'
 
 /** Props every custom component editor receives from the inspector's ComponentCard. */
 export interface CustomEditorProps {
@@ -28,4 +29,5 @@ export const CUSTOM_EDITORS: Partial<Record<string, ReactComponentType<CustomEdi
   Collider: ColliderComponentEditor,
   Movement: MovementComponentEditor,
   Event: EventComponentEditor,
+  Script: ScriptComponentEditor,
 }

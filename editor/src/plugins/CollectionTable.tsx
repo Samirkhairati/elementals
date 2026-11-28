@@ -4,13 +4,13 @@
 import React, { useMemo, useState } from 'react'
 import { Copy, Plus, Trash2 } from 'lucide-react'
 import type { FieldDef } from '../../../shared/engine/types'
-import { INSTALLED_PLUGINS, checkRecordReferences, findCollection, newRecord, type CollectionDef, type PluginRecord } from '../../../shared/plugins'
+import { checkRecordReferences, newRecord, type CollectionDef, type PluginRecord } from '../../../shared/plugins'
 import { DraftText, IconButton } from '@/components/editor/events/primitives'
 import { InlineConfirm } from '@/components/editor/ui/InlineConfirm'
 import type { DatabaseData } from '@/components/editor/database/useDatabaseData'
 import type { TableProps } from '@/components/editor/database/shared'
 import { EmptyDetail, ListRow, ListRows } from '@/components/editor/database/parts'
-import { recordIdsOf, setRecords, usePluginProject } from './pluginProject'
+import { findAnyCollection, recordIdsOf, setRecords, usePluginProject } from './pluginProject'
 import { SchemaFields } from './SchemaFields'
 
 /** A record id from a name: lower-case words joined by dashes, made unique among `taken`. */
@@ -33,7 +33,7 @@ export function recordUsers(records: Record<string, readonly PluginRecord[]>, ke
       return false
     })
   for (const [other, list] of Object.entries(records)) {
-    const def = findCollection(INSTALLED_PLUGINS, other)?.collection
+    const def = findAnyCollection(other)?.collection
     if (!def) continue
     for (const r of list) if (!(other === key && r.id === id) && points(def.fields, r)) out.push({ collection: other, record: r })
   }
@@ -42,7 +42,7 @@ export function recordUsers(records: Record<string, readonly PluginRecord[]>, ke
 
 function useCollection(key: string): { def: CollectionDef | undefined; list: PluginRecord[] } {
   const { records } = usePluginProject()
-  return { def: findCollection(INSTALLED_PLUGINS, key)?.collection, list: records[key] ?? [] }
+  return { def: findAnyCollection(key)?.collection, list: records[key] ?? [] }
 }
 
 /** The tables of one collection, as the Database page's `TableView` wants them. */

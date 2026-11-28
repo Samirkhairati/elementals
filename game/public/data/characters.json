@@ -629,6 +629,37 @@
       }
     },
     {
+      "id": "objects/boulder",
+      "def": {
+        "version": 2,
+        "name": "Boulder",
+        "tags": [],
+        "pivot": {
+          "x": 0.5,
+          "y": 1
+        },
+        "facing": "none",
+        "sheets": {
+          "sheet": {
+            "image": "sprites/objects/boulder/sheet.png",
+            "frameWidth": 32,
+            "frameHeight": 32,
+            "margin": 0,
+            "spacing": 0
+          }
+        },
+        "clips": {},
+        "bindings": {},
+        "still": {
+          "sheet": "sheet",
+          "frame": 0
+        }
+      },
+      "files": {
+        "sheet": "graphics/sprites/objects/boulder/sheet.png"
+      }
+    },
+    {
       "id": "objects/building-a-door",
       "def": {
         "version": 2,
@@ -1975,6 +2006,37 @@
       },
       "files": {
         "sheet": "graphics/sprites/objects/mart-door/sheet.png"
+      }
+    },
+    {
+      "id": "objects/plate",
+      "def": {
+        "version": 2,
+        "name": "Pressure plate",
+        "tags": [],
+        "pivot": {
+          "x": 0.5,
+          "y": 1
+        },
+        "facing": "none",
+        "sheets": {
+          "sheet": {
+            "image": "sprites/objects/plate/sheet.png",
+            "frameWidth": 32,
+            "frameHeight": 32,
+            "margin": 0,
+            "spacing": 0
+          }
+        },
+        "clips": {},
+        "bindings": {},
+        "still": {
+          "sheet": "sheet",
+          "frame": 0
+        }
+      },
+      "files": {
+        "sheet": "graphics/sprites/objects/plate/sheet.png"
       }
     },
     {

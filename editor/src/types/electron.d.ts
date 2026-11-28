@@ -80,6 +80,22 @@ interface ElectronAPI {
   savePluginCollection: (pluginId: string, collectionId: string, file: unknown) => Promise<({ success: true; file: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getPrefabs: () => Promise<({ success: true; prefabs: unknown | null }) | IpcFailure>;
   savePrefabs: (prefabs: unknown) => Promise<({ success: true; prefabs: unknown }) | IpcFailure>;
+  listScripts: () => Promise<({ success: true; scripts: { id: string; source: string }[]; folders: string[] }) | IpcFailure>;
+  saveScript: (id: string, source: string) => Promise<({ success: true; script: { id: string; source: string }; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  createScript: (id: string, source: string) => Promise<({ success: true; script: { id: string; source: string }; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  deleteScript: (id: string) => Promise<({ success: true; id: string; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  renameScript: (id: string, newId: string) => Promise<({ success: true; id: string; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  createScriptFolder: (folder: string) => Promise<({ success: true; folder: string }) | IpcFailure>;
+  renameScriptFolder: (folder: string, newFolder: string) => Promise<({ success: true; folder: string; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  deleteScriptFolder: (folder: string) => Promise<({ success: true; folder: string; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  /** What every script declares (props, signals, methods, graph nodes, resources) or why it does not load; read by a child Node 24. */
+  getScriptMeta: () => Promise<({ success: true; scripts: { id: string; meta?: unknown; error?: string }[] }) | IpcFailure>;
+  /** Opens the script's file in the author's own editor (desktop only: absent in the browser harness). */
+  openScriptFile: ((id: string) => Promise<({ success: true }) | IpcFailure>) | undefined;
+  getAutoloads: () => Promise<({ success: true; autoloads: unknown | null }) | IpcFailure>;
+  saveAutoloads: (autoloads: unknown) => Promise<({ success: true; autoloads: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  getResources: () => Promise<({ success: true; resources: Record<string, unknown>; warnings: { file: string; error: string }[] }) | IpcFailure>;
+  saveResource: (id: string, file: unknown) => Promise<({ success: true; file: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   /** Every project/scenes/**.json: its id (the path without .json) and the raw file. */
   listScenes: () => Promise<({ success: true; scenes: { id: string; scene: unknown }[]; warnings: { file: string; error: string }[] }) | IpcFailure>;
   saveScene: (id: string, scene: unknown) => Promise<({ success: true; id: string }) | IpcFailure>;
