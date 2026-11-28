@@ -11,6 +11,7 @@ import {
   locate,
   mapTree,
   removeNodes,
+  NODE_TYPES,
   updateNode,
   walk,
   type InstanceNode,
@@ -36,6 +37,29 @@ function sanitizeInstances(prev: SceneNode[], next: SceneNode[]): SceneNode[] {
 }
 
 const isSceneOwned = (inst: InstanceNode, id: string) => id === inst.id || id.startsWith(`${inst.id}/`)
+
+/** An edit that tried to remove nodes a scene instance owns (`names`: the topmost ones), which an instance cannot store. */
+export interface RefusedRemoval {
+  instance: InstanceNode
+  names: string[]
+}
+type RefusalListener = (refused: RefusedRemoval) => void
+const refusalListeners = new Set<RefusalListener>()
+
+/**
+ * Called whenever an edit tried to remove nodes of a scene instance: like Godot, an instance keeps every node of its
+ * scene (only their properties are overridden), so the removal is not kept. The editor shows it as a notice.
+ */
+export function onInstanceRemovalRefused(listener: RefusalListener): () => void {
+  refusalListeners.add(listener)
+  return () => refusalListeners.delete(listener)
+}
+
+/** A short message for a refused removal. */
+export function refusedRemovalText({ instance, names }: RefusedRemoval): string {
+  const what = names.length === 1 ? `"${names[0]}"` : `${names.length} of its nodes`
+  return `"${instance.name}" is an instance of the scene "${instance.scene}": ${what} cannot be removed here. Change the scene, or Make Local first.`
+}
 
 /**
  * `edit` applied to the stored tree `prev` and, for the nodes instances own, to the expanded tree: those changes are kept as
@@ -63,6 +87,14 @@ export function routeInstanceEdits(prev: SceneNode[], edit: (nodes: SceneNode[])
       if (!isContainer(n)) return n
       return { ...n, children: childrenOf(n).map(restore) } as SceneNode
     }
+    // Scene nodes the edit removed (the topmost of them): an instance cannot store that, the edit keeps them.
+    const lost: string[] = []
+    for (const [id, node0] of before) {
+      if (index.owners.get(id) !== instanceId || !isSceneOwned(inst, id) || after.has(id)) continue
+      const parent = locate(expanded, id)?.parent
+      if (!parent || after.has(parent.id)) lost.push(node0.name || NODE_TYPES[node0.type]?.label || node0.type)
+    }
+    if (lost.length > 0) for (const listener of refusalListeners) listener({ instance: stored, names: lost })
     const added: Record<string, SceneNode[]> = { ...(inst.added ?? {}) }
     let addedChanged = false
     for (const [id, node0] of before) {

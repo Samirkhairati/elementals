@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- loose node fixtures */
 import { describe, expect, it } from 'vitest'
-import { makeInstanceLocal, replaceWithInstance, revertAllOverrides, routeInstanceEdits, setEditable } from './instanceEdits'
+import { makeInstanceLocal, onInstanceRemovalRefused, refusedRemovalText, replaceWithInstance, revertAllOverrides, routeInstanceEdits, setEditable } from './instanceEdits'
 import { expandInstance } from '../../../shared/sceneInstance'
 import { patchNode, renameNode } from './sceneOps'
 import { setSceneResolver } from './sceneIndex'
-import { findNode, type InstanceNode, type SceneNode } from '../../../shared/sceneTree'
+import { findNode, removeNodes, type InstanceNode, type SceneNode } from '../../../shared/sceneTree'
 import type { SceneFile } from '../../../shared/scenes'
 
 const lamp: any = {
@@ -63,5 +63,23 @@ describe('instance edits', () => {
     const replaced = replaceWithInstance(tree, 'g', 'lamp', () => 'new')
     expect(replaced[0]).toMatchObject({ type: 'instance', scene: 'lamp', x: 64, y: 32, name: 'Branch' })
     expect(expandInstance(replaced[0] as InstanceNode, resolve).node).toMatchObject({ x: 64, y: 32 })
+  })
+})
+
+describe('removing what an instance owns', () => {
+  it('keeps the scene node and reports the refusal', () => {
+    const seen: string[] = []
+    const stop = onInstanceRemovalRefused((r) => seen.push(refusedRemovalText(r)))
+    const tree: SceneNode[] = [inst({ editable: true })]
+    const next = routeInstanceEdits(tree, (n) => removeNodes(n, ['i/glow']), resolve)
+    stop()
+    expect(next).toEqual(tree)
+    expect(seen).toEqual(['"L" is an instance of the scene "lamp": "Glow" cannot be removed here. Change the scene, or Make Local first.'])
+    // Deleting the instance itself is not a refusal.
+    const gone: string[] = []
+    const stop2 = onInstanceRemovalRefused((r) => gone.push(r.instance.id))
+    expect(routeInstanceEdits(tree, (n) => removeNodes(n, ['i']), resolve)).toEqual([])
+    stop2()
+    expect(gone).toEqual([])
   })
 })

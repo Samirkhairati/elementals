@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useViewActive } from '@/lib/viewActive'
 import { loadSceneLibrary } from '@/lib/sceneLibrary'
+import { onInstanceRemovalRefused, refusedRemovalText } from '@/lib/instanceEdits'
 import { graphicAssets } from '@/lib/graphicAssets'
 import type { MapData } from '@/types/editor'
 import { mapSize, type HistorySnapshot } from '@/lib/history'
@@ -366,6 +367,8 @@ export function EditorPage() {
     const timer = setTimeout(() => setNotice(null), notice.kind === 'error' ? 9000 : 4000)
     return () => clearTimeout(timer)
   }, [notice])
+  // An edit that tried to remove a scene instance's own nodes (lib/instanceEdits.ts) says why nothing happened.
+  useEffect(() => onInstanceRemovalRefused((refused) => setNotice({ kind: 'info', text: refusedRemovalText(refused) })), [])
 
   /** Right-click > "Export to game": writes game/public/data/maps/<id>.json straight away. */
   const handleExportMapToGame = useStableCallback(async (m: MapData) => {
