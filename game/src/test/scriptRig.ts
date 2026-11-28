@@ -82,6 +82,7 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
     async frames(n = 1, ms = 16) {
       for (let i = 0; i < n; i++) {
         rig.world.update(ms);
+        rig.camera.update(ms);
         await flush();
       }
     },

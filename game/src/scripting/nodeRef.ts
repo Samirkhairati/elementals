@@ -38,6 +38,8 @@ export interface NodeEnv {
   safe(where: string, fn: () => void): void;
   /** The warning the host raises once (a method that does not exist ...). */
   warnOnce(key: string, message: string): void;
+  /** Whether the entity's Sight sees the other one now (TriggerSystem.sees). */
+  sees(entity: Entity, other: Entity): boolean;
 }
 
 const type = (value: ScriptVarValue): "bool" | "number" | "text" => (typeof value === "boolean" ? "bool" : typeof value === "number" ? "number" : "text");
@@ -333,6 +335,11 @@ export class NodeRefImpl implements NodeRef {
     const entity = this.entity as Entity;
     if (kinds === null || kinds.length === 0) this.env.world.removeComponent(entity, WalkOnComponent);
     else this.env.world.addComponent(entity, new WalkOnComponent(kinds));
+  }
+
+  public canSee(other: NodeRef): boolean {
+    if (!this.alive || !(other instanceof NodeRefImpl) || !other.alive) return false;
+    return this.env.sees(this.entity as Entity, other.entity as Entity);
   }
 
   public wait(ms: number): Promise<void> {

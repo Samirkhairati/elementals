@@ -20,6 +20,7 @@ import { EventRuntime } from "@/events/EventRuntime";
 import type { ChoicesRequest, EventUI, MapService, WarpRequest } from "@/events/types";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { testSprites } from "./helpers";
+import { CameraController, cameraWorldOf } from "@/world/CameraController";
 
 export const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 
@@ -158,6 +159,8 @@ export interface EntityOptions {
   states?: Array<EventState | LegacyTriggerState>;
   /** A project script runs on it (the Script component: its id and the values of its exported properties). */
   script?: { script: string; props?: Record<string, unknown> };
+  /** A Camera (the game's camera follows the current one). */
+  camera?: Record<string, unknown>;
   /** Groups the node is in. */
   groups?: string[];
   /** Display name (default: the id). */
@@ -180,6 +183,7 @@ export function makeEntityDef(o: EntityOptions = {}): EngineEntity {
   if (o.sight) components.Sight = createDefaultComponent("Sight", o.sight);
   if (o.states) components.Event = { states: o.states };
   if (o.script) components.Script = { script: o.script.script, props: o.script.props ?? {} };
+  if (o.camera) components.Camera = createDefaultComponent("Camera", o.camera);
   const groups = [...(o.tag ? [o.tag] : []), ...(o.groups ?? [])];
   return migrateEntity({ id, name: o.name ?? id, x, y, ...(groups.length > 0 ? { groups } : {}), ...(o.parent ? { parent: o.parent } : {}), components }).value;
 }
@@ -207,6 +211,10 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
     ensureCharacter: options.ensureCharacter,
   });
   runtime.mapId = "test";
+  // The game's camera, as the Game scene makes it (no Phaser: what it looks at is read from `camera.frame` after `advance`).
+  let player: Entity | null = null;
+  const camera = new CameraController(cameraWorldOf(world, () => player));
+  runtime.camera = camera;
 
   gameState.setInputLocked(false);
 
@@ -216,6 +224,7 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
     ui,
     maps,
     runtime,
+    camera,
     /** Common events `callCommonEvent` can reach, by id. */
     common,
     warnings,
@@ -239,6 +248,7 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
         tag: "player",
       });
       const { entities } = hydrateMapEntities(world, [def], expandCtx);
+      player = entities[0];
       return entities[0];
     },
     /** Starts an ad-hoc event made of `commands` on a fresh invisible entity (or `on`). */
@@ -253,6 +263,7 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
       while (left > 0) {
         const step = Math.min(16, left);
         runtime.update(step);
+        camera.update(step);
         left -= step;
         await flush();
       }

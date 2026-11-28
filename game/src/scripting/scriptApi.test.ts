@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { defineScript, type NodeRef } from "@shared/script/index.ts";
 import { gameState } from "@/core/GameState";
 import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
+import { EventBus, Events } from "@/utils/EventBus";
+import { heldKeys, keyName } from "@/input/keys";
 
 let rig: ScriptRig;
 afterEach(() => rig?.dispose());
@@ -107,5 +109,167 @@ describe("typed autoload handles", () => {
     rig.add({ id: "u", sprite: false, collider: false, script: { script: "t/user" } });
     await rig.frames(1);
     expect(seen).toEqual({ count: 2, label: "c", total: 2 });
+  });
+});
+
+describe("game.camera", () => {
+  it("follows a node, pans to a tile, zooms, offsets and resets; reads back what it shows", async () => {
+    rig = makeScriptRig({ scripts: { "t/g": grab } });
+    const player = rig.addPlayer(2, 2);
+    rig.add({ id: "boat", col: 10, row: 4, sprite: false, collider: false, script: { script: "t/g" } });
+    await rig.frames(2);
+    const cam = api!.game.camera;
+    expect(cam.following?.id).toBe("player");
+    expect(cam.position).toEqual({ x: 2 * 32 + 16, y: 3 * 32 - 24 });
+    await cam.follow(api!.node);
+    await rig.frames(1);
+    expect(cam.following?.id).toBe("boat");
+    void cam.panTo({ col: 20, row: 10 }, 100);
+    await rig.frames(8, 16);
+    expect(cam.position).toEqual({ x: 20 * 32 + 16, y: 10 * 32 + 16 });
+    expect(cam.following).toBeNull();
+    await cam.panTo(api!.game.find("player")!);
+    await rig.frames(1);
+    expect(cam.position).toEqual({ x: 80, y: 72 });
+    const zoomed = cam.zoomTo(2, 64);
+    await rig.frames(5, 16);
+    await zoomed;
+    expect(cam.zoom).toBe(2);
+    await cam.reset();
+    cam.offset({ x: 10, y: 0 });
+    await rig.frames(1);
+    expect(cam.position).toEqual({ x: 2 * 32 + 16 + 10, y: 3 * 32 });
+    expect(cam.zoom).toBe(1);
+    expect(player).toBeGreaterThanOrEqual(0);
+  });
+
+  it("shake and fade are the screen commands", async () => {
+    rig = makeScriptRig({ scripts: { "t/g": grab } });
+    rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/g" } });
+    await rig.frames(1);
+    void api!.game.camera.shake(4, 0);
+    void api!.game.camera.fade("out", 0);
+    await rig.frames(1);
+    expect(rig.ui.shakes).toEqual([{ power: 4, ms: 0 }]);
+    expect(rig.ui.fades).toEqual([{ mode: "out", ms: 0 }]);
+  });
+});
+
+describe("game.input", () => {
+  afterEach(() => heldKeys.clear());
+
+  it("on(key) for any key by name, held(key), the direction held; not while input is locked", async () => {
+    let q = 0;
+    let up = 0;
+    rig = makeScriptRig({
+      scripts: {
+        "t/keys": defineScript({
+          ready() {
+            api = { game: this.game, node: this.node };
+            this.game.input.on("q", () => q++);
+            this.game.input.on("up", () => up++);
+          },
+        }),
+      },
+    });
+    rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/keys" } });
+    await rig.frames(1);
+    EventBus.emit(Events.INPUT_KEY, keyName("q"));
+    EventBus.emit(Events.INPUT_KEY, keyName("ArrowUp"));
+    EventBus.emit(Events.INPUT_KEY, "W");
+    expect([q, up]).toEqual([1, 1]);
+    const release = gameState.lockInput("test");
+    EventBus.emit(Events.INPUT_KEY, "Q");
+    release();
+    expect(q).toBe(1);
+
+    const input = api!.game.input;
+    expect(input.held("left")).toBe(false);
+    heldKeys.press("LEFT");
+    heldKeys.press("UP");
+    expect(input.held("left")).toBe(true);
+    expect(input.direction).toBe("up");
+    heldKeys.release("UP");
+    expect(input.direction).toBe("left");
+    heldKeys.press(keyName(" "));
+    expect(input.held("action")).toBe(true);
+    expect(input.held("SPACE")).toBe(true);
+  });
+});
+
+describe("game.random, game.ui, game.findPath, node.canSee", () => {
+  it("random: the same seed gives the same numbers; int, pick and chance keep their ranges", async () => {
+    rig = makeScriptRig({ scripts: { "t/g": grab } });
+    rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/g" } });
+    await rig.frames(1);
+    const r = api!.game.random;
+    r.seed(42);
+    const a = [r.next(), r.int(1, 6), r.pick(["a", "b", "c"]), r.chance(0.5)];
+    r.seed(42);
+    expect([r.next(), r.int(1, 6), r.pick(["a", "b", "c"]), r.chance(0.5)]).toEqual(a);
+    for (let i = 0; i < 200; i++) {
+      const n = r.int(1, 6);
+      expect(n >= 1 && n <= 6 && Number.isInteger(n)).toBe(true);
+    }
+    expect(r.pick([])).toBeUndefined();
+    expect(r.chance(0)).toBe(false);
+    expect(r.chance(1)).toBe(true);
+  });
+
+  it("ui: a toast and a screen text by id, removed when the script ends", async () => {
+    const seen: unknown[] = [];
+    const onToast = (p: unknown) => seen.push(["toast", p]);
+    const onText = (p: unknown) => seen.push(["text", p]);
+    EventBus.on(Events.UI_TOAST, onToast);
+    EventBus.on(Events.UI_TEXT, onText);
+    try {
+      rig = makeScriptRig({ scripts: { "t/g": grab } });
+      const e = rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/g" } });
+      await rig.frames(1);
+      api!.game.ui.toast("Saved!");
+      api!.game.ui.text("score", "Score: 1", { x: 0.5, align: "center" });
+      api!.game.ui.text("score", "Score: 2");
+      rig.world.destroyEntity(e);
+      await rig.frames(1);
+      expect(seen).toEqual([
+        ["toast", { text: "Saved!", ms: 2000 }],
+        ["text", { id: "score", text: "Score: 1", options: { x: 0.5, align: "center" } }],
+        ["text", { id: "score", text: "Score: 2", options: {} }],
+        ["text", { id: "score", text: null, options: {} }],
+      ]);
+    } finally {
+      EventBus.off(Events.UI_TOAST, onToast);
+      EventBus.off(Events.UI_TEXT, onText);
+    }
+  });
+
+  it("findPath walks around walls; null when the tile cannot be reached", async () => {
+    // a wall at column 3, rows 0..3, with a gap at row 4
+    rig = makeScriptRig({ scripts: { "t/g": grab }, wall: (col, row) => (col === 3 && row <= 3) || (col === 9 && row === 9) });
+    rig.add({ id: "n", col: 1, row: 1, sprite: false, collider: { width: 16, height: 8 }, movement: { controller: "none" }, script: { script: "t/g" } });
+    await rig.frames(1);
+    const path = api!.game.findPath(api!.node, { col: 5, row: 1 });
+    expect(path).not.toBeNull();
+    let col = 1;
+    let row = 1;
+    for (const step of path!) {
+      col += step === "left" ? -1 : step === "right" ? 1 : 0;
+      row += step === "up" ? -1 : step === "down" ? 1 : 0;
+      expect(col === 3 && row <= 3).toBe(false);
+    }
+    expect({ col, row }).toEqual({ col: 5, row: 1 });
+    expect(api!.game.findPath(api!.node, { col: 9, row: 9 })).toBeNull();
+  });
+
+  it("canSee: the node's Sight sees another node in its shape; not behind it, not without a Sight", async () => {
+    rig = makeScriptRig({ scripts: { "t/g": grab } });
+    rig.add({ id: "guard", col: 5, row: 5, collider: false, sight: { range: 4, facing: "right", blockedBy: "nothing" }, script: { script: "t/g" } });
+    rig.add({ id: "ahead", col: 7, row: 5, sprite: false, collider: false });
+    rig.add({ id: "behind", col: 3, row: 5, sprite: false, collider: false });
+    await rig.frames(1);
+    const g = api!.game;
+    expect(api!.node.canSee(g.find("ahead")!)).toBe(true);
+    expect(api!.node.canSee(g.find("behind")!)).toBe(false);
+    expect(g.find("ahead")!.canSee(api!.node)).toBe(false);
   });
 });

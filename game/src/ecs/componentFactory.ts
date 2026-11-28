@@ -11,6 +11,7 @@ import { AIWanderComponent } from "./components/AIWanderComponent";
 import { SightComponent } from "./components/SightComponent";
 import { EventComponent } from "./components/EventComponent";
 import { ScriptComponent } from "./components/ScriptComponent";
+import { CameraComponent } from "./components/CameraComponent";
 import { expandMovement } from "./expand";
 import { spriteRegistry } from "@/data/spriteRegistry";
 import { buildSpriteComponents } from "@/sprites/spriteState";
@@ -36,6 +37,7 @@ export interface ComponentTypeMap {
   Sight: SightComponent;
   Event: EventComponent;
   Script: ScriptComponent;
+  Camera: CameraComponent;
   // Legacy names (schemaVersion 1); maps are migrated before they get here.
   SpriteView: SpriteComponent;
   GridMovement: GridMovementComponent;
@@ -132,6 +134,8 @@ const FACTORIES: { [K in ComponentTypeName]: Factory<ComponentTypeMap[K]> } = {
     const script = normalizeProps("Script", d);
     return new ScriptComponent(script.script, script.props);
   },
+
+  Camera: (d) => new CameraComponent(normalizeProps("Camera", d)),
 
   SpriteView: (d) => {
     const texture = str(d, "texture");

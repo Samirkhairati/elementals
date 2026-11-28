@@ -39,7 +39,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
   `await node.signal('arrived')`.
 * [ ] C4 Declared vars: `vars: { visits: prop.number(0) }` become node variables (declared, typed, shown in the editor's pickers).
 * [ ] C5 Runtime scenes: `game.spawn(sceneId, at)`, `node.destroy()` (scenes exported to `data/scenes/`).
-* [ ] C6 More game: `game.camera`, `game.input.held(dir)` / `on(key)` for every key, `game.findPath`, `node.canSee`, `game.random`
+* [x] C6 More game: `game.camera`, `game.input.held(dir)` / `on(key)` for every key, `game.findPath`, `node.canSee`, `game.random`
   (seedable), `game.ui` (toast / custom text).
 * [x] C7 Typed autoload handles: `game.autoload<typeof Clock>('clock')`.
 
@@ -58,8 +58,8 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 ## Maps, scenes, camera, player
 
-* [ ] S1 Camera node (`camera`: follow target, offset, lag, zoom, limits, current), the game's camera driven by it; commands Camera
-  Follow / Pan / Zoom / Reset; `game.camera`. The game settings are the defaults.
+* [x] S1 Camera (a component, not a node: it draws nothing; `current`, offset, own lag, zoom, limits of the map or a box), the game's
+  camera driven by it (`CameraController`); commands Camera Follow / Pan / Zoom / Reset; `game.camera`. The game settings are the defaults.
 * [ ] S2 The player is a scene (`scenes/player.json`, built in, editable); Game Settings › Player scene; `spawnPlayer` places it.
 * [ ] S3 Tiles in scenes: TileMap / collision tiles in a scene keyed by col,row from the origin; instances stamp them into the map.
 * [ ] S4 Map-rooted scenes: a scene whose root is a Map node is a map (`isMapScene`); maps read as scenes through one function.

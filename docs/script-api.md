@@ -203,7 +203,66 @@ A node of the running map, over the game's entities. Operations on a node that i
 | `runEvent(stateName?: string): Promise<boolean>` | Starts the node's event graph (the active state, or the state named so; its first event node). Resolves with whether it ran. |
 | `call(method: string, ...args: unknown[]): Promise<unknown>` | Calls a method of the script on this node. Resolves with its result (undefined when there is none). |
 | `walkOn(kinds: readonly string[] \| null): void` | Lets this node also walk on tiles of these terrain kinds although the map blocks them (null: no more). |
+| `canSee(other: NodeRef): boolean` | Whether this node's Sight sees `other` now (its shape and what hides it, whoever the Sight spots); false without a Sight. |
 | `wait(ms: number): Promise<void>` |  |
+
+### `CameraApi`
+
+The game's camera (`game.camera`; the Camera component, docs/engine-design.md "Camera").
+
+| Member | |
+|---|---|
+| `readonly following: NodeRef \| null` | The node it follows (null while it holds a point). |
+| `readonly position: Point \| null` | The map point in the middle of the view (null before anything is shown). |
+| `readonly zoom: number` | Times the game's zoom. |
+| `follow(node: NodeRef \| null, ms?: number): Promise<void>` | Follows a node (null = the map's current Camera, else the player), gliding there over `ms`. |
+| `panTo(to: NodeRef \| TileRef \| Point, ms?: number): Promise<void>` | Looks at a node (where it stands now), a tile (its middle) or a map point, and stays there. |
+| `zoomTo(zoom: number, ms?: number): Promise<void>` | Zooms (1 = the game's view) over `ms`. |
+| `offset(offset: Point \| null): void` | Where it looks, in pixels from the followed node's anchor (null = its Camera's own offset). |
+| `reset(ms?: number): Promise<void>` | Back to the map's Camera (or the player) with its own zoom and offset. |
+| `shake(power?: number, ms?: number): Promise<void>` |  |
+| `fade(mode: 'in' \| 'out', ms?: number): Promise<void>` |  |
+
+### `KeyName`
+
+A key by name: `action`, `cancel`, `menu`, `run`, a direction, or a key of the keyboard (`'Q'`, `'1'`, `'SPACE'`, `'SHIFT'`).
+
+```ts
+export type KeyName = 'action' | 'cancel' | 'menu' | 'run' | Facing | (string & {});
+```
+
+### `RandomApi`
+
+Random numbers (`game.random`): one sequence for the scripts, seedable so a run can be repeated.
+
+| Member | |
+|---|---|
+| `next(): number` | A number from 0 (included) to 1 (not included). |
+| `int(min: number, max: number): number` | A whole number from `min` to `max`, both included. |
+| `pick<T>(items: readonly T[]): T \| undefined` | One of the items (undefined for an empty list). |
+| `chance(p: number): boolean` | true with the probability `p` (0 to 1). |
+| `seed(seed: number): void` | Starts the sequence again from a seed: the same seed gives the same numbers. |
+
+### `ScreenTextOptions`
+
+Where a screen text sits: fractions of the screen (0 = left / top, 1 = right / bottom).
+
+| Member | |
+|---|---|
+| `x?: number` |  |
+| `y?: number` |  |
+| `align?: 'left' \| 'center' \| 'right'` |  |
+| `color?: string` | A CSS colour (default white). |
+| `size?: number` | Pixels (default 16). |
+
+### `UiApi`
+
+Text on the screen, above the map (`game.ui`).
+
+| Member | |
+|---|---|
+| `toast(text: string, ms?: number): void` | A short message at the top of the screen for `ms` (default 2000). |
+| `text(id: string, text: string \| null, options?: ScreenTextOptions): void` | A text kept on the screen until changed or removed (`null`): a score, a timer. Removed when the script ends. |
 
 ### `ResourceRecord`
 
@@ -257,7 +316,11 @@ How `game.run` runs a command.
 | `group(name: string): NodeRef[]` | Every node of the map in the group. |
 | `readonly vars: VarsApi` | The game's variables by name (switches, numbers, stages, texts). |
 | `readonly map: { readonly id: string; readonly vars: VarsApi; /** Goes to another map (or moves the player on this one). */ change(id: string, tile?: TileRef, facing?: Facing): Promise<void>; }` |  |
-| `readonly input: { /** Runs 'fn' when the player presses the key (not while input is locked). Returns the way to stop. */ on(key: 'action' \| 'cancel', fn: () => void): () => void; readonly locked: boolean; }` |  |
+| `readonly input: { /** Runs 'fn' when the player presses the key (not while input is locked). Returns the way to stop. */ on(key: KeyName, fn: () => void): () => void; /** Whether the key is held down now. */ held(key: KeyName): boolean; /** The direction the player holds (the last one pressed), or null. */ readonly direction: Facing \| null; readonly locked: boolean; }` |  |
+| `readonly camera: CameraApi` |  |
+| `readonly random: RandomApi` |  |
+| `readonly ui: UiApi` |  |
+| `findPath(node: NodeRef, to: TileRef): Facing[] \| null` | The steps a node would walk to a tile, around what is in the way (null: it cannot get there). |
 | `resources(id: string): readonly ResourceRecord[]` | The records of a resource table. |
 | `autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) \| null` |  |
 | `run(type: string, params?: Record<string, unknown>, options?: RunOptions): Promise<boolean>` | Runs a command of the event catalog (core, an enabled plugin's, a script's: `'showText'`, `'creatures.giveCreature'`) with its params (missing ones take the command's defaults) and resolves when it is done: true when it completed, false when the command is unknown, was cancelled (the script ended) or failed. |

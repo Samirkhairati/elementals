@@ -225,7 +225,7 @@ logs and skips it until the system exists)
   ● `setMoveSpeed` {target, speed}; ● `setMovementMode` {target, mode}; ● `faceTowards` {target, other}.
 
 **Map / screen**
-* ● `warp` {map, x, y, free?, facing?, fade}; ● `fadeScreen` {mode: in|out, ms}; ● `shakeScreen` {power, ms}; ● `setLookProfile` {profile, ms, wait?} (looks, see docs/looks.md);
+* ● `warp` {map, x, y, free?, facing?, fade}; ● `fadeScreen` {mode: in|out, ms}; ● `shakeScreen` {power, ms}; ● `cameraFollow` {target, ms, wait}; ● `cameraPan` {x, y, free?, ms, wait}; ● `cameraZoom` {zoom, ms, wait}; ● `cameraReset` {ms, wait} (the Camera, below); ● `setLookProfile` {profile, ms, wait?} (looks, see docs/looks.md);
 * ○ `tintScreen`, ○ `setWeather`.
 
 **Audio**
@@ -316,6 +316,24 @@ Each Sight keeps the set of who it sees (`SightComponent.seen`) and sends `spott
 On the map, with the node tools (Move / Anchor) and one entity with a Sight selected, `KonvaSightHandles` shows handles on the front polygon: the middle of the far edge (range), a far
 corner (spread), a near corner (width) and the eye. They snap to half a tile (range, width), 5 degrees (spread) and 4 px (eye) while the magnet is on; the maths is `editor/src/lib/sightHandles.ts`.
 A release is one history step through `updateComponentProps(id, 'Sight', patch)`.
+
+## Camera (`shared/engine/camera.ts`)
+
+The game's camera follows the node whose **Camera** component is `current` (the first one of the map; without one, the player), as Godot's
+current Camera2D. `CameraProps` (defaults `DEFAULT_CAMERA`): `current`, `offsetX` / `offsetY` (where it looks, pixels from the anchor, default
+`0, -24` = a character's body), `zoom` (times the game's view, 0.25 to 4), `ownLag` + `lag` (seconds to catch up; off = the game setting
+Camera > Follow lag) and `limit` (`map`, or `box` with `limitX` / `limitY` / `limitW` / `limitH` in tiles: a room it stops scrolling at). It is a
+component of the node itself (it draws nothing), added from Properties › Add component. A Camera on a fixed node is a room camera, on a
+Platform or a Patrol node an auto-scroller, on the player (or the player scene) the usual follow with its own zoom and limits.
+
+In the game the Game scene's `CameraController` (`game/src/world/CameraController.ts`, pure, tested) answers every frame what it looks at,
+the zoom, the lag and the limits; the scene puts that on the Phaser camera (a follow point, the lag ease of `cameraFollow.ts`, `setZoom` on top
+of the fitted zoom, bounds from `cameraBounds(cameraLimits(...), view / zoom)`, so a box or a map smaller than the view is centred). A new map
+starts from its own camera (`clear`) and the camera cuts to it. The **commands** (Camera Follow / Pan / Zoom / Reset, `events/commands/screen.ts`
+through `EventContext.camera`) and scripts (`game.camera`: `follow`, `panTo`, `zoomTo`, `offset`, `reset`, `shake`, `fade`, and `following`,
+`position`, `zoom`) take it elsewhere for a while: following another node (gliding there over `ms`, eased), holding a point, zooming; a
+followed node that is gone hands it back. In the editor a selected node with a Camera shows the view it would give (the game's view size from
+Game Settings over its zoom, kept inside its limits) and its box (`drawCameraView`, `lib/gameView.ts`).
 
 ## Signals (`shared/engine/signals.ts`)
 

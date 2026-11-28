@@ -3,6 +3,7 @@ import { DebugHUD } from '@/components/DebugHUD';
 import { MapSwitcherHUD } from '@/components/MapSwitcherHUD';
 import { DialogueHUD } from '@/components/DialogueHUD';
 import { ChoiceMenuHUD } from '@/components/ChoiceMenuHUD';
+import { ScreenTextHUD } from '@/components/ScreenTextHUD';
 import type { DialoguePayload } from '@/components/dialogueText';
 import { settingsStore } from '@/core/SettingsStore';
 import { gameState } from '@/core/GameState';
@@ -20,6 +21,8 @@ export class HUDManager {
     private mapSwitcherHUD!: MapSwitcherHUD;
     private dialogueHUD!: DialogueHUD;
     private choiceMenuHUD!: ChoiceMenuHUD;
+    /** game.ui: toasts and screen texts of the scripts. */
+    private screenText!: ScreenTextHUD;
     private activeChoiceId: number | null = null;
 
     constructor(scene: Scene) {
@@ -57,6 +60,7 @@ export class HUDManager {
         EventBus.off(Events.DIALOGUE_CLOSED, this.onHideDialogue);
         EventBus.off(Events.SHOW_CHOICES, this.onShowChoices);
         EventBus.off(Events.HIDE_CHOICES, this.onHideChoices);
+        this.screenText.destroy();
     }
 
     private initializeHUDs() {
@@ -70,6 +74,7 @@ export class HUDManager {
 
         this.dialogueHUD = new DialogueHUD(this.scene);
         this.choiceMenuHUD = new ChoiceMenuHUD(this.scene, (index) => this.onChoiceResult(index));
+        this.screenText = new ScreenTextHUD(this.scene);
     }
 
     public update() {

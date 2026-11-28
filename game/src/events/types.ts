@@ -102,6 +102,22 @@ export interface MapService {
   warp(request: WarpRequest): Promise<void>;
 }
 
+/** The game's camera (world/CameraController): the camera commands and `game.camera` drive it. */
+export interface CameraService {
+  /** Follows a node (null = the map's Camera, else the player), gliding there over `ms`. */
+  follow(entity: Entity | null, ms?: number): Promise<void>;
+  /** Looks at a world point and stays there, gliding over `ms`. */
+  panTo(point: { x: number; y: number }, ms?: number): Promise<void>;
+  /** Times the game's zoom, over `ms`. */
+  zoomTo(zoom: number, ms?: number): Promise<void>;
+  /** Where it looks from the followed node's anchor (null = its Camera's own offset). */
+  setOffset(offset: { x: number; y: number } | null): void;
+  /** Back to the map's Camera (or the player), its zoom and offset, over `ms`. */
+  reset(ms?: number): Promise<void>;
+  /** What the last frame showed. */
+  readonly frame: { readonly look: { x: number; y: number } | null; readonly zoom: number; readonly following: Entity | null };
+}
+
 /** Everything a running event can touch. Built by the EventRuntime; faked in tests. */
 export interface EventContext {
   /** The event's own entity. */
@@ -135,6 +151,8 @@ export interface EventContext {
   pluginCondition?: (condition: PluginCondition, ctx: ConditionContext) => boolean;
   /** Saved games (Save Game / Load Game); without it both commands are skipped with a warning. */
   saves?: SaveService;
+  /** The game's camera; without it the camera commands are skipped with a warning. */
+  camera?: CameraService;
 }
 
 /** Saves and loads the game in named slots (core/saveGame.ts; the Game scene implements it). */

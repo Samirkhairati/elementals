@@ -50,6 +50,7 @@ import {
   Tag as TagIcon,
   TreePine,
   User,
+  Video,
   Zap,
   type LucideIcon,
 } from 'lucide-react'
@@ -74,6 +75,7 @@ const ICONS: Record<string, LucideIcon> = {
   swords: Swords,
   tag: TagIcon,
   user: User,
+  video: Video,
   zap: Zap,
   smile: Smile,
   ghost: Ghost,

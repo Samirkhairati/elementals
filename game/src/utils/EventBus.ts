@@ -9,6 +9,12 @@ export const Events = {
     INPUT_UI_DIRECTION: 'input-ui-direction',
     INPUT_ACTION: 'input-action',
     INPUT_CANCEL: 'input-cancel',
+    /** A key was pressed (its name, input/keys.ts `keyName`). */
+    INPUT_KEY: 'input-key',
+    /** `game.ui.toast`: `{ text, ms }`. */
+    UI_TOAST: 'ui-toast',
+    /** `game.ui.text`: `{ id, text, options }` (text null removes it). */
+    UI_TEXT: 'ui-text',
     MENU_TOGGLED: 'menu-toggled',
     
     // Game State Events

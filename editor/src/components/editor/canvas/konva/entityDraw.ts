@@ -5,8 +5,9 @@
 
 import { ICON_PATHS } from '@/lib/iconPaths'
 import type { Rect } from '@/lib/entityVisuals'
-import type { Facing, SightProps } from '../../../../../../shared/engine/types'
+import type { CameraProps, Facing, SightProps } from '../../../../../../shared/engine/types'
 import { sightEye, sightPolygons } from '../../../../../../shared/engine/sight'
+import { cameraLimits, cameraLook, cameraView, clampRect } from '../../../../../../shared/engine/camera'
 
 export const TRIGGER_RGB = '45,212,191'
 export const EVENT_RGB = '96,165,250'
@@ -305,6 +306,35 @@ export function drawSightRange(ctx: CanvasRenderingContext2D, sight: SightProps,
   ctx.fillStyle = 'rgba(250,204,21,1)'
   ctx.fill()
   ctx.strokeStyle = 'rgba(15,23,42,0.9)'
+  ctx.stroke()
+}
+
+/**
+ * What a Camera shows in the game (docs/engine-design.md "Camera"): the view rectangle around where it looks (the game's
+ * view divided by its zoom, kept inside its limits as the game keeps it), its box of tiles when it has one, and a cross
+ * where it looks.
+ */
+export function drawCameraView(ctx: CanvasRenderingContext2D, camera: CameraProps, anchorX: number, anchorY: number, map: { width: number; height: number }, view: { width: number; height: number }, scale: number) {
+  const look = cameraLook({ x: anchorX, y: anchorY }, camera)
+  const limits = cameraLimits(camera, map)
+  const rect = clampRect(cameraView(look, view, camera.zoom), limits)
+  ctx.lineWidth = 1.5 / scale
+  if (camera.limit === 'box') {
+    ctx.setLineDash([6 / scale, 4 / scale])
+    ctx.strokeStyle = 'rgba(56,189,248,0.7)'
+    ctx.strokeRect(limits.x, limits.y, limits.width, limits.height)
+    ctx.setLineDash([])
+  }
+  ctx.fillStyle = 'rgba(56,189,248,0.06)'
+  ctx.fillRect(rect.x, rect.y, rect.width, rect.height)
+  ctx.strokeStyle = camera.current ? 'rgba(56,189,248,0.95)' : 'rgba(56,189,248,0.5)'
+  ctx.strokeRect(rect.x, rect.y, rect.width, rect.height)
+  const r = 6 / scale
+  ctx.beginPath()
+  ctx.moveTo(look.x - r, look.y)
+  ctx.lineTo(look.x + r, look.y)
+  ctx.moveTo(look.x, look.y - r)
+  ctx.lineTo(look.x, look.y + r)
   ctx.stroke()
 }
 

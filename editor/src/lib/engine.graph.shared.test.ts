@@ -341,6 +341,8 @@ describe('validateGraph', () => {
     expect(isYieldingNode({ type: 'playAnimation', params: { wait: true } })).toBe(true)
     expect(isYieldingNode({ type: 'playAnimation', params: { wait: false } })).toBe(false)
     expect(isYieldingNode({ type: 'playAnimation', params: {} })).toBe(false)
+    expect(isYieldingNode({ type: 'cameraPan', params: {} })).toBe(true)
+    expect(isYieldingNode({ type: 'cameraPan', params: { wait: false } })).toBe(false)
     expect(isYieldingNode({ type: 'setSwitch', params: {} })).toBe(false)
     expect(isYieldingNode({ type: 'nope', params: {} })).toBe(false)
 

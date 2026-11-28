@@ -22,10 +22,11 @@ import { deterministicId, newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
 import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
+import { CAMERA_LAG_MAX, CAMERA_OFFSET_MAX, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, DEFAULT_CAMERA } from './camera.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 
-export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script'] as const satisfies readonly ComponentType[];
+export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera'] as const satisfies readonly ComponentType[];
 
 export function isComponentType(value: unknown): value is ComponentType {
   return typeof value === 'string' && (COMPONENT_TYPES as readonly string[]).includes(value);
@@ -261,6 +262,38 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
     singleton: true,
     defaultProps: { script: '', props: {} },
     fields: [{ key: 'script', label: 'Script', kind: 'text', placeholder: 'e.g. demo/elevator', help: 'The script file below project/scripts, without .ts.' }],
+  },
+  Camera: {
+    type: 'Camera',
+    label: 'Camera',
+    description: "The game's camera follows this node: where it looks, how close, how fast it catches up and what it may show. Camera commands and scripts switch between cameras.",
+    icon: 'video',
+    accent: 'sky',
+    category: 'visual',
+    singleton: true,
+    defaultProps: { ...DEFAULT_CAMERA },
+    fields: [
+      { key: 'current', label: 'Current', kind: 'boolean', help: "On: the map's camera follows this node (the first current Camera of the map; without one, the player). Off: it waits for a Camera Follow command or a script." },
+      { key: 'offsetX', label: 'Look X', kind: 'number', unit: 'px', min: -CAMERA_OFFSET_MAX, max: CAMERA_OFFSET_MAX, step: 1, help: "Where it looks, in pixels from the node's anchor." },
+      { key: 'offsetY', label: 'Look Y', kind: 'number', unit: 'px', min: -CAMERA_OFFSET_MAX, max: CAMERA_OFFSET_MAX, step: 1, help: 'Up is negative: -24 is the body of a character standing on the anchor.' },
+      { key: 'zoom', label: 'Zoom', kind: 'number', unit: 'x', min: CAMERA_ZOOM_MIN, max: CAMERA_ZOOM_MAX, step: 0.25, help: "1 = the game's view; 2 shows half as much, twice as big." },
+      { key: 'ownLag', label: 'Own follow lag', kind: 'boolean', help: "Off: it catches up as the game settings say (Camera > Follow lag). On: as fast as the lag below." },
+      { key: 'lag', label: 'Follow lag', kind: 'number', unit: 's', min: 0, max: CAMERA_LAG_MAX, step: 0.02, help: 'Seconds it takes to catch up; 0 = locked to the node.', visibleWhen: { key: 'ownLag', in: [true] } },
+      {
+        key: 'limit',
+        label: 'Shows',
+        kind: 'select',
+        options: [
+          { label: 'The whole map', value: 'map' },
+          { label: 'A box of tiles', value: 'box' },
+        ],
+        help: 'What it may show: the map, or a box (a room): it stops scrolling at its edges.',
+      },
+      { key: 'limitX', label: 'Box column', kind: 'number', unit: 'tiles', min: -1000, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },
+      { key: 'limitY', label: 'Box row', kind: 'number', unit: 'tiles', min: -1000, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },
+      { key: 'limitW', label: 'Box width', kind: 'number', unit: 'tiles', min: 0, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },
+      { key: 'limitH', label: 'Box height', kind: 'number', unit: 'tiles', min: 0, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },
+    ],
   },
   Event: {
     type: 'Event',

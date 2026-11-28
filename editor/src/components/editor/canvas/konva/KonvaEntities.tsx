@@ -8,10 +8,11 @@
 //    shape whose sceneFunc reads refs and the stage scale at draw time: no React state per mouse move.
 //  * The per-entity geometry is computed once per entities/assets change, not per frame.
 
-import React, { useMemo, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import { Group, Rect, Shape } from 'react-konva'
 import type { EntityData, MapData } from '@/types/editor'
-import type { SightProps, SpriteAssetInfo } from '../../../../../../shared/engine/types'
+import type { CameraProps, SightProps, SpriteAssetInfo } from '../../../../../../shared/engine/types'
+import { gameViewSize, loadGameView } from '@/lib/gameView'
 import { isFacing } from '../../../../../../shared/engine/constants'
 import {
   entityBounds,
@@ -38,6 +39,7 @@ import {
   drawSelectionFrame,
   drawPatrolPath,
   drawSightRange,
+  drawCameraView,
   drawWanderRing,
 } from './entityDraw'
 import { snapEntityAnchor } from '@/lib/entitySnap'
@@ -100,6 +102,7 @@ interface EntityInfo {
   path: EntitySummary['path']
   pathLoop: boolean
   sight: SightProps | null
+  camera: CameraProps | null
   facing: string
   spriteHidden: boolean
   /** `r,g,b` of the area outline (the entity's Tag colour). */
@@ -129,6 +132,7 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     path: sum.path,
     pathLoop: sum.pathLoop,
     sight: sum.sight,
+    camera: sum.camera,
     facing: sum.facing,
     spriteHidden: sum.spriteHidden,
     rgb: BODY_RGB,
@@ -360,6 +364,11 @@ export const KonvaEntities = React.memo(function KonvaEntities({
   const infos = useMemo(() => sortByDepth(entities).map((e) => buildInfo(e, spriteAssets)), [entities, spriteAssets])
 
   const selected = useMemo(() => infos.find((i) => i.id === selectedEntityId) ?? null, [infos, selectedEntityId])
+  // A selected Camera draws the game's view: read its size from the game settings once.
+  const hasCamera = !!selected?.camera
+  useEffect(() => {
+    if (hasCamera) void loadGameView()
+  }, [hasCamera])
 
   return (
     <Group>
@@ -425,6 +434,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             if (selected.controller === 'wander') drawWanderRing(ctx, ax, ay, selected.wanderRadius, s)
             if (selected.controller === 'patrol' || selected.controller === 'platform') drawPatrolPath(ctx, ax, ay, selected.path, selected.pathLoop, s)
             if (selected.sight) drawSightRange(ctx, selected.sight, ax, ay, isFacing(selected.facing) ? selected.facing : 'down', s)
+            if (selected.camera) drawCameraView(ctx, selected.camera, ax, ay, { width: mapWidthPx, height: mapHeightPx }, gameViewSize(), s)
             drawSelectionFrame(ctx, translateRect(selected.bounds, ax, ay), s)
             const f = selected.area
             if (f) drawFootprint(ctx, ax + f.x, ay + f.y, f.w, f.h, selected.rgb, s, true, selected.poly && { ...selected.poly, ax, ay })

@@ -149,7 +149,67 @@ export interface NodeRef {
   call(method: string, ...args: unknown[]): Promise<unknown>;
   /** Lets this node also walk on tiles of these terrain kinds although the map blocks them (null: no more). */
   walkOn(kinds: readonly string[] | null): void;
+  /** Whether this node's Sight sees `other` now (its shape and what hides it, whoever the Sight spots); false without a Sight. */
+  canSee(other: NodeRef): boolean;
   wait(ms: number): Promise<void>;
+}
+
+/** The game's camera (`game.camera`; the Camera component, docs/engine-design.md "Camera"). */
+export interface CameraApi {
+  /** The node it follows (null while it holds a point). */
+  readonly following: NodeRef | null;
+  /** The map point in the middle of the view (null before anything is shown). */
+  readonly position: Point | null;
+  /** Times the game's zoom. */
+  readonly zoom: number;
+  /** Follows a node (null = the map's current Camera, else the player), gliding there over `ms`. */
+  follow(node: NodeRef | null, ms?: number): Promise<void>;
+  /** Looks at a node (where it stands now), a tile (its middle) or a map point, and stays there. */
+  panTo(to: NodeRef | TileRef | Point, ms?: number): Promise<void>;
+  /** Zooms (1 = the game's view) over `ms`. */
+  zoomTo(zoom: number, ms?: number): Promise<void>;
+  /** Where it looks, in pixels from the followed node's anchor (null = its Camera's own offset). */
+  offset(offset: Point | null): void;
+  /** Back to the map's Camera (or the player) with its own zoom and offset. */
+  reset(ms?: number): Promise<void>;
+  shake(power?: number, ms?: number): Promise<void>;
+  fade(mode: 'in' | 'out', ms?: number): Promise<void>;
+}
+
+/** A key by name: `action`, `cancel`, `menu`, `run`, a direction, or a key of the keyboard (`'Q'`, `'1'`, `'SPACE'`, `'SHIFT'`). */
+export type KeyName = 'action' | 'cancel' | 'menu' | 'run' | Facing | (string & {});
+
+/** Random numbers (`game.random`): one sequence for the scripts, seedable so a run can be repeated. */
+export interface RandomApi {
+  /** A number from 0 (included) to 1 (not included). */
+  next(): number;
+  /** A whole number from `min` to `max`, both included. */
+  int(min: number, max: number): number;
+  /** One of the items (undefined for an empty list). */
+  pick<T>(items: readonly T[]): T | undefined;
+  /** true with the probability `p` (0 to 1). */
+  chance(p: number): boolean;
+  /** Starts the sequence again from a seed: the same seed gives the same numbers. */
+  seed(seed: number): void;
+}
+
+/** Where a screen text sits: fractions of the screen (0 = left / top, 1 = right / bottom). */
+export interface ScreenTextOptions {
+  x?: number;
+  y?: number;
+  align?: 'left' | 'center' | 'right';
+  /** A CSS colour (default white). */
+  color?: string;
+  /** Pixels (default 16). */
+  size?: number;
+}
+
+/** Text on the screen, above the map (`game.ui`). */
+export interface UiApi {
+  /** A short message at the top of the screen for `ms` (default 2000). */
+  toast(text: string, ms?: number): void;
+  /** A text kept on the screen until changed or removed (`null`): a score, a timer. Removed when the script ends. */
+  text(id: string, text: string | null, options?: ScreenTextOptions): void;
 }
 
 export interface ResourceRecord {
@@ -203,9 +263,18 @@ export interface GameApi {
   };
   readonly input: {
     /** Runs `fn` when the player presses the key (not while input is locked). Returns the way to stop. */
-    on(key: 'action' | 'cancel', fn: () => void): () => void;
+    on(key: KeyName, fn: () => void): () => void;
+    /** Whether the key is held down now. */
+    held(key: KeyName): boolean;
+    /** The direction the player holds (the last one pressed), or null. */
+    readonly direction: Facing | null;
     readonly locked: boolean;
   };
+  readonly camera: CameraApi;
+  readonly random: RandomApi;
+  readonly ui: UiApi;
+  /** The steps a node would walk to a tile, around what is in the way (null: it cannot get there). */
+  findPath(node: NodeRef, to: TileRef): Facing[] | null;
   /** The records of a resource table. */
   resources(id: string): readonly ResourceRecord[];
   autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) | null;

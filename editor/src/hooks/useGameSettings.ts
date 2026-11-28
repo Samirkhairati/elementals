@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { defaultGameSettings, normalizeGameSettings, withSetting, type GameSettings, type SettingCategoryId } from '../../../shared/gameSettings'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS, type SaveQueue } from '@/lib/saveQueue'
 import { runIpc } from '@/lib/opResult'
+import { noteGameSettings } from '@/lib/gameView'
 
 export interface UseGameSettingsOptions {
   /** Debounce before a change is written. Default 300 ms (the map autosave delay). */
@@ -76,6 +77,7 @@ export function useGameSettings(options: UseGameSettingsOptions = {}): UseGameSe
         return
       }
       ref.current = normalizeGameSettings(result.stored)
+      noteGameSettings(ref.current)
       setSettings(ref.current)
     })()
     const flushAll = () => void queue.flushAll()
@@ -90,6 +92,7 @@ export function useGameSettings(options: UseGameSettingsOptions = {}): UseGameSe
   const change = useCallback(
     (next: GameSettings) => {
       ref.current = next
+      noteGameSettings(next)
       setSettings(next)
       setDirty(true)
       queue.schedule(SAVE_KEY, save)

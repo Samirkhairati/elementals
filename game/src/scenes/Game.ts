@@ -9,6 +9,9 @@ import { ImageLayerRenderer } from "@/world/imageLayers";
 import { AttachedImagesSystem } from "@/world/attachedImages";
 import { ParentFollowSystem } from "@/ecs/systems/ParentFollowSystem";
 import { followLerp, snapToScreenPixel } from "@/world/cameraFollow";
+import { CameraController, cameraWorldOf, type CameraFrame } from "@/world/CameraController";
+import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
+import type { CameraProps } from "@shared/engine/types.ts";
 import { InputManager } from "@/components/InputManager";
 import { MAPS } from "@/constants/assets";
 import { resolveMapKey } from "@/data/mapIds";
@@ -77,8 +80,6 @@ export interface GameDebugHandle {
   saves: GameSaves;
 }
 
-const FOLLOW_OFFSET_Y = 24;
-
 /** Where a warp request puts the player: its tile, plus the exact pixel for a free warp. */
 function spawnAt(request: WarpRequest): SpawnAt {
   if (!request.free) return { col: request.x, row: request.y, facing: request.facing };
@@ -101,8 +102,15 @@ export class Game extends Scene {
   private runtime!: EventRuntime;
   private cameraEffects!: CameraEffects;
   private playerEntity?: Entity;
-  /** What the camera follows (the player's sprite). */
-  private followSprite: Phaser.GameObjects.Sprite | null = null;
+  /** What the camera looks at and how (the map's Camera, else the player; camera commands and `game.camera` move it). */
+  private cameraControl!: CameraController;
+  /** The point the Phaser camera follows (the controller's look, set every frame). */
+  private readonly followPoint = { x: 0, y: 0 };
+  private hasFollowPoint = false;
+  /** The zoom that fits the view into the window (the controller's zoom multiplies it). */
+  private baseZoom = 1;
+  /** The zoom and limits the camera's bounds were last made for (see applyCameraView). */
+  private appliedView: { zoom: number; limits: CameraProps | null | undefined; map: string } = { zoom: Number.NaN, limits: undefined, map: "" };
   /** The eased camera position before it is put on the screen-pixel grid (see updateCameraLag). */
   private smoothScroll = { x: 0, y: 0 };
   private currentMapKey = "";
@@ -161,6 +169,8 @@ export class Game extends Scene {
       ensureCharacter: (id) => void this.characters.ensure([id]),
     });
     this.runtime.ops.setStepQuery(this.spatialSystem);
+    this.cameraControl = new CameraController(cameraWorldOf(this.world, () => this.playerEntity));
+    this.runtime.camera = this.cameraControl;
     this.triggerSystem = new TriggerSystem(this.runtime);
     // `playerNear` with a line of sight: a tile hides the player when something solid stands on its centre.
     this.triggerSystem.setSightBlocker((col, row, ignore) => !this.spatialSystem.isWalkable((col + 0.5) * GAME_CONSTANTS.TILE_SIZE, (row + 0.5) * GAME_CONSTANTS.TILE_SIZE, ignore));
@@ -290,7 +300,8 @@ export class Game extends Scene {
 
     const cam = this.cameras.main;
     cam.setViewport(viewportX, viewportY, viewportWidth, viewportHeight);
-    cam.setZoom(zoom);
+    this.baseZoom = zoom;
+    cam.setZoom(zoom * (this.cameraControl?.frame.zoom ?? 1));
     cam.setRoundPixels(pixelSnapping);
 
     settingsStore.setRenderScale(zoom);
@@ -365,17 +376,13 @@ export class Game extends Scene {
     // Tick world with 0 delta to instantiate sprites on the render bridge immediately
     this.world.update(0);
 
-    const playerSprite = this.renderBridgeSystem.getSprite(this.playerEntity);
-    this.followSprite = playerSprite ?? null;
-    if (playerSprite) {
-      // The camera centres on the player's body (24 px above the feet); update() sets how fast it catches up
-      // Without snapping, updateCameraLag moves the camera itself so it can stay on the screen-pixel grid
-      if (settingsStore.display.pixelSnapping) this.cameras.main.startFollow(playerSprite, true, 1, 1, 0, FOLLOW_OFFSET_Y);
-      else this.cameras.main.stopFollow();
-      // Warps jump the camera instead of gliding across the new map
-      this.cameras.main.centerOn(spawned.x, spawned.y - FOLLOW_OFFSET_Y);
-      this.syncSmoothScroll();
-    }
+    // The camera starts on the map's Camera (else the player's body, 24 px above the feet); update() sets how fast it
+    // catches up. Without snapping, updateCameraLag moves the camera itself so it can stay on the screen-pixel grid.
+    this.cameraControl.clear();
+    if (settingsStore.display.pixelSnapping) this.cameras.main.startFollow(this.followPoint, true, 1, 1, 0, 0);
+    else this.cameras.main.stopFollow();
+    // Warps jump the camera instead of gliding across the new map
+    this.cutCamera();
 
     // Ensure player position is synced to GameState on spawn
     gameState.updatePlayerPosition(
@@ -466,8 +473,34 @@ export class Game extends Scene {
     const tileSize = GAME_CONSTANTS.TILE_SIZE;
     gameState.updatePlayerPosition(x, y, Math.floor(x / tileSize), Math.floor((y - 1) / tileSize), (spawn.facing as Direction | undefined) ?? gameState.playerPosition.direction);
     this.triggerSystem.resetTouchState(this.world);
-    this.cameras.main.centerOn(x, y - FOLLOW_OFFSET_Y);
+    this.cutCamera();
+  }
+
+  /** Puts the camera where it looks now, without gliding (a map is entered, the player is moved on it). */
+  private cutCamera() {
+    const frame = this.cameraControl.update(0);
+    this.applyCameraView(frame);
+    if (!frame.look) return;
+    this.followPoint.x = frame.look.x;
+    this.followPoint.y = frame.look.y;
+    this.hasFollowPoint = true;
+    this.cameras.main.centerOn(frame.look.x, frame.look.y);
     this.syncSmoothScroll();
+  }
+
+  /** The controller's zoom on top of the fitted one, and bounds for its limits (the map, or a Camera's box) at that zoom. */
+  private applyCameraView(frame: CameraFrame) {
+    const cam = this.cameras.main;
+    const zoom = this.baseZoom * frame.zoom;
+    if (Math.abs(cam.zoom - zoom) > 1e-9) cam.setZoom(zoom);
+    const applied = this.appliedView;
+    if (applied.zoom === frame.zoom && applied.limits === frame.limits && applied.map === this.currentMapKey) return;
+    const size = this.mapSystem.pixelSize();
+    if (!size) return;
+    const view = settingsStore.view;
+    const b = cameraBounds(cameraLimits(frame.limits, size, GAME_CONSTANTS.TILE_SIZE), { width: view.width / frame.zoom, height: view.height / frame.zoom });
+    cam.setBounds(b.x, b.y, b.width, b.height);
+    this.appliedView = { zoom: frame.zoom, limits: frame.limits, map: this.currentMapKey };
   }
 
   /**
@@ -476,9 +509,16 @@ export class Game extends Scene {
    */
   private updateCameraLag(delta: number) {
     const cam = this.cameras.main;
-    const target = this.followSprite;
-    if (!target) return;
-    const lag = settingsStore.camera.followLag;
+    const frame = this.cameraControl.update(delta);
+    this.applyCameraView(frame);
+    if (frame.look) {
+      this.followPoint.x = frame.look.x;
+      this.followPoint.y = frame.look.y;
+      this.hasFollowPoint = true;
+    }
+    if (!this.hasFollowPoint) return;
+    const target = this.followPoint;
+    const lag = frame.lag ?? settingsStore.camera.followLag;
     const dt = Math.min(delta, 100) / 1000;
     if (!settingsStore.display.pixelSnapping) {
       this.followOnScreenGrid(target, dt, lag);
@@ -499,10 +539,10 @@ export class Game extends Scene {
    * The eased position is kept apart, and the camera is put on the nearest screen pixel, so every frame is a whole-pixel
    * shift of the last one.
    */
-  private followOnScreenGrid(target: Phaser.GameObjects.Sprite, dt: number, lag: number) {
+  private followOnScreenGrid(target: { x: number; y: number }, dt: number, lag: number) {
     const cam = this.cameras.main;
     let wantX = target.x - cam.width * cam.originX;
-    let wantY = target.y - FOLLOW_OFFSET_Y - cam.height * cam.originY;
+    let wantY = target.y - cam.height * cam.originY;
     if (cam.useBounds) {
       wantX = cam.clampX(wantX);
       wantY = cam.clampY(wantY);

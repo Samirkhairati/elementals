@@ -173,12 +173,16 @@ export default defineScript({
   `emit(signal, data?)` / `connect(signal, from?, fn)` (`EventRuntime.sendSignal` / `onSignal`; the listener gets `{ node, cause, data }`, `data` is
   `{}` when none was sent; also the built-in `body_entered` ...: the TriggerSystem makes a built-in signal while an On Signal node or a script
   connection listens, `EventRuntime.listenSignal` counts the script ones) and `signal(name, from?)` (a Promise of the next one; it rejects when the
-  script ends), `runEvent(stateName?)` (starts that state's first event node, the active state without a name), `call(method, ...args)`, `walkOn(kinds)` and
-  `wait(ms)`. Operations on a node that is gone do nothing.
+  script ends), `runEvent(stateName?)` (starts that state's first event node, the active state without a name), `call(method, ...args)`, `walkOn(kinds)`, `canSee(other)` (its Sight
+  sees it now: `TriggerSystem.sees`) and `wait(ms)`. Operations on a node that is gone do nothing.
 * **GameApi** (`this.game`): `player`, `find(nameOrId)`, `group(name)`, `vars` (switches, numbers, stages by id, texts by name), `map { id, vars, change(id, tile?, facing?) }`
   (`runtime.maps.warp`), `input.on('action' | 'cancel', fn)` (the EventBus keys, not while input is locked), `resources(id)`, `autoload(name)`, `terrainAt(col, row)`
   (the map's Terrain kinds), `wait(ms)`, `refreshStates()`, `fire(event, { entity?, other? })`, `save(slot?)` / `load(slot?)` / `hasSave(slot?)` (saved games, below),
-  `log(...values)`, and `run(type, params?, { self?, other?, blocking? })`: any command of `COMMAND_CATALOG` (core, an enabled plugin's, a script's)
+  `camera` (the Game scene's `CameraController`, docs/engine-design.md "Camera"), `input.on(key)` for any key by name / `held(key)` /
+  `direction` (`input/keys.ts`: the InputManager notes held keys and sends `INPUT_KEY`; `action`, `cancel`, `menu`, `run` and the
+  directions are names too), `random` (one seedable mulberry32 sequence, `scripting/random.ts`), `ui.toast(text, ms?)` / `ui.text(id, text | null,
+  { x, y, align, color, size })` (the HUD's `ScreenTextHUD` through `UI_TOAST` / `UI_TEXT`; a script's texts go with it), `findPath(node, tile)`
+  (`WorldEntityOps.stepsToTile`), `log(...values)`, and `run(type, params?, { self?, other?, blocking? })`: any command of `COMMAND_CATALOG` (core, an enabled plugin's, a script's)
   built with `createCommand` (missing params take its defaults) and run as a one-command graph by `EventRuntime.runGraph` (Self = the script's node
   unless given, an autoload has none; `blocking` locks input meanwhile); it resolves true when the command completed, false when it is unknown (a
   warning), cancelled (the script ended: the run is aborted with it) or failed. `autoload<typeof Def>(name)` types the handle by its script

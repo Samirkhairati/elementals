@@ -25,6 +25,7 @@ import { GroupsComponent } from "./components/GroupsComponent";
 import { EntityInfoComponent } from "./components/EntityInfoComponent";
 import { EventComponent } from "./components/EventComponent";
 import { ScriptComponent } from "./components/ScriptComponent";
+import { CameraComponent } from "./components/CameraComponent";
 import { isOffGrid } from "@shared/engine/placement.ts";
 import { expanderOfPluginComponent, isPluginComponentKind } from "./pluginComponents";
 
@@ -80,6 +81,7 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
  *  - Sight     -> SightComponent (the TriggerSystem sends spotted / lost)
  *  - Event     -> EventComponent (states; the state selector applies state overrides later)
  *  - Script    -> ScriptComponent (the ScriptSystem runs the project script on it)
+ *  - Camera    -> CameraComponent (the Game scene's camera follows the current one)
  *  - plugin components (`creatures.trainerTeam`...) -> what their plugin's `components` hook makes (ecs/pluginComponents.ts)
  *  - `groups`  -> GroupsComponent
  *  - `parent`  -> ParentComponent (it moves, turns and hides with the entity it sits in)
@@ -148,6 +150,8 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
     const script = normalizeProps("Script", components.Script);
     if (script.script !== "") out.push(new ScriptComponent(script.script, script.props));
   }
+
+  if (components.Camera !== undefined) out.push(new CameraComponent(normalizeProps("Camera", components.Camera)));
 
   // Plugin components: the plugin that owns the kind (while it runs) makes their runtime components.
   for (const [type, props] of Object.entries(components)) {

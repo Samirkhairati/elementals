@@ -7,12 +7,15 @@ import {
   scriptCommandDefs,
   scriptNodeType,
   type AutoloadHandle,
+  type CameraApi,
   type Facing,
   type TweenOptions,
   type FireOptions,
   type GameApi,
   type NodeRef,
+  type Point,
   type PropDefs,
+  type RandomApi,
   type ResourceRecord,
   type RunOptions,
   type ScriptCallContext,
@@ -31,6 +34,11 @@ import { ParentComponent } from "@/ecs/components/ParentComponent";
 import { PlatformComponent } from "@/ecs/components/PlatformComponent";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
+import { CameraComponent } from "@/ecs/components/CameraComponent";
+import { DEFAULT_CAMERA, cameraLook } from "@shared/engine/camera.ts";
+import { TILE_SIZE } from "@shared/engine/constants.ts";
+import { heldKeys, keysOf } from "@/input/keys";
+import { seededRandom } from "./random";
 import { platformCovers } from "@/ecs/systems/PlatformSystem";
 import { tileOfAnchor } from "@/ecs/systems/AIPathSystem";
 import { gameState } from "@/core/GameState";
@@ -51,8 +59,8 @@ export interface ScriptHostOptions {
   world: World;
   runtime: EventRuntime;
   registry: ScriptRegistry;
-  /** Starts the event nodes scripts define (`game.fire`); without it they never start. */
-  triggers?: Pick<TriggerSystem, "fire">;
+  /** Starts the event nodes scripts define (`game.fire`) and answers `node.canSee`; without it they never start / see nothing. */
+  triggers?: Pick<TriggerSystem, "fire" | "sees">;
   /** The kind of ground of a tile (the map's Terrain kinds). */
   terrainAt?: (col: number, row: number) => string;
   /** The records of the resource tables by id. */
@@ -68,6 +76,8 @@ export interface ScriptHostOptions {
   isPaused?: () => boolean;
   /** Saved games (`game.save` / `game.load`); without it they resolve false. */
   saves?: SaveService;
+  /** `game.random` (default: seeded from Math.random). */
+  random?: RandomApi;
 }
 
 /** A script running: on an entity, or (an autoload) on nothing. */
@@ -128,7 +138,8 @@ export class ScriptHost {
   private readonly world: World;
   private readonly runtime: EventRuntime;
   private readonly registry: ScriptRegistry;
-  private readonly triggers?: Pick<TriggerSystem, "fire">;
+  private readonly triggers?: Pick<TriggerSystem, "fire" | "sees">;
+  private readonly random: RandomApi;
   private readonly terrainAt: (col: number, row: number) => string;
   private readonly resources: ReadonlyMap<string, readonly ResourceRecord[]>;
   private readonly autoloadEntries: readonly AutoloadEntry[];
@@ -163,6 +174,7 @@ export class ScriptHost {
     this.warnFn = options.warn ?? ((m) => console.warn(m));
     this.pausedFn = options.isPaused ?? (() => this.runtime.isBlocking || gameState.isInputLocked);
     this.saves = options.saves;
+    this.random = options.random ?? seededRandom();
     this.system = new ScriptSystem(this);
   }
 
@@ -582,6 +594,7 @@ export class ScriptHost {
         }
       },
       warnOnce: (key, message) => this.warnOnce(key, message),
+      sees: (entity, other) => this.triggers?.sees(this.world, entity, other) ?? false,
     };
     const detached = new NodeRefImpl(env, null);
     const scope: Scope = { owner, refs, env, detached, ref: scopeRef, game: this.makeGame(owner, signal, scopeRef, env) };
@@ -614,6 +627,18 @@ export class ScriptHost {
       (name) => runtime.flags.peekVar("map", runtime.mapId, "", name),
       (name, value) => void runtime.flags.setVar({ scope: "map", type: typeof value === "boolean" ? "bool" : typeof value === "number" ? "number" : "text", name }, runtime.mapId, "", value),
     );
+    const run: GameApi["run"] = async (type, params = {}, options: RunOptions = {}) => {
+      if (!getCommandDef(type)) {
+        this.warnOnce(`run:${type}`, `[Script] game.run: there is no command "${type}"`);
+        return false;
+      }
+      const graph = commandsToGraph([createCommand(type, params)]);
+      const self = options.self === undefined ? (owner?.entity ?? null) : ((options.self as NodeRefImpl | null)?.entity ?? null);
+      const other = (options.other as NodeRefImpl | null | undefined)?.entity ?? undefined;
+      const result = await runtime.runGraph(graph, self, { other, signal, blocking: options.blocking });
+      return result === "completed";
+    };
+    const shownTexts = new Set<string>();
     return {
       get player() {
         return ref(runtime.ops.findPlayer());
@@ -640,33 +665,50 @@ export class ScriptHost {
       },
       input: {
         on: (key, fn) => {
-          const event = key === "action" ? Events.INPUT_ACTION : Events.INPUT_CANCEL;
-          const handler = () => {
-            if (gameState.isInputLocked || runtime.isBlocking) return;
-            env.safe(`input ${key}`, fn);
+          const name = String(key);
+          const locked = () => gameState.isInputLocked || runtime.isBlocking;
+          // action / cancel are the game's own events (the HUD uses the same); any other key comes by name.
+          const named = name === "action" || name === "cancel" ? null : keysOf(name);
+          const event = named ? Events.INPUT_KEY : name === "action" ? Events.INPUT_ACTION : Events.INPUT_CANCEL;
+          const handler = (pressed?: unknown) => {
+            if (locked() || (named && !named.includes(String(pressed)))) return;
+            env.safe(`input ${name}`, fn);
           };
           EventBus.on(event, handler);
           const off = () => EventBus.off(event, handler);
           env.own(off);
           return off;
         },
+        held: (key) => keysOf(String(key)).some((k) => heldKeys.has(k)),
+        get direction() {
+          const k = heldKeys.latest(["UP", "DOWN", "LEFT", "RIGHT"]);
+          return k ? (k.toLowerCase() as Facing) : null;
+        },
         get locked() {
           return gameState.isInputLocked || runtime.isBlocking;
         },
       },
+      camera: this.cameraApi(ref, run),
+      random: this.random,
+      ui: {
+        toast: (text, ms = 2000) => EventBus.emit(Events.UI_TOAST, { text: String(text), ms: Math.max(0, Number(ms) || 0) }),
+        text: (id, text, options = {}) => {
+          const key = String(id);
+          EventBus.emit(Events.UI_TEXT, { id: key, text: text === null ? null : String(text), options });
+          // the script's texts go with it
+          if (text !== null && !shownTexts.has(key)) {
+            shownTexts.add(key);
+            env.own(() => EventBus.emit(Events.UI_TEXT, { id: key, text: null, options: {} }));
+          }
+        },
+      },
+      findPath: (node, to) => {
+        const entity = (node as NodeRefImpl | null)?.entity ?? null;
+        return entity === null || !world.isAlive(entity) ? null : runtime.ops.stepsToTile(entity, to);
+      },
       resources: (id) => this.resources.get(id) ?? [],
       autoload: ((name: string) => this.autoload(name)) as GameApi["autoload"],
-      run: async (type, params = {}, options: RunOptions = {}) => {
-        if (!getCommandDef(type)) {
-          this.warnOnce(`run:${type}`, `[Script] game.run: there is no command "${type}"`);
-          return false;
-        }
-        const graph = commandsToGraph([createCommand(type, params)]);
-        const self = options.self === undefined ? (owner?.entity ?? null) : ((options.self as NodeRefImpl | null)?.entity ?? null);
-        const other = (options.other as NodeRefImpl | null | undefined)?.entity ?? undefined;
-        const result = await runtime.runGraph(graph, self, { other, signal, blocking: options.blocking });
-        return result === "completed";
-      },
+      run,
       terrainAt: (col, row) => this.terrainAt(col, row),
       wait: (ms) => runtime.clock.wait(ms, signal),
       refreshStates: () => runtime.markDirty(),
@@ -683,6 +725,44 @@ export class ScriptHost {
         const other = (options?.other as NodeRefImpl | undefined)?.entity ?? undefined;
         return this.triggers?.fire(world, type, { ...(entity !== undefined ? { entity } : {}), ...(other !== undefined ? { other } : {}) }) ?? 0;
       },
+    };
+  }
+
+  /** `game.camera`: the runtime's camera (world/CameraController); shake and fade are the screen commands. */
+  private cameraApi(ref: (entity: Entity | undefined) => NodeRef | null, run: GameApi["run"]): CameraApi {
+    const runtime = this.runtime;
+    const camera = () => {
+      if (!runtime.camera) this.warnOnce("camera", "[Script] game.camera: the game has no camera");
+      return runtime.camera;
+    };
+    const entityOf = (node: NodeRef | null) => (node as NodeRefImpl | null)?.entity ?? null;
+    const world = this.world;
+    const lookAt = (to: NodeRef | TileRef | Point): Point => {
+      if (to instanceof NodeRefImpl) return cameraLook(to.position, world.getComponent(to.entity as Entity, CameraComponent)?.props ?? DEFAULT_CAMERA);
+      if ("col" in to && "row" in to) return { x: (to.col + 0.5) * TILE_SIZE, y: (to.row + 0.5) * TILE_SIZE };
+      const p = to as Point;
+      return { x: Number(p.x) || 0, y: Number(p.y) || 0 };
+    };
+    const done = () => Promise.resolve();
+    return {
+      get following() {
+        const e = runtime.camera?.frame.following;
+        return e === null || e === undefined ? null : ref(e);
+      },
+      get position() {
+        const look = runtime.camera?.frame.look;
+        return look ? { x: look.x, y: look.y } : null;
+      },
+      get zoom() {
+        return runtime.camera?.frame.zoom ?? 1;
+      },
+      follow: (node, ms = 0) => camera()?.follow(entityOf(node), ms) ?? done(),
+      panTo: (to, ms = 0) => camera()?.panTo(lookAt(to), ms) ?? done(),
+      zoomTo: (zoom, ms = 0) => camera()?.zoomTo(zoom, ms) ?? done(),
+      offset: (offset) => camera()?.setOffset(offset),
+      reset: (ms = 0) => camera()?.reset(ms) ?? done(),
+      shake: (power = 3, ms = 500) => run("shakeScreen", { power, ms }).then(() => undefined),
+      fade: (mode, ms = 400) => run("fadeScreen", { mode, ms }).then(() => undefined),
     };
   }
 

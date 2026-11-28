@@ -857,6 +857,24 @@ export class TriggerSystem extends System {
     }
   }
 
+  /**
+   * Whether the entity's Sight sees `target` now (a script's `node.canSee`): the middle of its tile is inside the Sight's
+   * shape and nothing its `blockedBy` names stands in between; whoever it is (the Sight's `who` and group are for
+   * spotted / lost). false without a Sight.
+   */
+  public sees(world: World, entity: Entity, target: Entity): boolean {
+    const sight = world.getComponent(entity, SightComponent);
+    const t = world.getComponent(entity, TransformComponent);
+    const tt = world.getComponent(target, TransformComponent);
+    if (!sight || !t || !tt || entity === target) return false;
+    const props = sight.props;
+    const point: SightTarget = { entity: target, x: tt.x, y: tt.y - this.tileSize / 2, isPlayer: false };
+    if (!sightCovers(sightPolygons(props, t.x, t.y, this.facingOf(world, entity)), point.x, point.y)) return false;
+    if (props.blockedBy === "nothing") return true;
+    const bodies = props.blockedBy === "walls and bodies";
+    return !this.sightHidden(sightEye(props, t.x, t.y), point, entity, bodies ? this.sightSolids(world) : null);
+  }
+
   /** The solid bodies that hide things from sight: boxes and polygons of solid colliders (a platform is no wall). */
   private sightSolids(world: World): SightSolid[] {
     const out: SightSolid[] = [];

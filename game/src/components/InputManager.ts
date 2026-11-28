@@ -3,6 +3,7 @@ import { EventBus, Events } from '@/utils/EventBus';
 import { settingsStore } from '@/core/SettingsStore';
 import { Direction } from '@/utils/Direction';
 import type { InputSnapshot } from '@/input/InputSnapshot';
+import { heldKeys, keyName } from '@/input/keys';
 
 export class InputManager {
     private scene: Scene;
@@ -24,8 +25,13 @@ export class InputManager {
     }
 
     private setupGlobalListeners() {
+        // Keys by name for scripts (game.input): which are down, and each one pressed.
+        this.scene.input.keyboard?.on('keyup', (event: KeyboardEvent) => heldKeys.release(keyName(event.key)));
+        this.scene.game.events.on('blur', () => heldKeys.clear());
         this.scene.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
             const key = event.key.toUpperCase();
+            heldKeys.press(keyName(event.key));
+            if (!event.repeat) EventBus.emit(Events.INPUT_KEY, keyName(event.key));
             
             if (key === settingsStore.controls.menu) {
                 if (event.repeat) return;

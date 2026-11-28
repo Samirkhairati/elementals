@@ -1,5 +1,7 @@
 import { registerCommandHandler } from "./registry";
-import { bool, facing, num, str } from "./params";
+import { bool, facing, num, str, target, type Params } from "./params";
+import type { CommandRuntime } from "../types";
+import { GAME_CONSTANTS } from "@/constants/game";
 import { lookState } from "@/look/lookState";
 
 /** warp: map id = map file base name; x,y are tile coordinates, or pixels (the player's feet) when `free`; `facing` '' keeps the current one. */
@@ -38,4 +40,49 @@ registerCommandHandler("setLookProfile", async (cmd, rt) => {
   if (!profile) return rt.ctx.warn("[Event] setLookProfile without a profile; skipped");
   const done = lookState.setProfile(profile, Math.max(0, num(cmd.params, "ms", 1000)));
   if (bool(cmd.params, "wait", false)) await rt.guard(done);
+});
+
+// ── camera (world/CameraController, docs/engine-design.md "Camera") ──────────────────────────────
+
+/** The camera, or a warning when the game has none (tests, a headless rig). */
+function cameraOf(rt: CommandRuntime, type: string) {
+  const camera = rt.ctx.camera;
+  if (!camera) rt.ctx.warnOnce(`camera:${type}`, `[Event] ${type}: the game has no camera; skipped`);
+  return camera;
+}
+
+const msOf = (p: Params) => Math.max(0, num(p, "ms", 0));
+
+/** Waits for the camera when the command says so (`wait`, default on). */
+async function settle(rt: CommandRuntime, p: Params, done: Promise<void>) {
+  if (bool(p, "wait", true)) await rt.guard(done);
+}
+
+registerCommandHandler("cameraFollow", async (cmd, rt) => {
+  const camera = cameraOf(rt, "cameraFollow");
+  if (!camera) return;
+  const t = target(cmd.params, "target");
+  const entity = t === null ? undefined : rt.ctx.ops.resolve(t, rt.ctx.entity, rt.ctx.other);
+  if (entity === undefined) return rt.ctx.warnOnce(`target:cameraFollow:${JSON.stringify(t)}`, "[Event] cameraFollow: target not found; skipped");
+  await settle(rt, cmd.params, camera.follow(entity, msOf(cmd.params)));
+});
+
+registerCommandHandler("cameraPan", async (cmd, rt) => {
+  const camera = cameraOf(rt, "cameraPan");
+  if (!camera) return;
+  const p = cmd.params;
+  const tile = GAME_CONSTANTS.TILE_SIZE;
+  // a tile's middle, or a pixel of the map
+  const point = bool(p, "free", false) ? { x: num(p, "x", 0), y: num(p, "y", 0) } : { x: (Math.trunc(num(p, "x", 0)) + 0.5) * tile, y: (Math.trunc(num(p, "y", 0)) + 0.5) * tile };
+  await settle(rt, p, camera.panTo(point, msOf(p)));
+});
+
+registerCommandHandler("cameraZoom", async (cmd, rt) => {
+  const camera = cameraOf(rt, "cameraZoom");
+  if (camera) await settle(rt, cmd.params, camera.zoomTo(num(cmd.params, "zoom", 1), msOf(cmd.params)));
+});
+
+registerCommandHandler("cameraReset", async (cmd, rt) => {
+  const camera = cameraOf(rt, "cameraReset");
+  if (camera) await settle(rt, cmd.params, camera.reset(msOf(cmd.params)));
 });

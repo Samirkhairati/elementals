@@ -10,8 +10,9 @@ import { cleanPoints, minPoints } from '../../../shared/collisionShapes'
 import type { PropBag } from '@/types/editor'
 import { ICON_PATHS } from '@/lib/iconPaths'
 import { isPluginComponent, pluginComponentType } from '../../../shared/plugins/components'
-import type { ColliderProps, SightProps, SpriteAssetMeta, SpriteProps } from '../../../shared/engine/types'
+import type { CameraProps, ColliderProps, SightProps, SpriteAssetMeta, SpriteProps } from '../../../shared/engine/types'
 import { normalizeSight } from '../../../shared/engine/sight'
+import { normalizeProps } from '../../../shared/engine/components'
 import { TILE_SIZE, anchorToTile, tileToAnchor } from '../../../shared/engine/constants'
 import { previewFrame, type PreviewFrame } from '../../../shared/engine/sprites'
 
@@ -366,6 +367,8 @@ export interface EntitySummary {
   pathLoop: boolean
   /** The Sight, normalised (null = no Sight), and the way the sprite faces. */
   sight: SightProps | null
+  /** The Camera, normalised (null = none). */
+  camera: CameraProps | null
   facing: string
   /** Sprite component says it is not drawn in the game. */
   spriteHidden: boolean
@@ -386,6 +389,7 @@ export function summarizeEntity(entity: EntityLike): EntitySummary {
     path: Array.isArray(c.Movement?.path) ? (c.Movement.path as { x: number; y: number }[]) : [],
     pathLoop: c.Movement?.pathMode !== 'pingpong',
     sight: c.Sight ? normalizeSight(c.Sight) : null,
+    camera: c.Camera ? normalizeProps('Camera', c.Camera) : null,
     facing: typeof c.Sprite?.facing === 'string' ? c.Sprite.facing : 'down',
     spriteHidden: c.Sprite?.visible === false,
     depth: num(c.Transform?.depth, 10),

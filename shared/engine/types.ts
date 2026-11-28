@@ -14,7 +14,7 @@ import type { VarCondition, VarDecl } from './variables.ts';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
 /** Component names used in maps (`entity.components[<name>]`). */
-export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script';
+export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera';
 
 /** Names that existed before schemaVersion 2; accepted on load and converted by `migrateEntity`. */
 export type LegacyComponentType =
@@ -162,6 +162,30 @@ export interface ScriptProps {
   script: string;
   /** The values of the script's exported properties by name (cleaned against the script's own definitions when it starts). */
   props: Record<string, unknown>;
+}
+
+/**
+ * Camera: the game's camera follows the node whose Camera is current (else the player), see `shared/engine/camera.ts` and
+ * docs/engine-design.md "Camera".
+ */
+export interface CameraProps {
+  /** The map's camera follows this node (the first current Camera of the map; commands and scripts switch it). */
+  current: boolean;
+  /** Where it looks, in pixels from the node's anchor (default 0, -24: the body of a character). */
+  offsetX: number;
+  offsetY: number;
+  /** 1 = the game's view; 2 shows half as much, twice as big. */
+  zoom: number;
+  /** Uses its own follow lag instead of the game setting's. */
+  ownLag: boolean;
+  /** Seconds it takes to catch up (with `ownLag`); 0 = locked to the node. */
+  lag: number;
+  /** What it may show: the whole map, or a box of tiles (a room). */
+  limit: 'map' | 'box';
+  limitX: number;
+  limitY: number;
+  limitW: number;
+  limitH: number;
 }
 
 export type SightDirection = 'front' | 'back' | 'left' | 'right';
@@ -770,6 +794,7 @@ export interface EntityComponents {
   Sight?: SightProps;
   Event?: EventProps;
   Script?: ScriptProps;
+  Camera?: CameraProps;
 }
 
 export interface EngineEntity {

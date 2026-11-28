@@ -12,6 +12,7 @@ import { CollisionSystem } from "@/world/CollisionSystem";
 import { readCollisionShapes } from "@/world/collisionShapes";
 import { readMapProps, type MapProps } from "@/world/mapProps";
 import { readTerrain, type TerrainGrid } from "@/world/terrain";
+import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
 
 export class MapSystem {
   private scene: Scene;
@@ -65,15 +66,19 @@ export class MapSystem {
     return this.currentMap;
   }
 
+  /** The map's size in pixels (null before a map is loaded). */
+  public pixelSize(): { width: number; height: number } | null {
+    if (!this.currentMap) return null;
+    return { width: this.currentProps?.pixelWidth ?? this.currentMap.widthInPixels, height: this.currentProps?.pixelHeight ?? this.currentMap.heightInPixels };
+  }
+
   private updateWorldBounds() {
-    if (!this.currentMap) return;
-    // A map smaller than the screen sits in the middle of it (the camera cannot scroll on that axis)
-    const view = settingsStore.view;
-    const mapW = this.currentProps?.pixelWidth ?? this.currentMap.widthInPixels;
-    const mapH = this.currentProps?.pixelHeight ?? this.currentMap.heightInPixels;
-    const boundsW = Math.max(mapW, view.width);
-    const boundsH = Math.max(mapH, view.height);
-    this.scene.cameras.main.setBounds((mapW - boundsW) / 2, (mapH - boundsH) / 2, boundsW, boundsH);
+    const size = this.pixelSize();
+    if (!size) return;
+    // A map smaller than the screen sits in the middle of it (the camera cannot scroll on that axis); the Game scene's
+    // camera narrows this to a Camera's box and its zoom.
+    const b = cameraBounds(cameraLimits(null, size), settingsStore.view);
+    this.scene.cameras.main.setBounds(b.x, b.y, b.width, b.height);
   }
 
   private renderDebugGrid() {
