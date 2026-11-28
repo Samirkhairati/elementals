@@ -216,6 +216,7 @@ logs and skips it until the system exists)
 * ● `setSwitch` {id, value}; ● `setVariable` {id, op: set|add|sub|mul|div|mod, operand: const|variable|random};
 * ● `setStage` {id, mode: set|advance, value} — `advance` moves to the next value (the last value stays last).
 * ● `setSelfSwitch` {key, value}.
+* ● `saveGame` {slot} / ● `loadGame` {slot} — saved games (`game/src/core/saveGame.ts`): one JSON snapshot per slot (localStorage) of the map and the player's anchor and facing, every switch / variable / stage / node and map variable, the bag, the appearance overrides, each plugin's `save()` and each script that keeps state (`persist`, or its own `save` / `load`: autoloads, and the current map's node scripts by node id). Load Game restores them and loads the map, which ends the running events; an empty slot does nothing.
 
 **Character**
 * ● `setFacing` {target, facing}; ● `moveRoute` {target, steps[], wait} (steps: up/down/left/right/forward/

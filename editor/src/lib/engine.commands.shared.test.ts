@@ -20,7 +20,7 @@ import type { Command } from '../../../shared/engine/index'
 const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   showText: 'implemented', showChoices: 'implemented',
   conditional: 'implemented', branchStage: 'implemented', loop: 'implemented', breakLoop: 'implemented', exitEvent: 'implemented', wait: 'implemented', comment: 'implemented', callCommonEvent: 'implemented', emitSignal: 'implemented',
-  setVar: 'implemented', setSwitch: 'implemented', setVariable: 'implemented', setStage: 'implemented', setSelfSwitch: 'implemented',
+  setVar: 'implemented', setSwitch: 'implemented', setVariable: 'implemented', setStage: 'implemented', setSelfSwitch: 'implemented', saveGame: 'implemented', loadGame: 'implemented',
   setFacing: 'implemented', moveRoute: 'implemented', setVisible: 'implemented', changeSprite: 'implemented', playAnimation: 'implemented', stopAnimation: 'implemented', setAnimationSpeed: 'implemented', setMoveSpeed: 'implemented', setMovementMode: 'implemented', faceTowards: 'implemented', approach: 'implemented', emote: 'implemented',
   warp: 'implemented', fadeScreen: 'implemented', shakeScreen: 'implemented', setLookProfile: 'implemented', tintScreen: 'planned', setWeather: 'planned',
   playSound: 'planned', playMusic: 'planned', stopMusic: 'planned',
@@ -33,7 +33,7 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
 }
 const DOC_CATEGORY: Record<string, string> = {
   showText: 'dialogue', showChoices: 'dialogue', conditional: 'flow', branchStage: 'flow', loop: 'flow', breakLoop: 'flow', exitEvent: 'flow', wait: 'flow', comment: 'flow', callCommonEvent: 'flow', emitSignal: 'flow',
-  setVar: 'state', setSwitch: 'state', setVariable: 'state', setStage: 'state', setSelfSwitch: 'state',
+  setVar: 'state', setSwitch: 'state', setVariable: 'state', setStage: 'state', setSelfSwitch: 'state', saveGame: 'state', loadGame: 'state',
   setFacing: 'character', moveRoute: 'character', setVisible: 'character', changeSprite: 'character', playAnimation: 'character', stopAnimation: 'character', setAnimationSpeed: 'character', setMoveSpeed: 'character', setMovementMode: 'character', faceTowards: 'character', approach: 'character', emote: 'character',
   warp: 'map', fadeScreen: 'map', shakeScreen: 'map', setLookProfile: 'map', tintScreen: 'map', setWeather: 'map',
   playSound: 'audio', playMusic: 'audio', stopMusic: 'audio',

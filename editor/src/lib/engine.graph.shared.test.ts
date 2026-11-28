@@ -336,7 +336,7 @@ describe('validateGraph', () => {
   })
 
   it('the catalog `yields` flag may be a predicate: Play Animation yields only when it waits', () => {
-    expect([...YIELDING_TYPES].sort()).toEqual(['creatures.startBattle', 'emote', 'fadeScreen', 'moveRoute', 'showChoices', 'showText', 'shakeScreen', 'wait'].sort())
+    expect([...YIELDING_TYPES].sort()).toEqual(['creatures.startBattle', 'emote', 'fadeScreen', 'loadGame', 'moveRoute', 'saveGame', 'showChoices', 'showText', 'shakeScreen', 'wait'].sort())
     expect(isYieldingNode({ type: 'wait', params: {} })).toBe(true)
     expect(isYieldingNode({ type: 'playAnimation', params: { wait: true } })).toBe(true)
     expect(isYieldingNode({ type: 'playAnimation', params: { wait: false } })).toBe(false)
