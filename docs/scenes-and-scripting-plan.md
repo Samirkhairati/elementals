@@ -1,13 +1,16 @@
 # Scenes, signals, behaviours and scripts: the plan
 
 Status: **phase 1 implemented** (event nodes, Areas detect, bodies collide, groups), **typed variables** (schema 11) and
-**phase 2 implemented** except the Path edited by dragging points on the map (see below). **Phase 4: the game side and the toolchain are
-implemented** (SDK, metadata CLI, sync, runtime, Call Script, script graph nodes, autoloads, resources, demo scripts); its editor parts (the
-Script component in the Properties panel, the Scripts page, the metadata in the palette) are open (see "Phase 4"). Phases 3, 5 and 6 are open; each has a
-GitHub issue (label `roadmap`), linked from the tracking issue "Scenes, signals, behaviours and scripts".
+**phase 2 implemented** except the Path edited by dragging points on the map (see below). **Phase 3 implemented** (scenes, instances,
+inheritance, scene tabs, the node type registry, revert arrows, plugin components; see "Phase 3"). **Phase 4 implemented** (SDK, metadata CLI,
+sync, runtime, Call Script, script graph nodes, autoloads, resources, demo scripts, and the editor parts: the Script component card, the Scripts
+page, the metadata in the palette). Phases 5 and 6 are open; each has a GitHub issue (label `roadmap`), linked from the tracking issue "Scenes,
+signals, behaviours and scripts".
 Phase 1's demo is the **Trigger Gallery** map (`demo-triggers`: one signed station per event node, reached from the pad in
 the Pokécentre; rebuilt by `npm run demo:gallery`, `scripts/demos/trigger-gallery.mjs`). Phase 2's is the **Behaviour
-Park** (`demo-behaviours`, the pad beside it in the Pokécentre; `npm run demo:behaviours`, `scripts/demos/behaviours.mjs`).
+Park** (`demo-behaviours`, the pad beside it in the Pokécentre; `npm run demo:behaviours`, `scripts/demos/behaviours.mjs`). Phase 3's is the
+**Scene Workshop** (`demo-scenes`, `npm run demo:scenes`, `scripts/demos/scenes.mjs`), phase 4's the **Script Lab** (`demo-scripts`,
+`npm run demo:scripts`); both have a pad in the Pokécentre.
 
 The goal: everything a Pokémon-like game needs can be built **without code** (node settings, prefabs, event graphs),
 **reused** after a one-time setup (prefabs and scenes, script nodes in graphs), and **scripted in TypeScript** only for
@@ -149,12 +152,13 @@ the map), not yet dragged on the canvas like a shape's points.
 
 ## Phase 3: scenes
 
-**Status (first half implemented):** scene files and their store, the scene library (replacing the prefab library), the Instance node with
+**Status (implemented):** scene files and their store, the scene library (replacing the prefab library), the Instance node with
 overrides, Editable Children, Make Local, Revert All Overrides, inheritance (New Inherited Scene), export flattening, `missing-scene` /
-`scene-cycle` validation, the scene menus and dialogs. **Open (a later step):** document tabs and opening a scene as a map
-(`open-scene` is dispatched and logged only), the node type registry with property schemas and the schema-built inspector,
-per-property revert arrows in the Properties panel (`overriddenPaths` / `revertOverride` exist), plugin node types, the *Scene Workshop*
-demo, moving a scene file between folders with its instances rewritten (legacy prefab folders can be moved, scene files cannot yet).
+`scene-cycle` validation, the scene menus and dialogs, scene tabs (a node scene opens as a small map and saves back to its file), the
+node type registry with property schemas (`shared/nodeTypes.ts`) and the schema-built node fields, per-property revert arrows in the
+Properties panel (node fields, components, and the StaticBody / Area / AnimatedSprite nodes behind the Collider, Area and Sprite cards),
+plugin components (see below and docs/plugins.md "Components") and the *Scene Workshop* demo. **Open:** moving a scene file between
+folders with its instances rewritten (legacy prefab folders can be moved, scene files cannot yet).
 See docs/maps.md "Scenes and instances".
 
 * **Maps and prefabs are scenes** (`project/scenes/**.json`; a map is a scene whose root is a Map node). Prefabs
@@ -162,7 +166,7 @@ See docs/maps.md "Scenes and instances".
   every instance (with "editable children" and per-property revert). Scenes can inherit another scene.
 * Open any scene in the map editor in its own tab; the Scene panel works the same for all of them.
 * **Node type registry with property schemas** (docs/node-tree-plan.md phase 5): one inspector built from the
-  schemas; plugins add node types.
+  schemas; plugins add entity components.
 * The exporter flattens instances, so the game keeps loading flat maps until phase 4 needs the tree.
 
 ### Design
@@ -199,15 +203,19 @@ See docs/maps.md "Scenes and instances".
 * **Node type registry** (`shared/nodeTypes.ts`): `NODE_TYPES` grows a property schema per type (`props: FieldDef[]`
   for the fields kept on the node, the same `FieldDef` the component registry and plugin collections use), and the
   Properties panel builds the node's own fields from it (custom editors stay for Transform, Look, the sprite picker
-  and events). **Plugins add node types** in their manifest (`nodeTypes`: id `<plugin>.<name>`, label, icon, accent,
-  props, which node may hold it); such a node exports as a component of its entity named after the type, and the game
-  plugin reads it with `ctx.components` (a hook in `expand.ts`). The Creatures plugin adds one as the example.
+  and events). **Plugins add entity components** in their manifest (`components`: kind `<plugin>.<name>`, label, icon,
+  accent, props, defaults). They draw nothing, so (like Movement or Sight) they are not nodes: they sit in the entity's own
+  `components`, are added from the Properties panel's Add component, export as they are, and the game plugin turns them
+  into runtime components with its `components` hook (`ecs/pluginComponents.ts`, called from `expand.ts`). The Creatures
+  plugin adds Trainer Team as the example. (A first version stored them as `plugin` child nodes; such maps are read back.)
 * **Export**: `mapExport` takes a scene resolver and flattens instances before anything else (the game never sees an
   instance); `scripts/export-maps.mjs` and the editor's Export to Game load the scenes. `maps:check` compares the
   flattened result.
-* **Demo**: the *Scene Workshop* map (`demo-scenes`, `npm run demo:scenes`, a pad in the Pokécentre): several
-  instances of one lamp-post scene (one with an overridden colour and line), an instance with editable children
-  changed, an inherited scene, a nested instance (a scene that instances another), and a plugin node type.
+* **Demo**: the *Scene Workshop* map (`demo-scenes`, `npm run demo:scenes`, a pad in the Pokécentre; its scenes are
+  `project/scenes/demo/*`): several instances of `demo/villager` (one, Mira, with an overridden name, picture and line), an
+  inherited scene (`demo/guard`: red, still, with Sight and its own event), a nested instance (`demo/camp` holds a chest and
+  an Instance of `demo/villager`), a camp with editable children changed on the map, and a guard given the plugin
+  component Trainer Team as an override.
 
 ## Phase 4: TypeScript scripts
 
@@ -306,13 +314,13 @@ Done, with tests (docs/game-runtime.md "Scripts" describes how it works):
   switches of another: `solved` / `unsolved`), `clock` (autoload counting in-game minutes), `resources` (the `demo.quests` table and
   `project/resources/demo.quests.json`).
 
-**Still open (the editor, and the map):** the Script component in the Properties panel (pick a script, its props as fields from the metadata) and a
+**Done since (the editor, and the map):** the Script component in the Properties panel (pick a script, its props as fields from the metadata) and a
 Scene tree node type for it (a node with a script is an entity; `shared/sceneEntity.ts` does not carry `components.Script` yet), the Scripts page
 (folders, New script, code editor, Open in external editor, metadata and errors, autoload toggles), script graph nodes in the palette and condition
 menu (the editor runs `scripts/script-meta.mjs` in a child Node, caches it per file and builds `scriptCommandDefs` / `scriptConditionDefs` from it;
 the game's `COMMAND_CATALOG` entries are made while a `ScriptHost` runs), the Database page for resource tables (`ResourceDef` is shaped like a
-plugin `CollectionDef`), running the sync on a script save (the editor's `withAssetSync` already calls `syncAssets`, which now copies scripts), the
-Script Lab map, and showing script errors in the editor.
+plugin `CollectionDef`), running the sync on a script save (`withAssetSync` around save / create / delete script), the
+Script Lab map, and showing script errors in the editor. A script is a component of its node (`components.Script`), not a node type.
 
 ## Phase 5: visual scripting data
 

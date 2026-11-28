@@ -66,8 +66,8 @@ export function PrefabMenuItems({ prefabs, parts, onPick, footer }: { prefabs: r
           <input
             type="search"
             className="ed-input h-6 min-w-0 flex-1"
-            placeholder="Search prefabs…"
-            aria-label="Search prefabs"
+            placeholder="Search scenes…"
+            aria-label="Search scenes"
             value={query}
             autoFocus
             onChange={(e) => setQuery(e.target.value)}
@@ -92,7 +92,7 @@ export function PrefabMenuItems({ prefabs, parts, onPick, footer }: { prefabs: r
       ) : (
         <FolderItems folder={tree} parts={parts} onPick={onPick} />
       )}
-      {prefabs.length === 0 && <Item disabled>No prefabs yet</Item>}
+      {prefabs.length === 0 && <Item disabled>No scenes yet</Item>}
       {footer && (
         <>
           <Separator />

@@ -12,7 +12,7 @@ A plugin is compiled in (there is no loading of code at run time) and split the 
 
 | Part | Where | What |
 |---|---|---|
-| Manifest | `shared/plugins/<id>/manifest.ts` | Pure data and functions: id, version, settings, collections (database tables), commands, condition kinds. Built with `definePlugin` and the helpers in `shared/plugins/sdk.ts`. |
+| Manifest | `shared/plugins/<id>/manifest.ts` | Pure data and functions: id, version, settings, collections (database tables), commands, condition kinds, entity components. Built with `definePlugin` and the helpers in `shared/plugins/sdk.ts`. |
 | Game part | `game/src/plugins/<id>/` | A `GamePlugin` (`game/src/plugins/types.ts`): command handlers, condition evaluators, systems, scenes, save/load. Optional (a data-only plugin has none). |
 | Editor part | `editor/src/plugins/` | Nothing per plugin yet: the editor builds everything from the manifest (tables, forms, palette, conditions, settings). |
 
@@ -24,6 +24,7 @@ Installed lists: `shared/plugins/installed.ts` (`INSTALLED_PLUGINS`, every manif
 Everything a plugin adds is namespaced by its id (lower-case, `[a-z][a-z0-9-]*`):
 
 * commands `creatures.giveCreature`, condition kinds `creatures.partyHas` (stored `{ kind, ...params }`, `PluginCondition`);
+* entity components `creatures.trainerTeam` (see "Components" below);
 * collections `creatures.species` (a record field of kind `record` points at one with `collection: 'creatures.species'`);
 * services between plugins `creatures.party` (`ctx.provide('party', api)` / `ctx.use('creatures.party')`);
 * scene keys `creatures:battle`;
@@ -62,6 +63,24 @@ selectable as it is). Commands use the usual `CommandDef` (fields, `yields`, `br
 written yet); the field kinds `record` (`collection`, `multiple`) and `list` (`fields`, a list of sub-records such as a
 learnset) exist for plugin data.
 
+## Components
+
+A plugin may give entities **components** of its own (`components` in the manifest, `PluginComponentDef`: `kind`
+`<pluginId>.<name>`, label, description, lucide icon, accent colour, `props` (the usual `FieldDef`s) and `defaults`). Like
+Movement or Sight they draw nothing, so they are **not scene tree nodes**: they sit in the entity's own `components` under their
+kind (`components['creatures.trainerTeam'] = { trainer, team }`) and export with it as they are. `shared/plugins/components.ts`
+has the pure helpers (`pluginComponentTypes`, `pluginComponentType`, `pluginComponentDefaults`, `isPluginComponent`).
+
+* **Editor**: the Properties panel's **Add component** lists the components of the enabled plugins next to the core ones; each
+  shows as a collapsible card built from its `props`, with a remove button and the revert arrows of an instance override. A
+  component of a plugin that is off is flagged on its card (and `plugin-off` in validation); one no installed plugin defines
+  can only be removed (warning `unknown-component`).
+* **Export**: left out while its plugin is off in `project/plugins.json` (`mapExport` `enabledPlugins`).
+* **Game**: the plugin's `components` hook (`GamePluginInstance.components`, by kind) turns the props into runtime ECS
+  components when the entity is made (`game/src/ecs/pluginComponents.ts`, called from `expand.ts`); only kinds its manifest
+  declares are registered, and none while the plugin is off.
+* Maps saved by the short-lived editor that stored them as `plugin` child nodes are read back as components (`typedNodes`).
+
 ## Game runtime
 
 `PluginHost` (`game/src/plugins/PluginHost.ts`), made by the `Game` scene:
@@ -95,6 +114,8 @@ A skeleton for now (`shared/plugins/creatures/manifest.ts`, `game/src/plugins/cr
 * settings: party size, level cap, wild encounters on/off;
 * collections: Elements, Species (stats, elements, sprite, learnset, evolution), Moves, Trainers (team, reward);
 * commands: Give Creature and Heal Party (implemented), Start Battle (planned, yields, `won` / `lost` branches);
+* component: **Trainer Team** (`creatures.trainerTeam`: a trainer of the database and/or the team listed on the character); the game
+  makes a `TrainerTeamComponent` and the `creatures.trainers` service's `teamOf(entity)` gives the team Start Battle will use;
 * condition: Party has (a species, or any creature, at least N);
 * game: the `Party` (party + storage, saved with the game), provided as the `creatures.party` service.
 
@@ -102,5 +123,5 @@ Battles, catching, wild encounters, experience and evolution are to come, inside
 
 ## Not there yet
 
-See docs/future-issues.md "Plugins": plugin map node types and entity components, plugin prefabs, a preload hook for a plugin's
-own assets, and moving the `encounters` map layer (core data today, creature-specific) into the Creatures plugin.
+See docs/future-issues.md "Plugins": plugin map node types (nodes that draw or have a shape), plugin scenes, a preload hook for a
+plugin's own assets, and moving the `encounters` map layer (core data today, creature-specific) into the Creatures plugin.

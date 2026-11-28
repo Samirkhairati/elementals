@@ -144,12 +144,12 @@ Left for later:
 
 ## Plugins
 
-- **Plugins cannot add map node types or entity components yet**: a plugin's data lives in its collections and its event
-  commands (and their own event nodes, `TriggerSystem.fire`). A wild-encounter zone or a "trainer sees you" component would need `NODE_TYPES` / the six-component bag to
-  accept namespaced plugin types (and the exporter / `expand.ts` to pass them to the plugin).
+- **Plugins cannot add map node types yet** (they can add entity components: docs/plugins.md "Components"). A node that draws or
+  has a shape of its own (a wild-encounter zone painted on the map) would need `NODE_TYPES` and the placement rules to accept
+  namespaced plugin types, and the exporter to pass them to the plugin.
 - **The `encounters` map layer is creature-specific core data**: it belongs to the Creatures plugin. Move it there once
   plugins can add node types (keep reading old maps).
-- **Plugins cannot contribute prefabs** (the Trainer prefab is a core built-in that uses `creatures.startBattle`).
+- **Plugins cannot contribute scenes** (the Trainer prefab is a core built-in that uses `creatures.startBattle`).
 - **No preload hook for a plugin's own assets** (battle backgrounds, cries): `Preloader` only loads the core manifests.
 - **The plugin bundle is one file with every enabled plugin's records**: fine for hundreds of species, worth splitting per
   plugin (or per collection) if a game ships thousands of records.

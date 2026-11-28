@@ -105,7 +105,7 @@ describe('CanvasContextMenu creating nodes', () => {
   it('Node › Instance Scene searches every folder', () => {
     const place = vi.fn()
     open(place, true, true)
-    fireEvent.change(screen.getByLabelText('Search prefabs'), { target: { value: 'sign' } })
+    fireEvent.change(screen.getByLabelText('Search scenes'), { target: { value: 'sign' } })
     fireEvent.click(screen.getByTestId('prefab-prefabs/sign'))
     expect(made(place)).toMatchObject({ type: 'instance', name: 'Sign', scene: 'prefabs/sign' })
   })
