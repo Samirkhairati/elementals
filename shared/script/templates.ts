@@ -37,7 +37,8 @@ export default defineScript({
 
   // Called from an event graph (the Call Script command) or from other scripts.
   methods: {
-    async greet(times: number) {
+    // A method that uses \`this\` names its return type (TypeScript needs it to type the methods).
+    async greet(times: number): Promise<void> {
       for (let i = 0; i < times; i++) await this.node.say(this.props.greeting)
       this.node.emit('done')
     },
@@ -124,12 +125,12 @@ export default defineScript({
     addCoins: {
       description: 'Adds coins and returns the new total.',
       params: [{ key: 'amount', label: 'Amount', kind: 'number', default: 1, min: 1 }],
-      run({ amount }) {
+      run({ amount }): number {
         this.state.coins += amount as number
         return this.state.coins
       },
     },
-    visit(mapId: string) {
+    visit(mapId: string): void {
       if (!this.state.visited.includes(mapId)) this.state.visited.push(mapId)
     },
   },

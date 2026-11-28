@@ -177,7 +177,16 @@ export default defineScript({
   `wait(ms)`. Operations on a node that is gone do nothing.
 * **GameApi** (`this.game`): `player`, `find(nameOrId)`, `group(name)`, `vars` (switches, numbers, stages by id, texts by name), `map { id, vars, change(id, tile?, facing?) }`
   (`runtime.maps.warp`), `input.on('action' | 'cancel', fn)` (the EventBus keys, not while input is locked), `resources(id)`, `autoload(name)`, `terrainAt(col, row)`
-  (the map's Terrain kinds), `wait(ms)`, `refreshStates()`, `fire(event, { entity?, other? })`, `save(slot?)` / `load(slot?)` / `hasSave(slot?)` (saved games, below).
+  (the map's Terrain kinds), `wait(ms)`, `refreshStates()`, `fire(event, { entity?, other? })`, `save(slot?)` / `load(slot?)` / `hasSave(slot?)` (saved games, below),
+  `log(...values)`, and `run(type, params?, { self?, other?, blocking? })`: any command of `COMMAND_CATALOG` (core, an enabled plugin's, a script's)
+  built with `createCommand` (missing params take its defaults) and run as a one-command graph by `EventRuntime.runGraph` (Self = the script's node
+  unless given, an autoload has none; `blocking` locks input meanwhile); it resolves true when the command completed, false when it is unknown (a
+  warning), cancelled (the script ended: the run is aborted with it) or failed. `autoload<typeof Def>(name)` types the handle by its script
+  (`AutoloadOf`: `state` and the methods, a declared one as a function of its values).
+* **Typing methods**: a script's methods are typed for `this.<method>()` and `autoload<typeof Def>` only when TypeScript can infer them, and it
+  cannot when a method uses `this` and has no return type (its type would depend on itself, as in Vue); then every method is callable and returns
+  `unknown` (`BoundMethods`), and `scripts:check` names each such method (warning `methods-untyped`). Commands, conditions and the lifecycle hooks get
+  `this` from `ThisType` too, so their order in the file does not matter.
 * **Saved games** (`core/saveGame.ts`): `GameSaves` collects one JSON snapshot (`SaveSnapshot`, `SAVE_VERSION`: the map, the player's anchor and
   facing, the flags, the bag, the appearance overrides, each plugin's `save` part, the scripts' part) into a slot of a `SaveStore` (`localSaveStore`:
   localStorage under `elementals:save:<slot>`; `memorySaveStore` for tests) and puts it back: flags, bag, appearance, plugins and autoloads at once,

@@ -222,6 +222,25 @@ An autoload as other scripts see it: its state, and its methods as functions.
 | `readonly state: Record<string, unknown>` |  |
 | `readonly [method: string]: unknown` |  |
 
+### `AutoloadOf<D>`
+
+The handle of an autoload typed by its script: `this.game.autoload<typeof Clock>('clock')` with
+`import type Clock from '../autoload/clock.ts'` gives its methods and `state` with their types.
+
+```ts
+export type AutoloadOf<D> = D extends ScriptDef<PropDefs, infer S, infer M> ? { readonly state: S } & BoundMethods<M> : AutoloadHandle;
+```
+
+### `RunOptions`
+
+How `game.run` runs a command.
+
+| Member | |
+|---|---|
+| `self?: NodeRef \| null` | The command's Self (default: this script's node; an autoload has none). |
+| `other?: NodeRef \| null` | The command's Other. |
+| `blocking?: boolean` | Lock the player's input while it runs (as an event that blocks does). |
+
 ### `FireOptions`
 
 | Member | |
@@ -240,7 +259,8 @@ An autoload as other scripts see it: its state, and its methods as functions.
 | `readonly map: { readonly id: string; readonly vars: VarsApi; /** Goes to another map (or moves the player on this one). */ change(id: string, tile?: TileRef, facing?: Facing): Promise<void>; }` |  |
 | `readonly input: { /** Runs 'fn' when the player presses the key (not while input is locked). Returns the way to stop. */ on(key: 'action' \| 'cancel', fn: () => void): () => void; readonly locked: boolean; }` |  |
 | `resources(id: string): readonly ResourceRecord[]` | The records of a resource table. |
-| `autoload(name: string): AutoloadHandle \| null` |  |
+| `autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) \| null` |  |
+| `run(type: string, params?: Record<string, unknown>, options?: RunOptions): Promise<boolean>` | Runs a command of the event catalog (core, an enabled plugin's, a script's: `'showText'`, `'creatures.giveCreature'`) with its params (missing ones take the command's defaults) and resolves when it is done: true when it completed, false when the command is unknown, was cancelled (the script ended) or failed. |
 | `terrainAt(col: number, row: number): string` | The kind of ground of a tile (the map's Terrain kinds, '' = none). |
 | `wait(ms: number): Promise<void>` |  |
 | `refreshStates(): void` | Event states are picked again on the next frame (call it when something a script condition reads changed). |
@@ -315,15 +335,18 @@ export type ScriptMethods = Record<string, ScriptMethod>;
 
 ### `BoundMethods<M>`
 
-How the script's own code sees its methods: a declared one is a function of its values.
+How the script's own code sees its methods: a declared one is a function of its values. When TypeScript could not work out
+the methods' types (a method that uses `this` has no return type: `total(): number { ... }` fixes it, `npm run scripts:check`
+names it, warning `methods-untyped`), every method can be called and returns `unknown`.
 
 ```ts
-export type BoundMethods<M> = { [K in keyof M]: M[K] extends { run: (values: Record<string, unknown>) => infer R } ? (values?: Record<string, unknown>) => R : M[K]; };
+export type BoundMethods<M> = string extends keyof M ? { readonly [method: string]: (...args: unknown[]) => unknown } : { [K in keyof M]: M[K] extends { run: (values: Record<string, unknown>) => infer R } ? (values?: Record<string, unknown>) => R : M[K] };
 ```
 
-### `ScriptCommandDef<T = unknown>`
+### `ScriptCommandDef`
 
-A graph node a script adds: an action. `run` may wait (return a promise). `T` is the script's `this`.
+A graph node a script adds: an action. `run` may wait (return a promise). Inside `defineScript` its `this` is the script's
+(`ScriptThis` and the methods).
 
 | Member | |
 |---|---|
@@ -331,9 +354,9 @@ A graph node a script adds: an action. `run` may wait (return a promise). `T` is
 | `description?: string` |  |
 | `icon?: string` |  |
 | `params?: FieldDef[]` |  |
-| `run(this: T, params: Record<string, unknown>, ctx: ScriptCallContext): void \| Promise<void>` |  |
+| `run(params: Record<string, unknown>, ctx: ScriptCallContext): void \| Promise<void>` |  |
 
-### `ScriptConditionDef<T = unknown>`
+### `ScriptConditionDef`
 
 A condition a script adds (for states and the Conditional Branch).
 
@@ -342,7 +365,7 @@ A condition a script adds (for states and the Conditional Branch).
 | `label: string` |  |
 | `description?: string` |  |
 | `params?: FieldDef[]` |  |
-| `test(this: T, params: Record<string, unknown>, ctx: ScriptCallContext): boolean` |  |
+| `test(params: Record<string, unknown>, ctx: ScriptCallContext): boolean` |  |
 
 ### `ScriptEventDef`
 
@@ -394,8 +417,8 @@ export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?
 | `exitTree?(): void` |  |
 | `reloaded?(): void` | The code was replaced while the game runs (hot reload): the instance kept its `state`. |
 | `methods?: M` | Called from graphs (Call Script), other scripts (`node.call`, `game.autoload`) and this script. |
-| `commands?: Record<string, ScriptCommandDef<ScriptThis<P, S> & BoundMethods<M>>>` | Graph actions `script.<id>.<name>`. |
-| `conditions?: Record<string, ScriptConditionDef<ScriptThis<P, S> & BoundMethods<M>>>` |  |
+| `commands?: Record<string, ScriptCommandDef>` | Graph actions `script.<id>.<name>`. |
+| `conditions?: Record<string, ScriptConditionDef>` |  |
 | `events?: Record<string, ScriptEventDef>` |  |
 | `resources?: readonly ResourceDef[]` | Resource tables this script declares (it may also export them: `export const quests = defineResource(...)`). |
 

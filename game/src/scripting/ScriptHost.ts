@@ -1,4 +1,4 @@
-import { COMMAND_CATALOG, type PluginCondition } from "@shared/engine/index.ts";
+import { COMMAND_CATALOG, commandsToGraph, createCommand, getCommandDef, type PluginCondition } from "@shared/engine/index.ts";
 import {
   cleanPropValues,
   methodArguments,
@@ -14,6 +14,7 @@ import {
   type NodeRef,
   type PropDefs,
   type ResourceRecord,
+  type RunOptions,
   type ScriptCallContext,
   type ScriptDef,
   type TileRef,
@@ -654,7 +655,18 @@ export class ScriptHost {
         },
       },
       resources: (id) => this.resources.get(id) ?? [],
-      autoload: (name) => this.autoload(name),
+      autoload: ((name: string) => this.autoload(name)) as GameApi["autoload"],
+      run: async (type, params = {}, options: RunOptions = {}) => {
+        if (!getCommandDef(type)) {
+          this.warnOnce(`run:${type}`, `[Script] game.run: there is no command "${type}"`);
+          return false;
+        }
+        const graph = commandsToGraph([createCommand(type, params)]);
+        const self = options.self === undefined ? (owner?.entity ?? null) : ((options.self as NodeRefImpl | null)?.entity ?? null);
+        const other = (options.other as NodeRefImpl | null | undefined)?.entity ?? undefined;
+        const result = await runtime.runGraph(graph, self, { other, signal, blocking: options.blocking });
+        return result === "completed";
+      },
       terrainAt: (col, row) => this.terrainAt(col, row),
       wait: (ms) => runtime.clock.wait(ms, signal),
       refreshStates: () => runtime.markDirty(),

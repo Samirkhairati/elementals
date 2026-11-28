@@ -164,6 +164,22 @@ export interface AutoloadHandle {
   readonly [method: string]: unknown;
 }
 
+/**
+ * The handle of an autoload typed by its script: `this.game.autoload<typeof Clock>('clock')` with
+ * `import type Clock from '../autoload/clock.ts'` gives its methods and `state` with their types.
+ */
+export type AutoloadOf<D> = D extends ScriptDef<PropDefs, infer S, infer M> ? { readonly state: S } & BoundMethods<M> : AutoloadHandle;
+
+/** How `game.run` runs a command. */
+export interface RunOptions {
+  /** The command's Self (default: this script's node; an autoload has none). */
+  self?: NodeRef | null;
+  /** The command's Other. */
+  other?: NodeRef | null;
+  /** Lock the player's input while it runs (as an event that blocks does). */
+  blocking?: boolean;
+}
+
 export interface FireOptions {
   /** Only this node's event nodes (default: every node's). */
   entity?: NodeRef;
@@ -192,7 +208,13 @@ export interface GameApi {
   };
   /** The records of a resource table. */
   resources(id: string): readonly ResourceRecord[];
-  autoload(name: string): AutoloadHandle | null;
+  autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) | null;
+  /**
+   * Runs a command of the event catalog (core, an enabled plugin's, a script's: `'showText'`, `'creatures.giveCreature'`)
+   * with its params (missing ones take the command's defaults) and resolves when it is done: true when it completed,
+   * false when the command is unknown, was cancelled (the script ended) or failed.
+   */
+  run(type: string, params?: Record<string, unknown>, options?: RunOptions): Promise<boolean>;
   /** The kind of ground of a tile (the map's Terrain kinds, '' = none). */
   terrainAt(col: number, row: number): string;
   wait(ms: number): Promise<void>;
@@ -251,26 +273,33 @@ export interface ScriptMethodDef {
 export type ScriptMethod = ((...args: never[]) => unknown) | ScriptMethodDef;
 export type ScriptMethods = Record<string, ScriptMethod>;
 
-/** How the script's own code sees its methods: a declared one is a function of its values. */
-export type BoundMethods<M> = {
-  [K in keyof M]: M[K] extends { run: (values: Record<string, unknown>) => infer R } ? (values?: Record<string, unknown>) => R : M[K];
-};
+/**
+ * How the script's own code sees its methods: a declared one is a function of its values. When TypeScript could not work out
+ * the methods' types (a method that uses `this` has no return type: `total(): number { ... }` fixes it, `npm run scripts:check`
+ * names it, warning `methods-untyped`), every method can be called and returns `unknown`.
+ */
+export type BoundMethods<M> = string extends keyof M
+  ? { readonly [method: string]: (...args: unknown[]) => unknown }
+  : { [K in keyof M]: M[K] extends { run: (values: Record<string, unknown>) => infer R } ? (values?: Record<string, unknown>) => R : M[K] };
 
-/** A graph node a script adds: an action. `run` may wait (return a promise). `T` is the script's `this`. */
-export interface ScriptCommandDef<T = unknown> {
+/**
+ * A graph node a script adds: an action. `run` may wait (return a promise). Inside `defineScript` its `this` is the script's
+ * (`ScriptThis` and the methods).
+ */
+export interface ScriptCommandDef {
   label: string;
   description?: string;
   icon?: string;
   params?: FieldDef[];
-  run(this: T, params: Record<string, unknown>, ctx: ScriptCallContext): void | Promise<void>;
+  run(params: Record<string, unknown>, ctx: ScriptCallContext): void | Promise<void>;
 }
 
 /** A condition a script adds (for states and the Conditional Branch). */
-export interface ScriptConditionDef<T = unknown> {
+export interface ScriptConditionDef {
   label: string;
   description?: string;
   params?: FieldDef[];
-  test(this: T, params: Record<string, unknown>, ctx: ScriptCallContext): boolean;
+  test(params: Record<string, unknown>, ctx: ScriptCallContext): boolean;
 }
 
 /** An event node ("When ...") a script adds: the script starts it with `this.game.fire('<name>')`. */
@@ -335,8 +364,8 @@ export interface ScriptDef<P extends PropDefs = PropDefs, S extends object = obj
   /** Called from graphs (Call Script), other scripts (`node.call`, `game.autoload`) and this script. */
   methods?: M;
   /** Graph actions `script.<id>.<name>`. */
-  commands?: Record<string, ScriptCommandDef<ScriptThis<P, S> & BoundMethods<M>>>;
-  conditions?: Record<string, ScriptConditionDef<ScriptThis<P, S> & BoundMethods<M>>>;
+  commands?: Record<string, ScriptCommandDef>;
+  conditions?: Record<string, ScriptConditionDef>;
   events?: Record<string, ScriptEventDef>;
   /** Resource tables this script declares (it may also export them: `export const quests = defineResource(...)`). */
   resources?: readonly ResourceDef[];

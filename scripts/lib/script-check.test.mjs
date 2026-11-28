@@ -33,7 +33,7 @@ const GOOD = `import { defineScript, prop } from 'elementals'
 import { double } from '../lib/math.ts'
 export default defineScript({
   props: { n: prop.number(2) },
-  methods: { twice() { return double(this.props.n) } },
+  methods: { twice(): number { return double(this.props.n) } },
 })
 `
 
@@ -71,6 +71,29 @@ describe('checkScripts', () => {
     ].join('\n')
     const codes = guardRailProblems(ts, '/p/scripts/a.ts', text, '/p/scripts').map((p) => `${p.line}:${p.code}`)
     assert.deepEqual(codes, ['1:guard-import', '2:guard-import', '4:guard-eval', '5:guard-function', '6:guard-dynamic-import', '7:guard-global'])
+  })
+
+  test('methods-untyped: a method that uses `this` without a return type is named, only when the methods lost their types', () => {
+    const untyped = `import { defineScript } from 'elementals'
+export default defineScript({
+  state: () => ({ n: 0 }),
+  methods: {
+    total() { return this.state.n },
+    add: { params: [], run(v) { this.state.n += Number(v.by); return this.state.n } },
+    plain(x: number) { return x * 2 },
+    helper(): number { const f = function (this: unknown) { return this }; void f; return 1 },
+  },
+})
+`
+    const typed = untyped.replace('total() {', 'total(): number {').replace('run(v) {', 'run(v): number {')
+    const { root, dir } = scriptsDir({ 'demo/u.ts': untyped, 'demo/t.ts': typed })
+    const { problems } = checkScripts(dir, { ts, baseDir: root })
+    const warned = problems.filter((p) => p.code === 'methods-untyped')
+    assert.deepEqual(warned.map((p) => `${p.file}:${p.line}`), ['scripts/demo/u.ts:5', 'scripts/demo/u.ts:6'])
+    assert.ok(warned.every((p) => p.severity === 'warning'))
+    assert.match(warned[0].message, /Give "total" a return type/)
+    assert.match(warned[1].message, /Give "add\.run" a return type/)
+    assert.deepEqual(problems.filter((p) => p.file === 'scripts/demo/t.ts'), [])
   })
 
   test('the CLI exits 1 on an error and prints the problems, 0 when clean', () => {

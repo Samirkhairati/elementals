@@ -31,7 +31,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 ## C. API
 
-* [ ] C1 `game.run(type, params, { self?, other? })`: any catalog command (core, plugin, script) from a script, awaited.
+* [x] C1 `game.run(type, params, { self?, other? })`: any catalog command (core, plugin, script) from a script, awaited.
 * [ ] C2 Plugins and scripts: `game.plugin(id)` (what the GamePlugin's `scriptApi` gives); **hooks** declared in a manifest
   (`hooks: { id: { label, mode: 'one' | 'chain' } }`), implemented by scripts (`hooks: { 'creatures.x': { run } }`), called by the plugin
   (`ctx.scripts.hook(...)`), a `script` field kind that picks a script implementing a hook. Creatures uses it.
@@ -41,7 +41,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 * [ ] C5 Runtime scenes: `game.spawn(sceneId, at)`, `node.destroy()` (scenes exported to `data/scenes/`).
 * [ ] C6 More game: `game.camera`, `game.input.held(dir)` / `on(key)` for every key, `game.findPath`, `node.canSee`, `game.random`
   (seedable), `game.ui` (toast / custom text).
-* [ ] C7 Typed autoload handles: `game.autoload<typeof Clock>('clock')`.
+* [x] C7 Typed autoload handles: `game.autoload<typeof Clock>('clock')`.
 
 ## D. Scale
 

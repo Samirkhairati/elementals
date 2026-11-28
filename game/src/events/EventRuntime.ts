@@ -1,4 +1,4 @@
-import { entryBlocks, entryPriority, type CommonEvent, type EventState, type GameDatabase, type GraphNode, type PluginCondition } from "@shared/engine/index.ts";
+import { entryBlocks, entryPriority, type CommonEvent, type EventGraph, type EventState, type GameDatabase, type GraphNode, type PluginCondition } from "@shared/engine/index.ts";
 import type { ConditionContext } from "./conditions";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
@@ -21,6 +21,8 @@ import { EventInterpreter, type RunResult } from "./EventInterpreter";
 import type { EventContext, EventUI, MapService, SaveService, ScriptBridge } from "./types";
 
 const NO_SIGNALS: SentSignal[] = [];
+/** The Self of a graph run with no node (an autoload's `game.run`): no component is found on it. */
+const NO_ENTITY: Entity = -1;
 
 const runKey = (entity: Entity, entryId: string): string => `${entity}:${entryId}`;
 
@@ -478,6 +480,23 @@ export class EventRuntime {
     } catch (err) {
       this.warn(`[Event] listener for ${event} threw: ${err instanceof Error ? err.message : String(err)}`);
     }
+  }
+
+  /**
+   * Runs a graph outside any event state (a script's `game.run`): in the context of `entity` (null: none, so Self finds
+   * nothing), not listed as a run of an event node, cancelled with `signal`. `blocking` locks the player's input meanwhile.
+   */
+  public runGraph(graph: EventGraph, entity: Entity | null, options: { other?: Entity; signal?: AbortSignal; blocking?: boolean } = {}): Promise<RunResult> {
+    if (options.signal?.aborted) return Promise.resolve("cancelled");
+    const ctx = this.createContext(entity ?? NO_ENTITY, entity === null ? "" : this.editorIdOf(entity), options.other);
+    const interpreter = new EventInterpreter(graph, ctx);
+    const stop = () => interpreter.cancel();
+    options.signal?.addEventListener("abort", stop, { once: true });
+    const release = options.blocking ? this.lockInput("script") : null;
+    return interpreter.run().finally(() => {
+      options.signal?.removeEventListener("abort", stop);
+      release?.();
+    });
   }
 
   private createContext(entity: Entity, entityId: string, other?: Entity): EventContext {
