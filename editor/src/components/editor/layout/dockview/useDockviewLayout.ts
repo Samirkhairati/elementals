@@ -254,6 +254,9 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
 
     if (maps) maps.api.setSize({ width: sideWidth });
     if (layers) layers.api.setSize({ width: sideWidth });
+    // The Scene panel gets most of the left column: the maps (and scenes) list is short and scrolls.
+    const totalHeight = api.height > 0 ? api.height : (typeof window !== 'undefined' ? window.innerHeight : 800);
+    if (maps && totalHeight > 0) maps.api.setSize({ height: Math.round(totalHeight * 0.32) });
     if (inspector) inspector.api.setSize({ width: sideWidth });
     api.getPanel('images')?.api.setSize({ width: sideWidth });
     api.getPanel('collision')?.api.setSize({ width: sideWidth });
