@@ -80,7 +80,7 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
   let plugins: PluginHost | null = null;
   if (options.plugins) {
     plugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: buildPluginBundle(options.plugins.project, options.plugins.records ?? {}, INSTALLED_PLUGINS), warn: (m) => rig.warnings.push(m) });
-    plugins.activate({ world: rig.world, runtime: rig.runtime, triggers, bus: { on: () => () => {}, emit: () => {} }, scenes: { add: () => {}, run: () => Promise.resolve(undefined) } });
+    plugins.activate({ world: rig.world, runtime: rig.runtime, triggers, spatial, bus: { on: () => () => {}, emit: () => {} }, scenes: { add: () => {}, run: () => Promise.resolve(undefined) } });
   }
   const host = new ScriptHost({
     world: rig.world,

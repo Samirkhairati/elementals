@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tests build partial editor contexts and entity props */
 import React from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MovementComponentEditor, PathEditor, WanderPreview } from './MovementComponentEditor'
+import { resetPluginProjectForTests } from '@/plugins/pluginProject'
+import { INSTALLED_PLUGINS, normalizePluginProject } from '../../../../../shared/plugins'
 
 const mv = (over: Record<string, any> = {}) => ({ controller: 'none', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000, ...over })
 
@@ -124,5 +126,40 @@ describe('Patrol and Follow', () => {
     expect(onChange).toHaveBeenCalledWith('followTarget', 'Leader')
     expect(screen.getByLabelText('Follow distance')).toBeInTheDocument()
     expect(screen.queryByTestId('path-editor')).toBeNull()
+  })
+})
+
+describe('plugin controllers (docs/phase6-plan.md A4)', () => {
+  const withPlugins = (enabled: string[]) => resetPluginProjectForTests({ project: normalizePluginProject({ version: 1, enabled }, INSTALLED_PLUGINS) })
+  afterEach(() => resetPluginProjectForTests())
+
+  it("offers the enabled plugins' controllers and builds their fields from the manifest", () => {
+    withPlugins(['ambience'])
+    const { onChange } = setup()
+    fireEvent.click(screen.getByRole('radio', { name: /Skittish/ }))
+    expect(onChange).toHaveBeenCalledWith('controller', 'ambience.skittish')
+  })
+
+  it('edits a plugin controller\'s values into controllerProps', () => {
+    withPlugins(['ambience'])
+    const { onChange } = setup(mv({ controller: 'ambience.skittish', controllerProps: { range: 4 } }))
+    expect(screen.getByRole('radio', { name: /Skittish/ })).toBeChecked()
+    expect(screen.getByLabelText('Speed')).toBeInTheDocument()
+    const runs = screen.getByRole('spinbutton', { name: /Runs/ })
+    fireEvent.change(runs, { target: { value: '5' } })
+    fireEvent.blur(runs)
+    expect(onChange).toHaveBeenCalledWith('controllerProps', { range: 4, distance: 5, rest: 600 })
+  })
+
+  it('flags a controller of an off plugin and one no plugin has', () => {
+    withPlugins([])
+    setup(mv({ controller: 'ambience.skittish' }))
+    expect(screen.getByTestId('controller-plugin-off')).toHaveTextContent('plugin-off')
+    expect(screen.getByRole('radio', { name: /Skittish/ })).toBeChecked()
+  })
+
+  it('names a controller no installed plugin has', () => {
+    setup(mv({ controller: 'gone.walker' }))
+    expect(screen.getByTestId('unknown-controller')).toHaveTextContent('unknown-controller')
   })
 })

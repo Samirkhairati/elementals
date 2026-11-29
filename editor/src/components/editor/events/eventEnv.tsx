@@ -14,7 +14,7 @@ import { knownSignals, signalAreasOf } from '../../../../../shared/engine/signal
 import { groupsInTree } from '@/lib/sceneOps'
 import { terrainKindNames } from '../../../../../shared/terrain'
 import { usePluginProject } from '@/plugins/pluginProject'
-import { useScriptProject } from '@/scripts/scriptProject'
+import { scriptIds as allScriptIds, useScriptProject } from '@/scripts/scriptProject'
 import type { VarDecl } from '../../../../../shared/engine/variables'
 import { walk } from '../../../../../shared/sceneTree'
 import { mapSceneMapId } from '../../../../../shared/mapScene'
@@ -149,7 +149,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
     () => sceneLibrary.entries.flatMap((e) => (e.source === 'file' && e.file.map ? [{ id: mapSceneMapId(e.id), name: e.name, sceneId: e.id, file: e.file }] : [])),
     [sceneLibrary.entries],
   )
-  const scriptIds = useMemo(() => (scripts.metaLoaded ? scripts.scripts.map((x) => x.id) : undefined), [scripts.metaLoaded, scripts.scripts])
+  const scriptIds = useMemo(() => (scripts.metaLoaded ? allScriptIds(scripts) : undefined), [scripts])
   const scriptCalls = useMemo<EventEnv['scriptCalls']>(() => {
     if (!scripts.metaLoaded) return undefined
     const methods: Record<string, readonly CallableMethod[]> = {}

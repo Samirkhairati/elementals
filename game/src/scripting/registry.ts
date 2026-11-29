@@ -74,5 +74,27 @@ export class ScriptRegistry {
   }
 }
 
+/** What the script host reads scripts from: a registry, or one with more scripts put beside it (`withScripts`). */
+export interface ScriptSource {
+  get(id: string): ScriptDef | undefined;
+  ids(): string[];
+  metaOf(def: ScriptDef): ScriptMeta;
+  subscribe(listener: () => void): () => void;
+}
+
+/**
+ * `base` with `extra` beside it (the enabled plugins' scripts, `<pluginId>:<name>`): a script of `base` wins a clash, which a
+ * plugin id with its colon cannot make. A change of `base` (a hot reload) is passed on; `extra` stays as it is.
+ */
+export function withScripts(base: ScriptRegistry, extra: ReadonlyMap<string, ScriptDef>): ScriptSource {
+  if (extra.size === 0) return base;
+  return {
+    get: (id) => base.get(id) ?? extra.get(id),
+    ids: () => [...new Set([...base.ids(), ...extra.keys()])],
+    metaOf: (def) => base.metaOf(def),
+    subscribe: (listener) => base.subscribe(listener),
+  };
+}
+
 /** The registry the game runs with. */
 export const projectRegistry = new ScriptRegistry();

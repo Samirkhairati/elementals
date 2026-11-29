@@ -232,7 +232,7 @@ export class Game extends Scene {
 
     // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.
     this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins) });
-    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem });
+    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem, spatial: this.spatialSystem });
 
     // Scripts: after the plugins, before the first map, so the autoloads exist and the scripts of the map start with it.
     this.spatialSystem.setTerrain((col, row) => this.mapSystem.terrain.kindAt(col, row));

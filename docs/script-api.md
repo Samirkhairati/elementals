@@ -652,6 +652,7 @@ By plugin id: what `game.plugin(id)` returns while that plugin is on.
 | Member | |
 |---|---|
 | `creatures: CreaturesScriptApi` |  |
+| `ambience: AmbienceScriptApi` |  |
 
 ### `PluginHooks`
 
@@ -704,6 +705,18 @@ The hooks of the Creatures plugin, by id: what a script's hook gets and returns.
 |---|---|
 | `'creatures.giveLevel': { input: { species: string; level: number }; output: number \| undefined }` | The level a creature is given at (Give Creature, `give`): return a level, or nothing to keep `level`. Only the script picked in the plugin's Level rule setting is asked when one is picked. |
 | `'creatures.creatureGiven': { input: { creature: CreatureInfo; to: 'party' \| 'storage' }; output: void }` | A creature was given: it went to the party or (full) to storage. Every script that has it hears it. |
+
+## Plugin: Ambience
+
+### `AmbienceScriptApi`
+
+`this.game.plugin('ambience')`.
+
+| Member | |
+|---|---|
+| `isNight(): boolean` | Whether it is night. |
+| `setNight(night: boolean): void` | Makes it night or day: the event nodes On Nightfall / On Daybreak start, conditions are checked again and the fireflies that only fly at night come out or go. Nothing happens when it already is. |
+| `dayLength(): number` | The plugin's Day length setting, in seconds (half a day and half a night). |
 
 ## Testing scripts
 

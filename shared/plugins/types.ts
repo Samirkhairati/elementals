@@ -88,6 +88,8 @@ export interface PluginComponentDef {
   props: FieldDef[];
   /** Values a new component starts with (and the ones an unset field shows). */
   defaults: Record<string, unknown>;
+  /** How it works, for the (i) of its card and docs/node-reference.md. */
+  help?: string;
 }
 
 /**
@@ -105,6 +107,65 @@ export interface PluginLayerDef {
   icon: string;
   /** Hex colour of the icon. */
   accent: string;
+  /** How it works, for the (i) of its row and docs/node-reference.md. */
+  help?: string;
+}
+
+/**
+ * A movement controller a plugin adds: one more choice of the Movement component's Controller (`controller` =
+ * `<pluginId>.<name>`), its own values kept in Movement's `controllerProps`. The game part's `controllers` hook turns them
+ * into the runtime components its systems drive (GamePluginInstance.controllers).
+ */
+export interface PluginControllerDef {
+  /** `<pluginId>.<name>`, e.g. `ambience.skittish`. */
+  id: string;
+  label: string;
+  /** One line for the Controller picker. */
+  description: string;
+  /** Lucide icon name in kebab-case (`rabbit`). */
+  icon: string;
+  /** Its settings (the Movement card shows them under the controller). */
+  props: FieldDef[];
+  defaults: Record<string, unknown>;
+  /** How it works, for the (i) of the Controller field and docs/node-reference.md. */
+  help?: string;
+}
+
+/**
+ * A node type a plugin adds to the scene tree: a box on the map with props of its own (`PluginNodeNode` in
+ * shared/sceneTree.ts, `{ type: 'pluginNode', kind, x, y, width, height, props }`), placed in the map, in a Node or in an
+ * entity. The editor draws its box and icon; the export writes it to the map's `pluginNodes`; the game part's `nodes` hook
+ * makes what it is in the game (GamePluginInstance.nodes).
+ */
+export interface PluginNodeDef {
+  /** `<pluginId>.<name>`, e.g. `ambience.fireflies`. */
+  kind: string;
+  label: string;
+  /** One line for the Add Child Node menu. */
+  description: string;
+  /** Lucide icon name in kebab-case (`sparkles`). */
+  icon: string;
+  /** Hex colour of the icon and the box. */
+  accent: string;
+  /** Its fields (the Properties panel builds a card from them). */
+  props: FieldDef[];
+  defaults: Record<string, unknown>;
+  /** The box a new one gets, in tiles. */
+  size: { width: number; height: number };
+  /** How it works, for the (i) of its row and docs/node-reference.md. */
+  help?: string;
+}
+
+/**
+ * A script of the plugin that runs for the whole game while the plugin is on, like the project's autoloads
+ * (`game.autoload('<pluginId>.<name>')`).
+ */
+export interface PluginAutoloadDef {
+  /** `<pluginId>.<name>`, e.g. `ambience.daycycle`. */
+  name: string;
+  /** One of the plugin's own scripts, by its name (`daycycle` = the script `<pluginId>:daycycle`). */
+  script: string;
+  description?: string;
 }
 
 /** What a plugin's `prefabs` builds ready-made entities with (shared/engine/prefabBuilder.ts and friends). */
@@ -169,6 +230,16 @@ export interface PluginManifest {
   settings?: SettingField[];
   /** Hooks scripts can implement (see PluginHookDef). */
   hooks?: PluginHookDef[];
+  /** Movement controllers it adds (see PluginControllerDef). */
+  controllers?: PluginControllerDef[];
+  /** Node types it adds to the scene tree (see PluginNodeDef). */
+  nodeTypes?: PluginNodeDef[];
+  /**
+   * Its scripts that run as autoloads while it is on (see PluginAutoloadDef). The scripts themselves are
+   * `shared/plugins/<id>/scripts.ts`, listed in `PLUGIN_SCRIPTS` (shared/plugins/installedScripts.ts), not in the manifest: the
+   * command catalog loads the manifests and must not load script code.
+   */
+  autoloads?: PluginAutoloadDef[];
 }
 
 /** A setting value as it is stored. */

@@ -32,6 +32,7 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   onInteract: 'implemented', onEnter: 'implemented', onExit: 'implemented', whileInside: 'implemented', onNear: 'implemented', onBump: 'implemented', onTimer: 'implemented', onInput: 'implemented', onAnimation: 'implemented', onGameState: 'implemented', onActivated: 'implemented', onMapEnter: 'implemented', onMapLeave: 'implemented', onSignal: 'implemented', onSpotted: 'implemented', onAreaEntered: 'implemented', onAreaExited: 'implemented', onTerrain: 'implemented',
   // the Creatures plugin (shared/plugins/creatures/manifest.ts)
   'creatures.giveCreature': 'implemented', 'creatures.healParty': 'implemented', 'creatures.startBattle': 'planned',
+  'ambience.onNightfall': 'implemented', 'ambience.onDaybreak': 'implemented', 'ambience.setNight': 'implemented',
 }
 const DOC_CATEGORY: Record<string, string> = {
   forEach: 'flow', repeat: 'flow', sequence: 'flow', parallel: 'flow', returnValue: 'flow',
@@ -44,6 +45,7 @@ const DOC_CATEGORY: Record<string, string> = {
   giveItem: 'rpg', removeItem: 'rpg', openShop: 'rpg', startQuest: 'rpg', completeQuest: 'rpg',
   emit: 'advanced', runScript: 'advanced', callScript: 'script',
   'creatures.giveCreature': 'creatures', 'creatures.healParty': 'creatures', 'creatures.startBattle': 'creatures',
+  'ambience.onNightfall': 'when', 'ambience.onDaybreak': 'when', 'ambience.setNight': 'ambience',
   onInteract: 'when', onEnter: 'when', onExit: 'when', whileInside: 'when', onNear: 'when', onBump: 'when', onTimer: 'when', onInput: 'when', onAnimation: 'when', onGameState: 'when', onActivated: 'when', onMapEnter: 'when', onMapLeave: 'when', onSignal: 'when', onSpotted: 'when', onAreaEntered: 'when', onAreaExited: 'when', onTerrain: 'when',
 }
 

@@ -1,5 +1,5 @@
-import type { PluginCondition } from "@shared/engine/index.ts";
-import { buildPluginBundle, findHook, findManifest, pluginOfName, readPluginBundle, type PluginBundle, type PluginBundleEntry, type PluginManifest, type PluginRecord } from "@shared/plugins/index.ts";
+import { TILE_SIZE, commandsToGraph, createCommand, getCommandDef, type PluginCondition } from "@shared/engine/index.ts";
+import { buildPluginBundle, findHook, findManifest, pluginAutoloadsOf, pluginOfName, pluginScriptId, readPluginBundle, type PluginBundle, type PluginBundleEntry, type PluginManifest, type PluginRecord } from "@shared/plugins/index.ts";
 import type { World } from "@/ecs/World";
 import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
@@ -8,6 +8,9 @@ import type { TriggerSystem } from "@/events/TriggerSystem";
 import { registerCommandHandler, unregisterCommandHandler } from "@/events/commands/registry";
 import type { CommandHandler } from "@/events/types";
 import { registerPluginComponent, unregisterPluginComponent, type PluginComponentExpander } from "@/ecs/pluginComponents";
+import { registerPluginController, unregisterPluginController, type PluginControllerExpander } from "@/ecs/pluginControllers";
+import type { Entity } from "@/ecs/Entity";
+import type { ScriptDef } from "@shared/script/index.ts";
 import type { GamePlugin, GamePluginContext, GamePluginInstance, PluginBus, PluginScenes } from "./types";
 
 export interface PluginHostOptions {
@@ -21,9 +24,11 @@ export interface PluginHostOptions {
 /** What the game hands the host when the Game scene starts. */
 export interface PluginHostPorts {
   world: World;
-  runtime: Pick<EventRuntime, "flags" | "inventory" | "markDirty" | "setPluginConditions">;
+  runtime: Pick<EventRuntime, "flags" | "inventory" | "markDirty" | "setPluginConditions" | "runGraph">;
   scenes: PluginScenes;
   bus: PluginBus;
+  /** The map's walkability (SpatialSystem.isWalkable, map pixels); none = everything is walkable. */
+  spatial?: { isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean };
   /** Starts event nodes (`fireEventNode`); none = they never start. */
   triggers?: Pick<TriggerSystem, "fire">;
 }
@@ -63,6 +68,7 @@ export class PluginHost {
   private active: Active[] = [];
   private readonly handlers: Array<{ type: string; handler: CommandHandler }> = [];
   private readonly expanders: Array<{ kind: string; expander: PluginComponentExpander }> = [];
+  private readonly controllers: Array<{ id: string; expander: PluginControllerExpander }> = [];
   private readonly conditions = new Map<string, (condition: PluginCondition, ctx: ConditionContext) => boolean>();
   private readonly systems: System[] = [];
   private readonly disposers: Array<() => void> = [];
@@ -89,6 +95,28 @@ export class PluginHost {
   /** What a running plugin gives scripts (`game.plugin(id)`); null while it is off or gives none. */
   public scriptApi(id: string): object | null {
     return this.active.find((a) => a.id === id)?.instance.scriptApi ?? null;
+  }
+
+  /** The records of a running plugin's collection (`<pluginId>.<collectionId>`): what scripts read as a resource; undefined otherwise. */
+  public collection(key: string): readonly PluginRecord[] | undefined {
+    const owner = pluginOfName(key);
+    const entry = owner ? this.active.find((a) => a.id === owner)?.entry : undefined;
+    return entry?.collections[key.slice((owner ?? "").length + 1)];
+  }
+
+  /** The scripts of the running plugins by id (`<pluginId>:<name>`). */
+  public scripts(): Map<string, ScriptDef> {
+    const out = new Map<string, ScriptDef>();
+    for (const a of this.active) {
+      const plugin = this.plugins.find((p) => p.id === a.id);
+      for (const [name, def] of Object.entries(plugin?.scripts ?? {})) out.set(pluginScriptId(a.id, name), def);
+    }
+    return out;
+  }
+
+  /** The autoloads the running plugins declare (`<pluginId>.<name>` -> `<pluginId>:<script>`). */
+  public autoloads(): Array<{ name: string; script: string }> {
+    return pluginAutoloadsOf(this.manifests, this.activeIds);
   }
 
   /** Lets the plugins' hooks reach the scripts (null = they answer nothing again). */
@@ -178,11 +206,13 @@ export class PluginHost {
     }
     for (const { type, handler } of this.handlers) unregisterCommandHandler(type, handler);
     for (const { kind, expander } of this.expanders) unregisterPluginComponent(kind, expander);
+    for (const { id, expander } of this.controllers) unregisterPluginController(id, expander);
     if (this.ports) for (const s of this.systems) this.ports.world.removeSystem(s);
     for (const dispose of this.disposers.splice(0)) dispose();
     this.ports?.runtime.setPluginConditions(null);
     this.handlers.length = 0;
     this.expanders.length = 0;
+    this.controllers.length = 0;
     this.systems.length = 0;
     this.conditions.clear();
     this.services.clear();
@@ -240,6 +270,14 @@ export class PluginHost {
       registerPluginComponent(kind, expander);
       this.expanders.push({ kind, expander });
     }
+    for (const [id, expander] of Object.entries(instance.controllers ?? {})) {
+      if (!manifest.controllers?.some((c) => c.id === id)) {
+        this.warn(`[Plugins] "${manifest.id}" has a controller hook for "${id}", which its manifest does not declare; ignored`);
+        continue;
+      }
+      registerPluginController(id, expander);
+      this.controllers.push({ id, expander });
+    }
     for (const system of instance.systems ?? []) {
       ports.world.addSystem(system);
       this.systems.push(system);
@@ -280,7 +318,22 @@ export class PluginHost {
       inventory: ports.runtime.inventory,
       refreshStates: () => ports.runtime.markDirty(),
       fireEventNode: (type, options) => ports.triggers?.fire(ports.world, type, options) ?? 0,
+      run: async (type, params = {}, options = {}) => {
+        if (!getCommandDef(type)) {
+          this.warnOnce(`run:${manifest.id}:${type}`, `[Plugins] "${manifest.id}" runs "${type}", which is no command`);
+          return false;
+        }
+        const graph = commandsToGraph([createCommand(type, params)]);
+        const result = await ports.runtime.runGraph(graph, options.self ?? null, {
+          ...(options.other !== undefined ? { other: options.other } : {}),
+          ...(options.signal ? { signal: options.signal } : {}),
+          ...(options.data ? { data: options.data } : {}),
+          blocking: options.blocking ?? true,
+        });
+        return result === "completed";
+      },
       scenes: ports.scenes,
+      walkable: (col, row, mover) => ports.spatial?.isWalkable(col * TILE_SIZE + TILE_SIZE / 2, (row + 1) * TILE_SIZE, mover, ports.world) ?? true,
       bus: {
         on: (event, listener) => {
           const off = ports.bus.on(event, listener);

@@ -2,6 +2,10 @@ import React from 'react'
 import { CableCar, Gamepad2, Pause, Plus, Route, Shuffle, Trash2, UserRound } from 'lucide-react'
 import type { Controller } from '../../../../../shared/engine/types'
 import { CONTROLLERS } from '../../../../../shared/engine/constants'
+import { controllerValues, isPluginController, pluginControllerType, pluginControllerTypes, type PluginControllerInfo } from '../../../../../shared/plugins/controllers'
+import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
+import { SchemaFields } from '@/plugins/SchemaFields'
+import { NamedIcon } from '../ui/icons'
 import { EdButton, Field, IconButton, InfoTip, NumberField, Segmented, TextField, Toggle } from '../ui/controls'
 import type { CustomEditorProps } from './customEditors'
 
@@ -99,30 +103,66 @@ export function PathEditor({ path, onChange }: { path: readonly Point[]; onChang
   )
 }
 
+/** The Controller choices: the core ones, the enabled plugins' and (flagged) the stored plugin one when it is not among them. */
+export function controllerOptions(enabled: readonly PluginControllerInfo[], stored: unknown): { value: string; label: string; icon: React.ReactNode; title: string }[] {
+  const plugin = [...enabled]
+  const own = isPluginController(stored) ? pluginControllerType(stored) : undefined
+  if (own && !plugin.some((p) => p.id === own.id)) plugin.push(own)
+  return [
+    ...CONTROLLERS.map((c) => ({ value: c, label: CONTROLLER_INFO[c].label, icon: CONTROLLER_INFO[c].icon, title: CONTROLLER_INFO[c].description })),
+    ...plugin.map((p) => ({ value: p.id, label: p.label, icon: <NamedIcon name={p.icon} />, title: `${p.description} (the ${p.plugin} plugin)` })),
+  ]
+}
+
 export function MovementComponentEditor({ value, onChange }: CustomEditorProps) {
+  const plugins = usePluginProject()
+  const enabled = React.useMemo(() => pluginControllerTypes(enabledManifests(plugins.project)), [plugins.project])
+  const pluginId = isPluginController(value.controller) ? value.controller : null
+  const pluginDef = pluginId ? pluginControllerType(pluginId) : undefined
+  const pluginOn = !!pluginDef && enabled.some((p) => p.id === pluginDef.id)
   const controller: Controller = CONTROLLERS.includes(value.controller) ? value.controller : 'none'
-  const info = CONTROLLER_INFO[controller]
+  const info = pluginDef ? { description: [pluginDef.description, pluginDef.help].filter(Boolean).join('. ') } : CONTROLLER_INFO[controller]
   const speed = Number(value.speed) || 100
   const radius = Number(value.wanderRadius) || 3
   const interval = Number(value.wanderInterval) || 4000
+  const options = controllerOptions(enabled, value.controller)
 
   return (
     <div className="flex flex-col gap-3" data-testid="movement-editor">
       <Field label="Controller" info={<span data-testid="controller-description">{info.description}</span>}>
         <Segmented
           aria-label="Controller"
-          value={controller}
+          value={pluginDef ? pluginDef.id : controller}
           onChange={(c) => onChange('controller', c)}
-          options={CONTROLLERS.map((c) => ({ value: c, label: CONTROLLER_INFO[c].label, icon: CONTROLLER_INFO[c].icon, title: CONTROLLER_INFO[c].description }))}
+          options={options}
         />
       </Field>
+      {pluginId && !pluginDef && (
+        <p role="alert" className="text-ed-label text-amber-400" data-testid="unknown-controller">
+          No installed plugin has the controller &quot;{pluginId}&quot; (unknown-controller): it stands still.
+        </p>
+      )}
+      {pluginDef && !pluginOn && (
+        <p role="alert" className="text-ed-label text-amber-400" data-testid="controller-plugin-off">
+          The {pluginDef.plugin} plugin is off in this project (plugin-off): it stands still.
+        </p>
+      )}
+      {pluginDef && (
+        <SchemaFields
+          fields={pluginDef.props}
+          values={controllerValues(pluginDef.id, value.controllerProps)}
+          defaults={pluginDef.defaults}
+          idPrefix={`controller-${pluginDef.id}`}
+          onPatch={(patch) => onChange('controllerProps', { ...controllerValues(pluginDef.id, value.controllerProps), ...patch })}
+        />
+      )}
 
-      {controller !== 'none' && (
+      {(controller !== 'none' || pluginDef) && (
         <Field label="Speed" info="Walking speed in pixels per second. Whether the world moves tile by tile or freely is a setting of the game, not of this entity.">
           <NumberField value={speed} min={10} max={500} step={10} unit="px/s" onCommit={(v) => onChange('speed', v)} aria-label="Speed" />
         </Field>
       )}
-      {controller === 'none' && (
+      {controller === 'none' && !pluginDef && (
         <Field label="Speed" hint="Used when an event moves this entity">
           <NumberField value={speed} min={10} max={500} step={10} unit="px/s" onCommit={(v) => onChange('speed', v)} aria-label="Speed" />
         </Field>

@@ -169,6 +169,8 @@ export interface EntityOptions {
   camera?: Record<string, unknown>;
   /** Groups the node is in. */
   groups?: string[];
+  /** More components as they are stored (a plugin's, `{ "creatures.trainerTeam": {...} }`); put in last. */
+  components?: Record<string, unknown>;
   /** Display name (default: the id). */
   name?: string;
   /** Editor id of the entity it sits in. */
@@ -190,6 +192,7 @@ export function makeEntityDef(o: EntityOptions = {}): EngineEntity {
   if (o.states) components.Event = { states: o.states };
   if (o.script) components.Script = { script: o.script.script, props: o.script.props ?? {} };
   if (o.camera) components.Camera = createDefaultComponent("Camera", o.camera);
+  Object.assign(components, o.components ?? {});
   const groups = [...(o.tag ? [o.tag] : []), ...(o.groups ?? [])];
   return migrateEntity({ id, name: o.name ?? id, x, y, ...(groups.length > 0 ? { groups } : {}), ...(o.parent ? { parent: o.parent } : {}), components }).value;
 }

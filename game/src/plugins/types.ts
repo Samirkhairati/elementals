@@ -1,7 +1,9 @@
 import type { PluginCondition } from "@shared/engine/index.ts";
 import type { PluginManifest, PluginRecord, PluginSettingValue } from "@shared/plugins/index.ts";
 import type { PluginHooks } from "@shared/plugins/scriptApis.ts";
+import type { ScriptDef } from "@shared/script/index.ts";
 import type { World } from "@/ecs/World";
+import type { Entity } from "@/ecs/Entity";
 import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
 import type { GameFlags } from "@/events/GameFlags";
@@ -9,6 +11,7 @@ import type { Inventory } from "@/events/Inventory";
 import type { CommandHandler } from "@/events/types";
 import type { FireOptions } from "@/events/TriggerSystem";
 import type { PluginComponentExpander } from "@/ecs/pluginComponents";
+import type { PluginControllerExpander } from "@/ecs/pluginControllers";
 
 /**
  * The game side of a plugin (its data side is the manifest in shared/plugins). `activate` runs once when the Game scene
@@ -18,6 +21,11 @@ import type { PluginComponentExpander } from "@/ecs/pluginComponents";
 export interface GamePlugin {
   /** The manifest's id. */
   id: string;
+  /**
+   * The scripts the plugin ships (usually its entry of PLUGIN_SCRIPTS, shared/plugins/installedScripts.ts), by name: while it is
+   * on they run like the project's scripts as `<pluginId>:<name>` (the Script component, Call Script, the manifest's autoloads).
+   */
+  scripts?: Readonly<Record<string, ScriptDef>>;
   activate(ctx: GamePluginContext): GamePluginInstance | void;
 }
 
@@ -34,6 +42,12 @@ export interface GamePluginInstance {
    * plugin is off.
    */
   components?: Record<string, PluginComponentExpander>;
+  /**
+   * Turns one of the plugin's movement controllers (`<pluginId>.<name>`, Movement's `controller`, see
+   * shared/plugins/controllers.ts) into the runtime components its systems drive; it gets the controller's values (defaults
+   * with the stored `controllerProps` over them). The entity has its grid movement already.
+   */
+  controllers?: Record<string, PluginControllerExpander>;
   /** ECS systems added to the world (ordered by `priority` with the engine's). */
   systems?: System[];
   /** A map was loaded and its entities placed; `raw` is the exported map JSON (read it with world/tiledRaw.ts). */
@@ -50,6 +64,16 @@ export interface GamePluginInstance {
   /** Puts back what `save` returned (from an older version too: check it). */
   load?(state: unknown): void;
   destroy?(): void;
+}
+
+/** How `ctx.run` runs a command. */
+export interface PluginRunOptions {
+  self?: Entity | null;
+  other?: Entity;
+  data?: Readonly<Record<string, unknown>>;
+  /** Default true. */
+  blocking?: boolean;
+  signal?: AbortSignal;
 }
 
 /** Runs a Phaser scene a plugin added (a battle, a menu) on top of the map. */
@@ -104,8 +128,19 @@ export interface GamePluginContext {
    * in its manifest's commands with `entry: true`): the plugin decides when they happen. Returns how many started.
    */
   fireEventNode(type: string, options?: FireOptions): number;
+  /**
+   * Runs a command of the catalog (core, this plugin's or another's) as a one-node event, the way a script's `game.run` does:
+   * `self` is its Self (none = no node), `other` its Other, `data` what `{ $signal: key }` params read. Blocking (the player
+   * waits) unless `blocking: false`. Resolves true when it ran to the end.
+   */
+  run(type: string, params?: Record<string, unknown>, options?: PluginRunOptions): Promise<boolean>;
   readonly scenes: PluginScenes;
   readonly bus: PluginBus;
+  /**
+   * Whether a character can step onto the tile (`col`, `row`): the map's collision and the bodies there (`mover` itself never
+   * blocks). Always true where the game gives no map (tests without one).
+   */
+  walkable(col: number, row: number, mover?: Entity): boolean;
   /** The project's scripts, through hooks. */
   readonly scripts: PluginScripts;
   /** Offers an API to other plugins as `<pluginId>.<name>`. */

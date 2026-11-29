@@ -122,6 +122,8 @@ export interface AreaProps {
 }
 
 export type Controller = 'none' | 'player' | 'wander' | 'patrol' | 'follow' | 'platform';
+/** What drives a Movement: a core controller or a plugin's (`<pluginId>.<name>`, shared/plugins/controllers.ts). */
+export type MovementController = Controller | `${string}.${string}`;
 
 /** A point of a Patrol path: tiles from the tile the entity starts on. */
 export interface PathPoint {
@@ -130,8 +132,10 @@ export interface PathPoint {
 }
 
 export interface MovementProps {
-  /** Who drives this entity. */
-  controller: Controller;
+  /** Who drives this entity: a core controller or a plugin's (`ambience.skittish`, its values in `controllerProps`). */
+  controller: MovementController;
+  /** A plugin controller's own values (its `props`); absent for the core controllers. */
+  controllerProps?: Record<string, unknown>;
   /** Pixels per second while walking. */
   speed: number;
   /** player controller only: allow running with the run key. */
