@@ -26,6 +26,7 @@
     "demo:scenes": "node scripts/demos/scenes.mjs",
     "demo:scripts2": "node scripts/demos/scripts2.mjs",
     "demo:camera": "node scripts/demos/camera.mjs",
+    "demo:data": "node scripts/demos/data.mjs",
     "scripts:check": "node scripts/scripts-check.mjs",
     "scripts:docs": "node scripts/script-docs.mjs",
     "scripts:test": "npm run test:project-scripts --prefix game",

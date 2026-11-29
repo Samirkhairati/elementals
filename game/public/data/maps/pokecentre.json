@@ -228,7 +228,7 @@
         106,
         107,
         108,
-        0,
+        112,
         0,
         0,
         0,
@@ -1047,6 +1047,72 @@
                       "map": "demo-camera",
                       "x": 18,
                       "y": 17,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "01dbd775-4de4-4704-b69b-798d7d8deadb",
+      "name": "To the Data Lab",
+      "x": 368,
+      "y": 224,
+      "components": {
+        "Transform": {
+          "x": 368,
+          "y": 224,
+          "depth": 20
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "2ac9f843-e5ac-40ed-ba59-2cde6e886f28",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "c7586d55-be5f-4c58-900a-26632e7ca3f9",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "69706712-ecc2-401f-bc68-1ed34661bd67"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "69706712-ecc2-401f-bc68-1ed34661bd67",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-data",
+                      "x": 15,
+                      "y": 10,
                       "free": false,
                       "facing": "down",
                       "fade": true

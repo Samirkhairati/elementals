@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "datalab-tip",
+  "name": "Tip (Data Lab)",
+  "folder": "Data Lab",
+  "params": [
+    {
+      "name": "price",
+      "type": "number"
+    },
+    {
+      "name": "percent",
+      "type": "number"
+    }
+  ],
+  "returns": "number",
+  "graph": {
+    "nodes": [
+      {
+        "id": "92c20316-1059-49b3-98ac-82bafa221676",
+        "type": "start",
+        "params": {},
+        "out": {
+          "next": "756e5031-1176-4101-80f5-3e8380a48203"
+        },
+        "x": 0,
+        "y": 0
+      },
+      {
+        "id": "e8cdf8dd-5ede-4276-99ce-d46d68051d05",
+        "type": "fnInput",
+        "params": {
+          "name": "percent"
+        },
+        "out": {},
+        "x": 0,
+        "y": 200
+      },
+      {
+        "id": "6770fab4-dde3-4c25-8b27-4766c4185ce1",
+        "type": "math",
+        "params": {
+          "op": "div",
+          "a": {
+            "$pin": "e8cdf8dd-5ede-4276-99ce-d46d68051d05"
+          },
+          "b": 100
+        },
+        "out": {},
+        "x": 220,
+        "y": 200
+      },
+      {
+        "id": "cc26a142-f003-43e0-9251-6877e99c4f9f",
+        "type": "math",
+        "params": {
+          "op": "mul",
+          "a": {
+            "$pin": "92c20316-1059-49b3-98ac-82bafa221676",
+            "out": "price"
+          },
+          "b": {
+            "$pin": "6770fab4-dde3-4c25-8b27-4766c4185ce1"
+          }
+        },
+        "out": {},
+        "x": 440,
+        "y": 160
+      },
+      {
+        "id": "756e5031-1176-4101-80f5-3e8380a48203",
+        "type": "returnValue",
+        "params": {
+          "value": {
+            "$pin": "cc26a142-f003-43e0-9251-6877e99c4f9f"
+          }
+        },
+        "out": {},
+        "x": 660,
+        "y": 0
+      }
+    ],
+    "frames": []
+  }
+}
