@@ -154,8 +154,13 @@ export class CreaturesBattleScene extends Scene {
     g.clear();
     for (const t of this.texts) t.destroy();
     this.texts = [];
-    g.fillGradientStyle(0x9bd3ff, 0x9bd3ff, 0xd9f2c4, 0xd9f2c4, 1);
-    g.fillRect(0, 0, w, h);
+    // Solid bands, not a gradient fill: the canvas renderer (?renderer=canvas) draws gradient fills black.
+    g.fillStyle(0x9bd3ff, 1);
+    g.fillRect(0, 0, w, h * 0.45);
+    g.fillStyle(0xc4e6d8, 1);
+    g.fillRect(0, h * 0.45, w, h * 0.1);
+    g.fillStyle(0xd9f2c4, 1);
+    g.fillRect(0, h * 0.55, w, h * 0.45);
     // the ground under each side
     g.fillStyle(0x7cb36a, 1);
     g.fillEllipse(w * 0.72, h * 0.36, w * 0.3, h * 0.08);

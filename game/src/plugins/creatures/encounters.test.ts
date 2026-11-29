@@ -68,7 +68,7 @@ function setup(options: { terrain?: (col: number, row: number) => string; settin
 }
 
 const player = (): Entity => [...rig.world.view(PlayerControlComponent)][0][0];
-/** The player takes one step onto (col, row) (the end of a grid step is what counts). */
+/** The player takes one grid step onto (col, row): moving onto a neighbouring tile is what counts. */
 async function stepTo(col: number, row: number) {
   const grid = rig.world.getComponent(player(), GridMovementComponent)!;
   const t = rig.world.getComponent(player(), TransformComponent)!;
@@ -78,6 +78,17 @@ async function stepTo(col: number, row: number) {
   t.y = (row + 1) * 32;
   grid.isMoving = false;
   await rig.frames(3);
+}
+
+/** The player walks freely (no grid step): its feet move a few pixels at a time from where they are to (col, row). */
+async function walkTo(col: number, row: number) {
+  const t = rig.world.getComponent(player(), TransformComponent)!;
+  const to = { x: col * 32 + 16, y: (row + 1) * 32 };
+  for (let i = 0; i < 16; i++) {
+    t.x += (to.x - t.x) / (16 - i);
+    t.y += (to.y - t.y) / (16 - i);
+    await rig.frames(1);
+  }
 }
 
 async function givePartner() {
@@ -116,11 +127,25 @@ describe("wild encounters", () => {
     expect(battles).toEqual([[{ species: "embercub", level: 12 }]]);
   });
 
+  it("ground encounters do not start the On Wild Encounter of a node with its own Wild Encounters (it hears its own Areas only)", async () => {
+    setup({ terrain: (col) => (col < 45 ? "grass" : "") });
+    rig.add({ id: "reeds", col: 45, row: 40, collider: false, area: {}, components: { "creatures.wildEncounters": { rate: 100, entries: [{ species: "embercub", minLevel: 9, maxLevel: 9 }] } }, states: [nodes(when(CREATURE_EVENTS.wildEncounter, { blocks: false }, [cmd("showText", { text: "reeds" })]))] });
+    await rig.frames(1);
+    await givePartner();
+    await stepTo(41, 40);
+    expect(rig.ui.texts.map((t) => t.text)).toEqual([]);
+    expect(battles).toEqual([[{ species: "sproutle", level: 3 }]]);
+    await stepTo(44, 40);
+    await stepTo(45, 40);
+    expect(rig.ui.texts.map((t) => t.text)).toEqual(["reeds"]);
+  });
+
   it("the old Encounters layer's cells count as ground `encounters`", async () => {
     setup();
     rig.plugins!.onMapLoaded("old", { layers: [{ type: "tilelayer", width: 50, data: Object.assign(new Array(50 * 41).fill(0), { [40 * 50 + 46]: 1 }), properties: [{ name: "kind", value: "creatures.encounters" }] }] });
     await rig.frames(1);
     await givePartner();
+    await stepTo(45, 40);
     await stepTo(46, 40);
     expect(battles).toEqual([[{ species: "embercub", level: 7 }]]);
   });
@@ -142,10 +167,32 @@ describe("wild encounters", () => {
     expect(battles).toEqual([]);
     vi.spyOn(Math, "random").mockReturnValue(0.1);
     gameState.setInputLocked(true);
+    await stepTo(40, 40);
     await stepTo(41, 40);
     expect(battles).toEqual([]);
     gameState.setInputLocked(false);
+    await stepTo(40, 40);
     await stepTo(41, 40);
     expect(battles).toHaveLength(1);
+  });
+
+  it("free movement counts each tile walked onto; a warp, standing still or a new map does not", async () => {
+    setup({ terrain: () => "grass" });
+    await rig.frames(1);
+    await givePartner();
+    await rig.frames(5);
+    expect(battles).toEqual([]);
+    await walkTo(41, 40);
+    expect(battles).toHaveLength(1);
+    const t = rig.world.getComponent(player(), TransformComponent)!;
+    t.x = 50 * 32 + 16; // a warp: several tiles at once
+    await rig.frames(3);
+    expect(battles).toHaveLength(1);
+    rig.plugins!.onMapLoaded("next", { layers: [] });
+    t.x = 51 * 32 + 16;
+    await rig.frames(3);
+    expect(battles).toHaveLength(1);
+    await walkTo(52, 40);
+    expect(battles).toHaveLength(2);
   });
 });

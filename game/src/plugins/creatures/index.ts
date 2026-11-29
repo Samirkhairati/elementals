@@ -8,6 +8,7 @@ import { autoBattle, battleRandom, makeBattler, startBattle, type BattleData, ty
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { EntityInfoComponent } from "@/ecs/components/EntityInfoComponent";
+import { EventComponent } from "@/ecs/components/EventComponent";
 import { isRecord } from "@shared/engine/util.ts";
 import type { CommandRuntime } from "@/events/types";
 import type { BattleSceneData } from "./BattleScene";
@@ -190,7 +191,11 @@ export const creaturesGamePlugin: GamePlugin = {
       random: () => Math.random(),
       meet: async (met, source, player) => {
         const data = { species: met.species, level: met.level, ground: source.ground };
-        const started = ctx.fireEventNode(CREATURE_EVENTS.wildEncounter, { ...(source.node !== undefined ? { entity: source.node } : {}), other: player, data });
+        // Met in a node's Areas: that node's On Wild Encounter. On ground: any node's, but those of nodes with their own Wild
+        // Encounters (they hear their own Areas only).
+        const listeners = source.node !== undefined ? [source.node] : ctx.world.query(EventComponent).filter((e) => !ctx.world.hasComponent(e, WildEncountersComponent));
+        let started = 0;
+        for (const entity of listeners) started += ctx.fireEventNode(CREATURE_EVENTS.wildEncounter, { entity, other: player, data });
         if (started === 0) await ctx.run("creatures.startBattle", { kind: "wild", species: "", canLose: false }, { other: player, data });
       },
     });
@@ -203,6 +208,7 @@ export const creaturesGamePlugin: GamePlugin = {
       systems: [encounters],
       onMapLoaded: ({ raw }) => {
         legacyCells = legacyEncounterCells(raw);
+        encounters.reset();
       },
       commands: {
         "creatures.giveCreature": async (node, rt) => {

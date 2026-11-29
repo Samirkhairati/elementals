@@ -7,7 +7,6 @@ import { System } from "@/ecs/System";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
-import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
 import { gameState } from "@/core/GameState";
 import { tileOfAnchor, triggerCovers, type Tile } from "@/events/footprint";
@@ -125,7 +124,8 @@ export function encounterSourceAt(world: World, tile: Tile, options: Pick<WildEn
 export class WildEncounterSystem extends System {
   public priority = 260;
   private readonly options: WildEncounterOptions;
-  private wasMoving = new Map<Entity, boolean>();
+  /** The tile each player stood on last frame: a move onto a neighbouring tile is a step (tile-based or free movement alike). */
+  private lastTile = new Map<Entity, Tile>();
   private busy = false;
 
   constructor(options: WildEncounterOptions) {
@@ -133,12 +133,21 @@ export class WildEncounterSystem extends System {
     this.options = options;
   }
 
+  /** Forgets where the players stood (a new map): arriving is not a step. */
+  public reset(): void {
+    this.lastTile.clear();
+  }
+
   public update(world: World): void {
-    for (const [player, , grid, transform] of world.view(PlayerControlComponent, GridMovementComponent, TransformComponent)) {
-      const was = this.wasMoving.get(player) ?? false;
-      this.wasMoving.set(player, grid.isMoving);
-      if (!was || grid.isMoving || this.busy || gameState.isInputLocked || !this.options.enabled()) continue;
-      this.step(world, player, tileOfAnchor(transform.x, transform.y));
+    for (const [player, , transform] of world.view(PlayerControlComponent, TransformComponent)) {
+      const tile = tileOfAnchor(transform.x, transform.y);
+      const last = this.lastTile.get(player);
+      this.lastTile.set(player, tile);
+      if (!last || (last.col === tile.col && last.row === tile.row)) continue;
+      // A warp or a Set Position moves further than one tile: not a step.
+      if (Math.abs(last.col - tile.col) > 1 || Math.abs(last.row - tile.row) > 1) continue;
+      if (this.busy || gameState.isInputLocked || !this.options.enabled()) continue;
+      this.step(world, player, tile);
     }
   }
 
