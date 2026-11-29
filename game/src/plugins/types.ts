@@ -180,6 +180,8 @@ export interface GamePluginContext {
    * blocks). Always true where the game gives no map (tests without one).
    */
   walkable(col: number, row: number, mover?: Entity): boolean;
+  /** The terrain kind of the tile (`col`, `row`) on the loaded map ('' = none; the Terrain node's kinds, On Terrain's). */
+  terrainAt(col: number, row: number): string;
   /** The project's scripts, through hooks. */
   readonly scripts: PluginScripts;
   /** Offers an API to other plugins as `<pluginId>.<name>`. */

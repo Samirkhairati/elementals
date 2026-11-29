@@ -31,7 +31,8 @@
           }
         ],
         "moves": [],
-        "trainers": []
+        "trainers": [],
+        "encounter-tables": []
       }
     }
   ]

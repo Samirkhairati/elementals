@@ -111,7 +111,7 @@ describe('installed game plugins', () => {
       expect(manifest, plugin.id).toBeDefined();
       const instance = plugin.activate({
         manifest: manifest!, settings: {}, collection: () => [], record: () => undefined, world: rig.world, flags: rig.runtime.flags, inventory: rig.runtime.inventory,
-        refreshStates: () => {}, fireEventNode: () => 0, run: () => Promise.resolve(false), walkable: () => true, scenes: { add: () => {}, run: () => Promise.resolve(undefined) }, bus: { on: () => () => {}, emit: () => {} }, scripts: { ask: () => Promise.resolve(undefined), notify: () => Promise.resolve([]) }, provide: () => {}, use: () => undefined, warn: () => {},
+        refreshStates: () => {}, fireEventNode: () => 0, run: () => Promise.resolve(false), walkable: () => true, terrainAt: () => "", scenes: { add: () => {}, run: () => Promise.resolve(undefined) }, bus: { on: () => () => {}, emit: () => {} }, scripts: { ask: () => Promise.resolve(undefined), notify: () => Promise.resolve([]) }, provide: () => {}, use: () => undefined, warn: () => {},
       });
       const implemented = (manifest!.commands ?? []).filter((c) => !c.entry && c.status === 'implemented').map((c) => c.type).sort();
       expect(Object.keys(instance?.commands ?? {}).sort(), plugin.id).toEqual(implemented);

@@ -5,6 +5,7 @@
 
 import { definePlugin, num, opts, recordLabel, str } from '../sdk.ts';
 import { trainerPrefab } from './prefabs.ts';
+import type { FieldDef } from '../../engine/types.ts';
 
 export const CREATURES = 'creatures';
 
@@ -14,10 +15,15 @@ export const CREATURE_COLLECTIONS = {
   species: 'creatures.species',
   moves: 'creatures.moves',
   trainers: 'creatures.trainers',
+  encounterTables: 'creatures.encounter-tables',
 } as const;
 
 /** Node type kinds the plugin adds to the scene tree. */
-export const CREATURE_COMPONENTS = { trainerTeam: 'creatures.trainerTeam' } as const;
+export const CREATURE_COMPONENTS = { trainerTeam: 'creatures.trainerTeam', wildEncounters: 'creatures.wildEncounters' } as const;
+/** The event nodes the plugin starts. */
+export const CREATURE_EVENTS = { wildEncounter: 'creatures.onWildEncounter' } as const;
+/** The ground kind the cells of the old Encounters layer count as. */
+export const LEGACY_ENCOUNTER_GROUND = 'encounters';
 /** The hooks scripts can implement (types: ./scriptApi.ts). */
 export const CREATURE_HOOKS = { giveLevel: 'creatures.giveLevel', creatureGiven: 'creatures.creatureGiven', battle: 'creatures.battle' } as const;
 /** The scene the plugin plays a battle in. */
@@ -26,6 +32,20 @@ export const BATTLE_SCENE = 'creatures:battle';
 export const CREATURE_LAYERS = { encounters: 'creatures.encounters' } as const;
 
 const LEVEL = { kind: 'number', min: 1, max: 100, step: 1 } as const;
+const BLOCKS = { key: 'blocks', label: 'Lock the player', kind: 'boolean', help: 'On: a cutscene: the player cannot move while it runs. Off: it runs in the background.' } as const;
+const PRIORITY = { key: 'priority', label: 'Priority', kind: 'number', step: 1, help: 'When several start at once, the highest priority runs first.' } as const;
+/** The creatures of an encounter table or a Wild Encounters component. */
+const ENCOUNTER_ENTRIES: FieldDef = {
+  key: 'entries',
+  label: 'Creatures',
+  kind: 'list',
+  fields: [
+    { key: 'species', label: 'Species', kind: 'record', collection: CREATURE_COLLECTIONS.species },
+    { key: 'minLevel', label: 'From level', ...LEVEL },
+    { key: 'maxLevel', label: 'To level', ...LEVEL },
+    { key: 'weight', label: 'Weight', kind: 'number', min: 1, max: 100, step: 1, help: 'How often it appears against the others (a weight of 2 is twice as often as 1).' },
+  ],
+};
 
 export const creaturesManifest = definePlugin({
   id: CREATURES,
@@ -39,7 +59,7 @@ export const creaturesManifest = definePlugin({
   settings: [
     { key: 'partySize', kind: 'number', label: 'Party size', info: 'How many creatures the player can carry. A creature given while the party is full is sent to storage.', default: 6, min: 1, max: 12, step: 1, unit: 'creatures' },
     { key: 'levelCap', kind: 'number', label: 'Highest level', info: 'The level creatures stop growing at.', default: 100, min: 1, max: 100, step: 1 },
-    { key: 'wildEncounters', kind: 'toggle', label: 'Wild encounters', info: 'Walking through an encounter area can start a battle with a wild creature (planned: needs battles).', default: true },
+    { key: 'wildEncounters', kind: 'toggle', label: 'Wild encounters', info: 'A step of the player on encounter ground (a terrain kind an Encounter table names, the old Encounters layer) or into the Areas of a node with Wild Encounters can meet a wild creature: On Wild Encounter starts, else the battle does.', default: true },
     {
       key: 'levelRule',
       kind: 'pick',
@@ -147,6 +167,19 @@ export const creaturesManifest = definePlugin({
       ],
       defaults: { sprite: '', team: [], reward: 100, defeatText: '' },
     },
+    {
+      id: 'encounter-tables',
+      label: 'Encounter tables',
+      singular: 'Encounter table',
+      icon: 'Leaf',
+      info: 'Which wild creatures live where: a table is used on its ground (a terrain kind: grass, cave ...) and by the Wild Encounters components that pick it.',
+      fields: [
+        { key: 'ground', label: 'Ground', kind: 'text', placeholder: 'grass', help: 'The terrain kind it is used on (Terrain kinds of the map\'s terrain). "encounters" = the cells of the old Encounters layer. Empty: only where a Wild Encounters component picks it.' },
+        { key: 'rate', label: 'Chance per step', kind: 'number', min: 0, max: 100, step: 1, unit: '%' },
+        ENCOUNTER_ENTRIES,
+      ],
+      defaults: { ground: 'grass', rate: 10, entries: [] },
+    },
   ],
 
   components: [
@@ -171,6 +204,20 @@ export const creaturesManifest = definePlugin({
       ],
       defaults: { trainer: '', team: [] },
     },
+    {
+      kind: CREATURE_COMPONENTS.wildEncounters,
+      label: 'Wild Encounters',
+      description: 'Wild creatures can appear while the player walks in this node\'s Areas: an Encounter table, or a list of its own',
+      icon: 'leaf',
+      accent: '#4ade80',
+      props: [
+        { key: 'table', label: 'Table', kind: 'record', collection: CREATURE_COLLECTIONS.encounterTables, help: 'An Encounter table of the database: its creatures and chance.' },
+        { key: 'rate', label: 'Chance per step', kind: 'number', min: 0, max: 100, step: 1, unit: '%', help: '0: the table\'s chance (10% without a table).' },
+        { ...ENCOUNTER_ENTRIES, help: 'Leave empty to use the table\'s creatures; a list here replaces them.' },
+      ],
+      defaults: { table: '', rate: 0, entries: [] },
+      help: 'Needs an Area (the tall grass, the cave floor): each step of the player into or inside it may meet a creature. On Wild Encounter on this node starts then (with the species and level as its data); without one the battle starts by itself.',
+    },
   ],
 
   layers: [
@@ -186,6 +233,18 @@ export const creaturesManifest = definePlugin({
   prefabs: (kit) => [trainerPrefab(kit)],
 
   commands: [
+    {
+      type: CREATURE_EVENTS.wildEncounter,
+      label: 'On Wild Encounter',
+      category: 'when',
+      entry: true,
+      status: 'implemented',
+      description: 'The player met a wild creature (a step on encounter ground or in the Areas of a node with Wild Encounters). Its data: species, level, ground. On a node with Wild Encounters it hears that node\'s encounters; anywhere else, those on encounter ground. With one, the battle does not start by itself: use Start Battle (Against: a wild creature, no species).',
+      icon: 'leaf',
+      params: [BLOCKS, PRIORITY],
+      defaultParams: { blocks: true, priority: 0 },
+      summarize: () => 'A wild creature appears',
+    },
     {
       type: 'creatures.giveCreature',
       label: 'Give Creature',

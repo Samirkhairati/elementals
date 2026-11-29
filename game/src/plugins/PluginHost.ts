@@ -31,7 +31,7 @@ export interface PluginHostPorts {
   scenes: PluginScenes;
   bus: PluginBus;
   /** The map's walkability (SpatialSystem.isWalkable, map pixels); none = everything is walkable. */
-  spatial?: { isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean };
+  spatial?: { isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean; terrainKindAt?(col: number, row: number): string };
   /** Starts event nodes (`fireEventNode`); none = they never start. */
   triggers?: Pick<TriggerSystem, "fire">;
   /** A new Graphics object for a plugin node to draw with; none = plugin nodes draw nothing (tests). */
@@ -406,6 +406,7 @@ export class PluginHost {
       },
       scenes: ports.scenes,
       walkable: (col, row, mover) => ports.spatial?.isWalkable(col * TILE_SIZE + TILE_SIZE / 2, (row + 1) * TILE_SIZE, mover, ports.world) ?? true,
+      terrainAt: (col, row) => ports.spatial?.terrainKindAt?.(col, row) ?? "",
       bus: {
         on: (event, listener) => {
           const off = ports.bus.on(event, listener);

@@ -1,8 +1,9 @@
 // The game side of the Creatures plugin (manifest: shared/plugins/creatures/manifest.ts): the party, Give Creature, Heal
 // Party and the "Party has" condition, battles (Start Battle: the `creatures.battle` hook may decide it, else the battle
-// scene `creatures:battle` plays it, else the model simulates it), the scripts' API (`game.plugin('creatures')`) and the
-// hooks scripts answer (shared/plugins/creatures/scriptApi.ts).
-import { BATTLE_SCENE, CREATURE_COLLECTIONS, CREATURE_COMPONENTS, CREATURE_HOOKS, CREATURES } from "@shared/plugins/creatures/manifest.ts";
+// scene `creatures:battle` plays it, else the model simulates it), wild encounters (./encounters.ts: On Wild Encounter or
+// the battle), the scripts' API (`game.plugin('creatures')`) and the hooks scripts answer (shared/plugins/creatures/scriptApi.ts).
+import { BATTLE_SCENE, CREATURE_COLLECTIONS, CREATURE_COMPONENTS, CREATURE_EVENTS, CREATURE_HOOKS, CREATURES } from "@shared/plugins/creatures/manifest.ts";
+import { legacyEncounterCells, WildEncounterSystem, WildEncountersComponent } from "./encounters";
 import { autoBattle, battleRandom, makeBattler, startBattle, type BattleData, type BattleOutcome } from "@shared/plugins/creatures/battle.ts";
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
@@ -179,9 +180,29 @@ export const creaturesGamePlugin: GamePlugin = {
       count: (species) => party.count(species ?? ""),
     };
 
+    // ── wild encounters ──
+    let legacyCells: ReadonlySet<string> = new Set();
+    const encounters = new WildEncounterSystem({
+      tables: () => ctx.collection("encounter-tables"),
+      terrainAt: (col, row) => ctx.terrainAt(col, row),
+      legacyCells: () => legacyCells,
+      enabled: () => ctx.settings.wildEncounters !== false,
+      random: () => Math.random(),
+      meet: async (met, source, player) => {
+        const data = { species: met.species, level: met.level, ground: source.ground };
+        const started = ctx.fireEventNode(CREATURE_EVENTS.wildEncounter, { ...(source.node !== undefined ? { entity: source.node } : {}), other: player, data });
+        if (started === 0) await ctx.run("creatures.startBattle", { kind: "wild", species: "", canLose: false }, { other: player, data });
+      },
+    });
+
     return {
       components: {
         [CREATURE_COMPONENTS.trainerTeam]: (props) => [readTrainerTeam(props)],
+        [CREATURE_COMPONENTS.wildEncounters]: (props) => [new WildEncountersComponent(props)],
+      },
+      systems: [encounters],
+      onMapLoaded: ({ raw }) => {
+        legacyCells = legacyEncounterCells(raw);
       },
       commands: {
         "creatures.giveCreature": async (node, rt) => {
