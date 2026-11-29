@@ -23,7 +23,7 @@ export function DebugBar({ state, pausedHere, breakpointsHere, onClearHere }: De
   const where = paused ? (pausedHere ? `Paused at ${pausedHere}` : `Paused in ${paused.owner ? `${paused.owner.map} · ${paused.owner.entity}` : 'another graph'}${paused.common ? ` (common event ${paused.common})` : ''}`) : null
   return (
     <div
-      className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-lg border border-border bg-background/90 px-2 py-1 text-[11px] shadow-md backdrop-blur"
+      className="flex items-center gap-1.5 rounded-lg border border-border bg-background/90 px-2 py-1 text-[11px] shadow-md backdrop-blur"
       role="toolbar"
       aria-label="Graph debugger"
       data-testid="debug-bar"

@@ -84,6 +84,8 @@ export interface GraphCanvasProps {
   /** Node ids with a breakpoint. */
   breakpoints?: ReadonlySet<string>
   onToggleBreakpoint?: (ids: string[]) => void
+  /** Shown at the right of the toolbar row (the debugger bar); the two wrap when the canvas is narrow. */
+  toolbarEnd?: React.ReactNode
 }
 
 export interface GraphDebugView {
@@ -119,7 +121,7 @@ const isTyping = (target: EventTarget | null): boolean => {
 
 const isDataHandle = (id: string | null | undefined) => !!id && (id.startsWith('o:') || id.startsWith('p:'))
 
-function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext, className, functionParams, commonParams, debug, breakpoints, onToggleBreakpoint }: GraphCanvasProps) {
+function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext, className, functionParams, commonParams, debug, breakpoints, onToggleBreakpoint, toolbarEnd }: GraphCanvasProps) {
   const rf = useReactFlow()
   const wrapRef = useRef<HTMLDivElement>(null)
   const pointer = useRef<{ x: number; y: number }>({ x: 0, y: 0 }) // last pointer position, graph coordinates
@@ -616,31 +618,34 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
         />
       </ReactFlow>
 
-      <div className="absolute left-3 top-3 z-10 flex items-center gap-0.5 rounded-lg border border-border bg-background/90 p-1 shadow-md backdrop-blur" role="toolbar" aria-label="Graph tools">
-        <ToolButton
-          label="Add node"
-          hint="Tab"
-          onClick={() => {
-            const box = wrapRef.current?.getBoundingClientRect()
-            openPaletteAtPointer((box?.left ?? 0) + 8, (box?.top ?? 0) + 44, { title: 'Add a node' })
-          }}
-        >
-          <Plus className="h-3.5 w-3.5" /> Add node
-        </ToolButton>
-        <ToolSeparator />
-        <ToolButton label="Auto layout" hint="arranges every node" onClick={autoLayout}>
-          <LayoutGrid className="h-3.5 w-3.5" /> Layout
-        </ToolButton>
-        <ToolSeparator />
-        <ToolButton label="Group in a frame" hint="Ctrl+G" disabled={!hasNodeSelection} onClick={group}>
-          <Frame className="h-3.5 w-3.5" /> Group
-        </ToolButton>
-        <ToolButton label="Disconnect wires" hint="removes every wire of the selection" disabled={!hasNodeSelection && selectedEdges.size === 0} onClick={disconnectSelection}>
-          <Unplug className="h-3.5 w-3.5" /> Disconnect
-        </ToolButton>
-        <ToolButton label="Remove and reconnect" hint="deletes the node and joins its neighbours" disabled={!hasNodeSelection} onClick={() => removeSelection(true)}>
-          <Scissors className="h-3.5 w-3.5" /> Cut out
-        </ToolButton>
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap items-start justify-between gap-2">
+        <div className="pointer-events-auto flex items-center gap-0.5 rounded-lg border border-border bg-background/90 p-1 shadow-md backdrop-blur" role="toolbar" aria-label="Graph tools">
+          <ToolButton
+            label="Add node"
+            hint="Tab"
+            onClick={() => {
+              const box = wrapRef.current?.getBoundingClientRect()
+              openPaletteAtPointer((box?.left ?? 0) + 8, (box?.top ?? 0) + 44, { title: 'Add a node' })
+            }}
+          >
+            <Plus className="h-3.5 w-3.5" /> Add node
+          </ToolButton>
+          <ToolSeparator />
+          <ToolButton label="Auto layout" hint="arranges every node" onClick={autoLayout}>
+            <LayoutGrid className="h-3.5 w-3.5" /> Layout
+          </ToolButton>
+          <ToolSeparator />
+          <ToolButton label="Group in a frame" hint="Ctrl+G" disabled={!hasNodeSelection} onClick={group}>
+            <Frame className="h-3.5 w-3.5" /> Group
+          </ToolButton>
+          <ToolButton label="Disconnect wires" hint="removes every wire of the selection" disabled={!hasNodeSelection && selectedEdges.size === 0} onClick={disconnectSelection}>
+            <Unplug className="h-3.5 w-3.5" /> Disconnect
+          </ToolButton>
+          <ToolButton label="Remove and reconnect" hint="deletes the node and joins its neighbours" disabled={!hasNodeSelection} onClick={() => removeSelection(true)}>
+            <Scissors className="h-3.5 w-3.5" /> Cut out
+          </ToolButton>
+        </div>
+        {toolbarEnd && <div className="pointer-events-auto">{toolbarEnd}</div>}
       </div>
 
       {menu && (

@@ -86,6 +86,9 @@ function saveBreakpoints(ids: readonly string[]): void {
   }
 }
 
+const RETRY_FIRST_MS = 2000
+const RETRY_MAX_MS = 30000
+
 export type DebugStatus = 'unavailable' | 'connecting' | 'connected'
 
 export interface GameDebugState {
@@ -112,6 +115,8 @@ export class GameDebugStore {
   private readonly listeners = new Set<() => void>()
   private source: EventSourceLike | null = null
   private fadeTimer: ReturnType<typeof setTimeout> | null = null
+  private retryTimer: ReturnType<typeof setTimeout> | null = null
+  private retryMs = RETRY_FIRST_MS
   private readonly options: Required<GameDebugStoreOptions>
 
   constructor(options: GameDebugStoreOptions = {}) {
@@ -175,11 +180,23 @@ export class GameDebugStore {
     this.source = source
     this.set({ status: 'connecting' })
     source.onopen = () => {
+      this.retryMs = RETRY_FIRST_MS
       this.set({ status: 'connected' })
       this.command({ type: 'breakpoints', ids: [...this.state.breakpoints] })
     }
-    // EventSource retries by itself; until then the game is out of reach.
-    source.onerror = () => this.set({ status: 'connecting', snapshot: null })
+    // The game is out of reach: try again later, waiting longer each time (EventSource's own retry every few seconds fills the
+    // console with errors while the game is not running).
+    source.onerror = () => {
+      source.close()
+      if (this.source !== source) return
+      this.source = null
+      this.set({ status: 'connecting', snapshot: null })
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = null
+        if (this.listeners.size > 0) this.open()
+      }, this.retryMs)
+      this.retryMs = Math.min(RETRY_MAX_MS, this.retryMs * 2)
+    }
     source.onmessage = (e) => {
       try {
         this.receive(JSON.parse(e.data))
@@ -192,6 +209,9 @@ export class GameDebugStore {
   private close(): void {
     this.source?.close()
     this.source = null
+    if (this.retryTimer) clearTimeout(this.retryTimer)
+    this.retryTimer = null
+    this.retryMs = RETRY_FIRST_MS
     if (this.fadeTimer) clearTimeout(this.fadeTimer)
     this.fadeTimer = null
     this.set({ status: 'unavailable', snapshot: null, recentAt: new Map() })

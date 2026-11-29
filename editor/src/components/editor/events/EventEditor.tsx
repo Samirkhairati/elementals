@@ -236,12 +236,14 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
             debug={debugView}
             breakpoints={breakpoints}
             onToggleBreakpoint={(ids) => gameDebugStore.toggleBreakpoints(ids)}
-          />
-          <DebugBar
-            state={debugState}
-            pausedHere={pausedHere}
-            breakpointsHere={breakpointsHere.length}
-            onClearHere={() => gameDebugStore.setBreakpoints(debugState.breakpoints.filter((id) => !nodeIds.has(id)))}
+            toolbarEnd={
+              <DebugBar
+                state={debugState}
+                pausedHere={pausedHere}
+                breakpointsHere={breakpointsHere.length}
+                onClearHere={() => gameDebugStore.setBreakpoints(debugState.breakpoints.filter((id) => !nodeIds.has(id)))}
+              />
+            }
           />
           {isEmptyGraph(state) && (
             <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4" data-testid="template-start">

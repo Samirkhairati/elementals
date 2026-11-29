@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GameDebugStore, RECENT_MS, loadBreakpoints, parseSnapshot, toggleBreakpoints, viewForGraph } from './graphDebug'
 
 const snap = (extra: Record<string, unknown> = {}) => ({ type: 'state', runs: [{ run: 1, owner: { map: 'demo', entity: 'e1', state: 0 }, common: null, nodes: ['a'] }], recent: ['a', 'b'], paused: null, breakpoints: [], ...extra })
@@ -69,5 +69,34 @@ describe('GameDebugStore', () => {
     store.toggleBreakpoints(['x'])
     expect(store.getState().breakpoints).toEqual(['x'])
     expect(posts).toEqual([])
+  })
+})
+
+describe('GameDebugStore: reconnecting', () => {
+  it('closes a failed connection and tries again later, waiting longer each time', () => {
+    vi.useFakeTimers()
+    try {
+      const made: ReturnType<typeof fakeSource>[] = []
+      const store = new GameDebugStore({ connect: () => (made.push(fakeSource()), made[made.length - 1]), post: () => {} })
+      const stop = store.subscribe(() => {})
+      made[0].onerror?.()
+      expect(made[0].closed).toBe(true)
+      expect(store.getState().status).toBe('connecting')
+      vi.advanceTimersByTime(1999)
+      expect(made).toHaveLength(1)
+      vi.advanceTimersByTime(1)
+      expect(made).toHaveLength(2)
+      made[1].onerror?.()
+      vi.advanceTimersByTime(2000)
+      expect(made).toHaveLength(2) // now 4 s
+      vi.advanceTimersByTime(2000)
+      expect(made).toHaveLength(3)
+      made[2].onopen?.()
+      expect(store.getState().status).toBe('connected')
+      stop()
+      expect(made[2].closed).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

@@ -9,6 +9,7 @@ import { Handle, NodeResizer, Position, useUpdateNodeInternals, type Node, type 
 import { AlertCircle, AlertTriangle, Flag, OctagonX } from 'lucide-react'
 import type { GraphFrame, GraphIssue, GraphNode, PinDef, PinType, SummaryContext } from '../../../../../shared/engine/types'
 import { getCommandDef, summarizeCommand } from '../../../../../shared/engine/commands'
+import { isParamSource } from '../../../../../shared/engine/paramSources'
 import { GRAPH_END, GRAPH_JUNCTION, GRAPH_START, getPortDefs } from '../../../../../shared/engine/graph'
 import { cn } from '@/lib/utils'
 import { categoryStyle, CommandIcon, PlannedBadge } from './commandStyle'
@@ -109,8 +110,9 @@ const handleClass = '!h-2.5 !w-2.5 !border-2 !border-background !bg-muted-foregr
 /** What the node says about itself: the catalog summary, or the full text for dialogue. */
 export function nodeSummary(node: GraphNode, ctx: SummaryContext): string {
   if (node.type === 'showText') {
-    const speaker = typeof node.params.speaker === 'string' ? node.params.speaker.trim() : ''
-    const text = typeof node.params.text === 'string' ? node.params.text.trim() : ''
+    // A speaker or a text from a wire, a variable or the signal's data is not known before the game runs.
+    const speaker = typeof node.params.speaker === 'string' ? node.params.speaker.trim() : isParamSource(node.params.speaker) ? '(wired)' : ''
+    const text = typeof node.params.text === 'string' ? node.params.text.trim() : isParamSource(node.params.text) ? '(from a wire or a variable)' : ''
     if (!text) return speaker ? `${speaker}: (empty)` : '(empty text)'
     return speaker ? `${speaker}: ${text}` : text
   }
