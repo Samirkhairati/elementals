@@ -1,3 +1,4 @@
+import type { GraphDebugger } from "./debugger";
 import { entryBlocks, entryPriority, type CommonEvent, type EventGraph, type EventState, type GameDatabase, type GraphNode, type PluginCondition } from "@shared/engine/index.ts";
 import type { ConditionContext } from "./conditions";
 import type { World } from "@/ecs/World";
@@ -142,6 +143,9 @@ export class EventRuntime {
     if (condition.kind.startsWith("script.")) return this.scriptConditionFn?.(condition, ctx) ?? false;
     return this.pluginConditionFn?.(condition, ctx) ?? false;
   };
+
+  /** The graph debugger every run reports to (debugger.ts); null = none (the game sets one on the dev server or with `?debug=1`). */
+  public debugger: GraphDebugger | null = null;
 
   constructor(options: EventRuntimeOptions) {
     this.world = options.world;
@@ -388,7 +392,7 @@ export class EventRuntime {
     if (!stepping) faceNow();
 
     const entityId = this.editorIdOf(entity);
-    const ctx = this.createContext(entity, entityId, options.other, options.data);
+    const ctx = this.createContext(entity, entityId, options.other, options.data, stateIndex);
     const interpreter = new EventInterpreter(state.graph, ctx, node.id);
 
     const run: RunningEvent = { entity, entityId, state, entry: node, blocking, interpreter, done: Promise.resolve("completed") };
@@ -505,10 +509,11 @@ export class EventRuntime {
     });
   }
 
-  private createContext(entity: Entity, entityId: string, other?: Entity, data?: Readonly<Record<string, unknown>>): EventContext {
+  private createContext(entity: Entity, entityId: string, other?: Entity, data?: Readonly<Record<string, unknown>>, stateIndex?: number): EventContext {
     return {
       entity,
       entityId,
+      ...(this.debugger ? { debug: this.debugger, owner: { map: this.mapId, entity: entityId, ...(stateIndex !== undefined ? { state: stateIndex } : {}) } } : {}),
       ...(other !== undefined ? { other } : {}),
       ...(data !== undefined ? { signalData: data } : {}),
       getMapId: () => this.mapId,

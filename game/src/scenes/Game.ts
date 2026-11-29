@@ -4,6 +4,8 @@ import { GAME_CONSTANTS } from "@/constants/game";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
 import { bootParams } from "@/core/bootParams";
+import { GraphDebugger } from "@/events/debugger";
+import { linkDebugger, type HotChannel } from "@/events/debugLink";
 import { MapSystem } from "@/world/MapSystem";
 import { ImageLayerRenderer } from "@/world/imageLayers";
 import { AttachedImagesSystem } from "@/world/attachedImages";
@@ -79,6 +81,8 @@ export interface GameDebugHandle {
   triggers: TriggerSystem;
   plugins: PluginHost;
   scripts: ScriptHost;
+  /** The graph debugger: breakpoints by node id, continue / step, snapshots. */
+  debugger: GraphDebugger;
   spawn(defs: unknown[]): Entity[];
   switchMap(mapId: string, spawn?: SpawnAt): void;
   saves: GameSaves;
@@ -104,6 +108,7 @@ export class Game extends Scene {
   private renderBridgeSystem!: RenderBridgeSystem;
   private triggerSystem!: TriggerSystem;
   private runtime!: EventRuntime;
+  private readonly graphDebugger = new GraphDebugger();
   private cameraEffects!: CameraEffects;
   private playerEntity?: Entity;
   /** The player scene last said to be missing (said once). */
@@ -190,6 +195,11 @@ export class Game extends Scene {
       editorIdOf: (entity) => this.runtime.editorIdOf(entity),
       warn: (m) => console.warn(m),
     });
+    // The graph debugger (events/debugger.ts): on the dev server it talks to the editor; with ?debug=1 the console drives it.
+    if (import.meta.env.DEV || bootParams.debug) {
+      this.runtime.debugger = this.graphDebugger;
+      linkDebugger(this.graphDebugger, import.meta.hot as HotChannel | undefined);
+    }
     this.triggerSystem = new TriggerSystem(this.runtime);
     // `playerNear` with a line of sight: a tile hides the player when something solid stands on its centre.
     this.triggerSystem.setSightBlocker((col, row, ignore) => !this.spatialSystem.isWalkable((col + 0.5) * GAME_CONSTANTS.TILE_SIZE, (row + 0.5) * GAME_CONSTANTS.TILE_SIZE, ignore));
@@ -658,6 +668,7 @@ export class Game extends Scene {
       triggers: this.triggerSystem,
       plugins: this.gamePlugins,
       scripts: this.scripts,
+      debugger: this.graphDebugger,
       spawn: (defs) => {
         const result = hydrateMapEntities(this.world, defs);
         this.runtime.markDirty();
