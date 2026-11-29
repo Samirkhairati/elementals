@@ -54,6 +54,8 @@ read through `world/playerScene.ts`). The project ships `project/scenes/player.j
 * The scene's characters are loaded with every map (`playerSceneCharacters`, Preloader and `charactersOf`).
 * `''` (Built-in player), a scene the game does not have (said once in the console, except the default `player`) or one that makes
   nothing: the built-in player (`ecs/prefabs/PlayerPrefab.ts`).
+* The shipped scene has no Movement of its own, so placed on a map it is a plain Instance (one with a `player` controller would be
+  steered by the keys too): the Camera & Player demo's "Your reflection" is one, made to wander and talk by overrides and an added Area.
 
 ### Play scene
 

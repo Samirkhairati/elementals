@@ -337,6 +337,10 @@ through `EventContext.camera`) and scripts (`game.camera`: `follow`, `panTo`, `z
 followed node that is gone hands it back. In the editor a selected node with a Camera shows the view it would give (the game's view size from
 Game Settings over its zoom, kept inside its limits) and its box (`drawCameraView`, `lib/gameView.ts`).
 
+Demo: the **Camera & Player** map (`demo-camera`, `npm run demo:camera`, a pad in the Pokécentre): a Camera that is not current
+followed from a step (Camera Follow / Reset on On Enter / On Exit), a patrolling ranger whose Camera has a box limit (a monitor follows it),
+Camera Zoom on an Area.
+
 ## Signals (`shared/engine/signals.ts`)
 
 Godot-style signals connect what happens to one entity with events of another. An **On Signal** event node names the

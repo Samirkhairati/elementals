@@ -81,5 +81,9 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 ## Demos
 
-* [ ] Script Lab 2 (`demo-scripts2`): hooks, run commands, signals with data, spawn, save / load, typed Call Script, camera.
-* [ ] Camera & Player demo (`demo-camera`).
+* [x] Script Lab 2 (`demo-scripts2`, `npm run demo:scripts2`, a pad in the Pokécentre at (1, 8); c431084): hooks, run commands, signals
+  with data, spawn, save / load, typed Call Script, camera; scripts in `project/scripts/demo2/` with project tests.
+* [x] Camera & Player demo (`demo-camera`, `npm run demo:camera`, a pad in the Pokécentre at (1, 6); c082b36): a Camera that is not
+  current (lookout), one that travels with a box limit (ranger), Camera Zoom on an Area, huts from the tile scene `demo/hut`, the map
+  scene `demo/flower-garden` as a room and as its own map (`flower-garden`), an Instance of the player scene changed by overrides,
+  Play. New demo builders share `scripts/demos/kit.mjs`.

@@ -160,9 +160,6 @@ Left for later:
 
 ## Scripts (phase 4)
 
-- **A script cannot hear a bump.** The TriggerSystem starts On Bump event nodes only; it sends no `bumped` signal, so the boulder demo needs an
-  On Bump node leading to its command. A built-in `bumped` signal (and `body_entered` / `body_exited` sent while a script listens: the
-  TriggerSystem only sends them while an On Signal node does, see `listenedSignals`) would let a script work without graph wiring.
 - **Script graph nodes live in `COMMAND_CATALOG` while a `ScriptHost` runs** (the host adds and removes entries of that shared object). The
   editor builds the same entries from the script metadata; a catalog that is a function of "the project's scripts" instead of a global
   would be cleaner, and `EventComponent.entriesOf` caches per state, so an event node added by a hot reload is found only after a map reload.
@@ -170,8 +167,6 @@ Left for later:
   filters (`who`, `area`) are those of the built-in event nodes only.
 - **`NodeRef.tween` moves the anchor without collision** and skips the Platform carry (a tweened platform does not take its riders); use a
   Move Route (`move`, `moveTo`) for anything that walks.
-- **Autoload and node-script state is not saved** (`this.state` is plain JSON in memory): the save system has no hook for scripts yet
-  (plugins have `save` / `load`).
 - **Tiles in scenes** (`shared/sceneCells.ts`): an instance's TileMap cannot be painted on the map (edit the scene; there is no
   per-cell override), its cells do not turn with a rotated instance, and two instances of the same scene give two tile layers of the
   same name (the export makes them unique). A spawned scene's tiles are not placed at runtime (below).
@@ -184,3 +179,15 @@ Left for later:
   checked against what the listened signal declares (the editor only suggests the declared names), and the graph's Emit Signal sends no
   data (scripts and plugins do).
 - **Script props are only cleaned by kind**: no per-prop validation in the editor yet, a `node` prop is an editor id (renaming the node breaks it).
+
+## Maps and scenes (scripting v2)
+
+- **A map scene placed as a room keeps its own warps** (a gate that leads out of the garden still leads there from the room copy; the
+  Camera & Player demo turns its gate off with an override) and leaves its map-level fields behind: the room's graphs that use map
+  variables (`vars` of the map scene) read the host map's variables of that name, and its `look` / `settings` do not apply.
+- **The older demo builders** (`scripts/demos/{trigger-gallery,behaviours,scripts,scenes}.mjs`) keep their own copies of what
+  `scripts/demos/kit.mjs` now shares (ids, event states, entities, pads, writing with `--check`); moving them onto the kit would
+  shorten each by a third.
+- **The dialogue box measures a long word by setting its text** (`breakLongWords`, `DialogueHUD.layout`): one measure per word, and a
+  word wider than the box costs a measure per character. Fine for dialogue; a long text (a book page) would want the font's glyph
+  widths read once.

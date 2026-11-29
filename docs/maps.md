@@ -359,7 +359,8 @@ An **Instance** node:
   name, `keepSceneRoot` is skipped); `maps:check` / `maps:export` write it as the game map `mapSceneMapId(id)` (the last part of the
   id, file-safe; one of the same name as a map is an error), and warp pickers list it. Instanced into another map it brings its
   tiles, collision, entities and pictures to the tile the instance stands on and leaves what only a map has behind (`withoutMapOnly`
-  in the expansion). The asset sync copies the pictures every scene file places, not only the maps'.
+  in the expansion). The asset sync copies the pictures every scene file places, not only the maps'. Demo: the **Camera & Player** map
+  (`demo-camera`, `npm run demo:camera`): huts from the tile scene `demo/hut`, the map scene `demo/flower-garden` as a room and as its own map.
 * **Export**: `convertEditorMapToTiled(map, tilesets, scenes)` expands instances first, so a map with an instance exports exactly like the
   same map with the instance replaced by its expansion (golden test `mapExport.instances.shared.test.ts`). `scripts/export-maps.mjs` and
   `maps:check` load `project/scenes/**.json`, then `prefabs.json` (built-ins when absent); the editor's Export passes its library.
