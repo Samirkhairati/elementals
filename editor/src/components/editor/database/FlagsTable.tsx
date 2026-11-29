@@ -16,14 +16,14 @@ export function FlagsTable({ data }: { data: DatabaseData }) {
   const value = useMemo(
     () =>
       ({
-        spriteAssets: sprites.assets, spriteList: sprites.list, getSpriteAsset: sprites.getAsset,
+        spriteAssets: sprites.assets, spriteList: sprites.list, getSpriteAsset: sprites.getAsset, getCharacter: sprites.getCharacter,
         switches: db.switches, variables: db.variables, stages: db.stages, getSwitch: db.getSwitch, getVariable: db.getVariable,
         addSwitch: db.addSwitch, addVariable: db.addVariable, addStage: db.addStage,
         commonEvents: common.events, maps: data.maps, activeMap: null, entities: [],
         handleUndo: () => {}, handleRedo: () => {}, historyIndex: 0, historyLength: 0,
         setConfirmDialog: () => {},
       }) as unknown as EditorBaseContextValue,
-    [sprites.assets, sprites.list, sprites.getAsset, db.switches, db.variables, db.stages, db.getSwitch, db.getVariable, db.addSwitch, db.addVariable, db.addStage, common.events, data.maps],
+    [sprites.assets, sprites.list, sprites.getAsset, sprites.getCharacter, db.switches, db.variables, db.stages, db.getSwitch, db.getVariable, db.addSwitch, db.addVariable, db.addStage, common.events, data.maps],
   )
   return (
     <EditorProvider value={value}>
