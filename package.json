@@ -30,6 +30,7 @@
     "scripts:check": "node scripts/scripts-check.mjs",
     "scripts:docs": "node scripts/script-docs.mjs",
     "docs:nodes": "node scripts/node-docs.mjs",
+    "starter": "node scripts/starter-project.mjs",
     "scripts:test": "npm run test:project-scripts --prefix game",
     "assets:sync": "node scripts/sync-assets.mjs --write",
     "assets:check": "node scripts/sync-assets.mjs --check",
