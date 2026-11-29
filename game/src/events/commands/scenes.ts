@@ -24,6 +24,7 @@ registerCommandHandler("spawnScene", async (cmd, rt) => {
     at = bool(p, "free", false) ? { x: num(p, "x", 0), y: num(p, "y", 0) } : { x: Math.trunc(num(p, "x", 0)) * tile + tile / 2, y: (Math.trunc(num(p, "y", 0)) + 1) * tile };
   }
   const made = await rt.guard(ctx.scenes.spawn(scene, at));
+  if (made?.root) rt.output?.({ node: ctx.scenes.idOf(made.root) });
   const ref = normalizeVarRef(p.store);
   if (!ref || !made || made.root === null) return;
   if (ref.type !== "node") return ctx.warnOnce(`spawnScene:store:${varRefLabel(ref)}`, `[Event] Spawn Scene: ${varRefLabel(ref)} is not a Node variable; the spawned node is not remembered`);

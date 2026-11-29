@@ -18,6 +18,8 @@ import type { Command } from '../../../shared/engine/index'
 
 // The catalog of docs/engine-design.md section 3: type -> status.
 const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
+  // Phase 5 (docs/phase5-plan.md): flow nodes and data nodes.
+  forEach: 'implemented', repeat: 'implemented', sequence: 'implemented', parallel: 'implemented', returnValue: 'implemented', numberValue: 'implemented', textValue: 'implemented', boolValue: 'implemented', positionValue: 'implemented', getVar: 'implemented', math: 'implemented', round: 'implemented', compare: 'implemented', logic: 'implemented', random: 'implemented', nodePosition: 'implemented', makePosition: 'implemented', splitPosition: 'implemented', distance: 'implemented', formatText: 'implemented', listLength: 'implemented', listItem: 'implemented', listContains: 'implemented', groupNodes: 'implemented', fnInput: 'implemented',
   showText: 'implemented', showChoices: 'implemented',
   conditional: 'implemented', branchStage: 'implemented', loop: 'implemented', breakLoop: 'implemented', exitEvent: 'implemented', wait: 'implemented', comment: 'implemented', callCommonEvent: 'implemented', emitSignal: 'implemented',
   setVar: 'implemented', setSwitch: 'implemented', setVariable: 'implemented', setStage: 'implemented', setSelfSwitch: 'implemented', saveGame: 'implemented', loadGame: 'implemented',
@@ -32,6 +34,8 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   'creatures.giveCreature': 'implemented', 'creatures.healParty': 'implemented', 'creatures.startBattle': 'planned',
 }
 const DOC_CATEGORY: Record<string, string> = {
+  forEach: 'flow', repeat: 'flow', sequence: 'flow', parallel: 'flow', returnValue: 'flow',
+  numberValue: 'data', textValue: 'data', boolValue: 'data', positionValue: 'data', getVar: 'data', math: 'data', round: 'data', compare: 'data', logic: 'data', random: 'data', nodePosition: 'data', makePosition: 'data', splitPosition: 'data', distance: 'data', formatText: 'data', listLength: 'data', listItem: 'data', listContains: 'data', groupNodes: 'data', fnInput: 'data',
   showText: 'dialogue', showChoices: 'dialogue', conditional: 'flow', branchStage: 'flow', loop: 'flow', breakLoop: 'flow', exitEvent: 'flow', wait: 'flow', comment: 'flow', callCommonEvent: 'flow', emitSignal: 'flow',
   setVar: 'state', setSwitch: 'state', setVariable: 'state', setStage: 'state', setSelfSwitch: 'state', saveGame: 'state', loadGame: 'state',
   setFacing: 'character', moveRoute: 'character', setVisible: 'character', changeSprite: 'character', playAnimation: 'character', stopAnimation: 'character', setAnimationSpeed: 'character', setMoveSpeed: 'character', setMovementMode: 'character', faceTowards: 'character', approach: 'character', emote: 'character',

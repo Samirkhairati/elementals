@@ -83,6 +83,12 @@ export interface EntityOps {
   setMovementMode(entity: Entity, mode: string): boolean;
   /** `setMoveSpeed` (px/s): false when the entity cannot move. */
   setMoveSpeed(entity: Entity, speed: number): boolean;
+  /** Where an entity stands (its anchor, map pixels); undefined when it is gone. Absent = data nodes know no positions. */
+  anchorOf?(entity: Entity): { x: number; y: number } | undefined;
+  /** An entity's editor id (what a Node value holds); '' when it has none. */
+  editorIdOf?(entity: Entity): string;
+  /** The entities of a group on the map, in world order (For Each, Nodes in Group). */
+  inGroup?(group: string): Entity[];
 }
 
 export interface WarpRequest {
@@ -169,6 +175,33 @@ export interface EventContext {
   camera?: CameraService;
   /** Scenes at runtime; without it Spawn Scene and Destroy Node are skipped with a warning. */
   scenes?: SceneService;
+  /** The graph debugger (debugger.ts): told which node each run is on, may hold a run at a breakpoint. */
+  debug?: RunDebugger;
+  /** Who the run belongs to, for the debugger (the map, the node, the state). */
+  owner?: RunOwner;
+}
+
+/** Who a run belongs to: a state's graph of a node on a map (by its index), or a common event while it is called. */
+export interface RunOwner {
+  map: string;
+  entity: string;
+  state?: number;
+}
+
+/** What the interpreter tells the debugger. `enter` may return a promise: the run waits there (a breakpoint). */
+export interface RunDebugger {
+  begin(run: DebugRun): void;
+  enter(run: DebugRun, nodeId: string, common: string | null): Promise<void> | void;
+  leave(run: DebugRun, nodeId: string): void;
+  end(run: DebugRun): void;
+}
+
+/** One running event as the debugger sees it. */
+export interface DebugRun {
+  readonly id: number;
+  readonly owner: RunOwner | undefined;
+  /** Every node it is on now (several while a Parallel runs). */
+  readonly activeNodeIds: readonly string[];
 }
 
 /** Saves and loads the game in named slots (core/saveGame.ts; the Game scene implements it). */
@@ -195,6 +228,8 @@ export interface CommandRuntime {
   signal: AbortSignal;
   /** Awaits `promise` but rejects with CancelledError as soon as the event is cancelled. */
   guard<T>(promise: Promise<T>): Promise<T>;
+  /** Gives the node's output pins their values (a call's `result`, Spawn Scene's `node`): later nodes read them through data wires. */
+  output?(values: Record<string, unknown>): void;
 }
 
 export type CommandHandler = (node: GraphNode, rt: CommandRuntime) => NodeResult | Promise<NodeResult>;

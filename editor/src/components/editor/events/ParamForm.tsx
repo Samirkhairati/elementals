@@ -10,8 +10,9 @@ import { canBindField } from '../../../../../shared/engine/paramSources'
 import { anchorToTile, tileToAnchor } from '../../../../../shared/engine/constants'
 import { cleanSignalName } from '../../../../../shared/engine/signals'
 import { isRecord } from '../../../../../shared/engine/util'
-import { defaultVarValue, normalizeVarRef, setOpsOfType, type SetVarOp, type VarRef } from '../../../../../shared/engine/variables'
-import { VarRefPicker, VarValueInput } from './VariablePickers'
+import { defaultVarValue, normalizeVarRef, parseVarItem, setOpsOfType, varValueText, type SetVarOp, type VarRef } from '../../../../../shared/engine/variables'
+import { fieldOfParam } from '../../../../../shared/engine/common'
+import { ListValueInput, VarRefPicker, VarValueInput } from './VariablePickers'
 import { ConditionsEditor } from './ConditionsEditor'
 import { ChoicesEditor, RouteEditor } from './RouteChoicesEditors'
 import { WarpTilePicker } from './WarpTilePicker'
@@ -181,6 +182,10 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
       )
     case 'varValue':
       return <VarValueInput label={field.label} varRef={normalizeVarRef(params[field.refKey ?? 'ref'])} value={raw} onChange={set} />
+    case 'anyValue':
+      return <DraftText id={id} value={varValueText(raw)} placeholder={field.placeholder ?? 'A number, true / false, (column, row) or text'} onCommit={(t) => set(parseVarItem(t))} />
+    case 'listValue':
+      return <ListValueInput label={field.label} value={raw} onChange={set} />
     case 'select': {
       const value = asString(raw)
       // Set Variable offers only what the picked variable's type can do.
@@ -327,6 +332,24 @@ function CallScriptForm({ fields, params, defaults, onPatch }: { fields: readonl
   return <ParamFields fields={shown} params={params} defaults={defaults} onPatch={onPatch} commandType="callScript" methodFields={declared} sources />
 }
 
+/** Call Common Event's Arguments: a field per parameter the called common event declares (its value in `args[name]`). */
+function FunctionArgsFields({ field, params, onPatch, sources }: { field: FieldDef; params: Record<string, unknown>; onPatch: ParamPatch; sources: boolean }) {
+  const env = useEventEnv()
+  const called = env.commonEvents?.find((e) => e.id === params.id)
+  const args = isRecord(params[field.key]) ? (params[field.key] as Record<string, unknown>) : {}
+  const declared = called?.params ?? []
+  if (declared.length === 0) {
+    const stale = Object.keys(args)
+    return stale.length > 0 ? <p className="py-1 text-[11px] text-amber-400">Arguments for parameters it no longer has: {stale.join(', ')}</p> : null
+  }
+  const fields = declared.map(fieldOfParam)
+  return (
+    <div data-testid="function-args" className="my-1 rounded border border-border/60 px-2 py-1">
+      <ParamFields fields={fields} params={args} defaults={{}} onPatch={(patch) => onPatch({ [field.key]: { ...args, ...patch } })} sources={sources} />
+    </div>
+  )
+}
+
 /**
  * The form of a list of FieldDefs (a command's params, a plugin condition's). Fields hidden by `visibleWhen` are left out.
  * `sources`: the fields of one plain value offer to take it from a variable or the signal's data when the command runs.
@@ -353,6 +376,7 @@ export function ParamFields({ fields: all, params, defaults, onPatch, commandTyp
             </div>
           )
         }
+        if (field.kind === 'functionArgs') return <FunctionArgsFields key={field.key} field={field} params={params} onPatch={onPatch} sources={sources} />
         // A field of one plain value can take it from a variable or the signal's data when the command runs.
         const bindable = sources && canBindField(field)
         const stored = params[field.key]

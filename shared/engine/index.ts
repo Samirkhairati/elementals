@@ -25,3 +25,4 @@ export * from './triggerAreas.ts';
 export * from './eventNodes.ts';
 export * from './variables.ts';
 export * from './paramSources.ts';
+export * from './dataNodes.ts';

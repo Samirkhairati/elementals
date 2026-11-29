@@ -2,6 +2,8 @@
 // entities ...), gathered into one plain object. The real editor builds it from the editor context;
 // tests (and any other host) can provide their own through <EventEnvProvider>.
 
+import type { FunctionParam } from '../../../../../shared/engine/common'
+import type { PinType } from '../../../../../shared/engine/types'
 import { nodeVarsWithScripts } from '@/lib/scriptVars'
 import { useSceneLibrary } from '@/lib/sceneLibrary'
 import React, { createContext, useContext, useMemo } from 'react'
@@ -30,7 +32,7 @@ export interface EventEnv {
   mapPreview?: { getMap: (id: string) => MapData | undefined; tilesets: TilesetData[]; /** Sprites and pictures by `imagePickKey`, so placed pictures are drawn. */ spriteAssets?: Record<string, SpriteAssetInfo> }
   sprites: { id: string; name: string; kind: SpriteKind }[]
   /** Common events of the project (`callCommonEvent` targets). */
-  commonEvents?: { id: string; name: string }[]
+  commonEvents?: { id: string; name: string; params?: FunctionParam[]; returns?: PinType }[]
   /** Signal names known on the active map (built-in, sent and heard); without it the pickers offer the built-in ones. */
   signals?: string[]
   /** Entities of the active map (the owner included; pickers leave it out). */
@@ -197,7 +199,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       ),
       mapVars: c.mapVars,
       addArea: () => c.addAreaOf(entityId),
-      commonEvents: (c.commonEvents ?? []).map((e) => ({ id: e.id, name: e.name })),
+      commonEvents: (c.commonEvents ?? []).map((e) => ({ id: e.id, name: e.name, ...(e.params ? { params: e.params } : {}), ...(e.returns ? { returns: e.returns } : {}) })),
       scenes: sceneList,
       addSwitch: (name) => c.addSwitch(name),
       addVariable: (name) => c.addVariable(name),
