@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "demo/hut",
+  "name": "Hut",
+  "entities": [
+    {
+      "id": "scene/4ff725bb-d6d6-4026-848a-b9997eadcbbd",
+      "name": "Door",
+      "x": 32,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 32,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "123363c5-9562-414f-9028-719e5b7acfa6",
+              "name": "Knock",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "dd0413b4-1dae-4755-a6fc-506cc403064a",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "035dd5c0-cd9e-4629-9c37-0c825786f91a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "035dd5c0-cd9e-4629-9c37-0c825786f91a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Door",
+                      "text": "Knock knock... nobody is home."
+                    },
+                    "out": {
+                      "next": "5b116610-ae91-4678-a00d-ee4000e6d454"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "5b116610-ae91-4678-a00d-ee4000e6d454",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Door",
+                      "text": "This hut is the scene demo/hut: a TileMap and a StaticBody whose cells are offsets from the scene's origin, and this door. Each Instance paints them where it stands."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

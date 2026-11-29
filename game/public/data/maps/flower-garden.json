@@ -1,0 +1,673 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Flower Garden"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 6,
+  "infinite": false,
+  "layers": [
+    {
+      "data": [
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        65,
+        65,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        65,
+        65,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        65,
+        65,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        65,
+        65,
+        65,
+        65,
+        65,
+        0,
+        65,
+        65,
+        65,
+        65
+      ],
+      "height": 6,
+      "id": 1,
+      "name": "collision",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 9,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      "height": 6,
+      "id": 2,
+      "name": "gate",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 9,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "data": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        9,
+        9,
+        9,
+        0,
+        9,
+        9,
+        9,
+        9
+      ],
+      "height": 6,
+      "id": 3,
+      "name": "fence",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 9,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "data": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "height": 6,
+      "id": 4,
+      "name": "lawn",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 9,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "nextlayerid": 5,
+  "nextobjectid": 1,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [
+    {
+      "columns": 8,
+      "firstgid": 1,
+      "image": "outside.png",
+      "imageheight": 256,
+      "imagewidth": 256,
+      "margin": 0,
+      "name": "outside",
+      "spacing": 0,
+      "tilecount": 64,
+      "tileheight": 32,
+      "tilewidth": 32
+    },
+    {
+      "columns": 1,
+      "firstgid": 65,
+      "image": "collision_dummy.png",
+      "imageheight": 32,
+      "imagewidth": 32,
+      "margin": 0,
+      "name": "collision_dummy",
+      "spacing": 0,
+      "tilecount": 1,
+      "tileheight": 32,
+      "tilewidth": 32
+    }
+  ],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 9,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "3fa000ab-b9ea-40c3-a104-1b0860234277",
+      "name": "Flower",
+      "x": 80,
+      "y": 96,
+      "components": {
+        "Transform": {
+          "x": 80,
+          "y": 96,
+          "depth": 20,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "bb560034-f241-4127-91f7-6dd66f8bf3f0",
+      "name": "Flower",
+      "x": 208,
+      "y": 96,
+      "components": {
+        "Transform": {
+          "x": 208,
+          "y": 96,
+          "depth": 20,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "c61ed087-0fce-48bf-ab2e-71fd6d774c76",
+      "name": "Flower",
+      "x": 80,
+      "y": 128,
+      "components": {
+        "Transform": {
+          "x": 80,
+          "y": 128,
+          "depth": 20,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "a50a4a0f-fad5-4336-93e4-cc3c2324a7a4",
+      "name": "Flower",
+      "x": 208,
+      "y": 128,
+      "components": {
+        "Transform": {
+          "x": 208,
+          "y": 128,
+          "depth": 20,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "5eefc42b-a6cc-4fb4-9d7e-57d5a24d93ab",
+      "name": "Flower",
+      "x": 112,
+      "y": 160,
+      "components": {
+        "Transform": {
+          "x": 112,
+          "y": 160,
+          "depth": 20,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "2d68b515-c1ca-4f99-b8a0-340df1c2f9ca",
+      "name": "Flower",
+      "x": 176,
+      "y": 160,
+      "components": {
+        "Transform": {
+          "x": 176,
+          "y": 160,
+          "depth": 20,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "f5d6fe43-8cf1-4536-a6d4-3bc281175fad",
+      "name": "Gardener",
+      "x": 144,
+      "y": 96,
+      "components": {
+        "Transform": {
+          "x": 144,
+          "y": 96,
+          "depth": 20,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "characters/npc-green",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "84d2129d-9927-4fd4-b8ef-03db93e62ba5",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "c6e7ef89-a1a3-4119-93ac-fafe11da735b",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a387cb3d-e287-41b9-b30f-567b1ae63589"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a387cb3d-e287-41b9-b30f-567b1ae63589",
+                    "type": "emote",
+                    "params": {
+                      "target": "self",
+                      "emote": "!",
+                      "text": "",
+                      "ms": 800,
+                      "wait": true
+                    },
+                    "out": {
+                      "next": "18e50e45-ff4d-4b9c-9636-9fa46f1c61cb"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "18e50e45-ff4d-4b9c-9636-9fa46f1c61cb",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Gardener",
+                      "text": "Welcome to my garden! It is a map scene: project/scenes/demo/flower-garden.json, a scene file with \"map\" (its size and settings)."
+                    },
+                    "out": {
+                      "next": "704c1a3d-0528-4677-bc1a-c0c223addf66"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "704c1a3d-0528-4677-bc1a-c0c223addf66",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Gardener",
+                      "text": "Opened in the editor it is a map; the export makes it the game map \"flower-garden\"; and placed into another map it is a room, without its terrain."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b36cc8bc-6529-4c7a-96fb-81921f109c2c",
+      "name": "Gate",
+      "x": 144,
+      "y": 192,
+      "components": {
+        "Transform": {
+          "x": 144,
+          "y": 192,
+          "depth": 20,
+          "free": false
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b5dd2f6d-1d84-4949-948c-5c19e5618aba",
+              "name": "Leave",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "f83979f3-906f-4981-8787-1e0bf66684da",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "10d1fd20-5020-41aa-a2a9-2d7ac7928ec4"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "10d1fd20-5020-41aa-a2a9-2d7ac7928ec4",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-camera",
+                      "x": 12,
+                      "y": 17,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

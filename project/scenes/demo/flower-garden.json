@@ -1,0 +1,1084 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "79784308-c428-4cd8-8267-71c70f34acc6",
+    "type": "group",
+    "name": "Flower Garden",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "644f5f8d-5ac4-4106-b379-d34d75c50600",
+        "type": "group",
+        "name": "Ground",
+        "children": [
+          {
+            "id": "1f0b512a-2046-4500-a7f8-2d4ba133acb2",
+            "type": "tile",
+            "name": "lawn",
+            "data": {
+              "0,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              }
+            },
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "id": "995f4ed4-ccb2-4de8-bc68-fa0a5704ab6d",
+            "type": "tile",
+            "name": "fence",
+            "data": {
+              "0,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "2,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "3,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "4,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "5,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "6,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "7,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,1": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,1": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,2": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,2": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,3": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,3": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,4": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,4": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "2,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "3,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "5,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "6,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "7,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              }
+            },
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "id": "dcb13138-0d7c-444d-803c-246df3d0a3de",
+            "type": "tile",
+            "name": "gate",
+            "data": {
+              "4,5": {
+                "tilesetId": "outside.png",
+                "x": 7,
+                "y": 0
+              }
+            },
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "e1104f33-182e-4b86-ad32-00d658d59ad3",
+        "type": "group",
+        "name": "Entities",
+        "children": [
+          {
+            "id": "3fa000ab-b9ea-40c3-a104-1b0860234277",
+            "type": "entity",
+            "name": "Flower",
+            "x": 64,
+            "y": 64,
+            "components": {
+              "Transform": {
+                "x": 64,
+                "y": 64,
+                "depth": 20,
+                "free": true
+              }
+            },
+            "children": [
+              {
+                "id": "3fa000ab-b9ea-40c3-a104-1b0860234277:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/flower",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "bb560034-f241-4127-91f7-6dd66f8bf3f0",
+            "type": "entity",
+            "name": "Flower",
+            "x": 192,
+            "y": 64,
+            "components": {
+              "Transform": {
+                "x": 192,
+                "y": 64,
+                "depth": 20,
+                "free": true
+              }
+            },
+            "children": [
+              {
+                "id": "bb560034-f241-4127-91f7-6dd66f8bf3f0:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/flower",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "c61ed087-0fce-48bf-ab2e-71fd6d774c76",
+            "type": "entity",
+            "name": "Flower",
+            "x": 64,
+            "y": 96,
+            "components": {
+              "Transform": {
+                "x": 64,
+                "y": 96,
+                "depth": 20,
+                "free": true
+              }
+            },
+            "children": [
+              {
+                "id": "c61ed087-0fce-48bf-ab2e-71fd6d774c76:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/flower",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "a50a4a0f-fad5-4336-93e4-cc3c2324a7a4",
+            "type": "entity",
+            "name": "Flower",
+            "x": 192,
+            "y": 96,
+            "components": {
+              "Transform": {
+                "x": 192,
+                "y": 96,
+                "depth": 20,
+                "free": true
+              }
+            },
+            "children": [
+              {
+                "id": "a50a4a0f-fad5-4336-93e4-cc3c2324a7a4:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/flower",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "5eefc42b-a6cc-4fb4-9d7e-57d5a24d93ab",
+            "type": "entity",
+            "name": "Flower",
+            "x": 96,
+            "y": 128,
+            "components": {
+              "Transform": {
+                "x": 96,
+                "y": 128,
+                "depth": 20,
+                "free": true
+              }
+            },
+            "children": [
+              {
+                "id": "5eefc42b-a6cc-4fb4-9d7e-57d5a24d93ab:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/flower",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "2d68b515-c1ca-4f99-b8a0-340df1c2f9ca",
+            "type": "entity",
+            "name": "Flower",
+            "x": 160,
+            "y": 128,
+            "components": {
+              "Transform": {
+                "x": 160,
+                "y": 128,
+                "depth": 20,
+                "free": true
+              }
+            },
+            "children": [
+              {
+                "id": "2d68b515-c1ca-4f99-b8a0-340df1c2f9ca:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/flower",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "f5d6fe43-8cf1-4536-a6d4-3bc281175fad",
+            "type": "entity",
+            "name": "Gardener",
+            "x": 128,
+            "y": 64,
+            "components": {
+              "Transform": {
+                "x": 128,
+                "y": 64,
+                "depth": 20,
+                "free": true
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "84d2129d-9927-4fd4-b8ef-03db93e62ba5",
+                    "name": "Talk",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "c6e7ef89-a1a3-4119-93ac-fafe11da735b",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "side": "",
+                            "face": true,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "a387cb3d-e287-41b9-b30f-567b1ae63589"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "a387cb3d-e287-41b9-b30f-567b1ae63589",
+                          "type": "emote",
+                          "params": {
+                            "target": "self",
+                            "emote": "!",
+                            "text": "",
+                            "ms": 800,
+                            "wait": true
+                          },
+                          "out": {
+                            "next": "18e50e45-ff4d-4b9c-9636-9fa46f1c61cb"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "18e50e45-ff4d-4b9c-9636-9fa46f1c61cb",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Gardener",
+                            "text": "Welcome to my garden! It is a map scene: project/scenes/demo/flower-garden.json, a scene file with \"map\" (its size and settings)."
+                          },
+                          "out": {
+                            "next": "704c1a3d-0528-4677-bc1a-c0c223addf66"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "704c1a3d-0528-4677-bc1a-c0c223addf66",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Gardener",
+                            "text": "Opened in the editor it is a map; the export makes it the game map \"flower-garden\"; and placed into another map it is a room, without its terrain."
+                          },
+                          "out": {},
+                          "x": 840,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "f5d6fe43-8cf1-4536-a6d4-3bc281175fad:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "characters/npc-green",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "f5d6fe43-8cf1-4536-a6d4-3bc281175fad:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "f5d6fe43-8cf1-4536-a6d4-3bc281175fad:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "f5d6fe43-8cf1-4536-a6d4-3bc281175fad:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "f5d6fe43-8cf1-4536-a6d4-3bc281175fad:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b36cc8bc-6529-4c7a-96fb-81921f109c2c",
+            "type": "entity",
+            "name": "Gate",
+            "x": 128,
+            "y": 160,
+            "components": {
+              "Transform": {
+                "x": 128,
+                "y": 160,
+                "depth": 20,
+                "free": true
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "b5dd2f6d-1d84-4949-948c-5c19e5618aba",
+                    "name": "Leave",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "f83979f3-906f-4981-8787-1e0bf66684da",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "10d1fd20-5020-41aa-a2a9-2d7ac7928ec4"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "10d1fd20-5020-41aa-a2a9-2d7ac7928ec4",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-camera",
+                            "x": 12,
+                            "y": 17,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "b36cc8bc-6529-4c7a-96fb-81921f109c2c:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "b36cc8bc-6529-4c7a-96fb-81921f109c2c:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "e63e19de-4fa9-431c-b8b0-04fe2da2aeef",
+        "type": "collision",
+        "name": "collision",
+        "data": {
+          "0,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "1,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "2,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "3,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "4,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "5,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "6,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "7,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "8,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "0,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "8,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "0,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "8,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "0,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "8,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "0,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "8,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "0,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "1,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "2,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "3,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "5,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "6,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "7,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          },
+          "8,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "4deaee84-9898-4523-a31f-3f0ef1b3d153"
+          }
+        },
+        "children": [
+          {
+            "id": "4deaee84-9898-4523-a31f-3f0ef1b3d153",
+            "type": "collisionTiles",
+            "name": "Tiles"
+          }
+        ],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "map": {
+    "width": 9,
+    "height": 6
+  },
+  "description": "A small garden: a map scene (Camera & Player demo)",
+  "icon": "map"
+}

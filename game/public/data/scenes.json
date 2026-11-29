@@ -2,7 +2,9 @@
   "version": 1,
   "scenes": [
     "demo/camp",
+    "demo/flower-garden",
     "demo/guard",
+    "demo/hut",
     "demo/villager",
     "player",
     "prefabs/berry-mart",

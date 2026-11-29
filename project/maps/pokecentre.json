@@ -805,6 +805,11 @@
               "x": 11,
               "y": 7
             },
+            "73": {
+              "tilesetId": "interior.png",
+              "x": 3,
+              "y": 9
+            },
             "75": {
               "tilesetId": "interior.png",
               "x": 3,
@@ -1371,6 +1376,89 @@
               "children": [
                 {
                   "id": "a0f80875-7aea-4cd4-9e9b-8c33d5daf315:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59",
+          "type": "entity",
+          "name": "To the Camera & Player demo",
+          "x": 48,
+          "y": 224,
+          "components": {
+            "Transform": {
+              "x": 48,
+              "y": 224,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "7f64bba4-9019-46ee-a7df-7cf9a4a7d937",
+                  "name": "Teleport",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "a551806c-e905-4bde-9582-07649100206e",
+                        "type": "onEnter",
+                        "params": {
+                          "area": "",
+                          "who": "player",
+                          "group": "",
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "4f040b36-7851-410c-8717-4c5659c01eb0"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "4f040b36-7851-410c-8717-4c5659c01eb0",
+                        "type": "warp",
+                        "params": {
+                          "map": "demo-camera",
+                          "x": 18,
+                          "y": 17,
+                          "free": false,
+                          "facing": "down",
+                          "fade": true
+                        },
+                        "out": {},
+                        "x": 280,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59:area-shape",
                   "type": "collisionShape",
                   "name": "",
                   "points": [],
