@@ -90,6 +90,6 @@ read.
 
 ## F. Wrap-up
 
-* [ ] F1 Docs: docs/plugins.md, docs/game-runtime.md, docs/engine-design.md, CLAUDE.md, the scenes plan's Phase 6 status,
-  docs/future-issues.md.
-* [ ] F2 `docs/phase6-report.md`.
+* [x] F1 Docs: docs/plugins.md, docs/game-runtime.md, docs/engine-design.md, CLAUDE.md, the scenes plan's Phase 6 status,
+  docs/future-issues.md. (8f52daf)
+* [x] F2 `docs/phase6-report.md`. (8f52daf)

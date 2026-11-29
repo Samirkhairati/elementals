@@ -16,7 +16,7 @@ Phase 6 of `docs/scenes-and-scripting-plan.md` (GitHub issue #57), done on 2026-
 | `docs/node-reference.md`, generated (`npm run docs:nodes`), with a staleness test | `scripts/lib/node-docs.mjs`, `scripts/node-docs.mjs` | f50b498 |
 | `npm run starter -- --out <dir>`: a clean project copy with the maps reachable from the start map | `scripts/lib/starter.mjs`, `scripts/starter-project.mjs` | 4799f68, 49b2212 |
 | The Plugin Grove demo | `scripts/demos/plugins.mjs`, `project/maps/demo-plugins.json`, demo records under `project/plugins/` | 09587e9 |
-| Docs (plugins.md, game-runtime.md, engine-design.md, CLAUDE.md, the scenes plan, future-issues.md) and this report | `docs/` | the docs commit |
+| Docs (plugins.md, game-runtime.md, engine-design.md, CLAUDE.md, the scenes plan, future-issues.md) and this report | `docs/` | 8f52daf |
 
 ## How to use it
 
