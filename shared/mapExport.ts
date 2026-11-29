@@ -14,6 +14,7 @@ import type { CollisionLayerNode, InstanceNode, LayerNode, SceneNode } from './s
 import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
 import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { expandedNodes, type SceneResolver } from './sceneInstance.ts'
+import { bakeCells } from './sceneCells.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { isPluginComponent, pluginOfComponent } from './plugins/components.ts'
 import { normalizeVarDecls } from './engine/variables.ts'
@@ -139,8 +140,9 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   // Legacy entities (SpriteView, Interactable, ...) are converted so the game only ever sees the
   // canonical components; the exported map is always stamped with the schema version.
   const migratedMap = migrateMap(map).value
-  // Instances are flattened first: the game never sees one (it gets the scene's nodes, overrides applied).
-  const nodes = expandedNodes(migratedMap.nodes ?? [], scenes)
+  // Instances are flattened first: the game never sees one (it gets the scene's nodes, overrides applied); the cells of
+  // their TileMaps and StaticBodies (offsets from the instance's tile) become this map's cells.
+  const nodes = bakeCells(expandedNodes(migratedMap.nodes ?? [], scenes), migratedMap.width, migratedMap.height)
   const migrated = nodes === migratedMap.nodes ? migratedMap : { ...migratedMap, nodes }
   // Nodes only organise the tree; the game gets the layers themselves, top first.
   const sceneTop = sceneLayers(nodes).reverse()

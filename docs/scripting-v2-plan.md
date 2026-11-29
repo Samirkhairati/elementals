@@ -74,7 +74,8 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
   camera driven by it (`CameraController`); commands Camera Follow / Pan / Zoom / Reset; `game.camera`. The game settings are the defaults.
 * [x] S2 The player is a scene (`scenes/player.json`, built in, editable); Game Settings › Player scene; `spawnPlayer` places it:
   `shared/playerScene.ts`, `game/src/world/playerScene.ts`; docs/game-runtime.md "The player scene".
-* [ ] S3 Tiles in scenes: TileMap / collision tiles in a scene keyed by col,row from the origin; instances stamp them into the map.
+* [x] S3 Tiles in scenes: TileMap / collision tiles in a scene keyed by col,row from the origin; instances stamp them into the map:
+  `shared/sceneCells.ts` (`cellAnchor`, `bakeCells`), the export, canvas and minimap; docs/maps.md "Tiles in scenes".
 * [ ] S4 Map-rooted scenes: a scene whose root is a Map node is a map (`isMapScene`); maps read as scenes through one function.
 * [ ] S5 Play scene: the editor's Play button and the game's `?scene=<id>` put a scene into an empty test map with the player.
 

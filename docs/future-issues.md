@@ -172,6 +172,9 @@ Left for later:
   Move Route (`move`, `moveTo`) for anything that walks.
 - **Autoload and node-script state is not saved** (`this.state` is plain JSON in memory): the save system has no hook for scripts yet
   (plugins have `save` / `load`).
+- **Tiles in scenes** (`shared/sceneCells.ts`): an instance's TileMap cannot be painted on the map (edit the scene; there is no
+  per-cell override), its cells do not turn with a rotated instance, and two instances of the same scene give two tile layers of the
+  same name (the export makes them unique). A spawned scene's tiles are not placed at runtime (below).
 - **Spawned scenes bring their entities only** (`world/sceneSpawner.ts`): a scene's Sprites, TileMaps and collision are not placed at
   runtime, and node ids a scene's own graphs or props name (`{ entity: 'scene/chest' }`) are not rewritten to the copy's ids
   (`<scene>#<n>/...`); `self` / `other` and Node variables work. Every scene is preloaded at boot (`data/scenes.json`): fine for dozens,

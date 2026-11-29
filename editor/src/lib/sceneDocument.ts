@@ -2,11 +2,14 @@
 // 20 x 15 tiles canvas whose only top-level node is the scene's root, its anchor in the middle (`sceneAsMap`); saving puts the root
 // back at (0, 0) and writes the scene file (`mapAsScene`), never project/maps. Everything else (one root, no map-only nodes, no
 // instance of the scene in itself) is a rule of this document, kept by pure functions the editor calls on every change.
+// TileMaps and StaticBodies travel with a scene (S3, shared/sceneCells.ts): the file keys their cells as offsets from the origin's
+// tile; the document paints them as the canvas's cells (`bakeCells` on open, `cellsAsOffsets` on save).
 
 import type { MapData } from '@/types/editor'
 import { canPlace, childrenOf, isContainer, translateSubtree, walk, type SceneNode, type SceneNodeType } from '../../../shared/sceneTree'
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
 import { sceneFromNode, splitSceneId, type SceneFile } from '../../../shared/scenes'
+import { bakeCells, cellsAsOffsets } from '../../../shared/sceneCells'
 import type { SceneResolver } from '../../../shared/sceneInstance'
 
 /** The `folderPath` of a scene document: it never names a folder of project/maps. */
@@ -25,17 +28,17 @@ export const isSceneDoc = (map: Pick<MapData, 'scene'> | null | undefined): bool
 /** The id of the scene a document holds. */
 export const sceneDocId = (map: Pick<MapData, 'scene'>): string | undefined => map.scene?.id
 
-/** The node types that only make sense in a map: tiles are keyed by map cells, so they cannot travel with a scene. */
-export const MAP_ONLY_TYPES: readonly SceneNodeType[] = ['tile', 'terrain', 'pluginLayer', 'objects', 'collision', 'collisionTiles']
+/** The node types that only make sense in a map: the map's ground kinds, plugin layers and legacy objects (TileMaps and StaticBodies travel). */
+export const MAP_ONLY_TYPES: readonly SceneNodeType[] = ['terrain', 'pluginLayer', 'objects']
 
 export const isMapOnlyType = (type: SceneNodeType): boolean => MAP_ONLY_TYPES.includes(type)
 
 /** What a scene document says about the map-only things (shown as an InfoTip / title where they are hidden or disabled). */
-export const MAP_ONLY_REASON = 'A scene has no map cells: tiles, terrain, plugin layers (Encounters...) and the map collision belong to maps, so they cannot travel with a scene.'
+export const MAP_ONLY_REASON = 'Terrain, plugin layers (Encounters...) and legacy Objects belong to maps. TileMaps and StaticBodies travel with a scene: where an instance stands, its tiles and collision are painted into the map.'
 
 /** The scene as a document: the root with its anchor in the middle of a blank map. */
 export function sceneAsMap(id: string, file: SceneFile): MapData {
-  const root = translateSubtree(file.root, SCENE_DOC_ORIGIN.x, SCENE_DOC_ORIGIN.y)
+  const [root] = bakeCells([translateSubtree(file.root, SCENE_DOC_ORIGIN.x, SCENE_DOC_ORIGIN.y)], SCENE_DOC_WIDTH, SCENE_DOC_HEIGHT)
   return {
     name: id,
     fileName: id,
@@ -50,7 +53,9 @@ export function sceneAsMap(id: string, file: SceneFile): MapData {
 
 /** The document as the scene file to write: its root moved back so its anchor is at (0, 0). */
 export function mapAsScene(map: MapData): SceneFile {
-  const root: SceneNode = map.nodes[0] ?? { id: 'root', type: 'group', name: splitSceneId(map.scene?.id ?? '').name || 'Scene', children: [] }
+  const top: SceneNode = map.nodes[0] ?? { id: 'root', type: 'group', name: splitSceneId(map.scene?.id ?? '').name || 'Scene', children: [] }
+  // Painted cells become offsets from the origin's tile, then the root goes back to (0, 0) (sceneFromNode), their anchor with it.
+  const [root] = cellsAsOffsets([top], SCENE_DOC_ORIGIN, map.width)
   const extra: { description?: string; icon?: string } = {}
   if (map.scene?.description) extra.description = map.scene.description
   if (map.scene?.icon) extra.icon = map.scene.icon

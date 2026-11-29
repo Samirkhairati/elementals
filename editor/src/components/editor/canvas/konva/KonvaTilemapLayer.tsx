@@ -4,6 +4,7 @@ import { Shape, Group } from 'react-konva'
 import type Konva from 'konva'
 import type { MapData, ImageItem } from '@/types/editor'
 import { isDataLayer, ownLook, shownCollisionCells, type DataLayerNode } from '../../../../../../shared/sceneTree'
+import { layerCells } from '../../../../../../shared/sceneCells'
 import type { LookSet } from '../../../../../../shared/look/types'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
 import { drawResolvedSprite, useSpriteImagesVersion } from '@/lib/spriteImages'
@@ -172,11 +173,11 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             const look = entry.look
 
             if (!isDataLayer(layer)) return
-            const data = layer.type === 'collision' ? shownCollisionCells(layer) : layer.data
-            if (!data) return
-
             const mapWidth = activeMap.width
             const mapHeight = activeMap.height
+            // A scene's layer placed by an instance keys its cells from the instance's tile (shared/sceneCells.ts).
+            const data = 'cellAnchor' in layer && layer.cellAnchor ? layerCells(layer, mapWidth, mapHeight) : layer.type === 'collision' ? shownCollisionCells(layer) : layer.data
+            if (!data) return
 
             // Calculate visible tile bounds to cull offscreen draw calls
             const stage = shape.getStage()

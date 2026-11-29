@@ -9,6 +9,7 @@ import type { SpriteAssetInfo } from '../../../shared/engine/types'
 import { TILE_SIZE } from '../../../shared/engine/constants'
 import type { LayerType, MapData } from '@/types/editor'
 import { isDataLayer, type DataLayerNode } from '../../../shared/sceneTree'
+import { layerCells } from '../../../shared/sceneCells'
 import { runDrawOrder, sceneLayers } from '../../../shared/sceneLayers'
 import { resolveImageItem } from './imageItems'
 import { drawResolvedSprite } from './spriteImages'
@@ -73,7 +74,9 @@ export function drawMapScenery(ctx: CanvasRenderingContext2D, map: SceneryMap, o
     }
     const layer = entry.node
     if (LAYER_SCENERY[layer.type] === 'tiles' && isDataLayer(layer)) {
-      for (const [key, tile] of Object.entries(layer.data ?? {})) {
+      // An instance's TileMap keys its cells from the instance's tile (shared/sceneCells.ts).
+      const cells = 'cellAnchor' in layer && layer.cellAnchor ? layerCells(layer, map.width, Number.MAX_SAFE_INTEGER) : layer.data
+      for (const [key, tile] of Object.entries(cells ?? {})) {
         if (tile.tilesetId === '__collision__') continue
         const img = opts.tileImages.get(tile.tilesetId)
         if (!img || !img.complete || img.naturalWidth === 0) continue

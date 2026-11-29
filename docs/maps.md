@@ -341,6 +341,15 @@ An **Instance** node:
   event `open-scene` (`detail.id`) and logs, the tab UI is a later step.
 * Menus: **Save Branch as Scene…** (name and folder, optionally replacing the branch by an instance of it), **Update Scene "x"…**
   (on a node linked to a scene), **New Inherited Scene…** and **Instance Scene** (the place menus) in the Scenes list.
+* **Tiles in scenes** (`shared/sceneCells.ts`): a scene may hold TileMaps and StaticBodies (Terrain, plugin layers and Objects stay
+  map-only). Their cells are keyed `"col,row"`: offsets from the tile whose anchor is the layer's `cellAnchor` ((0, 0), the scene's
+  origin, in a scene file). `translateSubtree` moves `cellAnchor` like an anchor, so an Instance carries the cells to its own tile
+  (a nested instance keeps its offset); `bakeCells(nodes, width, height)` writes them into the map's cell indices where a map is known:
+  the export (after expanding instances: an instance's TileMap is a tile layer of the map, named like the scene's, its StaticBody's
+  cells join the one `collision` layer), the canvas and the minimap (`layerCells`, cached). A scene opened in a tab is baked onto the
+  20 x 15 canvas (`sceneAsMap`) and turned back into offsets on save (`mapAsScene` / `cellsAsOffsets`); Save Branch as Scene and Update
+  Scene do the same with the map's width. Painted cells do not turn with a rotated instance, and an instance's TileMap is painted in
+  its scene, not on the map.
 * **Export**: `convertEditorMapToTiled(map, tilesets, scenes)` expands instances first, so a map with an instance exports exactly like the
   same map with the instance replaced by its expansion (golden test `mapExport.instances.shared.test.ts`). `scripts/export-maps.mjs` and
   `maps:check` load `project/scenes/**.json`, then `prefabs.json` (built-ins when absent); the editor's Export passes its library.

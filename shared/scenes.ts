@@ -10,6 +10,7 @@ import { SCHEMA_VERSION } from './engine/types.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
 import { migrateEntityNodes } from './engine/migrate.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
+import { cellsAsOffsets } from './sceneCells.ts'
 import { syncTransforms } from './sceneInstance.ts'
 import { builtInPrefabs, cleanFolder, cleanPrefabsFile, type NodePrefab } from './prefabs.ts'
 
@@ -74,9 +75,11 @@ export function validateSceneFile(raw: unknown): string[] {
  * A node tree as a scene file: a copy moved so its anchor is at (0, 0) (entities' Transform components with it), without
  * the link to a legacy prefab, its lock and its open / closed state; named `name`.
  */
-export function sceneFromNode(node: SceneNode, name: string, extra: { description?: string; icon?: string } = {}): SceneFile {
+export function sceneFromNode(node: SceneNode, name: string, extra: { description?: string; icon?: string } = {}, mapWidth?: number): SceneFile {
   const at = nodeAnchor(node) ?? { x: 0, y: 0 }
-  const moved = syncTransforms(translateSubtree(cloneJson(node), -at.x, -at.y)) as SceneNode & { prefab?: string; collapsed?: boolean }
+  // A branch of a map: its painted cells become offsets from its anchor's tile, so they travel with the scene (sceneCells.ts).
+  const own = mapWidth !== undefined ? cellsAsOffsets([node], at, mapWidth)[0] : node
+  const moved = syncTransforms(translateSubtree(cloneJson(own), -at.x, -at.y)) as SceneNode & { prefab?: string; collapsed?: boolean }
   const { prefab: _link, locked: _locked, collapsed: _collapsed, ...root } = moved
   return { schemaVersion: SCHEMA_VERSION, kind: 'node', root: { ...root, name } as SceneNode, ...extra }
 }

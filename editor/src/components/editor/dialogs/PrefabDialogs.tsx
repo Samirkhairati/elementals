@@ -37,7 +37,7 @@ export function openPrefabDialog(next: DialogState): void {
   for (const l of listeners) l()
 }
 
-const select = (c: EditorContextValue) => ({ nodes: c.activeMap?.nodes, editNode: c.editNode, editTree: c.editTree, startPlacement: c.startPlacement, openScene: c.openScene })
+const select = (c: EditorContextValue) => ({ nodes: c.activeMap?.nodes, mapWidth: c.activeMap?.width, editNode: c.editNode, editTree: c.editTree, startPlacement: c.startPlacement, openScene: c.openScene })
 
 const newId = () => crypto.randomUUID()
 
@@ -97,7 +97,7 @@ function SavePrefab({ node, onClose }: { node: SceneNode; onClose: () => void })
     if (!clean || clash) return
     const id = newSceneId(folder, clean, lib.prefabs.map((p) => p.id))
     lastFolder = cleanFolder(folder) ?? ''
-    saveSceneFile(id, sceneFromNode(node, clean, { icon: 'package' }))
+    saveSceneFile(id, sceneFromNode(node, clean, { icon: 'package' }, ctx.mapWidth))
     if (replace) ctx.editTree((nodes) => replaceWithInstance(nodes, node.id, id, newId))
     else ctx.editNode(node.id, { prefab: id })
     onClose()
@@ -245,8 +245,9 @@ function InheritScene({ scene, onClose }: { scene: NodePrefab; onClose: () => vo
 }
 
 function UpdatePrefab({ node, prefab, onClose }: { node: SceneNode; prefab: NodePrefab; onClose: () => void }) {
+  const ctx = useEditorSelector(select)
   const update = () => {
-    saveSceneFile(prefab.id, sceneFromNode(node, prefab.name, { ...(prefab.description ? { description: prefab.description } : {}), icon: prefab.icon ?? 'package' }))
+    saveSceneFile(prefab.id, sceneFromNode(node, prefab.name, { ...(prefab.description ? { description: prefab.description } : {}), icon: prefab.icon ?? 'package' }, ctx.mapWidth))
     onClose()
   }
   return (

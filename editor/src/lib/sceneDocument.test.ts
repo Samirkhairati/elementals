@@ -49,6 +49,32 @@ describe('scene documents: sceneAsMap / mapAsScene', () => {
     expect(mapAsScene(doc).root).toMatchObject({ type: 'instance', scene: 'props/lamp', x: 0, y: 0 })
   })
 
+  it('tiles travel with the scene: offsets from the origin tile in the file, the canvas cells in the document (S3)', () => {
+    const tile = (x: number) => ({ tilesetId: 'outside.png', x, y: 0 })
+    const file = sceneFromNode(
+      makeGroup('hut', [
+        makeLayer('floor', { cellAnchor: { x: 0, y: 0 }, data: { '0,0': tile(1), '-1,-2': tile(2) } }),
+        { id: 'walls', type: 'collision', name: 'StaticBody', cellAnchor: { x: 0, y: 0 }, data: { '1,0': { tilesetId: '__collision__', x: 0, y: 0, group: 'wt' } }, children: [{ id: 'wt', type: 'collisionTiles', name: 'Tiles' }] } as SceneNode,
+      ], { x: 0, y: 0 }),
+      'Hut',
+    )
+    const doc = sceneAsMap('hut', file)
+    // The origin's tile is (10, 7) of the 20-wide canvas.
+    const floor = walk(doc.nodes).find((e) => e.node.id === 'floor')!.node as { data: Record<string, unknown>; cellAnchor?: unknown }
+    expect(floor.cellAnchor).toBeUndefined()
+    expect(Object.keys(floor.data).sort()).toEqual([String(7 * 20 + 10), String(5 * 20 + 9)].sort())
+    const walls = walk(doc.nodes).find((e) => e.node.id === 'walls')!.node as { data: Record<string, unknown> }
+    expect(Object.keys(walls.data)).toEqual([String(7 * 20 + 11)])
+    // Saved back: offsets again, the anchor at the origin.
+    const back = mapAsScene(doc)
+    expect(back).toEqual(file)
+    // A cell painted in the document becomes an offset too.
+    const painted = { ...doc, nodes: [{ ...doc.nodes[0], children: (doc.nodes[0] as { children: SceneNode[] }).children.map((c) => (c.id === 'floor' ? { ...c, data: { ...(c as { data: object }).data, [8 * 20 + 12]: tile(3) } } : c)) } as SceneNode] }
+    const saved = walk([mapAsScene(painted).root]).find((e) => e.node.id === 'floor')!.node as { data: Record<string, unknown>; cellAnchor: unknown }
+    expect(saved.data['2,1']).toEqual(tile(3))
+    expect(saved.cellAnchor).toEqual({ x: 0, y: 0 })
+  })
+
   it('a map of the project is not a scene document', () => {
     expect(isSceneDoc(makeMap())).toBe(false)
   })
@@ -76,10 +102,11 @@ describe('scene documents: one root', () => {
     expect(keepSceneRoot(prev, renamed)).toBe(renamed)
   })
 
-  it('map-only nodes (a pasted TileMap, Terrain, the map StaticBody) are dropped, wherever they are', () => {
+  it('map-only nodes (Terrain, plugin layers) are dropped, wherever they are; TileMaps and StaticBodies stay (S3)', () => {
     const prev = [root()]
-    const next = keepSceneRoot(prev, [root([makeLayer('tiles'), makeGroup('keep', [makeLayer('inner')])])])
-    expect((next[0] as { children: SceneNode[] }).children.map((c) => c.id)).toEqual(['keep'])
+    const next = keepSceneRoot(prev, [root([makeLayer('ground', { type: 'terrain' }), makeGroup('keep', [makeLayer('inner', { type: 'terrain' })]), makeLayer('tiles')])])
+    expect((next[0] as { children: SceneNode[] }).children.map((c) => c.id)).toEqual(['keep', 'tiles'])
+    expect(((next[0] as { children: SceneNode[] }).children[0] as { children: SceneNode[] }).children).toEqual([])
     expect(withoutMapOnly([makeGroup('g')])).toHaveLength(1)
     const same = [makeGroup('g')]
     expect(withoutMapOnly(same)).toBe(same)

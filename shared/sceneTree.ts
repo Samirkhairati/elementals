@@ -106,6 +106,8 @@ export interface GroupNode extends NodeBase, ContainerFields, CanvasFields, Tran
 export interface TileLayerNode extends NodeBase, ContainerFields {
   type: 'tile'
   data?: NodeCells
+  /** A scene's layer (shared/sceneCells.ts): `data` keys are `"col,row"` offsets from the tile whose anchor this is. */
+  cellAnchor?: { x: number; y: number }
   z?: number
 }
 
@@ -147,6 +149,8 @@ export interface CollisionLayerNode extends NodeBase, ContainerFields {
   type: 'collision'
   /** Cells; `group` = the id of a `collisionTiles` child (a cell with no or an unknown group belongs to the first one). */
   data?: NodeCells
+  /** A scene's layer (shared/sceneCells.ts): `data` keys are `"col,row"` offsets from the tile whose anchor this is. */
+  cellAnchor?: { x: number; y: number }
   z?: number
 }
 
@@ -1048,8 +1052,10 @@ export function translateSubtree<T extends SceneNode>(node: T, dx: number, dy: n
     if (n.type === 'entity' || n.type === 'picture') out = { ...n, x: round3(n.x + dx), y: round3(n.y + dy) }
     else if (n.type === 'group' || n.type === 'instance') out = { ...n, x: round3((n.x ?? 0) + dx), y: round3((n.y ?? 0) + dy) }
     else if (n.type === 'collisionShape' && !inBody) out = { ...n, points: n.points.map((p) => ({ ...p, x: round3(p.x + dx), y: round3(p.y + dy) })) }
+    // A scene's painted cells are offsets from their anchor: it moves, the cells go with it (shared/sceneCells.ts).
+    if ((out.type === 'tile' || out.type === 'collision') && out.cellAnchor) out = { ...out, cellAnchor: { x: round3(out.cellAnchor.x + dx), y: round3(out.cellAnchor.y + dy) } }
     // The painted cells of a StaticBody go along by the nearest whole number of tiles (they need the map's size).
-    if (out.type === 'collision' && grid && out.data && Object.keys(out.data).length > 0) {
+    else if (out.type === 'collision' && grid && out.data && Object.keys(out.data).length > 0) {
       const data = shiftCells(out.data, dx / 32, dy / 32, grid.width, grid.height)
       if (data !== out.data) out = { ...out, data }
     }
