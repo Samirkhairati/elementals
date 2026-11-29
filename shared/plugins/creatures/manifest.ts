@@ -1,8 +1,7 @@
 // The Creatures plugin: monster taming. This is the data side the editor and the game share (its runtime is
-// game/src/plugins/creatures). What exists so far is the skeleton the full system grows on: the database tables
-// (elements, species, moves, trainers), the player's party with Give Creature / Heal Party and the Party has
-// condition. Battles, catching and wild encounters are declared (`planned`) so events can already be written for them.
-// Pure.
+// game/src/plugins/creatures): the database tables (elements, species, moves, trainers), the player's party with Give
+// Creature / Heal Party and the Party has condition, battles (Start Battle, the battle model in ./battle.ts, a hook a
+// script can decide them with) and the Trainer prefab. Pure.
 
 import { definePlugin, num, opts, recordLabel, str } from '../sdk.ts';
 import { trainerPrefab } from './prefabs.ts';
@@ -20,7 +19,9 @@ export const CREATURE_COLLECTIONS = {
 /** Node type kinds the plugin adds to the scene tree. */
 export const CREATURE_COMPONENTS = { trainerTeam: 'creatures.trainerTeam' } as const;
 /** The hooks scripts can implement (types: ./scriptApi.ts). */
-export const CREATURE_HOOKS = { giveLevel: 'creatures.giveLevel', creatureGiven: 'creatures.creatureGiven' } as const;
+export const CREATURE_HOOKS = { giveLevel: 'creatures.giveLevel', creatureGiven: 'creatures.creatureGiven', battle: 'creatures.battle' } as const;
+/** The scene the plugin plays a battle in. */
+export const BATTLE_SCENE = 'creatures:battle';
 /** The map layers the plugin adds. */
 export const CREATURE_LAYERS = { encounters: 'creatures.encounters' } as const;
 
@@ -30,7 +31,7 @@ export const creaturesManifest = definePlugin({
   id: CREATURES,
   name: 'Creatures',
   version: '0.1.0',
-  description: 'Monster taming: creature species, elements and moves in the database, the player\'s party, and (planned) battles, catching and wild encounters.',
+  description: 'Monster taming: creature species, elements and moves in the database, the player\'s party, battles with trainers and wild creatures.',
   icon: 'Bug',
   enabledByDefault: true,
   categories: [{ id: CREATURES, label: 'Creatures' }],
@@ -48,11 +49,21 @@ export const creaturesManifest = definePlugin({
       info: 'A script that decides the level of every creature given (its hook "creatures.giveLevel"). None = every running script with that hook is asked, and the level of the command is kept when none answers.',
       default: '',
     },
+    {
+      key: 'battleRule',
+      kind: 'pick',
+      pick: 'script',
+      hook: CREATURE_HOOKS.battle,
+      label: 'Battle rule',
+      info: 'A script that decides battles instead of the battle scene (its hook "creatures.battle", answering "won" or "lost"). None = every running script with that hook is asked; when none answers, the battle is played.',
+      default: '',
+    },
   ],
 
   hooks: [
     { id: CREATURE_HOOKS.giveLevel, label: 'Level of a given creature', description: 'Gets { species, level } and returns the level to give it at (or nothing to keep it).', mode: 'first' },
     { id: CREATURE_HOOKS.creatureGiven, label: 'A creature was given', description: 'Gets { creature, to }: the creature and where it went (party or storage).', mode: 'all' },
+    { id: CREATURE_HOOKS.battle, label: 'Decide a battle', description: 'Gets { kind, trainer, foes, party } before a battle and returns "won" or "lost" to decide it (or nothing to play it).', mode: 'first' },
   ],
 
   collections: [
@@ -210,21 +221,26 @@ export const creaturesManifest = definePlugin({
       params: [
         { key: 'kind', label: 'Against', kind: 'select', options: opts(['trainer', 'A trainer'], ['wild', 'A wild creature']) },
         { key: 'trainer', label: 'Trainer', kind: 'record', collection: CREATURE_COLLECTIONS.trainers, visibleWhen: { key: 'kind', in: ['trainer'] }, help: 'Empty: the Trainer Team component of the character that runs this event.' },
-        { key: 'species', label: 'Species', kind: 'record', collection: CREATURE_COLLECTIONS.species, required: true, visibleWhen: { key: 'kind', in: ['wild'] } },
-        { key: 'level', label: 'Level', ...LEVEL, visibleWhen: { key: 'kind', in: ['wild'] } },
-        { key: 'canLose', label: 'Game goes on when lost', kind: 'boolean', help: 'Off: losing sends the player back to the last healing spot. On: the event takes its Lost path.' },
+        { key: 'species', label: 'Species', kind: 'record', collection: CREATURE_COLLECTIONS.species, visibleWhen: { key: 'kind', in: ['wild'] }, help: 'Empty: the wild creature of the encounter that started this event (On Wild Encounter).' },
+        { key: 'level', label: 'Level', ...LEVEL, visibleWhen: { key: 'kind', in: ['wild'] }, help: 'With an empty species, the level of the encounter.' },
+        { key: 'sayDefeat', label: 'Say the defeat text', kind: 'boolean', visibleWhen: { key: 'kind', in: ['trainer'] }, help: 'Won: the trainer says its "Says when beaten" text (from the database) before the Won path.' },
+        { key: 'canLose', label: 'Game goes on when lost', kind: 'boolean', help: 'Off: losing heals the party and takes the player back to the last Heal Party spot (the event ends). On: the event takes its Lost path.' },
       ],
-      defaultParams: { kind: 'trainer', trainer: '', species: '', level: 5, canLose: false },
+      defaultParams: { kind: 'trainer', trainer: '', species: '', level: 5, sayDefeat: true, canLose: false },
       branches: [
         { id: 'won', label: 'Won' },
         { id: 'lost', label: 'Lost' },
       ],
       yields: true,
-      status: 'planned',
+      status: 'implemented',
       summarize: (p, ctx) =>
         p.kind === 'wild'
-          ? `Battle wild ${recordLabel(ctx, CREATURE_COLLECTIONS.species, p.species)} Lv.${num(p.level, 5)}`
-          : `Battle trainer ${recordLabel(ctx, CREATURE_COLLECTIONS.trainers, p.trainer)}`,
+          ? str(p.species)
+            ? `Battle wild ${recordLabel(ctx, CREATURE_COLLECTIONS.species, p.species)} Lv.${num(p.level, 5)}`
+            : 'Battle the wild creature of the encounter'
+          : str(p.trainer)
+            ? `Battle trainer ${recordLabel(ctx, CREATURE_COLLECTIONS.trainers, p.trainer)}`
+            : 'Battle this trainer (its Trainer Team)',
     },
   ],
 

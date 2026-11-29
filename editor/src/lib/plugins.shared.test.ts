@@ -195,9 +195,9 @@ describe('plugin commands and conditions in validation', () => {
     expect(props.states[0].conditions).toEqual([{ kind: 'farming.ripe', crop: 'corn' }, { kind: 'creatures.partyHas', count: 1 }])
   })
 
-  it('the creatures manifest keeps its start battle planned with Won / Lost paths', () => {
+  it('the creatures manifest has Start Battle implemented with Won / Lost paths', () => {
     const battle = creaturesManifest.commands?.find((c) => c.type === 'creatures.startBattle')
-    expect(battle?.status).toBe('planned')
+    expect(battle?.status).toBe('implemented')
     expect(battle?.branches?.map((b) => b.id)).toEqual(['won', 'lost'])
   })
 })

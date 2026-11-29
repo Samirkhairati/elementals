@@ -39,4 +39,12 @@ export interface CreaturesHooks {
   'creatures.giveLevel': { input: { species: string; level: number }; output: number | undefined };
   /** A creature was given: it went to the party or (full) to storage. Every script that has it hears it. */
   'creatures.creatureGiven': { input: { creature: CreatureInfo; to: 'party' | 'storage' }; output: void };
+  /**
+   * A battle is about to start (Start Battle): return 'won' or 'lost' to decide it without the battle scene, or nothing to
+   * play it. Only the script picked in the plugin's Battle rule setting is asked when one is picked.
+   */
+  'creatures.battle': {
+    input: { kind: 'trainer' | 'wild'; trainer: string; foes: Array<{ species: string; level: number }>; party: CreatureInfo[] };
+    output: 'won' | 'lost' | undefined;
+  };
 }

@@ -113,7 +113,11 @@ export interface PluginRunOptions {
 
 /** Runs a Phaser scene a plugin added (a battle, a menu) on top of the map. */
 export interface PluginScenes {
-  /** Adds a scene class under `key` (once; later calls are ignored). Use keys of your own: `<pluginId>:<name>`. */
+  /**
+   * Adds a scene class under `key` (once; later calls are ignored). Use keys of your own: `<pluginId>:<name>`. Or a
+   * `{ load }` that imports the class the first time the scene runs (`{ load: () => import("./BattleScene").then((m) =>
+   * m.BattleScene) }`), so Phaser code stays out of the plugin's module (tests run it without Phaser).
+   */
   add(key: string, scene: unknown): void;
   /**
    * Starts the scene over the paused map and resolves with what it passes to `data.finish(result)` (input is locked

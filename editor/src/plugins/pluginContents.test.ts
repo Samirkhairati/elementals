@@ -13,7 +13,7 @@ describe('pluginContents', () => {
     expect(byLabel['Map layers']).toBeUndefined()
   })
 
-  it('counts planned commands and lists hooks, components and layers (Creatures)', () => {
+  it('lists hooks, components and layers (Creatures)', () => {
     const rows = pluginContents(findManifest(INSTALLED_PLUGINS, 'creatures')!)
     const labels = rows.map((r) => r.label)
     expect(labels).toEqual(expect.arrayContaining(['Event commands', 'Conditions', 'Map layers', 'Components', 'Script hooks']))

@@ -64,7 +64,7 @@ describe('Plugins page', () => {
     renderPage(<PluginsPage />)
     const card = await screen.findByTestId('plugin-creatures')
     expect(within(card).getByText(/Give Creature, Heal Party, Start Battle/)).toBeInTheDocument()
-    expect(within(card).getByText(/1 planned/)).toBeInTheDocument()
+    expect(within(card).queryByText(/planned/)).toBeNull()
     expect(within(card).getByRole('link', { name: 'Species' })).toBeInTheDocument()
     const toggle = within(card).getByRole('switch', { name: 'Use the Creatures plugin' })
     expect(toggle).toHaveAttribute('aria-checked', 'true')

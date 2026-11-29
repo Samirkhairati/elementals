@@ -705,6 +705,7 @@ The hooks of the Creatures plugin, by id: what a script's hook gets and returns.
 |---|---|
 | `'creatures.giveLevel': { input: { species: string; level: number }; output: number \| undefined }` | The level a creature is given at (Give Creature, `give`): return a level, or nothing to keep `level`. Only the script picked in the plugin's Level rule setting is asked when one is picked. |
 | `'creatures.creatureGiven': { input: { creature: CreatureInfo; to: 'party' \| 'storage' }; output: void }` | A creature was given: it went to the party or (full) to storage. Every script that has it hears it. |
+| `'creatures.battle': { input: { kind: 'trainer' \| 'wild'; trainer: string; foes: Array<{ species: string; level: number }>; party: CreatureInfo[] }; output: 'won' \| 'lost' \| undefined; }` | A battle is about to start (Start Battle): return 'won' or 'lost' to decide it without the battle scene, or nothing to play it. Only the script picked in the plugin's Battle rule setting is asked when one is picked. |
 
 ## Plugin: Ambience
 

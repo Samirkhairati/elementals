@@ -31,7 +31,7 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   // the event nodes ("When ...", shared/engine/eventNodes.ts): the entries of a state's graph
   onInteract: 'implemented', onEnter: 'implemented', onExit: 'implemented', whileInside: 'implemented', onNear: 'implemented', onBump: 'implemented', onTimer: 'implemented', onInput: 'implemented', onAnimation: 'implemented', onGameState: 'implemented', onActivated: 'implemented', onMapEnter: 'implemented', onMapLeave: 'implemented', onSignal: 'implemented', onSpotted: 'implemented', onAreaEntered: 'implemented', onAreaExited: 'implemented', onTerrain: 'implemented',
   // the Creatures plugin (shared/plugins/creatures/manifest.ts)
-  'creatures.giveCreature': 'implemented', 'creatures.healParty': 'implemented', 'creatures.startBattle': 'planned',
+  'creatures.giveCreature': 'implemented', 'creatures.healParty': 'implemented', 'creatures.startBattle': 'implemented',
   'ambience.onNightfall': 'implemented', 'ambience.onDaybreak': 'implemented', 'ambience.setNight': 'implemented',
 }
 const DOC_CATEGORY: Record<string, string> = {

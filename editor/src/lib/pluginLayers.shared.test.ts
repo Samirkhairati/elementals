@@ -88,6 +88,6 @@ describe('plugin prefabs', () => {
     const [challenge] = c.Event.states
     expect(entryNodes(challenge.graph).map((n: any) => n.type)).toEqual(['onInteract', 'onSpotted'])
     const types = c.Event.states.flatMap((s: any) => commandNodes(s.graph).map((n: any) => n.type))
-    expect(types).toEqual(['emote', 'approach', 'showText', 'creatures.startBattle', 'setVar', 'showText'])
+    expect(types).toEqual(['emote', 'approach', 'showText', 'creatures.startBattle', 'showText', 'setVar', 'showText'])
   })
 })

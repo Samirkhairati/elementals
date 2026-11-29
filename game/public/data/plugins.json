@@ -8,7 +8,8 @@
         "partySize": 12,
         "levelCap": 100,
         "wildEncounters": true,
-        "levelRule": ""
+        "levelRule": "",
+        "battleRule": ""
       },
       "collections": {
         "elements": [],
