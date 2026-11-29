@@ -82,6 +82,7 @@ import {
 } from '../../../../../shared/sceneTree'
 import { nodeInfoOf } from '../../../../../shared/nodeTypes'
 import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
+import { pluginNodeTypes } from '../../../../../shared/plugins/pluginNodes'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { entityView, sceneIndex, type SceneIndex } from '@/lib/sceneIndex'
 import { SCENE_ROOT_ID, canDrop, countWithin, topLevelIds, type DropWhere, type NewNodeType } from '@/lib/sceneOps'
@@ -169,7 +170,7 @@ export function NodeTypeIcon({ type, kind, className }: { type: SceneNodeType; k
   return <Icon className={className} style={{ color: info.accent }} />
 }
 
-const kindOf = (node: SceneNode) => (node.type === 'pluginLayer' ? node.kind : undefined)
+const kindOf = (node: SceneNode) => (node.type === 'pluginLayer' || node.type === 'pluginNode' ? node.kind : undefined)
 
 function NodeIcon({ node }: { node: SceneNode }) {
   return <NodeTypeIcon type={node.type} kind={kindOf(node)} />
@@ -553,7 +554,10 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
   const bindings = useBindings()
   const prefabs = useSceneLibrary().prefabs
   // The map layers of the plugins switched on (Encounters of Creatures...), offered in place of the generic plugin layer.
-  const pluginLayers = pluginLayerTypes(enabledManifests(usePluginProject().project))
+  const pluginProject = usePluginProject().project
+  const pluginLayers = pluginLayerTypes(enabledManifests(pluginProject))
+  // The node types of the plugins switched on (Fireflies of Ambience...), offered in place of the generic plugin node.
+  const pluginNodes = pluginNodeTypes(enabledManifests(pluginProject))
   // A scene document has no map cells: the map-only nodes are not offered in it.
   const isScene = useEditorSelector(selectIsScene)
   const types = childTypesOf(parentPath).filter((t) => !NOT_OFFERED.includes(t) && !(isScene && isMapOnlyType(t)))
@@ -578,6 +582,14 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
                     </ContextMenuItem>
                   )
                 })
+              }
+              if (type === 'pluginNode') {
+                return pluginNodes.map((def) => (
+                  <ContextMenuItem key={def.kind} title={`${def.description} (${def.plugin} plugin)`} onClick={() => onPick(type, def.kind)} data-testid={`add-node-${def.kind}`}>
+                    <NodeTypeIcon type={type} kind={def.kind} />
+                    {def.label}
+                  </ContextMenuItem>
+                ))
               }
               const info = NODE_TYPES[type]
               const free = canHold(parentPath, type, nodes)

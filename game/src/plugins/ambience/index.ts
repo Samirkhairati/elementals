@@ -1,11 +1,12 @@
 // The game side of the Ambience plugin (manifest: shared/plugins/ambience/manifest.ts): day and night, the scripts it ships
 // (`ambience:daycycle`, run as the autoload `ambience.daycycle`, and `ambience:lantern`), its event nodes On Nightfall / On
-// Daybreak, the Is night condition, the Set Night command and the Skittish controller. See docs/plugins.md "Ambience".
+// Daybreak, the Is night condition, the Set Night command, the Skittish controller and the Fireflies node type. See docs/plugins.md "Ambience".
 import { AMBIENCE, AMBIENCE_EVENTS } from "@shared/plugins/ambience/manifest.ts";
 import type { AmbienceScriptApi } from "@shared/plugins/ambience/scriptApi.ts";
 import { AMBIENCE_SCRIPTS } from "@shared/plugins/ambience/scripts.ts";
 import type { GamePlugin } from "../types";
 import { SkittishComponent, SkittishSystem } from "./skittish";
+import { makeFireflies } from "./fireflies";
 
 /** What other plugins get with `ctx.use("ambience.time")`. */
 export interface AmbienceTimeApi {
@@ -45,6 +46,9 @@ export const ambienceGamePlugin: GamePlugin = {
     return {
       controllers: {
         "ambience.skittish": (props) => [new SkittishComponent(props)],
+      },
+      nodes: {
+        "ambience.fireflies": (node) => makeFireflies(node, ctx.world, (nightOnly) => !nightOnly || night),
       },
       systems: [new SkittishSystem((col, row, mover) => ctx.walkable(col, row, mover))],
       commands: {

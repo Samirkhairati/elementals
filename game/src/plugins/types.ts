@@ -1,5 +1,5 @@
 import type { PluginCondition } from "@shared/engine/index.ts";
-import type { PluginManifest, PluginRecord, PluginSettingValue } from "@shared/plugins/index.ts";
+import type { ExportedPluginNode, PluginManifest, PluginRecord, PluginSettingValue } from "@shared/plugins/index.ts";
 import type { PluginHooks } from "@shared/plugins/scriptApis.ts";
 import type { ScriptDef } from "@shared/script/index.ts";
 import type { World } from "@/ecs/World";
@@ -48,6 +48,13 @@ export interface GamePluginInstance {
    * with the stored `controllerProps` over them). The entity has its grid movement already.
    */
   controllers?: Record<string, PluginControllerExpander>;
+  /**
+   * Makes one of the plugin's node types (`<pluginId>.<name>`, a `pluginNode` of the map, see shared/plugins/pluginNodes.ts)
+   * after a map loaded: it gets the node as exported (map pixels, values with the defaults) and returns what to update each
+   * frame and to take down when the next map loads or the game stops (a function = its destroy). Not called while the plugin
+   * is off.
+   */
+  nodes?: Record<string, PluginNodeMaker>;
   /** ECS systems added to the world (ordered by `priority` with the engine's). */
   systems?: System[];
   /** A map was loaded and its entities placed; `raw` is the exported map JSON (read it with world/tiledRaw.ts). */
@@ -65,6 +72,34 @@ export interface GamePluginInstance {
   load?(state: unknown): void;
   destroy?(): void;
 }
+
+/** What a plugin may draw with (a Phaser Graphics object in the game; the methods a plugin node needs). */
+export interface PluginGraphics {
+  clear(): unknown;
+  fillStyle(color: number, alpha?: number): unknown;
+  fillCircle(x: number, y: number, radius: number): unknown;
+  setDepth(depth: number): unknown;
+  setVisible(visible: boolean): unknown;
+  destroy(): void;
+}
+
+/** What a plugin node's maker gets. */
+export interface PluginNodeContext {
+  /** The node as the export wrote it (`pluginNodes` of the map). */
+  readonly node: ExportedPluginNode;
+  /** The entity it sits in (it travels with it: read its Transform), when it does and that entity exists. */
+  readonly parent: Entity | null;
+  /** A new Graphics object to draw with (taken down with the node by the host); null where the game draws nothing (tests). */
+  graphics(): PluginGraphics | null;
+}
+
+/** A plugin node while its map is loaded. */
+export interface PluginNodeInstance {
+  update?(delta: number): void;
+  destroy?(): void;
+}
+
+export type PluginNodeMaker = (ctx: PluginNodeContext) => PluginNodeInstance | (() => void) | void;
 
 /** How `ctx.run` runs a command. */
 export interface PluginRunOptions {

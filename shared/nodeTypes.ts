@@ -11,6 +11,7 @@
 import type { FieldDef } from './engine/types.ts'
 import type { SceneNodeType } from './sceneTree.ts'
 import { pluginLayerType } from './plugins/layers.ts'
+import { pluginNodeType } from './plugins/pluginNodes.ts'
 
 /** Where a type is offered in the Add Node menu. */
 export type NodeCategory = 'scene' | 'drawing' | 'collision' | 'entity' | 'component'
@@ -100,6 +101,7 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   tile: info('tile', 'TileMap', 'Tiles painted from a tileset', 'grid-2x2', '#cbd5e1', true, 'drawing', true, true, LAYER_Z),
   terrain: info('terrain', 'Terrain', 'Water, ice and other ground kinds the game reads (one per map)', 'droplet', '#60a5fa', false, 'drawing', true, false, LAYER_Z),
   pluginLayer: info('pluginLayer', 'Plugin layer', 'A map layer a plugin reads: painted tiles (one of each kind per map)', 'puzzle', '#a3a3a3', false, 'drawing', true, false, LAYER_Z),
+  pluginNode: info('pluginNode', 'Plugin node', 'A node of a type a plugin adds: a box on the map with settings of its own', 'puzzle', '#a3a3a3', false, 'scene'),
   objects: info('objects', 'Objects Layer', 'Kept for old maps', 'box', '#fbbf24', false, 'drawing', true, false, LAYER_Z),
   picture: info('picture', 'Sprite', 'A picture or the first frame of a sprite, placed anywhere', 'image', '#a78bfa', true, 'drawing', true, true, SPRITE_PROPS),
   look: info('look', 'Look', 'Colour grading and drop shadow of its parent (and of what is inside a Node)', 'palette', '#f472b6', false, 'drawing'),
@@ -131,6 +133,23 @@ export function pluginLayerInfo(kind: string): NodeTypeInfo {
   return hit
 }
 
-/** What a node is as the editor lists it (a plugin layer by its kind). */
+const pluginNodeInfos = new Map<string, NodeTypeInfo>()
+
+/** The info of a plugin's node type (`ambience.fireflies`): its plugin's label, icon and colour; the generic entry when none is installed. */
+export function pluginNodeInfo(kind: string): NodeTypeInfo {
+  let hit = pluginNodeInfos.get(kind)
+  if (!hit) {
+    const def = pluginNodeType(kind)
+    hit = def ? { ...NODE_TYPES.pluginNode, label: def.label, description: def.description, icon: def.icon, accent: def.accent } : NODE_TYPES.pluginNode
+    pluginNodeInfos.set(kind, hit)
+  }
+  return hit
+}
+
+/** What a node is as the editor lists it (a plugin layer or node by its kind). */
 export const nodeInfoOf = (node: { type: SceneNodeType; kind?: string }): NodeTypeInfo =>
-  node.type === 'pluginLayer' && typeof node.kind === 'string' ? pluginLayerInfo(node.kind) : NODE_TYPES[node.type]
+  node.type === 'pluginLayer' && typeof node.kind === 'string'
+    ? pluginLayerInfo(node.kind)
+    : node.type === 'pluginNode' && typeof node.kind === 'string'
+      ? pluginNodeInfo(node.kind)
+      : NODE_TYPES[node.type]

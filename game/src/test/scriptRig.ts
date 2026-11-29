@@ -19,6 +19,7 @@ import type { AutoloadEntry } from "@/scripting/data";
 import type { GamePack } from "@shared/script/packs.ts";
 import { INSTALLED_PLUGINS, buildPluginBundle } from "@shared/plugins/index.ts";
 import { PluginHost } from "@/plugins/PluginHost";
+import type { PluginGraphics } from "@/plugins/types";
 import { GAME_PLUGINS } from "@/plugins/installed";
 
 export interface ScriptRigOptions {
@@ -42,6 +43,38 @@ export interface ScriptRigOptions {
   timings?: ScriptTimings;
   /** Runs the installed plugins (`project` = plugins.json, `records` = their collections by key), connected to the scripts. */
   plugins?: { project: unknown; records?: Record<string, unknown> };
+}
+
+/** A Graphics stand-in for plugin nodes: records what was drawn since the last `clear`. */
+export class FakeGraphics implements PluginGraphics {
+  public circles: Array<{ x: number; y: number; r: number; color: number; alpha: number }> = [];
+  public depth = 0;
+  public visible = true;
+  public destroyed = false;
+  private fill = { color: 0, alpha: 1 };
+  clear() {
+    this.circles = [];
+    return this;
+  }
+  fillStyle(color: number, alpha = 1) {
+    this.fill = { color, alpha };
+    return this;
+  }
+  fillCircle(x: number, y: number, r: number) {
+    this.circles.push({ x, y, r, ...this.fill });
+    return this;
+  }
+  setDepth(depth: number) {
+    this.depth = depth;
+    return this;
+  }
+  setVisible(visible: boolean) {
+    this.visible = visible;
+    return this;
+  }
+  destroy() {
+    this.destroyed = true;
+  }
 }
 
 export function makeScriptRig(options: ScriptRigOptions = {}) {
@@ -78,9 +111,14 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
   const logs = options.logs ?? new ScriptLogs();
   if (!options.logs) logs.out = () => {};
   let plugins: PluginHost | null = null;
+  const graphics: FakeGraphics[] = [];
   if (options.plugins) {
     plugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: buildPluginBundle(options.plugins.project, options.plugins.records ?? {}, INSTALLED_PLUGINS), warn: (m) => rig.warnings.push(m) });
-    plugins.activate({ world: rig.world, runtime: rig.runtime, triggers, spatial, bus: { on: () => () => {}, emit: () => {} }, scenes: { add: () => {}, run: () => Promise.resolve(undefined) } });
+    plugins.activate({ world: rig.world, runtime: rig.runtime, triggers, spatial, bus: { on: () => () => {}, emit: () => {} }, scenes: { add: () => {}, run: () => Promise.resolve(undefined) }, graphics: () => {
+      const g = new FakeGraphics();
+      graphics.push(g);
+      return g;
+    } });
   }
   const host = new ScriptHost({
     world: rig.world,
@@ -109,12 +147,15 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
     host,
     /** The plugin host (with `plugins`). */
     plugins,
+    /** The Graphics the plugins' nodes drew with. */
+    graphics,
     spatial,
     triggers,
     /** Runs `n` frames of `ms` (the world updates, promises settle). */
     async frames(n = 1, ms = 16) {
       for (let i = 0; i < n; i++) {
         rig.world.update(ms);
+        plugins?.update(ms);
         rig.camera.update(ms);
         await flush();
       }

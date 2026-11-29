@@ -178,14 +178,14 @@ describe('canHold', () => {
   const holds = (path: SceneNode[]) => types.filter((t) => canHold(path, t))
 
   it('lets the root hold the scene nodes, but no Sprite (a sprite sits in a Node)', () => {
-    expect(holds([]).sort()).toEqual(['collision', 'entity', 'group', 'instance', 'objects', 'pluginLayer', 'terrain', 'tile'])
+    expect(holds([]).sort()).toEqual(['collision', 'entity', 'group', 'instance', 'objects', 'pluginLayer', 'pluginNode', 'terrain', 'tile'])
   })
 
   it('lets a Node hold the scene nodes, Sprites, a Look and the shaped components, at any depth', () => {
     // Movement, Sight, Event and y-sort are not nodes any more (schema 12): they are fields of the Node
     // `plugin`: a plugin's node type (which kinds a parent may hold is the plugin's to say).
     const components = ['animatedSprite', 'area', 'body']
-    const branch = ['collision', 'entity', 'group', 'instance', 'look', 'objects', 'picture', 'pluginLayer', 'terrain', 'tile', ...components].sort()
+    const branch = ['collision', 'entity', 'group', 'instance', 'look', 'objects', 'picture', 'pluginLayer', 'pluginNode', 'terrain', 'tile', ...components].sort()
     expect(holds([group('g')]).sort()).toEqual(branch)
     expect(holds([group('outer'), image('i'), group('g'), group('h')]).sort()).toEqual(branch)
   })

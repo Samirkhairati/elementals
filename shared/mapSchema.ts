@@ -10,6 +10,7 @@ import { validateEntity } from './engine/validate.ts'
 import { isRecord } from './engine/util.ts'
 import { isPluginComponent, pluginComponentType } from './plugins/components.ts'
 import { pluginLayerType } from './plugins/layers.ts'
+import { pluginNodeType } from './plugins/pluginNodes.ts'
 import { minPoints } from './collisionShapes.ts'
 import { NODE_TYPES, canHold } from './sceneTree.ts'
 import type { EntityNode, SceneNode, SceneNodeType } from './sceneTree.ts'
@@ -417,6 +418,12 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
           if (n === 2) warnings.push(`more than one "${node.kind}" layer; a map has one`)
           if (!pluginLayerType(node.kind)) warnings.push(`${label}: no installed plugin defines the map layer "${node.kind}"; it is exported as a plain tile layer the plugin never reads`)
         }
+      }
+      if (type === 'pluginNode') {
+        if (typeof node.kind !== 'string' || !isPluginComponent(node.kind)) errors.push(`${label}: kind must be a plugin node type ("<plugin>.<name>")`)
+        else if (!pluginNodeType(node.kind)) warnings.push(`${label}: no installed plugin defines the node type "${node.kind}"; it is left out of the export`)
+        for (const k of ['x', 'y', 'width', 'height'] as const) if (!isFiniteNumber(node[k])) errors.push(`${label}: ${k} must be a finite number`)
+        if (node.props !== undefined && !isRecord(node.props)) errors.push(`${label}: props must be an object`)
       }
       if (!canHold(path, type, undefined, node.id as string)) {
         const parent = path[path.length - 1]

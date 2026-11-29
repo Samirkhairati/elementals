@@ -10,6 +10,8 @@ import { EventComponent } from "@/ecs/components/EventComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { Direction } from "@/utils/Direction";
 import { SkittishComponent, fleeDirections } from "./skittish";
+import { FireflySwarm, hashSeed } from "./fireflies";
+import { pluginNodesOf } from "@/plugins/PluginHost";
 
 const MOODS = { version: 1, records: [{ id: "crickets", name: "Crickets", time: "night", text: "The crickets start up.", color: "#fde047" }, { id: "birds", name: "Birds", time: "day", text: "Birds sing.", color: "#ffffff" }] };
 const ambience = (settings: Record<string, unknown> = {}, enabled = ["ambience"]) => ({ project: { version: 1, enabled, settings: { ambience: settings } }, records: { "ambience.moods": MOODS } });
@@ -153,5 +155,72 @@ describe("the Skittish controller (a plugin's movement controller)", () => {
     expect(fleeDirections(5, 2, 5, 5)[0]).toBe(Direction.UP);
     expect(fleeDirections(7, 6, 5, 5).slice(0, 2)).toEqual([Direction.RIGHT, Direction.DOWN]);
     expect(fleeDirections(7, 5, 5, 5)).not.toContain(Direction.LEFT);
+  });
+});
+
+describe("plugin node types (Fireflies)", () => {
+  const fireflies = (over: Record<string, unknown> = {}) => ({ id: "ff1", name: "Fireflies", kind: "ambience.fireflies", plugin: "ambience", x: 160, y: 160, width: 128, height: 96, props: { count: 6, color: "#ff0000", speed: 30, nightOnly: true }, visible: true, ...over });
+
+  it("the plugin's nodes hook makes each node of the map and takes it down with the next map", async () => {
+    rig = makeScriptRig({ plugins: ambience({ startAtNight: true }) });
+    rig.plugins!.onMapLoaded("grove", { pluginNodes: [fireflies(), fireflies({ id: "ff2", kind: "ambience.nothing" }), { id: "bad" }] });
+    expect(rig.plugins!.nodeCount).toBe(1);
+    await rig.frames(3);
+    const g = rig.graphics[0];
+    expect(g.visible).toBe(true);
+    // a glow and a core per fly, all in the box (left 96..224, top 64..160), in its colour
+    expect(g.circles).toHaveLength(12);
+    for (const c of g.circles) {
+      expect(c.color).toBe(0xff0000);
+      expect(c.x).toBeGreaterThanOrEqual(96);
+      expect(c.x).toBeLessThanOrEqual(224);
+      expect(c.y).toBeGreaterThanOrEqual(64);
+      expect(c.y).toBeLessThanOrEqual(160);
+    }
+    rig.plugins!.onMapLoaded("other", {});
+    expect(rig.plugins!.nodeCount).toBe(0);
+    expect(g.destroyed).toBe(true);
+  });
+
+  it("a night-only swarm hides by day; one inside an entity travels with it", async () => {
+    rig = makeScriptRig({ plugins: ambience({ startAtNight: false }) });
+    const cart = rig.add({ id: "cart", col: 4, row: 4, collider: false });
+    rig.plugins!.onMapLoaded("grove", { pluginNodes: [fireflies({ parent: "cart" })] });
+    await rig.frames(1);
+    const g = rig.graphics[0];
+    expect(g.visible).toBe(false);
+    time().setNight(true);
+    rig.world.getComponent(cart, TransformComponent)!.x += 320;
+    await rig.frames(1);
+    expect(g.visible).toBe(true);
+    for (const c of g.circles) expect(c.x).toBeGreaterThanOrEqual(96 + 320);
+  });
+
+  it("nothing is made for an off plugin", () => {
+    rig = makeScriptRig({ plugins: ambience({}, []) });
+    rig.plugins!.onMapLoaded("grove", { pluginNodes: [fireflies()] });
+    expect(rig.plugins!.nodeCount).toBe(0);
+  });
+
+  it("the swarm model is seeded and stays in its box", () => {
+    const a = new FireflySwarm({ count: 20, width: 64, height: 32, speed: 200, seed: hashSeed("x") });
+    const b = new FireflySwarm({ count: 20, width: 64, height: 32, speed: 200, seed: hashSeed("x") });
+    for (let i = 0; i < 200; i++) {
+      a.step(50);
+      b.step(50);
+    }
+    expect(a.flies).toEqual(b.flies);
+    for (const f of a.flies) {
+      expect(f.x).toBeGreaterThanOrEqual(0);
+      expect(f.x).toBeLessThanOrEqual(64);
+      expect(f.y).toBeGreaterThanOrEqual(0);
+      expect(f.y).toBeLessThanOrEqual(32);
+      expect(FireflySwarm.glow(f)).toBeGreaterThanOrEqual(0.15);
+    }
+  });
+
+  it("pluginNodesOf keeps only well-formed nodes", () => {
+    expect(pluginNodesOf({ pluginNodes: [fireflies({ props: null, visible: undefined }), { id: "x", kind: "a.b", plugin: "a", x: "1", y: 0, width: 1, height: 1 }] })).toEqual([{ ...fireflies(), props: {}, visible: true }]);
+    expect(pluginNodesOf(null)).toEqual([]);
   });
 });

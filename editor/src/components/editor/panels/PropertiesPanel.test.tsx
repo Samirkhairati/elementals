@@ -10,6 +10,7 @@ import { createDefaultEventProps } from '../../../../../shared/engine/components
 import { signalNodesOf } from '../../../../../shared/engine/signals'
 import { vi } from 'vitest'
 import * as eventEditor from '@/lib/openEventEditor'
+import { resetPluginProjectForTests } from '@/plugins/pluginProject'
 
 // Cards start closed; most tests here look inside them (the last block checks the real default).
 beforeEach(() => openByDefaultInTests())
@@ -265,5 +266,29 @@ describe('PropertiesPanel: cards start closed', () => {
     select('e2')
     expect(screen.getByLabelText('Position X')).toBeInTheDocument()
     expect(localStorage.getItem('elementals.open.props.card.Transform')).toBe('1')
+  })
+})
+
+describe('PropertiesPanel: plugin nodes', () => {
+  const flies = (extra: Record<string, unknown> = {}) => ({ id: 'ff', type: 'pluginNode', name: 'Fireflies', kind: 'ambience.fireflies', x: 160, y: 160, width: 128, height: 96, props: {}, ...extra }) as unknown as SceneNode
+
+  it("edits its box and its plugin's fields (stored in props); its anchor is the Transform", () => {
+    const { node } = setup([flies()], 'ff')
+    const card = screen.getByTestId('plugin-node-ambience.fireflies')
+    expect(within(card).getByText(/128 × 96 px/)).toBeInTheDocument()
+    commit('Width', '64')
+    expect(node('ff').width).toBe(64)
+    const count = within(card).getByLabelText('Count')
+    fireEvent.change(count, { target: { value: '25' } })
+    fireEvent.keyDown(count, { key: 'Enter' })
+    expect(node('ff').props).toEqual({ count: 25 })
+    expect(screen.getByLabelText('Position X')).toHaveValue('160')
+  })
+
+  it('says when its plugin is off', () => {
+    resetPluginProjectForTests({ project: { version: 1, enabled: [], settings: {} } })
+    setup([flies()], 'ff')
+    expect(screen.getByTestId('plugin-off')).toHaveTextContent(/ambience plugin is off/)
+    resetPluginProjectForTests()
   })
 })

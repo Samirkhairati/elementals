@@ -11,7 +11,10 @@ import { registerPluginComponent, unregisterPluginComponent, type PluginComponen
 import { registerPluginController, unregisterPluginController, type PluginControllerExpander } from "@/ecs/pluginControllers";
 import type { Entity } from "@/ecs/Entity";
 import type { ScriptDef } from "@shared/script/index.ts";
-import type { GamePlugin, GamePluginContext, GamePluginInstance, PluginBus, PluginScenes } from "./types";
+import type { GamePlugin, GamePluginContext, GamePluginInstance, PluginBus, PluginGraphics, PluginNodeInstance, PluginScenes } from "./types";
+import { entitiesById } from "@/ecs/systems/ParentFollowSystem";
+import { isRecord } from "@shared/engine/util.ts";
+import type { ExportedPluginNode } from "@shared/plugins/index.ts";
 
 export interface PluginHostOptions {
   manifests: readonly PluginManifest[];
@@ -31,6 +34,17 @@ export interface PluginHostPorts {
   spatial?: { isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean };
   /** Starts event nodes (`fireEventNode`); none = they never start. */
   triggers?: Pick<TriggerSystem, "fire">;
+  /** A new Graphics object for a plugin node to draw with; none = plugin nodes draw nothing (tests). */
+  graphics?: () => PluginGraphics;
+}
+
+/** The `pluginNodes` of an exported map (shared/mapExport.ts), the well-formed ones. */
+export function pluginNodesOf(raw: unknown): ExportedPluginNode[] {
+  const list = isRecord(raw) && Array.isArray(raw.pluginNodes) ? raw.pluginNodes : [];
+  return list.filter(
+    (n): n is ExportedPluginNode =>
+      isRecord(n) && typeof n.id === "string" && typeof n.kind === "string" && typeof n.plugin === "string" && [n.x, n.y, n.width, n.height].every((v) => typeof v === "number" && Number.isFinite(v)),
+  ).map((n) => ({ ...n, props: isRecord(n.props) ? n.props : {}, visible: n.visible !== false }));
 }
 
 /** How the host reaches the scripts (the ScriptHost, connected once it exists). */
@@ -74,6 +88,8 @@ export class PluginHost {
   private readonly disposers: Array<() => void> = [];
   private readonly services = new Map<string, unknown>();
   private ports: PluginHostPorts | null = null;
+  /** The plugin nodes of the loaded map (made by the plugins' `nodes` hooks). */
+  private nodeInstances: Array<{ kind: string; instance: PluginNodeInstance; graphics: PluginGraphics[] }> = [];
   private scriptsPort: ScriptHooksPort | null = null;
 
   constructor(options: PluginHostOptions) {
@@ -170,11 +186,66 @@ export class PluginHost {
   }
 
   public onMapLoaded(id: string, raw: unknown): void {
+    this.makeNodes(raw);
     this.each("onMapLoaded", (a) => a.instance.onMapLoaded?.({ id, raw }));
   }
 
   public update(delta: number): void {
     this.each("update", (a) => a.instance.update?.(delta));
+    for (const n of this.nodeInstances) {
+      try {
+        n.instance.update?.(delta);
+      } catch (err) {
+        this.warnOnce(`node:${n.kind}`, `[Plugins] node "${n.kind}" failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+
+  /** How many plugin nodes of the loaded map are running (tests, the debug HUD). */
+  public get nodeCount(): number {
+    return this.nodeInstances.length;
+  }
+
+  // Takes down the last map's plugin nodes and makes the new map's with the running plugins' `nodes` hooks.
+  private makeNodes(raw: unknown): void {
+    this.dropNodes();
+    const nodes = pluginNodesOf(raw);
+    if (nodes.length === 0 || !this.ports) return;
+    const byId = entitiesById(this.ports.world);
+    for (const node of nodes) {
+      const maker = this.active.find((a) => a.id === node.plugin)?.instance.nodes?.[node.kind];
+      if (!maker) continue;
+      const graphics: PluginGraphics[] = [];
+      const ports = this.ports;
+      try {
+        const made = maker({
+          node,
+          parent: node.parent ? (byId.get(node.parent) ?? null) : null,
+          graphics: () => {
+            if (!ports.graphics) return null;
+            const g = ports.graphics();
+            graphics.push(g);
+            return g;
+          },
+        });
+        const instance: PluginNodeInstance = typeof made === "function" ? { destroy: made } : (made ?? {});
+        this.nodeInstances.push({ kind: node.kind, instance, graphics });
+      } catch (err) {
+        for (const g of graphics) g.destroy();
+        this.warn(`[Plugins] node "${node.kind}" ("${node.name}") failed to start: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+
+  private dropNodes(): void {
+    for (const n of this.nodeInstances.splice(0)) {
+      try {
+        n.instance.destroy?.();
+      } catch (err) {
+        this.warn(`[Plugins] node "${n.kind}" failed to stop: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      for (const g of n.graphics) g.destroy();
+    }
   }
 
   /** Every running plugin's saved state by id (plugins without `save` are left out). */
@@ -197,6 +268,7 @@ export class PluginHost {
   }
 
   public destroy(): void {
+    this.dropNodes();
     for (const a of [...this.active].reverse()) {
       try {
         a.instance.destroy?.();

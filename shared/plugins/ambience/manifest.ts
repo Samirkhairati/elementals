@@ -59,6 +59,25 @@ export const ambienceManifest = definePlugin({
     },
   ],
 
+  nodeTypes: [
+    {
+      kind: 'ambience.fireflies',
+      label: 'Fireflies',
+      description: 'A swarm of glowing fireflies drifting inside its box',
+      icon: 'sparkles',
+      accent: '#fde68a',
+      props: [
+        { key: 'count', label: 'Count', kind: 'number', min: 1, max: 60, step: 1, help: 'How many fireflies drift in the box.' },
+        { key: 'color', label: 'Colour', kind: 'color', help: 'The colour of their glow.' },
+        { key: 'speed', label: 'Speed', kind: 'number', min: 1, max: 200, step: 1, unit: 'px/s', help: 'How fast they drift.' },
+        { key: 'nightOnly', label: 'Only at night', kind: 'boolean', help: 'Shown only while it is night (the day cycle); else always.' },
+      ],
+      defaults: { count: 10, color: '#fde68a', speed: 18, nightOnly: true },
+      size: { width: 4, height: 3 },
+      help: 'Its box (in pixels, bottom-centred on its anchor) is where they drift; they draw above the map. Inside an entity it travels with it.',
+    },
+  ],
+
   autoloads: [{ name: 'ambience.daycycle', script: 'daycycle', description: 'Switches between day and night every half Day length and says the next mood.' }],
 
   commands: [
