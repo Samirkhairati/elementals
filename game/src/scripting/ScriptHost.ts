@@ -5,6 +5,7 @@ import {
   methodFunction,
   parseScriptNodeType,
   scriptCommandDefs,
+  scriptVarDecls,
   scriptNodeType,
   type AutoloadHandle,
   type CameraApi,
@@ -124,7 +125,7 @@ interface Tween {
 }
 
 const isThenable = (v: unknown): v is PromiseLike<unknown> => typeof v === "object" && v !== null && typeof (v as { then?: unknown }).then === "function";
-const RESERVED = new Set(["node", "props", "state", "game"]);
+const RESERVED = new Set(["node", "props", "state", "vars", "game"]);
 
 /**
  * Runs the project's scripts over the game (docs/game-runtime.md "Scripts"): one instance per entity with a Script component
@@ -368,11 +369,23 @@ export class ScriptHost {
     inst.scope = this.makeScope(inst);
     inst.state = def.state?.() ?? {};
     inst.props = this.buildProps(inst);
+    this.declareVars(inst);
     this.defineSelf(inst);
     this.instances.add(inst);
     if (entity !== null) this.byEntity.set(entity, inst);
     if (autoload) this.autoloads.set(autoload, inst);
     return inst;
+  }
+
+  /** The script's `vars` become variables of its node (under the node's own declarations of the same names). */
+  private declareVars(inst: Instance): void {
+    const decls = scriptVarDecls(inst.def);
+    if (decls.length === 0) return;
+    if (inst.entity === null) {
+      this.warnOnce(`autoload-vars:${inst.id}`, `[Script] ${inst.id}: \`vars\` are node variables, and an autoload has no node; use \`state\` (or game.vars)`);
+      return;
+    }
+    this.runtime.flags.declare(this.runtime.mapId, this.runtime.editorIdOf(inst.entity), decls, { keep: true });
   }
 
   /** `enterTree` for every new instance, then `ready` (every node of the map exists by now). */
@@ -436,6 +449,7 @@ export class ScriptHost {
       node: { get: () => (inst.entity === null ? inst.scope.detached : (inst.scope.ref(inst.entity) ?? inst.scope.detached)) },
       props: { get: () => inst.props },
       state: { get: () => inst.state, set: (value: object) => (inst.state = value) },
+      vars: { get: () => (inst.self as { node: NodeRef }).node.vars },
       game: { value: inst.scope.game },
     });
     this.bindMethods(inst);
@@ -490,6 +504,7 @@ export class ScriptHost {
   /** New code for a live instance: its `state` stays (fields the new code adds start at their initial value). */
   private swap(inst: Instance, def: ScriptDef): void {
     inst.def = def;
+    this.declareVars(inst);
     inst.state = { ...(def.state?.() ?? {}), ...inst.state };
     inst.props = this.buildProps(inst);
     this.bindMethods(inst);

@@ -21,6 +21,8 @@ import type {
   SignalDataKind,
   SignalMeta,
   TileRef,
+  VarDefs,
+  ScriptVarMeta,
 } from './types.ts';
 import type { Facing } from '../engine/types.ts';
 
@@ -31,10 +33,24 @@ const FACINGS: readonly Facing[] = ['down', 'up', 'left', 'right'];
  * commands, conditions, events })`. Inside the lifecycle functions, `methods`, `commands` and `conditions`, `this` is
  * the instance (`this.node`, `this.props`, `this.state`, `this.game`, and the methods).
  */
-export function defineScript<P extends PropDefs = PropDefs, S extends object = Record<string, never>, M extends ScriptMethods = ScriptMethods>(
-  def: ScriptDef<P, S, M> & ThisType<ScriptThis<P, S> & BoundMethods<M>>,
-): ScriptDef<P, S, M> {
-  return { ...def, kind: 'script' } as ScriptDef<P, S, M>;
+export function defineScript<P extends PropDefs = PropDefs, S extends object = Record<string, never>, M extends ScriptMethods = ScriptMethods, V extends VarDefs = Record<string, never>>(
+  def: ScriptDef<P, S, M, V> & ThisType<ScriptThis<P, S, V> & BoundMethods<M>>,
+): ScriptDef<P, S, M, V> {
+  return { ...def, kind: 'script' } as ScriptDef<P, S, M, V>;
+}
+
+const VAR_KINDS: Readonly<Record<string, 'bool' | 'number' | 'text'>> = { bool: 'bool', number: 'number', text: 'text' };
+
+/** The node variables a script declares, as declarations (other kinds of field are not variables and are left out). */
+export function scriptVarDecls(def: ScriptDef): ScriptVarMeta[] {
+  const out: ScriptVarMeta[] = [];
+  for (const [name, v] of Object.entries(def.vars ?? {})) {
+    const type = VAR_KINDS[v?.kind];
+    if (!type || !name.trim()) continue;
+    const initial = type === 'bool' ? v.default === true : type === 'number' ? (typeof v.default === 'number' && Number.isFinite(v.default) ? v.default : 0) : typeof v.default === 'string' ? v.default : '';
+    out.push({ name: name.trim(), type, initial, ...(v.info ? { info: v.info } : {}) });
+  }
+  return out;
 }
 
 /** Declares a resource table (see `ResourceDef`): a collection with a schema, edited like a Database table. */
@@ -262,6 +278,7 @@ export function scriptMetadata(def: ScriptDef): ScriptMeta {
     resources: (def.resources ?? []).map((r) => ({ ...r })),
     processAlways: def.processAlways === true,
     hooks: Object.keys(def.hooks ?? {}).filter((k) => typeof (def.hooks as Record<string, unknown>)[k] === 'function'),
+    vars: scriptVarDecls(def),
   };
 }
 
@@ -269,7 +286,7 @@ export function scriptMetadata(def: ScriptDef): ScriptMeta {
 export function moduleMetadata(mod: Record<string, unknown>): ScriptMeta {
   const base: ScriptMeta = isScriptDef(mod.default)
     ? scriptMetadata(mod.default)
-    : { script: false, props: [], signals: [], signalData: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false, hooks: [] };
+    : { script: false, props: [], signals: [], signalData: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false, hooks: [], vars: [] };
   const seen = new Set(base.resources.map((r) => r.id));
   for (const [key, value] of Object.entries(mod)) {
     if (key === 'default' || !isResourceDef(value) || seen.has(value.id)) continue;

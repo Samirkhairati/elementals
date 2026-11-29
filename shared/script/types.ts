@@ -61,6 +61,17 @@ export type PropValues<P extends PropDefs> = {
   readonly [K in keyof P]: P[K] extends PropDef<infer V, infer Kind> ? (Kind extends 'node' ? NodeRef | null : V) : never;
 };
 
+/**
+ * The variables a script declares on its node (`vars: { visits: prop.number(0), open: prop.bool(false) }`): on / off, a number
+ * or a text. They are node variables like the ones of the Properties panel: graphs read and set them (Variable conditions, Set
+ * Variable), the editor's pickers list them, saved games keep them. A variable the node declares itself keeps its own initial value.
+ * Node scripts only (an autoload has no node).
+ */
+export type VarDefs = Record<string, PropDef<boolean, 'bool'> | PropDef<number, 'number'> | PropDef<string, 'text'>>;
+
+/** `this.vars`: the node's variables, the declared ones with their types (any other by name, as `node.vars`). */
+export type VarValues<V extends VarDefs> = string extends keyof V ? VarsApi : { -readonly [K in keyof V]: V[K] extends PropDef<infer T> ? T : never } & VarsApi;
+
 // ── NodeRef and the game API (implemented by the game, game/src/scripting) ──────────────────────
 
 export interface MoveOutcome {
@@ -308,13 +319,15 @@ export interface GameApi {
 // ── the script ──────────────────────────────────────────────────────────────────────────────────
 
 /** `this` inside a lifecycle method, a method, a command, a condition. */
-export interface ScriptThis<P extends PropDefs = PropDefs, S extends object = Record<string, never>> {
+export interface ScriptThis<P extends PropDefs = PropDefs, S extends object = Record<string, never>, V extends VarDefs = VarDefs> {
   /** The node the script is attached to (a stand-in without a place for an autoload). */
   readonly node: NodeRef;
   /** The exported properties with the node's values. */
   readonly props: PropValues<P>;
   /** The script's own storage (what `state()` returned); it survives a hot reload. */
   state: S;
+  /** The node's variables (`vars` of the script typed); saved with the game, seen by graphs. */
+  readonly vars: VarValues<V>;
   readonly game: GameApi;
 }
 
@@ -404,9 +417,11 @@ export interface ResourceDef {
 
 export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?: Record<string, unknown> };
 
-export interface ScriptDef<P extends PropDefs = PropDefs, S extends object = object, M extends ScriptMethods = ScriptMethods> {
+export interface ScriptDef<P extends PropDefs = PropDefs, S extends object = object, M extends ScriptMethods = ScriptMethods, V extends VarDefs = VarDefs> {
   readonly kind?: 'script';
   props?: P;
+  /** Variables of the node (see VarDefs), read and written as `this.vars.<name>`. */
+  vars?: V;
   /**
    * The signals this script sends (shown in the editor's Signals card): names, or names with what each carries
    * (`{ arrived: { floor: 'number' } }`, read by listeners as `data.floor`).
@@ -502,4 +517,14 @@ export interface ScriptMeta {
   processAlways: boolean;
   /** The plugin hooks it implements (absent in metadata written before scripts had hooks). */
   hooks?: string[];
+  /** The node variables it declares (absent in older metadata). */
+  vars?: ScriptVarMeta[];
+}
+
+/** A variable a script declares, as the editor lists it: a node variable's declaration with the field's info. */
+export interface ScriptVarMeta {
+  name: string;
+  type: 'bool' | 'number' | 'text';
+  initial: ScriptVarValue;
+  info?: string;
 }

@@ -40,7 +40,9 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
   left out: `first` plus a picked script covers "one rule decides", `all` covers notices.
 * [x] C3 Signals with data: `signals: { arrived: { floor: 'number' } }` (array form kept), `emit(name, data)`, listeners get `data`,
   `await node.signal('arrived')`.
-* [ ] C4 Declared vars: `vars: { visits: prop.number(0) }` become node variables (declared, typed, shown in the editor's pickers).
+* [x] C4 Declared vars: `vars: { visits: prop.number(0) }` (bool, number, text) become node variables: declared with the instance
+  (`GameFlags.declare(..., { keep: true })`, so the node's own declaration keeps its initial value), typed as `this.vars.visits`,
+  listed by the editor's variable pickers (`lib/scriptVars.ts`) and on the Script card; `vars` is no method name any more.
 * [ ] C5 Runtime scenes: `game.spawn(sceneId, at)`, `node.destroy()` (scenes exported to `data/scenes/`).
 * [x] C6 More game: `game.camera`, `game.input.held(dir)` / `on(key)` for every key, `game.findPath`, `node.canSee`, `game.random`
   (seedable), `game.ui` (toast / custom text).

@@ -2,6 +2,7 @@
 // editor read with scripts/script-meta.mjs). Open script jumps to the Scripts page; New script for this node makes one from the
 // template and attaches it. A script that does not exist or does not load shows its problem right here.
 
+import { VAR_TYPE_LABELS } from '../../../../../shared/engine/variables'
 import { Fragment, useMemo } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { FilePlus, FileCode2, RotateCcw } from 'lucide-react'
@@ -147,6 +148,13 @@ export function ScriptCardBody({ entityId, value, onChange, onChangeMany, nodeNa
         )
       })}
       {meta && meta.props.length === 0 && <p className="ed-hint">This script has no exported properties.</p>}
+      {meta?.vars && meta.vars.length > 0 && (
+        <Field label="Variables" info="Node variables the script declares (its vars): graphs read and set them like the node's own; a variable the node declares itself keeps its initial value.">
+          <span className="truncate text-ed-label text-muted-foreground" data-testid="script-vars" title={meta.vars.map((v) => `${v.name} = ${JSON.stringify(v.initial)}${v.info ? ` (${v.info})` : ''}`).join('\n')}>
+            {meta.vars.map((v) => `${v.name}: ${VAR_TYPE_LABELS[v.type].toLowerCase()}`).join(', ')}
+          </span>
+        </Field>
+      )}
       <div className="flex flex-wrap gap-1.5">
         {known && (
           <EdButton size="sm" onClick={() => openScript(scriptId)}>

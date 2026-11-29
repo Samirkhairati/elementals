@@ -29,6 +29,7 @@ const META: ScriptMeta = {
   events: [{ name: 'moved', label: 'When it moved', description: 'Moved.', params: [] }],
   resources: [],
   processAlways: false,
+  vars: [{ name: 'visits', type: 'number', initial: 0, info: 'How often' }, { name: 'open', type: 'bool', initial: false }],
 }
 
 const INFO: Record<string, ScriptInfo> = { 'demo/elevator': { meta: META, error: null }, 'demo/broken': { meta: null, error: 'SyntaxError: nope' } }
@@ -116,6 +117,11 @@ describe('Script component card', () => {
     fireEvent.blur(floors)
     expect(onChange).toHaveBeenCalledWith('props', { floors: 5 })
     expect(screen.getByRole('switch', { name: 'Loud' })).toBeInTheDocument()
+  })
+
+  it("lists the node variables the script declares", () => {
+    setup({ script: 'demo/elevator', props: {} })
+    expect(screen.getByTestId('script-vars')).toHaveTextContent('visits: number, open: on / off')
   })
 
   it('Open script reports the id; a stored value can be reset', () => {

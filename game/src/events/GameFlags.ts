@@ -178,11 +178,13 @@ export class GameFlags {
 
   /**
    * The initial values of the variables a node (`entityId`) or the map (`entityId` null) declares. Values already set
-   * keep theirs; declaring again replaces the initials (a map entered again).
+   * keep theirs; declaring again replaces the initials (a map entered again), unless `keep`.
    */
-  public declare(mapId: string, entityId: string | null, decls: readonly VarDecl[] | undefined): void {
+  public declare(mapId: string, entityId: string | null, decls: readonly VarDecl[] | undefined, options: { keep?: boolean } = {}): void {
     for (const d of decls ?? []) {
       const key = entityId === null ? `${mapId}/${d.name}` : selfSwitchKey(mapId, entityId, d.name);
+      // `keep`: a declaration that does not replace one already made (a script's vars under the node's own).
+      if (options.keep && this.initials.has(key)) continue;
       this.initials.set(key, coerceVarValue(d.type, d.initial));
     }
   }

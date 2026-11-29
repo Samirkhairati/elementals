@@ -19,6 +19,11 @@ export default defineScript({
     greeting: prop.text('Hello!', { info: 'What this node says when the game starts.' }),
   },
 
+  // Variables of the node (this.vars.<name>): graphs read and set them too (Variable conditions, Set Variable).
+  vars: {
+    greeted: prop.number(0, { info: 'How many times it greeted.' }),
+  },
+
   // Signals this script sends (this.node.emit('done')); events can listen to them.
   signals: ['done'],
 
@@ -40,6 +45,7 @@ export default defineScript({
     // A method that uses \`this\` names its return type (TypeScript needs it to type the methods).
     async greet(times: number): Promise<void> {
       for (let i = 0; i < times; i++) await this.node.say(this.props.greeting)
+      this.vars.greeted += times
       this.node.emit('done')
     },
   },
@@ -220,7 +226,7 @@ export const DIRECTIONS = ['up', 'down', 'left', 'right'] as const
 `;
 
 export const SCRIPT_TEMPLATES: readonly ScriptTemplate[] = [
-  { id: 'basic', label: 'Basic script', description: 'A property, a signal, ready, process and a method.', source: BASIC },
+  { id: 'basic', label: 'Basic script', description: 'A property, a node variable, a signal, ready, process and a method.', source: BASIC },
   { id: 'npc', label: 'NPC behaviour', description: 'Paces back and forth and talks when spoken to.', source: NPC },
   { id: 'puzzle', label: 'Puzzle piece', description: 'A pressure plate: a switch and pressed / released signals with data.', source: PUZZLE },
   { id: 'autoload', label: 'Autoload', description: 'Game-wide state kept in saved games, methods with declared params.', source: AUTOLOAD },

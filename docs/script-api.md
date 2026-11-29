@@ -10,7 +10,7 @@ they meet graphs, autoloads and saves: docs/game-runtime.md "Scripts". Check scr
 ### `defineScript`
 
 ```ts
-export function defineScript<P extends PropDefs = PropDefs, S extends object = Record<string, never>, M extends ScriptMethods = ScriptMethods>( def: ScriptDef<P, S, M> & ThisType<ScriptThis<P, S> & BoundMethods<M>>, ): ScriptDef<P, S, M>
+export function defineScript<P extends PropDefs = PropDefs, S extends object = Record<string, never>, M extends ScriptMethods = ScriptMethods, V extends VarDefs = Record<string, never>>( def: ScriptDef<P, S, M, V> & ThisType<ScriptThis<P, S, V> & BoundMethods<M>>, ): ScriptDef<P, S, M, V>
 ```
 
 Declares a script: `export default defineScript({ props, signals, state, enterTree, ready, process, exitTree, methods,
@@ -125,6 +125,25 @@ What `this.props` holds, from the property definitions: a node property is a Nod
 
 ```ts
 export type PropValues<P extends PropDefs> = { readonly [K in keyof P]: P[K] extends PropDef<infer V, infer Kind> ? (Kind extends 'node' ? NodeRef | null : V) : never; };
+```
+
+### `VarDefs`
+
+The variables a script declares on its node (`vars: { visits: prop.number(0), open: prop.bool(false) }`): on / off, a number
+or a text. They are node variables like the ones of the Properties panel: graphs read and set them (Variable conditions, Set
+Variable), the editor's pickers list them, saved games keep them. A variable the node declares itself keeps its own initial value.
+Node scripts only (an autoload has no node).
+
+```ts
+export type VarDefs = Record<string, PropDef<boolean, 'bool'> | PropDef<number, 'number'> | PropDef<string, 'text'>>;
+```
+
+### `VarValues<V extends VarDefs>`
+
+`this.vars`: the node's variables, the declared ones with their types (any other by name, as `node.vars`).
+
+```ts
+export type VarValues<V extends VarDefs> = string extends keyof V ? VarsApi : { -readonly [K in keyof V]: V[K] extends PropDef<infer T> ? T : never } & VarsApi;
 ```
 
 ## NodeRef and the game API (implemented by the game, game/src/scripting)
@@ -336,7 +355,7 @@ How `game.run` runs a command.
 
 ## The script
 
-### `ScriptThis<P extends PropDefs = PropDefs, S extends object = Record<string, never>>`
+### `ScriptThis<P extends PropDefs = PropDefs, S extends object = Record<string, never>, V extends VarDefs = VarDefs>`
 
 `this` inside a lifecycle method, a method, a command, a condition.
 
@@ -345,6 +364,7 @@ How `game.run` runs a command.
 | `readonly node: NodeRef` | The node the script is attached to (a stand-in without a place for an autoload). |
 | `readonly props: PropValues<P>` | The exported properties with the node's values. |
 | `state: S` | The script's own storage (what `state()` returned); it survives a hot reload. |
+| `readonly vars: VarValues<V>` | The node's variables (`vars` of the script typed); saved with the game, seen by graphs. |
 | `readonly game: GameApi` |  |
 
 ### `ScriptCallContext`
@@ -463,12 +483,13 @@ A table of typed records (shown on the Database page, stored in `project/resourc
 export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?: Record<string, unknown> };
 ```
 
-### `ScriptDef<P extends PropDefs = PropDefs, S extends object = object, M extends ScriptMethods = ScriptMethods>`
+### `ScriptDef<P extends PropDefs = PropDefs, S extends object = object, M extends ScriptMethods = ScriptMethods, V extends VarDefs = VarDefs>`
 
 | Member | |
 |---|---|
 | `readonly kind?: 'script'` |  |
 | `props?: P` |  |
+| `vars?: V` | Variables of the node (see VarDefs), read and written as `this.vars.<name>`. |
 | `signals?: readonly string[] \| Readonly<Record<string, SignalDataDef>>` | The signals this script sends (shown in the editor's Signals card): names, or names with what each carries (`{ arrived: { floor: 'number' } }`, read by listeners as `data.floor`). |
 | `state?: () => S` | The initial storage of an instance (`this.state`). |
 | `processAlways?: boolean` | `process` also runs while a cutscene runs or input is locked (default: it does not). |
@@ -544,6 +565,18 @@ export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?
 | `resources: ResourceDef[]` |  |
 | `processAlways: boolean` |  |
 | `hooks?: string[]` | The plugin hooks it implements (absent in metadata written before scripts had hooks). |
+| `vars?: ScriptVarMeta[]` | The node variables it declares (absent in older metadata). |
+
+### `ScriptVarMeta`
+
+A variable a script declares, as the editor lists it: a node variable's declaration with the field's info.
+
+| Member | |
+|---|---|
+| `name: string` |  |
+| `type: 'bool' \| 'number' \| 'text'` |  |
+| `initial: ScriptVarValue` |  |
+| `info?: string` |  |
 
 ## Plugins
 

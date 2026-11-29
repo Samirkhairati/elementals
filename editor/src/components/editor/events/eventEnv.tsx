@@ -2,6 +2,7 @@
 // entities ...), gathered into one plain object. The real editor builds it from the editor context;
 // tests (and any other host) can provide their own through <EventEnvProvider>.
 
+import { nodeVarsWithScripts } from '@/lib/scriptVars'
 import React, { createContext, useContext, useMemo } from 'react'
 import type { CallableMethod, SpriteAssetInfo, SpriteKind, StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
 import type { MapData, TilesetData } from '@/types/editor'
@@ -165,7 +166,11 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       hasSight: owner ? !!owner.components.Sight : undefined,
       groups: c.nodes ? groupsInTree(c.nodes) : [],
       terrainKinds: c.nodes ? terrainKindNames(c.nodes) : [],
-      nodeVars: Object.fromEntries(walk(c.nodes ?? []).flatMap(({ node }) => (node.type === 'entity' && node.vars?.length ? [[node.id, node.vars]] : []))),
+      nodeVars: nodeVarsWithScripts(
+        Object.fromEntries(walk(c.nodes ?? []).flatMap(({ node }) => (node.type === 'entity' && node.vars?.length ? [[node.id, node.vars]] : []))),
+        c.entities,
+        scripts.info,
+      ),
       mapVars: c.mapVars,
       addArea: () => c.addAreaOf(entityId),
       commonEvents: (c.commonEvents ?? []).map((e) => ({ id: e.id, name: e.name })),
@@ -187,6 +192,6 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       scriptCalls,
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

@@ -215,6 +215,13 @@ export default defineScript({
   cleans `project/resources/<id>.json` with `normalizeRecords` against the definitions read by `scripts/script-meta.mjs` in a child Node (records of an
   undeclared table, or when the scripts cannot be read, are copied as they are with a warning) into `data/resources/<id>.json` + `data/resources.json`;
   Boot / Preloader load them, `game.resources(id)` gives the records.
+* **Declared vars** (C4): `vars: { visits: prop.number(0), open: prop.bool(false) }` (bool, number, text) are variables of the
+  script's node: `ScriptHost.declareVars` declares them with `GameFlags.declare(map, node, decls, { keep: true })` when the instance
+  is made (and again on a hot reload), so a variable the node declares in the Properties panel keeps its own initial value; the
+  script reads and writes them as `this.vars.visits` (typed; any other node variable by name, like `node.vars`); graphs see them as
+  node variables (Variable conditions, Set Variable) and saved games keep them with the other node variables. The editor's pickers
+  list them under the node (`editor/src/lib/scriptVars.ts`, `ScriptMeta.vars`) and the Script card names them. An autoload's
+  `vars` are reported and ignored (it has no node).
 * **Plugins** (C2, docs/plugins.md "Scripts"): `game.plugin('<id>')` is what an enabled plugin's `scriptApi` gives (typed by
   `PluginScriptApis`, null while it is off; `ScriptHostOptions.plugins` is the PluginHost). A script's `hooks` answer the plugins' hooks
   (typed by `PluginHooks`: `'creatures.giveLevel'({ level }): number | undefined {...}`); `ScriptHost.runHook` (the PluginHost's

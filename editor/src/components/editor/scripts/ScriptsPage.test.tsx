@@ -106,7 +106,7 @@ describe('ScriptsPage', () => {
     const calls = await setup()
     fireEvent.click(screen.getByRole('button', { name: 'New script' }))
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByTestId('template-description')).toHaveTextContent('A property, a signal')
+    expect(within(dialog).getByTestId('template-description')).toHaveTextContent('A property, a node variable, a signal')
     fireEvent.click(within(dialog).getByRole('combobox'))
     fireEvent.click(await screen.findByRole('option', { name: 'Puzzle piece' }))
     expect(within(dialog).getByTestId('template-description')).toHaveTextContent('pressure plate')
