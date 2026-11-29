@@ -3,7 +3,8 @@
 // the new definitions into the registry: live instances get the new code and keep their `state`.
 import { definitionsOf, projectRegistry } from "./registry";
 
-const modules = import.meta.glob("../project-scripts/**/*.ts", { eager: true });
+// (tests of the scripts are not copied here; if one is, it is still left out)
+const modules = import.meta.glob(["../project-scripts/**/*.ts", "!../project-scripts/**/*.test.ts"], { eager: true });
 const { scripts, resources } = definitionsOf(modules);
 projectRegistry.replaceAll(scripts, resources);
 

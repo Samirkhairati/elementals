@@ -57,6 +57,14 @@ describe('scriptStore scripts', () => {
     expect(listScripts(dir).scripts).toEqual([]);
   });
 
+  it('a test of the scripts (<name>.test.ts) is listed and saved like a script', () => {
+    const dir = tmp();
+    saveScript(dir, 'demo/door', 'x', true);
+    saveScript(dir, 'demo/door.test', 't', true);
+    expect(listScripts(dir).scripts.map((s) => s.id)).toEqual(['demo/door', 'demo/door.test']);
+    expect(fs.existsSync(path.join(dir, 'scripts', 'demo', 'door.test.ts'))).toBe(true);
+  });
+
   it('refuses to overwrite on create and to leave the project', () => {
     const dir = tmp();
     saveScript(dir, 'a', 'x', true);

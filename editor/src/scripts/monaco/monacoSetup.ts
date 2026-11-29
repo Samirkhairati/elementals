@@ -41,7 +41,7 @@ export function setupMonaco(): Promise<typeof monaco> {
       erasableSyntaxOnly: true,
       types: [],
       baseUrl: SCRIPTS_ROOT,
-      paths: { elementals: [`${SHARED_ROOT}script/index.ts`] },
+      paths: { elementals: [`${SHARED_ROOT}script/index.ts`], 'elementals/testing': [`${SHARED_ROOT}script/testing.ts`] },
     })
     ts.setDiagnosticsOptions({ noSemanticValidation: false, noSyntaxValidation: false })
     ts.setEagerModelSync(true)

@@ -25,13 +25,14 @@ npm install --prefix editor
 |---|---|
 | `npm run dev` | Game + Electron editor together; if either exits, both stop. Checks installs and ports first |
 | `npm run dev:game` / `npm run dev:editor` | One of them, on the default ports |
-| `npm run verify` | typecheck + lint + scripts:check + all tests (what to run before calling something done) |
+| `npm run verify` | typecheck + lint + scripts:check + scripts:test + all tests (what to run before calling something done) |
 | `npm test` | game vitest + editor vitest + `test:scripts` (node `--test`) |
 | `npm run typecheck`, `npm run lint` | both packages; `editor` typecheck = `tsc --noEmit` + the two electron tsconfigs |
 | `npm run maps:check` / `maps:export` | compare / write `project/maps` -> `game/public/data/maps` (see Maps) |
 | `npm run assets:sync` / `assets:check` | copy used graphics and write the manifests under `game/public/` |
 | `npm run scripts:check` | type-check `project/scripts` against the SDK + the script guard rails (part of `verify`) |
 | `npm run scripts:docs` | regenerate `docs/script-api.md` from `shared/script` (a test fails when it is stale) |
+| `npm run scripts:test` | the project's own script tests, `project/scripts/**/*.test.ts` (`elementals/testing`, part of `verify`) |
 
 Run one test file: `cd editor && npx vitest run src/lib/paintOps.test.ts` (same in `game/`). Tests sit next to the code (`x.ts` + `x.test.ts`).
 Editor vitest has two projects, `renderer` (jsdom) and `electron` (node).

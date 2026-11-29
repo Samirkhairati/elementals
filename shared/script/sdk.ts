@@ -164,6 +164,8 @@ const propMeta = (name: string, def: PropDef): PropMeta => ({
 });
 
 export const isScriptDef = (v: unknown): v is ScriptDef => isObject(v) && v.kind === 'script';
+/** A test of the scripts (`demo/door.test` = `project/scripts/demo/door.test.ts`, `npm run scripts:test`): not a script. */
+export const isScriptTestId = (id: string): boolean => id.endsWith('.test');
 export const isResourceDef = (v: unknown): v is ResourceDef => isObject(v) && v.kind === 'resource';
 
 const SIGNAL_DATA_KINDS: readonly SignalDataKind[] = ['number', 'text', 'bool', 'node', 'tile'];

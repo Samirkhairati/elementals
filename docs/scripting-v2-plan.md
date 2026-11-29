@@ -53,7 +53,9 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 * [x] D1 Shared modules: plain `.ts` helpers imported by scripts (not scripts themselves) work everywhere and are documented.
 * [x] D2 Per-script timing (ms per frame) in the debug HUD: own time per script, averaged, with a peak and the instance count (`scripting/timings.ts`).
-* [ ] D3 Project script tests: `project/scripts/**/*.test.ts` run with a rig (`npm run scripts:test`, part of `verify`).
+* [x] D3 Project script tests: `project/scripts/**/*.test.ts` run with a rig (`npm run scripts:test`, part of `verify`):
+  `elementals/testing` (`scriptTest`, `describe` / `it` / `expect`; contract shared/script/testing.ts, bodies
+  game/src/test/projectTesting.ts), the Script test template, tests kept out of the game.
 * [x] D4 Guard rails: no DOM / network globals in project scripts (lint in `scripts:check`).
 * [ ] D5 Script packs: a folder with `pack.ts` (`definePack`: id, name, settings, autoloads) shown on the Scripts page.
 

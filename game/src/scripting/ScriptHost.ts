@@ -281,6 +281,22 @@ export class ScriptHost {
     return answers;
   }
 
+  // ── from outside (tests of project scripts, tools) ──────────────────────────────────────────────
+
+  private outsideScope: Scope | null = null;
+
+  /** A game handle and node references that belong to no script (their listeners end with the host): what a test drives. */
+  public outside(): { game: GameApi; node(entity: Entity): NodeRef | null } {
+    const scope = (this.outsideScope ??= this.makeScope(null));
+    return { game: scope.game, node: (entity) => scope.ref(entity) };
+  }
+
+  /** The `state` of the script running on an entity (the live object), or null. */
+  public stateOf(entity: Entity): Record<string, unknown> | null {
+    const inst = this.byEntity.get(entity);
+    return inst && inst.phase !== "gone" ? (inst.state as Record<string, unknown>) : null;
+  }
+
   // ── saved games ───────────────────────────────────────────────────────────────────────────────
 
   /** The scripts' part of a saved game: every autoload and node script that keeps state (`persist`, or its own `save`). */

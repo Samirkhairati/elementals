@@ -12,6 +12,8 @@ const REPO_ROOT = path.resolve(HERE, '..', '..')
 export const SDK_TYPES = path.join(REPO_ROOT, 'shared', 'script', 'types.ts')
 export const SDK_FUNCTIONS = path.join(REPO_ROOT, 'shared', 'script', 'sdk.ts')
 export const SCRIPT_API_DOC = path.join(REPO_ROOT, 'docs', 'script-api.md')
+/** What a test of the scripts imports as 'elementals/testing': documented under "Testing scripts". */
+export const SDK_TESTING = path.join(REPO_ROOT, 'shared', 'script', 'testing.ts')
 /** What plugins give scripts (`game.plugin(id)`, hooks): documented under "Plugins", one section per file. */
 export const PLUGIN_API_FILES = [
   { title: 'Plugins', file: path.join(REPO_ROOT, 'shared', 'plugins', 'scriptApis.ts') },
@@ -137,6 +139,21 @@ export function scriptApiMarkdown(ts = loadTypeScript()) {
       if (!(ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt))) continue
       if (stmt.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) out.push(...declarationDoc(ts, src, stmt))
     }
+  }
+  const testing = ts.createSourceFile(SDK_TESTING, fs.readFileSync(SDK_TESTING, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS)
+  out.push(
+    '## Testing scripts',
+    '',
+    "What a test (`project/scripts/**/*.test.ts`, run by `npm run scripts:test`) imports: `import { describe, it, expect, scriptTest } from 'elementals/testing'`.",
+    '',
+  )
+  for (const stmt of testing.statements) {
+    if (!stmt.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue
+    if (ts.isFunctionDeclaration(stmt) && stmt.name) {
+      out.push(`### \`${stmt.name.text}\``, '', '```ts', signatureOf(ts, testing, stmt), '```', '')
+      const doc = docOf(ts, testing, stmt)
+      if (doc) out.push(doc, '')
+    } else if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)) out.push(...declarationDoc(ts, testing, stmt))
   }
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`
 }

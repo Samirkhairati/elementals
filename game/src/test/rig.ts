@@ -33,6 +33,8 @@ export class FakeUI implements EventUI {
   fades: { mode: string; ms: number }[] = [];
   shakes: { power: number; ms: number }[] = [];
   autoDismiss = false;
+  /** A choice menu with no answer left in `choiceAnswers` is cancelled at once (-1) instead of waiting for `answer(i)`. */
+  autoCancel = false;
   choiceAnswers: number[] = [];
   private textWaiters: Array<() => void> = [];
   private choiceWaiters: Array<(i: number) => void> = [];
@@ -49,6 +51,7 @@ export class FakeUI implements EventUI {
   showChoices(request: ChoicesRequest, signal: AbortSignal): Promise<number> {
     this.choices.push(request);
     if (this.choiceAnswers.length > 0) return Promise.resolve(this.choiceAnswers.shift() as number);
+    if (this.autoCancel) return Promise.resolve(-1);
     return new Promise((resolve) => {
       this.choiceWaiters.push(resolve);
       signal.addEventListener("abort", () => resolve(-1), { once: true });

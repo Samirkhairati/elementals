@@ -641,3 +641,151 @@ The hooks of the Creatures plugin, by id: what a script's hook gets and returns.
 |---|---|
 | `'creatures.giveLevel': { input: { species: string; level: number }; output: number \| undefined }` | The level a creature is given at (Give Creature, `give`): return a level, or nothing to keep `level`. Only the script picked in the plugin's Level rule setting is asked when one is picked. |
 | `'creatures.creatureGiven': { input: { creature: CreatureInfo; to: 'party' \| 'storage' }; output: void }` | A creature was given: it went to the party or (full) to storage. Every script that has it hears it. |
+
+## Testing scripts
+
+What a test (`project/scripts/**/*.test.ts`, run by `npm run scripts:test`) imports: `import { describe, it, expect, scriptTest } from 'elementals/testing'`.
+
+### `TestNode`
+
+A node of a test world.
+
+| Member | |
+|---|---|
+| `id: string` | Its id (what `world.node(id)`, `game.find(id)` and Node variables name). |
+| `name?: string` |  |
+| `col?: number` | Its tile (default column 0, row 0) ... |
+| `row?: number` |  |
+| `at?: Point` | ... or its anchor in map pixels (where its feet stand). |
+| `script?: string \| { script: string; props?: Record<string, unknown> }` | The script on it: its id (`'demo/door'`) or with props. |
+| `groups?: string[]` | Its groups. |
+| `solid?: boolean` | It blocks (a StaticBody of one tile). |
+| `area?: boolean` | An Area of one tile: the player's interaction, enter and exit reach it. |
+| `moves?: boolean` | It can walk (Movement with no controller: routes, `node.move`). |
+| `facing?: Facing` |  |
+| `vars?: Record<string, boolean \| number \| string>` | Node variables it declares, with their initial values. |
+
+### `ScriptTestOptions`
+
+| Member | |
+|---|---|
+| `nodes?: TestNode[]` | The nodes of the world. |
+| `player?: TileRef \| false` | The tile the player stands on, or false for a world without one (default: column 0, row 0). |
+| `scripts?: Record<string, ScriptDef>` | Scripts by id, beside the project's (one with a project script's id replaces it). |
+| `autoloads?: Array<{ name: string; script: string }>` | The autoloads (default: the project's, project/autoloads.json); [] for none. |
+| `walls?: TileRef[]` | Tiles that block, like the map's collision. |
+| `terrain?: Record<string, string>` | The kind of ground of tiles, by `'col,row'`: `{ '3,4': 'water' }`. |
+| `switches?: Record<string, boolean>` | Game switches and variables set before the scripts start. |
+| `variables?: Record<string, number \| string \| boolean>` |  |
+
+### `ScriptTestWorld`
+
+A world a test drives. Made by `scriptTest`; ended after each test by itself.
+
+| Member | |
+|---|---|
+| `readonly game: GameApi` | What a script's `this.game` is (one of no script: its listeners end with the world). |
+| `node(id: string): NodeRef` | A node as a script sees it (`world.node('door').vars.open`); throws for an id the world does not have. |
+| `readonly player: NodeRef \| null` | The player, or null in a world without one. |
+| `stateOf(id: string): Record<string, unknown> \| null` | The `state` of the script on a node (the live object), or null when the node has no running script. |
+| `frames(n?: number): Promise<void>` | Runs game frames (16 ms each). |
+| `wait(ms: number): Promise<void>` | Runs frames for `ms` of game time. |
+| `until(test: () => boolean, maxFrames?: number): Promise<boolean>` | Runs frames until `test()` holds; false when it did not within `maxFrames` (default 600, 10 s). |
+| `call(target: string \| { autoload: string }, method: string, ...args: unknown[]): Promise<unknown>` | Calls a method of the script on a node (or of an autoload) and runs frames until it settles; gives its result. |
+| `press(key: string): Promise<void>` | Presses a key for one frame: `'action'`, `'cancel'`, a direction or any key name (`'Q'`, `'SPACE'`). |
+| `hold(key: string, frames: number): Promise<void>` | Holds a key down for `frames` frames (a direction walks the player). |
+| `interact(id: string): Promise<void>` | Puts the player beside the node, facing it, and presses action (its On Interact, the `interacted` signal). |
+| `choose(...answers: number[]): void` | The answers the next choice menus get (Show Choices, `node.ask`), in order; without one a menu is cancelled. |
+| `readonly texts: readonly string[]` | What was said (Show Text, `node.say`: `speaker: text`), each dismissed at once. |
+| `readonly errors: readonly string[]` | What the scripts ran into (`script: where: message`), the warnings of the game and what was logged (`game.log`). |
+| `readonly warnings: readonly string[]` |  |
+| `readonly logs: readonly string[]` |  |
+| `dispose(): void` | Ends the world now (it ends after each test anyway). |
+
+### `Assertion`
+
+The checks of `expect(value)`.
+
+| Member | |
+|---|---|
+| `toBe(expected: unknown): void` |  |
+| `toEqual(expected: unknown): void` |  |
+| `toStrictEqual(expected: unknown): void` |  |
+| `toMatchObject(expected: object): void` |  |
+| `toBeTruthy(): void` |  |
+| `toBeFalsy(): void` |  |
+| `toBeNull(): void` |  |
+| `toBeUndefined(): void` |  |
+| `toBeDefined(): void` |  |
+| `toBeGreaterThan(n: number): void` |  |
+| `toBeGreaterThanOrEqual(n: number): void` |  |
+| `toBeLessThan(n: number): void` |  |
+| `toBeLessThanOrEqual(n: number): void` |  |
+| `toBeCloseTo(n: number, digits?: number): void` |  |
+| `toContain(item: unknown): void` |  |
+| `toHaveLength(n: number): void` |  |
+| `toMatch(pattern: RegExp \| string): void` |  |
+| `toThrow(message?: RegExp \| string): void` |  |
+| `readonly not: Assertion` | The opposite check: `expect(x).not.toBe(3)`. |
+| `readonly resolves: AsyncAssertion` | The checks of what a promise resolves with / rejects with: `await expect(p).resolves.toBe(3)`. |
+| `readonly rejects: AsyncAssertion` |  |
+
+### `AsyncAssertion`
+
+```ts
+export type AsyncAssertion = { [K in Exclude<keyof Assertion, 'not' | 'resolves' | 'rejects'>]: (...args: Parameters<Assertion[K]>) => Promise<void> } & { readonly not: AsyncAssertion }
+```
+
+### `TestBody`
+
+```ts
+export type TestBody = () => void | Promise<void>
+```
+
+### `scriptTest`
+
+```ts
+export declare function scriptTest(options?: ScriptTestOptions): Promise<ScriptTestWorld>
+```
+
+Makes a world with the project's scripts in it and runs its first frame (every script has started).
+
+### `describe`
+
+```ts
+export declare function describe(name: string, body: () => void): void
+```
+
+A group of tests.
+
+### `it`
+
+```ts
+export declare function it(name: string, body: TestBody, timeoutMs?: number): void
+```
+
+One test.
+
+### `test`
+
+```ts
+export declare function test(name: string, body: TestBody, timeoutMs?: number): void
+```
+
+### `beforeEach`
+
+```ts
+export declare function beforeEach(body: TestBody): void
+```
+
+### `afterEach`
+
+```ts
+export declare function afterEach(body: TestBody): void
+```
+
+### `expect`
+
+```ts
+export declare function expect(value: unknown, message?: string): Assertion
+```

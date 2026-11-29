@@ -7,6 +7,8 @@ export interface ScriptTemplate {
   /** One line about what it is for. */
   description: string;
   source: string;
+  /** A test of the scripts: the file is saved as `<name>.test.ts`. */
+  test?: boolean;
 }
 
 const BASIC = `// A script runs on a node (Properties > Add component > Script) or, listed as an autoload, for the whole game.
@@ -225,6 +227,46 @@ export function tileDistance(a: TileRef, b: TileRef): number {
 export const DIRECTIONS = ['up', 'down', 'left', 'right'] as const
 `;
 
+const TEST = `// A test of scripts: \`npm run scripts:test\` runs every project/scripts/**/*.test.ts (and \`npm run verify\` does too).
+// The game never gets this file. \`scriptTest\` makes a small world with the project's scripts and autoloads in it (the
+// game's movement, triggers, signals); the world runs frame by frame and is ended after each test.
+import { defineScript, prop } from 'elementals'
+import { describe, expect, it, scriptTest } from 'elementals/testing'
+
+// A script made here for the example; test your own by its id: nodes: [{ id: 'door', script: 'demo/door' }].
+const counter = defineScript({
+  props: { step: prop.number(1) },
+  state: () => ({ count: 0 }),
+  methods: {
+    add(): number {
+      this.state.count += this.props.step
+      return this.state.count
+    },
+  },
+})
+
+describe('counter', () => {
+  it('counts by its step', async () => {
+    const world = await scriptTest({
+      scripts: { 'test/counter': counter },
+      nodes: [{ id: 'c', col: 2, row: 3, script: { script: 'test/counter', props: { step: 2 } } }],
+    })
+    expect(await world.call('c', 'add')).toBe(2)
+    expect(await world.call('c', 'add')).toBe(4)
+    expect(world.stateOf('c')).toEqual({ count: 4 })
+    expect(world.errors).toEqual([])
+  })
+
+  it('the player can walk and talk', async () => {
+    const world = await scriptTest({ player: { col: 0, row: 0 }, walls: [{ col: 2, row: 0 }] })
+    await world.hold('right', 40)
+    // one step, then the wall
+    expect(world.player?.tile).toEqual({ col: 1, row: 0 })
+    // world.interact('door'), world.press('action'), world.texts, world.choose(0) ...
+  })
+})
+`;
+
 export const SCRIPT_TEMPLATES: readonly ScriptTemplate[] = [
   { id: 'basic', label: 'Basic script', description: 'A property, a node variable, a signal, ready, process and a method.', source: BASIC },
   { id: 'npc', label: 'NPC behaviour', description: 'Paces back and forth and talks when spoken to.', source: NPC },
@@ -233,7 +275,13 @@ export const SCRIPT_TEMPLATES: readonly ScriptTemplate[] = [
   { id: 'commands', label: 'Command pack', description: 'Actions, a condition and an event node for the event editor.', source: COMMANDS },
   { id: 'hooks', label: 'Plugin hooks', description: 'Answers the Creatures plugin\'s hooks and reads its party.', source: HOOKS },
   { id: 'module', label: 'Helper module', description: 'Functions other scripts import; not a script itself.', source: MODULE },
+  { id: 'test', label: 'Script test', description: 'Tests scripts in a small world (npm run scripts:test); saved as <name>.test.ts.', source: TEST, test: true },
 ];
+
+/** The id a new file of `template` gets for the typed `id` (a test's ends in `.test`). */
+export function templateFileId(template: ScriptTemplate, id: string): string {
+  return template.test && !id.endsWith('.test') ? `${id}.test` : id;
+}
 
 /** The template with that id (the basic one when unknown). */
 export function scriptTemplate(id: string): ScriptTemplate {

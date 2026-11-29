@@ -101,7 +101,7 @@ export const SCRIPTS_TSCONFIG = {
     verbatimModuleSyntax: true,
     erasableSyntaxOnly: true,
     baseUrl: '.',
-    paths: { elementals: ['../../shared/script/index.ts'] },
+    paths: { elementals: ['../../shared/script/index.ts'], 'elementals/testing': ['../../shared/script/testing.ts'] },
   },
   include: ['./**/*.ts'],
 }

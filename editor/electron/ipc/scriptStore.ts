@@ -21,9 +21,12 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 // ── scripts ──
 
 const SEGMENT = '[A-Za-z0-9][A-Za-z0-9_-]*';
-const ID = new RegExp(`^${SEGMENT}(/${SEGMENT})*$`);
+const ID = new RegExp(`^${SEGMENT}(/${SEGMENT})*(\\.test)?$`);
 
-/** A script id or folder path: segments of letters, digits, `-` and `_` joined with `/` (`puzzles/boulder`). */
+/**
+ * A script id or folder path: segments of letters, digits, `-` and `_` joined with `/` (`puzzles/boulder`); a test of the
+ * scripts ends in `.test` (`puzzles/boulder.test`).
+ */
 export function isValidScriptId(id: unknown): id is string {
   return typeof id === 'string' && id.length <= 120 && ID.test(id);
 }

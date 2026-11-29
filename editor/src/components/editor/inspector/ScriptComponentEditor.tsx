@@ -7,7 +7,7 @@ import { Fragment, useMemo } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { FilePlus, FileCode2, RotateCcw } from 'lucide-react'
 import { isRecord } from '../../../../../shared/engine/util'
-import { cleanPropValue, type PropMeta } from '../../../../../shared/script'
+import { cleanPropValue, isScriptTestId, type PropMeta } from '../../../../../shared/script'
 import { NEW_SCRIPT_TEMPLATE, scriptIdFromName, uniqueScriptId } from '@/lib/scriptEdit'
 import { createScript, metaOf, useScriptProject } from '@/scripts/scriptProject'
 import type { PropBag } from '@/types/editor'
@@ -87,7 +87,7 @@ export function ScriptCardBody({ entityId, value, onChange, onChangeMany, nodeNa
   const info = scriptId ? project.info[scriptId] : undefined
   const meta = scriptId ? metaOf(scriptId, project) : null
   const items = useMemo<PickerItem[]>(
-    () => project.scripts.filter((s) => project.info[s.id]?.meta?.script !== false).map((s) => ({ id: s.id, label: s.id.slice(s.id.lastIndexOf('/') + 1), sub: s.id.includes('/') ? s.id : undefined })),
+    () => project.scripts.filter((s) => !isScriptTestId(s.id) && project.info[s.id]?.meta?.script !== false).map((s) => ({ id: s.id, label: s.id.slice(s.id.lastIndexOf('/') + 1), sub: s.id.includes('/') ? s.id : undefined })),
     [project.scripts, project.info],
   )
 

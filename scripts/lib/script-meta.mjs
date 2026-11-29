@@ -13,6 +13,8 @@ import { moduleMetadata } from '../../shared/script/sdk.ts'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(HERE, '..', '..')
 export const SDK_ENTRY = path.join(REPO_ROOT, 'shared', 'script', 'index.ts')
+/** What a test of the scripts imports as 'elementals/testing' (the contract; the game's test runner gives it its bodies). */
+export const SDK_TESTING_ENTRY = path.join(REPO_ROOT, 'shared', 'script', 'testing.ts')
 export const SCRIPT_META_CLI = path.join(REPO_ROOT, 'scripts', 'script-meta.mjs')
 
 const posix = (p) => p.split(path.sep).join('/')
@@ -32,8 +34,14 @@ export function installSdkResolver() {
   })
 }
 
-/** The `.ts` files below a directory (sorted, dot entries and `.d.ts` skipped), absolute. */
-export function listScriptFiles(dir) {
+/** A test of the project's scripts (`*.test.ts`, run by `npm run scripts:test`): not a script, never bundled. */
+export const isScriptTestFile = (file) => file.endsWith('.test.ts')
+
+/**
+ * The `.ts` files below a directory (sorted, dot entries and `.d.ts` skipped), absolute. Tests (`*.test.ts`) only with
+ * `{ tests: true }` (the type check reads them, the sync and the metadata do not).
+ */
+export function listScriptFiles(dir, { tests = false } = {}) {
   const out = []
   const walk = (d) => {
     let entries
@@ -46,7 +54,7 @@ export function listScriptFiles(dir) {
       if (e.name.startsWith('.') || e.name === 'node_modules') continue
       const full = path.join(d, e.name)
       if (e.isDirectory()) walk(full)
-      else if (e.isFile() && e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) out.push(full)
+      else if (e.isFile() && e.name.endsWith('.ts') && !e.name.endsWith('.d.ts') && (tests || !isScriptTestFile(e.name))) out.push(full)
     }
   }
   walk(dir)

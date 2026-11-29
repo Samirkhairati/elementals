@@ -255,6 +255,20 @@ export default defineScript({
   of `elementals` and of files inside `project/scripts`. Problems print as `file:line:col  error CODE  message`. The editor's Scripts page uses
   Monaco (`editor/src/scripts/monaco/`: the TypeScript worker with every `shared/` source as an extra lib and every project script as a model,
   so the same errors are underlined while typing, with completion and hover); `#/scripts?id=<id>&line=<n>` opens a script at a line.
+* **Testing scripts** (D3): a project tests its own scripts in `project/scripts/**/*.test.ts`, run by `npm run scripts:test` (Vitest with
+  `game/vitest.scripts.config.ts`; part of `npm run verify`; a project without tests passes). A test imports `describe`, `it`, `expect`
+  and `scriptTest` from **`elementals/testing`**: the contract is `shared/script/testing.ts` (types and declared functions, what
+  `scripts:check`, the IDE tsconfig and Monaco read), the bodies are `game/src/test/projectTesting.ts` (the config points the import
+  there). `await scriptTest({ nodes, player, scripts, autoloads, walls, terrain, switches, variables })` builds the script rig with the
+  project's scripts, autoloads and resource records read from project/ itself (not the synced copies), the triggers attached and the
+  player's InputSystem, runs one frame (every script has started) and gives a world: `node(id)` / `player` (NodeRefs), `game`,
+  `stateOf(id)`, `frames` / `wait` / `until`, `call(node | { autoload }, method, ...args)` (frames until it settles), `press(key)`,
+  `hold(key, frames)` (a direction walks the player), `interact(id)` (the player beside it, facing it, action), `choose(...answers)` and
+  `texts` (dismissed at once; a menu with no answer left is cancelled), `errors` / `warnings` / `logs`; each world ends after its
+  test. Test files are no scripts: the sync does not copy them, the game's glob leaves them out, `script-meta` skips them, the editor
+  lists them (ids end in `.test`) with a note instead of the details and never offers them on a node; only a test may import
+  `elementals/testing`, and no script may import a test (`guard-import`). New script › **Script test** starts one. Examples:
+  `project/scripts/autoload/clock.test.ts`, `demo/switchboard.test.ts`.
 * **Tests**: `test/scriptRig.ts` (`makeScriptRig`: the event rig plus movement, routes, platforms, triggers, a wall / terrain function and a host);
   `scripting/ScriptHost.test.ts` is the runtime, `scripting/pluginHooks.test.ts` plugins and scripts (`makeScriptRig({ plugins })` runs the
   installed plugins connected to the host), `scripting/demoScripts.test.ts` the demos (`project/scripts/demo/*`, `autoload/clock`: elevator, surf,

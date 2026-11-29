@@ -19,8 +19,8 @@ import {
 
 describe('script ids', () => {
   it('accepts paths of letters, digits, - and _ and refuses the rest', () => {
-    for (const ok of ['a', 'demo/elevator', 'Puzzle_1/boulder-2']) expect(isValidScriptId(ok), ok).toBe(true)
-    for (const bad of ['', '/a', 'a/', 'a//b', '../a', 'a b', '.x', 'a.ts']) expect(isValidScriptId(bad), bad).toBe(false)
+    for (const ok of ['a', 'demo/elevator', 'Puzzle_1/boulder-2', 'demo/elevator.test']) expect(isValidScriptId(ok), ok).toBe(true)
+    for (const bad of ['', '/a', 'a/', 'a//b', '../a', 'a b', '.x', 'a.ts', 'a.test/b', 'a.test.test', '.test']) expect(isValidScriptId(bad), bad).toBe(false)
   })
 
   it('says what is wrong with a typed id', () => {

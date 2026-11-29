@@ -31,7 +31,8 @@ import {
   useScriptProject,
 } from '@/scripts/scriptProject'
 import { ScriptCodeEditor } from '@/scripts/ScriptCodeEditor'
-import { SCRIPT_TEMPLATES, scriptTemplate } from '../../../../../shared/script/templates'
+import { SCRIPT_TEMPLATES, scriptTemplate, templateFileId } from '../../../../../shared/script/templates'
+import { isScriptTestId } from '../../../../../shared/script'
 import { Select } from '../ui/fields'
 import { DetailHeader, EmptyDetail } from '../database/parts'
 import { EdButton, InfoTip } from '../ui/controls'
@@ -135,8 +136,9 @@ export function ScriptsPage() {
     setPrompt(null)
     if (!p) return
     if (p.kind === 'newScript') {
-      const id = joinScriptPath(p.folder, value)
-      void run(createScript(id, scriptTemplate(templateId).source), () => {
+      const template = scriptTemplate(templateId)
+      const id = templateFileId(template, joinScriptPath(p.folder, value))
+      void run(createScript(id, template.source), () => {
         openFolder(p.folder)
         pick(id)
       })
@@ -195,7 +197,7 @@ export function ScriptsPage() {
         ),
         initial: uniqueScriptId('new-script', ids.map((id) => (scriptFolderOf(id) === prompt.folder ? scriptBaseName(id) : ''))),
         confirmLabel: 'Create script',
-        problem: (v: string) => scriptIdProblem(joinScriptPath(prompt.folder, v), ids),
+        problem: (v: string) => scriptIdProblem(templateFileId(scriptTemplate(templateId), joinScriptPath(prompt.folder, v)), ids),
       }
     if (prompt.kind === 'newFolder')
       return {
@@ -307,10 +309,23 @@ export function ScriptsPage() {
                 {project.metaError && (
                   <p role="alert" className="flex gap-1.5 text-ed-label text-amber-400"><TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />Script details unavailable: {project.metaError}</p>
                 )}
-                {info?.meta && <MetaView meta={info.meta} />}
-                {!info && !project.metaError && <p className="ed-hint">{project.metaLoading ? 'Reading the script…' : 'Not read yet.'}</p>}
-                {dirty && info && <p className="ed-hint">Details are of the saved file.</p>}
-                <AutoloadSection script={current.id} autoloads={project.autoloads} onSet={(on) => void run(setAutoload(current.id, on))} onRename={(name) => renameAutoload(current.id, name)} />
+                {isScriptTestId(current.id) ? (
+                  <p className="flex items-center gap-1.5 text-ed-label" data-testid="script-test-note">
+                    A test of the scripts, not part of the game.
+                    <InfoTip>
+                      <code>npm run scripts:test</code> runs every <code>*.test.ts</code> of project/scripts (so does <code>npm run verify</code>). It
+                      imports <code>scriptTest</code>, <code>describe</code>, <code>it</code> and <code>expect</code> from <code>elementals/testing</code>; see
+                      docs/game-runtime.md &quot;Testing scripts&quot;.
+                    </InfoTip>
+                  </p>
+                ) : (
+                  <>
+                    {info?.meta && <MetaView meta={info.meta} />}
+                    {!info && !project.metaError && <p className="ed-hint">{project.metaLoading ? 'Reading the script…' : 'Not read yet.'}</p>}
+                    {dirty && info && <p className="ed-hint">Details are of the saved file.</p>}
+                    <AutoloadSection script={current.id} autoloads={project.autoloads} onSet={(on) => void run(setAutoload(current.id, on))} onRename={(name) => renameAutoload(current.id, name)} />
+                  </>
+                )}
                 <div>
                   <EdButton size="sm" onClick={() => void refreshScriptMeta()} disabled={project.metaLoading}><RefreshCw />Read details again</EdButton>
                 </div>

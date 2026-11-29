@@ -15,7 +15,7 @@ interface Calls {
 }
 
 function fakeApi(calls: Calls) {
-  let scripts = [{ id: 'demo/elevator', source: 'export default 1' }, { id: 'top', source: '' }]
+  let scripts = [{ id: 'demo/elevator', source: 'export default 1' }, { id: 'demo/elevator.test', source: "import { it } from 'elementals/testing'" }, { id: 'top', source: '' }]
   return {
     listScripts: async () => ({ success: true, scripts, folders: ['demo', 'empty'] }),
     getAutoloads: async () => ({ success: true, autoloads: null }),
@@ -114,6 +114,25 @@ describe('ScriptsPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create script' }))
     await vi.waitFor(() => expect(calls.created).toEqual(['plate']))
     expect(calls.createdSources?.[0]).toBe(scriptTemplate('puzzle').source)
+  })
+
+  it('a Script test is saved as <name>.test', async () => {
+    const calls = await setup()
+    fireEvent.click(screen.getByRole('button', { name: 'New script' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('combobox'))
+    fireEvent.click(await screen.findByRole('option', { name: 'Script test' }))
+    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'lift' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create script' }))
+    await vi.waitFor(() => expect(calls.created).toEqual(['lift.test']))
+    expect(calls.createdSources?.[0]).toBe(scriptTemplate('test').source)
+  })
+
+  it('a test file shows as a test of the scripts', async () => {
+    await setup('/scripts?id=demo/elevator.test')
+    expect(await screen.findByTestId('script-test-note')).toHaveTextContent('A test of the scripts')
+    expect(screen.queryByTestId('script-meta')).toBeNull()
+    expect(screen.queryByText('Not read yet.')).toBeNull()
   })
 
   it('refuses a name a script has, in the dialog', async () => {

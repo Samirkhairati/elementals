@@ -87,9 +87,11 @@ export const helper = 3
   })
 
   test('lists scripts in sorted order and finds ids', () => {
-    const dir = project({ 'b/x.ts': '', 'a.ts': '', 'b/a.ts': '' })
+    const dir = project({ 'b/x.ts': '', 'a.ts': '', 'b/a.ts': '', 'b/a.test.ts': '' })
     const files = listScriptFiles(path.join(dir, 'scripts'))
     assert.deepEqual(files.map((f) => scriptIdOf(path.join(dir, 'scripts'), f)), ['a', 'b/a', 'b/x'])
+    // tests only when asked for (the type check)
+    assert.deepEqual(listScriptFiles(path.join(dir, 'scripts'), { tests: true }).map((f) => scriptIdOf(path.join(dir, 'scripts'), f)), ['a', 'b/a.test', 'b/a', 'b/x'])
     assert.deepEqual(listScriptFiles(path.join(dir, 'nothing')), [])
   })
 })

@@ -2,9 +2,12 @@
 
 import { scriptTemplate } from '../../../shared/script/templates'
 
-/** Mirrors `isValidScriptId` in electron/ipc/scriptStore.ts: segments of letters, digits, `-` and `_` joined with `/`. */
+/**
+ * Mirrors `isValidScriptId` in electron/ipc/scriptStore.ts: segments of letters, digits, `-` and `_` joined with `/`; a test of
+ * the scripts ends in `.test` (`demo/door.test` = `demo/door.test.ts`, run by `npm run scripts:test`).
+ */
 const SEGMENT = '[A-Za-z0-9][A-Za-z0-9_-]*'
-const ID = new RegExp(`^${SEGMENT}(/${SEGMENT})*$`)
+const ID = new RegExp(`^${SEGMENT}(/${SEGMENT})*(\\.test)?$`)
 export const isValidScriptId = (id: string): boolean => id.length <= 120 && ID.test(id)
 
 /** What is wrong with a typed script id or folder path, or null. */

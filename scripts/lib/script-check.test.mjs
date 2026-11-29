@@ -73,6 +73,33 @@ describe('checkScripts', () => {
     assert.deepEqual(codes, ['1:guard-import', '2:guard-import', '4:guard-eval', '5:guard-function', '6:guard-dynamic-import', '7:guard-global'])
   })
 
+  test('elementals/testing is for tests; a script may not import a test', () => {
+    const text = ["import { it } from 'elementals/testing'", "import t from './a.test.ts'", 'void it, t'].join('\n')
+    const inScript = guardRailProblems(ts, '/p/scripts/a.ts', text, '/p/scripts')
+    assert.deepEqual(inScript.map((p) => `${p.line}:${p.code}`), ['1:guard-import', '2:guard-import'])
+    assert.match(inScript[0].message, /\.test\.ts/)
+    assert.deepEqual(guardRailProblems(ts, '/p/scripts/b.test.ts', text, '/p/scripts'), [])
+  })
+
+  test('a test of the scripts is type-checked with the testing contract', () => {
+    const { root, dir } = scriptsDir({
+      'demo/door.ts': "import { defineScript } from 'elementals'\nexport default defineScript({ methods: { open(): boolean { return true } } })\n",
+      'demo/door.test.ts': [
+        "import { describe, expect, it, scriptTest } from 'elementals/testing'",
+        "describe('door', () => {",
+        "  it('opens', async () => {",
+        "    const world = await scriptTest({ nodes: [{ id: 'd', script: 'demo/door' }] })",
+        "    expect(await world.call('d', 'open')).toBe(true)",
+        "    world.nope()",
+        '  })',
+        '})',
+      ].join('\n'),
+    })
+    const { files, problems } = checkScripts(dir, { ts, baseDir: root })
+    assert.deepEqual(files, ['scripts/demo/door.test.ts', 'scripts/demo/door.ts'])
+    assert.deepEqual(problems.map((p) => `${p.file}:${p.line}:${p.code}`), ['scripts/demo/door.test.ts:6:TS2339'])
+  })
+
   test('methods-untyped: a method that uses `this` without a return type is named, only when the methods lost their types', () => {
     const untyped = `import { defineScript } from 'elementals'
 export default defineScript({
@@ -133,7 +160,7 @@ export default defineScript({
 describe('the New script templates', () => {
   test('every template passes the check', async () => {
     const { SCRIPT_TEMPLATES } = await import('../../shared/script/templates.ts')
-    const files = Object.fromEntries(SCRIPT_TEMPLATES.map((t) => [`templates/${t.id}.ts`, t.source]))
+    const files = Object.fromEntries(SCRIPT_TEMPLATES.map((t) => [`templates/${t.id}${t.test ? '.test' : ''}.ts`, t.source]))
     const { root, dir } = scriptsDir(files)
     const { problems } = checkScripts(dir, { ts, baseDir: root })
     assert.deepEqual(problems, [], formatProblems(problems))

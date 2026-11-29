@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { SDK_ENTRY, listScriptFiles } from './script-meta.mjs'
+import { SDK_ENTRY, SDK_TESTING_ENTRY, isScriptTestFile, listScriptFiles } from './script-meta.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(HERE, '..', '..')
@@ -41,7 +41,7 @@ export function scriptCompilerOptions(ts, scriptsDir) {
     erasableSyntaxOnly: true,
     types: [],
     baseUrl: scriptsDir,
-    paths: { elementals: [SDK_ENTRY] },
+    paths: { elementals: [SDK_ENTRY], 'elementals/testing': [SDK_TESTING_ENTRY] },
   }
 }
 
@@ -68,10 +68,15 @@ export function guardRailProblems(ts, fileName, text, scriptsDir) {
   }
   const checkSpecifier = (node, spec) => {
     if (spec === 'elementals') return
+    if (spec === 'elementals/testing') {
+      if (!isScriptTestFile(fileName)) at(node, 'guard-import', '"elementals/testing" is for the tests of scripts (a file named <name>.test.ts)')
+      return
+    }
     if (!spec.startsWith('./') && !spec.startsWith('../')) return at(node, 'guard-import', `"${spec}" cannot be imported: only "elementals" and files of project/scripts`)
     const target = path.resolve(path.dirname(fileName), spec)
     const rel = path.relative(scriptsDir, target)
     if (rel.startsWith('..') || path.isAbsolute(rel)) at(node, 'guard-import', `"${spec}" is outside project/scripts`)
+    else if (/\.test(\.ts)?$/.test(spec) && !isScriptTestFile(fileName)) at(node, 'guard-import', `"${spec}" is a test: the game does not have it (only tests import tests)`)
   }
   const visit = (node) => {
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) checkSpecifier(node.moduleSpecifier, node.moduleSpecifier.text)
@@ -154,7 +159,7 @@ export function untypedMethodProblems(ts, checker, source) {
  */
 export function checkScripts(scriptsDir, { ts = loadTypeScript(), baseDir = REPO_ROOT } = {}) {
   if (!ts) throw new Error('TypeScript is not installed (npm install --prefix game)')
-  const files = listScriptFiles(scriptsDir)
+  const files = listScriptFiles(scriptsDir, { tests: true })
   const rel = (f) => posix(path.relative(baseDir, f))
   const problems = []
   if (files.length > 0) {

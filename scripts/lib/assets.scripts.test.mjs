@@ -62,8 +62,11 @@ describe('scripts are copied below the game\'s src', () => {
     sb.script('demo/elevator.ts')
     sb.script('top.ts', SCRIPT + '// top\n')
     fs.writeFileSync(path.join(sb.projectDir, 'scripts', 'notes.md'), 'not a script')
+    sb.script('demo/elevator.test.ts', "import { it } from 'elementals/testing'\n")
     const { ok } = sb.sync()
     assert.equal(ok, true)
+    // a test of the scripts is not a script: the game never gets it
+    assert.ok(!sb.exists('game/src/project-scripts/demo/elevator.test.ts'))
     assert.equal(sb.read('game/src/project-scripts/demo/elevator.ts'), SCRIPT)
     assert.equal(sb.read('game/src/project-scripts/top.ts'), SCRIPT + '// top\n')
     assert.ok(!sb.exists('game/src/project-scripts/notes.md'))
@@ -71,7 +74,7 @@ describe('scripts are copied below the game\'s src', () => {
     const tsconfig = JSON.parse(sb.read('project/scripts/tsconfig.json'))
     assert.equal(tsconfig.compilerOptions.strict, true)
     assert.equal(tsconfig.compilerOptions.noEmit, true)
-    assert.deepEqual(tsconfig.compilerOptions.paths, { elementals: ['../../shared/script/index.ts'] })
+    assert.deepEqual(tsconfig.compilerOptions.paths, { elementals: ['../../shared/script/index.ts'], 'elementals/testing': ['../../shared/script/testing.ts'] })
   })
 
   test('the tsconfig is never overwritten, and a missing one is not drift', () => {

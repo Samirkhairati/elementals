@@ -16,6 +16,9 @@
     "paths": {
       "elementals": [
         "../../shared/script/index.ts"
+      ],
+      "elementals/testing": [
+        "../../shared/script/testing.ts"
       ]
     }
   },
