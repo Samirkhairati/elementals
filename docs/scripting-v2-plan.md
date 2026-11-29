@@ -63,7 +63,9 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 
 ## E. Graph data (phase 5, first part)
 
-* [ ] E1 A param takes a value from a variable or a signal's data (`{ $var: ref }` / `{ $signal: 'floor' }`), shown in the editor.
+* [x] E1 A param takes a value from a variable or a signal's data (`{ $var: ref }` / `{ $signal: 'floor' }`), shown in the editor:
+  `shared/engine/paramSources.ts`, resolved by the interpreter before the handler, the `{}` menu of `ParamFields`
+  (`events/ParamSource.tsx`), validation and summaries; docs/event-graph-spec.md "Param sources".
 * [x] E2 Call Script can store its result in a variable.
 
 ## Maps, scenes, camera, player

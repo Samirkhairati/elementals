@@ -7,8 +7,11 @@ import {
   isEntryNode,
   MAX_COMMON_DEPTH,
   NEXT_PORT,
+  readSignalData,
+  resolveParamSources,
   type EventGraph,
   type GraphNode,
+  type ParamSourceReader,
 } from "@shared/engine/index.ts";
 import { CancelledError, type CommandRuntime, type EventContext, type NodeResult } from "./types";
 import { COMMAND_HANDLERS } from "./commands";
@@ -171,6 +174,18 @@ export class EventInterpreter {
     }
   }
 
+  /** Where params that take their value when the command runs read it: the variables now, the data of the signal that started the run. */
+  private readonly sources: ParamSourceReader = {
+    variable: (ref) => this.ctx.flags.getVar(ref, this.ctx.getMapId(), this.ctx.entityId),
+    signal: (key) => readSignalData(this.ctx.signalData, key),
+  };
+
+  /** The node with its `{ $var }` / `{ $signal }` params replaced by their values (itself when it has none). */
+  private withSources(node: GraphNode): GraphNode {
+    const params = resolveParamSources(node.params, this.sources, COMMAND_CATALOG[node.type]?.params);
+    return params === node.params ? node : { ...node, params };
+  }
+
   private async runNode(node: GraphNode): Promise<NodeResult> {
     switch (node.type) {
       case GRAPH_END:
@@ -196,7 +211,7 @@ export class EventInterpreter {
     }
 
     try {
-      return await handler(node, this.rt);
+      return await handler(this.withSources(node), this.rt);
     } catch (err) {
       if (err instanceof CancelledError || this.controller.signal.aborted) throw err;
       this.ctx.warn(`[Event] command "${node.type}" failed: ${err instanceof Error ? err.message : String(err)}`);

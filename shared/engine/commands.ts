@@ -23,6 +23,7 @@ import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
 import { findScriptConditionDef } from '../script/registry.ts';
 import { SCRIPT_NODE_PREFIX } from '../script/graph.ts';
 import { VAR_TYPE_LABELS, coerceVarValue, normalizeVarRef, opsOfType, varRefLabel } from './variables.ts';
+import { canBindField, isParamSource, paramSourceOf, paramSourcesSummary, varTypesForField } from './paramSources.ts';
 import type { VarType } from './variables.ts';
 
 // ── summary helpers ─────────────────────────────────────────────────────────────────────────────
@@ -1069,11 +1070,16 @@ export function commandsInCategory(category: CommandCategory): CommandDef[] {
 export function summarizeCommand(cmd: Command, ctx?: SummaryContext): string {
   const d = getCommandDef(cmd.type);
   if (!d) return `Unknown command "${cmd.type}"`;
+  const params = isRecord(cmd.params) ? cmd.params : {};
+  let text: string;
   try {
-    return d.summarize(isRecord(cmd.params) ? cmd.params : {}, ctx);
+    text = d.summarize(params, ctx);
   } catch {
-    return d.label;
+    text = d.label;
   }
+  // Params that take their value when it runs are named after it: `Wait 0 ms · Duration ← variable delay`.
+  const sources = paramSourcesSummary(params, d.params, ctx?.entityName);
+  return sources ? `${text} · ${sources}` : text;
 }
 
 /** Branch ids/labels a command currently exposes (derived from its params for `showChoices`). */
@@ -1233,6 +1239,9 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
   }
 
   const bad = (what: string) => report('error', 'bad-param', `${field.label}: ${what}`);
+
+  // A value taken when the command runs (a variable, the signal's data): the source is checked, not a value.
+  if (isParamSource(v)) return validateParamSource(field, v, params, ctx, report);
 
   if (field.multiple) {
     if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) return bad('must be a list of text values');
@@ -1448,6 +1457,11 @@ export function validateCommandParams(
 
   for (const field of d.params) {
     if (!isFieldVisible(field, params, d.defaultParams)) continue;
+    // An event node's params are read when it starts, not when a command runs: nothing resolves a source there.
+    if (d.entry && isParamSource(params[field.key])) {
+      report('error', 'bad-param', `${field.label}: an event node takes a plain value (not a variable or the signal's data)`);
+      continue;
+    }
     validateField(field, params, ctx, report);
   }
 
@@ -1556,6 +1570,19 @@ export function validateCommands(commands: Command[], ctx: ValidationContext = {
  * A variable reference: it needs a name; a game variable must exist in the database (bools = switches, numbers =
  * variables, stages = stages; texts are not listed, so not checked) and another node must exist.
  */
+/** A param that takes its value when the command runs (shared/engine/paramSources.ts): the field can take one, the variable exists and fits. */
+function validateParamSource(field: FieldDef, v: unknown, params: Record<string, unknown>, ctx: ValidationContext, report: Report): void {
+  if (!canBindField(field)) return report('error', 'bad-param', `${field.label}: cannot take its value from a variable or a signal`);
+  const source = paramSourceOf(v);
+  if (!source) return report('warning', 'missing-param', `${field.label}: ${isRecord(v) && '$var' in v ? 'no variable picked' : 'no data field named'}`);
+  if (!('$var' in source)) return;
+  validateVarRef(source.$var, field.label, ctx, report);
+  const fits = varTypesForField(field.kind, normalizeVarRef(params[field.refKey ?? 'ref'])?.type);
+  if (fits && !fits.includes(source.$var.type)) {
+    report('warning', 'source-type', `${field.label}: takes ${fits[0] === 'bool' ? 'on / off' : 'a number'}, but "${source.$var.name}" is ${VAR_TYPE_LABELS[source.$var.type].toLowerCase()}`);
+  }
+}
+
 function validateVarRef(v: unknown, label: string, ctx: ValidationContext, report: Report): void {
   const ref = normalizeVarRef(v);
   if (!ref) return report('warning', 'missing-param', `${label}: no variable picked`);

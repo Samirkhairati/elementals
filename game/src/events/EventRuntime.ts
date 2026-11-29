@@ -54,6 +54,8 @@ export interface StartOptions {
   faceTarget?: Entity;
   /** Whoever started the run (who entered, interacted, bumped, sent the signal): the command target `other`. */
   other?: Entity;
+  /** What the signal that started the run carries (params that take `{ $signal: key }` read it). */
+  data?: Readonly<Record<string, unknown>>;
 }
 
 /** A signal on its way to the states listening to it. */
@@ -386,7 +388,7 @@ export class EventRuntime {
     if (!stepping) faceNow();
 
     const entityId = this.editorIdOf(entity);
-    const ctx = this.createContext(entity, entityId, options.other);
+    const ctx = this.createContext(entity, entityId, options.other, options.data);
     const interpreter = new EventInterpreter(state.graph, ctx, node.id);
 
     const run: RunningEvent = { entity, entityId, state, entry: node, blocking, interpreter, done: Promise.resolve("completed") };
@@ -490,9 +492,9 @@ export class EventRuntime {
    * Runs a graph outside any event state (a script's `game.run`): in the context of `entity` (null: none, so Self finds
    * nothing), not listed as a run of an event node, cancelled with `signal`. `blocking` locks the player's input meanwhile.
    */
-  public runGraph(graph: EventGraph, entity: Entity | null, options: { other?: Entity; signal?: AbortSignal; blocking?: boolean } = {}): Promise<RunResult> {
+  public runGraph(graph: EventGraph, entity: Entity | null, options: { other?: Entity; signal?: AbortSignal; blocking?: boolean; data?: Readonly<Record<string, unknown>> } = {}): Promise<RunResult> {
     if (options.signal?.aborted) return Promise.resolve("cancelled");
-    const ctx = this.createContext(entity ?? NO_ENTITY, entity === null ? "" : this.editorIdOf(entity), options.other);
+    const ctx = this.createContext(entity ?? NO_ENTITY, entity === null ? "" : this.editorIdOf(entity), options.other, options.data);
     const interpreter = new EventInterpreter(graph, ctx);
     const stop = () => interpreter.cancel();
     options.signal?.addEventListener("abort", stop, { once: true });
@@ -503,11 +505,12 @@ export class EventRuntime {
     });
   }
 
-  private createContext(entity: Entity, entityId: string, other?: Entity): EventContext {
+  private createContext(entity: Entity, entityId: string, other?: Entity, data?: Readonly<Record<string, unknown>>): EventContext {
     return {
       entity,
       entityId,
       ...(other !== undefined ? { other } : {}),
+      ...(data !== undefined ? { signalData: data } : {}),
       getMapId: () => this.mapId,
       flags: this.flags,
       inventory: this.inventory,

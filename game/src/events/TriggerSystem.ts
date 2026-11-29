@@ -90,6 +90,8 @@ interface Match {
   dist: number;
   /** Who caused it: the command target Other. */
   other?: Entity;
+  /** What the signal that started it carries (On Signal). */
+  data?: Readonly<Record<string, unknown>>;
 }
 
 /** What a plugin passes to `fire`. */
@@ -98,6 +100,8 @@ export interface FireOptions {
   entity?: Entity;
   /** Who caused it (the command target Other). */
   other?: Entity;
+  /** Data the runs read (params with `{ $signal: key }`), like a signal's. */
+  data?: Readonly<Record<string, unknown>>;
   /** Only the event nodes this takes (read their params). */
   accept?: (node: GraphNode) => boolean;
 }
@@ -329,7 +333,7 @@ export class TriggerSystem extends System {
   public fire(world: World, type: string, options: FireOptions = {}): number {
     let n = 0;
     const found = this.collect(world, type).filter((m) => (options.entity === undefined || m.entity === options.entity) && (!options.accept || options.accept(m.node)));
-    for (const m of this.byPriority(found)) if (this.start({ ...m, ...(options.other !== undefined ? { other: options.other } : {}) })) n++;
+    for (const m of this.byPriority(found)) if (this.start({ ...m, ...(options.other !== undefined ? { other: options.other } : {}), ...(options.data !== undefined ? { data: options.data } : {}) })) n++;
     return n;
   }
 
@@ -367,6 +371,7 @@ export class TriggerSystem extends System {
     const started =
       this.runtime.start(m.entity, m.index, m.node, {
         ...(m.other !== undefined ? { other: m.other } : {}),
+        ...(m.data !== undefined ? { data: m.data } : {}),
         ...(faceTarget !== undefined ? { faceTarget } : {}),
       }) !== null;
     if (started) this.lastStarted = m.entity;
@@ -1162,7 +1167,7 @@ export class TriggerSystem extends System {
     for (const signal of sent) {
       const hearers = this.entries(world, "onSignal")
         .filter((m) => nodeHearsSignal(m.node, signal.name, signal.senderId, this.runtime.editorIdOf(m.entity), signal.via))
-        .map((m) => ({ ...m, other: signal.cause ?? signal.sender }));
+        .map((m) => ({ ...m, other: signal.cause ?? signal.sender, ...(signal.data !== undefined ? { data: signal.data } : {}) }));
       for (const m of this.byPriority(hearers)) tryStart(m);
     }
     this.signalPending = waiting;

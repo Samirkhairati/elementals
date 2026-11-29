@@ -16,6 +16,7 @@ import type {
   ValidationContext,
 } from './types.ts';
 import { COMMAND_CATALOG, getBranchDefs, getCommandDef, validateCommandParams } from './commands.ts';
+import { paramSourcesIn } from './paramSources.ts';
 import { newId, type IdFn } from './ids.ts';
 import { AREA_EVENT_TYPES, DEFAULT_EVENT_NODE } from './eventNodes.ts';
 import { cloneJson, deepEqual, isRecord } from './util.ts';
@@ -509,6 +510,7 @@ export function validateGraph(graph: unknown, ctx: ValidationContext = {}, optio
   const swapped = valid.flatMap((n) => (n.type === 'changeSprite' && isRecord(n.params) && (n.params.target ?? 'self') === 'self' && typeof n.params.asset === 'string' && n.params.asset !== '' ? [n.params.asset] : []));
   const nodeCtx: ValidationContext = swapped.length > 0 ? { ...ctx, selfCharacters: [...new Set([...(ctx.selfCharacters ?? []), ...swapped])] } : ctx;
 
+  const hearsSignals = events.some((e) => e.type === 'onSignal');
   for (const node of valid) {
     const params = isRecord(node.params) ? node.params : {};
     if (isStructural(node.type)) {
@@ -517,6 +519,10 @@ export function validateGraph(graph: unknown, ctx: ValidationContext = {}, optio
       add(node.id, 'error', 'legacy-flow-node', `"${node.type}" cannot be used in a graph (use a wire back for loops, End instead of Exit Event)`);
     } else {
       validateCommandParams({ type: node.type, params: node.params }, nodeCtx, (severity, code, message) => add(node.id, severity, code, message));
+      // Signal data is only there in a run an On Signal node started (a common event gets the data of the run that calls it).
+      if (!common && !hearsSignals && paramSourcesIn(params).some(({ source }) => !!source && '$signal' in source)) {
+        add(node.id, 'warning', 'signal-data-unheard', 'This takes a value from the signal\'s data, but no On Signal node starts this graph (it gets nothing)');
+      }
     }
 
     const offered = new Set(getPortDefs({ type: node.type, params }).map((p) => p.id));

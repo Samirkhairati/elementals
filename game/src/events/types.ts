@@ -138,6 +138,8 @@ export interface EventContext {
   entityId: string;
   /** Whoever started the run: who entered, left, interacted, bumped or sent the signal (the target `other`). */
   other?: Entity;
+  /** What the signal that started the run carries (a script's `emit(name, data)`); params with `{ $signal: key }` read it. */
+  signalData?: Readonly<Record<string, unknown>>;
   /** Current map id (re-read on every command; a warp changes it). */
   getMapId(): string;
   flags: GameFlags;

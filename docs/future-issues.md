@@ -176,4 +176,8 @@ Left for later:
   runtime, and node ids a scene's own graphs or props name (`{ entity: 'scene/chest' }`) are not rewritten to the copy's ids
   (`<scene>#<n>/...`); `self` / `other` and Node variables work. Every scene is preloaded at boot (`data/scenes.json`): fine for dozens,
   a game with hundreds would load them on first spawn. Spawned entities are not part of a saved game (a load rebuilds the map without them).
+- **Param sources (`{ $var }` / `{ $signal }`) work in commands only**: plugin conditions and event node params take plain values
+  (the editor does not offer the menu there; a hand-written source in a condition is never resolved). A `$signal` data field is not
+  checked against what the listened signal declares (the editor only suggests the declared names), and the graph's Emit Signal sends no
+  data (scripts and plugins do).
 - **Script props are only cleaned by kind**: no per-prop validation in the editor yet, a `node` prop is an editor id (renaming the node breaks it).

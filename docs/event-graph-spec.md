@@ -303,6 +303,28 @@ waiting node.
 `EventInterpreter` gains a read-only `currentNodeId: string | null`, set before each node, exposed on
 `RunningEvent`. Nothing consumes it in v1; it is the hook for the later Play-mode overlay and for tests.
 
+### 5.3a Param sources (a value when the command runs)
+
+A command param may hold, instead of a value, where to take it from when the command runs (`shared/engine/paramSources.ts`):
+
+| Stored | Value |
+|---|---|
+| `{ "$var": VarRef }` | the variable's value at that moment (node, map or game; a node variable of `''` is the event's own node) |
+| `{ "$signal": "floor" }` | a field of the data the signal that started the run carries (a script's `emit(name, data)`, a plugin's `fire(..., { data })`); `at.col` reads inside it |
+
+The interpreter resolves them right before the handler (`EventInterpreter.withSources`): top-level params are made to fit their
+field (`valueForField`: numbers for number fields, on / off for booleans, text for the rest); inside records and lists (Call Script's
+`values` / `args`) values pass as they are and the script host cleans them. A source with no value (data the signal did not carry,
+a run no signal started) leaves the param out, so the command's default applies. Handlers never see a source.
+
+Which fields take one: a single plain value (`canBindField`: number, text, textarea, boolean, select, varValue, facing, map,
+scene, group, terrain, character, sound, item, lookProfile), and the fields of a Call Script method's declared params. Event nodes do
+not (their params are read when they start): validation says `bad-param`. The editor shows a `{}` menu beside the label (A value /
+A variable / The signal's data); a bound field shows the variable picker or the data field name (suggestions: the data fields the
+project's scripts declare on their signals), and the node's summary names it (`Duration ← signal data delay`). Validation: the
+variable exists (`dangling-var`), fits a number / on-off field (`source-type`), a data field is named (`missing-param`), and a graph
+that uses signal data has an On Signal node (`signal-data-unheard`).
+
 ### 5.4 What does not change
 
 State selection (`PageSelector` → `StateSelector`), triggers (`TriggerSystem`), blocking/parallel rules,

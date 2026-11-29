@@ -24,3 +24,4 @@ export * from './sight.ts';
 export * from './triggerAreas.ts';
 export * from './eventNodes.ts';
 export * from './variables.ts';
+export * from './paramSources.ts';

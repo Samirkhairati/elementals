@@ -6,6 +6,7 @@ import React, { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import type { ChoiceOption, Command, CommandTarget, Condition, FieldDef, RouteStep } from '../../../../../shared/engine/types'
 import { getCommandDef, isFieldVisible } from '../../../../../shared/engine/commands'
+import { canBindField } from '../../../../../shared/engine/paramSources'
 import { anchorToTile, tileToAnchor } from '../../../../../shared/engine/constants'
 import { cleanSignalName } from '../../../../../shared/engine/signals'
 import { isRecord } from '../../../../../shared/engine/util'
@@ -19,6 +20,7 @@ import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker, S
 import { CheckRow, DraftNumber, DraftText, DraftTextarea, FieldRow, IconButton, SmallButton, inputClass } from './primitives'
 import { useEventEnv } from './eventEnv'
 import { ScriptMethodPicker, useCalledMethod } from './ScriptMethodPicker'
+import { SourceControl, SourceMenu, sourceModeOf } from './ParamSource'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { RecordListPicker, RecordPicker } from '@/plugins/RecordPicker'
 import { ListEditor } from '@/plugins/SchemaFields'
@@ -304,7 +306,8 @@ export function ParamForm({ command, onPatch }: { command: Command; onPatch: Par
     return <p className="text-[11px] text-muted-foreground">This command has no parameters.</p>
   }
   if (command.type === 'callScript') return <CallScriptForm fields={def.params} params={command.params ?? {}} defaults={def.defaultParams} onPatch={onPatch} />
-  return <ParamFields fields={def.params} params={command.params ?? {}} defaults={def.defaultParams} onPatch={onPatch} commandType={command.type} />
+  // An event node's params are read when it starts (by the game's triggers), not when a command runs: they take plain values.
+  return <ParamFields fields={def.params} params={command.params ?? {}} defaults={def.defaultParams} onPatch={onPatch} commandType={command.type} sources={!def.entry} />
 }
 
 /**
@@ -321,11 +324,14 @@ function CallScriptForm({ fields, params, defaults, onPatch }: { fields: readonl
     if (f.key === 'args') return !declared || hasArgs
     return true
   })
-  return <ParamFields fields={shown} params={params} defaults={defaults} onPatch={onPatch} commandType="callScript" methodFields={declared} />
+  return <ParamFields fields={shown} params={params} defaults={defaults} onPatch={onPatch} commandType="callScript" methodFields={declared} sources />
 }
 
-/** The form of a list of FieldDefs (a command's params, a plugin condition's). Fields hidden by `visibleWhen` are left out. */
-export function ParamFields({ fields: all, params, defaults, onPatch, commandType, methodFields }: { fields: readonly FieldDef[]; params: Record<string, unknown>; defaults: Record<string, unknown>; onPatch: ParamPatch; commandType?: string; methodFields?: readonly FieldDef[] }) {
+/**
+ * The form of a list of FieldDefs (a command's params, a plugin condition's). Fields hidden by `visibleWhen` are left out.
+ * `sources`: the fields of one plain value offer to take it from a variable or the signal's data when the command runs.
+ */
+export function ParamFields({ fields: all, params, defaults, onPatch, commandType, methodFields, sources = false }: { fields: readonly FieldDef[]; params: Record<string, unknown>; defaults: Record<string, unknown>; onPatch: ParamPatch; commandType?: string; methodFields?: readonly FieldDef[]; sources?: boolean }) {
   const fields = all.filter((f) => isFieldVisible(f, params, defaults))
   return (
     <div data-testid="param-form">
@@ -343,21 +349,35 @@ export function ParamFields({ fields: all, params, defaults, onPatch, commandTyp
           const defaultsOf = Object.fromEntries(methodFields.flatMap((f) => (f.default === undefined ? [] : [[f.key, f.default]])))
           return (
             <div key={field.key} data-testid="script-values" className="my-1 rounded border border-border/60 px-2 py-1">
-              <ParamFields fields={methodFields} params={values} defaults={defaultsOf} onPatch={(patch) => onPatch({ [field.key]: { ...values, ...patch } })} />
+              <ParamFields fields={methodFields} params={values} defaults={defaultsOf} onPatch={(patch) => onPatch({ [field.key]: { ...values, ...patch } })} sources={sources} />
             </div>
           )
         }
-        if (field.kind === 'boolean') {
-          const raw = params[field.key] ?? defaults[field.key]
+        // A field of one plain value can take it from a variable or the signal's data when the command runs.
+        const bindable = sources && canBindField(field)
+        const stored = params[field.key]
+        const bound = bindable && sourceModeOf(stored) !== 'value'
+        const setSource = (v: unknown) => onPatch({ [field.key]: v })
+        const menu = bindable ? <SourceMenu field={field} value={stored} fallback={defaults[field.key]} onSet={setSource} /> : undefined
+        if (bound) {
           return (
-            <div key={field.key} data-field={field.label} className="py-1">
+            <FieldRow key={field.key} label={field.label} help={field.help} required={field.required} unit={field.unit} extra={menu}>
+              {(id) => <SourceControl field={field} value={stored} onSet={setSource} id={id} />}
+            </FieldRow>
+          )
+        }
+        if (field.kind === 'boolean') {
+          const raw = stored ?? defaults[field.key]
+          return (
+            <div key={field.key} data-field={field.label} className="flex items-center gap-1 py-1">
               <CheckRow checked={raw !== false && raw !== undefined && raw !== null && raw !== 0} onChange={(v) => onPatch({ [field.key]: v })} label={field.label} help={field.help} />
+              {menu}
             </div>
           )
         }
         const wide = ['textarea', 'route', 'choices', 'conditions', 'position', 'color', 'target', 'sprite', 'character', 'clip', 'switch', 'variable', 'stage', 'stageValue', 'map', 'commonEvent', 'scene', 'record', 'list'].includes(field.kind) || !!field.multiple
         return (
-          <FieldRow key={field.key} label={field.label} help={field.help} required={field.required} unit={field.unit} inline={!wide && field.kind !== 'text' && field.kind !== 'select' && field.kind !== 'sound' && field.kind !== 'item'}>
+          <FieldRow key={field.key} label={field.label} help={field.help} required={field.required} unit={field.unit} extra={menu} inline={!wide && field.kind !== 'text' && field.kind !== 'select' && field.kind !== 'sound' && field.kind !== 'item'}>
             {(id) => <FieldControl field={field} fields={all} defaults={defaults} commandType={commandType} params={params} onPatch={onPatch} id={id} />}
           </FieldRow>
         )

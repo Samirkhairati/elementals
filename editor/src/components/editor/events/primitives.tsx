@@ -322,9 +322,11 @@ interface FieldRowProps {
   /** Label left, control right on one line (booleans, small numbers). */
   inline?: boolean
   className?: string
+  /** Beside the label, after its info icon (where the value comes from, ...). */
+  extra?: React.ReactNode
 }
 
-export function FieldRow({ label, help, required, unit, children, inline, className }: FieldRowProps) {
+export function FieldRow({ label, help, required, unit, children, inline, className, extra }: FieldRowProps) {
   const id = useId()
   return (
     <div className={cn('py-1', className)} data-field={label}>
@@ -340,6 +342,7 @@ export function FieldRow({ label, help, required, unit, children, inline, classN
             {unit && <span className="ml-1 text-muted-foreground/60">({unit})</span>}
           </label>
           {help && <InfoTip label={`About ${label}`}>{help}</InfoTip>}
+          {extra}
         </div>
         <div className={cn(inline && 'min-w-0 flex-1 flex justify-end')}>{children(id)}</div>
       </div>
