@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "crickets",
+      "name": "Crickets",
+      "time": "night",
+      "text": "The crickets start up.",
+      "color": "#fde047"
+    },
+    {
+      "id": "owl-hoots",
+      "name": "Owl hoots",
+      "time": "night",
+      "text": "An owl hoots somewhere.",
+      "color": "#a5f3fc"
+    },
+    {
+      "id": "birdsong",
+      "name": "Birdsong",
+      "time": "day",
+      "text": "Birds greet the morning.",
+      "color": "#fde047"
+    }
+  ]
+}

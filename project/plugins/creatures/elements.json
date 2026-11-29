@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "leaf",
+      "name": "Leaf",
+      "color": "#4ade80",
+      "strongAgainst": [
+        "water"
+      ],
+      "weakAgainst": [
+        "fire"
+      ]
+    },
+    {
+      "id": "fire",
+      "name": "Fire",
+      "color": "#f97316",
+      "strongAgainst": [
+        "leaf"
+      ],
+      "weakAgainst": [
+        "water"
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "color": "#38bdf8",
+      "strongAgainst": [
+        "fire"
+      ],
+      "weakAgainst": [
+        "leaf"
+      ]
+    }
+  ]
+}

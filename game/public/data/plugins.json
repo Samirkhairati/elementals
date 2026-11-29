@@ -12,7 +12,41 @@
         "battleRule": ""
       },
       "collections": {
-        "elements": [],
+        "elements": [
+          {
+            "color": "#4ade80",
+            "strongAgainst": [
+              "water"
+            ],
+            "weakAgainst": [
+              "fire"
+            ],
+            "id": "leaf",
+            "name": "Leaf"
+          },
+          {
+            "color": "#f97316",
+            "strongAgainst": [
+              "leaf"
+            ],
+            "weakAgainst": [
+              "water"
+            ],
+            "id": "fire",
+            "name": "Fire"
+          },
+          {
+            "color": "#38bdf8",
+            "strongAgainst": [
+              "fire"
+            ],
+            "weakAgainst": [
+              "leaf"
+            ],
+            "id": "water",
+            "name": "Water"
+          }
+        ],
         "species": [
           {
             "description": "A demo creature: the breeder of Script Lab 2 gives it.",
@@ -28,11 +62,186 @@
             "evolveLevel": 16,
             "id": "sproutle",
             "name": "Sproutle"
+          },
+          {
+            "description": "A demo creature of the Plugin Grove: a warm little cub.",
+            "elements": [
+              "fire"
+            ],
+            "sprite": "",
+            "hp": 39,
+            "attack": 52,
+            "defense": 43,
+            "speed": 65,
+            "catchRate": 45,
+            "learnset": [
+              {
+                "move": "tackle",
+                "level": 1
+              },
+              {
+                "move": "ember",
+                "level": 4
+              }
+            ],
+            "evolvesInto": "",
+            "evolveLevel": 16,
+            "id": "embercub",
+            "name": "Embercub"
+          },
+          {
+            "description": "A demo creature of the Plugin Grove: it lives in the reeds.",
+            "elements": [
+              "water"
+            ],
+            "sprite": "",
+            "hp": 44,
+            "attack": 48,
+            "defense": 65,
+            "speed": 43,
+            "catchRate": 45,
+            "learnset": [
+              {
+                "move": "tackle",
+                "level": 1
+              },
+              {
+                "move": "bubble",
+                "level": 5
+              }
+            ],
+            "evolvesInto": "",
+            "evolveLevel": 16,
+            "id": "puddlit",
+            "name": "Puddlit"
           }
         ],
-        "moves": [],
-        "trainers": [],
-        "encounter-tables": []
+        "moves": [
+          {
+            "element": "",
+            "category": "physical",
+            "power": 40,
+            "accuracy": 100,
+            "uses": 30,
+            "description": "A plain charge.",
+            "id": "tackle",
+            "name": "Tackle"
+          },
+          {
+            "element": "leaf",
+            "category": "physical",
+            "power": 45,
+            "accuracy": 100,
+            "uses": 25,
+            "description": "Lashes with vines.",
+            "id": "vine-whip",
+            "name": "Vine Whip"
+          },
+          {
+            "element": "fire",
+            "category": "special",
+            "power": 40,
+            "accuracy": 100,
+            "uses": 25,
+            "description": "A small flame.",
+            "id": "ember",
+            "name": "Ember"
+          },
+          {
+            "element": "water",
+            "category": "special",
+            "power": 40,
+            "accuracy": 100,
+            "uses": 30,
+            "description": "A spray of bubbles.",
+            "id": "bubble",
+            "name": "Bubble"
+          }
+        ],
+        "trainers": [
+          {
+            "sprite": "",
+            "team": [
+              {
+                "species": "embercub",
+                "level": 5
+              }
+            ],
+            "reward": 120,
+            "defeatText": "The grove's creatures like you. Well fought!",
+            "id": "grove-ranger",
+            "name": "Grove ranger"
+          }
+        ],
+        "encounter-tables": [
+          {
+            "ground": "grove grass",
+            "rate": 15,
+            "entries": [
+              {
+                "species": "sproutle",
+                "minLevel": 3,
+                "maxLevel": 5,
+                "weight": 2
+              },
+              {
+                "species": "embercub",
+                "minLevel": 3,
+                "maxLevel": 4,
+                "weight": 1
+              }
+            ],
+            "id": "grove-meadow",
+            "name": "Grove meadow"
+          },
+          {
+            "ground": "",
+            "rate": 20,
+            "entries": [
+              {
+                "species": "puddlit",
+                "minLevel": 4,
+                "maxLevel": 6,
+                "weight": 1
+              }
+            ],
+            "id": "grove-reeds",
+            "name": "Grove reeds"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ambience",
+      "version": "0.1.0",
+      "settings": {
+        "dayLength": 40,
+        "startAtNight": false
+      },
+      "collections": {
+        "moods": [
+          {
+            "time": "night",
+            "text": "The crickets start up.",
+            "color": "#fde047",
+            "id": "crickets",
+            "name": "Crickets"
+          },
+          {
+            "time": "night",
+            "text": "An owl hoots somewhere.",
+            "color": "#a5f3fc",
+            "id": "owl-hoots",
+            "name": "Owl hoots"
+          },
+          {
+            "time": "day",
+            "text": "Birds greet the morning.",
+            "color": "#fde047",
+            "id": "birdsong",
+            "name": "Birdsong"
+          }
+        ]
       }
     }
   ]

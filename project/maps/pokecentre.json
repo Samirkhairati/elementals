@@ -850,6 +850,11 @@
               "x": 11,
               "y": 9
             },
+            "96": {
+              "tilesetId": "interior.png",
+              "x": 3,
+              "y": 9
+            },
             "97": {
               "tilesetId": "interior.png",
               "x": 3,
@@ -1547,6 +1552,89 @@
               "children": [
                 {
                   "id": "01dbd775-4de4-4704-b69b-798d7d8deadb:area-shape",
+                  "type": "collisionShape",
+                  "name": "",
+                  "points": [],
+                  "closed": true,
+                  "box": {
+                    "width": 32,
+                    "height": 32,
+                    "offsetX": 0,
+                    "offsetY": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4",
+          "type": "entity",
+          "name": "To the Plugin Grove",
+          "x": 16,
+          "y": 288,
+          "components": {
+            "Transform": {
+              "x": 16,
+              "y": 288,
+              "depth": 20
+            },
+            "Event": {
+              "states": [
+                {
+                  "id": "b3b4ae48-e5af-47dd-bdf0-7c8f546929ce",
+                  "name": "Teleport",
+                  "conditions": [],
+                  "graph": {
+                    "nodes": [
+                      {
+                        "id": "040fce42-b719-4f9c-af2e-2abbcab79b06",
+                        "type": "onEnter",
+                        "params": {
+                          "area": "",
+                          "who": "player",
+                          "group": "",
+                          "blocks": true,
+                          "priority": 0
+                        },
+                        "out": {
+                          "next": "3d260c71-0a53-43f5-85cc-a05cd8075fb4"
+                        },
+                        "x": 0,
+                        "y": 0
+                      },
+                      {
+                        "id": "3d260c71-0a53-43f5-85cc-a05cd8075fb4",
+                        "type": "warp",
+                        "params": {
+                          "map": "demo-plugins",
+                          "x": 15,
+                          "y": 13,
+                          "free": false,
+                          "facing": "down",
+                          "fade": true
+                        },
+                        "out": {},
+                        "x": 280,
+                        "y": 0
+                      }
+                    ],
+                    "frames": []
+                  },
+                  "solid": null,
+                  "appearance": {}
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4:area",
+              "type": "area",
+              "name": "Area",
+              "children": [
+                {
+                  "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4:area-shape",
                   "type": "collisionShape",
                   "name": "",
                   "points": [],

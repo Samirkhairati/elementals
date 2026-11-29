@@ -15,6 +15,58 @@
       "learnset": [],
       "evolvesInto": "",
       "evolveLevel": 16
+    },
+    {
+      "id": "embercub",
+      "name": "Embercub",
+      "description": "A demo creature of the Plugin Grove: a warm little cub.",
+      "elements": [
+        "fire"
+      ],
+      "sprite": "",
+      "hp": 39,
+      "attack": 52,
+      "defense": 43,
+      "speed": 65,
+      "catchRate": 45,
+      "learnset": [
+        {
+          "move": "tackle",
+          "level": 1
+        },
+        {
+          "move": "ember",
+          "level": 4
+        }
+      ],
+      "evolvesInto": "",
+      "evolveLevel": 16
+    },
+    {
+      "id": "puddlit",
+      "name": "Puddlit",
+      "description": "A demo creature of the Plugin Grove: it lives in the reeds.",
+      "elements": [
+        "water"
+      ],
+      "sprite": "",
+      "hp": 44,
+      "attack": 48,
+      "defense": 65,
+      "speed": 43,
+      "catchRate": 45,
+      "learnset": [
+        {
+          "move": "tackle",
+          "level": 1
+        },
+        {
+          "move": "bubble",
+          "level": 5
+        }
+      ],
+      "evolvesInto": "",
+      "evolveLevel": 16
     }
   ]
 }

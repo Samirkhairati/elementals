@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "tackle",
+      "name": "Tackle",
+      "element": "",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "uses": 30,
+      "description": "A plain charge."
+    },
+    {
+      "id": "vine-whip",
+      "name": "Vine Whip",
+      "element": "leaf",
+      "category": "physical",
+      "power": 45,
+      "accuracy": 100,
+      "uses": 25,
+      "description": "Lashes with vines."
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "element": "fire",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "uses": 25,
+      "description": "A small flame."
+    },
+    {
+      "id": "bubble",
+      "name": "Bubble",
+      "element": "water",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "uses": 30,
+      "description": "A spray of bubbles."
+    }
+  ]
+}
