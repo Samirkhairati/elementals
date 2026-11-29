@@ -120,7 +120,8 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
 
   /** The root of an open scene document renamed (the scene file was renamed from the Maps panel). */
   const renameSceneDoc = useCallback((sceneId: string, name: string) => {
-    const rename = (m: MapData): MapData => (m.nodes[0] ? { ...m, nodes: [{ ...m.nodes[0], name }, ...m.nodes.slice(1)] } : m)
+    const rename = (m: MapData): MapData =>
+      m.scene?.map ? { ...m, scene: { ...m.scene, map: { ...m.scene.map, name } } } : m.nodes[0] ? { ...m, nodes: [{ ...m.nodes[0], name }, ...m.nodes.slice(1)] } : m
     const active = activeMapRef.current
     if (active?.scene?.id === sceneId) setActiveMapAndSync(rename(active))
     else setSceneDocs(prev => prev.map(d => (d.scene?.id === sceneId ? rename(d) : d)))

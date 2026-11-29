@@ -153,22 +153,28 @@ export function listFilesDeep(dir, filter = () => true) {
 // ── pictures placed on image layers ────────────────────────────────────────
 
 /**
- * Pictures that image layers of the project's maps place (`graphicId`, one file each however many crops use it):
+ * Pictures that the project's maps and scenes place (`graphicId`, one file each however many crops use it):
  * { id: Buffer }. Ids that are invalid or missing are reported, not copied.
  */
 export function loadMapPictures(projectDir) {
   const pictures = {}
   const warnings = []
-  const mapsDir = path.join(projectDir, 'maps')
   const graphicsDir = path.join(projectDir, GRAPHICS_SRC)
-  for (const full of listFilesDeep(mapsDir, (f) => f.endsWith('.json'))) {
+  // The maps, and the scenes (placed in maps as instances, spawned, played or exported as map scenes): a scene file is read as a map of its root.
+  const files = [
+    ...listFilesDeep(path.join(projectDir, 'maps'), (f) => f.endsWith('.json')).map((full) => ({ full, scene: false })),
+    ...listFilesDeep(path.join(projectDir, SCENES_SRC), (f) => f.endsWith('.json')).map((full) => ({ full, scene: true })),
+  ]
+  for (const { full, scene } of files) {
     const rel = posix(path.relative(projectDir, full))
     let map
     try {
-      map = JSON.parse(fs.readFileSync(full, 'utf8'))
+      const raw = JSON.parse(fs.readFileSync(full, 'utf8'))
+      map = scene ? (raw && typeof raw === 'object' && raw.root ? { schemaVersion: raw.schemaVersion, nodes: [raw.root] } : null) : raw
     } catch {
       continue // maps:check reports unreadable maps
     }
+    if (!map) continue
     // Pictures are nodes of the map's tree (schema 6); a schema 5 map's `images` are read through the same migration.
     for (const item of picturesOfMap(map)) {
       const id = item.graphicId

@@ -10,8 +10,11 @@ import {
   Trash2,
   Download,
   Gamepad2,
+  Package,
   Scaling, Settings2 } from 'lucide-react'
 import { MapData } from '@/types/editor'
+import { newMapScene } from '@/lib/sceneDocument'
+import { getSceneLibrary, loadSceneLibrary, saveSceneFile } from '@/lib/sceneLibrary'
 import { ScenesSection, type ScenesSectionProps } from './ScenesSection'
 import {
   ContextMenu,
@@ -101,6 +104,16 @@ export function MapsPanel({
       setCreateMapData({ name: '', width: 50, height: 50, unit: 'tiles', pixelWidth: 1280, pixelHeight: 720 })
       setCreateMapDialog({ open: true, parentPath })
     }, 0)
+  }
+
+  /** Save as Map Scene (shared/mapScene.ts): the map as it is now (the open one with its latest edits) becomes a scene, opened in its tab. */
+  const saveAsMapScene = async (m: MapData) => {
+    if (!scenes) return
+    const map = activeMap && !activeMap.scene && activeMap.fileName === m.fileName && activeMap.folderPath === m.folderPath ? activeMap : m
+    await loadSceneLibrary()
+    const { id, file } = newMapScene(map, getSceneLibrary().entries.map((e) => e.id))
+    saveSceneFile(id, file)
+    scenes.openScene(id)
   }
 
   const openCreateFolder = (parentPath: string | null = null) => {
@@ -296,6 +309,16 @@ export function MapsPanel({
                   <ContextMenuItem onClick={() => setTimeout(() => handleMapSettings(m), 0)}>
                     <Settings2 />
                     Settings…
+                  </ContextMenuItem>
+                )}
+                {scenes && (
+                  <ContextMenuItem
+                    onClick={() => void saveAsMapScene(m)}
+                    title="Saves a copy of the map as a scene of project/scenes: it opens like this map, exports as a game map of its own and can be placed into other maps (its tiles and collision come along)"
+                    data-testid="save-map-scene"
+                  >
+                    <Package />
+                    Save as Map Scene
                   </ContextMenuItem>
                 )}
                 <ContextMenuSeparator />

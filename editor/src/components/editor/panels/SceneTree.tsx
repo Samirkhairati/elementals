@@ -514,7 +514,7 @@ const selectMenu = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
   openKey: sceneOpenKey(c.activeMap),
   mapHasLook: !!c.activeMap?.look,
-  isScene: !!c.activeMap?.scene,
+  isScene: !!c.activeMap?.scene && !c.activeMap.scene.map,
   openLook: c.openLook,
   setLook: c.setLook,
   view: c.selectionView,
@@ -537,7 +537,7 @@ const NO_NODES: SceneNode[] = []
 
 const CONTEXT_PARTS: PrefabMenuParts = { Item: ContextMenuItem, Sub: ContextMenuSub, SubTrigger: ContextMenuSubTrigger, SubContent: ContextMenuSubContent, Separator: ContextMenuSeparator }
 
-const selectIsScene = (c: EditorContextValue) => !!c.activeMap?.scene
+const selectIsScene = (c: EditorContextValue) => !!c.activeMap?.scene && !c.activeMap.scene.map
 
 const CATEGORY_LABELS: Record<NodeCategory, string> = { scene: 'Scene', drawing: 'Drawing', collision: 'Collision', entity: 'Entity', component: 'Components' }
 
@@ -873,7 +873,7 @@ const selectPanel = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
   hasActiveMap: !!c.activeMap,
   mapName: c.activeMap ? c.activeMap.name || c.activeMap.fileName || 'Scene' : '',
-  isScene: !!c.activeMap?.scene,
+  isScene: !!c.activeMap?.scene && !c.activeMap.scene.map,
   mapHasLook: !!c.activeMap?.look,
   openLook: c.openLook,
   setLook: c.setLook,

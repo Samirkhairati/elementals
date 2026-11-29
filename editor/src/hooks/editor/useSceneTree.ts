@@ -66,7 +66,8 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
       // A scene document keeps its one root (and no map-only nodes): what the change did elsewhere is moved under it or refused.
       const doc = getActiveMap()
       if (doc?.scene) {
-        next = keepSceneRoot(prev, next)
+        // (a map scene is edited as the map it is: any number of top-level nodes, terrain and plugin layers too)
+        if (!doc.scene.map) next = keepSceneRoot(prev, next)
         // A scene cannot hold itself: an instance that would close the loop is refused, with a message.
         const problem = newInstanceProblem(doc.scene.id, prev, next, currentSceneResolver)
         if (problem) {

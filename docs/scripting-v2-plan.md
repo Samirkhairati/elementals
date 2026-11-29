@@ -76,7 +76,7 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
   `shared/playerScene.ts`, `game/src/world/playerScene.ts`; docs/game-runtime.md "The player scene".
 * [x] S3 Tiles in scenes: TileMap / collision tiles in a scene keyed by col,row from the origin; instances stamp them into the map:
   `shared/sceneCells.ts` (`cellAnchor`, `bakeCells`), the export, canvas and minimap; docs/maps.md "Tiles in scenes".
-* [ ] S4 Map-rooted scenes: a scene whose root is a Map node is a map (`isMapScene`); maps read as scenes through one function.
+* [x] S4 Map scenes: a scene file with `map` is a whole map (`isMapScene`); maps and scenes convert through `sceneOfMap` / `mapOfScene` (shared/mapScene.ts); Save as Map Scene, opened as the map, exported as a game map, instanced as a room.
 * [ ] S5 Play scene: the editor's Play button and the game's `?scene=<id>` put a scene into an empty test map with the player.
 
 ## Demos

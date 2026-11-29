@@ -5,12 +5,14 @@
 // Pure; no DOM or Node imports; type-strippable.
 
 import type { InstanceNode, SceneNode } from './sceneTree.ts'
+import type { EditorMap } from './mapTypes.ts'
 import { nodeAnchor, translateSubtree } from './sceneTree.ts'
 import { SCHEMA_VERSION } from './engine/types.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
 import { migrateEntityNodes } from './engine/migrate.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
 import { cellsAsOffsets } from './sceneCells.ts'
+import { cleanMapInfo } from './mapScene.ts'
 import { syncTransforms } from './sceneInstance.ts'
 import { builtInPrefabs, cleanFolder, cleanPrefabsFile, type NodePrefab } from './prefabs.ts'
 
@@ -24,6 +26,19 @@ export interface SceneFile {
   description?: string
   /** lucide icon name (kebab-case). */
   icon?: string
+  /** Set on a **map scene** (shared/mapScene.ts): the scene is a whole map of this size, with these map-level fields. */
+  map?: SceneMapInfo
+}
+
+/** What makes a scene a map: the map's size (tiles) and the fields a map has besides its nodes. */
+export interface SceneMapInfo {
+  width: number
+  height: number
+  pixelWidth?: number
+  pixelHeight?: number
+  settings?: EditorMap['settings']
+  look?: EditorMap['look']
+  vars?: EditorMap['vars']
 }
 
 /** The folder a scene id is in ("" at the top level) and its name (the last part). */
@@ -54,12 +69,14 @@ export function cleanSceneFile(raw: unknown): SceneFile | null {
   const version = typeof raw.schemaVersion === 'number' ? raw.schemaVersion : undefined
   // Saved before schema 10 or 12: its entities get event nodes, Areas and groups, its component nodes become fields, as a map's do.
   const root = migrateEntityNodes(typedNodes([raw.root], version))[0]
+  const map = cleanMapInfo(raw.map)
   return {
     schemaVersion: SCHEMA_VERSION,
     kind: 'node',
     root,
     ...(typeof raw.description === 'string' && raw.description ? { description: raw.description } : {}),
     ...(typeof raw.icon === 'string' && raw.icon ? { icon: raw.icon } : {}),
+    ...(map ? { map } : {}),
   }
 }
 

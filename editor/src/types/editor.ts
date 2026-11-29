@@ -107,7 +107,13 @@ export interface MapData {
    * Set on a **scene document**: a scene opened in its own tab (`lib/sceneDocument.ts`). Such a map is never written to
    * project/maps: it saves back to its scene file. `nodes` holds the scene's root alone.
    */
-  scene?: { id: string; description?: string; icon?: string }
+  scene?: {
+    id: string
+    description?: string
+    icon?: string
+    /** A map scene (shared/mapScene.ts): edited as the map it is; `nodes` are the map's, the root's id and name are kept here. */
+    map?: { rootId: string; name: string }
+  }
 }
 
 /** Per-map settings, exported as map properties for the game. */

@@ -15,6 +15,8 @@ import { usePluginProject } from '@/plugins/pluginProject'
 import { useScriptProject } from '@/scripts/scriptProject'
 import type { VarDecl } from '../../../../../shared/engine/variables'
 import { walk } from '../../../../../shared/sceneTree'
+import { mapSceneMapId } from '../../../../../shared/mapScene'
+import { sceneAsMap } from '@/lib/sceneDocument'
 
 export interface EventEnv {
   /** Editor id of the entity that owns the event ("this event"). */
@@ -140,6 +142,11 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
   const scripts = useScriptProject()
   const sceneLibrary = useSceneLibrary()
   const sceneList = useMemo(() => (sceneLibrary.loaded ? sceneLibrary.entries.map((e) => ({ id: e.id, name: e.name })) : undefined), [sceneLibrary.loaded, sceneLibrary.entries])
+  // Map scenes are game maps too (shared/mapScene.ts): a warp can go to one.
+  const mapScenes = useMemo(
+    () => sceneLibrary.entries.flatMap((e) => (e.source === 'file' && e.file.map ? [{ id: mapSceneMapId(e.id), name: e.name, sceneId: e.id, file: e.file }] : [])),
+    [sceneLibrary.entries],
+  )
   const scriptIds = useMemo(() => (scripts.metaLoaded ? scripts.scripts.map((x) => x.id) : undefined), [scripts.metaLoaded, scripts.scripts])
   const scriptCalls = useMemo<EventEnv['scriptCalls']>(() => {
     if (!scripts.metaLoaded) return undefined
@@ -160,8 +167,20 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       switches: c.switches,
       variables: c.variables,
       stages: c.stages,
-      maps: c.maps.map((m) => ({ id: mapIdOf(m.fileName), name: m.name || mapIdOf(m.fileName), width: m.width, height: m.height })),
-      mapPreview: { getMap: (id) => c.maps.find((m) => mapIdOf(m.fileName) === id), tilesets: c.tilesets, spriteAssets: c.spriteAssets },
+      maps: [
+        ...c.maps.map((m) => ({ id: mapIdOf(m.fileName), name: m.name || mapIdOf(m.fileName), width: m.width, height: m.height })),
+        ...mapScenes.filter((s) => !c.maps.some((m) => mapIdOf(m.fileName) === s.id)).map((s) => ({ id: s.id, name: `${s.name} (map scene)`, width: s.file.map?.width, height: s.file.map?.height })),
+      ],
+      mapPreview: {
+        getMap: (id) => {
+          const map = c.maps.find((m) => mapIdOf(m.fileName) === id)
+          if (map) return map
+          const scene = mapScenes.find((s) => s.id === id)
+          return scene ? sceneAsMap(scene.sceneId, scene.file) : undefined
+        },
+        tilesets: c.tilesets,
+        spriteAssets: c.spriteAssets,
+      },
       sprites: c.spriteList.map((s) => ({ id: s.id, name: s.meta.name || s.id, kind: s.meta.kind })),
       entities: c.entities.map((e) => ({ id: e.id, name: e.name })),
       signalAreas: c.entities.flatMap((e) => signalAreasOf(e.components).map((a) => ({ ...a, entityId: e.id }))),
@@ -198,6 +217,6 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       scriptCalls,
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

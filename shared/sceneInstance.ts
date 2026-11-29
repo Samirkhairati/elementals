@@ -17,6 +17,7 @@ import { childrenOf, isContainer, nodeAnchor, rotateSubtree, translateSubtree, w
 import type { SceneFile } from './scenes.ts'
 import { isRecord } from './engine/util.ts'
 import { withDerivedFree } from './engine/placement.ts'
+import { withoutMapOnly } from './mapScene.ts'
 
 /** Finds a scene by id (undefined: there is none). The same object must come back while the scene is unchanged (caches). */
 export type SceneResolver = (sceneId: string) => SceneFile | undefined
@@ -212,10 +213,11 @@ function expandList(list: readonly SceneNode[], ctx: Ctx, stack: readonly string
   return changed ? out : (list as SceneNode[])
 }
 
-// The scene's tree in the scene's own ids, its nested instances expanded (ids `<inner id>/...`).
+// The scene's tree in the scene's own ids, its nested instances expanded (ids `<inner id>/...`). A map scene leaves what only a
+// map has (its terrain, plugin layers) behind (shared/mapScene.ts).
 function sceneLocalTree(sceneId: string, file: SceneFile, ctx: Ctx, stack: readonly string[]): SceneNode {
   const nextStack = [...stack, sceneId]
-  return expandList([file.root], ctx, nextStack, '')[0]
+  return expandList(file.map ? withoutMapOnly([file.root]) : [file.root], ctx, nextStack, '')[0]
 }
 
 function expandOne(instance: InstanceNode, ctx: Ctx, stack: readonly string[], idPrefix: string): SceneNode {

@@ -16,6 +16,8 @@ import {
 } from './maps.mjs'
 import { convertEditorMapToTiled, serializeTiledMap } from '../../shared/mapExport.ts'
 import { readPngSize } from '../../shared/png.ts'
+import { migrateMap } from '../../shared/engine/migrate.ts'
+import { sceneOfMap } from '../../shared/mapScene.ts'
 import { makePng, makeSandbox, makeTmpDir, sampleEditorMap, snapshot, tile, writeJson } from './test-helpers.mjs'
 
 const sandboxes = []
@@ -90,6 +92,29 @@ describe('checkMaps with scenes', () => {
     assert.deepEqual(town.warnings.filter((w) => w.includes('scene')), [])
     assert.deepEqual(town.tiled.entities.filter((e) => e.id === 'inst').map((e) => [e.name, e.x, e.y]), [['Lamp A', 64, 96]])
     assert.equal(JSON.stringify(town.tiled).includes('"instance"'), false)
+  })
+
+  test('a map scene of project/scenes is a game map too, named after its last part; a plain scene is not', () => {
+    const sb = sandbox({ 'town.json': sampleEditorMap({ name: 'town' }) })
+    const map = migrateMap(sampleEditorMap({ name: 'Cave' })).value
+    writeJson(path.join(sb.root, 'scenes', 'levels', 'cave.json'), sceneOfMap(map))
+    writeJson(path.join(sb.root, 'scenes', 'props', 'lamp.json'), { schemaVersion: 12, kind: 'node', root: { id: 'lamp', type: 'group', name: 'Lamp', children: [] } })
+    const { results } = checkMaps(sb)
+    assert.deepEqual(results.map((r) => [r.name, r.source]), [['cave', 'scenes/levels/cave.json'], ['town', 'town.json']])
+    const cave = results[0]
+    assert.deepEqual(cave.errors, [])
+    assert.equal(cave.status, STATUS.MISSING_IN_GAME)
+    // the same tiles as the map it was made from
+    assert.deepEqual(cave.tiled.layers.map((l) => l.data), convertEditorMapToTiled(map, loadTilesets(sb.tilesetsDir)).layers.map((l) => l.data))
+    assert.deepEqual(cave.notes, [])
+  })
+
+  test('a map scene and a map of the same game name clash', () => {
+    const sb = sandbox({ 'cave.json': sampleEditorMap({ name: 'cave' }) })
+    writeJson(path.join(sb.root, 'scenes', 'cave.json'), { schemaVersion: 12, kind: 'node', root: { id: 'map', type: 'group', name: 'Cave', children: [] }, map: { width: 4, height: 3 } })
+    const { results } = checkMaps(sb)
+    assert.equal(results.length, 2)
+    for (const r of results) assert.match(r.errors.join('\n'), /produced by several maps/)
   })
 
   test('an instance of a missing scene warns and exports an empty Node', () => {

@@ -10,6 +10,7 @@ import { convertEditorMapToTiled, serializeTiledMap } from '../../shared/mapExpo
 import { validateEditorMap, validateTiledMap } from '../../shared/mapSchema.ts'
 import { readPngSize } from '../../shared/png.ts'
 import { collectScenes, resolverOf } from '../../shared/scenes.ts'
+import { mapOfScene, mapSceneMapId } from '../../shared/mapScene.ts'
 import { INSTALLED_PLUGINS } from '../../shared/plugins/installed.ts'
 import { normalizePluginProject } from '../../shared/plugins/registry.ts'
 import { atomicWriteFile } from './atomicWrite.mjs'
@@ -199,22 +200,27 @@ export function loadEnabledPlugins(file) {
 export function checkMaps({ mapsDir, tilesetsDir, gameDir, scenesDir, prefabsFile }) {
   const tilesets = loadTilesets(tilesetsDir)
   // Instances are flattened with the project's scenes (beside the maps unless told otherwise).
-  const scenes = loadScenes(scenesDir ?? path.join(path.dirname(mapsDir), 'scenes'), prefabsFile ?? path.join(path.dirname(mapsDir), 'prefabs.json'))
+  const sceneEntries = loadSceneEntries(scenesDir ?? path.join(path.dirname(mapsDir), 'scenes'), prefabsFile ?? path.join(path.dirname(mapsDir), 'prefabs.json'))
+  const scenes = resolverOf(sceneEntries)
   const enabledPlugins = loadEnabledPlugins(path.join(path.dirname(mapsDir), 'plugins.json'))
-  const sources = listFiles(mapsDir, '.json')
+  // The maps of project/maps, then the map scenes of project/scenes (shared/mapScene.ts): a scene that is a whole map is a game map too.
+  const sources = [
+    ...listFiles(mapsDir, '.json').map((file) => ({ source: path.relative(mapsDir, file).split(path.sep).join('/'), slug: slugify(file), read: () => JSON.parse(fs.readFileSync(file, 'utf8')) })),
+    ...sceneEntries
+      .filter((e) => e.source === 'file' && e.file.map)
+      .map((e) => ({ source: `scenes/${e.id}.json`, slug: mapSceneMapId(e.id), read: () => mapOfScene(e.id, e.file), scene: true })),
+  ]
   const results = []
   const bySlug = new Map()
 
-  for (const file of sources) {
-    const source = path.relative(mapsDir, file).split(path.sep).join('/')
-    const slug = slugify(file)
+  for (const { source, slug, read, scene } of sources) {
     const result = { source, name: slug, status: STATUS.INVALID, errors: [], warnings: [], notes: [], drift: [], tiled: null }
     results.push(result)
     bySlug.set(slug, [...(bySlug.get(slug) || []), result])
 
     let editorMap
     try {
-      editorMap = JSON.parse(fs.readFileSync(file, 'utf8'))
+      editorMap = read()
     } catch (e) {
       result.errors.push(`cannot read JSON: ${e.message}`)
       continue
@@ -236,7 +242,8 @@ export function checkMaps({ mapsDir, tilesetsDir, gameDir, scenesDir, prefabsFil
       continue
     }
     result.tiled = tiled
-    result.mapName = typeof editorMap.name === 'string' ? editorMap.name : ''
+    // (a map scene's name is its root's: the Export button is the maps' only)
+    result.mapName = !scene && typeof editorMap.name === 'string' ? editorMap.name : ''
   }
 
   for (const group of bySlug.values()) {

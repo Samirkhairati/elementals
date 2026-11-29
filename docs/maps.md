@@ -350,6 +350,16 @@ An **Instance** node:
   20 x 15 canvas (`sceneAsMap`) and turned back into offsets on save (`mapAsScene` / `cellsAsOffsets`); Save Branch as Scene and Update
   Scene do the same with the map's width. Painted cells do not turn with a rotated instance, and an instance's TileMap is painted in
   its scene, not on the map.
+* **Map scenes** (`shared/mapScene.ts`): a scene file with `map` (`width`, `height` and the map-level fields: pixel size,
+  `settings`, `look`, `vars`) is a whole map. Its root is a Node standing on the map's first tile (the anchor (16, 32) moved to
+  (0, 0)) holding the map's top-level nodes; TileMaps and StaticBodies key their cells as offsets from that tile like any scene's;
+  Terrain and plugin layers keep their map cells. `sceneOfMap(map)` and `mapOfScene(id, file)` are the one way between the two.
+  The map's right-click menu has **Save as Map Scene** (a copy under `scenes/maps/`, `newMapScene`); opened in a tab it is edited
+  as the map it is (full size, any number of top-level nodes, terrain allowed: `scene.map` on the document keeps the root's id and
+  name, `keepSceneRoot` is skipped); `maps:check` / `maps:export` write it as the game map `mapSceneMapId(id)` (the last part of the
+  id, file-safe; one of the same name as a map is an error), and warp pickers list it. Instanced into another map it brings its
+  tiles, collision, entities and pictures to the tile the instance stands on and leaves what only a map has behind (`withoutMapOnly`
+  in the expansion). The asset sync copies the pictures every scene file places, not only the maps'.
 * **Export**: `convertEditorMapToTiled(map, tilesets, scenes)` expands instances first, so a map with an instance exports exactly like the
   same map with the instance replaced by its expansion (golden test `mapExport.instances.shared.test.ts`). `scripts/export-maps.mjs` and
   `maps:check` load `project/scenes/**.json`, then `prefabs.json` (built-ins when absent); the editor's Export passes its library.

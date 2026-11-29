@@ -6,10 +6,11 @@
 // tile; the document paints them as the canvas's cells (`bakeCells` on open, `cellsAsOffsets` on save).
 
 import type { MapData } from '@/types/editor'
-import { canPlace, childrenOf, isContainer, translateSubtree, walk, type SceneNode, type SceneNodeType } from '../../../shared/sceneTree'
+import { canPlace, childrenOf, isContainer, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
-import { sceneFromNode, splitSceneId, type SceneFile } from '../../../shared/scenes'
+import { newSceneId, sceneFromNode, splitSceneId, type SceneFile } from '../../../shared/scenes'
 import { bakeCells, cellsAsOffsets } from '../../../shared/sceneCells'
+import { mapOfScene, sceneOfMap, withoutMapOnly } from '../../../shared/mapScene'
 import type { SceneResolver } from '../../../shared/sceneInstance'
 
 /** The `folderPath` of a scene document: it never names a folder of project/maps. */
@@ -25,19 +26,25 @@ export const SCENE_DOC_ORIGIN = { x: (SCENE_DOC_WIDTH / 2) * 32 + 16, y: (Math.f
 /** Whether a map is a scene document (a scene opened in a tab) and not a map of the project. */
 export const isSceneDoc = (map: Pick<MapData, 'scene'> | null | undefined): boolean => !!map?.scene
 
+/** Whether a document is a scene with one root (not a map scene, which is edited as the map it is: shared/mapScene.ts). */
+export const isRootedSceneDoc = (map: Pick<MapData, 'scene'> | null | undefined): boolean => !!map?.scene && !map.scene.map
+
 /** The id of the scene a document holds. */
 export const sceneDocId = (map: Pick<MapData, 'scene'>): string | undefined => map.scene?.id
 
-/** The node types that only make sense in a map: the map's ground kinds, plugin layers and legacy objects (TileMaps and StaticBodies travel). */
-export const MAP_ONLY_TYPES: readonly SceneNodeType[] = ['terrain', 'pluginLayer', 'objects']
-
-export const isMapOnlyType = (type: SceneNodeType): boolean => MAP_ONLY_TYPES.includes(type)
+export { MAP_ONLY_TYPES, isMapOnlyType, withoutMapOnly } from '../../../shared/mapScene'
 
 /** What a scene document says about the map-only things (shown as an InfoTip / title where they are hidden or disabled). */
 export const MAP_ONLY_REASON = 'Terrain, plugin layers (Encounters...) and legacy Objects belong to maps. TileMaps and StaticBodies travel with a scene: where an instance stands, its tiles and collision are painted into the map.'
 
-/** The scene as a document: the root with its anchor in the middle of a blank map. */
+/** The scene as a document: the root with its anchor in the middle of a blank map; a map scene as the map it is. */
 export function sceneAsMap(id: string, file: SceneFile): MapData {
+  const scene = { id, ...(file.description ? { description: file.description } : {}), ...(file.icon ? { icon: file.icon } : {}) }
+  const asMap = mapOfScene(id, file)
+  if (asMap) {
+    const { fileName: _f, folderPath: _p, ...rest } = asMap
+    return { ...rest, name: id, fileName: id, folderPath: SCENE_DOC_FOLDER, scene: { ...scene, map: { rootId: file.root.id, name: asMap.name } } }
+  }
   const [root] = bakeCells([translateSubtree(file.root, SCENE_DOC_ORIGIN.x, SCENE_DOC_ORIGIN.y)], SCENE_DOC_WIDTH, SCENE_DOC_HEIGHT)
   return {
     name: id,
@@ -47,43 +54,26 @@ export function sceneAsMap(id: string, file: SceneFile): MapData {
     height: SCENE_DOC_HEIGHT,
     nodes: [root],
     schemaVersion: SCHEMA_VERSION,
-    scene: { id, ...(file.description ? { description: file.description } : {}), ...(file.icon ? { icon: file.icon } : {}) },
+    scene,
   }
 }
 
-/** The document as the scene file to write: its root moved back so its anchor is at (0, 0). */
+/** The document as the scene file to write: its root moved back so its anchor is at (0, 0); a map scene's map wrapped again. */
 export function mapAsScene(map: MapData): SceneFile {
-  const top: SceneNode = map.nodes[0] ?? { id: 'root', type: 'group', name: splitSceneId(map.scene?.id ?? '').name || 'Scene', children: [] }
-  // Painted cells become offsets from the origin's tile, then the root goes back to (0, 0) (sceneFromNode), their anchor with it.
-  const [root] = cellsAsOffsets([top], SCENE_DOC_ORIGIN, map.width)
   const extra: { description?: string; icon?: string } = {}
   if (map.scene?.description) extra.description = map.scene.description
   if (map.scene?.icon) extra.icon = map.scene.icon
+  if (map.scene?.map) return sceneOfMap({ ...map, name: map.scene.map.name }, extra, map.scene.map.rootId)
+  const top: SceneNode = map.nodes[0] ?? { id: 'root', type: 'group', name: splitSceneId(map.scene?.id ?? '').name || 'Scene', children: [] }
+  // Painted cells become offsets from the origin's tile, then the root goes back to (0, 0) (sceneFromNode), their anchor with it.
+  const [root] = cellsAsOffsets([top], SCENE_DOC_ORIGIN, map.width)
   return sceneFromNode(root, root.name, extra)
 }
 
-/** `nodes` without any map-only node (the same array when there is none). */
-export function withoutMapOnly(nodes: SceneNode[]): SceneNode[] {
-  let changed = false
-  const out: SceneNode[] = []
-  for (const node of nodes) {
-    if (isMapOnlyType(node.type)) {
-      changed = true
-      continue
-    }
-    if (!isContainer(node)) {
-      out.push(node)
-      continue
-    }
-    const kids = childrenOf(node) as SceneNode[]
-    const inner = withoutMapOnly(kids)
-    if (inner === kids) out.push(node)
-    else {
-      changed = true
-      out.push({ ...node, children: inner } as SceneNode)
-    }
-  }
-  return changed ? out : nodes
+/** Save as Map Scene: the map as a new map scene under `maps/` of project/scenes (its id free among `taken`). */
+export function newMapScene(map: MapData, taken: Iterable<string>): { id: string; file: SceneFile } {
+  const id = newSceneId('maps', map.name || map.fileName.replace(/\.json$/i, ''), taken)
+  return { id, file: sceneOfMap(map, { icon: 'map' }) }
 }
 
 /**
