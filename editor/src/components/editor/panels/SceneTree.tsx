@@ -576,7 +576,7 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
                 return pluginLayers.map((layer) => {
                   const free = canHold(parentPath, type, nodes, undefined, layer.kind)
                   return (
-                    <ContextMenuItem key={layer.kind} disabled={!free} title={free ? `${layer.description} (${layer.plugin} plugin)` : 'A map has one of these'} onClick={() => onPick(type, layer.kind)} data-testid={`add-node-${layer.kind}`}>
+                    <ContextMenuItem key={layer.kind} disabled={!free} title={free ? `${layer.description} (${layer.plugin} plugin)${layer.help ? `. ${layer.help}` : ''}` : 'A map has one of these'} onClick={() => onPick(type, layer.kind)} data-testid={`add-node-${layer.kind}`}>
                       <NodeTypeIcon type={type} kind={layer.kind} />
                       {layer.label}
                     </ContextMenuItem>
@@ -585,7 +585,7 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
               }
               if (type === 'pluginNode') {
                 return pluginNodes.map((def) => (
-                  <ContextMenuItem key={def.kind} title={`${def.description} (${def.plugin} plugin)`} onClick={() => onPick(type, def.kind)} data-testid={`add-node-${def.kind}`}>
+                  <ContextMenuItem key={def.kind} title={`${def.description} (${def.plugin} plugin)${def.help ? `. ${def.help}` : ''}`} onClick={() => onPick(type, def.kind)} data-testid={`add-node-${def.kind}`}>
                     <NodeTypeIcon type={type} kind={def.kind} />
                     {def.label}
                   </ContextMenuItem>
@@ -594,7 +594,7 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
               const info = NODE_TYPES[type]
               const free = canHold(parentPath, type, nodes)
               return (
-                <ContextMenuItem key={type} disabled={!free} title={free ? info.description : 'It already has one of these'} onClick={() => onPick(type)} data-testid={`add-node-${type}`}>
+                <ContextMenuItem key={type} disabled={!free} title={free ? `${info.description}. ${info.help}` : 'It already has one of these'} onClick={() => onPick(type)} data-testid={`add-node-${type}`}>
                   <NodeTypeIcon type={type} />
                   {info.label}
                   {keyOf[type] && <ContextMenuShortcut>{keyOf[type]}</ContextMenuShortcut>}

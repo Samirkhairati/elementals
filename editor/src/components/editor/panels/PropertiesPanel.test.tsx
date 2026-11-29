@@ -292,3 +292,12 @@ describe('PropertiesPanel: plugin nodes', () => {
     resetPluginProjectForTests()
   })
 })
+
+describe('PropertiesPanel: help', () => {
+  it("the (i) by the node's type says what it is and how it works", () => {
+    setup([makeLayer('ground', { name: 'Ground' })], 'ground')
+    fireEvent.click(screen.getByRole('button', { name: 'About TileMap' }))
+    expect(screen.getByTestId('node-type-help')).toHaveTextContent('Tiles painted from a tileset')
+    expect(screen.getByText(/Paint with the tile tools/)).toBeInTheDocument()
+  })
+})

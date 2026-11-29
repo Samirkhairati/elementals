@@ -36,7 +36,7 @@ import { NodePropsFields, storedValue } from './NodePropsCard'
 import { SignalsCard } from './entity/SignalsCard'
 import { VariablesCard } from './entity/VariablesCard'
 import { TerrainKindsCard } from './TerrainKindsCard'
-import { Badge, Card, EdButton, EyeButton, Field, IconButton, NumberField, TextField, Toggle } from '../ui/controls'
+import { Badge, Card, EdButton, EyeButton, Field, IconButton, InfoTip, NumberField, TextField, Toggle } from '../ui/controls'
 import { accentVar, NamedIcon } from '../ui/icons'
 import { Slider } from '../ui/fields'
 import { SpriteThumb } from '../sprites/SpriteThumb'
@@ -211,7 +211,7 @@ function PluginComponentCard({ info, values, enabled, disabled, overrides, onCha
       icon={<span style={{ color: info.accent }}><NamedIcon name={info.icon} /></span>}
       title={info.label}
       summary={joinSummary(!enabled && 'plugin off', overriddenSummary(overrides))}
-      info={info.description}
+      info={info.help ? `${info.description}. ${info.help}` : info.description}
       className="text-left"
       data-testid={`plugin-component-${info.kind}`}
       actions={
@@ -367,9 +367,11 @@ export function PropertiesPanel() {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <TextField value={node.name} disabled={locked} onCommit={(name) => name.trim() && ctx.editNode(node.id, { name: name.trim() })} aria-label="Node name" />
             <div className="flex flex-wrap items-center gap-1">
-              <span className="text-ed-label text-muted-foreground" title={kind.description}>
-                {kind.label}
-              </span>
+              <span className="text-ed-label text-muted-foreground">{kind.label}</span>
+              <InfoTip label={`About ${kind.label}`} className="-ml-0.5">
+                <p data-testid="node-type-help">{kind.description}.</p>
+                <p className="mt-1 text-muted-foreground">{kind.help}</p>
+              </InfoTip>
               {entity && <EntityBadges entity={entity} />}
               <span className="ml-auto truncate font-mono text-[10px] text-muted-foreground/70" title={node.id}>
                 {node.id.slice(0, 8)}

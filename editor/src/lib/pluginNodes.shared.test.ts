@@ -76,3 +76,12 @@ describe('the canvas boxes', () => {
     expect(pluginNodeBoxes(index, [])[0].enabled).toBe(false)
   })
 })
+
+describe('help of node types (C1)', () => {
+  it('every node type says how it works; a plugin type its own help', async () => {
+    const { NODE_TYPES, pluginLayerInfo, pluginNodeInfo } = await import('../../../shared/nodeTypes')
+    for (const info of Object.values(NODE_TYPES)) expect(info.help.length, info.type).toBeGreaterThan(20)
+    expect(pluginNodeInfo('ambience.fireflies').help).toMatch(/where they drift/)
+    expect(pluginLayerInfo('creatures.encounters').help).toBe(NODE_TYPES.pluginLayer.help)
+  })
+})
