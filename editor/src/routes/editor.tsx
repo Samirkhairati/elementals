@@ -725,6 +725,7 @@ export function EditorPage() {
     addCommonEvent: common.addEvent,
     renameCommonEvent: common.renameEvent,
     setCommonEventGraph: common.setEventGraph,
+    setCommonEventSignature: common.setEventSignature,
     removeCommonEvent: common.removeEvent,
   })
 

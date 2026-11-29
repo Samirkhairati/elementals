@@ -2,15 +2,22 @@
 // copy/paste clipboard and comment frames. They sit on top of the shared graph helpers
 // (shared/engine/graph.ts). No React in here, and every function returns new data.
 
-import type { EventGraph, GraphFrame, GraphNode } from '../../../../../shared/engine/types'
-import { getCommandDef } from '../../../../../shared/engine/commands'
+import type { EventGraph, FieldDef, GraphFrame, GraphNode, PinType } from '../../../../../shared/engine/types'
+import { getCommandDef, isFieldVisible } from '../../../../../shared/engine/commands'
+import { canBindField, isPinSource, paramAt, pinSource, setParamAt } from '../../../../../shared/engine/paramSources'
+import { fieldOfParam, type FunctionParam } from '../../../../../shared/engine/common'
 import {
   GRAPH_END,
   GRAPH_JUNCTION,
   GRAPH_START,
   addNodeFrom,
   createGraphNode,
+  dataEdgesOf,
+  findDataCycles,
+  outputPinsOfNode,
+  disconnect,
   dissolveNode,
+  edgesOf,
   extractFragment,
   getNode,
   getPortDefs,
@@ -90,7 +97,7 @@ export function deleteNodes(graph: EventGraph, ids: readonly string[], dissolve 
   return ids.reduce((g, id) => dissolveNode(g, id), graph)
 }
 
-/** Removes every wire into or out of the given nodes; the nodes stay where they are. */
+/** Removes every wire into or out of the given nodes, the data wires too; the nodes stay where they are. */
 export function disconnectNodes(graph: EventGraph, ids: readonly string[]): EventGraph {
   const set = new Set(ids)
   let changed = false
@@ -100,7 +107,9 @@ export function disconnectNodes(graph: EventGraph, ids: readonly string[]): Even
     changed = true
     return { ...n, out }
   })
-  return changed ? { ...graph, nodes } : graph
+  let next = changed ? { ...graph, nodes } : graph
+  for (const e of dataEdgesOf(next)) if (set.has(e.from) || set.has(e.to)) next = unwireData(next, e.to, e.param)
+  return next
 }
 
 /** Copies the nodes and frames (and the wires between the nodes) 48px down-right; returns the ids of the copies. */
@@ -239,3 +248,114 @@ export const STRUCTURAL_PALETTE = [
   { type: GRAPH_END, label: 'End', description: 'Stop the event here.' },
   { type: GRAPH_JUNCTION, label: 'Reroute', description: 'A point to bend a wire around, or the start of a loop.' },
 ] as const
+
+// ── data wires (docs/phase5-plan.md B4) ──────────────────────────────────────────────────────────
+
+/** Handle ids on the canvas: a data input is `p:<param path>`, a data output `o:<pin id>`. */
+export const DATA_IN = 'p:'
+export const DATA_OUT = 'o:'
+
+/** One data input of a node: a param that can take a wire. */
+export interface DataInput {
+  /** Where the value is stored (`text`, `args.amount`). */
+  path: string
+  label: string
+  kind: FieldDef['kind']
+}
+
+/**
+ * The data inputs of a node: every visible param of one plain value (what `canBindField` allows), and for Call Common Event
+ * one per parameter of the called function (`args.<name>`). Event nodes take none (they start runs, nothing resolves there).
+ */
+export function dataInputsOf(node: Pick<GraphNode, 'type' | 'params'>, calledParams?: readonly FunctionParam[]): DataInput[] {
+  const def = getCommandDef(node.type)
+  if (!def || def.entry) return []
+  const out: DataInput[] = []
+  for (const f of def.params) {
+    if (f.kind === 'functionArgs') {
+      for (const p of calledParams ?? []) out.push({ path: `${f.key}.${p.name}`, label: p.name, kind: fieldOfParam(p).kind })
+      continue
+    }
+    if (!canBindField(f) || !isFieldVisible(f, node.params, def.defaultParams)) continue
+    out.push({ path: f.key, label: f.label, kind: f.kind })
+  }
+  return out
+}
+
+/** The pin type a data input reads (for colours and fits). */
+export function pinTypeOfField(kind: FieldDef['kind']): PinType {
+  switch (kind) {
+    case 'number':
+      return 'number'
+    case 'boolean':
+      return 'bool'
+    case 'position':
+      return 'position'
+    case 'target':
+      return 'node'
+    case 'listValue':
+      return 'list'
+    case 'anyValue':
+    case 'varValue':
+      return 'any'
+    default:
+      return 'text'
+  }
+}
+
+/**
+ * Wires output `out` of node `from` into param `path` of node `to` (replacing what the param held). Refused (graph returned
+ * as it is) for unknown nodes, a node wired to itself, an output the source does not have, a param that cannot take a wire,
+ * and a wire that would make data nodes read themselves.
+ */
+export function wireData(graph: EventGraph, from: string, out: string, to: string, path: string, functionParams?: readonly FunctionParam[], calledParams?: readonly FunctionParam[]): EventGraph {
+  const source = getNode(graph, from)
+  const target = getNode(graph, to)
+  if (!source || !target || from === to) return graph
+  if (!outputPinsOfNode(source, functionParams).some((p) => p.id === out)) return graph
+  if (!dataInputsOf(target, calledParams).some((i) => i.path === path)) return graph
+  const first = outputPinsOfNode(source, functionParams)[0]?.id
+  const params = setParamAt(target.params, path, pinSource(from, out === first ? undefined : out))
+  const next: EventGraph = { ...graph, nodes: graph.nodes.map((n) => (n.id === to ? { ...n, params } : n)) }
+  return findDataCycles(next).size > findDataCycles(graph).size ? graph : next
+}
+
+/** Cuts the data wire into param `path` of node `to`: a top-level param goes back to its default, a nested one is removed. */
+export function unwireData(graph: EventGraph, to: string, path: string): EventGraph {
+  const target = getNode(graph, to)
+  if (!target || !isPinSource(paramAt(target.params, path))) return graph
+  const top = !path.includes('.')
+  const fallback = top ? getCommandDef(target.type)?.defaultParams[path] : undefined
+  const params = setParamAt(target.params, path, fallback === undefined ? undefined : JSON.parse(JSON.stringify(fallback)))
+  return { ...graph, nodes: graph.nodes.map((n) => (n.id === to ? { ...n, params } : n)) }
+}
+
+/** The data edge with this canvas id (`d:<to>:<path>`). */
+export const findDataEdge = (graph: EventGraph, id: string) => dataEdgesOf(graph).find((e) => e.id === id)
+
+/** What a wired param shows in the form: `Math · Result`. */
+export function pinLabel(graph: Pick<EventGraph, 'nodes'>, source: { $pin: string; out?: string }, functionParams?: readonly FunctionParam[]): string {
+  const node = graph.nodes.find((n) => n.id === source.$pin)
+  if (!node) return '(a node that is gone)'
+  const label = node.type === GRAPH_START ? 'On Called' : (getCommandDef(node.type)?.label ?? node.type)
+  const pins = outputPinsOfNode(node, functionParams)
+  const pin = source.out ? pins.find((p) => p.id === source.out) : pins[0]
+  return pins.length > 1 || node.type === GRAPH_START ? `${label} · ${pin?.label ?? source.out}` : label
+}
+
+/** Every output a param could be wired to in this graph (the form's "A wire" list): node, pin, label. */
+export function wireableOutputs(graph: Pick<EventGraph, 'nodes'>, except: string, functionParams?: readonly FunctionParam[]): Array<{ node: string; out: string; label: string; type: PinType }> {
+  return graph.nodes.flatMap((n) =>
+    n.id === except
+      ? []
+      : outputPinsOfNode(n, functionParams).map((p, i) => ({ node: n.id, out: i === 0 ? '' : p.id, label: pinLabel(graph, { $pin: n.id, out: i === 0 ? undefined : p.id }, functionParams), type: p.type })),
+  )
+}
+
+/** Removes one wire by its canvas id: a flow wire (`from:port`) or a data wire (`d:<to>:<path>`). */
+export function removeWire(graph: EventGraph, edgeId: string): EventGraph {
+  const data = findDataEdge(graph, edgeId)
+  if (data) return unwireData(graph, data.to, data.param)
+  const edge = edgesOf(graph).find((e) => e.id === edgeId)
+  return edge ? disconnect(graph, edge.from, edge.port) : graph
+}

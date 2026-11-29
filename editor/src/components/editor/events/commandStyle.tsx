@@ -69,6 +69,21 @@ import {
   Milestone,
   Square,
   Waves,
+  Binary,
+  Boxes,
+  Calculator,
+  CornerDownLeft,
+  Dices,
+  Equal,
+  Hash,
+  ListChecks,
+  ListOrdered,
+  Repeat2,
+  Ruler,
+  Sigma,
+  Split,
+  TextCursorInput,
+  Type,
   type LucideIcon,
 } from 'lucide-react'
 import type { CommandCategory } from '../../../../../shared/engine/types'
@@ -143,6 +158,21 @@ const ICONS: Record<string, LucideIcon> = {
   square: Square,
   waves: Waves,
   zap: Zap,
+  binary: Binary,
+  boxes: Boxes,
+  calculator: Calculator,
+  'corner-down-left': CornerDownLeft,
+  dices: Dices,
+  equal: Equal,
+  hash: Hash,
+  'list-checks': ListChecks,
+  'list-ordered': ListOrdered,
+  'repeat-2': Repeat2,
+  ruler: Ruler,
+  sigma: Sigma,
+  split: Split,
+  'text-cursor-input': TextCursorInput,
+  type: Type,
 }
 
 export function iconFor(name: string | undefined): LucideIcon {
@@ -169,6 +199,7 @@ export const CATEGORY_STYLES: Record<string, CategoryStyle> = {
   audio: { text: 'text-pink-400', bg: 'bg-pink-500/15', dot: 'bg-pink-400' },
   rpg: { text: 'text-orange-400', bg: 'bg-orange-500/15', dot: 'bg-orange-400' },
   advanced: { text: 'text-slate-400', bg: 'bg-slate-500/15', dot: 'bg-slate-400' },
+  data: { text: 'text-cyan-400', bg: 'bg-cyan-500/15', dot: 'bg-cyan-400' },
 }
 
 export const UNKNOWN_STYLE: CategoryStyle = { text: 'text-red-400', bg: 'bg-red-500/15', dot: 'bg-red-400' }

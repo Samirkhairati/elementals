@@ -1,7 +1,9 @@
 // The node canvas of one event state (React Flow). A pure view of an EventGraph: every edit calls
 // `onChange(newGraph)` once; dragging a node updates only local state until the drop, so a drag is one
 // undo step. Shortcuts: Tab / right-click on empty canvas add a node, right-click on a node, frame or wire opens its menu, Delete removes, Ctrl+C/X/V/D copy, cut, paste and
-// duplicate, Ctrl+G groups the selection in a frame, F fits the view.
+// duplicate, Ctrl+G groups the selection in a frame, F fits the view, F9 sets or clears a breakpoint on the selected nodes. Data wires
+// (docs/phase5-plan.md B4) run from a value output (`o:<pin>`) to a param (`p:<path>`), are dashed in the value's colour, and are
+// stored in the param (`{ $pin }`); removing one puts the param back to its default.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -21,9 +23,11 @@ import {
   type OnConnectEnd,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { Copy, CopyPlus, Frame, LayoutGrid, Plus, Scissors, Trash2, Unplug } from 'lucide-react'
-import type { EventGraph, GraphIssue, SummaryContext } from '../../../../../shared/engine/types'
-import { GRAPH_START, connect, disconnect, edgesOf, extractFragment, getNode, isEntryNode, layoutGraph, moveNode, pasteFragment, reachableFromEntries } from '../../../../../shared/engine/graph'
+import { CircleDot, Copy, CopyPlus, Frame, LayoutGrid, Plus, Scissors, Trash2, Unplug } from 'lucide-react'
+import type { EventGraph, GraphIssue, PinType, SummaryContext } from '../../../../../shared/engine/types'
+import type { FunctionParam } from '../../../../../shared/engine/common'
+import { pinTypesFit } from '../../../../../shared/engine/dataNodes'
+import { GRAPH_START, connect, dataEdgesOf, disconnect, edgesOf, extractFragment, getNode, isDataNode, isEntryNode, layoutGraph, liveNodes, moveNode, outputPinsOfNode, pasteFragment, resolvedPin } from '../../../../../shared/engine/graph'
 import { cn } from '@/lib/utils'
 import { menuClass } from '@/components/ui/menuStyles'
 import { useThemeStore } from '@/store/themeStore'
@@ -32,21 +36,28 @@ import {
   FrameNodeView,
   type CommandFlowNode,
   type CommandNodeData,
+  type DataInputRow,
   type FrameFlowNode,
+  PIN_COLORS,
   type FrameNodeData,
 } from './GraphNodeView'
 import { NodePalette } from './NodePalette'
 import {
   addCommandNode,
   addFrameAround,
+  dataInputsOf,
   deleteNodes,
   disconnectNodes,
   duplicateNodes,
   moveFrame,
   nodesInFrame,
   readFragmentClipboard,
+  pinTypeOfField,
   removeFrame,
+  removeWire,
+  unwireData,
   updateFrame,
+  wireData,
   writeFragmentClipboard,
 } from './graphModel'
 
@@ -64,6 +75,21 @@ export interface GraphCanvasProps {
   issues: Map<string, GraphIssue[]>
   summaryContext: SummaryContext
   className?: string
+  /** A common event's parameters: the value pins of its On Called node. */
+  functionParams?: readonly FunctionParam[]
+  /** The parameters of every common event (id -> params), for the argument pins of Call Common Event. */
+  commonParams?: Readonly<Record<string, readonly FunctionParam[]>>
+  /** What the game's debugger reports for this graph (nodes a run is on, passed lately, held at). */
+  debug?: GraphDebugView
+  /** Node ids with a breakpoint. */
+  breakpoints?: ReadonlySet<string>
+  onToggleBreakpoint?: (ids: string[]) => void
+}
+
+export interface GraphDebugView {
+  running: ReadonlySet<string>
+  recent: ReadonlySet<string>
+  paused: string | null
 }
 
 interface PaletteState {
@@ -71,6 +97,8 @@ interface PaletteState {
   x: number
   y: number
   from?: { nodeId: string; port: string }
+  /** A value wire dropped from a param: the new (data) node is wired into it. */
+  wireTo?: { nodeId: string; path: string }
   /** Drop position in graph coordinates. */
   at?: { x: number; y: number }
   title: string
@@ -89,7 +117,9 @@ const isTyping = (target: EventTarget | null): boolean => {
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
 }
 
-function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext, className }: GraphCanvasProps) {
+const isDataHandle = (id: string | null | undefined) => !!id && (id.startsWith('o:') || id.startsWith('p:'))
+
+function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext, className, functionParams, commonParams, debug, breakpoints, onToggleBreakpoint }: GraphCanvasProps) {
   const rf = useReactFlow()
   const wrapRef = useRef<HTMLDivElement>(null)
   const pointer = useRef<{ x: number; y: number }>({ x: 0, y: 0 }) // last pointer position, graph coordinates
@@ -105,6 +135,9 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
   const [selectedEdges, setSelectedEdges] = useState<Set<string>>(() => new Set())
   // Set while a wire end is being dragged: dropping it on a handle reconnects it, dropping it on nothing removes the wire.
   const reconnected = useRef(false)
+  // Set while a value wire is being drawn: every node shows all its inputs so there is somewhere to drop it.
+  const [dataDrag, setDataDrag] = useState(false)
+  const calledParams = useCallback((n: { type: string; params: Record<string, unknown> }) => (n.type === 'callCommonEvent' && typeof n.params.id === 'string' ? commonParams?.[n.params.id] : undefined), [commonParams])
 
   const graphRef = useRef(graph)
   graphRef.current = graph
@@ -132,7 +165,8 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
   )
 
   // Nodes Start does not lead to are fine (scratch space) but drawn dimmed so it is clear they never run.
-  const live = useMemo(() => reachableFromEntries(graph), [graph])
+  const live = useMemo(() => liveNodes(graph), [graph])
+  const dataEdges = useMemo(() => dataEdgesOf(graph), [graph])
   // A common event starts at its `start` node; a state's graph from its event nodes (offered in the palette).
   const isCommon = useMemo(() => graph.nodes.some((n) => n.type === GRAPH_START), [graph])
 
@@ -142,17 +176,46 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
       const data: FrameNodeData = { frame: f, ...frameCallbacks }
       return { id, type: 'frame', position: dragging[id] ?? { x: f.x, y: f.y }, style: { width: f.w, height: f.h }, zIndex: -1, selected: selected.has(id), measured: measured[id], data }
     })
+    const wiredBy = new Map<string, Set<string>>()
+    for (const e of dataEdges) {
+      const set = wiredBy.get(e.to) ?? new Set<string>()
+      set.add(e.param)
+      wiredBy.set(e.to, set)
+    }
     const nodes: CommandFlowNode[] = graph.nodes.map((n) => {
-      const data: CommandNodeData = { node: n, issues: issues.get(n.id) ?? [], summaryContext, floating: !live.has(n.id) && !isEntryNode(n) }
+      const wired = wiredBy.get(n.id) ?? new Set<string>()
+      const all = dataInputsOf(n, calledParams(n))
+      const showAll = isDataNode(n) || selected.has(n.id) || dataDrag
+      const inputs: DataInputRow[] = all.filter((i) => showAll || wired.has(i.path)).map((i) => ({ path: i.path, label: i.label, type: pinTypeOfField(i.kind), wired: wired.has(i.path) }))
+      // A wire into a param the node no longer offers (a hidden field) still needs a handle to end at.
+      for (const path of wired) if (!inputs.some((i) => i.path === path)) inputs.push({ path, label: path, type: 'any', wired: true })
+      const state = debug?.paused === n.id ? 'paused' : debug?.running.has(n.id) ? 'running' : debug?.recent.has(n.id) ? 'recent' : undefined
+      const data: CommandNodeData = {
+        node: n,
+        issues: issues.get(n.id) ?? [],
+        summaryContext,
+        floating: !live.has(n.id) && !isEntryNode(n),
+        outputs: outputPinsOfNode(n, functionParams),
+        inputs,
+        ...(state ? { debug: state } : {}),
+        ...(breakpoints?.has(n.id) ? { breakpoint: true } : {}),
+      }
       return { id: n.id, type: 'command', position: dragging[n.id] ?? { x: n.x, y: n.y }, selected: selected.has(n.id), deletable: n.type !== GRAPH_START, measured: measured[n.id], data }
     })
     return [...frames, ...nodes] as Node[]
-  }, [graph, live, issues, summaryContext, selected, dragging, measured, frameCallbacks])
+  }, [graph, live, dataEdges, issues, summaryContext, selected, dragging, measured, frameCallbacks, calledParams, dataDrag, functionParams, debug, breakpoints])
 
-  const flowEdges = useMemo<Edge[]>(
-    () => edgesOf(graph).map((e) => ({ id: e.id, source: e.from, sourceHandle: e.port, target: e.to, targetHandle: 'in', type: 'smoothstep', selected: selectedEdges.has(e.id), markerEnd: { type: MarkerType.ArrowClosed } })),
-    [graph, selectedEdges],
-  )
+  const flowEdges = useMemo<Edge[]>(() => {
+    const flow: Edge[] = edgesOf(graph).map((e) => ({ id: e.id, source: e.from, sourceHandle: e.port, target: e.to, targetHandle: 'in', type: 'smoothstep', selected: selectedEdges.has(e.id), markerEnd: { type: MarkerType.ArrowClosed } }))
+    const data: Edge[] = dataEdges.flatMap((e) => {
+      const source = getNode(graph, e.from)
+      const pin = source ? resolvedPin(source, e.out || undefined, functionParams) : undefined
+      if (!pin) return []
+      const color = PIN_COLORS[pin.type]
+      return [{ id: e.id, source: e.from, sourceHandle: `o:${pin.id}`, target: e.to, targetHandle: `p:${e.param}`, type: 'default', reconnectable: false, selected: selectedEdges.has(e.id), style: { stroke: color, strokeDasharray: '5 4', strokeWidth: selectedEdges.has(e.id) ? 2.5 : 1.5 }, data: { data: true } }]
+    })
+    return [...flow, ...data]
+  }, [graph, dataEdges, selectedEdges, functionParams])
 
   // ── events from React Flow ───────────────────────────────────────────────────────────────────────
   const onNodesChange = useCallback(
@@ -231,23 +294,39 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
 
   const onConnect = useCallback(
     (c: Connection) => {
-      if (c.source && c.target && c.sourceHandle) commit(connect(graphRef.current, c.source, c.sourceHandle, c.target))
+      if (!c.source || !c.target || !c.sourceHandle) return
+      if (c.sourceHandle.startsWith('o:')) {
+        if (!c.targetHandle?.startsWith('p:')) return
+        const target = getNode(graphRef.current, c.target)
+        commit(wireData(graphRef.current, c.source, c.sourceHandle.slice(2), c.target, c.targetHandle.slice(2), functionParams, target ? calledParams(target) : undefined))
+        return
+      }
+      commit(connect(graphRef.current, c.source, c.sourceHandle, c.target))
     },
-    [commit],
+    [commit, functionParams, calledParams],
   )
 
+  // Flow wires go from a port to a node's `in`, value wires from an output to a param whose type it fits.
   const isValidConnection = useCallback(
-    (c: { source: string; target: string }) => {
+    (c: { source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null }) => {
       const target = getNode(graphRef.current, c.target)
-      return c.source !== c.target && !!target && !isEntryNode(target)
+      const source = getNode(graphRef.current, c.source)
+      if (c.source === c.target || !target || !source) return false
+      const fromData = isDataHandle(c.sourceHandle)
+      const toData = isDataHandle(c.targetHandle)
+      if (fromData !== toData) return false
+      if (!fromData) return !isEntryNode(target)
+      const pin = outputPinsOfNode(source, functionParams).find((p) => `o:${p.id}` === c.sourceHandle)
+      const input = dataInputsOf(target, calledParams(target)).find((i) => `p:${i.path}` === c.targetHandle)
+      return !!pin && !!input && pinTypesFit(pin.type, pinTypeOfField(input.kind) as PinType)
     },
-    [],
+    [functionParams, calledParams],
   )
 
   const onDelete = useCallback(
     ({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) => {
       let next = graphRef.current
-      for (const e of edges) next = disconnect(next, e.source, e.sourceHandle ?? 'next')
+      for (const e of edges) next = e.id.startsWith('d:') ? unwireData(next, e.target, (e.targetHandle ?? '').slice(2)) : disconnect(next, e.source, e.sourceHandle ?? 'next')
       next = deleteNodes(next, nodes.filter((n) => !n.id.startsWith(FRAME_PREFIX)).map((n) => n.id))
       for (const n of nodes) if (n.id.startsWith(FRAME_PREFIX)) next = removeFrame(next, n.id.slice(FRAME_PREFIX.length))
       setSelected(new Set())
@@ -294,10 +373,18 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
 
   const onConnectEnd: OnConnectEnd = useCallback(
     (event, state) => {
+      setDataDrag(false)
       // A wire dropped on empty canvas: offer a node to create there and connect.
-      if (state.isValid || !state.fromNode || state.fromHandle?.type !== 'source' || !state.fromHandle.id) return
+      if (state.isValid || !state.fromNode || !state.fromHandle?.id) return
       const point = 'changedTouches' in event ? event.changedTouches[0] : event
-      openPaletteAtPointer(point.clientX, point.clientY, { from: { nodeId: state.fromNode.id, port: state.fromHandle.id }, title: 'Add and connect' })
+      const id = state.fromHandle.id
+      // From a param: a data node that gives the value.
+      if (state.fromHandle.type === 'target' && id.startsWith('p:')) {
+        openPaletteAtPointer(point.clientX, point.clientY, { wireTo: { nodeId: state.fromNode.id, path: id.slice(2) }, title: 'Add a value for it' })
+        return
+      }
+      if (state.fromHandle.type !== 'source' || id.startsWith('o:')) return
+      openPaletteAtPointer(point.clientX, point.clientY, { from: { nodeId: state.fromNode.id, port: id }, title: 'Add and connect' })
     },
     [openPaletteAtPointer],
   )
@@ -305,10 +392,18 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
   // ── toolbar / keyboard actions ───────────────────────────────────────────────────────────────────
   const pick = (type: string) => {
     if (!palette) return
-    const r = addCommandNode(graphRef.current, type, { from: palette.from, at: palette.from ? undefined : palette.at })
+    const at = palette.wireTo && palette.at ? { x: Math.round(palette.at.x - 190), y: Math.round(palette.at.y - 20) } : palette.at
+    const r = addCommandNode(graphRef.current, type, { from: palette.from, at: palette.from ? undefined : at })
     setPalette(null)
     if (r.id) {
-      commit(r.graph, r.id)
+      let next = r.graph
+      if (palette.wireTo) {
+        const made = getNode(next, r.id)
+        const out = made ? outputPinsOfNode(made, functionParams)[0]?.id : undefined
+        const target = getNode(next, palette.wireTo.nodeId)
+        if (out) next = wireData(next, r.id, out, palette.wireTo.nodeId, palette.wireTo.path, functionParams, target ? calledParams(target) : undefined)
+      }
+      commit(next, r.id)
       setSelected(new Set([r.id]))
       onSelect(r.id)
     }
@@ -344,10 +439,7 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
   // lets these keys reach (it stops them so the map editor's shortcuts stay quiet), so the canvas handles them.
   const deleteSelection = useCallback(() => {
     let next = graphRef.current
-    for (const id of selectedEdges) {
-      const edge = edgesOf(next).find((e) => e.id === id)
-      if (edge) next = disconnect(next, edge.from, edge.port)
-    }
+    for (const id of selectedEdges) next = removeWire(next, id)
     next = deleteNodes(next, selectedNodeIds)
     for (const id of selectedFrameIds) next = removeFrame(next, id)
     if (next === graphRef.current) return
@@ -377,10 +469,7 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
 
   const disconnectSelection = useCallback(() => {
     let next = graphRef.current
-    for (const id of selectedEdges) {
-      const edge = edgesOf(next).find((e) => e.id === id)
-      if (edge) next = disconnect(next, edge.from, edge.port)
-    }
+    for (const id of selectedEdges) next = removeWire(next, id)
     next = disconnectNodes(next, selectedNodeIds)
     setSelectedEdges(new Set())
     if (next !== graphRef.current) commit(next)
@@ -423,6 +512,9 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
     } else if (mod && key === 'g') {
       e.preventDefault()
       group()
+    } else if (!mod && e.key === 'F9') {
+      e.preventDefault()
+      if (selectedNodeIds.length > 0) onToggleBreakpoint?.(selectedNodeIds)
     } else if (!mod && key === 'f') {
       void rf.fitView({ maxZoom: 1, padding: 0.3, duration: 200 })
     } else if (e.key === 'Tab') {
@@ -475,6 +567,7 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
         onReconnectEnd={onReconnectEnd}
         onNodeDragStop={onNodeDragStop}
         onConnect={onConnect}
+        onConnectStart={(_e, p) => setDataDrag(isDataHandle(p.handleId))}
         onConnectEnd={onConnectEnd}
         isValidConnection={isValidConnection}
         onDelete={onDelete}
@@ -564,10 +657,13 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
               label="Delete wire"
               destructive
               onClick={() => {
-                const edge = edgesOf(graphRef.current).find((x) => x.id === menu.edge)
+                const id = menu.edge
                 setMenu(null)
                 setSelectedEdges(new Set())
-                if (edge) commit(disconnect(graphRef.current, edge.from, edge.port))
+                if (id) {
+                  const next = removeWire(graphRef.current, id)
+                  if (next !== graphRef.current) commit(next)
+                }
               }}
             />
           ) : (
@@ -622,12 +718,29 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
                   disconnectSelection()
                 }}
               />
+              {onToggleBreakpoint && (
+                <>
+                  <MenuSeparator />
+                  <MenuItem
+                    icon={<CircleDot />}
+                    label={selectedNodeIds.length > 0 && selectedNodeIds.every((id) => breakpoints?.has(id)) ? 'Remove breakpoint' : 'Add breakpoint'}
+                    hint="F9"
+                    disabled={selectedNodeIds.length === 0}
+                    onClick={() => {
+                      setMenu(null)
+                      onToggleBreakpoint(selectedNodeIds)
+                    }}
+                  />
+                </>
+              )}
             </>
           )}
         </div>
       )}
 
-      {palette && <NodePalette x={palette.x} y={palette.y} title={palette.title} eventNodes={!isCommon && !palette.from} onPick={pick} onClose={() => setPalette(null)} />}
+      {palette && (
+        <NodePalette x={palette.x} y={palette.y} title={palette.title} eventNodes={!isCommon && !palette.from && !palette.wireTo} dataOnly={!!palette.wireTo} onPick={pick} onClose={() => setPalette(null)} />
+      )}
     </div>
   )
 }

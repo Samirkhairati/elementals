@@ -428,6 +428,7 @@ const selectDatabase = (c: EditorContextValue) => ({
   renameCommonEvent: c.renameCommonEvent,
   removeCommonEvent: c.removeCommonEvent,
   setCommonEventGraph: c.setCommonEventGraph,
+  setCommonEventSignature: c.setCommonEventSignature,
 });
 
 export function DatabaseWrapper(_props: IDockviewPanelProps) {
@@ -460,6 +461,7 @@ export function DatabaseWrapper(_props: IDockviewPanelProps) {
         renameCommonEvent={ctx.renameCommonEvent}
         removeCommonEvent={ctx.removeCommonEvent}
         setCommonEventGraph={ctx.setCommonEventGraph}
+        setCommonEventSignature={ctx.setCommonEventSignature}
       />
     </div>
   );

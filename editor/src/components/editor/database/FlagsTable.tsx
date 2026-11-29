@@ -36,7 +36,7 @@ export function FlagsTable({ data }: { data: DatabaseData }) {
           addStageValue={db.addStageValue} renameStageValue={db.renameStageValue} removeStageValue={db.removeStageValue}
           moveStageValue={db.moveStageValue} setStageInitial={db.setStageInitial} setFolder={db.setFolder}
           commonEvents={common.events} addCommonEvent={common.addEvent} renameCommonEvent={common.renameEvent}
-          removeCommonEvent={common.removeEvent} setCommonEventGraph={common.setEventGraph}
+          removeCommonEvent={common.removeEvent} setCommonEventGraph={common.setEventGraph} setCommonEventSignature={common.setEventSignature}
         />
       </div>
     </EditorProvider>

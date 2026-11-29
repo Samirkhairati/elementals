@@ -1,6 +1,7 @@
 // The full event editor: state tabs | state settings + node canvas | node inspector or problems.
 // It is a pure function of `states`; every edit calls `onChange(newStates)` exactly once.
 
+import type { FunctionParam } from '../../../../../shared/engine/common'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useRememberedOpen } from '@/lib/openState'
 import { AlertCircle, AlertTriangle, ChevronDown, ChevronRight, MousePointerClick, Redo2, Undo2 } from 'lucide-react'
@@ -34,6 +35,7 @@ import { GraphCanvas } from './GraphCanvas'
 import { StateTabs } from './StateTabs'
 import { StateSettings } from './StateSettings'
 import { ParamForm } from './ParamForm'
+import { GraphWireProvider, type GraphWireInfo } from './ParamSource'
 import { ProblemsList } from './ProblemsList'
 import { CommandIcon, PlannedBadge, iconFor } from './commandStyle'
 import { IconButton, SmallButton } from './primitives'
@@ -45,15 +47,17 @@ export interface EventEditorProps {
   className?: string
   /** Editing a common event: one graph, no state tabs and no state settings. */
   common?: boolean
+  /** A common event's parameters (the pins of its On Called node). */
+  functionParams?: readonly FunctionParam[]
 }
 
 const STRUCTURAL_INFO: Record<string, { label: string; description: string }> = {
-  [GRAPH_START]: { label: 'Start', description: 'The event begins here. Wire it to the first node.' },
+  [GRAPH_START]: { label: 'On Called', description: 'The common event begins here when something calls it. Wire it to the first node; its pins give the parameters the caller passed.' },
   [GRAPH_END]: { label: 'End', description: 'The event stops here. A wire that leads nowhere also ends it; this just makes it visible.' },
   [GRAPH_JUNCTION]: { label: 'Reroute', description: 'A point to bend a wire around. Wire a later node back to one to make a loop (the loop must wait somewhere).' },
 }
 
-export function EventEditor({ states: statesProp, onChange, className, common = false }: EventEditorProps) {
+export function EventEditor({ states: statesProp, onChange, className, common = false, functionParams }: EventEditorProps) {
   const env = useEventEnv()
   const states = useMemo(() => (statesProp.length > 0 ? statesProp : [createDefaultEventState()]), [statesProp])
   const statesRef = useRef(states)
@@ -80,8 +84,12 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
   const stateIndex = states.indexOf(state)
   const selected = selectedNodeId ? getNode(state.graph, selectedNodeId) : undefined
 
-  const vctx = useMemo(() => buildValidationContext(env, states), [env, states])
+  const vctx = useMemo(() => ({ ...buildValidationContext(env, states), ...(common ? { functionParams: [...(functionParams ?? [])] } : {}) }), [env, states, common, functionParams])
   const summaryContext = useMemo(() => buildSummaryContext(env), [env])
+  const ownParams = common ? functionParams : undefined
+  const wireInfo = useMemo<GraphWireInfo | null>(() => (selected ? { graph: state.graph, nodeId: selected.id, functionParams: ownParams } : null), [selected, state.graph, ownParams])
+  // The parameters of every common event, for the argument pins of Call Common Event.
+  const commonParams = useMemo(() => Object.fromEntries((env.commonEvents ?? []).map((e) => [e.id, e.params ?? []])), [env.commonEvents])
   const kind = common ? 'common' : 'state'
   const problems = useMemo(() => collectProblems(states, vctx, kind), [states, vctx, kind])
   const counts = countBySeverity(problems)
@@ -213,6 +221,8 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
             }}
             issues={issuesByNode}
             summaryContext={summaryContext}
+            functionParams={ownParams}
+            commonParams={commonParams}
           />
           {isEmptyGraph(state) && (
             <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4" data-testid="template-start">
@@ -319,14 +329,16 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
                 </ul>
               )}
               {!structural && (
-                <ParamForm
-                  key={selected.id}
-                  command={selected}
-                  onPatch={(patch) => {
-                    const cur = statesRef.current.find((p) => p.id === state.id)
-                    if (cur) commit(updateState(statesRef.current, state.id, { graph: updateNodeParams(cur.graph, selected.id, patch) }))
-                  }}
-                />
+                <GraphWireProvider value={wireInfo}>
+                  <ParamForm
+                    key={selected.id}
+                    command={selected}
+                    onPatch={(patch) => {
+                      const cur = statesRef.current.find((p) => p.id === state.id)
+                      if (cur) commit(updateState(statesRef.current, state.id, { graph: updateNodeParams(cur.graph, selected.id, patch) }))
+                    }}
+                  />
+                </GraphWireProvider>
               )}
             </div>
           ) : (
