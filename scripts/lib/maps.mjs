@@ -95,6 +95,11 @@ export function loadTilesets(dir) {
  * Returns a resolver `id -> SceneFile | undefined`. Unreadable files are left out.
  */
 export function loadScenes(scenesDir, prefabsFile) {
+  return resolverOf(loadSceneEntries(scenesDir, prefabsFile))
+}
+
+/** The scene library as a list (`SceneEntry[]`: id, name, file), in the order of `loadScenes`. */
+export function loadSceneEntries(scenesDir, prefabsFile) {
   const files = []
   if (scenesDir && fs.existsSync(scenesDir)) {
     for (const file of listFiles(scenesDir, '.json')) {
@@ -114,7 +119,7 @@ export function loadScenes(scenesDir, prefabsFile) {
       prefabs = null
     }
   }
-  return resolverOf(collectScenes(files, prefabs))
+  return collectScenes(files, prefabs)
 }
 
 // ── comparison ─────────────────────────────────────────────────────────────

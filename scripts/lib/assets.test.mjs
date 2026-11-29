@@ -252,8 +252,9 @@ describe('sync', () => {
     const sb = sandbox()
     const { applied, ok } = sb.sync()
     assert.equal(ok, true)
+    // (the built-in prefabs are scenes too: data/scenes/prefabs/*.json, tested below)
     assert.deepEqual(
-      applied.map((a) => a.rel).sort(),
+      applied.map((a) => a.rel).filter((rel) => !rel.startsWith('data/scenes/')).sort(),
       [
         'data/autoloads.json',
         'data/characters.json',
@@ -262,6 +263,7 @@ describe('sync', () => {
         'data/looks.json',
         'data/plugins.json',
         'data/resources.json',
+        'data/scenes.json',
         'data/settings.json',
         'data/shaders.json',
         'data/tilesets.json',
@@ -307,6 +309,25 @@ describe('sync', () => {
     fs.rmSync(path.join(sb.projectDir, 'shaders'), { recursive: true })
     sb.sync()
     assert.equal(fs.existsSync(path.join(sb.publicDir, 'shaders/fx/wave.frag')), false)
+  })
+
+  test('scenes: each one\'s entities relative to its origin in data/scenes/<id>.json, listed in data/scenes.json; stale ones removed', () => {
+    const sb = sandbox()
+    // a project with a prefabs.json of its own (none = the built-in prefabs are scenes too)
+    writeJson(path.join(sb.projectDir, 'prefabs.json'), { version: 1, prefabs: [] })
+    const entity = (id, name, x, y, children = []) => ({ id, type: 'entity', name, x, y, components: { Transform: { x, y } }, children })
+    const root = entity('root', 'Camp', 0, 0, [entity('chest', 'Chest', 32, 0)])
+    writeJson(path.join(sb.projectDir, 'scenes', 'demo', 'camp.json'), { schemaVersion: 12, kind: 'node', root })
+    sb.sync()
+    assert.deepEqual(sb.json('data/scenes.json'), { version: 1, scenes: ['demo/camp'] })
+    const camp = sb.json('data/scenes/demo/camp.json')
+    assert.equal(camp.name, 'Camp')
+    assert.deepEqual(camp.entities.map((e) => [e.name, e.components.Transform.x, e.components.Transform.y, e.parent ?? null]), [['Camp', 0, 0, null], ['Chest', 32, 0, camp.entities[0].id]])
+
+    fs.rmSync(path.join(sb.projectDir, 'scenes'), { recursive: true })
+    sb.sync()
+    assert.deepEqual(sb.json('data/scenes.json'), { version: 1, scenes: [] })
+    assert.equal(fs.existsSync(path.join(sb.publicDir, 'data/scenes/demo/camp.json')), false)
   })
 
   test('a game-settings.json that is not JSON is an error and nothing is written', () => {

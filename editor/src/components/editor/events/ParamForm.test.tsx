@@ -19,7 +19,7 @@ describe('ParamForm: every FieldKind has a real control', () => {
   it('covers every kind used by the catalog', () => {
     const kinds = new Set<FieldKind>()
     for (const def of Object.values(COMMAND_CATALOG)) for (const f of def.params) kinds.add(f.kind)
-    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues']
+    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene']
     expect([...kinds].filter((k) => !covered.includes(k))).toEqual([])
     // and no command renders raw JSON or crashes with its defaults
     for (const def of Object.values(COMMAND_CATALOG)) {
@@ -190,6 +190,17 @@ describe('ParamForm: every FieldKind has a real control', () => {
   it('commonEvent: a missing id is shown as missing', () => {
     setup(cmd('c', 'callCommonEvent', { id: 'gone' }), makeEnv({ commonEvents: [] }))
     expect(within(field('Common event')).getByRole('button', { name: /Missing: gone/ })).toBeInTheDocument()
+  })
+
+  it('scene: picks a scene of the library by name and flags an unknown one', () => {
+    const env = makeEnv({ scenes: [{ id: 'demo/camp', name: 'Camp' }] })
+    const { onPatch } = setup(cmd('s', 'spawnScene', { scene: '', at: 'position', x: 0, y: 0 }), env)
+    fireEvent.click(within(field('Scene')).getByRole('button', { name: /Choose a scene/ }))
+    fireEvent.click(screen.getByRole('option', { name: /Camp/ }))
+    expect(onPatch).toHaveBeenCalledWith({ scene: 'demo/camp' })
+    cleanup()
+    setup(cmd('s', 'spawnScene', { scene: 'gone', at: 'position' }), env)
+    expect(within(field('Scene')).getByRole('button', { name: /Missing: gone/ })).toBeInTheDocument()
   })
 
   it('switch: picks by name', () => {

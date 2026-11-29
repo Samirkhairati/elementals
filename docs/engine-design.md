@@ -226,6 +226,8 @@ logs and skips it until the system exists)
 
 **Map / screen**
 * ● `warp` {map, x, y, free?, facing?, fade}; ● `fadeScreen` {mode: in|out, ms}; ● `shakeScreen` {power, ms}; ● `cameraFollow` {target, ms, wait}; ● `cameraPan` {x, y, free?, ms, wait}; ● `cameraZoom` {zoom, ms, wait}; ● `cameraReset` {ms, wait} (the Camera, below); ● `setLookProfile` {profile, ms, wait?} (looks, see docs/looks.md);
+* ● `spawnScene` {scene, at: position|target, x, y, free?, target, store?} (a copy of a saved scene's entities; `store` = a Node
+  variable that gets its root); ● `destroyNode` {target} (the node and what sits in it; see docs/game-runtime.md "Spawning scenes");
 * ○ `tintScreen`, ○ `setWeather`.
 
 **Audio**

@@ -454,6 +454,29 @@ export function CommonEventPicker({ value, onChange, id }: IdPickerProps) {
   )
 }
 
+/** A scene of the project (Spawn Scene); unknown ids are flagged once the library is known. */
+export function ScenePicker({ value, onChange, id }: IdPickerProps) {
+  const env = useEventEnv()
+  const scenes = useMemo(() => env.scenes ?? [], [env.scenes])
+  const items = useMemo<PickerItem[]>(() => scenes.map((s) => ({ id: s.id, label: s.name, sub: s.id === s.name ? undefined : s.id })), [scenes])
+  const found = scenes.find((s) => s.id === value)
+  const missing = !!value && env.scenes !== undefined && !found
+  return (
+    <PickerField
+      id={id}
+      label="Choose a scene"
+      items={items}
+      value={value}
+      onSelect={onChange}
+      placeholder="Choose a scene…"
+      emptyText="No scenes yet. Save a branch as a scene (right-click a node in the Scene panel)."
+      display={value ? (found ? found.name : missing ? `Missing: ${value}` : value) : undefined}
+      invalid={missing}
+      title={missing ? `Scene "${value}" does not exist` : undefined}
+    />
+  )
+}
+
 // ── sprites ─────────────────────────────────────────────────────────────────────────────────────
 
 const imageCache = new Map<string, HTMLImageElement>()

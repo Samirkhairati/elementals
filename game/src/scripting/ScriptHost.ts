@@ -637,6 +637,10 @@ export class ScriptHost {
       },
       warnOnce: (key, message) => this.warnOnce(key, message),
       sees: (entity, other) => this.triggers?.sees(this.world, entity, other) ?? false,
+      destroy: (entity) => {
+        if (this.runtime.scenes) this.runtime.scenes.destroy(entity);
+        else this.world.destroyEntity(entity);
+      },
     };
     const detached = new NodeRefImpl(env, null);
     const scope: Scope = { owner, refs, env, detached, ref: scopeRef, game: this.makeGame(owner, signal, scopeRef, env) };
@@ -743,6 +747,16 @@ export class ScriptHost {
             env.own(() => EventBus.emit(Events.UI_TEXT, { id: key, text: null, options: {} }));
           }
         },
+      },
+      spawn: async (scene, at) => {
+        const spawner = runtime.scenes;
+        if (!spawner) {
+          this.warnOnce("spawn:none", "[Script] game.spawn: scenes cannot be spawned here (no scene spawner)");
+          return null;
+        }
+        const point = "col" in at ? { x: at.col * TILE_SIZE + TILE_SIZE / 2, y: (at.row + 1) * TILE_SIZE } : { x: at.x, y: at.y };
+        const made = await spawner.spawn(scene, point);
+        return made ? ref(made.root ?? undefined) : null;
       },
       findPath: (node, to) => {
         const entity = (node as NodeRefImpl | null)?.entity ?? null;

@@ -222,6 +222,16 @@ export default defineScript({
   node variables (Variable conditions, Set Variable) and saved games keep them with the other node variables. The editor's pickers
   list them under the node (`editor/src/lib/scriptVars.ts`, `ScriptMeta.vars`) and the Script card names them. An autoload's
   `vars` are reported and ignored (it has no node).
+* **Spawning scenes** (C5, `world/sceneSpawner.ts`): `assets:sync` writes every scene (`project/scenes/**.json` and the built-in
+  prefabs, `prefabs/<id>`) as what it spawns, `data/scenes/<id>.json` = `{ id, name, entities }` (the entities of an Instance of it
+  at the origin, `exportSceneEntities` in shared/mapExport.ts: Transforms relative to the scene's origin, `parent` inside the scene),
+  plus the list `data/scenes.json`; Boot loads the list and the Preloader every scene. `SceneSpawner` (the runtime's `scenes`, made by
+  the Game scene) places a copy: ids `<scene>#<n>/<id>`, every Transform moved to the spot with its `free` worked out again, the
+  characters loaded first (`ensureCharacters`), hydrated like the map's entities, their node variables and event states declared.
+  `destroy` takes the entity and everything whose `parent` chain leads to it. Graphs: **Spawn Scene** (at a tile / pixel or where a node
+  stands, `store` = a Node variable that gets the root's id) and **Destroy Node**; scripts: `await game.spawn('demo/camp', { col, row })`
+  (or `{ x, y }` pixels) resolves with the root's `NodeRef` (null for an unknown scene) and `node.destroy()` (a script on it gets
+  `exitTree`). Only entities spawn: a scene's sprites and tiles stay in the editor (docs/future-issues.md).
 * **Plugins** (C2, docs/plugins.md "Scripts"): `game.plugin('<id>')` is what an enabled plugin's `scriptApi` gives (typed by
   `PluginScriptApis`, null while it is off; `ScriptHostOptions.plugins` is the PluginHost). A script's `hooks` answer the plugins' hooks
   (typed by `PluginHooks`: `'creatures.giveLevel'({ level }): number | undefined {...}`); `ScriptHost.runHook` (the PluginHost's

@@ -6,5 +6,6 @@ import "./character";
 import "./screen";
 import "./script";
 import "./saves";
+import "./scenes";
 
 export { COMMAND_HANDLERS, registerCommandHandler, unregisterCommandHandler } from "./registry";

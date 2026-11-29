@@ -34,7 +34,11 @@ export const MANIFEST_KEYS = {
   plugins: "manifest:plugins",
   autoloads: "manifest:autoloads",
   resources: "manifest:resources",
+  scenes: "manifest:scenes",
 } as const;
+
+/** Cache key of what a scene spawns (`data/scenes/<id>.json`). */
+export const sceneKey = (id: string): string => `scene:${id}`;
 
 /** Cache key of the records of one resource table (`data/resources/<id>.json`). */
 export const resourceKey = (id: string): string => `resource:${id}`;
@@ -50,7 +54,11 @@ export const MANIFEST_URLS = {
   plugins: "data/plugins.json",
   autoloads: "data/autoloads.json",
   resources: "data/resources.json",
+  scenes: "data/scenes.json",
 } as const;
+
+/** Where what a scene spawns is (`id` as `data/scenes.json` lists it). */
+export const sceneUrl = (id: string): string => `data/scenes/${id}.json`;
 
 /** Where the records of a resource table are (`id` is the table's id as `data/resources.json` lists it). */
 export const resourceUrl = (id: string): string => `data/resources/${id}.json`;

@@ -61,7 +61,8 @@ import { INSTALLED_PLUGINS } from "@shared/plugins/index.ts";
 import { GAME_PLUGINS, PluginHost, eventBusPort, phaserScenes } from "@/plugins";
 import { ScriptHost, readAutoloads, readResourceIndex, readResourceRecords } from "@/scripting";
 import { projectRegistry } from "@/scripting/projectScripts";
-import { resourceKey } from "@/data/gameData";
+import { resourceKey, sceneKey } from "@/data/gameData";
+import { SceneSpawner, readSceneFile } from "@/world/sceneSpawner";
 import { GameSaves } from "@/core/saveGame";
 import { getEntityFacing } from "@/sprites/spriteState";
 
@@ -171,6 +172,19 @@ export class Game extends Scene {
     this.runtime.ops.setStepQuery(this.spatialSystem);
     this.cameraControl = new CameraController(cameraWorldOf(this.world, () => this.playerEntity));
     this.runtime.camera = this.cameraControl;
+    // Scenes at runtime (Spawn Scene, game.spawn): a copy of what data/scenes/<id>.json lists, its characters loaded first.
+    this.runtime.scenes = new SceneSpawner({
+      world: this.world,
+      scene: (id) => readSceneFile(this.cache.json.get(sceneKey(id)))?.entities,
+      hydrate: (defs) => hydrateMapEntities(this.world, defs).entities,
+      ensureCharacters: (ids) => this.characters.ensure(ids),
+      placed: (defs) => {
+        for (const def of defs) this.runtime.flags.declare(this.currentMapKey, def.id, normalizeVarDecls((def as { vars?: unknown }).vars));
+        this.runtime.markDirty();
+      },
+      editorIdOf: (entity) => this.runtime.editorIdOf(entity),
+      warn: (m) => console.warn(m),
+    });
     this.triggerSystem = new TriggerSystem(this.runtime);
     // `playerNear` with a line of sight: a tile hides the player when something solid stands on its centre.
     this.triggerSystem.setSightBlocker((col, row, ignore) => !this.spatialSystem.isWalkable((col + 0.5) * GAME_CONSTANTS.TILE_SIZE, (row + 0.5) * GAME_CONSTANTS.TILE_SIZE, ignore));

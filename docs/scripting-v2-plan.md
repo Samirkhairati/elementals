@@ -43,7 +43,8 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 * [x] C4 Declared vars: `vars: { visits: prop.number(0) }` (bool, number, text) become node variables: declared with the instance
   (`GameFlags.declare(..., { keep: true })`, so the node's own declaration keeps its initial value), typed as `this.vars.visits`,
   listed by the editor's variable pickers (`lib/scriptVars.ts`) and on the Script card; `vars` is no method name any more.
-* [ ] C5 Runtime scenes: `game.spawn(sceneId, at)`, `node.destroy()` (scenes exported to `data/scenes/`).
+* [x] C5 Runtime scenes: `game.spawn(sceneId, at)`, `node.destroy()`; commands Spawn Scene (store the root in a Node variable) and
+  Destroy Node; `assets:sync` writes `data/scenes/<id>.json` + `data/scenes.json`, the Preloader loads them (`world/sceneSpawner.ts`).
 * [x] C6 More game: `game.camera`, `game.input.held(dir)` / `on(key)` for every key, `game.findPath`, `node.canSee`, `game.random`
   (seedable), `game.ui` (toast / custom text).
 * [x] C7 Typed autoload handles: `game.autoload<typeof Clock>('clock')`.

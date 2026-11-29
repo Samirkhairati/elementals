@@ -22,6 +22,8 @@ export class Boot extends Scene {
     // The scripts that live for the whole game, and which resource tables there are (their records load in the Preloader)
     this.load.json(MANIFEST_KEYS.autoloads, MANIFEST_URLS.autoloads);
     this.load.json(MANIFEST_KEYS.resources, MANIFEST_URLS.resources);
+    // The scenes the game can spawn (each one's entities load in the Preloader)
+    this.load.json(MANIFEST_KEYS.scenes, MANIFEST_URLS.scenes);
     this.load.on("loaderror", (file: { key: string; url: string }) => {
       console.error(`[Boot] failed to load "${file.key}" (${file.url})`);
     });

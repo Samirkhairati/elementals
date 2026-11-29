@@ -102,6 +102,18 @@ export interface MapService {
   warp(request: WarpRequest): Promise<void>;
 }
 
+/** Scenes at runtime (world/sceneSpawner.ts): Spawn Scene / Destroy Node, `game.spawn` / `node.destroy()`. */
+export interface SceneService {
+  /** A copy of the scene with its origin at `at` (map pixels); null when the game has no such scene. */
+  spawn(sceneId: string, at: { x: number; y: number }): Promise<{ root: Entity | null; entities: Entity[] } | null>;
+  /** Takes the entity and everything inside it out of the world; how many went. */
+  destroy(entity: Entity): number;
+  /** An entity's anchor (map pixels), undefined when it has no place. */
+  anchorOf(entity: Entity): { x: number; y: number } | undefined;
+  /** An entity's editor id (what a Node variable holds). */
+  idOf(entity: Entity): string;
+}
+
 /** The game's camera (world/CameraController): the camera commands and `game.camera` drive it. */
 export interface CameraService {
   /** Follows a node (null = the map's Camera, else the player), gliding there over `ms`. */
@@ -153,6 +165,8 @@ export interface EventContext {
   saves?: SaveService;
   /** The game's camera; without it the camera commands are skipped with a warning. */
   camera?: CameraService;
+  /** Scenes at runtime; without it Spawn Scene and Destroy Node are skipped with a warning. */
+  scenes?: SceneService;
 }
 
 /** Saves and loads the game in named slots (core/saveGame.ts; the Game scene implements it). */

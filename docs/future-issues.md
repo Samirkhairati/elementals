@@ -172,4 +172,8 @@ Left for later:
   Move Route (`move`, `moveTo`) for anything that walks.
 - **Autoload and node-script state is not saved** (`this.state` is plain JSON in memory): the save system has no hook for scripts yet
   (plugins have `save` / `load`).
+- **Spawned scenes bring their entities only** (`world/sceneSpawner.ts`): a scene's Sprites, TileMaps and collision are not placed at
+  runtime, and node ids a scene's own graphs or props name (`{ entity: 'scene/chest' }`) are not rewritten to the copy's ids
+  (`<scene>#<n>/...`); `self` / `other` and Node variables work. Every scene is preloaded at boot (`data/scenes.json`): fine for dozens,
+  a game with hundreds would load them on first spawn. Spawned entities are not part of a saved game (a load rebuilds the map without them).
 - **Script props are only cleaned by kind**: no per-prop validation in the editor yet, a `node` prop is an editor id (renaming the node breaks it).

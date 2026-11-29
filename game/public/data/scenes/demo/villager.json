@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "id": "demo/villager",
+  "name": "Villager",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "Villager",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-blue",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "wander",
+          "speed": 80,
+          "canRun": true,
+          "wanderRadius": 2,
+          "wanderInterval": 4000,
+          "pathMode": "loop",
+          "pathWait": 1000,
+          "platformAuto": true,
+          "opensTiles": true,
+          "followTarget": "",
+          "followDistance": 1,
+          "path": []
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "4e44b8ac-d53c-4c8f-a8b5-70f27e48b466",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "43f42ae6-a0ed-4f35-b475-6319dfea9a0f",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "2ad23ec6-b565-4828-b5c3-64f245fc551b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2ad23ec6-b565-4828-b5c3-64f245fc551b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Villager",
+                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (Maps panel) and change me: every villager here changes with me."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "npc",
+        "villagers"
+      ]
+    }
+  ]
+}

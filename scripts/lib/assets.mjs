@@ -53,6 +53,9 @@ import {
 } from './assets-validate.mjs'
 import { atomicWriteFile } from './atomicWrite.mjs'
 import { listScriptFiles, readScriptMetadataSync, resourceDefsOf, scriptIdOf } from './script-meta.mjs'
+import { loadSceneEntries } from './maps.mjs'
+import { exportSceneEntities } from '../../shared/mapExport.ts'
+import { resolverOf } from '../../shared/scenes.ts'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -74,6 +77,8 @@ export const SCRIPTS_SRC = 'scripts'
 export const AUTOLOADS_FILE = 'autoloads.json'
 export const RESOURCES_SRC = 'resources'
 export const RESOURCES_OUT = 'data/resources'
+export const SCENES_SRC = 'scenes'
+export const SCENES_OUT = 'data/scenes'
 export const SCRIPTS_OUT_NAME = 'project-scripts'
 /** Written next to the copies so nobody edits them by hand. */
 export const SCRIPTS_README = `# project-scripts (generated)
@@ -542,6 +547,22 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
   for (const full of listFilesDeep(path.join(publicDir, RESOURCES_OUT), (f) => f.endsWith('.json'))) {
     const rel = posix(path.relative(publicDir, full))
     if (!expected.has(rel)) actions.push({ rel, kind: 'resource', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, RESOURCES_OUT) })
+  }
+
+  // scenes: what each one spawns at runtime (game.spawn, Spawn Scene), as entities relative to the spot it is spawned at
+  const sceneEntries = loadSceneEntries(path.join(projectDir, SCENES_SRC), path.join(projectDir, 'prefabs.json'))
+  const resolveScene = resolverOf(sceneEntries)
+  const sceneIds = []
+  for (const entry of sceneEntries) {
+    const entities = exportSceneEntities(entry.id, resolveScene, { enabledPlugins: pluginProject.enabled })
+    sceneIds.push(entry.id)
+    add(`${SCENES_OUT}/${entry.id}.json`, 'scene', toJson({ version: 1, id: entry.id, name: entry.name, entities }))
+  }
+  sceneIds.sort(byName)
+  add('data/scenes.json', 'manifest', toJson({ version: 1, scenes: sceneIds }))
+  for (const full of listFilesDeep(path.join(publicDir, SCENES_OUT), (f) => f.endsWith('.json'))) {
+    const rel = posix(path.relative(publicDir, full))
+    if (!expected.has(rel)) actions.push({ rel, kind: 'scene', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, SCENES_OUT) })
   }
 
   // manifests

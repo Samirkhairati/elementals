@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "id": "prefabs/npc",
+  "name": "NPC",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "NPC",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/player",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "none",
+          "speed": 80,
+          "canRun": true,
+          "wanderRadius": 3,
+          "wanderInterval": 4000
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "9c599bf7-1a50-4d09-9a5a-8419c1be5de3",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "d21e4ec9-9fad-48da-a05b-da3a0cd78b46",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "0c3c13e0-ad70-4252-a72a-273e80624f24"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "0c3c13e0-ad70-4252-a72a-273e80624f24",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "Hello traveler!"
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "npc"
+      ]
+    }
+  ]
+}

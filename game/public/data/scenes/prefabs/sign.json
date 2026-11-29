@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "prefabs/sign",
+  "name": "Sign",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "Sign",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 10,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "ba12281d-3f2e-4f01-943d-fe7fb93b8020",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "b7d13127-dcb5-46ad-8f53-c29a9295d106",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "b00773d5-2161-4a2d-bec3-51527b15fb3e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "b00773d5-2161-4a2d-bec3-51527b15fb3e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "The ancient sign is faded..."
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "sign"
+      ]
+    }
+  ]
+}

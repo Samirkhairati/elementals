@@ -197,13 +197,14 @@ A node of the running map, over the game's entities. Operations on a node that i
 |---|---|
 | `readonly id: string` | Editor id of the node. |
 | `readonly name: string` |  |
-| `readonly alive: boolean` | False once the node was removed (map change). |
+| `readonly alive: boolean` | False once the node was removed (map change, `destroy`). |
 | `readonly position: Point` | Anchor in map pixels. |
 | `readonly tile: TileRef` |  |
 | `facing: Facing` |  |
 | `visible: boolean` |  |
 | `readonly groups: readonly string[]` |  |
 | `isInGroup(group: string): boolean` |  |
+| `destroy(): void` | Takes the node and every node inside it out of the game: their scripts end (`exitTree`), their events stop. A node of the map is back when the map is entered again (use a node variable to keep it gone); a spawned one is gone for good. |
 | `readonly parent: NodeRef \| null` |  |
 | `readonly children: NodeRef[]` |  |
 | `getNode(path: string): NodeRef \| null` | A node by path of names: `'Lamp'` (a child), `'../Door'` (a sibling), `'Lamp/Light'`, `'/Name'` (anywhere on the map). |
@@ -339,6 +340,7 @@ How `game.run` runs a command.
 | `readonly camera: CameraApi` |  |
 | `readonly random: RandomApi` |  |
 | `readonly ui: UiApi` |  |
+| `spawn(scene: string, at: TileRef \| Point): Promise<NodeRef \| null>` | Puts a copy of a scene (`project/scenes/<id>.json`, e.g. `'demo/villager'`) on the map with its origin at a tile (its anchor) or at map pixels, and resolves with its root node (null: no such scene, or one with no entities: sprites and tiles of a scene are not spawned). The copy lives until it is destroyed or the map is left; its ids are `<scene>#<n>/<id>`. |
 | `findPath(node: NodeRef, to: TileRef): Facing[] \| null` | The steps a node would walk to a tile, around what is in the way (null: it cannot get there). |
 | `resources(id: string): readonly ResourceRecord[]` | The records of a resource table. |
 | `autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) \| null` |  |

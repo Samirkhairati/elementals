@@ -117,7 +117,7 @@ export interface NodeRef {
   /** Editor id of the node. */
   readonly id: string;
   readonly name: string;
-  /** False once the node was removed (map change). */
+  /** False once the node was removed (map change, `destroy`). */
   readonly alive: boolean;
   /** Anchor in map pixels. */
   readonly position: Point;
@@ -126,6 +126,11 @@ export interface NodeRef {
   visible: boolean;
   readonly groups: readonly string[];
   isInGroup(group: string): boolean;
+  /**
+   * Takes the node and every node inside it out of the game: their scripts end (`exitTree`), their events stop. A node of the
+   * map is back when the map is entered again (use a node variable to keep it gone); a spawned one is gone for good.
+   */
+  destroy(): void;
   readonly parent: NodeRef | null;
   readonly children: NodeRef[];
   /** A node by path of names: `'Lamp'` (a child), `'../Door'` (a sibling), `'Lamp/Light'`, `'/Name'` (anywhere on the map). */
@@ -286,6 +291,12 @@ export interface GameApi {
   readonly camera: CameraApi;
   readonly random: RandomApi;
   readonly ui: UiApi;
+  /**
+   * Puts a copy of a scene (`project/scenes/<id>.json`, e.g. `'demo/villager'`) on the map with its origin at a tile (its anchor)
+   * or at map pixels, and resolves with its root node (null: no such scene, or one with no entities: sprites and tiles of a
+   * scene are not spawned). The copy lives until it is destroyed or the map is left; its ids are `<scene>#<n>/<id>`.
+   */
+  spawn(scene: string, at: TileRef | Point): Promise<NodeRef | null>;
   /** The steps a node would walk to a tile, around what is in the way (null: it cannot get there). */
   findPath(node: NodeRef, to: TileRef): Facing[] | null;
   /** The records of a resource table. */

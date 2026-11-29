@@ -3,6 +3,7 @@
 // tests (and any other host) can provide their own through <EventEnvProvider>.
 
 import { nodeVarsWithScripts } from '@/lib/scriptVars'
+import { useSceneLibrary } from '@/lib/sceneLibrary'
 import React, { createContext, useContext, useMemo } from 'react'
 import type { CallableMethod, SpriteAssetInfo, SpriteKind, StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
 import type { MapData, TilesetData } from '@/types/editor'
@@ -34,6 +35,8 @@ export interface EventEnv {
   entities: { id: string; name: string }[]
   /** Variables declared on the nodes of the active map, by entity id (Node scope). */
   nodeVars?: Record<string, VarDecl[]>
+  /** The project's scenes (Spawn Scene); undefined = not known (nothing is flagged missing). */
+  scenes?: { id: string; name: string }[]
   /** Variables the active map declares (Map scope). */
   mapVars?: VarDecl[]
   /** Areas that send their own body signals (a Node's several Areas, or one of tiles / shapes), by node id. */
@@ -135,6 +138,8 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
   const c = useEditorSelector(selectEnvInputs)
   const { project, records } = usePluginProject()
   const scripts = useScriptProject()
+  const sceneLibrary = useSceneLibrary()
+  const sceneList = useMemo(() => (sceneLibrary.loaded ? sceneLibrary.entries.map((e) => ({ id: e.id, name: e.name })) : undefined), [sceneLibrary.loaded, sceneLibrary.entries])
   const scriptIds = useMemo(() => (scripts.metaLoaded ? scripts.scripts.map((x) => x.id) : undefined), [scripts.metaLoaded, scripts.scripts])
   const scriptCalls = useMemo<EventEnv['scriptCalls']>(() => {
     if (!scripts.metaLoaded) return undefined
@@ -174,6 +179,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       mapVars: c.mapVars,
       addArea: () => c.addAreaOf(entityId),
       commonEvents: (c.commonEvents ?? []).map((e) => ({ id: e.id, name: e.name })),
+      scenes: sceneList,
       addSwitch: (name) => c.addSwitch(name),
       addVariable: (name) => c.addVariable(name),
       addStage: (name) => c.addStage(name),
@@ -192,6 +198,6 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       scriptCalls,
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

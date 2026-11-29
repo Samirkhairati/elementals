@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "id": "demo/camp",
+  "name": "Camp",
+  "entities": [
+    {
+      "id": "scene/97d8e8e7-de69-422a-8bf7-aecb453144cf",
+      "name": "Camper",
+      "x": -32,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": -32,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-blue",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "wander",
+          "speed": 80,
+          "canRun": true,
+          "wanderRadius": 2,
+          "wanderInterval": 4000,
+          "pathMode": "loop",
+          "pathWait": 1000,
+          "platformAuto": true,
+          "opensTiles": true,
+          "followTarget": "",
+          "followDistance": 1,
+          "path": []
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "4e44b8ac-d53c-4c8f-a8b5-70f27e48b466",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "43f42ae6-a0ed-4f35-b475-6319dfea9a0f",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "2ad23ec6-b565-4828-b5c3-64f245fc551b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2ad23ec6-b565-4828-b5c3-64f245fc551b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Villager",
+                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (Maps panel) and change me: every villager here changes with me."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "npc",
+        "villagers"
+      ]
+    },
+    {
+      "id": "scene/e8590261-4914-46f7-a9d1-11d929280e85",
+      "name": "Camp chest",
+      "x": 32,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 32,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/chest",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "c527a70c-2409-4822-8b19-1b46b71fbc88",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "96d2729d-b2f0-4632-a488-36254c7249b6",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "cb950810-a8ca-411c-a829-f3e29f881257"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "cb950810-a8ca-411c-a829-f3e29f881257",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Camp chest",
+                      "text": "The camp is the scene demo/camp: a Node holding this chest and a camper, who is an Instance of demo/villager (a nested instance)."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

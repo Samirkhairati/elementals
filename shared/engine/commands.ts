@@ -965,6 +965,37 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     summarize: (p, ctx) => `Call ${str(p.method) || '(no method)'} of ${str(p.autoload) ? `autoload "${str(p.autoload)}"` : describeTarget(p.target, ctx)}`,
   }),
 
+  // Scenes at runtime
+  spawnScene: def({
+    type: 'spawnScene',
+    label: 'Spawn Scene',
+    category: 'map',
+    description: 'Puts a copy of a scene on the map (its entities, with their events and scripts), at a place or where a node stands. It lives until it is destroyed or the map is left.',
+    icon: 'copy-plus',
+    params: [
+      { key: 'scene', label: 'Scene', kind: 'scene', required: true, help: 'A scene of the project (its entities spawn; its sprites and tiles do not).' },
+      { key: 'at', label: 'At', kind: 'select', options: [{ value: 'position', label: 'A place' }, { value: 'target', label: 'Where a node stands' }] },
+      { key: 'position', label: 'Place', kind: 'position', keys: ['x', 'y'], freeKey: 'free', visibleWhen: { key: 'at', in: ['position'] }, help: "Where the scene's origin goes: a tile (column, row), or with Snap to tiles off a pixel of the map." },
+      { key: 'target', label: 'Node', kind: 'target', visibleWhen: { key: 'at', in: ['target'] } },
+      { key: 'store', label: 'Remember it in', kind: 'varRef', help: 'A variable of type Node that gets the spawned root (to move it, talk to it or destroy it later).' },
+    ],
+    defaultParams: { scene: '', at: 'position', x: 0, y: 0, free: false, target: 'self', store: null },
+    yields: () => true,
+    status: 'implemented',
+    summarize: (p, ctx) => `Spawn ${str(p.scene) || '(no scene)'} ${p.at === 'target' ? `at ${describeTarget(p.target, ctx)}` : `at (${num(p.x)}, ${num(p.y)}${p.free === true ? ' px' : ''})`}`,
+  }),
+  destroyNode: def({
+    type: 'destroyNode',
+    label: 'Destroy Node',
+    category: 'map',
+    description: "Takes a node and everything in it out of the game: its events stop and its scripts end. A node of the map is back when the map is entered again (keep it gone with a node variable); a spawned one is gone for good.",
+    icon: 'trash-2',
+    params: [{ key: 'target', label: 'Node', kind: 'target' }],
+    defaultParams: { target: 'self' },
+    status: 'implemented',
+    summarize: (p, ctx) => `Destroy ${describeTarget(p.target, ctx)}`,
+  }),
+
   // Advanced
   emit: def({
     type: 'emit',

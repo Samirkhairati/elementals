@@ -14,7 +14,7 @@ import { VarRefPicker, VarValueInput } from './VariablePickers'
 import { ConditionsEditor } from './ConditionsEditor'
 import { ChoicesEditor, RouteEditor } from './RouteChoicesEditors'
 import { WarpTilePicker } from './WarpTilePicker'
-import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker,
+import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker, ScenePicker,
   TerrainPicker, characterOfTarget, MapPicker, SpritePicker, SignalPicker, SignalSenderPicker, StagePicker, StageValuePicker, SwitchPicker, TargetPicker, VariablePicker } from './pickers'
 import { CheckRow, DraftNumber, DraftText, DraftTextarea, FieldRow, IconButton, SmallButton, inputClass } from './primitives'
 import { useEventEnv } from './eventEnv'
@@ -212,6 +212,8 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
       return <MapPicker id={id} value={asString(raw)} onChange={set} />
     case 'commonEvent':
       return <CommonEventPicker id={id} value={asString(raw)} onChange={set} />
+    case 'scene':
+      return <ScenePicker id={id} value={asString(raw)} onChange={set} />
     case 'signal':
       return <SignalPicker id={id} value={asString(raw)} onChange={(v) => set(cleanSignalName(v))} />
     case 'signalSender':
@@ -353,7 +355,7 @@ export function ParamFields({ fields: all, params, defaults, onPatch, commandTyp
             </div>
           )
         }
-        const wide = ['textarea', 'route', 'choices', 'conditions', 'position', 'color', 'target', 'sprite', 'character', 'clip', 'switch', 'variable', 'stage', 'stageValue', 'map', 'commonEvent', 'record', 'list'].includes(field.kind) || !!field.multiple
+        const wide = ['textarea', 'route', 'choices', 'conditions', 'position', 'color', 'target', 'sprite', 'character', 'clip', 'switch', 'variable', 'stage', 'stageValue', 'map', 'commonEvent', 'scene', 'record', 'list'].includes(field.kind) || !!field.multiple
         return (
           <FieldRow key={field.key} label={field.label} help={field.help} required={field.required} unit={field.unit} inline={!wide && field.kind !== 'text' && field.kind !== 'select' && field.kind !== 'sound' && field.kind !== 'item'}>
             {(id) => <FieldControl field={field} fields={all} defaults={defaults} commandType={commandType} params={params} onPatch={onPatch} id={id} />}

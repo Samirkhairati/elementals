@@ -40,6 +40,8 @@ export interface NodeEnv {
   warnOnce(key: string, message: string): void;
   /** Whether the entity's Sight sees the other one now (TriggerSystem.sees). */
   sees(entity: Entity, other: Entity): boolean;
+  /** Takes the entity and what sits in it out of the world (the scene spawner; without one only the entity). */
+  destroy(entity: Entity): void;
 }
 
 const type = (value: ScriptVarValue): "bool" | "number" | "text" => (typeof value === "boolean" ? "bool" : typeof value === "number" ? "number" : "text");
@@ -137,6 +139,10 @@ export class NodeRefImpl implements NodeRef {
 
   public isInGroup(group: string): boolean {
     return this.entity !== null && (this.env.world.getComponent(this.entity, GroupsComponent)?.has(group) ?? false);
+  }
+
+  public destroy(): void {
+    if (this.alive) this.env.destroy(this.entity as Entity);
   }
 
   public get parent(): NodeRef | null {

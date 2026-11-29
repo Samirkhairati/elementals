@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "id": "prefabs/trainer",
+  "name": "Trainer",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "Trainer",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/player",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "none",
+          "speed": 80,
+          "canRun": true,
+          "wanderRadius": 3,
+          "wanderInterval": 4000
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b71c76bb-61b7-463e-ac9e-ce22c08050e6",
+              "name": "Challenge",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "747f1dae-ec03-41ba-86b5-30639f1132ba",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1b90a2a9-e0ec-4924-bb30-1c5c933473d2"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1b90a2a9-e0ec-4924-bb30-1c5c933473d2",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "Let's battle!"
+                    },
+                    "out": {
+                      "next": "5a722ea1-ef66-4908-9009-fedb2b9acdba"
+                    },
+                    "x": 260,
+                    "y": 0
+                  },
+                  {
+                    "id": "5a722ea1-ef66-4908-9009-fedb2b9acdba",
+                    "type": "creatures.startBattle",
+                    "params": {
+                      "kind": "trainer",
+                      "trainer": "",
+                      "species": "",
+                      "level": 5,
+                      "canLose": false
+                    },
+                    "out": {
+                      "won": "d2a56298-d640-4ca5-8ca5-5a89866f87a1",
+                      "lost": "d2a56298-d640-4ca5-8ca5-5a89866f87a1"
+                    },
+                    "x": 520,
+                    "y": 0
+                  },
+                  {
+                    "id": "d2a56298-d640-4ca5-8ca5-5a89866f87a1",
+                    "type": "setVar",
+                    "params": {
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "set",
+                      "operand": "const",
+                      "value": true
+                    },
+                    "out": {},
+                    "x": 780,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            },
+            {
+              "id": "dd4fafca-1309-4c61-bf19-f13205c5ed18",
+              "name": "Defeated",
+              "conditions": [
+                {
+                  "kind": "var",
+                  "ref": {
+                    "scope": "node",
+                    "type": "bool",
+                    "name": "A"
+                  },
+                  "op": "==",
+                  "value": true
+                }
+              ],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "67675057-afc6-47d4-bde2-6bbb2595f215",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ba0792b0-dcac-4762-820a-f80c87fcf9c4"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ba0792b0-dcac-4762-820a-f80c87fcf9c4",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "You beat me fair and square."
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "trainer"
+      ]
+    }
+  ]
+}

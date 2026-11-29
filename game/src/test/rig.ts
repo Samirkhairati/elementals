@@ -21,6 +21,8 @@ import type { ChoicesRequest, EventUI, MapService, WarpRequest } from "@/events/
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { testSprites } from "./helpers";
 import { CameraController, cameraWorldOf } from "@/world/CameraController";
+import { SceneSpawner } from "@/world/sceneSpawner";
+import { normalizeVarDecls } from "@shared/engine/variables.ts";
 
 export const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 
@@ -189,7 +191,7 @@ export function makeEntityDef(o: EntityOptions = {}): EngineEntity {
 }
 
 /** A World + EventRuntime with fake UI / maps and the test sprite registry. */
-export function makeRig(options: { random?: () => number; sprites?: SpriteRegistry; ensureCharacter?: (id: string) => void } = {}) {
+export function makeRig(options: { random?: () => number; sprites?: SpriteRegistry; ensureCharacter?: (id: string) => void; scenes?: Record<string, EngineEntity[]> } = {}) {
   const world = new World();
   const sprites = options.sprites ?? testSprites();
   const ui = new FakeUI();
@@ -215,6 +217,19 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
   let player: Entity | null = null;
   const camera = new CameraController(cameraWorldOf(world, () => player));
   runtime.camera = camera;
+  // Scenes the rig can spawn (Spawn Scene, game.spawn), by id, as data/scenes/<id>.json holds them.
+  const scenes: Record<string, EngineEntity[]> = { ...(options.scenes ?? {}) };
+  runtime.scenes = new SceneSpawner({
+    world,
+    scene: (id) => scenes[id],
+    hydrate: (defs) => hydrateMapEntities(world, defs, expandCtx).entities,
+    placed: (defs, made) => {
+      for (const def of defs) runtime.flags.declare(runtime.mapId, def.id, normalizeVarDecls((def as { vars?: unknown }).vars));
+      for (const e of made) runtime.states.refresh(e);
+    },
+    editorIdOf: (entity) => runtime.editorIdOf(entity),
+    warn: (m) => warnings.push(m),
+  });
 
   gameState.setInputLocked(false);
 
@@ -230,6 +245,8 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
     warnings,
     emitted,
     expandCtx,
+    /** The scenes Spawn Scene and game.spawn reach (add more by id). */
+    scenes,
     /** Creates an entity from options and selects its state. */
     add(o: EntityOptions = {}): Entity {
       const def = makeEntityDef(o);

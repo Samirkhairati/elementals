@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "id": "prefabs/chest",
+  "name": "Chest",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "Chest",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 10,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/chest",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "8e3d83d3-e14f-45c9-8cda-4eb118854f0a",
+              "name": "Closed",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "3212aaf2-1794-4795-b147-5e188bb92e68",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "c9bd4da3-678a-4d44-92f8-6e0cc09e59ec"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "c9bd4da3-678a-4d44-92f8-6e0cc09e59ec",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "You found a potion!"
+                    },
+                    "out": {
+                      "next": "283f36f6-9eef-45bc-bb28-bb6e4c130164"
+                    },
+                    "x": 260,
+                    "y": 0
+                  },
+                  {
+                    "id": "283f36f6-9eef-45bc-bb28-bb6e4c130164",
+                    "type": "setVar",
+                    "params": {
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "set",
+                      "operand": "const",
+                      "value": true
+                    },
+                    "out": {},
+                    "x": 520,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            },
+            {
+              "id": "96d1bab9-9021-40e9-9534-8e8fc5c49bca",
+              "name": "Open",
+              "conditions": [
+                {
+                  "kind": "var",
+                  "ref": {
+                    "scope": "node",
+                    "type": "bool",
+                    "name": "A"
+                  },
+                  "op": "==",
+                  "value": true
+                }
+              ],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "8f8425f2-c6a1-451e-b63a-72a12e2fcb9e",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "268218f9-3d74-4f3d-8958-03f1c387c2dd"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "268218f9-3d74-4f3d-8958-03f1c387c2dd",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "The chest is empty."
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {
+                "frame": 1
+              }
+            }
+          ]
+        }
+      },
+      "groups": [
+        "chest"
+      ]
+    }
+  ]
+}

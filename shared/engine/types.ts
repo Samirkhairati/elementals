@@ -418,6 +418,7 @@ export type FieldKind =
   | 'varRef' // a typed variable of a node, the map or the game (`VarRef`, variables.ts)
   | 'varValue' // a value of the type of the variable in the param named by `refKey`
   | 'commonEvent' // common event picker
+  | 'scene' // a scene of project/scenes (its id), as Spawn Scene places it
   | 'signal' // a signal name (built-in or sent by an Emit Signal somewhere)
   | 'signalSender' // who must send a signal: '' anyone, 'self', or a node id (an entity or one of its Areas)
   | 'area' // one of the event's own Area nodes ('' = any of them)

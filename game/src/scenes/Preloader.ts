@@ -1,6 +1,7 @@
 import { Scene } from "phaser";
 import { MAPS } from "@/constants/assets";
-import { MANIFEST_KEYS, resourceKey, resourceUrl, setGameCommonEvents, setGameDatabase, setGameTilesets } from "@/data/gameData";
+import { MANIFEST_KEYS, resourceKey, resourceUrl, sceneKey, sceneUrl, setGameCommonEvents, setGameDatabase, setGameTilesets } from "@/data/gameData";
+import { readSceneIndex } from "@/world/sceneSpawner";
 import { readResourceIndex } from "@/scripting/data";
 import { spriteRegistry } from "@/data/spriteRegistry";
 import { CharacterLoader } from "@/sprites/characterLoader";
@@ -49,6 +50,9 @@ export class Preloader extends Scene {
 
     // Records of the resource tables scripts read (game.resources)
     for (const id of readResourceIndex(this.cache.json.get(MANIFEST_KEYS.resources))) this.load.json(resourceKey(id), resourceUrl(id));
+
+    // What each scene spawns (Spawn Scene, game.spawn)
+    for (const id of readSceneIndex(this.cache.json.get(MANIFEST_KEYS.scenes))) this.load.json(sceneKey(id), sceneUrl(id));
 
     // Fonts
     this.load.bitmapFont('PokemonFont', 'fonts/PokemonFont2.png', 'fonts/PokemonFont2.xml');

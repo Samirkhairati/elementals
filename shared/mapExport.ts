@@ -10,7 +10,7 @@ import { mapPixelSize } from './mapSize.ts'
 import { isUsableShape } from './collisionShapes.ts'
 import { cleanLookSet } from './look/schema.ts'
 import type { LookSet } from './look/types.ts'
-import type { CollisionLayerNode, LayerNode, SceneNode } from './sceneTree.ts'
+import type { CollisionLayerNode, InstanceNode, LayerNode, SceneNode } from './sceneTree.ts'
 import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
 import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { expandedNodes, type SceneResolver } from './sceneInstance.ts'
@@ -358,6 +358,19 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     entities: exportEntities(nodes, options.enabledPlugins),
     ...(map.vars && map.vars.length > 0 ? { vars: normalizeVarDecls(map.vars) } : {}),
   }
+}
+
+/**
+ * The entities a scene spawns at runtime (`game.spawn`, the Spawn Scene command; `assets:sync` writes them to
+ * `data/scenes/<id>.json`): the scene expanded as an instance at (0, 0), so every position is relative to the spot it is
+ * spawned at, flattened like a map's entities (`parent` names the entity a child sits in). Its sprites, tile layers and
+ * collision are not part of a spawn. Empty for an unknown scene.
+ */
+export function exportSceneEntities(sceneId: string, scenes: SceneResolver, options: ExportOptions = {}): EngineEntity[] {
+  const file = scenes(sceneId)
+  if (!file) return []
+  const instance: InstanceNode = { id: 'scene', type: 'instance', name: file.root.name || sceneId, scene: sceneId, x: 0, y: 0 }
+  return exportEntities(expandedNodes([instance], scenes), options.enabledPlugins)
 }
 
 /**

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scenes": [
+    "demo/camp",
+    "demo/guard",
+    "demo/villager",
+    "prefabs/berry-mart",
+    "prefabs/building-a",
+    "prefabs/building-b",
+    "prefabs/building-c",
+    "prefabs/building-d",
+    "prefabs/building-e",
+    "prefabs/building-f",
+    "prefabs/building-g",
+    "prefabs/building-h",
+    "prefabs/building-i",
+    "prefabs/building-j",
+    "prefabs/chest",
+    "prefabs/day-care",
+    "prefabs/door",
+    "prefabs/gym",
+    "prefabs/item-ball",
+    "prefabs/lab",
+    "prefabs/npc",
+    "prefabs/poke-centre",
+    "prefabs/poke-mart",
+    "prefabs/sign",
+    "prefabs/tile-event",
+    "prefabs/trainer",
+    "prefabs/trigger"
+  ]
+}
