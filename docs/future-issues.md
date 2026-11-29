@@ -144,11 +144,19 @@ Left for later:
 
 ## Plugins
 
-- **Plugins add painted map layers, components and built-in scenes, not other node types** (docs/plugins.md). A node that
-  draws or has a shape of its own (an encounter zone as a polygon) would need `NODE_TYPES` and the placement rules to accept
-  namespaced types. Painted cells (`pluginLayer`) cover Encounters for now.
-- **Nothing in the game reads the Encounters layer yet**: wild encounters are still to come in the Creatures plugin
-  (`onMapLoaded` reads the hidden tile layer by its `kind`).
+- **Plugin node types draw only what their game part draws** (docs/plugins.md "Node types"): a `pluginNode` is a box with props;
+  it has no picture of its own in the editor (a dashed box) and no shape that blocks or detects. Fine for effects (Fireflies);
+  a plugin zone that should detect would still use an entity with an Area and the plugin's component (as Wild Encounters does).
+- **A plugin's game part reaches Phaser through two small ports** (`graphics()` for plugin nodes, lazy `scenes.add({ load })`):
+  enough for Fireflies and the battle scene; a plugin that wants sprites or sounds needs the preload hook below.
+- **Wild encounters roll on every tile change, battles are simple** (Creatures, docs/plugins.md): no repel, no encounter
+  cooldown after a battle, no catching, no experience, no prize money, and the battle scene draws coloured discs (no species
+  sprites). Each is plugin work.
+- **Ambience's night has no look**: day and night change fireflies, lanterns and events, not the map's colours. A Look profile per
+  time of day switched by the plugin (it would need a core way for a plugin to pick the active Look profile) is the likely fix.
+- **Demo records are added to the project's tables** (`scripts/demos/plugins.mjs` adds elements, moves, species, a trainer,
+  encounter tables and moods when their ids are missing, and switches Ambience on): a project made with `npm run starter` keeps
+  them; delete them in the Database when starting a real game.
 - **Plugin prefab ids are not checked by `checkPlugins`** (namespace, duplicates): calling `prefabs` there would need the
   `PrefabKit`; the test in `pluginLayers.shared.test.ts` covers the installed one.
 - **A Pokémon name left in core**: the game UI's bitmap font key `PokemonFont` (`fonts/PokemonFont2.*`, Preloader and the

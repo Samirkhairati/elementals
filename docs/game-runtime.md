@@ -165,8 +165,11 @@ BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UISc
 
 A command that belongs to a game system of its own (creatures, battles, crafting ...) is a **plugin** command instead: declared in the
 plugin's manifest and handled by its `GamePlugin` (`game/src/plugins/`), which the `PluginHost` registers and removes with the Game scene.
-The host also adds plugin condition evaluators (`EventRuntime.setPluginConditions`), systems, `onMapLoaded` / `update` hooks and plugin
-scenes (`ctx.scenes.run`). See docs/plugins.md.
+The host also adds plugin condition evaluators (`EventRuntime.setPluginConditions`), systems, `onMapLoaded` / `update` hooks, plugin
+scenes (`ctx.scenes.run`, loaded lazily with `{ load }`), the runtime components of plugin components and movement controllers
+(`ecs/pluginComponents.ts`, `ecs/pluginControllers.ts`, read by `expand.ts`) and the map's plugin nodes (the export's `pluginNodes`, made by
+the plugin's `nodes` hook after the map loads, `PluginHost.makeNodes` / `dropNodes`; `graphics()` comes from the Game scene). A plugin starts
+its event nodes with `ctx.fireEventNode` (with `data` the run reads like a signal's) and runs any command with `ctx.run`. See docs/plugins.md.
 
 ## Scripts (`game/src/scripting`, docs/scenes-and-scripting-plan.md "Phase 4")
 TypeScript scripts of the project (`project/scripts/**/*.ts`) run over the ECS. The game never reads `project/`: `assets:sync` copies the
@@ -293,6 +296,9 @@ export default defineScript({
   `ScriptHooksPort`, connected in the Game scene) calls the running instances that have the hook, autoloads first, with `this` = the
   instance, errors reported as `hook <id>`. Like methods, a hook written before `methods` that uses `this` names its return type
   (`methods-untyped` points at it). The script metadata lists them (`ScriptMeta.hooks`) for the plugin settings that pick a script.
+  **Plugin scripts** (phase 6): an enabled plugin's scripts (`GamePlugin.scripts`, ids `<pluginId>:<name>`) join the registry, so the
+  Script component, Call Script and their graph nodes use them like the project's; its manifest `autoloads` start with the project's
+  (`game.autoload('<pluginId>.<name>')`), and its collections are resource tables (`game.resources('<pluginId>.<collection>')`).
 * **Helper modules** (D1): a file of `project/scripts` without a default `defineScript` is a module other scripts import
   (`import { tileDistance } from '../lib/grid.ts'`): the sync copies it, the game's registry skips it as a script (`definitionsOf`), the
   editor shows it as "declares no script" and does not offer it on nodes, and a hot reload of it reaches the scripts that import it.
