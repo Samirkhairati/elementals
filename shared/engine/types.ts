@@ -454,6 +454,8 @@ export interface FieldDef {
   options?: { label: string; value: string }[];
   /** Only show/validate this field when another prop has one of these values. */
   visibleWhen?: { key: string; in: (string | number | boolean)[] };
+  /** Hidden (and not checked) while another param has one of these values; checked after `visibleWhen`. */
+  hiddenWhen?: { key: string; in: (string | number | boolean)[] };
   /** The field must be filled in (non-empty string / defined). Validation reports it as a warning. */
   required?: boolean;
   /**

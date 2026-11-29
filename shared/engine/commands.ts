@@ -23,7 +23,7 @@ import { DATA_NODE_DEFS } from './dataNodes.ts';
 import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
 import { findScriptConditionDef } from '../script/registry.ts';
 import { SCRIPT_NODE_PREFIX } from '../script/graph.ts';
-import { VAR_TYPE_LABELS, coerceVarValue, isVarPosition, normalizeVarRef, opsOfType, varRefLabel, varValueText } from './variables.ts';
+import { VAR_TYPE_LABELS, coerceVarValue, isVarPosition, normalizeVarRef, opsOfType, sameVarValue, varItemOf, varRefLabel, varValueText } from './variables.ts';
 
 /** The most times a Repeat runs. */
 export const MAX_REPEAT = 10000;
@@ -33,7 +33,10 @@ function flowCount(v: unknown, min: number, max: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.trunc(v))) : min;
 }
 import { canBindField, isParamSource, paramSourceOf, paramSourcesSummary, varTypesForField } from './paramSources.ts';
-import type { VarType } from './variables.ts';
+import type { VarType, VarValue } from './variables.ts';
+
+/** What a value of each variable type is called in a problem ("Value: must be a number"). */
+const VAR_VALUE_WORDS: Record<VarType, string> = { bool: 'on or off', number: 'a number', text: 'text', stage: 'a value of the stage', node: 'a node', position: 'a position', list: 'a list' };
 
 // ── summary helpers ─────────────────────────────────────────────────────────────────────────────
 
@@ -453,7 +456,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
       { key: 'ref', label: 'Variable', kind: 'varRef', required: true },
       { key: 'op', label: 'Operation', kind: 'select', options: opts(['set', 'Set'], ['toggle', 'Toggle'], ['add', 'Add'], ['sub', 'Subtract'], ['mul', 'Multiply'], ['div', 'Divide'], ['mod', 'Modulo'], ['append', 'Append'], ['advance', 'Advance to the next value'], ['push', 'Add to the end'], ['removeAt', 'Remove the item at'], ['removeValue', 'Remove the value'], ['clear', 'Clear']) },
       { key: 'operand', label: 'From', kind: 'select', options: opts(['const', 'A value'], ['var', 'Another variable'], ['random', 'A random number']) },
-      { key: 'value', label: 'Value', kind: 'varValue', refKey: 'ref', visibleWhen: { key: 'operand', in: ['const'] } },
+      { key: 'value', label: 'Value', kind: 'varValue', refKey: 'ref', visibleWhen: { key: 'operand', in: ['const'] }, hiddenWhen: { key: 'op', in: ['toggle', 'clear', 'advance'] } },
       { key: 'index', label: 'Index', kind: 'number', step: 1, min: 0, visibleWhen: { key: 'op', in: ['removeAt'] }, help: 'The place of the item in the list: 0 is the first.' },
       { key: 'source', label: 'Source variable', kind: 'varRef', required: true, visibleWhen: { key: 'operand', in: ['var'] } },
       { key: 'min', label: 'Minimum', kind: 'number', step: 1, visibleWhen: { key: 'operand', in: ['random'] } },
@@ -1194,9 +1197,10 @@ export function getBranchDefs(cmd: Pick<Command, 'type' | 'params'>): BranchDef[
 
 /** Whether a param field applies given the command's other params (`visibleWhen`). */
 export function isFieldVisible(field: FieldDef, params: Record<string, unknown>, defaults?: Record<string, unknown>): boolean {
-  if (!field.visibleWhen) return true;
-  const current = params[field.visibleWhen.key] ?? defaults?.[field.visibleWhen.key];
-  return (field.visibleWhen.in as unknown[]).includes(current);
+  const valueOf = (key: string) => params[key] ?? defaults?.[key];
+  if (field.visibleWhen && !(field.visibleWhen.in as unknown[]).includes(valueOf(field.visibleWhen.key))) return false;
+  if (field.hiddenWhen && (field.hiddenWhen.in as unknown[]).includes(valueOf(field.hiddenWhen.key))) return false;
+  return true;
 }
 
 // ── command construction (legacy trees: only migration and tests build them now) ─────────────────
@@ -1399,7 +1403,9 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
       return;
     case 'varValue': {
       const ref = normalizeVarRef(params[field.refKey ?? 'ref']);
-      if (ref && coerceVarValue(ref.type, v) !== v) bad(`must be ${ref.type === 'bool' ? 'on or off' : ref.type === 'number' ? 'a number' : 'text'}`);
+      // A list takes one item too (Add to the end, Remove the value; Set makes a list of one).
+      const fits = ref?.type === 'list' ? Array.isArray(v) || varItemOf(v) !== undefined : !ref || sameVarValue(coerceVarValue(ref.type, v), v as VarValue);
+      if (ref && !fits) bad(`must be ${VAR_VALUE_WORDS[ref.type]}`);
       return;
     }
     case 'clip':

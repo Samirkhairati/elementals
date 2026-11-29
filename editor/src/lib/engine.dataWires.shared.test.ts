@@ -174,3 +174,27 @@ describe('evaluateDataNode', () => {
     expect(pinTypesFit('any', 'position')).toBe(true)
   })
 })
+
+describe('Set Variable on lists and positions (validation)', () => {
+  const graphWith = (params: Record<string, unknown>) => ({
+    nodes: [
+      { id: 'w', type: 'onInteract', params: { face: false }, out: { next: 's' }, x: 0, y: 0 },
+      { id: 's', type: 'setVar', params: { ...COMMAND_CATALOG.setVar.defaultParams, ...params }, out: {}, x: 0, y: 0 },
+    ],
+    frames: [],
+  })
+  const bad = (params: Record<string, unknown>) => validateGraph(graphWith(params)).filter((i) => i.code === 'bad-param').map((i) => i.message)
+  const list = { scope: 'node', type: 'list', name: 'bag' }
+
+  it('a list or a position value is accepted as it is, a wrong one named by its type', () => {
+    expect(bad({ ref: list, op: 'set', value: ['a', 2] })).toEqual([])
+    expect(bad({ ref: { scope: 'node', type: 'position', name: 'p' }, op: 'set', value: { x: 1, y: 2 } })).toEqual([])
+    expect(bad({ ref: { scope: 'node', type: 'position', name: 'p' }, op: 'set', value: 'here' })).toEqual(['Value: must be a position'])
+  })
+
+  it('Clear and Toggle have no value to check (hiddenWhen)', () => {
+    expect(bad({ ref: list, op: 'clear', value: true })).toEqual([])
+    expect(bad({ ref: list, op: 'push', value: 'one item' })).toEqual([])
+    expect(bad({ ref: list, op: 'push', value: { a: 1 } })).toEqual(['Value: must be a list'])
+  })
+})
