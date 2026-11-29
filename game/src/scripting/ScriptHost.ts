@@ -52,6 +52,7 @@ import { CancelledError, type CommandHandler, type SaveService, type ScriptBridg
 import { jsonClone, slotName, type ScriptsSave } from "@/core/saveGame";
 import type { AutoloadEntry } from "./data";
 import { scriptErrors, scriptLogs, type ScriptErrors, type ScriptLogs } from "./errors";
+import { scriptTimings, type ScriptTimings } from "./timings";
 import { NodeRefImpl, easing, varsProxy, type NodeEnv } from "./nodeRef";
 import type { ScriptRegistry } from "./registry";
 import { ScriptSystem } from "./ScriptSystem";
@@ -72,6 +73,8 @@ export interface ScriptHostOptions {
   errors?: ScriptErrors;
   /** Where `game.log` writes (default: the game's one script log). */
   logs?: ScriptLogs;
+  /** Where the time each script takes per frame is counted (default: the game's, shown by the debug HUD). */
+  timings?: ScriptTimings;
   warn?: (message: string) => void;
   /** Whether the game waits (a cutscene runs or input is locked): `process` is skipped then, unless `processAlways`. */
   isPaused?: () => boolean;
@@ -137,6 +140,7 @@ export class ScriptHost {
   public readonly system: ScriptSystem;
   public readonly errors: ScriptErrors;
   public readonly logs: ScriptLogs;
+  public readonly timings: ScriptTimings;
 
   private readonly world: World;
   private readonly runtime: EventRuntime;
@@ -175,6 +179,7 @@ export class ScriptHost {
     this.autoloadEntries = options.autoloads ?? [];
     this.errors = options.errors ?? scriptErrors;
     this.logs = options.logs ?? scriptLogs;
+    this.timings = options.timings ?? scriptTimings;
     this.warnFn = options.warn ?? ((m) => console.warn(m));
     this.pausedFn = options.isPaused ?? (() => this.runtime.isBlocking || gameState.isInputLocked);
     this.saves = options.saves;
@@ -320,6 +325,8 @@ export class ScriptHost {
 
   /** Starts the scripts of new entities, advances tweens and runs `process`. Called by the ScriptSystem. */
   public tick(dt: number): void {
+    // What script code ran since the last tick (signal handlers, timers, commands included) was the last frame's.
+    this.timings.endFrame(this.instanceCounts());
     this.sync();
     this.advanceTweens(dt);
     const paused = this.pausedFn();
@@ -327,6 +334,13 @@ export class ScriptHost {
       if (inst.phase !== "ready" || !inst.def.process || (paused && !inst.def.processAlways)) continue;
       this.invoke(inst, "process", () => inst.def.process?.call(inst.self, dt));
     }
+  }
+
+  /** How many instances of each script run (autoloads included). */
+  private instanceCounts(): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const inst of this.instances) if (inst.phase !== "gone") counts.set(inst.id, (counts.get(inst.id) ?? 0) + 1);
+    return counts;
   }
 
   /** An entity was destroyed (map change, removed): its script's `exitTree` runs. */
@@ -475,7 +489,7 @@ export class ScriptHost {
   /** Runs script code: an error (thrown, or of a promise it returned) is reported and the call gives undefined. */
   private invoke(inst: Instance, where: string, fn: () => unknown): unknown {
     try {
-      const result = fn();
+      const result = this.timings.measure(inst.id, fn);
       if (isThenable(result)) return Promise.resolve(result).then(undefined, (err: unknown) => void this.errors.report(inst.id, where, err));
       return result;
     } catch (err) {
@@ -561,7 +575,7 @@ export class ScriptHost {
         game: inst.scope.game,
       };
       try {
-        await rt.guard(Promise.resolve(def.run.call(inst.self as never, node.params, ctx)));
+        await rt.guard(Promise.resolve(this.timings.measure(scriptId, () => def.run.call(inst.self as never, node.params, ctx))));
       } catch (err) {
         if (err instanceof CancelledError) throw err;
         this.errors.report(scriptId, `command ${name}`, err);
@@ -578,7 +592,7 @@ export class ScriptHost {
     if (!inst) return false;
     const call: ScriptCallContext = { self: inst.scope.ref(entity) ?? inst.scope.detached, other: null, game: inst.scope.game };
     try {
-      return def.test.call(inst.self as never, condition, call) === true;
+      return this.timings.measure(parsed.scriptId, () => def.test.call(inst.self as never, condition, call)) === true;
     } catch (err) {
       this.errors.report(parsed.scriptId, `condition ${parsed.name}`, err);
       return false;

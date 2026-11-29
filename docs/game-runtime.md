@@ -159,6 +159,11 @@ export default defineScript({
   those files alone; a file the stripper refuses (an enum, an SDK type imported as a value) goes through esbuild as before. A production build
   has no script lines. **`game.log(...values)`** writes to `scriptLogs` (the console, and the last four lines in the debug HUD), marked
   `<script>:<node>` or `<script> (<autoload>)`.
+* **Timing** (D2, `scripting/timings.ts`): every call into script code also goes through `scriptTimings.measure`, which counts a script's own
+  time (a call into another script counts for that one); each host tick folds the last frame into a running average (about 20 frames) and a
+  fading peak per script, with its instance count. The debug HUD shows the total ms per frame and the three costliest
+  (`demo/npc x12: 1.23 ms (peak 12.5)`, `settingsStore.debug.showScriptTimes`). Only the synchronous part of a call counts (not what runs
+  after an `await`), and browsers round `performance.now` (to 0.1 ms without cross-origin isolation), so small numbers are averages of noise.
 * **Hot reload** (dev): the sync copies a saved script, Vite re-runs `projectScripts.ts` (it accepts its own update) and `registry.replaceAll` tells the
   host: live instances get the new code (methods are looked up in the current definition), keep `state` (new `state()` fields are added), rebuild their
   props and get `reloaded()`; a script that vanished is ended, one that arrived starts the nodes that waited for it, graph nodes are re-registered.

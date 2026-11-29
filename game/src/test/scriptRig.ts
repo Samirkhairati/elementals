@@ -14,6 +14,7 @@ import type { CollisionSystem } from "@/world/CollisionSystem";
 import { ScriptHost } from "@/scripting/ScriptHost";
 import { ScriptRegistry } from "@/scripting/registry";
 import { ScriptErrors, ScriptLogs } from "@/scripting/errors";
+import { ScriptTimings } from "@/scripting/timings";
 import type { AutoloadEntry } from "@/scripting/data";
 import { INSTALLED_PLUGINS, buildPluginBundle } from "@shared/plugins/index.ts";
 import { PluginHost } from "@/plugins/PluginHost";
@@ -34,6 +35,8 @@ export interface ScriptRigOptions {
   player?: boolean;
   /** Where `game.log` writes (default: a quiet log of the rig's own, `rig.logs`). */
   logs?: ScriptLogs;
+  /** Where the per-frame script times are counted (default: a set of the rig's own). */
+  timings?: ScriptTimings;
   /** Runs the installed plugins (`project` = plugins.json, `records` = their collections by key), connected to the scripts. */
   plugins?: { project: unknown; records?: Record<string, unknown> };
 }
@@ -86,6 +89,7 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
     autoloads: options.autoloads,
     errors,
     logs,
+    timings: options.timings ?? new ScriptTimings(),
     warn: (m) => rig.warnings.push(m),
     ...(plugins ? { plugins } : {}),
   });

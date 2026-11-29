@@ -18,6 +18,8 @@ export interface DebugSettings {
   showCoords: boolean;
   showGrid: boolean;
   showFPS: boolean;
+  /** The scripts that take the most time per frame (scripting/timings.ts). */
+  showScriptTimes: boolean;
 }
 
 export interface ControlSettings {
@@ -51,6 +53,7 @@ export class SettingsStore {
       showCoords: true,
       showGrid: true,
       showFPS: true,
+      showScriptTimes: true,
     },
     display: defaultGameSettings().display,
     camera: defaultGameSettings().camera,
