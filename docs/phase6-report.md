@@ -83,6 +83,16 @@ controllers of the plugins the game ships. `npm run verify` is green: game 74 fi
 * `npm run starter` reported the map scene `flower-garden` as missing; map scenes are followed and listed now (49b2212).
 * The demo builder first placed the Trainer prefab at (0, 0) (the prefab's own Transform won); it keeps the tile's now.
 
+## Follow-up: the collider view
+
+In debug mode (`?debug=1`) **F2** (or `__game.debug.colliders = true`) draws the colliders of everything on the map, above it and
+following the camera: the map's collision tiles and shapes (red), its edge (grey), every body (orange; characters with their
+tile-wide character box, a non-solid Collider dashed), the feet box walking characters are tested with (yellow) and Areas (blue).
+The debug HUD says `Colliders: ON/OFF (Press 'F2' to toggle)`. The geometry is pure and tested (`game/src/world/colliderView.ts`)
+and uses the box functions `SpatialSystem` blocks with, so what is drawn is what blocks. Checked in the game on the Plugin Grove
+(fence, NPCs, signs, the reeds' Area), Camera & Player (walls, houses, Camera Areas) and the city (its collision polygons); off by
+default, nothing drawn while off. See docs/game-runtime.md "Collider view".
+
 ## Not done / known limits
 
 * Encounters come from terrain kinds and Areas, not from signals (the plan's wording); the old Encounters layer still counts.

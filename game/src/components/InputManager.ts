@@ -4,6 +4,7 @@ import { settingsStore } from '@/core/SettingsStore';
 import { Direction } from '@/utils/Direction';
 import type { InputSnapshot } from '@/input/InputSnapshot';
 import { heldKeys, keyName } from '@/input/keys';
+import { COLLIDERS_KEY, debugView } from '@/core/debugView';
 
 export class InputManager {
     private scene: Scene;
@@ -54,6 +55,10 @@ export class InputManager {
             } else if (['ARROWUP', 'ARROWDOWN', 'ARROWLEFT', 'ARROWRIGHT'].includes(key)) {
                 // Let the HUD Manager know for navigation
                 EventBus.emit(Events.INPUT_UI_DIRECTION, key);
+            } else if (key === COLLIDERS_KEY && settingsStore.debug.enabled) {
+                event.preventDefault();
+                if (event.repeat) return;
+                debugView.colliders = !debugView.colliders;
             } else if (key === 'T') {
                 if (event.repeat) return;
                 settingsStore.toggleTileBasedMovement();

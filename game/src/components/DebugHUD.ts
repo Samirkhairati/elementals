@@ -3,6 +3,7 @@ import { settingsStore } from '@/core/SettingsStore';
 import { gameState } from '@/core/GameState';
 import { formatLocation, scriptErrors, scriptLogs } from '@/scripting/errors';
 import { scriptTimingLines, scriptTimings } from '@/scripting/timings';
+import { COLLIDERS_KEY, debugView } from '@/core/debugView';
 
 // The debug text is kept small so it covers little of the view (the font's native line is 72).
 const FONT_SIZE = 16;
@@ -71,6 +72,7 @@ export class DebugHUD {
             lines.push(`Grid: ON`);
         }
 
+        lines.push(`Colliders: ${debugView.colliders ? 'ON' : 'OFF'} (Press '${COLLIDERS_KEY}' to toggle)`);
         lines.push(`Movement: ${settingsStore.tileBasedMovement ? 'Tile-Based' : 'Continuous'} (Press 'T' to toggle)`);
 
         // What the scripts take per frame: the total and the costliest few
