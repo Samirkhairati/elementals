@@ -3,6 +3,7 @@ import { EventBus, Events } from "@/utils/EventBus";
 import {
   DIALOGUE_LINE_HEIGHT as LINE_HEIGHT,
   DIALOGUE_PADDING as PADDING,
+  breakLongWords,
   dialogueBoxMetrics,
   normalizeDialogue,
   paginateLines,
@@ -150,10 +151,15 @@ export class DialogueHUD {
     }
 
     this.textObject.setPosition(boxX + 32, boxY + PADDING);
-    this.textObject.setMaxWidth(boxWidth - 64);
+    const maxWidth = boxWidth - 64;
+    this.textObject.setMaxWidth(maxWidth);
 
     if (paginate) {
-      this.textObject.setText(this.fullText);
+      // words wider than the box (a path) are cut first: the bitmap font wraps only at spaces
+      this.textObject.setMaxWidth(0);
+      const text = breakLongWords(this.fullText, maxWidth, (s) => this.textObject.setText(s).width);
+      this.textObject.setMaxWidth(maxWidth);
+      this.textObject.setText(text);
       const wrapped = this.textObject.getTextBounds().wrappedText;
       this.pages = paginateLines(wrapped, this.maxLines);
       this.pageIndex = Math.min(this.pageIndex, this.pages.length - 1);

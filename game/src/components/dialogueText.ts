@@ -7,6 +7,44 @@ export function paginateLines(wrapped: string, linesPerPage: number): string[] {
   return pages.length > 0 ? pages : [""];
 }
 
+/**
+ * `text` with every word wider than `maxWidth` (a file path, a URL) cut into pieces that fit, joined by spaces, so word wrapping
+ * (which breaks only at spaces) can fold it instead of letting it run out of the box. A piece ends after the last `/ - . _`
+ * in what fits, else where the width runs out. Line breaks are kept; nothing changes when every word fits.
+ */
+export function breakLongWords(text: string, maxWidth: number, measure: (s: string) => number): string {
+  if (!(maxWidth > 0)) return text;
+  return text
+    .split("\n")
+    .map((line) =>
+      line
+        .split(" ")
+        .map((word) => (word.length > 1 && measure(word) > maxWidth ? splitWord(word, maxWidth, measure).join(" ") : word))
+        .join(" "),
+    )
+    .join("\n");
+}
+
+function splitWord(word: string, maxWidth: number, measure: (s: string) => number): string[] {
+  const pieces: string[] = [];
+  let rest = word;
+  while (rest.length > 1 && measure(rest) > maxWidth) {
+    let fit = 1;
+    while (fit < rest.length && measure(rest.slice(0, fit + 1)) <= maxWidth) fit++;
+    let cut = fit;
+    for (let i = fit; i > 1; i--) {
+      if ("/-._".includes(rest[i - 1])) {
+        cut = i;
+        break;
+      }
+    }
+    pieces.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  if (rest) pieces.push(rest);
+  return pieces;
+}
+
 /** The payload of `Events.SHOW_DIALOGUE`: a plain string (legacy callers) or speaker + text. */
 export type DialoguePayload = string | { speaker?: string; text: string };
 
