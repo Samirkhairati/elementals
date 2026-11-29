@@ -8,9 +8,10 @@ import {
   type DisplaySettings,
   type GameSettings,
   type MovementSettings,
+  type PlayerSettings,
 } from "@shared/gameSettings.ts";
 
-export type { CameraSettings, DisplaySettings, MovementSettings };
+export type { CameraSettings, DisplaySettings, MovementSettings, PlayerSettings };
 
 export interface DebugSettings {
   enabled: boolean;
@@ -36,6 +37,7 @@ export interface GameSettingsState {
   display: DisplaySettings;
   camera: CameraSettings;
   movement: MovementSettings;
+  player: PlayerSettings;
   controls: ControlSettings;
 }
 
@@ -58,6 +60,7 @@ export class SettingsStore {
     display: defaultGameSettings().display,
     camera: defaultGameSettings().camera,
     movement: defaultGameSettings().movement,
+    player: defaultGameSettings().player,
     controls: {
       run: DEFAULT_CONTROLS.RUN,
       action: DEFAULT_CONTROLS.ACTION,
@@ -129,6 +132,11 @@ export class SettingsStore {
     return this._state.movement;
   }
 
+  /** Who the player is: the scene it is made from (Game Settings › Player). */
+  public get player(): Readonly<PlayerSettings> {
+    return this._state.player;
+  }
+
   /** The view in world pixels (16:9) for the current "tiles across" setting. */
   public get view(): { width: number; height: number; tilesX: number; tilesY: number } {
     const { width, height } = viewSizeForTiles(this._state.display.visibleTilesX, GAME_CONSTANTS.TILE_SIZE);
@@ -141,6 +149,7 @@ export class SettingsStore {
     this._state.display = settings.display;
     this._state.camera = settings.camera;
     this._state.movement = settings.movement;
+    this._state.player = settings.player;
     this._state.tileBasedMovement = settings.movement.tileBased;
     this.notify();
     return settings;

@@ -39,6 +39,22 @@ How the game (`game/src`) runs the data the editor writes. The data contract is 
 Legacy Tiled `interactables` object layers become entities with an `Interactable` and are migrated like any legacy entity
 (`ecs/legacyInteractables.ts`). `createComponentFromData` still accepts every name (`COMPONENT_TYPES` + legacy) and returns the primary component.
 
+### The player scene
+
+The player is a scene: **Game Settings › Player › Player scene** (`settingsStore.player.scene`, default `player`) names a scene of
+`project/scenes`, and on every map `spawnPlayer` (`ecs/spawner.ts`) makes the player from what it spawns (`data/scenes/<id>.json`,
+read through `world/playerScene.ts`). The project ships `project/scenes/player.json` (`shared/playerScene.ts`
+`builtInPlayerScene`: the `characters/player` sprite and a 16x8 body at the feet, like the built-in player); edit it like any scene
+(Scenes list in the Maps panel): another sprite, a Camera component, a Script, an Event, nodes it carries.
+
+* The player is the scene's node with the `player` controller, else its root. It lands on the spawn spot (the rest of the scene keeps
+  its offset from it), gets the id `player` (the others `player/<id>`, `parent` following, so they travel with it), the `player`
+  group, the player controller (its own Movement keeps its speed and run setting; none = one at Game Settings › Walking speed), the
+  map's `playerZ` depth and the spawn's facing. Node variables of the scene are declared like a map node's.
+* The scene's characters are loaded with every map (`playerSceneCharacters`, Preloader and `charactersOf`).
+* `''` (Built-in player), a scene the game does not have (said once in the console, except the default `player`) or one that makes
+  nothing: the built-in player (`ecs/prefabs/PlayerPrefab.ts`).
+
 ## Event runtime (`game/src/events`)
 ```
 GameFlags         switches / variables / stages / local flags (mapId/entityId/name); notifies subscribers + EventBus; JSON snapshot

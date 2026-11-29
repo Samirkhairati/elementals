@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "player-scene-root",
+    "name": "Player",
+    "x": 0,
+    "y": 0,
+    "type": "entity",
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": false
+      }
+    },
+    "children": [
+      {
+        "id": "player-scene-root:sprite",
+        "type": "animatedSprite",
+        "name": "AnimatedSprite",
+        "props": {
+          "asset": "characters/player",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1
+        }
+      },
+      {
+        "id": "player-scene-root:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "player-scene-root:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 16,
+              "height": 8,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "groups": [
+      "player"
+    ]
+  },
+  "description": "The player: what Game Settings › Player scene makes the player from on every map",
+  "icon": "user"
+}

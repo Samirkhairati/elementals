@@ -3,6 +3,8 @@ import type { Entity } from "./Entity";
 import { isRecord, migrateEntity, tileToAnchor, type EngineEntity, type Facing } from "@shared/engine/index.ts";
 import { PlayerPrefab } from "./prefabs/PlayerPrefab";
 import { expandEntity, defaultExpandContext, type ExpandContext } from "./expand";
+import { playerIndexOf, playerSceneEntities } from "@/world/playerScene";
+import { settingsStore } from "@/core/SettingsStore";
 
 /** A map entity definition as written by the editor (`entities[]` in map JSON). Treated as untrusted. */
 export interface EntityDef {
@@ -29,6 +31,10 @@ export interface PlayerSpawn {
   entity: Entity;
   x: number;
   y: number;
+  /** The definitions made from the player scene (the player among them), [] for the built-in player. */
+  defs: EngineEntity[];
+  /** Every entity the player scene made (the player too); [the player] for the built-in one. */
+  entities: Entity[];
 }
 
 
@@ -115,7 +121,8 @@ export interface SpawnAt {
 
 /**
  * Spawns the player. Without `at` it stands at the centre of the map (the original behaviour); `at`
- * places it on a tile (warps, `?map=` starts) with an optional facing.
+ * places it on a tile (warps, `?map=` starts) with an optional facing. With `scene` (the entities of the player scene,
+ * world/playerScene.ts) the player is made from it; without one, or one that makes nothing, the built-in player.
  * @param mapSize map dimensions in tiles
  * @param tileSize logical tile size in pixels
  */
@@ -125,6 +132,8 @@ export function spawnPlayer(
   tileSize: number,
   at?: SpawnAt,
   depth?: number,
+  scene?: readonly EngineEntity[] | null,
+  expandContext?: ExpandContext,
 ): PlayerSpawn {
   const centred = at === undefined;
   let x = Math.floor(mapSize.width / 2) * tileSize + tileSize / 2;
@@ -138,6 +147,16 @@ export function spawnPlayer(
     const row = Math.min(Math.max(0, Math.trunc(at.row)), Math.max(0, mapSize.height - 1));
     ({ x, y } = tileToAnchor(col, row));
   }
-  const entity = world.spawnPrefab(PlayerPrefab, { x, y, facing: centred ? undefined : at.facing, ...(depth === undefined ? {} : { depth }) });
-  return { entity, x, y };
+  const facing = centred ? undefined : at.facing;
+  if (scene && scene.length > 0) {
+    const defs = playerSceneEntities(scene, { at: { x, y }, speed: settingsStore.movement.playerSpeed, ...(facing ? { facing } : {}), ...(depth === undefined ? {} : { depth }) });
+    const made = defs ? hydrateMapEntities(world, defs, expandContext) : null;
+    const index = defs ? playerIndexOf(defs) : -1;
+    // A definition that failed to build is left out of `made`; only a full set keeps the indexes in line.
+    if (defs && made && made.entities.length === defs.length && index >= 0) return { entity: made.entities[index], x, y, defs, entities: made.entities };
+    if (made) for (const e of made.entities) world.destroyEntity(e);
+    console.warn("[Spawner] the player scene could not be built; the built-in player stands in");
+  }
+  const entity = world.spawnPrefab(PlayerPrefab, { x, y, facing, ...(depth === undefined ? {} : { depth }) });
+  return { entity, x, y, defs: [], entities: [entity] };
 }

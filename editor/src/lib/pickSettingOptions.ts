@@ -19,7 +19,7 @@ export interface PickSources {
 }
 
 export function pickSettingOptions(field: PickSetting, value: string, sources: PickSources): PickOption[] {
-  const out: PickOption[] = [{ value: '', label: 'None' }]
+  const out: PickOption[] = [{ value: '', label: field.none ?? 'None' }]
   if (field.pick === 'scene') {
     for (const s of [...sources.scenes].sort((a, b) => a.id.localeCompare(b.id))) out.push({ value: s.id, label: s.id === s.name ? s.id : `${s.name} (${s.id})` })
   } else {

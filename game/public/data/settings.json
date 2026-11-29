@@ -12,5 +12,8 @@
     "tileBased": false,
     "playerSpeed": 200,
     "turnDelayMs": 50
+  },
+  "player": {
+    "scene": "player"
   }
 }

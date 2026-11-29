@@ -1,5 +1,5 @@
 import { Scene } from "phaser";
-import { anchorToTile, isRecord, normalizeVarDecls, tileToAnchor } from "@shared/engine/index.ts";
+import { anchorToTile, isRecord, normalizeVarDecls, tileToAnchor, type EngineEntity } from "@shared/engine/index.ts";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
@@ -64,6 +64,7 @@ import { readGamePacks } from "@shared/script/packs.ts";
 import { projectRegistry } from "@/scripting/projectScripts";
 import { resourceKey, sceneKey } from "@/data/gameData";
 import { SceneSpawner, readSceneFile } from "@/world/sceneSpawner";
+import { pickedPlayerScene, playerSceneCharacters } from "@/world/playerScene";
 import { GameSaves } from "@/core/saveGame";
 import { getEntityFacing } from "@/sprites/spriteState";
 
@@ -104,6 +105,8 @@ export class Game extends Scene {
   private runtime!: EventRuntime;
   private cameraEffects!: CameraEffects;
   private playerEntity?: Entity;
+  /** The player scene last said to be missing (said once). */
+  private missingPlayerScene = "";
   /** What the camera looks at and how (the map's Camera, else the player; camera commands and `game.camera` move it). */
   private cameraControl!: CameraController;
   /** The point the Phaser camera follows (the controller's look, set every frame). */
@@ -372,7 +375,8 @@ export class Game extends Scene {
     // Spawn the player (map centre by default), then the editor-placed entities and the entities
     // converted from legacy `interactables` object layers.
     const tileSize = GAME_CONSTANTS.TILE_SIZE;
-    const spawned = spawnPlayer(this.world, map, tileSize, spawn, mapProps?.playerZ);
+    // The player is made from the player scene (Game Settings › Player scene), else the built-in one.
+    const spawned = spawnPlayer(this.world, map, tileSize, spawn, mapProps?.playerZ, this.playerScene());
     this.playerEntity = spawned.entity;
     const entityDefs = [
       ...(Array.isArray(rawMapData?.entities) ? rawMapData.entities : []),
@@ -381,8 +385,8 @@ export class Game extends Scene {
     hydrateMapEntities(this.world, entityDefs);
     // The variables the map and its nodes declare start at their initial values (values already set keep theirs).
     this.runtime.flags.declare(mapKey, null, normalizeVarDecls(rawMapData?.vars));
-    for (const def of entityDefs) {
-      if (isRecord(def) && typeof def.id === "string") this.runtime.flags.declare(mapKey, def.id, normalizeVarDecls(def.vars));
+    for (const def of [...spawned.defs, ...entityDefs]) {
+      if (isRecord(def) && typeof def.id === "string") this.runtime.flags.declare(mapKey, def.id, normalizeVarDecls((def as { vars?: unknown }).vars));
     }
 
     // Events of the new map: states, then no touch event fires for the tile we arrive on.
@@ -430,9 +434,18 @@ export class Game extends Scene {
     return resolveMapKey(MAPS.map((m) => m.key), id);
   }
 
-  /** Everything a map needs on screen: the player, its entities' characters and the saved appearance overrides. */
+  /** Everything a map needs on screen: the player (and its scene's), its entities' characters and the saved appearance overrides. */
   private charactersOf(mapKey: string): string[] {
-    return charactersForMap(this.cache.tilemap.get(mapKey)?.data, this.runtime.appearance.assets());
+    return charactersForMap(this.cache.tilemap.get(mapKey)?.data, [...this.runtime.appearance.assets(), ...playerSceneCharacters(this.playerScene())]);
+  }
+
+  /** The entities of the player scene (data/scenes/<id>.json), or null for the built-in player. */
+  private playerScene(): readonly EngineEntity[] | null {
+    return pickedPlayerScene(settingsStore.player.scene, (id) => readSceneFile(this.cache.json.get(sceneKey(id)))?.entities, (id) => {
+      if (this.missingPlayerScene === id) return;
+      this.missingPlayerScene = id;
+      console.warn(`[Game] the player scene "${id}" is not in the game (is it saved in project/scenes and synced?); the built-in player stands in`);
+    });
   }
 
   /** `warp` command: same map = move the player, other map = load it (this cancels the running events). */

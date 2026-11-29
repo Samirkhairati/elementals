@@ -4,6 +4,7 @@
     "demo/camp",
     "demo/guard",
     "demo/villager",
+    "player",
     "prefabs/berry-mart",
     "prefabs/building-a",
     "prefabs/building-b",

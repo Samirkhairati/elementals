@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "player",
+  "name": "Player",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "Player",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/player",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 16,
+          "height": 8,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        }
+      },
+      "groups": [
+        "player"
+      ]
+    }
+  ]
+}

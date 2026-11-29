@@ -1,7 +1,8 @@
 import { Scene } from "phaser";
 import { MAPS } from "@/constants/assets";
 import { MANIFEST_KEYS, resourceKey, resourceUrl, sceneKey, sceneUrl, setGameCommonEvents, setGameDatabase, setGameTilesets } from "@/data/gameData";
-import { readSceneIndex } from "@/world/sceneSpawner";
+import { readSceneFile, readSceneIndex } from "@/world/sceneSpawner";
+import { pickedPlayerScene, playerSceneCharacters } from "@/world/playerScene";
 import { readResourceIndex } from "@/scripting/data";
 import { spriteRegistry } from "@/data/spriteRegistry";
 import { CharacterLoader } from "@/sprites/characterLoader";
@@ -69,7 +70,9 @@ export class Preloader extends Scene {
     const first = requested ?? MAPS[0].key;
     const raw = this.cache.tilemap.get(first)?.data;
     await this.loadPictures();
-    await new CharacterLoader(spriteRegistry, phaserLoaderPort(this)).ensure(charactersForMap(raw));
+    // The player scene's characters too (Game Settings › Player scene); the scenes are loaded by now.
+    const player = pickedPlayerScene(settingsStore.player.scene, (id) => readSceneFile(this.cache.json.get(sceneKey(id)))?.entities);
+    await new CharacterLoader(spriteRegistry, phaserLoaderPort(this)).ensure(charactersForMap(raw, playerSceneCharacters(player)));
     this.scene.start("Game");
   }
 

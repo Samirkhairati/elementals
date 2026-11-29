@@ -31,10 +31,16 @@ export interface MovementSettings {
   turnDelayMs: number
 }
 
+export interface PlayerSettings {
+  /** The scene the player is made from (its id in project/scenes); '' or one the game does not have = the built-in player. */
+  scene: string
+}
+
 export interface GameSettings {
   display: DisplaySettings
   camera: CameraSettings
   movement: MovementSettings
+  player: PlayerSettings
 }
 
 export type SettingCategoryId = keyof GameSettings
@@ -70,6 +76,8 @@ export interface PickSetting extends FieldBase {
   pick: 'scene' | 'script'
   /** With `pick: 'script'`: the hook (`<pluginId>.<name>`) the script implements. */
   hook?: string
+  /** What '' is called in the list (default "None"). */
+  none?: string
 }
 
 export type SettingField = NumberSetting | ToggleSetting | PickSetting
@@ -182,6 +190,22 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
         max: 300,
         step: 10,
         unit: 'ms',
+      },
+    ],
+  },
+  {
+    id: 'player',
+    label: 'Player',
+    description: 'Who the player is.',
+    fields: [
+      {
+        key: 'scene',
+        kind: 'pick',
+        pick: 'scene',
+        label: 'Player scene',
+        info: 'The scene the game makes the player from on every map: its root Node is the player (it gets the player controller and the "player" group); what the scene holds comes along. Edit the scene (Scenes list in the Maps panel) to change the player\'s sprite, collider, components or script. Built-in player (or a scene the game does not have): the classic one, characters/player with a 16x8 collider.',
+        default: 'player',
+        none: 'Built-in player',
       },
     ],
   },
