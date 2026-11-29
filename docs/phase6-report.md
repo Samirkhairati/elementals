@@ -86,12 +86,14 @@ controllers of the plugins the game ships. `npm run verify` is green: game 74 fi
 ## Follow-up: the collider view
 
 In debug mode (`?debug=1`) **F2** (or `__game.debug.colliders = true`) draws the colliders of everything on the map, above it and
-following the camera: the map's collision tiles and shapes (red), its edge (grey), every body (orange; characters with their
-tile-wide character box, a non-solid Collider dashed), the feet box walking characters are tested with (yellow) and Areas (blue).
+following the camera: the map's collision tiles and shapes (red), its edge (grey), every body (orange, the player's own
+StaticBody from the player scene included; a non-solid Collider dashed), the character box walking characters stop each other with
+(dashed pink), the feet box they are tested with against walls (yellow) and Areas (blue).
 The debug HUD says `Colliders: ON/OFF (Press 'F2' to toggle)`. The geometry is pure and tested (`game/src/world/colliderView.ts`)
 and uses the box functions `SpatialSystem` blocks with, so what is drawn is what blocks. Checked in the game on the Plugin Grove
-(fence, NPCs, signs, the reeds' Area), Camera & Player (walls, houses, Camera Areas) and the city (its collision polygons); off by
-default, nothing drawn while off. See docs/game-runtime.md "Collider view".
+(fence, NPCs, signs, the reeds' Area), Camera & Player (walls, houses, Camera Areas; the player walking, its 16 x 8 body drawn where
+its Transform is each frame) and the city (its collision polygons); off by default, nothing drawn while off. A test spawns the player
+from the shipped player scene and finds its body in the view. See docs/game-runtime.md "Collider view".
 
 ## Not done / known limits
 

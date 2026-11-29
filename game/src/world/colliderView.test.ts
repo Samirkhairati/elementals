@@ -6,6 +6,11 @@ import { AreaComponent, type AreaComponentInit } from "@/ecs/components/AreaComp
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { SpatialSystem } from "@/ecs/systems/SpatialSystem";
 import type { CollisionSystem } from "@/world/CollisionSystem";
+import { readFileSync } from "node:fs";
+import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
+import { spawnPlayer } from "@/ecs/spawner";
+import { readSceneFile } from "@/world/sceneSpawner";
+import { testSprites } from "@/test/helpers";
 import { dashes, entityColliderView, mapColliderView, rectCorners } from "./colliderView";
 
 function add(world: World, x: number, y: number, parts: { collider?: ColliderComponentInit; area?: AreaComponentInit; walks?: boolean }) {
@@ -59,14 +64,46 @@ describe("entityColliderView", () => {
     expect(spatial.isWalkable(sign.left + sign.width + 1, sign.top + sign.height, undefined, world)).toBe(true);
   });
 
-  it("a character's body is at least a tile (what stops other characters) and it has a feet box", () => {
+  it("a walking character has its own body, its character box (at least a tile: what stops other characters) and its feet box", () => {
     const world = new World();
     add(world, 48, 64, { collider: { width: 16, height: 16 }, walks: true });
-    const view = entityColliderView(world);
-    expect(view.rects).toEqual([
-      { kind: "body", left: 32, top: 32, width: 32, height: 32, solid: true },
+    add(world, 112, 64, { collider: { width: 32, height: 32 }, walks: true });
+    add(world, 176, 64, { walks: true });
+    expect(entityColliderView(world).rects).toEqual([
+      { kind: "body", left: 40, top: 48, width: 16, height: 16, solid: true },
+      { kind: "character", left: 32, top: 32, width: 32, height: 32, solid: true },
       { kind: "feet", left: 40, top: 60, width: 16, height: 4, solid: true },
+      // a tile-sized body is its own character box: drawn once
+      { kind: "body", left: 96, top: 32, width: 32, height: 32, solid: true },
+      { kind: "feet", left: 104, top: 60, width: 16, height: 4, solid: true },
+      // a character with no Collider still stops other characters with a tile
+      { kind: "character", left: 160, top: 32, width: 32, height: 32, solid: true },
+      { kind: "feet", left: 168, top: 60, width: 16, height: 4, solid: true },
     ]);
+  });
+
+  it("the player made from the shipped player scene shows its StaticBody (16 x 8 at the feet), and the boxes follow it as it walks", () => {
+    const scene = readSceneFile(JSON.parse(readFileSync(new URL("../../public/data/scenes/player.json", import.meta.url), "utf8")))!.entities;
+    const world = new World();
+    const { entity } = spawnPlayer(world, { width: 20, height: 15 }, 32, { col: 3, row: 4 }, undefined, scene, { sprites: testSprites(), warn: () => {} });
+    expect(world.hasComponent(entity, PlayerControlComponent)).toBe(true);
+    const collider = world.getComponent(entity, ColliderComponent)!;
+    expect(collider).toMatchObject({ width: 16, height: 8, isSolid: true });
+    const t = world.getComponent(entity, TransformComponent)!;
+    const boxes = () => entityColliderView(world).rects.filter((r) => r.kind !== "area");
+    expect(boxes()).toEqual([
+      { kind: "body", left: 104, top: 152, width: 16, height: 8, solid: true },
+      { kind: "character", left: 96, top: 128, width: 32, height: 32, solid: true },
+      { kind: "feet", left: 104, top: 156, width: 16, height: 4, solid: true },
+    ]);
+    // walking freely, a few pixels off the grid: the boxes are where the player is now
+    t.x += 5;
+    t.y -= 3;
+    expect(boxes()[0]).toEqual({ kind: "body", left: 109, top: 149, width: 16, height: 8, solid: true });
+    // and it is the box SpatialSystem blocks with: a mover that is not a character is stopped inside it, not beside it
+    const spatial = new SpatialSystem({ isWalkable: () => true, shapesBlockMove: () => false, setMap: () => {} } as unknown as CollisionSystem);
+    expect(spatial.isWalkable(t.x, t.y, undefined, world)).toBe(false);
+    expect(spatial.isWalkable(t.x + 9, t.y, undefined, world)).toBe(true);
   });
 
   it("a polygon body is a line moved to the anchor, and follows the entity as it moves", () => {

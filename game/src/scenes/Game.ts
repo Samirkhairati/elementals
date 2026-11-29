@@ -670,7 +670,8 @@ export class Game extends Scene {
 
   /**
    * The collider view (debug mode, F2 or `__game.debug.colliders`): the map's walls (collision tiles and shapes) red, its
-   * edge grey, bodies orange (a non-solid one dashed), the feet box of walking characters yellow, Areas blue. Drawn in
+   * edge grey, bodies orange and filled (the player's too; a non-solid one dashed), the character box of walking characters
+   * (what stops other characters) dashed pink, their feet box yellow, Areas blue. Drawn in
    * map pixels above the map, every frame (movers, tweens, platforms); nothing is made or drawn while it is off.
    */
   private drawColliders() {
@@ -685,7 +686,7 @@ export class Game extends Scene {
       const c = this.mapSystem.collisions;
       this.mapColliders = { map: this.currentMapKey, view: mapColliderView({ tileSize: ts, grid: c.collisionGrid, isWall: (col, row) => c.collisionTileAt(col, row), shapes: c.staticShapes, bounds: c.bounds }) };
     }
-    const colours: Record<ColliderKind, number> = { wall: 0xef4444, edge: 0x9ca3af, body: 0xf97316, feet: 0xfacc15, area: 0x38bdf8 };
+    const colours: Record<ColliderKind, number> = { wall: 0xef4444, edge: 0x9ca3af, body: 0xf97316, character: 0xe879f9, feet: 0xfacc15, area: 0x38bdf8 };
     const px = 1.5 / this.cameras.main.zoom; // about a screen pixel and a half at any zoom
     const draw = (view: ColliderView) => {
       for (const r of view.rects) {
@@ -694,8 +695,13 @@ export class Game extends Scene {
           g.fillStyle(colour, r.kind === "wall" ? 0.3 : 0.18);
           g.fillRect(r.left, r.top, r.width, r.height);
         }
-        g.lineStyle(px, colour, r.solid ? 0.95 : 0.6);
-        if (r.solid) g.strokeRect(r.left, r.top, r.width, r.height);
+        if (r.kind === "body") {
+          g.fillStyle(colour, r.solid ? 0.35 : 0.12);
+          g.fillRect(r.left, r.top, r.width, r.height);
+        }
+        g.lineStyle(r.kind === "body" ? px * 1.5 : px, colour, r.solid ? 0.95 : 0.6);
+        if (r.kind === "character") this.strokeDashed(g, rectCorners(r), true, px);
+        else if (r.solid) g.strokeRect(r.left, r.top, r.width, r.height);
         else this.strokeDashed(g, rectCorners(r), true, px);
       }
       for (const l of view.lines) {
