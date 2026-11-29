@@ -32,6 +32,8 @@ import {
   type Problem,
 } from './eventModel'
 import { GraphCanvas } from './GraphCanvas'
+import { DebugBar } from './DebugBar'
+import { gameDebugStore, useGameDebug, viewForGraph } from '@/lib/graphDebug'
 import { StateTabs } from './StateTabs'
 import { StateSettings } from './StateSettings'
 import { ParamForm } from './ParamForm'
@@ -89,6 +91,14 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
   const ownParams = common ? functionParams : undefined
   const wireInfo = useMemo<GraphWireInfo | null>(() => (selected ? { graph: state.graph, nodeId: selected.id, functionParams: ownParams } : null), [selected, state.graph, ownParams])
   // The parameters of every common event, for the argument pins of Call Common Event.
+  // The game's debugger: what its runs are doing in this graph, and the breakpoints.
+  const debugState = useGameDebug()
+  const nodeIds = useMemo(() => new Set(state.graph.nodes.map((n) => n.id)), [state.graph])
+  const debugView = useMemo(() => viewForGraph(debugState.snapshot, nodeIds, debugState.recentAt), [debugState.snapshot, debugState.recentAt, nodeIds])
+  const breakpoints = useMemo(() => new Set(debugState.breakpoints), [debugState.breakpoints])
+  const breakpointsHere = useMemo(() => [...nodeIds].filter((id) => breakpoints.has(id)), [nodeIds, breakpoints])
+  const pausedNode = debugView.paused ? getNode(state.graph, debugView.paused) : undefined
+  const pausedHere = pausedNode ? (pausedNode.type === GRAPH_START ? 'On Called' : (getCommandDef(pausedNode.type)?.label ?? pausedNode.type)) : undefined
   const commonParams = useMemo(() => Object.fromEntries((env.commonEvents ?? []).map((e) => [e.id, e.params ?? []])), [env.commonEvents])
   const kind = common ? 'common' : 'state'
   const problems = useMemo(() => collectProblems(states, vctx, kind), [states, vctx, kind])
@@ -223,6 +233,15 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
             summaryContext={summaryContext}
             functionParams={ownParams}
             commonParams={commonParams}
+            debug={debugView}
+            breakpoints={breakpoints}
+            onToggleBreakpoint={(ids) => gameDebugStore.toggleBreakpoints(ids)}
+          />
+          <DebugBar
+            state={debugState}
+            pausedHere={pausedHere}
+            breakpointsHere={breakpointsHere.length}
+            onClearHere={() => gameDebugStore.setBreakpoints(debugState.breakpoints.filter((id) => !nodeIds.has(id)))}
           />
           {isEmptyGraph(state) && (
             <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4" data-testid="template-start">
