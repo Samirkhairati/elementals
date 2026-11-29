@@ -127,6 +127,27 @@ BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UISc
 * **Planned commands** (`status: 'planned'` and no handler) log one warning per command type and are skipped. `giveItem`/`removeItem` are
   implemented against the in-memory inventory (catalog status `implemented`).
 
+## Data wires, flow nodes, functions (phase 5, docs/phase5-plan.md)
+* A param `{ $pin }` is read by `resolveParamSources` through the interpreter's `DataEnv`: a data node (`def.data`) is evaluated on
+  the spot by `evaluateDataNode` (shared/engine/dataNodes.ts, on every read, data cycles cut), a flow node gives its last outputs
+  (`Frame.outputs`, set by a handler with `rt.output(values)`). Node positions are in tiles; a Node value is the entity's editor id.
+* For Each / Repeat / Sequence / Parallel are walked by the interpreter itself (`EventInterpreter.chain` per output); Parallel runs its branches with `Promise.all`; a loop
+  yields a tick between items. Return (`returnValue`) ends a function with its value.
+* A **function** call (Call Common Event with `args`) runs the common event in a new frame whose inputs are the arguments; Function
+  Input nodes and the On Called pins read them; the returned value goes to the `result` variable and the node's `result` output.
+
+## Graph debugger (`events/debugger.ts`, `events/debugLink.ts`, `vite-plugin-debug-relay.ts`)
+* `GraphDebugger` implements `RunDebugger` (`EventContext.debug`): `begin` / `enter` / `leave` / `end` per run (owner = map, entity,
+  state; the common event it is in). `enter` on a breakpoint returns a promise that holds that run (the rest of the game goes on)
+  until `continue()` (to the next breakpoint) or `step()` (to the next node). Snapshots go to its `sink` at most every 100 ms and at
+  once when a run is held. The Game scene turns it on in a dev build or with `?debug=1` (`window.__game.debugger` in the console).
+* The link: the game sends snapshots over Vite's HMR socket (`elementals:debug`) and listens for commands (`elementals:debug-cmd`);
+  the game's dev server plugin `vite-plugin-debug-relay.ts` keeps the last snapshot and the breakpoints and serves editors at
+  `GET /__debug/stream` (server-sent events) and `POST /__debug/command` (`{ type: 'breakpoints', ids } | continue | step`), open
+  to any origin (CORS `*`; a dev server only). A game that starts later asks for the breakpoints (`hello`). A built game has no relay.
+* The editor end is `editor/src/lib/graphDebug.ts` (`gameDebugStore`, one connection per window, reconnecting with a growing wait)
+  and the debug bar of the event editor (`events/DebugBar.tsx`).
+
 ## Adding a command to the interpreter
 1. Define it in `shared/engine/commands.ts` (catalog entry, params, `status`).
 2. Register a handler in `game/src/events/commands/<group>.ts`:

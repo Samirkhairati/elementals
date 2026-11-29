@@ -180,6 +180,23 @@ Left for later:
   data (scripts and plugins do).
 - **Script props are only cleaned by kind**: no per-prop validation in the editor yet, a `node` prop is an editor id (renaming the node breaks it).
 
+## Visual scripting data (phase 5)
+
+- **End inside a Parallel branch ends that branch only**, and Parallel waits for all branches: there is no "race" / "any" mode, and no
+  Break node to leave a For Each or Repeat early (End leaves the whole run).
+- **Position and list variables are Node and Map scope only** (`typesOfScope`): a game-wide list (a party, an inventory of tiles) needs
+  a script or a plugin collection for now.
+- **Data nodes are evaluated on every read** (`evaluateDataNode`): a chain of data nodes read by many params is recomputed each
+  time, and Random changes on each read (the Data Lab stores it in a variable first). A per-node cache for one command's reads
+  would make both cheaper and clearer.
+- **A wire from a flow node reads its last outputs** (`Frame.outputs`): before that node ran it gives the param's default, with no
+  warning; validation could flag a wire from a node that is not on every path before its reader.
+- **The graph debugger**: a breakpoint holds one run only (the rest of the game, other events and movement go on); breakpoint ids are
+  node ids not scoped by map or graph (an id two graphs share would stop both; pasted nodes get new ids, so rare); it needs the game's
+  dev server (no relay in a built game) and shows no variable or wire values yet (a watch panel would read them from the snapshot).
+- **The editor's debugger link is per window** (`gameDebugStore`): two editor windows each connect and each sends its breakpoints, the
+  last one wins.
+
 ## Maps and scenes (scripting v2)
 
 - **A map scene placed as a room keeps its own warps** (a gate that leads out of the garden still leads there from the room copy; the
