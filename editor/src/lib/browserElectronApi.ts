@@ -160,6 +160,7 @@ export function createBrowserElectronApi(): ElectronAPI {
     deleteCharacter: (id: string) => c('delete-character', id),
     beginBulkImport: () => c('begin-bulk-import'),
     endBulkImport: () => c('end-bulk-import'),
+    syncGameAssets: () => c('sync-game-assets'),
     importGraphic: (sourcePath: string, graphicId: string) => c('import-graphic', sourcePath, graphicId),
     replaceGraphic: (sourcePath: string, graphicId: string) => c('replace-graphic', sourcePath, graphicId),
     renameGraphic: (id: string, newId: string) => c('rename-graphic', id, newId),

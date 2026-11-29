@@ -5,6 +5,8 @@ export interface BootParams {
   renderer: RendererChoice;
   /** `?map=<id>` - map (file base name) to start on instead of the first one. */
   map?: string;
+  /** `?scene=<id>` - play a scene of project/scenes: start on its play map (`data/scene-maps/<id>.json`, the editor's Play button). */
+  scene?: string;
   /** `?debug=1` - debug HUD, grid and a `window.__game` handle for the console. */
   debug: boolean;
   /** `?look=<profile>` - the look profile to start in (night, sunset, ...); `?look=off` shows no looks. */
@@ -20,6 +22,7 @@ export function parseBootParams(search: string): BootParams {
   const params = new URLSearchParams(search);
   const renderer = (params.get("renderer") ?? "auto").toLowerCase();
   const map = params.get("map")?.trim();
+  const scene = params.get("scene")?.trim();
   const debugRaw = params.get("debug");
   const look = params.get("look")?.trim();
   const fpsRaw = params.get("fps");
@@ -27,6 +30,7 @@ export function parseBootParams(search: string): BootParams {
   return {
     renderer: renderer === "canvas" || renderer === "webgl" ? renderer : "auto",
     map: map ? map : undefined,
+    ...(scene ? { scene } : {}),
     debug: debugRaw !== null && TRUTHY.has(debugRaw.toLowerCase()),
     ...(look ? { look } : {}),
     ...(Number.isFinite(fps) && fps >= 0 ? { maxFps: fps } : {}),

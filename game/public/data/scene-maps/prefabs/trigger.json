@@ -1,0 +1,85 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Trigger Zone"
+    },
+    {
+      "name": "playStart",
+      "type": "string",
+      "value": "10,9"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [],
+  "nextlayerid": 1,
+  "nextobjectid": 1,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 20,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "prefab-trigger",
+      "name": "Trigger Zone",
+      "x": 336,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 336,
+          "y": 256,
+          "depth": 5,
+          "free": false
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "6038b523-aec4-49d7-8c8a-64c5c5b9e884",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "3a46fc8d-5f62-4855-bfcb-e6a8ff4a5525",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {},
+                    "x": 0,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "trigger"
+      ]
+    }
+  ]
+}

@@ -6,8 +6,9 @@
 // Maps and scenes meet in two functions: `sceneOfMap` and `mapOfScene`. Pure.
 
 import type { EditorMap } from './mapTypes.ts'
-import type { SceneNode, SceneNodeType } from './sceneTree.ts'
-import { childrenOf, isContainer, nodeAnchor, translateSubtree, walk } from './sceneTree.ts'
+import type { SceneNode } from './sceneTree.ts'
+import { childrenOf, nodeAnchor, translateSubtree, walk } from './sceneTree.ts'
+import { syncTransforms } from './sceneInstance.ts'
 import { SCHEMA_VERSION } from './engine/types.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
 import { bakeCells, cellsAsOffsets } from './sceneCells.ts'
@@ -18,34 +19,8 @@ const TILE = 32
 /** Where a map scene's root stands on its map: the anchor of the first tile (so an instance placed on a tile puts the map's corner there). */
 export const MAP_SCENE_ORIGIN = { x: TILE / 2, y: TILE } as const
 
-/** The node types only a map holds: its ground kinds, plugin layers (Encounters...) and legacy objects. Scenes leave them behind. */
-export const MAP_ONLY_TYPES: readonly SceneNodeType[] = ['terrain', 'pluginLayer', 'objects']
-
-export const isMapOnlyType = (type: SceneNodeType): boolean => MAP_ONLY_TYPES.includes(type)
-
-/** `nodes` without any map-only node, at any depth (the same array when there is none). */
-export function withoutMapOnly(nodes: readonly SceneNode[]): SceneNode[] {
-  let changed = false
-  const out: SceneNode[] = []
-  for (const node of nodes) {
-    if (isMapOnlyType(node.type)) {
-      changed = true
-      continue
-    }
-    if (!isContainer(node)) {
-      out.push(node)
-      continue
-    }
-    const kids = childrenOf(node) as SceneNode[]
-    const inner = withoutMapOnly(kids)
-    if (inner === kids) out.push(node)
-    else {
-      changed = true
-      out.push({ ...node, children: inner } as SceneNode)
-    }
-  }
-  return changed ? out : (nodes as SceneNode[])
-}
+// What only a map holds (terrain, plugin layers, legacy objects) is a rule of the tree: shared/sceneTree.ts.
+export { MAP_ONLY_TYPES, isMapOnlyType, withoutMapOnly } from './sceneTree.ts'
 
 /** Whether a scene file is a whole map. */
 export const isMapScene = (file: Pick<SceneFile, 'map'> | null | undefined): boolean => !!file?.map
@@ -98,7 +73,7 @@ export function sceneOfMap(
   const nodes = cellsAsOffsets(cloneJson(map.nodes), MAP_SCENE_ORIGIN, map.width)
   const used = rootId !== undefined && walk(nodes).some((e) => e.node.id === rootId)
   const root = { id: rootId !== undefined && rootId !== '' && !used ? rootId : freeId(nodes, 'map'), type: 'group', name: map.name || 'Map', x: MAP_SCENE_ORIGIN.x, y: MAP_SCENE_ORIGIN.y, children: nodes } as SceneNode
-  const moved = translateSubtree(root, -MAP_SCENE_ORIGIN.x, -MAP_SCENE_ORIGIN.y)
+  const moved = syncTransforms(translateSubtree(root, -MAP_SCENE_ORIGIN.x, -MAP_SCENE_ORIGIN.y))
   return { schemaVersion: SCHEMA_VERSION, kind: 'node', root: moved, map: mapInfoOf(map), ...extra }
 }
 
@@ -110,11 +85,38 @@ export function mapOfScene(id: string, file: SceneFile): (EditorMap & { nodes: S
   const info = file.map
   if (!info) return null
   const at = nodeAnchor(file.root) ?? { x: 0, y: 0 }
-  const placed = translateSubtree(cloneJson(file.root), MAP_SCENE_ORIGIN.x - at.x, MAP_SCENE_ORIGIN.y - at.y)
+  const placed = syncTransforms(translateSubtree(cloneJson(file.root), MAP_SCENE_ORIGIN.x - at.x, MAP_SCENE_ORIGIN.y - at.y))
   const top = placed.type === 'group' ? (childrenOf(placed) as SceneNode[]) : [placed]
   const nodes = bakeCells(top, info.width, info.height)
   const name = file.root.name || id.slice(id.lastIndexOf('/') + 1)
   return { name, ...cloneJson(info), nodes, schemaVersion: SCHEMA_VERSION }
+}
+
+// ── a scene on a stage: the editor's scene tab and the game's Play scene (S5) ──────────────────────────────────────
+
+/** The stage a plain scene is shown on: 20 x 15 tiles with the scene's origin on the tile in the middle (10, 7). */
+export const SCENE_STAGE = { width: 20, height: 15 } as const
+
+/** Where the scene's origin stands on the stage: the bottom-centre of its middle tile. */
+export const SCENE_STAGE_ORIGIN = { x: (SCENE_STAGE.width / 2) * TILE + TILE / 2, y: (Math.floor(SCENE_STAGE.height / 2) + 1) * TILE } as const
+
+/** Where Play scene stands the player on a plain scene's stage: two tiles below the origin's. */
+export const SCENE_STAGE_START = { col: SCENE_STAGE.width / 2, row: Math.floor(SCENE_STAGE.height / 2) + 2 } as const
+
+/** The Tiled map property a play map names the player's start tile in (`"col,row"`; missing = the map's centre). */
+export const PLAY_START_PROPERTY = 'playStart'
+
+/**
+ * The map Play scene runs a scene on: a map scene is its own map; any other scene stands on the blank stage, its origin in the
+ * middle, the player starting below it (`start`).
+ */
+export function playMapOfScene(id: string, file: SceneFile): { map: EditorMap & { nodes: SceneNode[] }; start?: { col: number; row: number } } {
+  const asMap = mapOfScene(id, file)
+  if (asMap) return { map: asMap }
+  const placed = syncTransforms(translateSubtree(cloneJson(file.root), SCENE_STAGE_ORIGIN.x, SCENE_STAGE_ORIGIN.y))
+  const nodes = bakeCells([placed], SCENE_STAGE.width, SCENE_STAGE.height)
+  const name = file.root.name || id.slice(id.lastIndexOf('/') + 1)
+  return { map: { name, width: SCENE_STAGE.width, height: SCENE_STAGE.height, nodes, schemaVersion: SCHEMA_VERSION }, start: { ...SCENE_STAGE_START } }
 }
 
 /** The game map id of a map scene: its last part made file-safe like a map file's name (`levels/Cave 2` -> `cave-2`). */

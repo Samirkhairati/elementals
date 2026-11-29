@@ -91,6 +91,8 @@ export function createProjectChannels(
       syncWaiting = false;
       return { success: true };
     },
+    /** Play (the editor's Play button): the game's copies brought up to date first (a scene's play map, data/scene-maps). */
+    'sync-game-assets': () => withAssetSync({ success: true }),
     'end-bulk-import': async () => {
       deferUntil = 0;
       if (!syncWaiting) return { success: true };

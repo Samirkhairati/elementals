@@ -1,0 +1,70 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Player"
+    },
+    {
+      "name": "playStart",
+      "type": "string",
+      "value": "10,9"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [],
+  "nextlayerid": 1,
+  "nextobjectid": 1,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 20,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "player-scene-root",
+      "name": "Player",
+      "x": 336,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 336,
+          "y": 256,
+          "depth": 20,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "characters/player",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 16,
+          "height": 8,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        }
+      },
+      "groups": [
+        "player"
+      ]
+    }
+  ]
+}

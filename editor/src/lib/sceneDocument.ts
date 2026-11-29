@@ -10,18 +10,18 @@ import { canPlace, childrenOf, isContainer, translateSubtree, walk, type SceneNo
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
 import { newSceneId, sceneFromNode, splitSceneId, type SceneFile } from '../../../shared/scenes'
 import { bakeCells, cellsAsOffsets } from '../../../shared/sceneCells'
-import { mapOfScene, sceneOfMap, withoutMapOnly } from '../../../shared/mapScene'
+import { mapOfScene, SCENE_STAGE, SCENE_STAGE_ORIGIN, sceneOfMap, withoutMapOnly } from '../../../shared/mapScene'
 import type { SceneResolver } from '../../../shared/sceneInstance'
 
 /** The `folderPath` of a scene document: it never names a folder of project/maps. */
 export const SCENE_DOC_FOLDER = '::scenes'
 
-/** The canvas of a scene document, in tiles. */
-export const SCENE_DOC_WIDTH = 20
-export const SCENE_DOC_HEIGHT = 15
+/** The canvas of a scene document, in tiles: the stage Play scene runs it on too (shared/mapScene.ts). */
+export const SCENE_DOC_WIDTH = SCENE_STAGE.width
+export const SCENE_DOC_HEIGHT = SCENE_STAGE.height
 
 /** Where the root's anchor sits on the canvas: the bottom-centre of the tile in the middle. */
-export const SCENE_DOC_ORIGIN = { x: (SCENE_DOC_WIDTH / 2) * 32 + 16, y: (Math.floor(SCENE_DOC_HEIGHT / 2) + 1) * 32 } as const
+export const SCENE_DOC_ORIGIN = SCENE_STAGE_ORIGIN
 
 /** Whether a map is a scene document (a scene opened in a tab) and not a map of the project. */
 export const isSceneDoc = (map: Pick<MapData, 'scene'> | null | undefined): boolean => !!map?.scene

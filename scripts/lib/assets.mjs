@@ -20,6 +20,7 @@
 //                                       autoloads of the enabled script packs)
 //   data/packs.json                     the script packs (folders with a pack.ts) with their settings (project/packs.json)
 //   data/scenes.json + scenes/<id>.json what each scene spawns at runtime (game.spawn, Spawn Scene)
+//   data/scene-maps/<id>.json           the map each scene is played on (?scene=<id>, the editor's Play button)
 //   data/resources.json + resources/<id>.json  the records of the resource tables scripts declare (project/resources/<id>.json,
 //                                       cleaned against the definitions the scripts' metadata gives, see docs/game-runtime.md "Scripts")
 //   (outside game/public) game/src/project-scripts/**   copies of project/scripts/**/*.ts, which the game bundles; a
@@ -56,8 +57,9 @@ import {
 } from './assets-validate.mjs'
 import { atomicWriteFile } from './atomicWrite.mjs'
 import { listScriptFiles, readScriptMetadataSync, resourceDefsOf, scriptIdOf } from './script-meta.mjs'
-import { loadSceneEntries } from './maps.mjs'
-import { exportSceneEntities } from '../../shared/mapExport.ts'
+import { loadSceneEntries, loadTilesets } from './maps.mjs'
+import { convertEditorMapToTiled, exportSceneEntities } from '../../shared/mapExport.ts'
+import { PLAY_START_PROPERTY, playMapOfScene } from '../../shared/mapScene.ts'
 import { resolverOf } from '../../shared/scenes.ts'
 import { autoloadsWithPacks, cleanPacksFile, gamePacks, packIdOfScript } from '../../shared/script/packs.ts'
 
@@ -84,6 +86,7 @@ export const RESOURCES_SRC = 'resources'
 export const RESOURCES_OUT = 'data/resources'
 export const SCENES_SRC = 'scenes'
 export const SCENES_OUT = 'data/scenes'
+export const SCENE_MAPS_OUT = 'data/scene-maps'
 export const SCRIPTS_OUT_NAME = 'project-scripts'
 /** Written next to the copies so nobody edits them by hand. */
 export const SCRIPTS_README = `# project-scripts (generated)
@@ -608,6 +611,23 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
   for (const full of listFilesDeep(path.join(publicDir, SCENES_OUT), (f) => f.endsWith('.json'))) {
     const rel = posix(path.relative(publicDir, full))
     if (!expected.has(rel)) actions.push({ rel, kind: 'scene', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, SCENES_OUT) })
+  }
+
+  // play maps: the map each scene is played on (the game's ?scene=<id>, the editor's Play button; shared/mapScene.ts)
+  const tilesetInfos = loadTilesets(path.join(projectDir, 'tilesets'))
+  for (const entry of sceneEntries) {
+    try {
+      const { map, start } = playMapOfScene(entry.id, entry.file)
+      const tiled = convertEditorMapToTiled(map, tilesetInfos, resolveScene, { enabledPlugins: pluginProject.enabled })
+      if (start) tiled.properties = [...(tiled.properties ?? []), { name: PLAY_START_PROPERTY, type: 'string', value: `${start.col},${start.row}` }]
+      add(`${SCENE_MAPS_OUT}/${entry.id}.json`, 'scene', toJson(tiled))
+    } catch (e) {
+      warnings.push(`scene "${entry.id}": no play map (${e.message})`)
+    }
+  }
+  for (const full of listFilesDeep(path.join(publicDir, SCENE_MAPS_OUT), (f) => f.endsWith('.json'))) {
+    const rel = posix(path.relative(publicDir, full))
+    if (!expected.has(rel)) actions.push({ rel, kind: 'scene', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, SCENE_MAPS_OUT) })
   }
 
   // manifests

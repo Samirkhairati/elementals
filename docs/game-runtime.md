@@ -55,6 +55,17 @@ read through `world/playerScene.ts`). The project ships `project/scenes/player.j
 * `''` (Built-in player), a scene the game does not have (said once in the console, except the default `player`) or one that makes
   nothing: the built-in player (`ecs/prefabs/PlayerPrefab.ts`).
 
+### Play scene
+
+`?scene=<id>` plays a scene of `project/scenes` (the editor's **Play** button in the top toolbar opens it; on a map tab it exports
+the map and opens `?map=<id>`). The asset sync writes a **play map** for every scene, `data/scene-maps/<id>.json`
+(`shared/mapScene.ts` `playMapOfScene`): a plain scene stands on a blank 20 x 15 stage with its origin on tile (10, 7), the stage the
+editor's scene tab shows, and the map property `playStart` (`"10,9"`) stands the player two tiles below it; a map scene is played
+on itself, the player in its centre. `world/startMap.ts` adds it to `MAPS` (key `scene:<id>`, `withPlayMap`), picks the start map
+(`startMapKey`: `?scene=`, else `?map=`, else the first) and reads `playStart` (`playStartOf`); a scene without a play map (not
+synced yet) starts on the first map with a warning. Everything else runs as on any map: the player scene, the scene's events,
+scripts and signals.
+
 ## Event runtime (`game/src/events`)
 ```
 GameFlags         switches / variables / stages / local flags (mapId/entityId/name); notifies subscribers + EventBus; JSON snapshot

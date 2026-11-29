@@ -67,6 +67,7 @@ export function listFiles(dir, ext) {
  * Size comes from the PNG header; an unreadable PNG gets width/height 0.
  */
 export function loadTilesets(dir) {
+  if (!fs.existsSync(dir)) return []
   return listFiles(dir, '.png').map((png) => {
     const fileName = path.basename(png)
     let name = path.parse(fileName).name

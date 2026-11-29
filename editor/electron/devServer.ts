@@ -19,6 +19,17 @@ export interface NavigationPolicy {
   distDir: string;
 }
 
+/** Whether a page the editor asks to open in a new window is the game's dev server (Play): opened in the user's browser. */
+export function isGameUrl(rawUrl: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+  return url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1') && url.port !== '';
+}
+
 /** Whether the app window may navigate to `rawUrl` (dev server origin, or the packaged dist folder). */
 export function isAllowedNavigation(rawUrl: string, policy: NavigationPolicy): boolean {
   let url: URL;

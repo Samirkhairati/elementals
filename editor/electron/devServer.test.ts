@@ -1,7 +1,7 @@
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PORT, isAllowedNavigation, parsePort } from './devServer';
+import { DEFAULT_PORT, isAllowedNavigation, isGameUrl, parsePort } from './devServer';
 
 describe('parsePort', () => {
   it('accepts integer ports', () => {
@@ -46,5 +46,16 @@ describe('isAllowedNavigation', () => {
     expect(isAllowedNavigation(pathToFileURL('/etc/passwd').href, packaged)).toBe(false);
     expect(isAllowedNavigation('http://localhost:5174/', packaged)).toBe(false);
     expect(isAllowedNavigation('https://example.com/', packaged)).toBe(false);
+  });
+});
+
+describe('isGameUrl', () => {
+  it('only the game on a local port opens in the browser (Play)', () => {
+    expect(isGameUrl('http://localhost:5175/?scene=demo%2Fcamp')).toBe(true);
+    expect(isGameUrl('http://127.0.0.1:5275/?map=city')).toBe(true);
+    expect(isGameUrl('http://localhost/')).toBe(false);
+    expect(isGameUrl('https://example.com:5175/')).toBe(false);
+    expect(isGameUrl('file:///etc/passwd')).toBe(false);
+    expect(isGameUrl('not a url')).toBe(false);
   });
 });

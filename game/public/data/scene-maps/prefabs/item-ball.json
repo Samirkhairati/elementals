@@ -1,0 +1,194 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Item Ball"
+    },
+    {
+      "name": "playStart",
+      "type": "string",
+      "value": "10,9"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [],
+  "nextlayerid": 1,
+  "nextobjectid": 1,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 20,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "prefab-item-ball",
+      "name": "Item Ball",
+      "x": 336,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 336,
+          "y": 256,
+          "depth": 10,
+          "free": false
+        },
+        "Sprite": {
+          "asset": "objects/item-ball",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "10f3ed22-88e2-4f1c-8e3d-6558295478e5",
+              "name": "Pick up",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "dc31ca84-8779-4e0c-9ea1-c664a5a0e89c",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "7f04c885-4fbb-4df4-b36a-8b712b49ed53"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "7f04c885-4fbb-4df4-b36a-8b712b49ed53",
+                    "type": "giveItem",
+                    "params": {
+                      "item": "potion",
+                      "qty": 1
+                    },
+                    "out": {
+                      "next": "93f5d375-3c83-49c6-bb07-4ed410f593ac"
+                    },
+                    "x": 260,
+                    "y": 0
+                  },
+                  {
+                    "id": "93f5d375-3c83-49c6-bb07-4ed410f593ac",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "You found a Potion!"
+                    },
+                    "out": {
+                      "next": "2e98c1a9-36a9-45c7-8e04-1176ccbd63a4"
+                    },
+                    "x": 520,
+                    "y": 0
+                  },
+                  {
+                    "id": "2e98c1a9-36a9-45c7-8e04-1176ccbd63a4",
+                    "type": "setVar",
+                    "params": {
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "set",
+                      "operand": "const",
+                      "value": true
+                    },
+                    "out": {},
+                    "x": 780,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            },
+            {
+              "id": "70c0665a-f163-42d9-9207-c4a6341db55a",
+              "name": "Taken",
+              "conditions": [
+                {
+                  "kind": "var",
+                  "ref": {
+                    "scope": "node",
+                    "type": "bool",
+                    "name": "A"
+                  },
+                  "op": "==",
+                  "value": true
+                }
+              ],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "cba773cc-da2d-40fc-993f-e9b9b8dbe9b1",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "side": "",
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {},
+                    "x": 0,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": false,
+              "appearance": {
+                "visible": false
+              }
+            }
+          ]
+        }
+      },
+      "groups": [
+        "item"
+      ]
+    }
+  ]
+}

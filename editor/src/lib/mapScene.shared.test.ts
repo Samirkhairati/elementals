@@ -2,7 +2,7 @@
 // Map scenes (shared/mapScene.ts, docs/scripting-v2-plan.md S4): a scene file that is a whole map. It reads back as the map it was,
 // opens in the editor as that map, and placed into another map it brings its tiles and collision but not its terrain.
 import { describe, expect, it } from 'vitest'
-import { cleanMapInfo, isMapScene, mapOfScene, mapSceneMapId, sceneOfMap, withoutMapOnly } from '../../../shared/mapScene'
+import { cleanMapInfo, isMapScene, mapOfScene, mapSceneMapId, playMapOfScene, SCENE_STAGE_START, sceneOfMap, withoutMapOnly } from '../../../shared/mapScene'
 import { cleanSceneFile, type SceneFile } from '../../../shared/scenes'
 import { expandInstance, type SceneResolver } from '../../../shared/sceneInstance'
 import { convertEditorMapToTiled } from '../../../shared/mapExport'
@@ -29,7 +29,7 @@ const cave = (): MapData =>
       { id: 'floor', type: 'tile', name: 'Floor', data: { 0: tile(1), 11: tile(2) }, children: [] },
       { id: 'terrain', type: 'terrain', name: 'Terrain', data: { 5: { kind: 'water' } } },
       { id: 'walls', type: 'collision', name: 'StaticBody', data: { 3: wall }, children: [{ id: 'wt', type: 'collisionTiles', name: 'Tiles' }] },
-      { id: 'bat', type: 'entity', name: 'Bat', x: 2 * 32 + 16, y: 2 * 32, components: { Transform: { x: 2 * 32 + 16, y: 2 * 32 } }, children: [] },
+      { id: 'bat', type: 'entity', name: 'Bat', x: 2 * 32 + 16, y: 2 * 32, components: { Transform: { x: 2 * 32 + 16, y: 2 * 32, free: false } }, children: [] },
     ],
   }) as any
 
@@ -45,7 +45,7 @@ describe('a map as a scene and back', () => {
     expect(floor.data).toEqual({ '0,0': tile(1), '3,2': tile(2) })
     expect(nodeOf([file.root], 'walls').data).toEqual({ '3,0': wall })
     // the entity is relative to the first tile's anchor now
-    expect(nodeOf([file.root], 'bat')).toMatchObject({ x: 64, y: 32 })
+    expect(nodeOf([file.root], 'bat')).toMatchObject({ x: 64, y: 32, components: { Transform: { x: 64, y: 32 } } })
     // the terrain keeps its map cells (a map scene has a fixed size)
     expect(nodeOf([file.root], 'terrain').data).toEqual({ 5: { kind: 'water' } })
   })
@@ -91,7 +91,7 @@ describe('placed into another map', () => {
     const nodes = [node]
     expect(nodeOf(nodes, 'room/terrain')).toBeUndefined()
     expect(nodeOf(nodes, 'room/floor').cellAnchor).toEqual({ x: 5 * 32 + 16, y: 3 * 32 })
-    expect(nodeOf(nodes, 'room/bat')).toMatchObject({ x: 7 * 32 + 16, y: 4 * 32 })
+    expect(nodeOf(nodes, 'room/bat')).toMatchObject({ x: 7 * 32 + 16, y: 4 * 32, components: { Transform: { x: 7 * 32 + 16, y: 4 * 32 } } })
     const host = { name: 'World', width: 10, height: 8, nodes } as any
     const tiled = convertEditorMapToTiled(host, [{ name: 'outside', fileName: 'outside.png', width: 256, height: 256 }], resolve)
     const floor = tiled.layers.find((l: any) => l.name === 'Floor') as any
@@ -105,6 +105,24 @@ describe('placed into another map', () => {
     expect(walk(withoutMapOnly(tree)).map((e) => e.node.id)).toEqual(['g', 'k'])
     const plain = [{ id: 'k', type: 'tile', name: 'K', children: [] }] as any
     expect(withoutMapOnly(plain)).toBe(plain)
+  })
+})
+
+describe('Play scene', () => {
+  it('a plain scene stands in the middle of the 20 x 15 stage, the player two tiles below its origin', () => {
+    const camp: SceneFile = { schemaVersion: 12, kind: 'node', root: { id: 'camp', type: 'entity', name: 'Camp', x: 0, y: 0, components: { Transform: { x: 0, y: 0 } }, children: [] } as any }
+    const { map, start } = playMapOfScene('demo/camp', camp)
+    expect([map.width, map.height]).toEqual([20, 15])
+    expect(map.nodes[0]).toMatchObject({ x: 10 * 32 + 16, y: 8 * 32, components: { Transform: { x: 10 * 32 + 16, y: 8 * 32 } } })
+    expect(start).toEqual(SCENE_STAGE_START)
+    expect(start).toEqual({ col: 10, row: 9 })
+    expect(camp.root).toMatchObject({ x: 0, y: 0 })
+  })
+
+  it('a map scene is played on itself, from the map\'s centre', () => {
+    const { map, start } = playMapOfScene('levels/cave', sceneOfMap(cave()))
+    expect([map.width, map.height]).toEqual([4, 3])
+    expect(start).toBeUndefined()
   })
 })
 

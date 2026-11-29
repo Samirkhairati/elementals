@@ -1,0 +1,102 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Door / Warp"
+    },
+    {
+      "name": "playStart",
+      "type": "string",
+      "value": "10,9"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [],
+  "nextlayerid": 1,
+  "nextobjectid": 1,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 20,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "prefab-door",
+      "name": "Door / Warp",
+      "x": 336,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 336,
+          "y": 256,
+          "depth": 5,
+          "free": false
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e3d6d344-c2b4-4719-acdf-4884987c5783",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "50cdfe37-78be-42fc-8fe5-faeb51a9884e",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "b00d9435-a1f1-4384-8efc-69c3ea62d65f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "b00d9435-a1f1-4384-8efc-69c3ea62d65f",
+                    "type": "warp",
+                    "params": {
+                      "map": "",
+                      "x": 0,
+                      "y": 0,
+                      "free": false,
+                      "facing": "",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "warp"
+      ]
+    }
+  ]
+}

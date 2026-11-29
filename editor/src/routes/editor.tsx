@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useViewActive } from '@/lib/viewActive'
-import { loadSceneLibrary, renameSceneEntry, resolveScene, subscribeSceneLibrary, getSceneLibrary } from '@/lib/sceneLibrary'
+import { flushSceneLibrary, loadSceneLibrary, renameSceneEntry, resolveScene, subscribeSceneLibrary, getSceneLibrary } from '@/lib/sceneLibrary'
 import { SCENE_DOC_FOLDER, sceneAsMap } from '@/lib/sceneDocument'
 import { PrefabDialogs } from '@/components/editor/dialogs/PrefabDialogs'
 import { onInstanceRemovalRefused, refusedRemovalText } from '@/lib/instanceEdits'
@@ -30,6 +30,7 @@ import { useDatabase } from '@/hooks/useDatabase'
 import { useCommonEvents } from '@/hooks/useCommonEvents'
 import { useEntityPlacement } from '@/hooks/editor/useEntityPlacement'
 import { exportMap, exportMapToGame } from '@/hooks/useExportMap'
+import { gameUrl, type PlayTarget } from '@/lib/playGame'
 import { applyResize, mapPixelSize, type ResizeEdges } from '@/lib/mapResize'
 import { ResizeMapDialog } from '@/components/editor/dialogs/ResizeMapDialog'
 import { MapSettingsDialog } from '@/components/editor/dialogs/MapSettingsDialog'
@@ -439,6 +440,28 @@ export function EditorPage() {
     )
   })
 
+  // ── Play (lib/playGame.ts) ───────────────────────────────────────────────
+  const playActive = useStableCallback(async () => {
+    const m = mapManager.getActiveMap()
+    if (!m) return
+    let target: PlayTarget
+    if (m.scene) {
+      // the scene file written (the debounced autosave, then the library's write), then the sync (its play map, data/scene-maps)
+      await mapSaveQueue.flush(mapKey(m))
+      await flushSceneLibrary()
+      const r = await window.electronAPI?.syncGameAssets?.()
+      if (r && !r.success) return setNotice({ kind: 'error', text: `Play: the game assets could not be synced. ${r.error}` })
+      if (r?.assets?.skipped) setNotice({ kind: 'info', text: `Play: assets were not synced (${r.assets.skipped}): run npm run assets:sync.` })
+      target = { scene: m.scene.id }
+    } else {
+      const res = await exportMapToGame(m, tilesetManager.tilesets, mapManager.getActiveMap())
+      if (!res.ok) return setNotice({ kind: 'error', text: `Play: export to game failed. ${res.error}` })
+      target = { map: res.id }
+    }
+    // Electron opens it in the user's browser (electron/main.ts); a browser opens a tab.
+    window.open(gameUrl(target), '_blank')
+  })
+
   // ── Resize map ───────────────────────────────────────────────────────────
   const [resizeTarget, setResizeTarget] = useState<MapData | null>(null)
 
@@ -517,6 +540,7 @@ export function EditorPage() {
     handleExportMapToGame,
     handleResizeMap,
     handleMapSettings,
+    playActive,
     setLook,
     openLook,
     handleMapDrop: mapManager.handleMapDrop,

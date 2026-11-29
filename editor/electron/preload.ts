@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   deleteCharacter: (id: string) => ipcRenderer.invoke('delete-character', id),
   beginBulkImport: () => ipcRenderer.invoke('begin-bulk-import'),
   endBulkImport: () => ipcRenderer.invoke('end-bulk-import'),
+  syncGameAssets: () => ipcRenderer.invoke('sync-game-assets'),
   importGraphic: (sourcePath: string, graphicId: string) => ipcRenderer.invoke('import-graphic', sourcePath, graphicId),
   replaceGraphic: (sourcePath: string, graphicId: string) => ipcRenderer.invoke('replace-graphic', sourcePath, graphicId),
   renameGraphic: (id: string, newId: string) => ipcRenderer.invoke('rename-graphic', id, newId),

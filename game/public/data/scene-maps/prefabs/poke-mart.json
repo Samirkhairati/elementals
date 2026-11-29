@@ -1,0 +1,133 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "poke mart"
+    },
+    {
+      "name": "playStart",
+      "type": "string",
+      "value": "10,9"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [
+    {
+      "id": 1,
+      "name": "poke mart",
+      "objects": [
+        {
+          "id": 1,
+          "name": "mart",
+          "type": "image",
+          "x": 329,
+          "y": 357,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/city-exports/new-buildings/poke/mart.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 20,
+      "height": 15,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Collision",
+      "objects": [
+        {
+          "id": 2,
+          "name": "",
+          "type": "",
+          "x": 250,
+          "y": 356,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 157,
+              "y": 0
+            },
+            {
+              "x": 157,
+              "y": -60
+            },
+            {
+              "x": 157,
+              "y": -68
+            },
+            {
+              "x": 0,
+              "y": -68
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 20,
+      "height": 15,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 3,
+  "nextobjectid": 3,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 20,
+  "schemaVersion": 12,
+  "entities": []
+}

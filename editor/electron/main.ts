@@ -1,4 +1,4 @@
-import { app, BrowserWindow, powerSaveBlocker } from 'electron';
+import { app, BrowserWindow, powerSaveBlocker, shell } from 'electron';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -7,7 +7,7 @@ import { registerProjectHandlers } from './ipc/projectHandlers.js';
 import { projectDirs } from './ipc/projectApi.js';
 import os from 'os';
 import { formatWindowTitle, getWorktreeName } from './worktreeName.js';
-import { isAllowedNavigation, parsePort } from './devServer.js';
+import { isAllowedNavigation, isGameUrl, parsePort } from './devServer.js';
 
 // Dev-only workaround for editor freezes: prevent macOS App Nap & idle process suspension.
 // Packaged builds should behave like a normal app and not keep the machine awake.
@@ -70,7 +70,11 @@ function createWindow(): void {
   win.webContents.on('will-navigate', (event, url) => {
     if (!isAllowedNavigation(url, policy)) event.preventDefault();
   });
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // Play opens the game (its dev server on localhost) in the user's browser; nothing else opens a window.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isGameUrl(url)) void shell.openExternal(url);
+    return { action: 'deny' };
+  });
 
   if (!app.isPackaged) {
     win.loadURL(`http://localhost:${port}`);

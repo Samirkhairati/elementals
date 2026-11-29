@@ -10,6 +10,8 @@ const PROJECT_DIR = process.env.ELEMENTALS_PROJECT_DIR
   ? path.resolve(process.env.ELEMENTALS_PROJECT_DIR)
   : path.resolve(__dirname, '../project')
 const WORKTREE_NAME = process.env.WORKTREE_NAME || process.env.VITE_WORKTREE_NAME || ''
+// The game's dev server (Play): GAME_PORT from scripts/dev.mjs, else the one beside the editor's (5175 next to 5174, and per worktree offset).
+const GAME_PORT = parseInt(process.env.GAME_PORT || String(PORT + 1), 10)
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -18,6 +20,7 @@ export default defineConfig({
   define: {
     'import.meta.env.VITE_WORKTREE_NAME': JSON.stringify(WORKTREE_NAME),
     'import.meta.env.VITE_PORT': JSON.stringify(String(PORT)),
+    'import.meta.env.VITE_GAME_PORT': JSON.stringify(String(GAME_PORT)),
   },
   resolve: {
     alias: {

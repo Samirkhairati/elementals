@@ -1035,6 +1035,36 @@ export function nodeAnchor(node: SceneNode): { x: number; y: number } | null {
   return null
 }
 
+// ── what only a map holds (shared/mapScene.ts: a scene placed into a map leaves it behind) ──
+/** The node types only a map holds: its ground kinds, plugin layers (Encounters...) and legacy objects. Scenes leave them behind. */
+export const MAP_ONLY_TYPES: readonly SceneNodeType[] = ['terrain', 'pluginLayer', 'objects']
+
+export const isMapOnlyType = (type: SceneNodeType): boolean => MAP_ONLY_TYPES.includes(type)
+
+/** `nodes` without any map-only node, at any depth (the same array when there is none). */
+export function withoutMapOnly(nodes: readonly SceneNode[]): SceneNode[] {
+  let changed = false
+  const out: SceneNode[] = []
+  for (const node of nodes) {
+    if (isMapOnlyType(node.type)) {
+      changed = true
+      continue
+    }
+    if (!isContainer(node)) {
+      out.push(node)
+      continue
+    }
+    const kids = childrenOf(node) as SceneNode[]
+    const inner = withoutMapOnly(kids)
+    if (inner === kids) out.push(node)
+    else {
+      changed = true
+      out.push({ ...node, children: inner } as SceneNode)
+    }
+  }
+  return changed ? out : (nodes as SceneNode[])
+}
+
 /** Whether a node has an anchor that can be placed (a Node, an entity, a sprite). */
 export const hasAnchor = (node: SceneNode): boolean => nodeAnchor(node) !== null
 

@@ -1,5 +1,6 @@
 import { Scene } from "phaser";
 import { MAPS } from "@/constants/assets";
+import { startMapKey } from "@/world/startMap";
 import { MANIFEST_KEYS, resourceKey, resourceUrl, sceneKey, sceneUrl, setGameCommonEvents, setGameDatabase, setGameTilesets } from "@/data/gameData";
 import { readSceneFile, readSceneIndex } from "@/world/sceneSpawner";
 import { pickedPlayerScene, playerSceneCharacters } from "@/world/playerScene";
@@ -59,15 +60,15 @@ export class Preloader extends Scene {
     this.load.bitmapFont('PokemonFont', 'fonts/PokemonFont2.png', 'fonts/PokemonFont2.xml');
 
     // Maps
-    this.load.setPath("data/maps");
+    this.load.setPath("");
     MAPS.forEach((map) => {
-      this.load.tilemapTiledJSON(map.key, `${map.key}.json`);
+      this.load.tilemapTiledJSON(map.key, map.url);
     });
   }
 
   async create() {
-    const requested = bootParams.map && MAPS.some((m) => m.key === bootParams.map) ? bootParams.map : undefined;
-    const first = requested ?? MAPS[0].key;
+    const wanted = startMapKey(MAPS, bootParams).key;
+    const first = this.cache.tilemap.get(wanted) ? wanted : MAPS[0].key;
     const raw = this.cache.tilemap.get(first)?.data;
     await this.loadPictures();
     // The player scene's characters too (Game Settings › Player scene); the scenes are loaded by now.

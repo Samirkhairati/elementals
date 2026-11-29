@@ -13,11 +13,10 @@
 // and are not remapped.
 
 import type { InstanceNode, SceneNode } from './sceneTree.ts'
-import { childrenOf, isContainer, nodeAnchor, rotateSubtree, translateSubtree, walk } from './sceneTree.ts'
+import { childrenOf, isContainer, nodeAnchor, rotateSubtree, translateSubtree, walk, withoutMapOnly } from './sceneTree.ts'
 import type { SceneFile } from './scenes.ts'
 import { isRecord } from './engine/util.ts'
 import { withDerivedFree } from './engine/placement.ts'
-import { withoutMapOnly } from './mapScene.ts'
 
 /** Finds a scene by id (undefined: there is none). The same object must come back while the scene is unchanged (caches). */
 export type SceneResolver = (sceneId: string) => SceneFile | undefined

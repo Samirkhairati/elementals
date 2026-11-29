@@ -155,6 +155,8 @@ export interface EditorBaseContextValue
   /** Opens the resize dialog for the map (opening the map first). */
   handleResizeMap: (map: MapData) => void
   handleMapSettings: (map: MapData) => void
+  /** Play: opens the game on the open scene (its play map) or map, saved and synced first (lib/playGame.ts). */
+  playActive: () => void
   /** Replaces the look of the map, a layer or a picture (`commit` false: no undo step yet, e.g. while dragging). */
   setLook: (ref: LookSubjectRef, set: LookSet | undefined, commit?: boolean) => void
   /** Shows the look of `subject` (default: the selection's) in the Properties panel: selects its Look node, making one when it has none. */

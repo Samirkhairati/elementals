@@ -14,6 +14,7 @@ import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
 import type { CameraProps } from "@shared/engine/types.ts";
 import { InputManager } from "@/components/InputManager";
 import { MAPS } from "@/constants/assets";
+import { playStartOf, startMapKey } from "@/world/startMap";
 import { resolveMapKey } from "@/data/mapIds";
 import { EventBus, Events } from "@/utils/EventBus";
 import { Direction } from "@/utils/Direction";
@@ -274,10 +275,15 @@ export class Game extends Scene {
     this.handleResize({ width: this.scale.width, height: this.scale.height });
     this.installScreenPixelRounding();
 
-    // Initial map load (?map=<id> picks another one)
-    const requested = bootParams.map && MAPS.some((m) => m.key === bootParams.map) ? bootParams.map : undefined;
-    if (bootParams.map && !requested) console.warn(`[Game] ?map=${bootParams.map}: no such map, starting on "${MAPS[0].key}"`);
-    this.switchMap(requested ?? MAPS[0].key);
+    // Initial map load (?map=<id> picks another one, ?scene=<id> plays a scene on its play map: world/startMap.ts)
+    const start = startMapKey(MAPS, bootParams);
+    if (start.warning) console.warn(`[Game] ${start.warning}`);
+    let startKey = start.key;
+    if (bootParams.scene && !this.cache.tilemap.get(startKey)) {
+      startKey = MAPS[0].key;
+      console.warn(`[Game] ?scene=${bootParams.scene}: the game has no play map of it (run npm run assets:sync), starting on "${startKey}"`);
+    }
+    this.switchMap(startKey, playStartOf(this.cache.tilemap.get(startKey)?.data));
 
     // Pointer / touch: tap an event next to the player. While a dialogue, choice menu or event is up the
     // HUD handles taps itself (it turns them into the action key).

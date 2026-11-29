@@ -254,7 +254,7 @@ describe('sync', () => {
     assert.equal(ok, true)
     // (the built-in prefabs are scenes too: data/scenes/prefabs/*.json, tested below)
     assert.deepEqual(
-      applied.map((a) => a.rel).filter((rel) => !rel.startsWith('data/scenes/')).sort(),
+      applied.map((a) => a.rel).filter((rel) => !rel.startsWith('data/scenes/') && !rel.startsWith('data/scene-maps/')).sort(),
       [
         'data/autoloads.json',
         'data/characters.json',
@@ -325,10 +325,27 @@ describe('sync', () => {
     assert.equal(camp.name, 'Camp')
     assert.deepEqual(camp.entities.map((e) => [e.name, e.components.Transform.x, e.components.Transform.y, e.parent ?? null]), [['Camp', 0, 0, null], ['Chest', 32, 0, camp.entities[0].id]])
 
+    // its play map (Play, ?scene=): the scene on the 20 x 15 stage, its origin on tile (10, 7), the player starting on (10, 9)
+    const play = sb.json('data/scene-maps/demo/camp.json')
+    assert.deepEqual([play.width, play.height], [20, 15])
+    assert.deepEqual(play.entities.map((e) => [e.name, e.x, e.y]), [['Camp', 10 * 32 + 16, 8 * 32], ['Chest', 11 * 32 + 16, 8 * 32]])
+    assert.deepEqual(play.properties.find((p) => p.name === 'playStart'), { name: 'playStart', type: 'string', value: '10,9' })
+
     fs.rmSync(path.join(sb.projectDir, 'scenes'), { recursive: true })
     sb.sync()
     assert.deepEqual(sb.json('data/scenes.json'), { version: 1, scenes: [] })
     assert.equal(fs.existsSync(path.join(sb.publicDir, 'data/scenes/demo/camp.json')), false)
+    assert.equal(fs.existsSync(path.join(sb.publicDir, 'data/scene-maps/demo/camp.json')), false)
+  })
+
+  test('a map scene is played on itself: its own size, no start tile (the map\'s centre)', () => {
+    const sb = sandbox()
+    writeJson(path.join(sb.projectDir, 'prefabs.json'), { version: 1, prefabs: [] })
+    writeJson(path.join(sb.projectDir, 'scenes', 'cave.json'), { schemaVersion: 12, kind: 'node', root: { id: 'map', type: 'group', name: 'Cave', children: [] }, map: { width: 6, height: 4 } })
+    sb.sync()
+    const play = sb.json('data/scene-maps/cave.json')
+    assert.deepEqual([play.width, play.height], [6, 4])
+    assert.equal((play.properties ?? []).some((p) => p.name === 'playStart'), false)
   })
 
   test('a game-settings.json that is not JSON is an error and nothing is written', () => {

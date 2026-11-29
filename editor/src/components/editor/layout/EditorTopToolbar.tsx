@@ -26,6 +26,7 @@ import {
   SquareDashed,
   Pipette,
   Scaling,
+  Play,
 } from 'lucide-react'
 import type { ActiveTool } from '@/types/editor'
 import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
@@ -61,6 +62,8 @@ const selectToolbar = (c: EditorContextValue) => ({
   snapToGrid: c.snapToGrid,
   toggleSnapToGrid: c.toggleSnapToGrid,
   openPanel: c.openPanel,
+  playActive: c.playActive,
+  playsScene: !!c.activeMap?.scene,
 })
 
 /** A bordered group of icon buttons (28px high, 24px buttons, 14px icons). */
@@ -274,8 +277,21 @@ function MapToolbar() {
         </ToolGroup>
       </div>
 
-      {/* Right: shortcuts */}
-      <div className="flex min-w-[160px] flex-1 items-center justify-end">
+      {/* Right: play, shortcuts */}
+      <div className="flex min-w-[160px] flex-1 items-center justify-end gap-1">
+        <IconButton
+          title={
+            ctx.playsScene
+              ? 'Play this scene in the game: on a blank stage with the player below it (a map scene on itself). Saves and syncs it first; the game runs with npm run dev'
+              : 'Play this map in the game: exports it first, then opens the game on it (the game runs with npm run dev)'
+          }
+          aria-label={ctx.playsScene ? 'Play scene' : 'Play map'}
+          disabled={!hasActiveMap}
+          onClick={() => ctx.playActive()}
+          data-testid="play"
+        >
+          <Play />
+        </IconButton>
         <IconButton title="Keyboard Shortcuts & Info" aria-label="Keyboard shortcuts" onClick={() => setInfoOpen(true)}>
           <Info />
         </IconButton>

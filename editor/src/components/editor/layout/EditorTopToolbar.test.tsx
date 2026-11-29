@@ -30,6 +30,16 @@ const base = (over: Record<string, any> = {}) => ({
 })
 
 describe('EditorTopToolbar', () => {
+  it('Play plays the open map, or the open scene', () => {
+    const playActive = vi.fn()
+    const { unmount } = renderWithEditor(<EditorTopToolbar />, base({ playActive }) as any)
+    fireEvent.click(screen.getByRole('button', { name: 'Play map' }))
+    expect(playActive).toHaveBeenCalledTimes(1)
+    unmount()
+    renderWithEditor(<EditorTopToolbar />, base({ playActive, activeMap: { name: 'demo/camp', fileName: 'demo/camp', width: 20, height: 15, scene: { id: 'demo/camp' } } }) as any)
+    expect(screen.getByRole('button', { name: 'Play scene' })).toBeEnabled()
+  })
+
   it('has no Collider tool: colliders are edited from the Properties panel only', () => {
     renderWithEditor(<EditorTopToolbar />, base() as any)
     expect(screen.queryByRole('button', { name: /Collider Tool/ })).toBeNull()
