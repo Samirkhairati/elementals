@@ -16,6 +16,7 @@ import type { EntityNode, SceneNode, SceneNodeType } from './sceneTree.ts'
 import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { expandTree, type SceneResolver } from './sceneInstance.ts'
+import { bakeCells } from './sceneCells.ts'
 
 /** Mirrors `LayerType` in editor/src/types/editor.ts (checked at compile time by the editor tests). */
 export const LAYER_TYPES = ['tile', 'collision', 'terrain', 'objects', 'encounters', 'image', 'folder'] as const
@@ -354,8 +355,12 @@ function validateShapeNode(node: Rec, label: string, errors: string[], warnings:
   if (node.points.length < minPoints(node.closed !== false)) warnings.push(`${label}: too few points to collide; it is dropped on export`)
 }
 
-/** The scenes' problems of a tree's instances (missing scene, cycle), when a scene list is given; a malformed tree is left to the node checks. */
-function instanceProblemsOf(nodes: SceneNode[], options: ValidateEditorMapOptions, errors: string[], warnings: string[]): SceneNode[] {
+/**
+ * The scenes' problems of a tree's instances (missing scene, cycle), when a scene list is given; a malformed tree is left to the
+ * node checks. The expanded tree comes back with the instances' offset cells (a scene's TileMap / StaticBody) baked into map cells
+ * of a `size` map, as the export writes them.
+ */
+function instanceProblemsOf(nodes: SceneNode[], options: ValidateEditorMapOptions, size: { width: number; height: number } | null, errors: string[], warnings: string[]): SceneNode[] {
   if (!options.scenes) return nodes
   try {
     const expanded = expandTree(nodes, options.scenes)
@@ -363,7 +368,7 @@ function instanceProblemsOf(nodes: SceneNode[], options: ValidateEditorMapOption
       if (p.code === 'scene-cycle') errors.push(`scene-cycle: ${p.message} (instance ${p.nodeId})`)
       else warnings.push(`missing-scene: ${p.message} (instance ${p.nodeId}); it is exported as an empty Node`)
     }
-    return expanded.nodes
+    return size ? bakeCells(expanded.nodes, size.width, size.height) : expanded.nodes
   } catch {
     return nodes
   }
@@ -495,7 +500,8 @@ export function validateEditorMap(data: unknown, options: ValidateEditorMapOptio
   if (Array.isArray(data.nodes)) {
     // A schema 6 tree is checked as the schema 7 tree it loads as (the editor and the exporter both type it first).
     const typed = typedNodes(data.nodes, typeof data.schemaVersion === 'number' ? data.schemaVersion : undefined)
-    validateNodes(instanceProblemsOf(typed, options, errors, warnings), cellCtx, options, errors, warnings)
+    const size = isPositiveInt(data.width) && isPositiveInt(data.height) ? { width: data.width, height: data.height } : null
+    validateNodes(instanceProblemsOf(typed, options, size, errors, warnings), cellCtx, options, errors, warnings)
   } else if (!Array.isArray(data.layers)) {
     errors.push('map.layers must be an array')
   } else {

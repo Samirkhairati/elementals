@@ -67,4 +67,17 @@ describe('validating instances', () => {
     const noScene = validateEditorMap(mapWith([{ ...instance, scene: '' }]), {})
     expect(noScene.errors.join('\n')).toContain('scene must be a scene id')
   })
+
+  it("checks a scene's offset cells as the map cells the instance paints (tiles in scenes)", () => {
+    const hut: SceneFile = {
+      schemaVersion: 12,
+      kind: 'node',
+      root: { id: 'hut', type: 'group', name: 'Hut', x: 0, y: 0, children: [{ id: 'roof', type: 'tile', name: 'Roof', cellAnchor: { x: 0, y: 0 }, data: { '-1,-1': { tilesetId: 'outside.png', x: 1, y: 0 }, '0,0': { tilesetId: 'outside.png', x: 2, y: 0 } }, children: [] }] } as any,
+    }
+    const onTile = (col: number, row: number): InstanceNode => ({ id: 'h1', type: 'instance', name: 'Hut', scene: 'huts/hut', x: col * 32 + 16, y: (row + 1) * 32 })
+    const checked = validateEditorMap(mapWith([onTile(2, 2)]), { scenes: (id) => (id === 'huts/hut' ? hut : undefined) })
+    expect(checked.errors).toEqual([])
+    // a cell that falls off the map is left out, as the export leaves it out
+    expect(validateEditorMap(mapWith([onTile(0, 0)]), { scenes: (id) => (id === 'huts/hut' ? hut : undefined) }).errors).toEqual([])
+  })
 })
