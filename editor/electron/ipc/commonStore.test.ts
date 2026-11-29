@@ -41,6 +41,15 @@ describe('store', () => {
     expect(() => deleteCommonEvent(dir, 'a')).toThrow(/does not exist/);
   });
 
+  it('keeps a function\'s parameters and return type', () => {
+    saveCommonEvent(dir, ev('add', { params: [{ name: 'a', type: 'number' }], returns: 'number' }));
+    saveCommonEvent(dir, ev('plain', { params: [], returns: '' }));
+    const [add, plain] = listCommonEvents(dir).events;
+    expect(add).toMatchObject({ params: [{ name: 'a', type: 'number' }], returns: 'number' });
+    expect(plain).not.toHaveProperty('params');
+    expect(plain).not.toHaveProperty('returns');
+  });
+
   it('refuses unsafe ids and reports broken files as warnings', () => {
     expect(() => saveCommonEvent(dir, ev('../evil'))).toThrow(/Invalid common event/);
     expect(() => deleteCommonEvent(dir, '../evil')).toThrow();
