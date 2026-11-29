@@ -1,4 +1,4 @@
-import { tileToAnchor, type Facing } from "@shared/engine/index.ts";
+import { isVarPosition, tileToAnchor, type Facing } from "@shared/engine/index.ts";
 import type { Ease, TweenOptions, MoveOutcome, NodeRef, Point, SignalSender, TileRef, TweenProps, VarsApi, ScriptVarValue } from "@shared/script/index.ts";
 import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
@@ -44,7 +44,8 @@ export interface NodeEnv {
   destroy(entity: Entity): void;
 }
 
-const type = (value: ScriptVarValue): "bool" | "number" | "text" => (typeof value === "boolean" ? "bool" : typeof value === "number" ? "number" : "text");
+export const scriptVarType = (value: ScriptVarValue): "bool" | "number" | "text" | "position" | "list" =>
+  Array.isArray(value) ? "list" : isVarPosition(value) ? "position" : typeof value === "boolean" ? "bool" : typeof value === "number" ? "number" : "text";
 
 /** A record that reads and writes through `get` / `set` like fields (`node.vars.opened = true`). */
 export function varsProxy(get: (name: string) => ScriptVarValue | undefined, set: (name: string, value: ScriptVarValue) => void): VarsApi {
@@ -52,7 +53,7 @@ export function varsProxy(get: (name: string) => ScriptVarValue | undefined, set
     get: (_t, key) => (typeof key === "string" ? get(key) : undefined),
     set: (_t, key, value) => {
       if (typeof key !== "string") return false;
-      if (typeof value === "boolean" || typeof value === "number" || typeof value === "string") set(key, value);
+      if (typeof value === "boolean" || typeof value === "number" || typeof value === "string" || isVarPosition(value) || Array.isArray(value)) set(key, value as ScriptVarValue);
       return true;
     },
     has: (_t, key) => typeof key === "string" && get(key) !== undefined,
@@ -63,7 +64,7 @@ export function varsProxy(get: (name: string) => ScriptVarValue | undefined, set
 export function nodeVars(runtime: EventRuntime, editorId: () => string): VarsApi {
   return varsProxy(
     (name) => runtime.flags.peekVar("node", runtime.mapId, editorId(), name),
-    (name, value) => void runtime.flags.setVar({ scope: "node", type: type(value), name }, runtime.mapId, editorId(), value),
+    (name, value) => void runtime.flags.setVar({ scope: "node", type: scriptVarType(value), name }, runtime.mapId, editorId(), value),
   );
 }
 

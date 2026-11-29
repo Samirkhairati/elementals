@@ -54,7 +54,7 @@ import type { AutoloadEntry } from "./data";
 import { scriptErrors, scriptLogs, type ScriptErrors, type ScriptLogs } from "./errors";
 import { scriptTimings, type ScriptTimings } from "./timings";
 import type { GamePack } from "@shared/script/packs.ts";
-import { NodeRefImpl, easing, varsProxy, type NodeEnv } from "./nodeRef";
+import { NodeRefImpl, easing, scriptVarType, varsProxy, type NodeEnv } from "./nodeRef";
 import type { ScriptRegistry } from "./registry";
 import { ScriptSystem } from "./ScriptSystem";
 
@@ -700,13 +700,14 @@ export class ScriptHost {
         else if (typeof value === "number") {
           if (f.hasStage(name)) return;
           f.setVariable(name, value);
-        } else if (f.hasStage(name)) f.setStage(name, value);
+        } else if (typeof value !== "string") return; // the game keeps no positions or lists
+        else if (f.hasStage(name)) f.setStage(name, value);
         else f.setVar({ scope: "game", type: "text", name }, runtime.mapId, "", value);
       },
     );
     const mapVars = varsProxy(
       (name) => runtime.flags.peekVar("map", runtime.mapId, "", name),
-      (name, value) => void runtime.flags.setVar({ scope: "map", type: typeof value === "boolean" ? "bool" : typeof value === "number" ? "number" : "text", name }, runtime.mapId, "", value),
+      (name, value) => void runtime.flags.setVar({ scope: "map", type: scriptVarType(value), name }, runtime.mapId, "", value),
     );
     const run: GameApi["run"] = async (type, params = {}, options: RunOptions = {}) => {
       if (!getCommandDef(type)) {

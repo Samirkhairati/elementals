@@ -22,7 +22,7 @@ import { EVENT_NODE_DEFS } from './eventNodes.ts';
 import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
 import { findScriptConditionDef } from '../script/registry.ts';
 import { SCRIPT_NODE_PREFIX } from '../script/graph.ts';
-import { VAR_TYPE_LABELS, coerceVarValue, normalizeVarRef, opsOfType, varRefLabel } from './variables.ts';
+import { VAR_TYPE_LABELS, coerceVarValue, normalizeVarRef, opsOfType, varRefLabel, varValueText } from './variables.ts';
 import { canBindField, isParamSource, paramSourceOf, paramSourcesSummary, varTypesForField } from './paramSources.ts';
 import type { VarType } from './variables.ts';
 
@@ -77,6 +77,8 @@ function describeVarValue(raw: unknown, value: unknown, ctx?: SummaryContext): s
   if (ref.type === 'number') return String(num(value));
   if (ref.type === 'stage') return ctx?.stageValueName?.(ref.name, str(value)) ?? (str(value) || '(none)');
   if (ref.type === 'node') return str(value) ? `"${ctx?.entityName?.(str(value)) ?? str(value)}"` : '(none)';
+  if (isParamSource(value)) return '(wired)';
+  if (ref.type === 'position' || ref.type === 'list') return Array.isArray(value) ? `[${varValueText(value)}]` : varValueText(value);
   return `"${str(value)}"`;
 }
 
@@ -85,7 +87,9 @@ function summarizeSetVar(p: Record<string, unknown>, ctx?: SummaryContext): stri
   const op = str(p.op, 'set');
   if (op === 'toggle') return `Toggle ${target}`;
   if (op === 'advance') return `${target} advances`;
-  const symbol: Record<string, string> = { set: '=', add: '+=', sub: '-=', mul: '*=', div: '/=', mod: '%=', append: '+=' };
+  if (op === 'clear') return `Clear ${target}`;
+  if (op === 'removeAt') return `Remove item ${isParamSource(p.index) ? '(wired)' : num(p.index)} of ${target}`;
+  const symbol: Record<string, string> = { set: '=', add: '+=', sub: '-=', mul: '*=', div: '/=', mod: '%=', append: '+=', push: '<<', removeValue: '-=' };
   const rhs = p.operand === 'var' ? describeVar(p.source, ctx) : p.operand === 'random' ? `random ${num(p.min)}..${num(p.max, 10)}` : describeVarValue(p.ref, p.value, ctx);
   return `${target} ${symbol[op] ?? '='} ${rhs}`;
 }
@@ -356,9 +360,10 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     icon: 'variable',
     params: [
       { key: 'ref', label: 'Variable', kind: 'varRef', required: true },
-      { key: 'op', label: 'Operation', kind: 'select', options: opts(['set', 'Set'], ['toggle', 'Toggle'], ['add', 'Add'], ['sub', 'Subtract'], ['mul', 'Multiply'], ['div', 'Divide'], ['mod', 'Modulo'], ['append', 'Append'], ['advance', 'Advance to the next value']) },
+      { key: 'op', label: 'Operation', kind: 'select', options: opts(['set', 'Set'], ['toggle', 'Toggle'], ['add', 'Add'], ['sub', 'Subtract'], ['mul', 'Multiply'], ['div', 'Divide'], ['mod', 'Modulo'], ['append', 'Append'], ['advance', 'Advance to the next value'], ['push', 'Add to the end'], ['removeAt', 'Remove the item at'], ['removeValue', 'Remove the value'], ['clear', 'Clear']) },
       { key: 'operand', label: 'From', kind: 'select', options: opts(['const', 'A value'], ['var', 'Another variable'], ['random', 'A random number']) },
       { key: 'value', label: 'Value', kind: 'varValue', refKey: 'ref', visibleWhen: { key: 'operand', in: ['const'] } },
+      { key: 'index', label: 'Index', kind: 'number', step: 1, min: 0, visibleWhen: { key: 'op', in: ['removeAt'] }, help: 'The place of the item in the list: 0 is the first.' },
       { key: 'source', label: 'Source variable', kind: 'varRef', required: true, visibleWhen: { key: 'operand', in: ['var'] } },
       { key: 'min', label: 'Minimum', kind: 'number', step: 1, visibleWhen: { key: 'operand', in: ['random'] } },
       { key: 'max', label: 'Maximum', kind: 'number', step: 1, visibleWhen: { key: 'operand', in: ['random'] } },

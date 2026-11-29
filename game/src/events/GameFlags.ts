@@ -1,4 +1,4 @@
-import { coerceVarValue, defaultVarValue, type GameDatabase, type SelfSwitchKey, type StageDef, type VarDecl, type VarRef, type VarValue } from "@shared/engine/index.ts";
+import { coerceVarValue, defaultVarValue, isVarPosition, sameVarValue, varItemOf, type GameDatabase, type SelfSwitchKey, type StageDef, type VarDecl, type VarRef, type VarValue } from "@shared/engine/index.ts";
 import { EventBus, Events } from "@/utils/EventBus";
 
 export type FlagChange =
@@ -257,7 +257,7 @@ export class GameFlags {
   }
 
   private store(map: Map<string, VarValue>, key: string, ref: VarRef, value: VarValue): boolean {
-    if (this.fit(ref, map.get(key) ?? this.initials.get(key)) === value) return true;
+    if (sameVarValue(this.fit(ref, map.get(key) ?? this.initials.get(key)), value)) return true;
     map.set(key, value);
     this.emit({ kind: "var", id: key, value });
     return true;
@@ -285,7 +285,7 @@ export class GameFlags {
     // A saved value the database no longer has keeps the stage's initial value.
     for (const [k, v] of Object.entries(snapshot?.stages ?? {})) if (typeof v === "string" && this.stageValueIndex(k, v) >= 0) this.stages.set(k, v);
     for (const [k, v] of Object.entries(snapshot?.selfSwitches ?? {})) if (typeof v === "boolean") this.selfSwitches.set(k, v);
-    const value = (v: unknown): v is VarValue => typeof v === "boolean" || typeof v === "string" || (typeof v === "number" && Number.isFinite(v));
+    const value = (v: unknown): v is VarValue => varItemOf(v) !== undefined || (Array.isArray(v) && v.every((i) => varItemOf(i) !== undefined)) || isVarPosition(v);
     for (const [k, v] of Object.entries(snapshot?.nodeVars ?? {})) if (value(v)) this.nodeVars.set(k, v);
     for (const [k, v] of Object.entries(snapshot?.mapVars ?? {})) if (value(v)) this.mapVars.set(k, v);
     for (const [k, v] of Object.entries(snapshot?.texts ?? {})) if (typeof v === "string") this.texts.set(k, v);

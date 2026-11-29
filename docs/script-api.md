@@ -68,12 +68,20 @@ A point in map pixels (an anchor: the bottom-centre of whatever stands on the ti
 | `x: number` |  |
 | `y: number` |  |
 
-### `ScriptVarValue`
+### `ScriptVarItem`
 
-What a variable holds.
+One value of a list variable.
 
 ```ts
-export type ScriptVarValue = boolean | number | string;
+export type ScriptVarItem = boolean | number | string | Point;
+```
+
+### `ScriptVarValue`
+
+What a variable holds: on / off, a number, text, a position (in tiles) or a list.
+
+```ts
+export type ScriptVarValue = ScriptVarItem | ScriptVarItem[];
 ```
 
 ### `VarsApi`

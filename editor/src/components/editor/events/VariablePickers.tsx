@@ -13,8 +13,13 @@ import {
   VAR_SCOPE_LABELS,
   VAR_TYPE_LABELS,
   defaultVarValue,
+  isVarPosition,
+  parseVarList,
   typesOfScope,
+  varValueText,
   type VarDecl,
+  type VarItem,
+  type VarPosition,
   type VarRef,
   type VarScope,
   type VarType,
@@ -128,6 +133,10 @@ export function VarValueInput({ varRef, value, onChange, label = 'Value' }: { va
           <StageValuePicker stageId={varRef?.name ?? ''} value={typeof v === 'string' ? v : ''} onChange={onChange} />
         </div>
       )
+    case 'position':
+      return <PositionValueInput label={label} value={v} onChange={onChange} />
+    case 'list':
+      return <ListValueInput label={label} value={v} onChange={onChange} />
     case 'node':
       return (
         <Select
@@ -145,4 +154,24 @@ export function VarValueInput({ varRef, value, onChange, label = 'Value' }: { va
         </div>
       )
   }
+}
+
+/** A position in tiles: column and row (fractions allowed). */
+export function PositionValueInput({ value, onChange, label, disabled }: { value: unknown; onChange: (v: VarPosition) => void; label: string; disabled?: boolean }) {
+  const p = isVarPosition(value) ? value : { x: 0, y: 0 }
+  return (
+    <span className="flex shrink-0 items-center gap-1">
+      <DraftNumber aria-label={`${label} column`} disabled={disabled} value={p.x} onCommit={(x) => onChange({ x, y: p.y })} className="w-14" />
+      <DraftNumber aria-label={`${label} row`} disabled={disabled} value={p.y} onCommit={(y) => onChange({ x: p.x, y })} className="w-14" />
+    </span>
+  )
+}
+
+/** A list typed as `1, 2, (3, 4), ruby` (numbers, true / false, positions, text). */
+export function ListValueInput({ value, onChange, label, disabled }: { value: unknown; onChange: (v: VarItem[]) => void; label: string; disabled?: boolean }) {
+  return (
+    <div className="min-w-[7rem] flex-1">
+      <DraftText aria-label={label} disabled={disabled} placeholder="e.g. 1, 2, (3, 4), ruby" value={Array.isArray(value) ? varValueText(value) : ''} onCommit={(t) => onChange(parseVarList(t))} />
+    </div>
+  )
 }

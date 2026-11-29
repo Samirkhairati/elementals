@@ -20,8 +20,11 @@ export interface Point {
   y: number;
 }
 
-/** What a variable holds. */
-export type ScriptVarValue = boolean | number | string;
+/** One value of a list variable. */
+export type ScriptVarItem = boolean | number | string | Point;
+
+/** What a variable holds: on / off, a number, text, a position (in tiles) or a list. */
+export type ScriptVarValue = ScriptVarItem | ScriptVarItem[];
 
 /** Variables of a node, the map or the game by name: read and write them like fields (`node.vars.opened = true`). */
 export type VarsApi = Record<string, ScriptVarValue | undefined>;
