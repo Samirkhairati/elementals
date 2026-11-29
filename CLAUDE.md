@@ -66,7 +66,7 @@ editor  --writes-->  project/maps/*.json (editor map format, tile index keyed)
 * Maps carry `schemaVersion` (current 12: a map is one tree of Godot-style `nodes`, only what draws or has a shape is a node (Movement / Sight / Event are the entity's own `components`, y-sort is a `ySort` field of a Node, schema 12), z relative to the parent Node's like Godot's `z_index`, see docs/maps.md; events stored as graphs started by **event nodes**, Areas detect and StaticBodies only block, node `groups` instead of the Tag). Old data is migrated on load by pure, idempotent functions in `shared/engine/migrate.ts`
   (editor on load, exporter on export, game defensively); nothing is written back until the author edits. Existing user data is never "fixed".
 * **Scripts, autoloads, resources**: `assets:sync` copies `project/scripts/**/*.ts` to `game/src/project-scripts/` (generated, like `game/public`; the game bundles
-  them with `import.meta.glob`; never edit them there), writes `project/scripts/tsconfig.json` once, copies `project/autoloads.json` to `data/autoloads.json` and
+  them with `import.meta.glob`; never edit them there), writes `project/scripts/tsconfig.json` once, copies `project/autoloads.json` to `data/autoloads.json` (plus the autoloads of the enabled **script packs**: folders with a `pack.ts`, `definePack`, state in `project/packs.json`, listed in `data/packs.json`, `game.pack(id)`) and
   `project/resources/<id>.json` (cleaned against the `defineResource` definitions that `node scripts/script-meta.mjs`, run in a child Node 24, reads from the
   scripts) to `data/resources/` + `data/resources.json`; `assets:check` reports drift for them too. `script-meta.mjs` prints `{ scripts: [{ id, meta | error }] }`
   for the editor and writes nothing.

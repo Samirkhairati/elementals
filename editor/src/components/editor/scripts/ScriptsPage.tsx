@@ -28,17 +28,20 @@ import {
   renameScriptFolder,
   saveScriptSource,
   setAutoload,
+  setPackEnabled,
+  setPackSetting,
   useScriptProject,
 } from '@/scripts/scriptProject'
 import { ScriptCodeEditor } from '@/scripts/ScriptCodeEditor'
 import { SCRIPT_TEMPLATES, scriptTemplate, templateFileId } from '../../../../../shared/script/templates'
 import { isScriptTestId } from '../../../../../shared/script'
+import { packIdOfScript, packScriptId } from '../../../../../shared/script/packs'
 import { Select } from '../ui/fields'
 import { DetailHeader, EmptyDetail } from '../database/parts'
 import { EdButton, InfoTip } from '../ui/controls'
 import { InlineConfirm } from '../ui/InlineConfirm'
 import { NameDialog } from './NameDialog'
-import { AutoloadSection, ErrorView, MetaView } from './ScriptMetaPanel'
+import { AutoloadSection, ErrorView, MetaView, PackSection } from './ScriptMetaPanel'
 import { ScriptTree, readOpenFolders, writeOpenFolders } from './ScriptTree'
 
 export interface ScriptsSearch {
@@ -81,9 +84,26 @@ export function ScriptsPage() {
   const files = useMemo(() => project.scripts.map((s) => ({ id: s.id, source: drafts[s.id] ?? s.source })), [project.scripts, drafts])
   const dirtyIds = useMemo(() => new Set(project.scripts.filter((s) => drafts[s.id] !== undefined && drafts[s.id] !== s.source).map((s) => s.id)), [project.scripts, drafts])
   const tree = useMemo(() => buildScriptTree(ids, project.folders, query), [ids, project.folders, query])
-  const autoloadSet = useMemo(() => new Set(project.autoloads.map((a) => a.script)), [project.autoloads])
+  // The packs: folders whose pack.ts declares one (definePack), with whether each is on.
+  const packs = useMemo(() => {
+    const out = new Map<string, boolean>()
+    for (const [id, i] of Object.entries(project.info)) {
+      const packId = packIdOfScript(id)
+      if (packId !== null && i.meta?.pack) out.set(packId, project.packs.packs[packId]?.enabled !== false)
+    }
+    return out
+  }, [project.info, project.packs])
+  const autoloadSet = useMemo(() => {
+    const set = new Set(project.autoloads.map((a) => a.script))
+    for (const [id, i] of Object.entries(project.info)) {
+      const packId = packIdOfScript(id)
+      if (packId !== null && i.meta?.pack && packs.get(packId)) for (const a of i.meta.pack.autoloads) set.add(packScriptId(packId, a.script))
+    }
+    return set
+  }, [project.autoloads, project.info, packs])
   const errorSet = useMemo(() => new Set(Object.entries(project.info).filter(([, i]) => i.error).map(([id]) => id)), [project.info])
   const info = current ? project.info[current.id] : undefined
+  const currentPack = current ? packIdOfScript(current.id) : null
 
   // A script picked from elsewhere (Open script on a node) shows its folders.
   useEffect(() => {
@@ -254,6 +274,7 @@ export function ScriptsPage() {
             open={open}
             forceOpen={!!query.trim()}
             autoloads={autoloadSet}
+            packs={packs}
             errors={errorSet}
             dirty={dirtyIds}
             onToggle={toggle}
@@ -320,10 +341,19 @@ export function ScriptsPage() {
                   </p>
                 ) : (
                   <>
-                    {info?.meta && <MetaView meta={info.meta} />}
+                    {currentPack !== null && info?.meta?.pack && (
+                      <PackSection
+                        packId={currentPack}
+                        meta={info.meta.pack}
+                        state={project.packs.packs[currentPack]}
+                        onEnable={(on) => void run(setPackEnabled(currentPack, on))}
+                        onSetting={(name, value) => void run(setPackSetting(currentPack, name, value))}
+                      />
+                    )}
+                    {info?.meta && !info.meta.pack && <MetaView meta={info.meta} />}
                     {!info && !project.metaError && <p className="ed-hint">{project.metaLoading ? 'Reading the script…' : 'Not read yet.'}</p>}
                     {dirty && info && <p className="ed-hint">Details are of the saved file.</p>}
-                    <AutoloadSection script={current.id} autoloads={project.autoloads} onSet={(on) => void run(setAutoload(current.id, on))} onRename={(name) => renameAutoload(current.id, name)} />
+                    {!info?.meta?.pack && <AutoloadSection script={current.id} autoloads={project.autoloads} onSet={(on) => void run(setAutoload(current.id, on))} onRename={(name) => renameAutoload(current.id, name)} />}
                   </>
                 )}
                 <div>

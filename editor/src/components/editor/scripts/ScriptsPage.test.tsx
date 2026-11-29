@@ -7,19 +7,36 @@ import { scriptTemplate } from '../../../../../shared/script/templates'
 
 const META = { script: true, props: [{ name: 'speed', kind: 'number', default: 2 }], signals: ['arrived'], methods: [{ name: 'goTo', params: ['floor'] }], commands: [], conditions: [], events: [], resources: [], processAlways: false }
 
+const PACK_META = {
+  script: false, props: [], signals: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false,
+  pack: { name: 'Weather', description: 'Rain and sun.', settings: [{ name: 'rainChance', kind: 'number', default: 0.2 }], autoloads: [{ name: 'sky', script: 'sky' }] },
+}
+
 interface Calls {
   saved: [string, string][]
+  packs?: unknown[]
   created: string[]
   createdSources?: string[]
   autoloads: unknown[]
 }
 
 function fakeApi(calls: Calls) {
-  let scripts = [{ id: 'demo/elevator', source: 'export default 1' }, { id: 'demo/elevator.test', source: "import { it } from 'elementals/testing'" }, { id: 'top', source: '' }]
+  let scripts = [
+    { id: 'demo/elevator', source: 'export default 1' },
+    { id: 'demo/elevator.test', source: "import { it } from 'elementals/testing'" },
+    { id: 'top', source: '' },
+    { id: 'weather/pack', source: 'export default definePack({})' },
+    { id: 'weather/sky', source: '' },
+  ]
   return {
     listScripts: async () => ({ success: true, scripts, folders: ['demo', 'empty'] }),
     getAutoloads: async () => ({ success: true, autoloads: null }),
-    getScriptMeta: async () => ({ success: true, scripts: [{ id: 'demo/elevator', meta: META }, { id: 'top', error: 'SyntaxError: bad' }] }),
+    getScriptMeta: async () => ({ success: true, scripts: [{ id: 'demo/elevator', meta: META }, { id: 'top', error: 'SyntaxError: bad' }, { id: 'weather/pack', meta: PACK_META }, { id: 'weather/sky', meta: META }] }),
+    getPacks: async () => ({ success: true, packs: { version: 1, packs: { weather: { enabled: true, settings: { rainChance: 0.5 } } } } }),
+    savePacks: async (p: unknown) => {
+      ;(calls.packs ??= []).push(p)
+      return { success: true, packs: p }
+    },
     getResources: async () => ({ success: true, resources: {}, warnings: [] }),
     saveScript: async (id: string, source: string) => {
       calls.saved.push([id, source])
@@ -133,6 +150,21 @@ describe('ScriptsPage', () => {
     expect(await screen.findByTestId('script-test-note')).toHaveTextContent('A test of the scripts')
     expect(screen.queryByTestId('script-meta')).toBeNull()
     expect(screen.queryByText('Not read yet.')).toBeNull()
+  })
+
+  it("a pack's pack.ts shows the pack: enabled, settings and autoloads, saved in packs.json; the folder says pack", async () => {
+    const calls = await setup('/scripts?id=weather/pack')
+    const section = await screen.findByTestId('pack-section')
+    expect(section).toHaveTextContent('Weather')
+    expect(section).toHaveTextContent('Rain and sun.')
+    expect(within(section).getByLabelText('Rain Chance')).toHaveValue('0.5')
+    expect(within(section).getByRole('list', { name: 'Pack autoloads' })).toHaveTextContent('weather/sky')
+    expect(screen.queryByRole('switch', { name: 'Autoload' })).toBeNull()
+    expect(screen.getByRole('treeitem', { name: 'weather' })).toHaveTextContent('pack')
+    fireEvent.click(within(section).getByRole('switch', { name: 'Pack enabled' }))
+    await vi.waitFor(() => expect(calls.packs?.at(-1)).toEqual({ version: 1, packs: { weather: { enabled: false, settings: { rainChance: 0.5 } } } }))
+    fireEvent.click(within(section).getByRole('button', { name: 'Reset Rain Chance to its default' }))
+    await vi.waitFor(() => expect(calls.packs?.at(-1)).toEqual({ version: 1, packs: { weather: { enabled: false, settings: {} } } }))
   })
 
   it('refuses a name a script has, in the dialog', async () => {

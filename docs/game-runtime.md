@@ -255,6 +255,17 @@ export default defineScript({
   of `elementals` and of files inside `project/scripts`. Problems print as `file:line:col  error CODE  message`. The editor's Scripts page uses
   Monaco (`editor/src/scripts/monaco/`: the TypeScript worker with every `shared/` source as an extra lib and every project script as a model,
   so the same errors are underlined while typing, with completion and hover); `#/scripts?id=<id>&line=<n>` opens a script at a line.
+* **Script packs** (D5, `shared/script/packs.ts`): a folder of `project/scripts` with a `pack.ts` whose default export is
+  `definePack({ name, description, settings, autoloads })` is a pack; the folder is its id (`stepcounter/pack.ts` = `stepcounter`).
+  `project/packs.json` (`{ version: 1, packs: { <id>: { enabled, settings } } }`, written by the Scripts page) says whether each is on
+  (default on) and holds its settings; the sync (`gamePacks`, the declarations read by `script-meta`) writes `data/packs.json` (every
+  pack, settings cleaned against its fields, autoloads as full ids) and appends the enabled packs' autoloads to `data/autoloads.json`
+  after the project's (`autoloadsWithPacks`: a taken name is left out with a warning). Scripts read a pack with
+  `game.pack<typeof Pack>('stepcounter')?.settings.goal` (typed through `import type Pack from './pack.ts'`; a copy, null for no such
+  pack). The editor's Scripts page marks the folder `pack` / `pack off`, and the pack.ts shows the pack (Enabled, its settings as
+  fields, its autoloads) instead of the script details; New script › **Script pack** makes `<name>/pack.ts`. `scriptTest` reads the
+  packs too (`packs: { id: { enabled, settings } }` changes them for a test). Demo: `project/scripts/stepcounter` (autoload `steps`
+  counts the player's steps and turns `steps_goal` on at the goal; `counter.test.ts`).
 * **Testing scripts** (D3): a project tests its own scripts in `project/scripts/**/*.test.ts`, run by `npm run scripts:test` (Vitest with
   `game/vitest.scripts.config.ts`; part of `npm run verify`; a project without tests passes). A test imports `describe`, `it`, `expect`
   and `scriptTest` from **`elementals/testing`**: the contract is `shared/script/testing.ts` (types and declared functions, what

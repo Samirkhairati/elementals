@@ -7,12 +7,14 @@ import { resolveInside } from './pathSafety.js';
 /**
  * Electron-free storage for scripts (docs/scenes-and-scripting-plan.md "Phase 4"): the TypeScript files
  * `project/scripts/**.ts` (the id of a script is its path without `.ts`, `demo/elevator`), the list of autoloads
- * `project/autoloads.json` and the records of script resource tables `project/resources/<id>.json`. What a script
+ * `project/autoloads.json`, the state of the script packs `project/packs.json` and the records of script resource tables
+ * `project/resources/<id>.json`. What a script
  * means (its metadata) is read by `scripts/script-meta.mjs` in a child Node; this only keeps the files inside the project.
  */
 
 export const SCRIPTS_DIR = 'scripts';
 export const AUTOLOADS_FILE = 'autoloads.json';
+export const PACKS_FILE = 'packs.json';
 export const RESOURCES_DIR = 'resources';
 const EXT = '.ts';
 
@@ -167,6 +169,40 @@ export function saveAutoloads(projectDir: string, autoloads: unknown): { autoloa
   fs.mkdirSync(projectDir, { recursive: true });
   atomicWriteJsonSync(resolveInside(projectDir, [AUTOLOADS_FILE]), autoloads);
   return { autoloads };
+}
+
+// ── script packs (shared/script/packs.ts: { version: 1, packs: { <id>: { enabled, settings } } }) ──
+
+/** What is wrong with a packs file (empty = it can be written). */
+export function validatePacks(file: unknown): string[] {
+  if (!isObject(file)) return ['packs must be a JSON object'];
+  if (!isObject(file.packs)) return ['packs must map pack ids to { enabled, settings }'];
+  const errors: string[] = [];
+  for (const [id, p] of Object.entries(file.packs)) {
+    if (!isValidScriptId(id)) errors.push(`"${id}" is not a pack id (a folder of project/scripts)`);
+    if (!isObject(p)) errors.push(`pack "${id}" must be an object`);
+    else {
+      if (p.enabled !== undefined && typeof p.enabled !== 'boolean') errors.push(`pack "${id}": enabled must be true or false`);
+      if (p.settings !== undefined && !isObject(p.settings)) errors.push(`pack "${id}": settings must be an object`);
+    }
+  }
+  return errors;
+}
+
+/** The stored packs file, or null when the project has none. */
+export function getPacks(projectDir: string): { packs: unknown | null } {
+  const file = resolveInside(projectDir, [PACKS_FILE]);
+  if (!pathExists(file)) return { packs: null };
+  const parsed: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return { packs: isObject(parsed) ? parsed : null };
+}
+
+export function savePacks(projectDir: string, packs: unknown): { packs: unknown } {
+  const errors = validatePacks(packs);
+  if (errors.length > 0) throw new Error(`Invalid packs: ${errors.join('; ')}`);
+  fs.mkdirSync(projectDir, { recursive: true });
+  atomicWriteJsonSync(resolveInside(projectDir, [PACKS_FILE]), packs);
+  return { packs };
 }
 
 // ── resources ──

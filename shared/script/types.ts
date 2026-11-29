@@ -302,6 +302,11 @@ export interface GameApi {
   /** The records of a resource table. */
   resources(id: string): readonly ResourceRecord[];
   autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) | null;
+  /**
+   * A script pack of the project (its folder: `'weather'`): name, whether it is enabled and its settings as the Scripts page set them
+   * (`game.pack<typeof WeatherPack>('weather').settings.rainChance` is typed); null when there is no such pack.
+   */
+  pack<D = unknown>(id: string): PackHandle<D extends PackDef<infer S> ? S : PropDefs> | null;
   /** What an enabled plugin gives scripts (`this.game.plugin('creatures').party()`); null while the plugin is off. */
   plugin<K extends keyof PluginScriptApis>(id: K): PluginScriptApis[K] | null;
   /**
@@ -512,6 +517,42 @@ export interface SignalMeta {
   data: Array<{ name: string; kind: SignalDataKind }>;
 }
 
+// ── script packs ────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A script pack (docs/game-runtime.md "Script packs"): a folder of scripts with a `pack.ts` whose default export is
+ * `definePack({...})`. The folder is the pack's id; the Scripts page shows it with an Enabled switch and its settings
+ * (stored in project/packs.json). While it is enabled its autoloads run.
+ */
+export interface PackDef<S extends PropDefs = PropDefs> {
+  readonly kind: 'pack';
+  readonly name: string;
+  readonly description?: string;
+  /** Settings of the pack: fields on the Scripts page, read as `game.pack(id).settings.<name>`. */
+  readonly settings?: S;
+  /** Scripts of the pack (ids relative to its folder: `'rain'` = `<pack>/rain`) that run as autoloads while it is enabled. */
+  readonly autoloads?: ReadonlyArray<{ readonly name: string; readonly script: string }>;
+}
+
+/** What `definePack` takes. */
+export type PackInput<S extends PropDefs = PropDefs> = Omit<PackDef<S>, 'kind'>;
+
+/** A pack as the game has it (`game.pack(id)`). */
+export interface PackHandle<S extends PropDefs = PropDefs> {
+  readonly id: string;
+  readonly name: string;
+  readonly enabled: boolean;
+  readonly settings: PropValues<S>;
+}
+
+/** A pack as the editor and the sync read it (`ScriptMeta.pack`; autoload scripts are full ids). */
+export interface PackMeta {
+  name: string;
+  description?: string;
+  settings: PropMeta[];
+  autoloads: Array<{ name: string; script: string }>;
+}
+
 export interface ScriptMeta {
   /** Whether the file's default export is a script (a file may only declare resources). */
   script: boolean;
@@ -530,6 +571,8 @@ export interface ScriptMeta {
   hooks?: string[];
   /** The node variables it declares (absent in older metadata). */
   vars?: ScriptVarMeta[];
+  /** The pack a `pack.ts` declares (its autoloads relative to the folder; the sync and the editor make them full ids). */
+  pack?: PackMeta;
 }
 
 /** A variable a script declares, as the editor lists it: a node variable's declaration with the field's info. */

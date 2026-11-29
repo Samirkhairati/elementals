@@ -17,7 +17,9 @@ import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { InputSystem } from "@/ecs/systems/InputSystem";
 import { EventBus, Events } from "@/utils/EventBus";
 import { heldKeys, keyName } from "@/input/keys";
-import { definitionsOf } from "@/scripting/registry";
+import { definitionsOf, scriptIdOfPath } from "@/scripting/registry";
+import { isPackDef, packMetadata, type PackMeta } from "@shared/script/index.ts";
+import { autoloadsWithPacks, cleanPacksFile, gamePacks, packIdOfScript } from "@shared/script/packs.ts";
 import { hydrateMapEntities } from "@/ecs/spawner";
 import { readAutoloads, readResourceRecords } from "@/scripting/data";
 import { makeEntityDef } from "./rig";
@@ -26,14 +28,21 @@ import { makeScriptRig, type ScriptRig } from "./scriptRig";
 // The project as it is on disk (tests are left out: they are not scripts).
 const projectModules = import.meta.glob(["../../../project/scripts/**/*.ts", "!../../../project/scripts/**/*.test.ts"], { eager: true });
 const autoloadFiles = import.meta.glob("../../../project/autoloads.json", { eager: true, import: "default" });
+const packFiles = import.meta.glob("../../../project/packs.json", { eager: true, import: "default" });
 const resourceFiles = import.meta.glob("../../../project/resources/*.json", { eager: true, import: "default" });
 
 const SCRIPTS_DIR = "/project/scripts/";
 
-/** The project's script and resource definitions (ids as the game gives them: the path below project/scripts). */
+/** The project's script, resource and pack definitions (ids as the game gives them: the path below project/scripts). */
 export function projectDefinitions(modules: Record<string, unknown> = projectModules) {
   const byGameId = Object.fromEntries(Object.entries(modules).map(([file, mod]) => [`project-scripts/${file.slice(file.indexOf(SCRIPTS_DIR) + SCRIPTS_DIR.length)}`, mod]));
-  return definitionsOf(byGameId);
+  const packs: Array<{ id: string; meta: PackMeta }> = [];
+  for (const [file, mod] of Object.entries(byGameId)) {
+    const id = packIdOfScript(scriptIdOfPath(file));
+    const def = (mod as { default?: unknown } | null)?.default;
+    if (id !== null && isPackDef(def)) packs.push({ id, meta: packMetadata(def) });
+  }
+  return { ...definitionsOf(byGameId), packs };
 }
 
 const FRAME_MS = 16;
@@ -60,7 +69,7 @@ function disposeRig(rig: ScriptRig): void {
 const varType = (v: unknown): "bool" | "number" | "text" => (typeof v === "boolean" ? "bool" : typeof v === "number" ? "number" : "text");
 
 export async function scriptTest(options: Testing.ScriptTestOptions = {}): Promise<Testing.ScriptTestWorld> {
-  const { scripts: projectScripts, resources: resourceDefs } = projectDefinitions();
+  const { scripts: projectScripts, resources: resourceDefs, packs: declaredPacks } = projectDefinitions();
   const scripts: Record<string, ScriptDef> = { ...Object.fromEntries(projectScripts), ...(options.scripts ?? {}) };
   const resources = new Map<string, ReturnType<typeof readResourceRecords>>();
   for (const [file, raw] of Object.entries(resourceFiles)) {
@@ -68,10 +77,16 @@ export async function scriptTest(options: Testing.ScriptTestOptions = {}): Promi
     const def = resourceDefs.get(id);
     resources.set(id, def ? (normalizeRecords(def as never, raw) as never) : readResourceRecords(raw));
   }
-  const autoloads = options.autoloads ?? readAutoloads(Object.values(autoloadFiles)[0] ?? null);
+  const stored = cleanPacksFile(Object.values(packFiles)[0] ?? null);
+  for (const [id, p] of Object.entries(options.packs ?? {})) {
+    const was = stored.packs[id] ?? { enabled: true, settings: {} };
+    stored.packs[id] = { enabled: p.enabled ?? was.enabled, settings: { ...was.settings, ...(p.settings ?? {}) } };
+  }
+  const packs = gamePacks(declaredPacks, stored);
+  const autoloads = options.autoloads ?? autoloadsWithPacks(readAutoloads(Object.values(autoloadFiles)[0] ?? null), packs).autoloads;
   const walls = new Set((options.walls ?? []).map((t) => `${t.col},${t.row}`));
   const terrain = options.terrain ?? {};
-  const rig = makeScriptRig({ scripts, autoloads, resources, manual: true, wall: (c, r) => walls.has(`${c},${r}`), terrain: (c, r) => terrain[`${c},${r}`] ?? "" });
+  const rig = makeScriptRig({ scripts, autoloads, packs, resources, manual: true, wall: (c, r) => walls.has(`${c},${r}`), terrain: (c, r) => terrain[`${c},${r}`] ?? "" });
   live.add(rig);
   // the action key and On Input reach the triggers (dispose detaches them)
   rig.triggers.attach();

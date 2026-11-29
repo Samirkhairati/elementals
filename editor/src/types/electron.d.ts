@@ -94,6 +94,8 @@ interface ElectronAPI {
   openScriptFile: ((id: string) => Promise<({ success: true }) | IpcFailure>) | undefined;
   getAutoloads: () => Promise<({ success: true; autoloads: unknown | null }) | IpcFailure>;
   saveAutoloads: (autoloads: unknown) => Promise<({ success: true; autoloads: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  getPacks: () => Promise<({ success: true; packs: unknown | null }) | IpcFailure>;
+  savePacks: (packs: unknown) => Promise<({ success: true; packs: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getResources: () => Promise<({ success: true; resources: Record<string, unknown>; warnings: { file: string; error: string }[] }) | IpcFailure>;
   saveResource: (id: string, file: unknown) => Promise<({ success: true; file: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   /** Every project/scenes/**.json: its id (the path without .json) and the raw file. */

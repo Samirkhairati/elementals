@@ -82,3 +82,30 @@ describe("script vars", () => {
     expect(rig.warnings.some((w) => w.includes('a method cannot be called "vars"'))).toBe(true);
   });
 });
+
+describe("game.pack (docs/scripting-v2-plan.md D5)", () => {
+  let packRig: ScriptRig | undefined;
+  afterEach(() => packRig?.dispose());
+
+  it("gives a pack's name, state and settings (a copy), null for an unknown pack", async () => {
+    let seen: unknown = undefined;
+    let changed: unknown = undefined;
+    const probe = defineScript({
+      ready() {
+        const pack = this.game.pack("weather");
+        seen = JSON.parse(JSON.stringify(pack));
+        if (pack) (pack.settings as Record<string, unknown>).rain = 99;
+        changed = this.game.pack("weather")?.settings.rain;
+        void this.game.pack("nope");
+      },
+    });
+    packRig = makeScriptRig({
+      scripts: { "t/probe": probe },
+      autoloads: [{ name: "probe", script: "t/probe" }],
+      packs: [{ id: "weather", name: "Weather", enabled: false, settings: { rain: 0.2 }, autoloads: [] }],
+    });
+    await packRig.frames(1);
+    expect(seen).toEqual({ id: "weather", name: "Weather", enabled: false, settings: { rain: 0.2 } });
+    expect(changed).toBe(0.2);
+  });
+});

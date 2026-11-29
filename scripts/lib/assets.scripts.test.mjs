@@ -187,6 +187,60 @@ describe('autoloads', () => {
   })
 })
 
+describe('script packs', () => {
+  const PACK = `import { definePack, prop } from 'elementals'
+export default definePack({
+  name: 'Weather',
+  settings: { rain: prop.number(0.2, { min: 0, max: 1 }) },
+  autoloads: [{ name: 'sky', script: 'sky' }, { name: 'clock', script: 'clock' }, { name: 'ghost', script: 'gone' }],
+})
+`
+
+  test('a folder with a pack.ts is a pack: data/packs.json has it with its settings, its autoloads follow the project\'s', () => {
+    const sb = sandbox()
+    sb.script('weather/pack.ts', PACK)
+    sb.script('weather/sky.ts')
+    sb.script('weather/clock.ts')
+    sb.script('autoload/clock.ts')
+    writeJson(path.join(sb.projectDir, 'autoloads.json'), { autoloads: [{ name: 'clock', script: 'autoload/clock' }] })
+    writeJson(path.join(sb.projectDir, 'packs.json'), { version: 1, packs: { weather: { enabled: true, settings: { rain: 7, junk: 1 } } } })
+    const result = sb.sync()
+    assert.equal(result.ok, true)
+    assert.deepEqual(sb.json('data/packs.json'), {
+      version: 1,
+      packs: [{ id: 'weather', name: 'Weather', enabled: true, settings: { rain: 1 }, autoloads: [{ name: 'sky', script: 'weather/sky' }, { name: 'clock', script: 'weather/clock' }, { name: 'ghost', script: 'weather/gone' }] }],
+    })
+    assert.deepEqual(sb.json('data/autoloads.json').autoloads, [
+      { name: 'clock', script: 'autoload/clock' },
+      { name: 'sky', script: 'weather/sky' },
+      { name: 'ghost', script: 'weather/gone' },
+    ])
+    const warnings = result.plan.warnings.join('\n')
+    assert.match(warnings, /pack "weather": the autoload name "clock" is taken/)
+    assert.match(warnings, /pack "weather": autoload "ghost": there is no script "weather\/gone"/)
+    // the pack.ts goes to the game like any script
+    assert.ok(sb.exists('game/src/project-scripts/weather/pack.ts'))
+
+    // switched off: listed as off, its autoloads do not run
+    writeJson(path.join(sb.projectDir, 'packs.json'), { version: 1, packs: { weather: { enabled: false } } })
+    sb.sync()
+    assert.equal(sb.json('data/packs.json').packs[0].enabled, false)
+    assert.deepEqual(sb.json('data/packs.json').packs[0].settings, { rain: 0.2 })
+    assert.deepEqual(sb.json('data/autoloads.json').autoloads, [{ name: 'clock', script: 'autoload/clock' }])
+  })
+
+  test('no packs: an empty list; a pack.ts that is no definePack is warned about; a broken packs.json is an error', () => {
+    const sb = sandbox()
+    sb.script('a.ts')
+    sb.sync()
+    assert.deepEqual(sb.json('data/packs.json'), { version: 1, packs: [] })
+    sb.script('odd/pack.ts')
+    assert.match(sb.sync().plan.warnings.join('\n'), /scripts\/odd\/pack\.ts: a pack\.ts whose default export is not definePack/)
+    fs.writeFileSync(path.join(sb.projectDir, 'packs.json'), '{ nope')
+    assert.match(planSync({ projectDir: sb.projectDir, publicDir: sb.publicDir }).errors.join('\n'), /packs\.json: not valid JSON/)
+  })
+})
+
 describe('resources', () => {
   const records = (extra = {}) => ({ version: 1, records: [{ id: 'sword', name: 'Sword', price: 30, junk: true, ...extra }, { id: 'potion' }, { name: 'no id' }, { id: 'sword', name: 'twice' }] })
 

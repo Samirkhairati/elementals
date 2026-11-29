@@ -17,13 +17,20 @@ Declares a script: `export default defineScript({ props, signals, state, enterTr
 commands, conditions, events })`. Inside the lifecycle functions, `methods`, `commands` and `conditions`, `this` is
 the instance (`this.node`, `this.props`, `this.state`, `this.game`, and the methods).
 
+### `definePack`
+
+```ts
+export function definePack<S extends PropDefs = Record<string, never>>(def: PackInput<S>): PackDef<S>
+```
+
+Declares a script pack: the default export of a folder's `pack.ts` (`project/scripts/weather/pack.ts` is the pack `weather`).
+Its settings are fields on the Scripts page (`game.pack('weather').settings`), its autoloads run while it is enabled.
+
 ### `defineResource`
 
 ```ts
 export function defineResource(def: ResourceInput): ResourceDef
 ```
-
-Declares a resource table (see `ResourceDef`): a collection with a schema, edited like a Database table.
 
 ### `prop`
 
@@ -344,6 +351,7 @@ How `game.run` runs a command.
 | `findPath(node: NodeRef, to: TileRef): Facing[] \| null` | The steps a node would walk to a tile, around what is in the way (null: it cannot get there). |
 | `resources(id: string): readonly ResourceRecord[]` | The records of a resource table. |
 | `autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) \| null` |  |
+| `pack<D = unknown>(id: string): PackHandle<D extends PackDef<infer S> ? S : PropDefs> \| null` | A script pack of the project (its folder: `'weather'`): name, whether it is enabled and its settings as the Scripts page set them (`game.pack<typeof WeatherPack>('weather').settings.rainChance` is typed); null when there is no such pack. |
 | `plugin<K extends keyof PluginScriptApis>(id: K): PluginScriptApis[K] \| null` | What an enabled plugin gives scripts (`this.game.plugin('creatures').party()`); null while the plugin is off. |
 | `run(type: string, params?: Record<string, unknown>, options?: RunOptions): Promise<boolean>` | Runs a command of the event catalog (core, an enabled plugin's, a script's: `'showText'`, `'creatures.giveCreature'`) with its params (missing ones take the command's defaults) and resolves when it is done: true when it completed, false when the command is unknown, was cancelled (the script ended) or failed. |
 | `terrainAt(col: number, row: number): string` | The kind of ground of a tile (the map's Terrain kinds, '' = none). |
@@ -552,6 +560,52 @@ export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?
 | `name: string` |  |
 | `data: Array<{ name: string; kind: SignalDataKind }>` | What it carries: names and kinds (empty: nothing). |
 
+## Script packs
+
+### `PackDef<S extends PropDefs = PropDefs>`
+
+A script pack (docs/game-runtime.md "Script packs"): a folder of scripts with a `pack.ts` whose default export is
+`definePack({...})`. The folder is the pack's id; the Scripts page shows it with an Enabled switch and its settings
+(stored in project/packs.json). While it is enabled its autoloads run.
+
+| Member | |
+|---|---|
+| `readonly kind: 'pack'` |  |
+| `readonly name: string` |  |
+| `readonly description?: string` |  |
+| `readonly settings?: S` | Settings of the pack: fields on the Scripts page, read as `game.pack(id).settings.<name>`. |
+| `readonly autoloads?: ReadonlyArray<{ readonly name: string; readonly script: string }>` | Scripts of the pack (ids relative to its folder: `'rain'` = `<pack>/rain`) that run as autoloads while it is enabled. |
+
+### `PackInput<S extends PropDefs = PropDefs>`
+
+What `definePack` takes.
+
+```ts
+export type PackInput<S extends PropDefs = PropDefs> = Omit<PackDef<S>, 'kind'>;
+```
+
+### `PackHandle<S extends PropDefs = PropDefs>`
+
+A pack as the game has it (`game.pack(id)`).
+
+| Member | |
+|---|---|
+| `readonly id: string` |  |
+| `readonly name: string` |  |
+| `readonly enabled: boolean` |  |
+| `readonly settings: PropValues<S>` |  |
+
+### `PackMeta`
+
+A pack as the editor and the sync read it (`ScriptMeta.pack`; autoload scripts are full ids).
+
+| Member | |
+|---|---|
+| `name: string` |  |
+| `description?: string` |  |
+| `settings: PropMeta[]` |  |
+| `autoloads: Array<{ name: string; script: string }>` |  |
+
 ### `ScriptMeta`
 
 | Member | |
@@ -568,6 +622,7 @@ export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?
 | `processAlways: boolean` |  |
 | `hooks?: string[]` | The plugin hooks it implements (absent in metadata written before scripts had hooks). |
 | `vars?: ScriptVarMeta[]` | The node variables it declares (absent in older metadata). |
+| `pack?: PackMeta` | The pack a `pack.ts` declares (its autoloads relative to the folder; the sync and the editor make them full ids). |
 
 ### `ScriptVarMeta`
 
@@ -672,7 +727,8 @@ A node of a test world.
 | `nodes?: TestNode[]` | The nodes of the world. |
 | `player?: TileRef \| false` | The tile the player stands on, or false for a world without one (default: column 0, row 0). |
 | `scripts?: Record<string, ScriptDef>` | Scripts by id, beside the project's (one with a project script's id replaces it). |
-| `autoloads?: Array<{ name: string; script: string }>` | The autoloads (default: the project's, project/autoloads.json); [] for none. |
+| `autoloads?: Array<{ name: string; script: string }>` | The autoloads (default: the project's, project/autoloads.json, then the enabled packs'); [] for none. |
+| `packs?: Record<string, { enabled?: boolean; settings?: Record<string, unknown> }>` | Script packs by id: on or off, settings (over what project/packs.json stores; `game.pack(id)`). |
 | `walls?: TileRef[]` | Tiles that block, like the map's collision. |
 | `terrain?: Record<string, string>` | The kind of ground of tiles, by `'col,row'`: `{ '3,4': 'water' }`. |
 | `switches?: Record<string, boolean>` | Game switches and variables set before the scripts start. |

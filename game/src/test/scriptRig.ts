@@ -16,6 +16,7 @@ import { ScriptRegistry } from "@/scripting/registry";
 import { ScriptErrors, ScriptLogs } from "@/scripting/errors";
 import { ScriptTimings } from "@/scripting/timings";
 import type { AutoloadEntry } from "@/scripting/data";
+import type { GamePack } from "@shared/script/packs.ts";
 import { INSTALLED_PLUGINS, buildPluginBundle } from "@shared/plugins/index.ts";
 import { PluginHost } from "@/plugins/PluginHost";
 import { GAME_PLUGINS } from "@/plugins/installed";
@@ -24,6 +25,8 @@ export interface ScriptRigOptions {
   /** Scripts by id. */
   scripts?: Record<string, ScriptDef>;
   autoloads?: AutoloadEntry[];
+  /** The script packs (`game.pack(id)`). */
+  packs?: GamePack[];
   resources?: Map<string, readonly ResourceRecord[]>;
   /** Tiles the map's collision blocks. */
   wall?: (col: number, row: number) => boolean;
@@ -87,6 +90,7 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
     terrainAt: terrain,
     resources: options.resources,
     autoloads: options.autoloads,
+    packs: options.packs,
     errors,
     logs,
     timings: options.timings ?? new ScriptTimings(),

@@ -160,7 +160,7 @@ export default defineScript({
 describe('the New script templates', () => {
   test('every template passes the check', async () => {
     const { SCRIPT_TEMPLATES } = await import('../../shared/script/templates.ts')
-    const files = Object.fromEntries(SCRIPT_TEMPLATES.map((t) => [`templates/${t.id}${t.test ? '.test' : ''}.ts`, t.source]))
+    const files = Object.fromEntries(SCRIPT_TEMPLATES.map((t) => [`templates/${t.id}${t.test ? '.test' : t.pack ? '/pack' : ''}.ts`, t.source]))
     const { root, dir } = scriptsDir(files)
     const { problems } = checkScripts(dir, { ts, baseDir: root })
     assert.deepEqual(problems, [], formatProblems(problems))

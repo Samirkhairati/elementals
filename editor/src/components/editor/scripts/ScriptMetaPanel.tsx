@@ -2,11 +2,13 @@
 // methods, graph nodes and resource tables, or the error that stops it from loading; plus the Autoload switch with its name.
 
 import { useState } from 'react'
-import { TriangleAlert } from 'lucide-react'
-import type { ScriptMeta } from '../../../../../shared/script'
+import { RotateCcw, TriangleAlert } from 'lucide-react'
+import type { PackMeta, PropMeta, ScriptMeta } from '../../../../../shared/script'
+import { packSettings, type PackState } from '../../../../../shared/script/packs'
 import { autoloadNameProblem, type AutoloadEntry } from '@/lib/scriptEdit'
-import { Badge, InfoTip, Toggle } from '../ui/controls'
+import { Badge, Field, IconButton, InfoTip, TextField, Toggle } from '../ui/controls'
 import { DetailSection } from '../database/parts'
+import { PropControl, prettyName } from '../inspector/ScriptPropControl'
 
 function Row({ name, sub, title }: { name: string; sub?: string; title?: string }) {
   return (
@@ -115,5 +117,68 @@ export function ErrorView({ error }: { error: string }) {
       <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />
       <span className="whitespace-pre-wrap break-words">{error}</span>
     </div>
+  )
+}
+
+/** A setting's field on the Scripts page: like a Script property's, but a node or group is typed as a name (there is no map here). */
+function SettingControl({ def, value, onChange, id }: { def: PropMeta; value: unknown; onChange: (v: unknown) => void; id: string }) {
+  if (def.kind === 'node' || def.kind === 'group') return <TextField id={id} aria-label={def.label ?? prettyName(def.name)} value={typeof value === 'string' ? value : ''} onCommit={onChange} />
+  return <PropControl id={id} def={def} value={value} onChange={onChange} />
+}
+
+/** A script pack (its folder's pack.ts): Enabled, its settings and the autoloads it runs (stored in project/packs.json). */
+export function PackSection({ packId, meta, state, onEnable, onSetting }: {
+  packId: string
+  meta: PackMeta
+  state: PackState | undefined
+  onEnable: (on: boolean) => void
+  onSetting: (name: string, value: unknown) => void
+}) {
+  const enabled = state?.enabled !== false
+  const stored = state?.settings ?? {}
+  const values = packSettings(meta.settings, stored)
+  return (
+    <DetailSection
+      title="Script pack"
+      actions={
+        <InfoTip>
+          A folder of scripts with a pack.ts (definePack). Scripts read its settings with game.pack(&apos;{packId}&apos;).settings; its autoloads run while it is
+          enabled. Saved in project/packs.json.
+        </InfoTip>
+      }
+    >
+      <div className="flex flex-col gap-2" data-testid="pack-section">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <span className="truncate font-medium">{meta.name || packId}</span>
+          <code className="ed-mono text-[11px] text-muted-foreground">{packId}</code>
+        </div>
+        {meta.description && <p className="text-ed-label text-muted-foreground">{meta.description}</p>}
+        <div className="flex items-center gap-2">
+          <Toggle aria-label="Pack enabled" checked={enabled} onChange={onEnable} />
+          <span className="text-ed-label">{enabled ? 'Enabled' : 'Off'}</span>
+        </div>
+        {meta.settings.map((def) => {
+          const id = `pack-${packId}-${def.name}`
+          const label = def.label ?? prettyName(def.name)
+          return (
+            <Field key={def.name} label={label} info={def.info} htmlFor={id}>
+              {Object.hasOwn(stored, def.name) && (
+                <IconButton title={`Reset ${label} to its default`} onClick={() => onSetting(def.name, undefined)}>
+                  <RotateCcw />
+                </IconButton>
+              )}
+              <SettingControl id={id} def={def} value={values[def.name]} onChange={(v) => onSetting(def.name, v)} />
+            </Field>
+          )
+        })}
+        {meta.autoloads.length > 0 && (
+          <ul className="flex flex-col gap-0.5" aria-label="Pack autoloads">
+            {meta.autoloads.map((a) => (
+              <Row key={a.name} name={a.name} sub={`${packId}/${a.script.replace(/^\.\//, '')}${enabled ? '' : ' (off)'}`} title="An autoload of the pack: runs while the pack is enabled" />
+            ))}
+          </ul>
+        )}
+      </div>
+    </DetailSection>
   )
 }

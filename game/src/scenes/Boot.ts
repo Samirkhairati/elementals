@@ -21,6 +21,8 @@ export class Boot extends Scene {
     this.load.json(MANIFEST_KEYS.plugins, MANIFEST_URLS.plugins);
     // The scripts that live for the whole game, and which resource tables there are (their records load in the Preloader)
     this.load.json(MANIFEST_KEYS.autoloads, MANIFEST_URLS.autoloads);
+    // The script packs with their settings (their autoloads are in the autoloads already)
+    this.load.json(MANIFEST_KEYS.packs, MANIFEST_URLS.packs);
     this.load.json(MANIFEST_KEYS.resources, MANIFEST_URLS.resources);
     // The scenes the game can spawn (each one's entities load in the Preloader)
     this.load.json(MANIFEST_KEYS.scenes, MANIFEST_URLS.scenes);

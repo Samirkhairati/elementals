@@ -53,6 +53,7 @@ import { jsonClone, slotName, type ScriptsSave } from "@/core/saveGame";
 import type { AutoloadEntry } from "./data";
 import { scriptErrors, scriptLogs, type ScriptErrors, type ScriptLogs } from "./errors";
 import { scriptTimings, type ScriptTimings } from "./timings";
+import type { GamePack } from "@shared/script/packs.ts";
 import { NodeRefImpl, easing, varsProxy, type NodeEnv } from "./nodeRef";
 import type { ScriptRegistry } from "./registry";
 import { ScriptSystem } from "./ScriptSystem";
@@ -69,6 +70,8 @@ export interface ScriptHostOptions {
   resources?: ReadonlyMap<string, readonly ResourceRecord[]>;
   /** Scripts that live for the whole game with no node. */
   autoloads?: readonly AutoloadEntry[];
+  /** The project's script packs with their settings (`game.pack(id)`; their autoloads are in `autoloads`). */
+  packs?: readonly GamePack[];
   /** Where script errors are collected (default: the game's list, shown by the debug HUD). */
   errors?: ScriptErrors;
   /** Where `game.log` writes (default: the game's one script log). */
@@ -150,6 +153,7 @@ export class ScriptHost {
   private readonly terrainAt: (col: number, row: number) => string;
   private readonly resources: ReadonlyMap<string, readonly ResourceRecord[]>;
   private readonly autoloadEntries: readonly AutoloadEntry[];
+  private readonly packs: ReadonlyMap<string, GamePack>;
   private readonly warnFn: (message: string) => void;
   private readonly pausedFn: () => boolean;
   private readonly hostController = new AbortController();
@@ -177,6 +181,7 @@ export class ScriptHost {
     this.terrainAt = options.terrainAt ?? (() => "");
     this.resources = options.resources ?? new Map();
     this.autoloadEntries = options.autoloads ?? [];
+    this.packs = new Map((options.packs ?? []).map((p) => [p.id, p]));
     this.errors = options.errors ?? scriptErrors;
     this.logs = options.logs ?? scriptLogs;
     this.timings = options.timings ?? scriptTimings;
@@ -794,6 +799,11 @@ export class ScriptHost {
       },
       resources: (id) => this.resources.get(id) ?? [],
       autoload: ((name: string) => this.autoload(name)) as GameApi["autoload"],
+      pack: ((id: string) => {
+        const p = this.packs.get(String(id));
+        // a copy each time: a script cannot change the settings for the others
+        return p ? { id: p.id, name: p.name, enabled: p.enabled, settings: { ...p.settings } } : null;
+      }) as GameApi["pack"],
       plugin: ((id: string) => this.plugins?.scriptApi(id) ?? null) as GameApi["plugin"],
       run,
       terrainAt: (col, row) => this.terrainAt(col, row),

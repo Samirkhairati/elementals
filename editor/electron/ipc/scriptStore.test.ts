@@ -8,6 +8,9 @@ import {
   deleteScriptFolder,
   getAutoloads,
   isValidScriptId,
+  getPacks,
+  savePacks,
+  validatePacks,
   listResources,
   listScripts,
   renameScript,
@@ -55,6 +58,21 @@ describe('scriptStore scripts', () => {
     expect(() => scriptPath(dir, 'lab/top')).toThrow(/does not exist/);
     deleteScriptFolder(dir, 'lab');
     expect(listScripts(dir).scripts).toEqual([]);
+  });
+
+  it('packs.json: saved when valid, refused otherwise, null when missing', () => {
+    const dir = tmp();
+    expect(getPacks(dir)).toEqual({ packs: null });
+    const file = { version: 1, packs: { weather: { enabled: false, settings: { rain: 1 } } } };
+    savePacks(dir, file);
+    expect(getPacks(dir)).toEqual({ packs: file });
+    expect(validatePacks({ packs: { '../x': {}, a: { enabled: 'yes' }, b: { settings: [] }, c: 3 } })).toEqual([
+      '"../x" is not a pack id (a folder of project/scripts)',
+      'pack "a": enabled must be true or false',
+      'pack "b": settings must be an object',
+      'pack "c" must be an object',
+    ]);
+    expect(() => savePacks(dir, { packs: 3 })).toThrow(/Invalid packs/);
   });
 
   it('a test of the scripts (<name>.test.ts) is listed and saved like a script', () => {

@@ -74,6 +74,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openScriptFile: (id: string) => ipcRenderer.invoke('open-script-file', id),
   getAutoloads: () => ipcRenderer.invoke('get-autoloads'),
   saveAutoloads: (autoloads: unknown) => ipcRenderer.invoke('save-autoloads', autoloads),
+  getPacks: () => ipcRenderer.invoke('get-packs'),
+  savePacks: (packs: unknown) => ipcRenderer.invoke('save-packs', packs),
   getResources: () => ipcRenderer.invoke('get-resources'),
   saveResource: (id: string, file: unknown) => ipcRenderer.invoke('save-resource', id, file),
   listScenes: () => ipcRenderer.invoke('list-scenes'),

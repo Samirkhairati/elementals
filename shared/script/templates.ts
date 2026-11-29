@@ -9,6 +9,8 @@ export interface ScriptTemplate {
   source: string;
   /** A test of the scripts: the file is saved as `<name>.test.ts`. */
   test?: boolean;
+  /** A script pack: the name is the pack's folder, the file is its `pack.ts`. */
+  pack?: boolean;
 }
 
 const BASIC = `// A script runs on a node (Properties > Add component > Script) or, listed as an autoload, for the whole game.
@@ -267,6 +269,24 @@ describe('counter', () => {
 })
 `;
 
+const PACK = `// A script pack: this folder's scripts as one piece. The Scripts page shows it with an Enabled switch and its settings (saved
+// in project/packs.json); while it is enabled its autoloads run. Scripts read the settings with
+// this.game.pack<typeof Pack>('<folder>')?.settings (import type Pack from './pack.ts' types them).
+import { definePack, prop } from 'elementals'
+
+export default definePack({
+  name: 'My pack',
+  description: 'What the pack adds to the game.',
+  settings: {
+    level: prop.number(1, { info: 'An example setting.', min: 0, step: 1 }),
+    greeting: prop.text('Hello', { info: 'Another one.' }),
+  },
+  // Scripts of this folder that run for the whole game while the pack is on (ids relative to the folder):
+  // autoloads: [{ name: 'myPack', script: 'main' }],
+  autoloads: [],
+})
+`;
+
 export const SCRIPT_TEMPLATES: readonly ScriptTemplate[] = [
   { id: 'basic', label: 'Basic script', description: 'A property, a node variable, a signal, ready, process and a method.', source: BASIC },
   { id: 'npc', label: 'NPC behaviour', description: 'Paces back and forth and talks when spoken to.', source: NPC },
@@ -275,11 +295,13 @@ export const SCRIPT_TEMPLATES: readonly ScriptTemplate[] = [
   { id: 'commands', label: 'Command pack', description: 'Actions, a condition and an event node for the event editor.', source: COMMANDS },
   { id: 'hooks', label: 'Plugin hooks', description: 'Answers the Creatures plugin\'s hooks and reads its party.', source: HOOKS },
   { id: 'module', label: 'Helper module', description: 'Functions other scripts import; not a script itself.', source: MODULE },
+  { id: 'pack', label: 'Script pack', description: 'A folder of scripts with settings and autoloads, switched on and off as one; saved as <name>/pack.ts.', source: PACK, pack: true },
   { id: 'test', label: 'Script test', description: 'Tests scripts in a small world (npm run scripts:test); saved as <name>.test.ts.', source: TEST, test: true },
 ];
 
-/** The id a new file of `template` gets for the typed `id` (a test's ends in `.test`). */
+/** The id a new file of `template` gets for the typed `id` (a test's ends in `.test`, a pack is the folder's `pack`). */
 export function templateFileId(template: ScriptTemplate, id: string): string {
+  if (template.pack) return id.endsWith('/pack') ? id : `${id}/pack`;
   return template.test && !id.endsWith('.test') ? `${id}.test` : id;
 }
 

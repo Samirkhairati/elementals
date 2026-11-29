@@ -21,7 +21,7 @@ export const PLUGIN_API_FILES = [
 ]
 
 /** The SDK functions a script calls (the rest of sdk.ts is for the editor and the game). */
-const AUTHOR_FUNCTIONS = ['defineScript', 'defineResource', 'prop']
+const AUTHOR_FUNCTIONS = ['defineScript', 'defineResource', 'definePack', 'prop']
 
 const oneLine = (s) => s.replace(/\s+/g, ' ').trim()
 

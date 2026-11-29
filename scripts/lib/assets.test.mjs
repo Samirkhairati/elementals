@@ -261,6 +261,7 @@ describe('sync', () => {
         'data/common.json',
         'data/database.json',
         'data/looks.json',
+        'data/packs.json',
         'data/plugins.json',
         'data/resources.json',
         'data/scenes.json',

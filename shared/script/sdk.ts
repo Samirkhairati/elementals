@@ -7,6 +7,9 @@ import type {
   GraphNodeMeta,
   ScriptMethodDef,
   MethodMeta,
+  PackDef,
+  PackInput,
+  PackMeta,
   PropDef,
   PropDefs,
   PropMeta,
@@ -54,6 +57,14 @@ export function scriptVarDecls(def: ScriptDef): ScriptVarMeta[] {
 }
 
 /** Declares a resource table (see `ResourceDef`): a collection with a schema, edited like a Database table. */
+/**
+ * Declares a script pack: the default export of a folder's `pack.ts` (`project/scripts/weather/pack.ts` is the pack `weather`).
+ * Its settings are fields on the Scripts page (`game.pack('weather').settings`), its autoloads run while it is enabled.
+ */
+export function definePack<S extends PropDefs = Record<string, never>>(def: PackInput<S>): PackDef<S> {
+  return { ...def, kind: 'pack' };
+}
+
 export function defineResource(def: ResourceInput): ResourceDef {
   return { ...def, defaults: def.defaults ?? {}, kind: 'resource' };
 }
@@ -164,6 +175,7 @@ const propMeta = (name: string, def: PropDef): PropMeta => ({
 });
 
 export const isScriptDef = (v: unknown): v is ScriptDef => isObject(v) && v.kind === 'script';
+export const isPackDef = (v: unknown): v is PackDef => isObject(v) && v.kind === 'pack';
 /** A test of the scripts (`demo/door.test` = `project/scripts/demo/door.test.ts`, `npm run scripts:test`): not a script. */
 export const isScriptTestId = (id: string): boolean => id.endsWith('.test');
 export const isResourceDef = (v: unknown): v is ResourceDef => isObject(v) && v.kind === 'resource';
@@ -284,11 +296,22 @@ export function scriptMetadata(def: ScriptDef): ScriptMeta {
   };
 }
 
+/** A pack's description: its settings as fields, its autoloads as written (relative to the pack's folder). */
+export function packMetadata(def: PackDef): PackMeta {
+  return {
+    name: def.name,
+    ...(def.description ? { description: def.description } : {}),
+    settings: Object.entries(def.settings ?? {}).map(([name, p]) => propMeta(name, p)),
+    autoloads: (def.autoloads ?? []).filter((a) => isObject(a) && typeof a.name === 'string' && typeof a.script === 'string').map((a) => ({ name: a.name, script: a.script })),
+  };
+}
+
 /** The description of a whole script file: its default script (if it is one) and every resource it declares or exports. */
 export function moduleMetadata(mod: Record<string, unknown>): ScriptMeta {
   const base: ScriptMeta = isScriptDef(mod.default)
     ? scriptMetadata(mod.default)
     : { script: false, props: [], signals: [], signalData: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false, hooks: [], vars: [] };
+  if (isPackDef(mod.default)) base.pack = packMetadata(mod.default);
   const seen = new Set(base.resources.map((r) => r.id));
   for (const [key, value] of Object.entries(mod)) {
     if (key === 'default' || !isResourceDef(value) || seen.has(value.id)) continue;

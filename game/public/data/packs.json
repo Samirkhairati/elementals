@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "stepcounter",
+      "name": "Step counter",
+      "enabled": true,
+      "settings": {
+        "goal": 50,
+        "switchId": "steps_goal"
+      },
+      "autoloads": [
+        {
+          "name": "steps",
+          "script": "stepcounter/counter"
+        }
+      ]
+    }
+  ]
+}

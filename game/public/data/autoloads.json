@@ -4,6 +4,10 @@
     {
       "name": "clock",
       "script": "autoload/clock"
+    },
+    {
+      "name": "steps",
+      "script": "stepcounter/counter"
     }
   ]
 }

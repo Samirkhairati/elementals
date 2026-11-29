@@ -10,6 +10,7 @@ import { clearScriptConditions, scriptCommandDefs, scriptConditionDefs, setScrip
 import { runIpc } from '@/lib/opResult'
 import { setResourceTables } from '@/plugins/pluginProject'
 import { autoloadsAfterRename, autoloadsWithout, renamedAutoload, withAutoload, type AutoloadEntry } from '@/lib/scriptEdit'
+import { cleanPacksFile, type PacksFile } from '../../../shared/script/packs'
 
 export interface ScriptFileInfo {
   id: string
@@ -34,6 +35,8 @@ export interface ScriptProjectState {
   /** Why the metadata could not be read at all (no Node 24, repo scripts missing, timeout), or null. */
   metaError: string | null
   autoloads: AutoloadEntry[]
+  /** What `project/packs.json` stores for the script packs (enabled, settings). */
+  packs: PacksFile
   /** Problems with the resource tables the scripts declare (a name clash, a missing namespace). */
   resourceProblems: string[]
   error: string | null
@@ -50,6 +53,7 @@ let state: ScriptProjectState = {
   metaLoading: false,
   metaError: null,
   autoloads: [],
+  packs: cleanPacksFile(null),
   resourceProblems: [],
   error: null,
   syncNote: null,
@@ -123,16 +127,19 @@ export function loadScriptProject(force = false): Promise<void> {
       set({ loaded: true })
       return
     }
-    const [l, al] = await Promise.all([
+    const getPacks = a.getPacks
+    const [l, al, pk] = await Promise.all([
       runIpc(() => a.listScripts(), (r) => ({ scripts: Array.isArray(r.scripts) ? r.scripts : [], folders: Array.isArray(r.folders) ? r.folders : [] })),
       runIpc(() => a.getAutoloads(), (r) => ({ raw: r.autoloads })),
+      getPacks ? runIpc(() => getPacks(), (r) => ({ raw: r.packs })) : Promise.resolve({ ok: true as const, raw: null }),
     ])
     set({
       loaded: true,
       scripts: l.ok ? l.scripts : state.scripts,
       folders: l.ok ? l.folders : state.folders,
       autoloads: al.ok ? readAutoloads(al.raw) : state.autoloads,
-      error: !l.ok ? l.error : !al.ok ? al.error : null,
+      packs: pk.ok ? cleanPacksFile(pk.raw) : state.packs,
+      error: !l.ok ? l.error : !al.ok ? al.error : !pk.ok ? pk.error : null,
     })
     await refreshScriptMeta()
   })()
@@ -270,6 +277,38 @@ export function renameAutoload(script: string, name: string): Promise<string | n
   return writeAutoloads(renamedAutoload(state.autoloads, script, name))
 }
 
+/** Writes the packs file; the store has the new state at once (a quick second change builds on it), the old one back on failure. */
+async function writePacks(file: PacksFile): Promise<string | null> {
+  const a = api()
+  if (!a?.savePacks) return NO_API
+  const before = state.packs
+  set({ packs: file })
+  const r = await runIpc(() => a.savePacks(file), (res) => ({ skipped: res.assets?.skipped }))
+  if (!r.ok) {
+    if (state.packs === file) set({ packs: before })
+    return r.error
+  }
+  set({ syncNote: r.skipped ?? null })
+  return null
+}
+
+const packState = (file: PacksFile, id: string) => file.packs[id] ?? { enabled: true, settings: {} }
+
+/** Switches a script pack on or off (its autoloads run while it is on). */
+export function setPackEnabled(id: string, enabled: boolean): Promise<string | null> {
+  const current = packState(state.packs, id)
+  return writePacks({ ...state.packs, packs: { ...state.packs.packs, [id]: { ...current, enabled } } })
+}
+
+/** Sets one setting of a pack (undefined = back to the pack's default). */
+export function setPackSetting(id: string, name: string, value: unknown): Promise<string | null> {
+  const current = packState(state.packs, id)
+  const settings = { ...current.settings }
+  if (value === undefined) delete settings[name]
+  else settings[name] = value
+  return writePacks({ ...state.packs, packs: { ...state.packs.packs, [id]: { ...current, settings } } })
+}
+
 /** The metadata of a script, if it was read and loads. */
 export function metaOf(id: string, s: ScriptProjectState = state): ScriptMeta | null {
   return s.info[id]?.meta ?? null
@@ -278,7 +317,7 @@ export function metaOf(id: string, s: ScriptProjectState = state): ScriptMeta | 
 /** Tests: a given store state. */
 export function resetScriptProjectForTests(next: Partial<ScriptProjectState> = {}): void {
   loading = null
-  state = { ...state, loaded: true, scripts: [], folders: [], info: {}, metaLoaded: true, metaLoading: false, metaError: null, autoloads: [], resourceProblems: [], error: null, syncNote: null, ...next }
+  state = { ...state, loaded: true, scripts: [], folders: [], info: {}, metaLoaded: true, metaLoading: false, metaError: null, autoloads: [], packs: cleanPacksFile(null), resourceProblems: [], error: null, syncNote: null, ...next }
   registerScriptNodes(state.info)
   for (const l of listeners) l()
 }

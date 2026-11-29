@@ -57,7 +57,9 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
   `elementals/testing` (`scriptTest`, `describe` / `it` / `expect`; contract shared/script/testing.ts, bodies
   game/src/test/projectTesting.ts), the Script test template, tests kept out of the game.
 * [x] D4 Guard rails: no DOM / network globals in project scripts (lint in `scripts:check`).
-* [ ] D5 Script packs: a folder with `pack.ts` (`definePack`: id, name, settings, autoloads) shown on the Scripts page.
+* [x] D5 Script packs: a folder with `pack.ts` (`definePack`: name, description, settings, autoloads) shown on the Scripts page
+  (Enabled, settings in project/packs.json); `data/packs.json`, the enabled packs' autoloads join the game's; `game.pack(id)`;
+  the Script pack template; demo `stepcounter`.
 
 ## E. Graph data (phase 5, first part)
 

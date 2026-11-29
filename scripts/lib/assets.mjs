@@ -16,7 +16,10 @@
 //   data/shaders.json + shaders/<id>.frag  the user shaders of looks (project/shaders/**/*.frag)
 //   data/plugins.json                   the enabled plugins with their settings and records (project/plugins.json +
 //                                       project/plugins/<pluginId>/<collectionId>.json, cleaned; see docs/plugins.md)
-//   data/autoloads.json                 the scripts that live for the whole game (project/autoloads.json, cleaned)
+//   data/autoloads.json                 the scripts that live for the whole game (project/autoloads.json, cleaned, then the
+//                                       autoloads of the enabled script packs)
+//   data/packs.json                     the script packs (folders with a pack.ts) with their settings (project/packs.json)
+//   data/scenes.json + scenes/<id>.json what each scene spawns at runtime (game.spawn, Spawn Scene)
 //   data/resources.json + resources/<id>.json  the records of the resource tables scripts declare (project/resources/<id>.json,
 //                                       cleaned against the definitions the scripts' metadata gives, see docs/game-runtime.md "Scripts")
 //   (outside game/public) game/src/project-scripts/**   copies of project/scripts/**/*.ts, which the game bundles; a
@@ -56,6 +59,7 @@ import { listScriptFiles, readScriptMetadataSync, resourceDefsOf, scriptIdOf } f
 import { loadSceneEntries } from './maps.mjs'
 import { exportSceneEntities } from '../../shared/mapExport.ts'
 import { resolverOf } from '../../shared/scenes.ts'
+import { autoloadsWithPacks, cleanPacksFile, gamePacks, packIdOfScript } from '../../shared/script/packs.ts'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -75,6 +79,7 @@ export const TILESETS_OUT = 'graphics/tilesets'
 export const SHADERS_DIR = 'shaders'
 export const SCRIPTS_SRC = 'scripts'
 export const AUTOLOADS_FILE = 'autoloads.json'
+export const PACKS_FILE = 'packs.json'
 export const RESOURCES_SRC = 'resources'
 export const RESOURCES_OUT = 'data/resources'
 export const SCENES_SRC = 'scenes'
@@ -505,17 +510,51 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
     if (!scriptIds.has(script)) warnings.push(`${AUTOLOADS_FILE}: autoload "${name}": there is no script "${script}" in project/scripts`)
     autoloads.push({ name, script })
   }
-  add('data/autoloads.json', 'manifest', toJson({ version: 1, autoloads }))
 
-  // resources: project/resources/<id>.json cleaned against the definitions scripts declare (read in a child Node: the scripts are
-  // TypeScript); without them (or for a table nobody declares) the records are copied as they are, with a note
+  // What the scripts declare (read once, in a child Node: the scripts are TypeScript), for the packs and the resources.
+  let scriptMeta = null
+  const metaOfScripts = () => (scriptMeta ??= readScriptMetadataSync(projectDir))
+
+  // packs: folders with a pack.ts (definePack); project/packs.json says which are enabled and holds their settings. The game
+  // gets them in data/packs.json, and the autoloads of the enabled ones after the project's in data/autoloads.json.
+  const packIds = [...scriptIds].map(packIdOfScript).filter((id) => id !== null)
+  let packsRaw = null
+  const packsBytes = readIfExists(path.join(projectDir, PACKS_FILE))
+  if (packsBytes !== null) {
+    try {
+      packsRaw = JSON.parse(packsBytes.toString('utf8'))
+    } catch (e) {
+      errors.push(`${PACKS_FILE}: not valid JSON: ${e.message}`)
+    }
+  }
+  const declaredPacks = []
+  if (packIds.length > 0) {
+    const meta = metaOfScripts()
+    if (meta.data) {
+      for (const s of meta.data.scripts) {
+        const id = packIdOfScript(s.id)
+        if (id === null) continue
+        if (s.meta?.pack) declaredPacks.push({ id, meta: s.meta.pack })
+        else if (!s.error) warnings.push(`scripts/${s.id}.ts: a pack.ts whose default export is not definePack({...}); the folder is no pack`)
+      }
+    } else warnings.push(`packs: the scripts could not be read (${meta.reason}); the packs are left out`)
+  }
+  const packs = gamePacks(declaredPacks, cleanPacksFile(packsRaw))
+  for (const pack of packs) for (const a of pack.autoloads) if (!scriptIds.has(a.script)) warnings.push(`pack "${pack.id}": autoload "${a.name}": there is no script "${a.script}"`)
+  const withPacks = autoloadsWithPacks(autoloads, packs)
+  for (const problem of withPacks.problems) warnings.push(problem)
+  add('data/autoloads.json', 'manifest', toJson({ version: 1, autoloads: withPacks.autoloads }))
+  add('data/packs.json', 'manifest', toJson({ version: 1, packs }))
+
+  // resources: project/resources/<id>.json cleaned against the definitions scripts declare; without them (or for a table nobody
+  // declares) the records are copied as they are, with a note
   const resourceFiles = listFilesDeep(path.join(projectDir, RESOURCES_SRC), (f) => f.endsWith('.json'))
   const resourceIds = []
   if (resourceFiles.length > 0) {
     let defs = new Map()
     let note = ''
     if (scriptFiles.length > 0) {
-      const meta = readScriptMetadataSync(projectDir)
+      const meta = metaOfScripts()
       if (meta.data) {
         defs = resourceDefsOf(meta.data)
         for (const s of meta.data.scripts) if (s.error) warnings.push(`scripts/${s.id}.ts: ${s.error}`)

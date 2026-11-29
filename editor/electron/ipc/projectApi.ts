@@ -229,6 +229,8 @@ export function createProjectChannels(
     },
     'get-autoloads': () => toResult(() => scriptStore.getAutoloads(root)),
     'save-autoloads': async (autoloads: unknown) => withAssetSync(toResult(() => scriptStore.saveAutoloads(root, autoloads))),
+    'get-packs': () => toResult(() => scriptStore.getPacks(root)),
+    'save-packs': async (packs: unknown) => withAssetSync(toResult(() => scriptStore.savePacks(root, packs))),
     'get-resources': () =>
       toResult(() => {
         const result = scriptStore.listResources(root);

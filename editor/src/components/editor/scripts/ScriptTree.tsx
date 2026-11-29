@@ -2,6 +2,7 @@
 // autoloads or fail to load, and a small menu per row (rename / move, delete; new script and new folder inside a folder).
 
 import { useState } from 'react'
+import { isScriptTestId } from '../../../../../shared/script'
 import { AlertTriangle, ChevronDown, ChevronRight, FileCode2, Folder, FolderOpen, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScriptTreeNode } from '@/lib/scriptEdit'
@@ -32,6 +33,8 @@ export interface ScriptTreeProps {
   open: ReadonlySet<string>
   forceOpen: boolean
   autoloads: ReadonlySet<string>
+  /** Folders that are script packs (they hold a pack.ts), and whether each is enabled. */
+  packs?: ReadonlyMap<string, boolean>
   errors: ReadonlySet<string>
   dirty: ReadonlySet<string>
   onToggle: (folder: string) => void
@@ -83,6 +86,11 @@ function TreeNode({ node, depth, ...p }: ScriptTreeProps & { node: ScriptTreeNod
             {isOpen ? <FolderOpen className="h-3.5 w-3.5 shrink-0 text-amber-400" /> : <Folder className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
             <span className="truncate">{node.name}</span>
             <span className="ed-mono text-[10px] text-muted-foreground">{node.children.length}</span>
+            {p.packs?.has(node.path) && (
+              <span className={cn('ed-badge', p.packs.get(node.path) === false && 'opacity-60')} title={p.packs.get(node.path) === false ? 'Script pack (off)' : 'Script pack'}>
+                {p.packs.get(node.path) === false ? 'pack off' : 'pack'}
+              </span>
+            )}
           </button>
           <span className={cn('flex shrink-0 items-center gap-0.5', !hover && 'opacity-0 group-focus-within:opacity-100')}>
             <RowButton title={`New script in ${node.name}`} onClick={() => p.onNewScript(node.path)}><Plus className="h-3 w-3" /></RowButton>
@@ -110,6 +118,7 @@ function TreeNode({ node, depth, ...p }: ScriptTreeProps & { node: ScriptTreeNod
           <span className="truncate">{node.name}</span>
           {p.dirty.has(node.path) && <span role="img" aria-label="Unsaved changes" title="Unsaved changes" className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />}
           {p.autoloads.has(node.path) && <span className="ed-badge" title="Autoload: lives for the whole game">auto</span>}
+          {isScriptTestId(node.path) && <span className="ed-badge" title="A test of the scripts (npm run scripts:test)">test</span>}
           {bad && <AlertTriangle className="h-3 w-3 shrink-0 text-destructive" aria-label="This script does not load" />}
         </button>
         <span className={cn('flex shrink-0 items-center gap-0.5', !hover && 'opacity-0 group-focus-within:opacity-100')}>

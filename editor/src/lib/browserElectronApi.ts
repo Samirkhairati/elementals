@@ -197,6 +197,8 @@ export function createBrowserElectronApi(): ElectronAPI {
     openScriptFile: undefined,
     getAutoloads: () => c('get-autoloads'),
     saveAutoloads: (autoloads: unknown) => c('save-autoloads', autoloads),
+    getPacks: () => c('get-packs'),
+    savePacks: (packs: unknown) => c('save-packs', packs),
     getResources: () => c('get-resources'),
     saveResource: (id: string, file: unknown) => c('save-resource', id, file),
     listScenes: () => c('list-scenes'),

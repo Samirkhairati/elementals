@@ -60,6 +60,7 @@ import { MANIFEST_KEYS } from "@/data/gameData";
 import { INSTALLED_PLUGINS } from "@shared/plugins/index.ts";
 import { GAME_PLUGINS, PluginHost, eventBusPort, phaserScenes } from "@/plugins";
 import { ScriptHost, readAutoloads, readResourceIndex, readResourceRecords } from "@/scripting";
+import { readGamePacks } from "@shared/script/packs.ts";
 import { projectRegistry } from "@/scripting/projectScripts";
 import { resourceKey, sceneKey } from "@/data/gameData";
 import { SceneSpawner, readSceneFile } from "@/world/sceneSpawner";
@@ -235,6 +236,7 @@ export class Game extends Scene {
       terrainAt: (col, row) => this.mapSystem.terrain.kindAt(col, row),
       resources,
       autoloads: readAutoloads(this.cache.json.get(MANIFEST_KEYS.autoloads)),
+      packs: readGamePacks(this.cache.json.get(MANIFEST_KEYS.packs)),
       saves: savesPort,
       plugins: this.gamePlugins,
     });

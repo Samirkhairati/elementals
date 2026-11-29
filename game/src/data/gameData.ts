@@ -33,6 +33,7 @@ export const MANIFEST_KEYS = {
   shaders: "manifest:shaders",
   plugins: "manifest:plugins",
   autoloads: "manifest:autoloads",
+  packs: "manifest:packs",
   resources: "manifest:resources",
   scenes: "manifest:scenes",
 } as const;
@@ -53,6 +54,7 @@ export const MANIFEST_URLS = {
   shaders: "data/shaders.json",
   plugins: "data/plugins.json",
   autoloads: "data/autoloads.json",
+  packs: "data/packs.json",
   resources: "data/resources.json",
   scenes: "data/scenes.json",
 } as const;

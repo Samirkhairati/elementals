@@ -42,8 +42,10 @@ export interface ScriptTestOptions {
   player?: TileRef | false
   /** Scripts by id, beside the project's (one with a project script's id replaces it). */
   scripts?: Record<string, ScriptDef>
-  /** The autoloads (default: the project's, project/autoloads.json); [] for none. */
+  /** The autoloads (default: the project's, project/autoloads.json, then the enabled packs'); [] for none. */
   autoloads?: Array<{ name: string; script: string }>
+  /** Script packs by id: on or off, settings (over what project/packs.json stores; `game.pack(id)`). */
+  packs?: Record<string, { enabled?: boolean; settings?: Record<string, unknown> }>
   /** Tiles that block, like the map's collision. */
   walls?: TileRef[]
   /** The kind of ground of tiles, by `'col,row'`: `{ '3,4': 'water' }`. */
