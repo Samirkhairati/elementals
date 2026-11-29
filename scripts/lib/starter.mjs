@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { slugify } from './maps.mjs'
+import { mapSceneMapId } from '../../shared/mapScene.ts'
 
 /** Files and folders never copied: backups, editor and OS leftovers. */
 export function isLeftover(name) {
@@ -67,11 +68,14 @@ function projectScenes(projectDir) {
 
 /**
  * The maps reachable from `start` by warps (breadth first, `start` first). A warp inside a scene a map places counts for
- * that map. Unknown targets are reported, not followed.
+ * that map. A map scene (a scene file with `map`, shared/mapScene.ts) is a game map too: it is followed and kept (scenes are
+ * always copied), but listed in `scenes`, not `maps`. Unknown targets are reported, not followed.
  */
 export function reachableMaps(projectDir, start) {
   const maps = projectMaps(projectDir)
   const scenes = projectScenes(projectDir)
+  const mapScenes = new Map()
+  for (const [id, file] of scenes) if (isRecord(readJson(file)?.map)) mapScenes.set(mapSceneMapId(id), file)
   const sceneTargets = (id, seen = new Set()) => {
     if (seen.has(id)) return new Set()
     seen.add(id)
@@ -82,18 +86,21 @@ export function reachableMaps(projectDir, start) {
     return out
   }
   const order = []
+  const sceneMaps = []
   const missing = new Set()
   const queue = [start]
   const seen = new Set([start])
   while (queue.length > 0) {
     const id = queue.shift()
     const file = maps.get(id)
-    if (!file) {
+    const sceneFile = file ? undefined : mapScenes.get(id)
+    if (!file && !sceneFile) {
       missing.add(id)
       continue
     }
-    order.push(id)
-    const json = readJson(path.join(projectDir, 'maps', file))
+    if (file) order.push(id)
+    else sceneMaps.push(id)
+    const json = readJson(file ? path.join(projectDir, 'maps', file) : sceneFile)
     const targets = warpTargets(json)
     for (const scene of placedScenes(json)) for (const t of sceneTargets(scene)) targets.add(t)
     for (const t of [...targets].sort()) {
@@ -102,7 +109,7 @@ export function reachableMaps(projectDir, start) {
       queue.push(t)
     }
   }
-  return { maps: order.map((id) => ({ id, file: maps.get(id) })), missing: [...missing], left: [...maps.keys()].filter((id) => !order.includes(id)) }
+  return { maps: order.map((id) => ({ id, file: maps.get(id) })), scenes: sceneMaps, missing: [...missing], left: [...maps.keys()].filter((id) => !order.includes(id)) }
 }
 
 /** The map the game starts on: the first map id in order (the game sorts them the same way), or `start` when given. */
@@ -128,7 +135,7 @@ export function planStarter(projectDir, options = {}) {
     }
   }
   walk(projectDir)
-  return { start, maps: reach.maps, missing: reach.missing, left: reach.left, files: files.sort() }
+  return { start, maps: reach.maps, scenes: reach.scenes, missing: reach.missing, left: reach.left, files: files.sort() }
 }
 
 /** The README written into the copy. */
@@ -163,6 +170,7 @@ export function starterReadme(plan) {
     '## Maps',
     '',
     ...plan.maps.map((m) => `- \`${m.id}\` (maps/${m.file})`),
+    ...(plan.scenes?.length ? ['', 'Map scenes (scenes that are whole maps; the exporter writes them as maps too):', '', ...plan.scenes.map((id) => `- \`${id}\``)] : []),
     '',
   ].join('\n')
 }

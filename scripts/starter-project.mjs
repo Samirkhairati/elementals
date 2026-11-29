@@ -26,6 +26,7 @@ if (!plan.maps.length) {
 }
 console.log(`start map: ${plan.start}`)
 console.log(`maps (${plan.maps.length}): ${plan.maps.map((m) => m.id).join(', ')}`)
+if (plan.scenes.length > 0) console.log(`map scenes: ${plan.scenes.join(', ')}`)
 if (plan.left.length > 0) console.log(`left out (not reachable): ${plan.left.join(', ')}`)
 if (plan.missing.length > 0) console.log(`warps to maps that do not exist: ${plan.missing.join(', ')}`)
 if (dryRun) {
