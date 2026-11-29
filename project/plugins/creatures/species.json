@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "sproutle",
+      "name": "Sproutle",
+      "description": "A demo creature: the breeder of Script Lab 2 gives it.",
+      "elements": [],
+      "sprite": "",
+      "hp": 45,
+      "attack": 49,
+      "defense": 49,
+      "speed": 45,
+      "catchRate": 45,
+      "learnset": [],
+      "evolvesInto": "",
+      "evolveLevel": 16
+    }
+  ]
+}

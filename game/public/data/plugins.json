@@ -12,7 +12,23 @@
       },
       "collections": {
         "elements": [],
-        "species": [],
+        "species": [
+          {
+            "description": "A demo creature: the breeder of Script Lab 2 gives it.",
+            "elements": [],
+            "sprite": "",
+            "hp": 45,
+            "attack": 49,
+            "defense": 49,
+            "speed": 45,
+            "catchRate": 45,
+            "learnset": [],
+            "evolvesInto": "",
+            "evolveLevel": 16,
+            "id": "sproutle",
+            "name": "Sproutle"
+          }
+        ],
         "moves": [],
         "trainers": []
       }

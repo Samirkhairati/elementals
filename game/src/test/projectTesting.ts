@@ -21,6 +21,7 @@ import { definitionsOf, scriptIdOfPath } from "@/scripting/registry";
 import { isPackDef, packMetadata, type PackMeta } from "@shared/script/index.ts";
 import { autoloadsWithPacks, cleanPacksFile, gamePacks, packIdOfScript } from "@shared/script/packs.ts";
 import { hydrateMapEntities } from "@/ecs/spawner";
+import { readSceneFile } from "@/world/sceneSpawner";
 import { readAutoloads, readResourceRecords } from "@/scripting/data";
 import { makeEntityDef } from "./rig";
 import { makeScriptRig, type ScriptRig } from "./scriptRig";
@@ -30,6 +31,8 @@ const projectModules = import.meta.glob(["../../../project/scripts/**/*.ts", "!.
 const autoloadFiles = import.meta.glob("../../../project/autoloads.json", { eager: true, import: "default" });
 const packFiles = import.meta.glob("../../../project/packs.json", { eager: true, import: "default" });
 const resourceFiles = import.meta.glob("../../../project/resources/*.json", { eager: true, import: "default" });
+// The scenes `game.spawn` and Spawn Scene reach: what the game spawns, data/scenes/<id>.json (written by `npm run assets:sync`).
+const sceneFiles = import.meta.glob("../../public/data/scenes/**/*.json", { eager: true, import: "default" });
 
 const SCRIPTS_DIR = "/project/scripts/";
 
@@ -88,6 +91,10 @@ export async function scriptTest(options: Testing.ScriptTestOptions = {}): Promi
   const terrain = options.terrain ?? {};
   const rig = makeScriptRig({ scripts, autoloads, packs, resources, manual: true, wall: (c, r) => walls.has(`${c},${r}`), terrain: (c, r) => terrain[`${c},${r}`] ?? "" });
   live.add(rig);
+  for (const raw of Object.values(sceneFiles)) {
+    const scene = readSceneFile(raw);
+    if (scene) rig.scenes[scene.id] = scene.entities;
+  }
   // the action key and On Input reach the triggers (dispose detaches them)
   rig.triggers.attach();
   rig.ui.autoDismiss = true;

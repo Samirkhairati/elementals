@@ -1,0 +1,180 @@
+// What the demo map builders share (scripts/demos/*.mjs): ids, event graphs from short lists, entities from component bags, tile
+// and collision layers, the Pokécentre's pads and writing the outputs (or checking them with --check). The older builders keep
+// their own copies of these; new ones use this.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { entityWithComponents } from '../../shared/sceneEntity.ts'
+import { createGraphNode } from '../../shared/engine/graph.ts'
+import { createDefaultComponent } from '../../shared/engine/components.ts'
+import { deterministicId } from '../../shared/engine/ids.ts'
+import { migrateMap } from '../../shared/engine/migrate.ts'
+import { atomicWriteFile } from '../lib/atomicWrite.mjs'
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+export const PROJECT = path.join(ROOT, 'project')
+export const MAPS = path.join(PROJECT, 'maps')
+
+const TILE = 32
+/** The anchor of a tile: the bottom-centre, where an entity's feet stand. */
+export const anchor = (col, row) => ({ x: col * TILE + TILE / 2, y: (row + 1) * TILE })
+
+/** The tools of one demo: ids are stable from run to run (`<prefix>/<seed>`), so rebuilding a map changes nothing that stayed. */
+export function demoKit(prefix) {
+  const idOf = (seed) => deterministicId(`${prefix}/${seed}`)
+
+  /** One event state: `entries` are [event node type, params, ...commands]; each event node starts its own chain. */
+  function state(seed, name, entries, extra = {}) {
+    const nodes = []
+    entries.forEach(([type, params, ...commands], row) => {
+      const chain = [createGraphNode(type, { params, x: 0, y: row * 180, id: idOf(`${seed}/${row}/when`) })]
+      commands.forEach(([ctype, cparams], i) => chain.push(createGraphNode(ctype, { params: cparams, x: (i + 1) * 280, y: row * 180, id: idOf(`${seed}/${row}/${i}`) })))
+      for (let i = 0; i + 1 < chain.length; i++) chain[i].out = { next: chain[i + 1].id }
+      nodes.push(...chain)
+    })
+    return { id: idOf(`${seed}/state`), name, conditions: [], graph: { nodes, frames: [] }, solid: null, appearance: {}, ...extra }
+  }
+
+  /** A state whose On Interact shows choices; each option runs its own commands (the last option, Never mind, runs none). */
+  function choiceState(seed, name, options, extra = {}) {
+    const when = createGraphNode('onInteract', { params: { face: false }, x: 0, y: 0, id: idOf(`${seed}/when`) })
+    const list = [...options.map(([label], i) => ({ id: `o${i}`, label })), { id: 'none', label: 'Never mind' }]
+    const choices = createGraphNode('showChoices', { params: { options: list, cancel: 'last' }, x: 280, y: 0, id: idOf(`${seed}/choices`) })
+    when.out = { next: choices.id }
+    const nodes = [when, choices]
+    const branches = {}
+    options.forEach(([, ...commands], i) => {
+      const chain = commands.map(([type, params], j) => createGraphNode(type, { params, x: 600 + j * 280, y: i * 160, id: idOf(`${seed}/o${i}/${j}`) }))
+      for (let j = 0; j + 1 < chain.length; j++) chain[j].out = { next: chain[j + 1].id }
+      if (chain.length > 0) branches[`o${i}`] = chain[0].id
+      nodes.push(...chain)
+    })
+    choices.out = branches
+    return { id: idOf(`${seed}/state`), name, conditions: [], graph: { nodes, frames: [] }, solid: null, appearance: {}, ...extra }
+  }
+
+  /** An entity node from a component bag, like the editor builds it. */
+  function entity(seed, name, col, row, bag, extra = {}, depth = 20) {
+    const { x, y } = anchor(col, row)
+    const base = { id: idOf(seed), type: 'entity', name, x, y, components: {}, children: [], ...extra }
+    return entityWithComponents(base, { Transform: { x, y, depth }, ...bag })
+  }
+
+  /** A readable sign: talk to it to learn what the station next to it shows. */
+  function sign(seed, col, row, title, lines) {
+    return entity(`${seed}/sign`, `Sign: ${title}`, col, row, {
+      Sprite: sprite('objects/sign'),
+      Collider: SOLID_BOX,
+      Area: padArea(),
+      Event: { states: [state(`${seed}/sign`, 'Read', [['onInteract', { face: false }, ...lines.map((l) => say(l, title))]])] },
+    })
+  }
+
+  /** A tile layer of a `width` tiles wide map from [col, row, tile] cells. */
+  function tileLayer(seed, name, cells, width, extra = {}) {
+    const data = {}
+    for (const [col, row, t] of cells) data[String(row * width + col)] = t
+    return { id: idOf(`layer/${seed}`), type: 'tile', name, data, ...extra }
+  }
+
+  /** The map's StaticBody: the cells that block, as one Tiles item. */
+  function collisionLayer(seed, cells, width) {
+    const group = idOf(`${seed}/tiles`)
+    const data = {}
+    for (const [col, row] of cells) data[String(row * width + col)] = { tilesetId: '__collision__', x: 0, y: 0, group }
+    return { id: idOf(seed), type: 'collision', name: 'collision', data, children: [{ id: group, type: 'collisionTiles', name: 'Tiles' }] }
+  }
+
+  return { idOf, state, choiceState, entity, sign, tileLayer, collisionLayer }
+}
+
+// ── commands ────────────────────────────────────────────────────────────────────────────────────
+
+export const say = (text, speaker = '') => ['showText', { speaker, text }]
+export const emote = (emoteName, target = 'self', extra = {}) => ['emote', { target, emote: emoteName, text: '', ms: 800, wait: true, ...extra }]
+export const wait = (ms) => ['wait', { ms }]
+/** Call Script: a method of the script on `target` (an entity id; default this node) or of an autoload, with typed `values`. */
+export const callScript = (method, { target = 'self', autoload = '', values = {}, args = [], result = null } = {}) => [
+  'callScript',
+  { target: target === 'self' || target === 'player' ? target : { entity: target }, autoload, method, values, args: args.map((value) => ({ value: String(value) })), wait: true, result },
+]
+export const nodeVar = (name, type = 'number') => ({ scope: 'node', type, name })
+
+// ── components ──────────────────────────────────────────────────────────────────────────────────
+
+export const sprite = (asset, extra = {}) => createDefaultComponent('Sprite', { asset, ...extra })
+export const movement = (props) => createDefaultComponent('Movement', props)
+export const SOLID_BOX = { width: 32, height: 32, offsetX: 0, offsetY: 0, isSolid: true }
+/** An Area of `w` x `h` tiles whose bottom-centre is the anchor. */
+export const padArea = (w = 1, h = 1, offsetX = 0) => ({ width: w * 32, height: h * 32, offsetX, offsetY: 0 })
+
+// ── tiles ───────────────────────────────────────────────────────────────────────────────────────
+
+const outside = (x, y) => ({ tilesetId: 'outside.png', x, y })
+export const T = { grass: outside(6, 1), sand: outside(6, 0), water: outside(6, 2), void: outside(7, 2), mat: outside(7, 0), stone: outside(0, 1) }
+
+export function rect(c0, r0, c1, r1) {
+  const out = []
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push([c, r])
+  return out
+}
+export const outline = (c0, r0, c1, r1) => rect(c0, r0, c1, r1).filter(([c, r]) => c === c0 || c === c1 || r === r0 || r === r1)
+const key = ([c, r]) => `${c},${r}`
+export function minus(cells, gone) {
+  const drop = new Set(gone.map(key))
+  return cells.filter((c) => !drop.has(key(c)))
+}
+
+// ── the Pokécentre's pads ───────────────────────────────────────────────────────────────────────
+
+/**
+ * The Pokécentre with a pad (an Area that warps to `warp` on enter) on (col, row): replaced where it is, or added last, so running
+ * the other demo builders leaves its place alone. A carpet tile marks it.
+ */
+export function withPokecentrePad(pokecentre, kit, { name, col, row, warp }) {
+  const map = migrateMap(pokecentre).value
+  const padId = kit.idOf('pokecentre/pad')
+  const pad = kit.entity('pokecentre/pad', name, col, row, {
+    Area: padArea(),
+    Event: { states: [kit.state('pokecentre/pad', 'Teleport', [['onEnter', { who: 'player' }, ['warp', { facing: 'down', fade: true, ...warp }]]])] },
+  })
+  const withPad = (children) => (children.some((c) => c.id === padId) ? children.map((c) => (c.id === padId ? pad : c)) : [...children, pad])
+  const nodes = map.nodes.map((n) => {
+    if (n.type === 'group' && n.name === 'Entities') return { ...n, children: withPad(n.children ?? []) }
+    if (n.type === 'group' && n.name === 'room') {
+      return { ...n, children: (n.children ?? []).map((c) => (c.type === 'tile' && c.name === 'furniture' ? { ...c, data: { ...c.data, [String(row * map.width + col)]: { tilesetId: 'interior.png', x: 3, y: 9 } } } : c)) }
+    }
+    return n
+  })
+  return { ...map, nodes }
+}
+
+// ── writing ─────────────────────────────────────────────────────────────────────────────────────
+
+/** JSON the way the editor writes it (no trailing newline: its next save changes nothing). */
+export const json = (v) => JSON.stringify(v, null, 2)
+
+/**
+ * Writes `outputs` ([file, string | Buffer, { once }]) that differ from what is on disk, or with `--check` only says which do.
+ * `once`: written only when the file is missing (a picture or record the author may have changed).
+ */
+export function writeOutputs(outputs, argv = process.argv) {
+  const check = argv.includes('--check')
+  let stale = 0
+  for (const [file, content, opts] of outputs) {
+    if (opts?.once && fs.existsSync(file)) continue
+    const same = fs.existsSync(file) && (typeof content === 'string' ? fs.readFileSync(file, 'utf8') === content : fs.readFileSync(file).equals(content))
+    if (same) continue
+    stale++
+    if (check) console.log(`out of date: ${path.relative(ROOT, file)}`)
+    else {
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      if (typeof content === 'string') atomicWriteFile(file, content)
+      else fs.writeFileSync(file, content)
+      console.log(`wrote ${path.relative(ROOT, file)}`)
+    }
+  }
+  if (stale === 0) console.log('up to date')
+  process.exitCode = check && stale > 0 ? 1 : 0
+}
