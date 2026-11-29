@@ -222,7 +222,9 @@ export class Game extends Scene {
       resources,
       autoloads: readAutoloads(this.cache.json.get(MANIFEST_KEYS.autoloads)),
       saves: savesPort,
+      plugins: this.gamePlugins,
     });
+    this.gamePlugins.connectScripts(this.scripts);
     this.saves = new GameSaves({
       map: () => this.currentMapKey,
       player: () => {

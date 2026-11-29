@@ -1,5 +1,5 @@
 import type { PluginCondition } from "@shared/engine/index.ts";
-import { buildPluginBundle, findManifest, pluginOfName, readPluginBundle, type PluginBundle, type PluginBundleEntry, type PluginManifest, type PluginRecord } from "@shared/plugins/index.ts";
+import { buildPluginBundle, findHook, findManifest, pluginOfName, readPluginBundle, type PluginBundle, type PluginBundleEntry, type PluginManifest, type PluginRecord } from "@shared/plugins/index.ts";
 import type { World } from "@/ecs/World";
 import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
@@ -26,6 +26,15 @@ export interface PluginHostPorts {
   bus: PluginBus;
   /** Starts event nodes (`fireEventNode`); none = they never start. */
   triggers?: Pick<TriggerSystem, "fire">;
+}
+
+/** How the host reaches the scripts (the ScriptHost, connected once it exists). */
+export interface ScriptHooksPort {
+  /**
+   * Runs hook `id` on the running scripts that have it (only those of `script` when given), autoloads first, and resolves with
+   * the answers that are not undefined; with `first` it stops at the first one.
+   */
+  runHook(id: string, input: unknown, options: { script?: string; first: boolean }): Promise<unknown[]>;
 }
 
 /** A plugin's part of a saved game. */
@@ -59,6 +68,7 @@ export class PluginHost {
   private readonly disposers: Array<() => void> = [];
   private readonly services = new Map<string, unknown>();
   private ports: PluginHostPorts | null = null;
+  private scriptsPort: ScriptHooksPort | null = null;
 
   constructor(options: PluginHostOptions) {
     this.manifests = options.manifests;
@@ -74,6 +84,16 @@ export class PluginHost {
 
   public isActive(id: string): boolean {
     return this.active.some((a) => a.id === id);
+  }
+
+  /** What a running plugin gives scripts (`game.plugin(id)`); null while it is off or gives none. */
+  public scriptApi(id: string): object | null {
+    return this.active.find((a) => a.id === id)?.instance.scriptApi ?? null;
+  }
+
+  /** Lets the plugins' hooks reach the scripts (null = they answer nothing again). */
+  public connectScripts(port: ScriptHooksPort | null): void {
+    this.scriptsPort = port;
   }
 
   /** An API a plugin provided (`<pluginId>.<name>`). */
@@ -168,6 +188,7 @@ export class PluginHost {
     this.services.clear();
     this.active = [];
     this.ports = null;
+    this.scriptsPort = null;
   }
 
   // ── internals ─────────────────────────────────────────────────────────────────────────────────
@@ -225,6 +246,22 @@ export class PluginHost {
     }
   }
 
+  /** A plugin's hook call: only its own declared hooks reach the scripts; a failing script answers nothing. */
+  private async runHook(manifest: PluginManifest, id: string, input: unknown, script: string | undefined, first: boolean): Promise<unknown[]> {
+    if (!manifest.hooks?.some((h) => h.id === id)) {
+      const owner = findHook(this.manifests, id) ? "another plugin's" : "an unknown";
+      this.warnOnce(`hook:${manifest.id}:${id}`, `[Plugins] "${manifest.id}" calls ${owner} hook "${id}", which its manifest does not declare; nobody answers`);
+      return [];
+    }
+    if (!this.scriptsPort) return [];
+    try {
+      return await this.scriptsPort.runHook(id, input, { ...(script ? { script } : {}), first });
+    } catch (err) {
+      this.warnOnce(`hook-failed:${id}`, `[Plugins] hook "${id}" failed: ${err instanceof Error ? err.message : String(err)}`);
+      return [];
+    }
+  }
+
   private contextFor(manifest: PluginManifest, entry: PluginBundleEntry, ports: PluginHostPorts): GamePluginContext {
     const collection = (id: string): readonly PluginRecord[] => {
       const owner = pluginOfName(id);
@@ -251,6 +288,10 @@ export class PluginHost {
           return off;
         },
         emit: (event, ...args) => ports.bus.emit(event, ...args),
+      },
+      scripts: {
+        ask: async (id, input, options) => (await this.runHook(manifest, id, input, options?.script, true))[0] as never,
+        notify: async (id, input, options) => (await this.runHook(manifest, id, input, options?.script, false)) as never,
       },
       provide: (name, api) => {
         this.services.set(name.startsWith(prefix) ? name : `${prefix}${name}`, api);

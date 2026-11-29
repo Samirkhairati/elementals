@@ -134,6 +134,13 @@ export function untypedMethodProblems(ts, checker, source) {
         if (run && !run.type && usesThis(ts, run.body)) culprits.push([run.name, `${name}.run`])
       }
     }
+    // Hooks written before `methods` that use `this` are read in the same pass (move them below `methods`, or type them).
+    const hooks = arg.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText(source) === 'hooks')
+    if (hooks && ts.isObjectLiteralExpression(hooks.initializer)) {
+      for (const h of hooks.initializer.properties) {
+        if (ts.isMethodDeclaration(h) && !h.type && usesThis(ts, h.body)) culprits.push([h.name, h.name.getText(source).replace(/^['"]|['"]$/g, '')])
+      }
+    }
     const why = "it uses `this`, so TypeScript cannot work out the types of this script's methods without one (this.<method>() and game.autoload<typeof ...>() give unknown)"
     if (culprits.length === 0) at(methods.name, `The methods of this script are not typed: give the methods that use \`this\` a return type`)
     for (const [node, name] of culprits) at(node, `Give "${name}" a return type (\`${name.split('.').pop()}(...): number\`, \`: void\`, \`: Promise<void>\` for an async one): ${why}`)

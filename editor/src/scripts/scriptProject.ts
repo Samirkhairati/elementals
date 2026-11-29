@@ -100,7 +100,8 @@ export async function refreshScriptMeta(): Promise<void> {
   const a = api()
   if (!a?.getScriptMeta) return
   set({ metaLoading: true })
-  const r = await runIpc(() => a.getScriptMeta(), (res) => ({ scripts: res.scripts }))
+  // A reply without a list (an old main process, a test's stub) reads as no scripts.
+  const r = await runIpc(() => a.getScriptMeta(), (res) => ({ scripts: Array.isArray(res.scripts) ? res.scripts : [] }))
   if (!r.ok) {
     set({ metaLoading: false, metaLoaded: true, metaError: r.error })
     return
@@ -123,7 +124,7 @@ export function loadScriptProject(force = false): Promise<void> {
       return
     }
     const [l, al] = await Promise.all([
-      runIpc(() => a.listScripts(), (r) => ({ scripts: r.scripts, folders: r.folders })),
+      runIpc(() => a.listScripts(), (r) => ({ scripts: Array.isArray(r.scripts) ? r.scripts : [], folders: Array.isArray(r.folders) ? r.folders : [] })),
       runIpc(() => a.getAutoloads(), (r) => ({ raw: r.autoloads })),
     ])
     set({

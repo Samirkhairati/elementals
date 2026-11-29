@@ -96,6 +96,27 @@ export default defineScript({
     assert.deepEqual(problems.filter((p) => p.file === 'scripts/demo/t.ts'), [])
   })
 
+  test('methods-untyped: a hook before the methods that uses `this` without a return type is named', () => {
+    const untyped = `import { defineScript } from 'elementals'
+export default defineScript({
+  state: () => ({ n: 0 }),
+  hooks: {
+    'creatures.giveLevel'({ level }) { return this.state.n + level },
+  },
+  methods: {
+    count(): number { return this.state.n },
+  },
+})
+`
+    const typed = untyped.replace("({ level }) {", "({ level }): number {")
+    const { root, dir } = scriptsDir({ 'demo/u.ts': untyped, 'demo/t.ts': typed })
+    const { problems } = checkScripts(dir, { ts, baseDir: root })
+    const warned = problems.filter((p) => p.code === 'methods-untyped')
+    assert.deepEqual(warned.map((p) => `${p.file}:${p.line}`), ['scripts/demo/u.ts:5'])
+    assert.match(warned[0].message, /Give "creatures\.giveLevel" a return type/)
+    assert.deepEqual(problems.filter((p) => p.file === 'scripts/demo/t.ts'), [])
+  })
+
   test('the CLI exits 1 on an error and prints the problems, 0 when clean', () => {
     const bad = scriptsDir({ 'a.ts': 'const n: number = "x"\nexport default n\n' })
     const r1 = spawnSync(process.execPath, [CLI, '--dir', bad.root], { encoding: 'utf8', cwd: bad.root })

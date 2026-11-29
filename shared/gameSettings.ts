@@ -60,7 +60,22 @@ export interface ToggleSetting extends FieldBase {
   default: boolean
 }
 
-export type SettingField = NumberSetting | ToggleSetting
+/**
+ * A name picked from what the project has: a scene (`pick: 'scene'`, its id) or a script (`pick: 'script'`, its id; only those
+ * implementing `hook` are offered when it is given). '' = none.
+ */
+export interface PickSetting extends FieldBase {
+  kind: 'pick'
+  default: string
+  pick: 'scene' | 'script'
+  /** With `pick: 'script'`: the hook (`<pluginId>.<name>`) the script implements. */
+  hook?: string
+}
+
+export type SettingField = NumberSetting | ToggleSetting | PickSetting
+
+/** A setting's value as stored. */
+export type SettingValue = number | boolean | string
 
 export interface SettingCategory {
   id: SettingCategoryId
@@ -185,14 +200,16 @@ export function defaultGameSettings(): GameSettings {
 }
 
 /** One setting value from anything: a number clamped and put on its step grid, a switch as is; anything else is the default. */
-export function cleanSettingValue(value: unknown, f: SettingField): number | boolean {
-  return f.kind === 'number' ? cleanNumber(value, f) : typeof value === 'boolean' ? value : f.default
+export function cleanSettingValue(value: unknown, f: SettingField): SettingValue {
+  if (f.kind === 'number') return cleanNumber(value, f)
+  if (f.kind === 'pick') return typeof value === 'string' ? value.trim() : f.default
+  return typeof value === 'boolean' ? value : f.default
 }
 
 /** A flat bag of settings with exactly the given fields, each cleaned (plugin settings use it too). */
-export function cleanSettingsBag(fields: readonly SettingField[], raw: unknown): Record<string, number | boolean> {
+export function cleanSettingsBag(fields: readonly SettingField[], raw: unknown): Record<string, SettingValue> {
   const bag = isRecord(raw) ? raw : {}
-  const out: Record<string, number | boolean> = {}
+  const out: Record<string, SettingValue> = {}
   for (const f of fields) out[f.key] = cleanSettingValue(bag[f.key], f)
   return out
 }
@@ -215,7 +232,7 @@ export function normalizeGameSettings(raw: unknown): GameSettings {
 }
 
 /** The settings with one value replaced (and cleaned). */
-export function withSetting(settings: GameSettings, category: SettingCategoryId, key: string, value: number | boolean): GameSettings {
+export function withSetting(settings: GameSettings, category: SettingCategoryId, key: string, value: SettingValue): GameSettings {
   return normalizeGameSettings({ ...settings, [category]: { ...settings[category], [key]: value } })
 }
 

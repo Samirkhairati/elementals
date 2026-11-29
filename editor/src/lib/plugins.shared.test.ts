@@ -7,6 +7,7 @@ import {
   cleanFieldValue,
   dependencyOrder,
   dependentsOf,
+  findHook,
   newRecord,
   normalizePluginProject,
   normalizeRecords,
@@ -51,6 +52,20 @@ describe('checkPlugins', () => {
     expect(problems).toMatch(/collection id "Things"/)
     expect(problems).toMatch(/field key "id" is reserved/)
     expect(problems).toMatch(/kind "position", which records cannot use/)
+  })
+
+  it('reports hooks outside the namespace, twice, and pick settings naming a hook it does not declare', () => {
+    const problems = checkPlugins([
+      m('a', {
+        hooks: [{ id: 'b.ask', label: 'Ask', mode: 'first' }, { id: 'a.ask', label: 'Ask', mode: 'first' }, { id: 'a.ask', label: 'Again', mode: 'all' }],
+        settings: [{ key: 'rule', kind: 'pick', pick: 'script', hook: 'a.missing', label: 'Rule', info: '', default: '' }],
+      }),
+    ]).join('\n')
+    expect(problems).toMatch(/hook "b.ask" must be named "a.<name>"/)
+    expect(problems).toMatch(/hook "a.ask" is defined twice/)
+    expect(problems).toMatch(/setting "rule" picks scripts with hook "a.missing"/)
+    expect(findHook(INSTALLED_PLUGINS, 'creatures.giveLevel')?.mode).toBe('first')
+    expect(findHook(INSTALLED_PLUGINS, 'creatures.nope')).toBeUndefined()
   })
 
   it('reports missing dependencies and circles', () => {

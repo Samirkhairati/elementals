@@ -10,6 +10,7 @@ import type {
   ConditionDef,
   PluginBundle,
   PluginBundleEntry,
+  PluginHookDef,
   PluginManifest,
   PluginProject,
   PluginRecord,
@@ -35,6 +36,11 @@ export function pluginOfName(name: string): string | undefined {
 
 export function findManifest(manifests: readonly PluginManifest[], id: string): PluginManifest | undefined {
   return manifests.find((m) => m.id === id);
+}
+
+/** The hook `<pluginId>.<name>` some installed plugin declares. */
+export function findHook(manifests: readonly PluginManifest[], id: string): PluginHookDef | undefined {
+  return findManifest(manifests, pluginOfName(id) ?? '')?.hooks?.find((h) => h.id === id);
 }
 
 /** The collection a `<pluginId>.<collectionId>` key names. */
@@ -107,6 +113,15 @@ export function checkPlugins(manifests: readonly PluginManifest[]): string[] {
       if (!own(l.kind)) problems.push(`plugin "${m.id}": map layer "${l.kind}" must be named "${prefix}<name>"`);
       if (layerKinds.has(l.kind)) problems.push(`plugin "${m.id}": map layer "${l.kind}" is defined twice`);
       layerKinds.add(l.kind);
+    }
+    const hookIds = new Set<string>();
+    for (const h of m.hooks ?? []) {
+      if (!own(h.id)) problems.push(`plugin "${m.id}": hook "${h.id}" must be named "${prefix}<name>"`);
+      if (hookIds.has(h.id)) problems.push(`plugin "${m.id}": hook "${h.id}" is defined twice`);
+      hookIds.add(h.id);
+    }
+    for (const s of m.settings ?? []) {
+      if (s.kind === 'pick' && s.hook && !(m.hooks ?? []).some((h) => h.id === s.hook)) problems.push(`plugin "${m.id}": setting "${s.key}" picks scripts with hook "${s.hook}", which it does not declare`);
     }
     for (const c of m.categories ?? []) {
       if (c.id !== m.id && !own(c.id)) problems.push(`plugin "${m.id}": category "${c.id}" must be "${m.id}" or "${prefix}<name>"`);

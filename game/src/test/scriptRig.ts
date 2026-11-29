@@ -15,6 +15,9 @@ import { ScriptHost } from "@/scripting/ScriptHost";
 import { ScriptRegistry } from "@/scripting/registry";
 import { ScriptErrors, ScriptLogs } from "@/scripting/errors";
 import type { AutoloadEntry } from "@/scripting/data";
+import { INSTALLED_PLUGINS, buildPluginBundle } from "@shared/plugins/index.ts";
+import { PluginHost } from "@/plugins/PluginHost";
+import { GAME_PLUGINS } from "@/plugins/installed";
 
 export interface ScriptRigOptions {
   /** Scripts by id. */
@@ -31,6 +34,8 @@ export interface ScriptRigOptions {
   player?: boolean;
   /** Where `game.log` writes (default: a quiet log of the rig's own, `rig.logs`). */
   logs?: ScriptLogs;
+  /** Runs the installed plugins (`project` = plugins.json, `records` = their collections by key), connected to the scripts. */
+  plugins?: { project: unknown; records?: Record<string, unknown> };
 }
 
 export function makeScriptRig(options: ScriptRigOptions = {}) {
@@ -66,7 +71,25 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
   errors.log = () => {};
   const logs = options.logs ?? new ScriptLogs();
   if (!options.logs) logs.out = () => {};
-  const host = new ScriptHost({ world: rig.world, runtime: rig.runtime, registry, triggers, terrainAt: terrain, resources: options.resources, autoloads: options.autoloads, errors, logs, warn: (m) => rig.warnings.push(m) });
+  let plugins: PluginHost | null = null;
+  if (options.plugins) {
+    plugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: buildPluginBundle(options.plugins.project, options.plugins.records ?? {}, INSTALLED_PLUGINS), warn: (m) => rig.warnings.push(m) });
+    plugins.activate({ world: rig.world, runtime: rig.runtime, triggers, bus: { on: () => () => {}, emit: () => {} }, scenes: { add: () => {}, run: () => Promise.resolve(undefined) } });
+  }
+  const host = new ScriptHost({
+    world: rig.world,
+    runtime: rig.runtime,
+    registry,
+    triggers,
+    terrainAt: terrain,
+    resources: options.resources,
+    autoloads: options.autoloads,
+    errors,
+    logs,
+    warn: (m) => rig.warnings.push(m),
+    ...(plugins ? { plugins } : {}),
+  });
+  plugins?.connectScripts(host);
   rig.world.addSystem(host.system);
   if (!options.manual) host.activate();
 
@@ -76,6 +99,8 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
     errors,
     logs,
     host,
+    /** The plugin host (with `plugins`). */
+    plugins,
     spatial,
     triggers,
     /** Runs `n` frames of `ms` (the world updates, promises settle). */
@@ -91,6 +116,7 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
       for (let i = 0; i < max && !done(); i++) await scriptRig.frames(1);
     },
     dispose() {
+      plugins?.destroy();
       host.destroy();
       triggers.detach();
       movement.destroy(rig.world);

@@ -323,6 +323,7 @@ How `game.run` runs a command.
 | `findPath(node: NodeRef, to: TileRef): Facing[] \| null` | The steps a node would walk to a tile, around what is in the way (null: it cannot get there). |
 | `resources(id: string): readonly ResourceRecord[]` | The records of a resource table. |
 | `autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) \| null` |  |
+| `plugin<K extends keyof PluginScriptApis>(id: K): PluginScriptApis[K] \| null` | What an enabled plugin gives scripts (`this.game.plugin('creatures').party()`); null while the plugin is off. |
 | `run(type: string, params?: Record<string, unknown>, options?: RunOptions): Promise<boolean>` | Runs a command of the event catalog (core, an enabled plugin's, a script's: `'showText'`, `'creatures.giveCreature'`) with its params (missing ones take the command's defaults) and resolves when it is done: true when it completed, false when the command is unknown, was cancelled (the script ended) or failed. |
 | `terrainAt(col: number, row: number): string` | The kind of ground of a tile (the map's Terrain kinds, '' = none). |
 | `wait(ms: number): Promise<void>` |  |
@@ -484,6 +485,7 @@ export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?
 | `conditions?: Record<string, ScriptConditionDef>` |  |
 | `events?: Record<string, ScriptEventDef>` |  |
 | `resources?: readonly ResourceDef[]` | Resource tables this script declares (it may also export them: `export const quests = defineResource(...)`). |
+| `hooks?: ScriptHookImpls` | The plugin hooks this script answers, by id (`'creatures.giveLevel'(input) { return input.level + 2 }`): the plugin asks the running scripts that have one (autoloads first), or only the script a setting of it picks. `this` is the instance. |
 
 ## Metadata (JSON-safe, for the editor)
 
@@ -541,3 +543,66 @@ export type ResourceInput = Omit<ResourceDef, 'kind' | 'defaults'> & { defaults?
 | `events: GraphNodeMeta[]` |  |
 | `resources: ResourceDef[]` |  |
 | `processAlways: boolean` |  |
+| `hooks?: string[]` | The plugin hooks it implements (absent in metadata written before scripts had hooks). |
+
+## Plugins
+
+### `PluginScriptApis`
+
+By plugin id: what `game.plugin(id)` returns while that plugin is on.
+
+| Member | |
+|---|---|
+| `creatures: CreaturesScriptApi` |  |
+
+### `PluginHooks`
+
+Every hook of the installed plugins by id (`<pluginId>.<name>`): `{ input; output }`.
+
+```ts
+export type PluginHooks = CreaturesHooks;
+```
+
+### `ScriptHookImpls`
+
+What a script's `hooks` may hold: for each hook, a function that gets its input and returns its output (or a promise of it).
+
+```ts
+export type ScriptHookImpls = { [K in keyof PluginHooks]?: (input: PluginHooks[K]['input']) => PluginHooks[K]['output'] | Promise<PluginHooks[K]['output']>; };
+```
+
+## Plugin: Creatures
+
+### `CreatureInfo`
+
+A creature the player owns, as scripts see it (a copy: change it through the API).
+
+| Member | |
+|---|---|
+| `readonly uid: string` |  |
+| `readonly species: string` | Species id (a record of `creatures.species`). |
+| `readonly nickname: string` | '' = called by its species name. |
+| `readonly level: number` |  |
+| `readonly hp: number` |  |
+| `readonly maxHp: number` |  |
+
+### `CreaturesScriptApi`
+
+`this.game.plugin('creatures')`.
+
+| Member | |
+|---|---|
+| `party(): CreatureInfo[]` | The party, in order. |
+| `storage(): CreatureInfo[]` | The creatures in storage (given while the party was full). |
+| `give(species: string, level?: number, nickname?: string): Promise<CreatureInfo \| null>` | Gives the player a creature (as the Give Creature command does: the `creatures.giveLevel` hook may change the level, then `creatures.creatureGiven` is sent). Resolves with it, or null when there is no such species. |
+| `heal(): void` | Every party member back to full HP. |
+| `count(species?: string): number` | Party members of a species ('' or nothing = any). |
+
+### `CreaturesHooks`
+
+The hooks of the Creatures plugin, by id: what a script's hook gets and returns.
+
+| Member | |
+|---|---|
+| `'creatures.giveLevel': { input: { species: string; level: number }; output: number \| undefined }` | The level a creature is given at (Give Creature, `give`): return a level, or nothing to keep `level`. Only the script picked in the plugin's Level rule setting is asked when one is picked. |
+| `'creatures.creatureGiven': { input: { creature: CreatureInfo; to: 'party' \| 'storage' }; output: void }` | A creature was given: it went to the party or (full) to storage. Every script that has it hears it. |

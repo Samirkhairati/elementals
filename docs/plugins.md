@@ -123,6 +123,28 @@ when something a condition reads changed), the event bus, services, and **scenes
 `data.finish(result)`. That is how a yielding command such as `creatures.startBattle` will run a battle and take its `won` /
 `lost` branch.
 
+## Scripts: script API and hooks
+
+A plugin meets the project's scripts (docs/game-runtime.md "Scripts") two ways, both typed in `shared/plugins/scriptApis.ts`:
+
+* **Script API**: the `GamePluginInstance` returns `scriptApi` (an object), which scripts get with `this.game.plugin('<id>')`
+  (null while the plugin is off). Its type is the plugin's entry of `PluginScriptApis`. Hand out copies and change things through
+  methods. Creatures: `party()`, `storage()`, `give(species, level?, nickname?)`, `heal()`, `count(species?)`.
+* **Hooks**: questions and notices the plugin puts to the scripts. Declared in the manifest (`hooks: [{ id, label, description,
+  mode }]`, ids `<pluginId>.<name>`), typed in `PluginHooks` (`{ input; output }` per id), answered by scripts in `hooks:
+  { '<id>'(input) {...} }` (`this` is the instance) and called by the plugin with `ctx.scripts.ask(id, input, { script? })` (mode
+  `first`: the running scripts with the hook are asked in turn, autoloads first, until one returns something) or
+  `ctx.scripts.notify(...)` (mode `all`: every one runs, one after the other). Only the plugin's own declared hooks reach the
+  scripts; a hook that throws is reported in the debug HUD and answers nothing; with no script answering the plugin keeps its own
+  value. `PluginHost.connectScripts(scriptHost)` links them once the ScriptHost exists (before that nobody answers).
+* A **pick setting** (`kind: 'pick'`, `pick: 'script'` with `hook`) lets the author choose the one script asked: the Plugins
+  page lists the scripts whose metadata has the hook (`ScriptMeta.hooks`); its value goes to `ask` / `notify` as `script`. A picked
+  script that is not running (not an autoload, not on a node of the map) is reported once. `pick: 'scene'` picks a scene the same way.
+
+Creatures has `creatures.giveLevel` (`first`, `{ species, level }` -> a level; the **Level rule** setting picks the script) and
+`creatures.creatureGiven` (`all`, `{ creature, to }`), both run by Give Creature and the script API's `give`. The **Plugin hooks**
+script template answers both.
+
 ## Adding a plugin
 
 1. `shared/plugins/<id>/manifest.ts` with `definePlugin({...})`; add it to `INSTALLED_PLUGINS`.
@@ -131,12 +153,14 @@ when something a condition reads changed), the event bus, services, and **scenes
 3. Tests: game handlers with `makeRig()` and a `PluginHost` built from `buildPluginBundle(...)` (see `creatures.test.ts`);
    manifest checks are in `editor/src/lib/plugins.shared.test.ts`.
 4. `npm run assets:sync` to refresh `game/public/data/plugins.json`.
+5. For scripts: a `scriptApi` and its type in `PluginScriptApis`, hooks in the manifest and in `PluginHooks`, and the file of
+   those types in `PLUGIN_API_FILES` (`scripts/lib/script-docs.mjs`) so docs/script-api.md documents them.
 
 ## Creatures (the monster-taming plugin)
 
 A skeleton for now (`shared/plugins/creatures/manifest.ts`, `game/src/plugins/creatures/`):
 
-* settings: party size, level cap, wild encounters on/off;
+* settings: party size, level cap, wild encounters on/off, Level rule (a script with the `creatures.giveLevel` hook);
 * collections: Elements, Species (stats, elements, sprite, learnset, evolution), Moves, Trainers (team, reward);
 * commands: Give Creature and Heal Party (implemented), Start Battle (planned, yields, `won` / `lost` branches);
 * map layer: **Encounters** (`creatures.encounters`, one per map);
@@ -144,7 +168,8 @@ A skeleton for now (`shared/plugins/creatures/manifest.ts`, `game/src/plugins/cr
 * component: **Trainer Team** (`creatures.trainerTeam`: a trainer of the database and/or the team listed on the character); the game
   makes a `TrainerTeamComponent` and the `creatures.trainers` service's `teamOf(entity)` gives the team Start Battle will use;
 * condition: Party has (a species, or any creature, at least N);
-* game: the `Party` (party + storage, saved with the game), provided as the `creatures.party` service.
+* game: the `Party` (party + storage, saved with the game), provided as the `creatures.party` service;
+* scripts: `game.plugin('creatures')` and the hooks `creatures.giveLevel` / `creatures.creatureGiven` (see "Scripts" above).
 
 Battles, catching, wild encounters, experience and evolution are to come, inside this plugin.
 

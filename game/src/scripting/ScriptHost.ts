@@ -78,6 +78,8 @@ export interface ScriptHostOptions {
   saves?: SaveService;
   /** `game.random` (default: seeded from Math.random). */
   random?: RandomApi;
+  /** What enabled plugins give scripts (`game.plugin(id)`); without it every plugin answers null. */
+  plugins?: { scriptApi(id: string): object | null };
 }
 
 /** A script running: on an entity, or (an autoload) on nothing. */
@@ -158,6 +160,7 @@ export class ScriptHost {
   private lockCounter = 0;
   private active = false;
   private readonly saves?: SaveService;
+  private readonly plugins?: { scriptApi(id: string): object | null };
   /** Saved node-script data of a game being loaded, by node id: handed to the instances its map creates, then dropped. */
   private pendingNodes = new Map<string, unknown>();
 
@@ -175,6 +178,7 @@ export class ScriptHost {
     this.pausedFn = options.isPaused ?? (() => this.runtime.isBlocking || gameState.isInputLocked);
     this.saves = options.saves;
     this.random = options.random ?? seededRandom();
+    this.plugins = options.plugins;
     this.system = new ScriptSystem(this);
   }
 
@@ -247,6 +251,29 @@ export class ScriptHost {
       return Promise.resolve(this.callMethod(inst, method, args, values));
     },
   };
+
+  /**
+   * A plugin hook (PluginHost's ScriptHooksPort): the running scripts whose `hooks` have it (only `script`'s when given), autoloads
+   * first, are called one after the other with `this` = the instance; their answers that are not undefined are collected, and
+   * with `first` the first one ends it. A hook that throws is reported (debug HUD) and answers nothing.
+   */
+  public async runHook(id: string, input: unknown, options: { script?: string; first: boolean }): Promise<unknown[]> {
+    const answers: unknown[] = [];
+    const running = [...this.instances].filter((i) => i.phase !== "gone" && (!options.script || i.id === options.script));
+    if (options.script && running.length === 0) {
+      this.warnOnce(`hook-script:${id}:${options.script}`, `[Script] hook "${id}" asks the script "${options.script}", which is not running (put it on a node of the map or make it an autoload)`);
+    }
+    running.sort((a, b) => Number(b.autoload !== "") - Number(a.autoload !== ""));
+    for (const inst of running) {
+      const fn = (inst.def.hooks as Record<string, unknown> | undefined)?.[id];
+      if (typeof fn !== "function" || inst.phase === "gone") continue;
+      const answer = await this.invoke(inst, `hook ${id}`, () => (fn as (input: unknown) => unknown).call(inst.self, input));
+      if (answer === undefined) continue;
+      answers.push(answer);
+      if (options.first) break;
+    }
+    return answers;
+  }
 
   // ── saved games ───────────────────────────────────────────────────────────────────────────────
 
@@ -708,6 +735,7 @@ export class ScriptHost {
       },
       resources: (id) => this.resources.get(id) ?? [],
       autoload: ((name: string) => this.autoload(name)) as GameApi["autoload"],
+      plugin: ((id: string) => this.plugins?.scriptApi(id) ?? null) as GameApi["plugin"],
       run,
       terrainAt: (col, row) => this.terrainAt(col, row),
       wait: (ms) => runtime.clock.wait(ms, signal),

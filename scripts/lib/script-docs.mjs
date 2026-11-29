@@ -1,5 +1,6 @@
 // Library behind scripts/script-docs.mjs (`npm run scripts:docs`): writes docs/script-api.md, the reference of the script SDK,
-// from its sources (shared/script/types.ts for the types, shared/script/sdk.ts for defineScript / prop / defineResource), with
+// from its sources (shared/script/types.ts for the types, shared/script/sdk.ts for defineScript / prop / defineResource, the
+// plugins' script APIs of PLUGIN_API_FILES), with
 // the doc comments as they are written there. A test checks the file is current (script-docs.test.mjs).
 import fs from 'node:fs'
 import path from 'node:path'
@@ -11,6 +12,11 @@ const REPO_ROOT = path.resolve(HERE, '..', '..')
 export const SDK_TYPES = path.join(REPO_ROOT, 'shared', 'script', 'types.ts')
 export const SDK_FUNCTIONS = path.join(REPO_ROOT, 'shared', 'script', 'sdk.ts')
 export const SCRIPT_API_DOC = path.join(REPO_ROOT, 'docs', 'script-api.md')
+/** What plugins give scripts (`game.plugin(id)`, hooks): documented under "Plugins", one section per file. */
+export const PLUGIN_API_FILES = [
+  { title: 'Plugins', file: path.join(REPO_ROOT, 'shared', 'plugins', 'scriptApis.ts') },
+  { title: 'Plugin: Creatures', file: path.join(REPO_ROOT, 'shared', 'plugins', 'creatures', 'scriptApi.ts') },
+]
 
 /** The SDK functions a script calls (the rest of sdk.ts is for the editor and the game). */
 const AUTHOR_FUNCTIONS = ['defineScript', 'defineResource', 'prop']
@@ -123,6 +129,14 @@ export function scriptApiMarkdown(ts = loadTypeScript()) {
       out.push(`## ${title[0].toUpperCase()}${title.slice(1)}`, '')
     }
     out.push(...declarationDoc(ts, types, stmt))
+  }
+  for (const { title, file } of PLUGIN_API_FILES) {
+    const src = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS)
+    out.push(`## ${title}`, '')
+    for (const stmt of src.statements) {
+      if (!(ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt))) continue
+      if (stmt.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) out.push(...declarationDoc(ts, src, stmt))
+    }
   }
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`
 }

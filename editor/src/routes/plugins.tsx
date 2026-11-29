@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Bug, Puzzle, type LucideIcon } from 'lucide-react'
-import { INSTALLED_PLUGINS, collectionKey, defaultPluginSettings, type PluginManifest } from '../../../shared/plugins'
+import { INSTALLED_PLUGINS, collectionKey, defaultPluginSettings, type PluginManifest, type PluginSettingValue } from '../../../shared/plugins'
 import { Badge, Section, Toggle } from '@/components/editor/ui/controls'
 import { setPluginEnabled, setPluginSetting, usePluginProject } from '@/plugins/pluginProject'
 import { SettingRow } from './game-settings'
@@ -59,7 +59,7 @@ function nameOf(id: string): string {
   return INSTALLED_PLUGINS.find((p) => p.id === id)?.name ?? id
 }
 
-function PluginCard({ manifest: m, on, settings, blockedBy, onToggle }: { manifest: PluginManifest; on: boolean; settings: Record<string, number | boolean>; blockedBy: string[] | null; onToggle: (on: boolean) => void }) {
+function PluginCard({ manifest: m, on, settings, blockedBy, onToggle }: { manifest: PluginManifest; on: boolean; settings: Record<string, PluginSettingValue>; blockedBy: string[] | null; onToggle: (on: boolean) => void }) {
   const Icon = (m.icon && ICONS[m.icon]) || Puzzle
   const commands = m.commands ?? []
   const planned = commands.filter((c) => c.status === 'planned').length

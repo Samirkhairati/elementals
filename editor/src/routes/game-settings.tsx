@@ -1,6 +1,10 @@
 import { useGameSettings } from '@/hooks/useGameSettings'
 import { EdButton, Field, NumberField, Section, Toggle } from '@/components/editor/ui/controls'
-import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type SettingField } from '../../../shared/gameSettings'
+import { Select } from '@/components/editor/ui/fields'
+import { useSceneLibrary } from '@/lib/sceneLibrary'
+import { pickSettingOptions } from '@/lib/pickSettingOptions'
+import { useScriptProject } from '@/scripts/scriptProject'
+import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
 
 /** The game's own settings (view size, camera, movement), grouped by category; the schema in shared/gameSettings.ts drives the form. */
 export function GameSettingsPage() {
@@ -39,7 +43,7 @@ export function GameSettingsPage() {
                   <SettingRow
                     key={field.key}
                     field={field}
-                    value={(settings[category.id] as unknown as Record<string, number | boolean>)[field.key]}
+                    value={(settings[category.id] as unknown as Record<string, SettingValue>)[field.key]}
                     onChange={(value) => set(category.id, field.key, value)}
                   />
                 ))}
@@ -61,11 +65,13 @@ export function GameSettingsPage() {
   )
 }
 
-export function SettingRow({ field, value, onChange }: { field: SettingField; value: number | boolean; onChange: (value: number | boolean) => void }) {
+export function SettingRow({ field, value, onChange }: { field: SettingField; value: SettingValue; onChange: (value: SettingValue) => void }) {
   const id = `setting-${field.key}`
   return (
     <Field label={field.label} info={field.info} htmlFor={id}>
-      {field.kind === 'toggle' ? (
+      {field.kind === 'pick' ? (
+        <PickSettingSelect id={id} field={field} value={typeof value === 'string' ? value : field.default} onChange={onChange} />
+      ) : field.kind === 'toggle' ? (
         <Toggle id={id} aria-label={field.label} checked={value === true} onChange={onChange} />
       ) : (
         <NumberField
@@ -82,4 +88,12 @@ export function SettingRow({ field, value, onChange }: { field: SettingField; va
       )}
     </Field>
   )
+}
+
+/** A scene or a script of the project (scripts with the field's hook only), or None. */
+function PickSettingSelect({ id, field, value, onChange }: { id: string; field: PickSetting; value: string; onChange: (value: string) => void }) {
+  const scenes = useSceneLibrary()
+  const scripts = useScriptProject()
+  const options = pickSettingOptions(field, value, { scenes: scenes.entries, scripts: scripts.info })
+  return <Select id={id} aria-label={field.label} value={value} options={options} onChange={onChange} />
 }

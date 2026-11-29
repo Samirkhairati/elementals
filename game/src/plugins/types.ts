@@ -1,5 +1,6 @@
 import type { PluginCondition } from "@shared/engine/index.ts";
 import type { PluginManifest, PluginRecord, PluginSettingValue } from "@shared/plugins/index.ts";
+import type { PluginHooks } from "@shared/plugins/scriptApis.ts";
 import type { World } from "@/ecs/World";
 import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
@@ -39,6 +40,11 @@ export interface GamePluginInstance {
   onMapLoaded?(map: { id: string; raw: unknown }): void;
   /** Every frame, after the world updated. */
   update?(delta: number): void;
+  /**
+   * What scripts get from `this.game.plugin('<pluginId>')` (its type is the plugin's entry of PluginScriptApis in
+   * shared/plugins/scriptApis.ts). Keep it small and safe: copies out, changes through methods.
+   */
+  scriptApi?: object;
   /** The plugin's part of a saved game (plain JSON). */
   save?(): unknown;
   /** Puts back what `save` returned (from an older version too: check it). */
@@ -63,6 +69,23 @@ export interface PluginBus {
   emit(event: string, ...args: unknown[]): void;
 }
 
+/** Which scripts a hook asks. */
+export interface HookOptions {
+  /** Only the running instances of this script (a pick setting's value); '' or nothing = every running script with the hook. */
+  script?: string;
+}
+
+/**
+ * The project's scripts, through the hooks the plugin declares in its manifest (`hooks`) and they implement (`hooks` of a
+ * script). Before the scripts started, for a hook the manifest does not declare, or when no script has it, nobody answers.
+ */
+export interface PluginScripts {
+  /** Asks the running scripts with the hook in turn (autoloads first) and resolves with the first answer, or undefined. */
+  ask<K extends keyof PluginHooks>(id: K, input: PluginHooks[K]["input"], options?: HookOptions): Promise<PluginHooks[K]["output"] | undefined>;
+  /** Runs the hook on every running script that has it, one after the other, and resolves with their answers. */
+  notify<K extends keyof PluginHooks>(id: K, input: PluginHooks[K]["input"], options?: HookOptions): Promise<Array<PluginHooks[K]["output"]>>;
+}
+
 /** What a plugin may use while it runs. */
 export interface GamePluginContext {
   readonly manifest: PluginManifest;
@@ -83,6 +106,8 @@ export interface GamePluginContext {
   fireEventNode(type: string, options?: FireOptions): number;
   readonly scenes: PluginScenes;
   readonly bus: PluginBus;
+  /** The project's scripts, through hooks. */
+  readonly scripts: PluginScripts;
   /** Offers an API to other plugins as `<pluginId>.<name>`. */
   provide<T>(name: string, api: T): void;
   /** An API another plugin provided (`<pluginId>.<name>`), when that plugin is enabled and was set up first. */

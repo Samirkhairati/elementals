@@ -121,6 +121,20 @@ export interface PrefabKit {
   deterministicId(seed: string): string;
 }
 
+/**
+ * A hook: a question or a notice the plugin puts to the project's scripts, which answer it in their `hooks`
+ * (`hooks: { 'creatures.giveLevel'(input) { return input.level + 5 } }`). Its input and output types are in
+ * shared/plugins/scriptApis.ts (`PluginHooks`). `first`: the scripts are asked in turn (autoloads first) until one returns
+ * something, which is the answer; `all`: every script that has it runs (a notice; the answers are a list).
+ */
+export interface PluginHookDef {
+  /** `<pluginId>.<name>`. */
+  id: string;
+  label: string;
+  description?: string;
+  mode: 'first' | 'all';
+}
+
 export interface PluginManifest {
   /** Lower-case id (`creatures`). Everything the plugin adds is namespaced with it (`creatures.giveCreature`). */
   id: string;
@@ -153,10 +167,12 @@ export interface PluginManifest {
   prefabs?: (kit: PrefabKit) => Prefab[];
   /** The plugin's settings (Plugins page), the same kinds of fields as the Game Settings. */
   settings?: SettingField[];
+  /** Hooks scripts can implement (see PluginHookDef). */
+  hooks?: PluginHookDef[];
 }
 
 /** A setting value as it is stored. */
-export type PluginSettingValue = number | boolean;
+export type PluginSettingValue = number | boolean | string;
 
 /** `project/plugins.json`: which installed plugins this project uses, and their settings. */
 export interface PluginProject {

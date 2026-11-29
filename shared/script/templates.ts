@@ -174,6 +174,38 @@ export default defineScript({
 })
 `;
 
+const HOOKS = `// Plugin hooks: a plugin asks the project's scripts questions and tells them what happened (Plugins page > a plugin's
+// hooks). These are the Creatures plugin's. Make the script an autoload so it answers everywhere; pick it in Plugins >
+// Creatures > Level rule to make it the only one asked about levels.
+import { defineScript } from 'elementals'
+
+export default defineScript({
+  persist: true,
+  state: () => ({ given: 0 }),
+
+  hooks: {
+    // Gets { species, level }: returns the level to give the creature at (nothing = keep the level). A hook that uses
+    // \`this\` names its return type, as methods do.
+    'creatures.giveLevel'({ level }): number | undefined {
+      // Every third creature given comes one level higher.
+      return this.state.given % 3 === 2 ? level + 1 : undefined
+    },
+    // Every script with this hook hears it: the creature and where it went (party or storage).
+    'creatures.creatureGiven'({ creature, to }): void {
+      this.state.given++
+      if (to === 'storage') this.game.ui.toast(\`\${creature.nickname || creature.species} went to storage\`)
+    },
+  },
+
+  methods: {
+    // What the plugin gives scripts: null while the plugin is off.
+    partySize(): number {
+      return this.game.plugin('creatures')?.count() ?? 0
+    },
+  },
+})
+`;
+
 const MODULE = `// A helper module: plain functions and constants other scripts import, e.g.
 //   import { tileDistance } from '../lib/grid.ts'
 // It has no default export, so it is not a script: it does not run on its own and is not offered on nodes.
@@ -193,6 +225,7 @@ export const SCRIPT_TEMPLATES: readonly ScriptTemplate[] = [
   { id: 'puzzle', label: 'Puzzle piece', description: 'A pressure plate: a switch and pressed / released signals with data.', source: PUZZLE },
   { id: 'autoload', label: 'Autoload', description: 'Game-wide state kept in saved games, methods with declared params.', source: AUTOLOAD },
   { id: 'commands', label: 'Command pack', description: 'Actions, a condition and an event node for the event editor.', source: COMMANDS },
+  { id: 'hooks', label: 'Plugin hooks', description: 'Answers the Creatures plugin\'s hooks and reads its party.', source: HOOKS },
   { id: 'module', label: 'Helper module', description: 'Functions other scripts import; not a script itself.', source: MODULE },
 ];
 

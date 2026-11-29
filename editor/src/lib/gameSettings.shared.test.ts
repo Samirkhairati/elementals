@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GAME_SETTINGS_SCHEMA, VIEW_ASPECT, defaultGameSettings, normalizeGameSettings, viewSizeForTiles, withSetting } from '../../../shared/gameSettings'
+import { GAME_SETTINGS_SCHEMA, VIEW_ASPECT, cleanSettingsBag, defaultGameSettings, normalizeGameSettings, viewSizeForTiles, withSetting, type SettingField } from '../../../shared/gameSettings'
 
 describe('game settings', () => {
   it('defaults come from the schema, and every field has a label and an info text', () => {
@@ -47,5 +47,13 @@ describe('game settings', () => {
     expect(withSetting(base, 'display', 'visibleTilesX', 36.4).display.visibleTilesX).toBe(36)
     expect(withSetting(base, 'movement', 'tileBased', false).movement.tileBased).toBe(false)
     expect(base.display.visibleTilesX).toBe(32) // the original is untouched
+  })
+})
+
+describe('pick settings', () => {
+  const fields: SettingField[] = [{ key: 'rule', kind: 'pick', pick: 'script', label: 'Rule', info: 'i', default: '' }, { key: 'scene', kind: 'pick', pick: 'scene', label: 'Scene', info: 'i', default: 'player' }]
+  it('keep a trimmed name, anything else is the default', () => {
+    expect(cleanSettingsBag(fields, { rule: '  rules/levels ', scene: 3 })).toEqual({ rule: 'rules/levels', scene: 'player' })
+    expect(cleanSettingsBag(fields, null)).toEqual({ rule: '', scene: 'player' })
   })
 })

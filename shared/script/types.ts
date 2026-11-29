@@ -3,8 +3,10 @@
 // Pure: only `import type`, no enums, namespaces or parameter properties (Node strips the types of these files).
 
 import type { FieldDef, Facing } from '../engine/types.ts';
+import type { PluginHooks, PluginScriptApis, ScriptHookImpls } from '../plugins/scriptApis.ts';
+import type { CreatureInfo, CreaturesScriptApi } from '../plugins/creatures/scriptApi.ts';
 
-export type { FieldDef, Facing };
+export type { FieldDef, Facing, PluginHooks, PluginScriptApis, ScriptHookImpls, CreatureInfo, CreaturesScriptApi };
 
 /** A tile of the map. */
 export interface TileRef {
@@ -278,6 +280,8 @@ export interface GameApi {
   /** The records of a resource table. */
   resources(id: string): readonly ResourceRecord[];
   autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) | null;
+  /** What an enabled plugin gives scripts (`this.game.plugin('creatures').party()`); null while the plugin is off. */
+  plugin<K extends keyof PluginScriptApis>(id: K): PluginScriptApis[K] | null;
   /**
    * Runs a command of the event catalog (core, an enabled plugin's, a script's: `'showText'`, `'creatures.giveCreature'`)
    * with its params (missing ones take the command's defaults) and resolves when it is done: true when it completed,
@@ -438,6 +442,11 @@ export interface ScriptDef<P extends PropDefs = PropDefs, S extends object = obj
   events?: Record<string, ScriptEventDef>;
   /** Resource tables this script declares (it may also export them: `export const quests = defineResource(...)`). */
   resources?: readonly ResourceDef[];
+  /**
+   * The plugin hooks this script answers, by id (`'creatures.giveLevel'(input) { return input.level + 2 }`): the plugin asks the
+   * running scripts that have one (autoloads first), or only the script a setting of it picks. `this` is the instance.
+   */
+  hooks?: ScriptHookImpls;
 }
 
 // ── metadata (JSON-safe, for the editor) ────────────────────────────────────────────────────────
@@ -491,4 +500,6 @@ export interface ScriptMeta {
   events: GraphNodeMeta[];
   resources: ResourceDef[];
   processAlways: boolean;
+  /** The plugin hooks it implements (absent in metadata written before scripts had hooks). */
+  hooks?: string[];
 }

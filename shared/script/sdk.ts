@@ -261,6 +261,7 @@ export function scriptMetadata(def: ScriptDef): ScriptMeta {
     events: graphNodes(def.events),
     resources: (def.resources ?? []).map((r) => ({ ...r })),
     processAlways: def.processAlways === true,
+    hooks: Object.keys(def.hooks ?? {}).filter((k) => typeof (def.hooks as Record<string, unknown>)[k] === 'function'),
   };
 }
 
@@ -268,7 +269,7 @@ export function scriptMetadata(def: ScriptDef): ScriptMeta {
 export function moduleMetadata(mod: Record<string, unknown>): ScriptMeta {
   const base: ScriptMeta = isScriptDef(mod.default)
     ? scriptMetadata(mod.default)
-    : { script: false, props: [], signals: [], signalData: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false };
+    : { script: false, props: [], signals: [], signalData: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false, hooks: [] };
   const seen = new Set(base.resources.map((r) => r.id));
   for (const [key, value] of Object.entries(mod)) {
     if (key === 'default' || !isResourceDef(value) || seen.has(value.id)) continue;

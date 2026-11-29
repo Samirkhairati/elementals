@@ -27,14 +27,17 @@ Status legend: `[ ]` open, `[x]` done, `[~]` partly (what is missing is said).
 * [x] B3 Errors with file:line (scripts are type-stripped position-preserving so stack lines are the source's), `game.log`
   to a log list in the debug HUD (`this.log` was left out: it would take the name `log` from the script's methods).
 * [x] B4 `docs/script-api.md` generated from `shared/script/types.ts` (`npm run scripts:docs`, a test checks it is current).
-* [~] B5 New Script from a template (NPC behaviour, puzzle piece, autoload, command pack, helper module; the hook template comes with C2).
+* [x] B5 New Script from a template (NPC behaviour, puzzle piece, autoload, command pack, plugin hooks, helper module).
 
 ## C. API
 
 * [x] C1 `game.run(type, params, { self?, other? })`: any catalog command (core, plugin, script) from a script, awaited.
-* [ ] C2 Plugins and scripts: `game.plugin(id)` (what the GamePlugin's `scriptApi` gives); **hooks** declared in a manifest
-  (`hooks: { id: { label, mode: 'one' | 'chain' } }`), implemented by scripts (`hooks: { 'creatures.x': { run } }`), called by the plugin
-  (`ctx.scripts.hook(...)`), a `script` field kind that picks a script implementing a hook. Creatures uses it.
+* [x] C2 Plugins and scripts: `game.plugin(id)` (what the GamePlugin's `scriptApi` gives, typed by `PluginScriptApis` in
+  shared/plugins/scriptApis.ts); **hooks** declared in a manifest (`hooks: [{ id, label, mode: 'first' | 'all' }]`, typed by
+  `PluginHooks`), implemented by scripts (`hooks: { 'creatures.giveLevel'(input) {...} }`), called by the plugin
+  (`ctx.scripts.ask` / `notify`); a `pick` setting kind (`pick: 'script'` with a `hook`, or `'scene'`) picks one. Creatures: Level rule,
+  `creatures.giveLevel`, `creatures.creatureGiven`, `game.plugin('creatures')` (party, storage, give, heal, count). Chain mode was
+  left out: `first` plus a picked script covers "one rule decides", `all` covers notices.
 * [x] C3 Signals with data: `signals: { arrived: { floor: 'number' } }` (array form kept), `emit(name, data)`, listeners get `data`,
   `await node.signal('arrived')`.
 * [ ] C4 Declared vars: `vars: { visits: prop.number(0) }` become node variables (declared, typed, shown in the editor's pickers).

@@ -12,6 +12,7 @@ import type { DatabaseData } from '@/components/editor/database/useDatabaseData'
 import { CollectionBrowser, CollectionDetail, CollectionToolbar, recordIdFor, recordUsers } from './CollectionTable'
 import { flushPluginProject, getPluginProjectState, loadPluginProject, resetPluginProjectForTests, setRecords } from './pluginProject'
 import { openByDefaultInTests } from '@/lib/openState'
+import { loadScriptProject } from '@/scripts/scriptProject'
 
 // Cards, folders and groups start closed; these tests look inside them.
 beforeEach(() => openByDefaultInTests())
@@ -83,6 +84,26 @@ describe('Plugins page', () => {
     fireEvent.blur(size)
     await act(() => flushPluginProject())
     expect(saveProject).toHaveBeenLastCalledWith(expect.objectContaining({ settings: expect.objectContaining({ creatures: expect.objectContaining({ partySize: 4 }) }) }))
+  })
+
+  it('a pick setting offers the scripts that implement its hook', async () => {
+    const meta = (hooks: string[]) => ({ script: true, props: [], signals: [], methods: [], commands: [], conditions: [], events: [], resources: [], processAlways: false, hooks })
+    installElectronAPI({
+      savePluginProject: saveProject as never,
+      listScripts: (() => Promise.resolve({ success: true, scripts: [{ id: 'rules/levels' }, { id: 'npc/talk' }], folders: [] })) as never,
+      getScriptMeta: (() => Promise.resolve({ success: true, scripts: [{ id: 'rules/levels', meta: meta(['creatures.giveLevel']) }, { id: 'npc/talk', meta: meta([]) }] })) as never,
+    })
+    await loadScriptProject(true)
+    renderPage(<PluginsPage />)
+    const card = await screen.findByTestId('plugin-creatures')
+    const rule = within(card).getByRole('combobox', { name: 'Level rule' })
+    expect(rule).toHaveTextContent('None')
+    fireEvent.click(rule)
+    const options = within(within(document.body).getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)
+    expect(options).toEqual(['None', 'rules/levels'])
+    fireEvent.click(within(document.body).getByRole('option', { name: 'rules/levels' }))
+    await act(() => flushPluginProject())
+    expect(saveProject).toHaveBeenLastCalledWith(expect.objectContaining({ settings: expect.objectContaining({ creatures: expect.objectContaining({ levelRule: 'rules/levels' }) }) }))
   })
 })
 

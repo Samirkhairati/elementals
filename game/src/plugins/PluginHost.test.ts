@@ -5,12 +5,12 @@ import { EventComponent } from '@/ecs/components/EventComponent';
 import { COMMAND_HANDLERS } from '@/events/commands';
 import { cmd, makeRig, state, type Rig } from '@/test/rig';
 import { PluginHost, type PluginHostPorts } from './PluginHost';
-import type { GamePlugin, PluginBus } from './types';
+import type { GamePlugin, GamePluginContext, PluginBus } from './types';
 
 // Test plugins use their own names; the catalog only knows the installed ones, so their commands are unknown to it
 // and the tests call the handlers through the registry directly.
-const base: PluginManifest = { id: 'base', name: 'Base', version: '1.0.0', description: '', commands: [], conditions: [{ kind: 'base.always', label: 'Always', description: '', params: [], defaultParams: {}, describe: () => 'always' }] };
-const extra: PluginManifest = { id: 'extra', name: 'Extra', version: '2.0.0', description: '', dependsOn: ['base'], settings: [{ key: 'power', kind: 'number', label: 'Power', info: '', default: 3, min: 0, max: 9, step: 1 }] };
+const base: PluginManifest = { id: 'base', name: 'Base', version: '1.0.0', description: '', hooks: [{ id: 'base.ask', label: 'Ask', mode: 'first' }], commands: [], conditions: [{ kind: 'base.always', label: 'Always', description: '', params: [], defaultParams: {}, describe: () => 'always' }] };
+const extra: PluginManifest = { id: 'extra', name: 'Extra', version: '2.0.0', description: '', dependsOn: ['base'], hooks: [{ id: 'extra.told', label: 'Told', mode: 'all' }], settings: [{ key: 'power', kind: 'number', label: 'Power', info: '', default: 3, min: 0, max: 9, step: 1 }] };
 const lonely: PluginManifest = { id: 'lonely', name: 'Lonely', version: '1.0.0', description: '', dependsOn: ['missing'] };
 const manifests = [base, extra, lonely];
 
@@ -183,5 +183,28 @@ describe('PluginHost', () => {
     expect(value).toBe(1);
     host!.load(null); // nothing saved: left alone
     expect(value).toBe(1);
+  });
+
+  it('reaches the scripts only through its own declared hooks, once they are connected; gives scripts its scriptApi', async () => {
+    let ctx: GamePluginContext | null = null;
+    const api = { hello: () => 'hi' };
+    start(['base'], [{ id: 'base', activate: (c) => ((ctx = c), { scriptApi: api }) }]);
+    const scripts = ctx!.scripts as unknown as { ask(id: string, input: unknown, o?: object): Promise<unknown>; notify(id: string, input: unknown, o?: object): Promise<unknown[]> };
+    expect(await scripts.ask('base.ask', 1)).toBeUndefined();
+    const calls: unknown[] = [];
+    host!.connectScripts({ runHook: (id, input, options) => (calls.push([id, input, options]), Promise.resolve(options.first ? ['one'] : ['one', 'two'])) });
+    expect(await scripts.ask('base.ask', 1, { script: 'x' })).toBe('one');
+    expect(await scripts.notify('base.ask', 2, { script: '' })).toEqual(['one', 'two']);
+    expect(calls).toEqual([['base.ask', 1, { script: 'x', first: true }], ['base.ask', 2, { first: false }]]);
+    expect(await scripts.ask('extra.told', {})).toBeUndefined();
+    expect(await scripts.ask('base.nope', {})).toBeUndefined();
+    expect(warnings.filter((w) => w.includes(`calls another plugin's hook "extra.told"`))).toHaveLength(1);
+    expect(warnings.filter((w) => w.includes('calls an unknown hook "base.nope"'))).toHaveLength(1);
+    expect(calls).toHaveLength(2);
+    expect(host!.scriptApi('base')).toBe(api);
+    expect(host!.scriptApi('extra')).toBeNull();
+    host!.connectScripts({ runHook: () => Promise.reject(new Error('down')) });
+    expect(await scripts.notify('base.ask', 3)).toEqual([]);
+    expect(warnings.some((w) => w.includes('hook "base.ask" failed: down'))).toBe(true);
   });
 });

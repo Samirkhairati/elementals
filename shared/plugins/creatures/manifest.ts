@@ -19,6 +19,8 @@ export const CREATURE_COLLECTIONS = {
 
 /** Node type kinds the plugin adds to the scene tree. */
 export const CREATURE_COMPONENTS = { trainerTeam: 'creatures.trainerTeam' } as const;
+/** The hooks scripts can implement (types: ./scriptApi.ts). */
+export const CREATURE_HOOKS = { giveLevel: 'creatures.giveLevel', creatureGiven: 'creatures.creatureGiven' } as const;
 /** The map layers the plugin adds. */
 export const CREATURE_LAYERS = { encounters: 'creatures.encounters' } as const;
 
@@ -37,6 +39,20 @@ export const creaturesManifest = definePlugin({
     { key: 'partySize', kind: 'number', label: 'Party size', info: 'How many creatures the player can carry. A creature given while the party is full is sent to storage.', default: 6, min: 1, max: 12, step: 1, unit: 'creatures' },
     { key: 'levelCap', kind: 'number', label: 'Highest level', info: 'The level creatures stop growing at.', default: 100, min: 1, max: 100, step: 1 },
     { key: 'wildEncounters', kind: 'toggle', label: 'Wild encounters', info: 'Walking through an encounter area can start a battle with a wild creature (planned: needs battles).', default: true },
+    {
+      key: 'levelRule',
+      kind: 'pick',
+      pick: 'script',
+      hook: CREATURE_HOOKS.giveLevel,
+      label: 'Level rule',
+      info: 'A script that decides the level of every creature given (its hook "creatures.giveLevel"). None = every running script with that hook is asked, and the level of the command is kept when none answers.',
+      default: '',
+    },
+  ],
+
+  hooks: [
+    { id: CREATURE_HOOKS.giveLevel, label: 'Level of a given creature', description: 'Gets { species, level } and returns the level to give it at (or nothing to keep it).', mode: 'first' },
+    { id: CREATURE_HOOKS.creatureGiven, label: 'A creature was given', description: 'Gets { creature, to }: the creature and where it went (party or storage).', mode: 'all' },
   ],
 
   collections: [
