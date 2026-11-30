@@ -105,9 +105,8 @@ describe('PropertiesPanel', () => {
     expect(node('g').type).toBe('group')
     expect(node('g').groups).toEqual(['signs'])
     // what other nodes use is suggested while typing
-    expect(document.querySelector('[data-testid="groups-field"] datalist option[value="guards"]')).toBeTruthy()
-    fireEvent.change(input, { target: { value: 'guards' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add group' }))
+    fireEvent.change(input, { target: { value: 'gua' } })
+    fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: 'guards' }))
     expect(node('g').groups).toEqual(['signs', 'guards'])
     fireEvent.click(screen.getByRole('button', { name: 'Remove from signs' }))
     expect(node('g').groups).toEqual(['guards'])

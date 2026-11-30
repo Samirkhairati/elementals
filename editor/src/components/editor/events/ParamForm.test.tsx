@@ -558,7 +558,7 @@ describe('ParamForm: a value from a variable or the signal (E1)', () => {
   it('a field of one plain value takes it from a variable: the picker replaces the control', async () => {
     const { onPatch } = setup(cmd('w', 'wait', { ms: 500 }))
     openSources('Duration')
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'A variable' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: /^A variable/ }))
     expect(onPatch).toHaveBeenCalledWith({ ms: { $var: { scope: 'node', type: 'number', name: '' } } })
     cleanup()
     setup(cmd('w', 'wait', { ms: { $var: { scope: 'game', type: 'number', name: 'v1' } } }))
@@ -569,13 +569,13 @@ describe('ParamForm: a value from a variable or the signal (E1)', () => {
 
   it("the signal's data: a data field name, cleaned; back to a value gives the default", async () => {
     const { onPatch } = setup(cmd('w', 'wait', { ms: { $signal: 'delay' } }))
-    const input = within(field('Duration')).getByRole('textbox', { name: 'Duration: data field' })
+    const input = within(field('Duration')).getByRole('combobox', { name: 'Duration: data field' })
     expect(input).toHaveValue('delay')
     fireEvent.change(input, { target: { value: ' at . ms ' } })
     fireEvent.blur(input)
     expect(onPatch).toHaveBeenLastCalledWith({ ms: { $signal: 'at.ms' } })
     openSources('Duration')
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'A value' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: /^A value/ }))
     expect(onPatch).toHaveBeenLastCalledWith({ ms: COMMAND_CATALOG.wait.defaultParams.ms })
   })
 

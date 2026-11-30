@@ -1,8 +1,9 @@
 // The groups of a node (Godot's groups): chips that can be removed, and a field that adds one, suggesting the groups
 // already used on the map. Event nodes ("Someone in a group") and, later, scripts find nodes by them.
 
-import React, { useId, useState } from 'react'
+import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
+import { SuggestInput } from './fields'
 
 export interface GroupsFieldProps {
   groups: readonly string[]
@@ -14,9 +15,8 @@ export interface GroupsFieldProps {
 
 export function GroupsField({ groups, onChange, suggestions = [], disabled }: GroupsFieldProps) {
   const [draft, setDraft] = useState('')
-  const listId = useId()
-  const add = () => {
-    const name = draft.trim()
+  const add = (picked?: string) => {
+    const name = (picked ?? draft).trim()
     setDraft('')
     if (!name || groups.includes(name)) return
     onChange([...groups, name])
@@ -44,20 +44,21 @@ export function GroupsField({ groups, onChange, suggestions = [], disabled }: Gr
         </ul>
       )}
       <div className="flex gap-1">
-        <input
+        <SuggestInput
           value={draft}
-          list={offered.length > 0 ? listId : undefined}
+          onValueChange={setDraft}
+          suggestions={offered}
+          onPick={add}
           aria-label="Add to a group"
           placeholder={groups.length === 0 ? 'e.g. npc, guards, pushable' : 'Add a group'}
           disabled={disabled}
-          onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault()
               add()
             }
           }}
-          onBlur={add}
+          onBlur={() => add()}
           className="h-7 min-w-0 flex-1 rounded border border-input bg-background px-2 text-xs outline-none focus:border-primary disabled:opacity-50"
         />
         <button
@@ -65,18 +66,11 @@ export function GroupsField({ groups, onChange, suggestions = [], disabled }: Gr
           aria-label="Add group"
           title="Add group"
           disabled={disabled || !draft.trim()}
-          onClick={add}
+          onClick={() => add()}
           className="inline-flex h-7 w-7 items-center justify-center rounded border border-input text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
-        {offered.length > 0 && (
-          <datalist id={listId}>
-            {offered.map((g) => (
-              <option key={g} value={g} />
-            ))}
-          </datalist>
-        )}
       </div>
     </div>
   )

@@ -8,6 +8,8 @@ import { useRememberedPaths } from '@/lib/openState'
 import { ChevronDown, ChevronRight, ExternalLink, Folder, FolderInput, Pencil, Search, Sparkles, Split, Stamp, Trash2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
+import { SuggestInput } from '../ui/fields'
 import { NODE_TYPES, walk, type SceneNode } from '../../../../../shared/sceneTree'
 import { cleanFolder, movePrefabFolder, prefabFolders, prefabTree, searchPrefabs, type NodePrefab, type PrefabFolder } from '../../../../../shared/prefabs'
 import { inheritedScene, newSceneId, sceneFromNode, type SceneEntry } from '../../../../../shared/scenes'
@@ -23,6 +25,10 @@ import { NamedIcon } from '../ui/icons'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 
 type DialogState = { mode: 'new'; folder: string } | { mode: 'save'; nodeId: string } | { mode: 'update'; nodeId: string } | { mode: 'inherit'; sceneId: string } | { mode: 'manage'; parentId: string | null } | null
+
+/** The look of the shadcn Input, for the folder fields that suggest folders (SuggestInput). */
+const INPUT_CLASS =
+  'flex h-control w-full rounded-md border border-input bg-background px-2 text-ed-body placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 
 let dialog: DialogState = null
 const listeners = new Set<() => void>()
@@ -74,12 +80,7 @@ let lastFolder = ''
 function FolderPathInput({ id, value, onChange, prefabs }: { id: string; value: string; onChange: (v: string) => void; prefabs: readonly NodePrefab[] }) {
   return (
     <>
-      <Input id={id} value={value} placeholder="Top level (or e.g. Buildings/Poke)" list={`${id}-list`} onChange={(e) => onChange(e.target.value)} />
-      <datalist id={`${id}-list`}>
-        {prefabFolders(prefabs).map((f) => (
-          <option key={f} value={f} />
-        ))}
-      </datalist>
+      <SuggestInput id={id} value={value} placeholder="Top level (or e.g. Buildings/Poke)" suggestions={prefabFolders(prefabs)} onValueChange={onChange} className={INPUT_CLASS} />
     </>
   )
 }
@@ -435,21 +436,17 @@ function FolderField({ initial, prefabs, onDone }: { initial: string; prefabs: r
         }
       }}
     >
-      <Input
+      <SuggestInput
         autoFocus
         aria-label="Folder"
         value={value}
-        list="prefab-move-folder-list"
+        suggestions={prefabFolders(prefabs)}
         placeholder="Top level"
-        className="h-7"
-        onChange={(e) => setValue(e.target.value)}
+        className={cn(INPUT_CLASS, 'h-7')}
+        onValueChange={setValue}
+        onPick={(f) => finish(f)}
         onBlur={() => finish(value)}
       />
-      <datalist id="prefab-move-folder-list">
-        {prefabFolders(prefabs).map((f) => (
-          <option key={f} value={f} />
-        ))}
-      </datalist>
     </form>
   )
 }

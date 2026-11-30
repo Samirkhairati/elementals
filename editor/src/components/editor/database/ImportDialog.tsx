@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { joinDirs } from '@/lib/assetOps'
 import { checkRowNames } from '@/lib/importNames'
 import { EdButton } from '../ui/controls'
+import { Select } from '../ui/fields'
 import { ImageThumb } from './browse'
 import { defaultRowNames, type Candidate, type ImportResult, type Importer } from './importFlow'
 
@@ -77,9 +78,7 @@ function ImportBody({ candidates, importer, folder: startFolder, onClose, onImpo
 
       <label className="flex items-center gap-2 text-ed-label">
         <span className="shrink-0 text-muted-foreground">Into</span>
-        <select className="ed-input flex-1" aria-label="Destination folder" value={folder} onChange={(e) => setFolder(e.target.value)}>
-          {folders.map((f) => <option key={f} value={f}>{f || '(top level)'}</option>)}
-        </select>
+        <Select className="flex-1" aria-label="Destination folder" value={folder} onChange={setFolder} options={folders.map((f) => ({ value: f, label: f || '(top level)' }))} />
       </label>
 
       <ul className="flex max-h-[45vh] flex-col gap-1.5 overflow-y-auto pr-1" aria-label={`${noun}s to import`}>

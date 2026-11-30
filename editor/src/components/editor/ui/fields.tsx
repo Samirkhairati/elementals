@@ -203,6 +203,127 @@ export function Select<T extends string>({ value, onChange, options, placeholder
   )
 }
 
+// ── SuggestInput ────────────────────────────────────────────────────────────────────────────────
+
+type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'list'>
+
+export interface SuggestInputProps extends InputProps {
+  value: string
+  onValueChange: (value: string) => void
+  /** Offered while typing (those containing what is typed; all of them while it is empty). */
+  suggestions: readonly string[]
+  /** A suggestion was picked (default: it becomes the value). */
+  onPick?: (value: string) => void
+}
+
+/**
+ * A text field that offers suggestions in the editor's own list (the job of `<input list>` + `<datalist>`, whose
+ * browser-drawn list looks like nothing else in the editor). Free text is still allowed. ArrowUp / ArrowDown move through
+ * the list, Enter takes the highlighted one, Escape closes it.
+ */
+export const SuggestInput = React.forwardRef<HTMLInputElement, SuggestInputProps>(function SuggestInput(
+  { value, onValueChange, suggestions, onPick, onKeyDown, onFocus, onBlur, className, ...rest },
+  forwarded,
+) {
+  const input = useRef<HTMLInputElement | null>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const listId = useRef(`ed-suggest-${Math.random().toString(36).slice(2, 8)}`).current
+  const q = value.trim().toLowerCase()
+  const shown = suggestions.filter((s) => !q || (s.toLowerCase().includes(q) && s.toLowerCase() !== q))
+  const visible = open && shown.length > 0
+  const close = React.useCallback(() => setOpen(false), [])
+  const pos = useAnchoredPopover(visible, input, list, close, 220)
+  const pick = (s: string) => {
+    setOpen(false)
+    setActive(-1)
+    if (onPick) onPick(s)
+    else onValueChange(s)
+  }
+  useEffect(() => {
+    if (visible && active >= 0) list.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView?.({ block: 'nearest' })
+  }, [visible, active])
+
+  return (
+    <>
+      <input
+        {...rest}
+        ref={(el) => {
+          input.current = el
+          if (typeof forwarded === 'function') forwarded(el)
+          else if (forwarded) forwarded.current = el
+        }}
+        value={value}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={visible}
+        aria-controls={visible ? listId : undefined}
+        aria-activedescendant={visible && active >= 0 ? `${listId}-${active}` : undefined}
+        className={className}
+        onChange={(e) => {
+          onValueChange(e.target.value)
+          setOpen(true)
+          setActive(-1)
+        }}
+        onFocus={(e) => {
+          setOpen(true)
+          onFocus?.(e)
+        }}
+        onBlur={(e) => {
+          setOpen(false)
+          onBlur?.(e)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (shown.length === 0) return
+            e.preventDefault()
+            setOpen(true)
+            setActive((a) => (e.key === 'ArrowDown' ? Math.min(shown.length - 1, a + 1) : Math.max(0, a - 1)))
+            return
+          }
+          if (e.key === 'Enter' && visible && active >= 0 && active < shown.length) {
+            e.preventDefault()
+            e.stopPropagation()
+            pick(shown[active])
+            return
+          }
+          if (e.key === 'Escape' && visible) {
+            e.preventDefault()
+            e.stopPropagation()
+            setOpen(false)
+            return
+          }
+          onKeyDown?.(e)
+        }}
+      />
+      {visible && pos
+        ? createPortal(
+            <div ref={list} id={listId} role="listbox" className={POPOVER} style={{ position: pos.position, left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: pos.minWidth, maxHeight: pos.maxHeight }}>
+              {shown.map((s, i) => (
+                <div
+                  key={s}
+                  id={`${listId}-${i}`}
+                  role="option"
+                  data-index={i}
+                  aria-selected={i === active}
+                  data-active={i === active ? 'true' : undefined}
+                  className="flex cursor-pointer items-center rounded px-2 py-1 data-[active=true]:bg-muted"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseMove={() => setActive(i)}
+                  onClick={() => pick(s)}
+                >
+                  <span className="min-w-0 flex-1 truncate">{s}</span>
+                </div>
+              ))}
+            </div>,
+            pos.container,
+          )
+        : null}
+    </>
+  )
+})
+
 // ── Checkbox ────────────────────────────────────────────────────────────────────────────────────
 
 interface CheckboxProps {
