@@ -28,6 +28,29 @@ export class CollisionSystem {
     this.shapes = shapes;
   }
 
+  /** The map's static collision shapes, in world pixels (what the debug collider view draws). */
+  public get staticShapes(): readonly CollisionShape[] {
+    return this.shapes;
+  }
+
+  /** The walkable area in pixels (its edges stop movers), or null without a map. */
+  public get bounds(): { width: number; height: number } | null {
+    if (!this.map) return null;
+    return { width: this.size?.width ?? this.map.widthInPixels, height: this.size?.height ?? this.map.heightInPixels };
+  }
+
+  /** Whether the collision tile layer marks the tile (col, row) (what the debug collider view draws). */
+  public collisionTileAt(col: number, row: number): boolean {
+    const tile = this.map?.getTileAt(col, row, true, this.collisionLayerName);
+    return !!tile && tile.index > 0;
+  }
+
+  /** The map's size in tiles, or null without a map or a collision layer. */
+  public get collisionGrid(): { cols: number; rows: number } | null {
+    if (!this.map || !this.map.getLayer(this.collisionLayerName)) return null;
+    return { cols: this.map.width, rows: this.map.height };
+  }
+
   /** Would a mover whose feet go from (fromX, fromY) to (toX, toY) be stopped by a static shape? */
   public shapesBlockMove(fromX: number, fromY: number, toX: number, toY: number, halfW: number, feetH: number): boolean {
     for (const shape of this.shapes) if (shapeBlocksMove(shape, fromX, fromY, toX, toY, halfW, feetH)) return true;

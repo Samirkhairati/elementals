@@ -46,6 +46,8 @@ import { EmoteBubbles } from "@/components/EmoteBubbles";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { EventComponent } from "@/ecs/components/EventComponent";
+import { debugView, type DebugView } from "@/core/debugView";
+import { dashes, entityColliderView, mapColliderView, rectCorners, type ColliderKind, type ColliderView } from "@/world/colliderView";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { setEntityFacing } from "@/sprites/spriteState";
 import { EventRuntime } from "@/events/EventRuntime";
@@ -79,6 +81,8 @@ export interface GameDebugHandle {
   triggers: TriggerSystem;
   plugins: PluginHost;
   scripts: ScriptHost;
+  /** What debug mode draws on top: `debug.colliders = true` shows the collider view (also F2). */
+  debug: DebugView;
   spawn(defs: unknown[]): Entity[];
   switchMap(mapId: string, spawn?: SpawnAt): void;
   saves: GameSaves;
@@ -122,6 +126,10 @@ export class Game extends Scene {
   private currentMapKey = "";
   private characters!: CharacterLoader;
   private debugGraphics?: Phaser.GameObjects.Graphics;
+  /** The collider view (debug, F2): made the first time it is switched on. */
+  private colliderGraphics?: Phaser.GameObjects.Graphics;
+  /** The map's walls for the collider view, made once per map. */
+  private mapColliders?: { map: string; view: ColliderView };
   /** Colour grading, masks and shaders of the map, its layers and pictures (null with `?look=off`). */
   private looks: LookRuntime | null = null;
   /** The project's enabled plugins (game/src/plugins): their commands, conditions, systems and hooks. */
@@ -614,12 +622,13 @@ export class Game extends Scene {
 
   /**
    * Bodies and Areas of event entities, in the editor's colours: a solid body red, an Area blue (its painted tiles one by
-   * one), grey while the entity has no active state.
+   * one), grey while the entity has no active state. Left out while the collider view (F2) is on.
    */
   private redrawDebugOverlay() {
     const g = this.debugGraphics;
     if (!g) return;
     g.clear();
+    if (debugView.colliders) return; // the collider view shows all of it
     const ts = GAME_CONSTANTS.TILE_SIZE;
     const box = (t: TransformComponent, b: { width: number; height: number; offsetX: number; offsetY: number }) =>
       g.strokeRect(t.x + b.offsetX - b.width / 2, t.y + b.offsetY - b.height, b.width, b.height);
@@ -649,6 +658,64 @@ export class Game extends Scene {
     }
   }
 
+  /**
+   * The collider view (debug mode, F2 or `__game.debug.colliders`): the map's walls (collision tiles and shapes) red, its
+   * edge grey, bodies orange and filled (the player's too; a non-solid one dashed), the character box of walking characters
+   * (what stops other characters) dashed pink, their feet box yellow, Areas blue. Drawn in
+   * map pixels above the map, every frame (movers, tweens, platforms); nothing is made or drawn while it is off.
+   */
+  private drawColliders() {
+    if (!debugView.colliders || !settingsStore.debug.enabled) {
+      if (this.colliderGraphics?.visible) this.colliderGraphics.clear().setVisible(false);
+      return;
+    }
+    const g = (this.colliderGraphics ??= this.add.graphics().setDepth(100_000));
+    g.clear().setVisible(true);
+    const ts = GAME_CONSTANTS.TILE_SIZE;
+    if (this.mapColliders?.map !== this.currentMapKey) {
+      const c = this.mapSystem.collisions;
+      this.mapColliders = { map: this.currentMapKey, view: mapColliderView({ tileSize: ts, grid: c.collisionGrid, isWall: (col, row) => c.collisionTileAt(col, row), shapes: c.staticShapes, bounds: c.bounds }) };
+    }
+    const colours: Record<ColliderKind, number> = { wall: 0xef4444, edge: 0x9ca3af, body: 0xf97316, character: 0xe879f9, feet: 0xfacc15, area: 0x38bdf8 };
+    const px = 1.5 / this.cameras.main.zoom; // about a screen pixel and a half at any zoom
+    const draw = (view: ColliderView) => {
+      for (const r of view.rects) {
+        const colour = colours[r.kind];
+        if (r.kind === "wall" || r.kind === "area") {
+          g.fillStyle(colour, r.kind === "wall" ? 0.3 : 0.18);
+          g.fillRect(r.left, r.top, r.width, r.height);
+        }
+        if (r.kind === "body") {
+          g.fillStyle(colour, r.solid ? 0.35 : 0.12);
+          g.fillRect(r.left, r.top, r.width, r.height);
+        }
+        g.lineStyle(r.kind === "body" ? px * 1.5 : px, colour, r.solid ? 0.95 : 0.6);
+        if (r.kind === "character") this.strokeDashed(g, rectCorners(r), true, px);
+        else if (r.solid) g.strokeRect(r.left, r.top, r.width, r.height);
+        else this.strokeDashed(g, rectCorners(r), true, px);
+      }
+      for (const l of view.lines) {
+        const colour = colours[l.kind];
+        if (l.closed && l.solid) {
+          g.fillStyle(colour, l.kind === "area" ? 0.18 : 0.3);
+          g.fillPoints(l.points, true);
+        }
+        g.lineStyle(px * (l.closed ? 1 : 2), colour, l.solid ? 0.95 : 0.6);
+        if (l.solid) g.strokePoints(l.points, l.closed);
+        else this.strokeDashed(g, l.points, l.closed, px);
+      }
+    };
+    draw(this.mapColliders.view);
+    draw(entityColliderView(this.world, ts));
+  }
+
+  private strokeDashed(g: Phaser.GameObjects.Graphics, points: readonly { x: number; y: number }[], closed: boolean, px: number) {
+    const n = closed ? points.length : points.length - 1;
+    for (let i = 0; i < n; i++) {
+      for (const [a, b] of dashes(points[i], points[(i + 1) % points.length], 4 * px, 3 * px)) g.lineBetween(a.x, a.y, b.x, b.y);
+    }
+  }
+
   private exposeDebugHandle() {
     if (!import.meta.env.DEV && !bootParams.debug) return;
     const handle: GameDebugHandle = {
@@ -658,6 +725,7 @@ export class Game extends Scene {
       triggers: this.triggerSystem,
       plugins: this.gamePlugins,
       scripts: this.scripts,
+      debug: debugView,
       spawn: (defs) => {
         const result = hydrateMapEntities(this.world, defs);
         this.runtime.markDirty();
@@ -682,5 +750,6 @@ export class Game extends Scene {
     this.updateCameraLag(delta);
     this.looks?.update(delta);
     this.redrawDebugOverlay();
+    this.drawColliders();
   }
 }

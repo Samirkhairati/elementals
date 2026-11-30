@@ -15,14 +15,14 @@ import { WalkOnComponent } from "../components/WalkOnComponent";
 import { isUsableShape, pointInShape, shapeBlocksMove, translatePoints } from "@shared/collisionShapes.ts";
 
 /** The world-space polygon of a solid polygon collider, or null for a box / an unusable shape. */
-function worldShape(transform: TransformComponent, collider: ColliderComponent) {
+export function worldShape(transform: TransformComponent, collider: ColliderComponent) {
   if (collider.shape !== "polygon") return null;
   const shape = { points: translatePoints(collider.points, transform.x, transform.y), closed: collider.closed };
   return isUsableShape(shape) ? shape : null;
 }
 
 /** A box in map pixels. */
-interface Box {
+export interface Box {
   left: number;
   right: number;
   top: number;
@@ -39,6 +39,27 @@ interface Box {
 export function isCharacter(world: World, entity: Entity | undefined): boolean {
   return entity !== undefined && world.hasComponent(entity, GridMovementComponent);
 }
+
+/** A solid body's own Collider box, bottom-centred on its anchor (what blocks a mover that is not a character, and what any body is to a character when it is not one itself). */
+export function colliderBox(transform: Pick<TransformComponent, "x" | "y">, collider: Pick<ColliderComponent, "width" | "height" | "offsetX" | "offsetY">): Box {
+  const cx = transform.x + collider.offsetX;
+  const by = transform.y + collider.offsetY;
+  return { left: cx - collider.width / 2, right: cx + collider.width / 2, top: by - collider.height, bottom: by };
+}
+
+/** A character's body against other characters: its Collider box, at least a tile each way, bottom-centred on (x, y). */
+export function characterBox(collider: Pick<ColliderComponent, "width" | "height" | "offsetX" | "offsetY"> | undefined, x: number, y: number): Box {
+  const tile = GAME_CONSTANTS.TILE_SIZE;
+  const w = Math.max(tile, collider?.width ?? 0);
+  const h = Math.max(tile, collider?.height ?? 0);
+  const cx = x + (collider && collider.width >= tile ? collider.offsetX : 0);
+  const by = y + (collider && collider.height >= tile ? collider.offsetY : 0);
+  return { left: cx - w / 2, right: cx + w / 2, top: by - h, bottom: by };
+}
+
+/** The feet box a mover is tested with against the map and solid bodies (`canMoveTo`'s corners): half width 8, 4 high. */
+export const FEET_HALF_WIDTH = 8;
+export const FEET_HEIGHT = 4;
 
 const overlaps = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 /** How far apart two boxes' middles are (to let a character that already overlaps another walk away from it). */
@@ -103,10 +124,7 @@ export class SpatialSystem extends System {
         continue;
       }
 
-      const left = transform.x + collider.offsetX - collider.width / 2;
-      const right = transform.x + collider.offsetX + collider.width / 2;
-      const top = transform.y + collider.offsetY - collider.height;
-      const bottom = transform.y + collider.offsetY;
+      const { left, right, top, bottom } = colliderBox(transform, collider);
 
       // The top edge is exclusive: a one-tile (32px) box must not block the bottom-centre of the tile above it.
       if (x >= left && x <= right && y > top && y <= bottom) {
@@ -142,8 +160,8 @@ export class SpatialSystem extends System {
   public canMoveTo(
     targetX: number,
     targetY: number,
-    halfW: number = 8,
-    feetH: number = 4,
+    halfW: number = FEET_HALF_WIDTH,
+    feetH: number = FEET_HEIGHT,
     ignoreEntityId?: Entity,
     worldOverride?: World
   ): boolean {
@@ -164,8 +182,8 @@ export class SpatialSystem extends System {
     toY: number,
     ignoreEntityId?: Entity,
     worldOverride?: World,
-    halfW: number = 8,
-    feetH: number = 4
+    halfW: number = FEET_HALF_WIDTH,
+    feetH: number = FEET_HEIGHT
   ): boolean {
     if (this.collisionSystem.shapesBlockMove(fromX, fromY, toX, toY, halfW, feetH)) return true;
     const world = worldOverride ?? this.currentWorld;
@@ -178,24 +196,6 @@ export class SpatialSystem extends System {
     return false;
   }
 
-  /** A character's body against other characters: its Collider box, at least a tile each way, bottom-centred on (x, y). */
-  private characterBox(world: World, entity: Entity, x: number, y: number): Box {
-    const tile = GAME_CONSTANTS.TILE_SIZE;
-    const collider = world.getComponent(entity, ColliderComponent);
-    const w = Math.max(tile, collider?.width ?? 0);
-    const h = Math.max(tile, collider?.height ?? 0);
-    const cx = x + (collider && collider.width >= tile ? collider.offsetX : 0);
-    const by = y + (collider && collider.height >= tile ? collider.offsetY : 0);
-    return { left: cx - w / 2, right: cx + w / 2, top: by - h, bottom: by };
-  }
-
-  /** A solid body's own Collider box, bottom-centred on its anchor. */
-  private colliderBox(transform: TransformComponent, collider: ColliderComponent): Box {
-    const cx = transform.x + collider.offsetX;
-    const by = transform.y + collider.offsetY;
-    return { left: cx - collider.width / 2, right: cx + collider.width / 2, top: by - collider.height, bottom: by };
-  }
-
   /**
    * Where another character's body is: where it stands, and while it steps, the tile it steps to and (for a mover that
    * steps tile by tile itself) the tile it steps from. A mover walking freely is tested every frame, so the body as it
@@ -203,11 +203,11 @@ export class SpatialSystem extends System {
    * of its steps to end.
    */
   private characterBoxes(world: World, entity: Entity, transform: TransformComponent, behindToo: boolean): Box[] {
-    const boxes = [this.characterBox(world, entity, transform.x, transform.y)];
+    const boxes = [characterBox(world.getComponent(entity, ColliderComponent), transform.x, transform.y)];
     const grid = world.getComponent(entity, GridMovementComponent);
     if (grid?.isMoving) {
-      boxes.push(this.characterBox(world, entity, grid.targetX, grid.targetY));
-      if (behindToo) boxes.push(this.characterBox(world, entity, grid.startX, grid.startY));
+      boxes.push(characterBox(world.getComponent(entity, ColliderComponent), grid.targetX, grid.targetY));
+      if (behindToo) boxes.push(characterBox(world.getComponent(entity, ColliderComponent), grid.startX, grid.startY));
     }
     return boxes;
   }
@@ -233,14 +233,15 @@ export class SpatialSystem extends System {
   public characterBlocker(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number, objects = true): Entity | undefined {
     const world = worldOverride ?? this.currentWorld;
     if (!world || !isCharacter(world, mover)) return undefined;
-    const to = this.characterBox(world, mover, toX, toY);
-    const from = fromX !== undefined && fromY !== undefined ? this.characterBox(world, mover, fromX, fromY) : null;
+    const moverCollider = world.getComponent(mover, ColliderComponent);
+    const to = characterBox(moverCollider, toX, toY);
+    const from = fromX !== undefined && fromY !== undefined ? characterBox(moverCollider, fromX, fromY) : null;
     const behindToo = !this.walksFreely(world, mover);
     for (const [entity, transform, collider] of world.view(TransformComponent, ColliderComponent)) {
       if (entity === mover || !collider.isSolid) continue;
       let boxes: Box[];
       if (isCharacter(world, entity)) boxes = this.characterBoxes(world, entity, transform, behindToo);
-      else if (objects && collider.shape !== "polygon" && !world.hasComponent(entity, PlatformComponent)) boxes = [this.colliderBox(transform, collider)];
+      else if (objects && collider.shape !== "polygon" && !world.hasComponent(entity, PlatformComponent)) boxes = [colliderBox(transform, collider)];
       else continue;
       for (const box of boxes) {
         if (!overlaps(to, box)) continue;
@@ -257,8 +258,8 @@ export class SpatialSystem extends System {
     fromY: number,
     toX: number,
     toY: number,
-    halfW: number = 8,
-    feetH: number = 4,
+    halfW: number = FEET_HALF_WIDTH,
+    feetH: number = FEET_HEIGHT,
     ignoreEntityId?: Entity,
     worldOverride?: World
   ): boolean {
