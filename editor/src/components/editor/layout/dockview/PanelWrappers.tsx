@@ -84,6 +84,7 @@ export function MapsWrapper(_props: IDockviewPanelProps) {
           openScene: ctx.openScene,
           documents: ctx.documents,
           openIds,
+          activeId: ctx.activeMap?.scene?.id,
           renameScene: ctx.renameScene,
           setConfirmDialog: ctx.setConfirmDialog,
         }}
