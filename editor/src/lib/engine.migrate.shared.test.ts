@@ -47,7 +47,7 @@ const frozen = <T>(v: T): T => {
 }
 
 /** What a Movement holds for the Patrol and Follow nodes (unused by other controllers). */
-const PATROL_FOLLOW_DEFAULTS = { path: [], pathMode: 'loop', pathWait: 1000, followTarget: '', followDistance: 1, platformAuto: true, opensTiles: true }
+const PATROL_FOLLOW_DEFAULTS = { path: [], pathMode: 'loop', pathWait: 1000, followTarget: '', followDistance: 1, platformAuto: true, opensTiles: true, duringEvents: false }
 
 describe('legacy project maps (fixtures from git history)', () => {
   it('map2: the plain collider entity is untouched, the player-like entity becomes Sprite+Movement+Event', () => {
