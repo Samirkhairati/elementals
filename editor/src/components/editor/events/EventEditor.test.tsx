@@ -8,6 +8,7 @@ import { commandNodes, getNode } from '../../../../../shared/engine/graph'
 import { cmd, makeEnv, state, renderWithEnv, sequentialIds } from './eventTestUtils'
 import type { EventEnv } from './eventEnv'
 import { openByDefaultInTests, setRememberedOpen } from '@/lib/openState'
+import { resetScriptProjectForTests } from '@/scripts/scriptProject'
 
 // Cards, folders and groups start closed; these tests look inside them.
 beforeEach(() => openByDefaultInTests())
@@ -485,3 +486,22 @@ describe('EventEditor: robustness', () => {
     expect(last()[0].graph.nodes.some((n) => n.type === 'onTimer')).toBe(true)
   })
 })
+
+describe('EventEditor: View script', () => {
+  afterEach(() => resetScriptProjectForTests())
+
+  it("Call Script's inspector shows the called script's source, at the method, and opens it in Scripts", () => {
+    resetScriptProjectForTests({ scripts: [{ id: 'demo/door', source: 'export default defineScript({\n  methods: {\n    open() {},\n  },\n})' }] })
+    setup([state('p1', [cmd('a', 'callScript', { method: 'open' }), cmd('b', 'wait', { ms: 100 })])], makeEnv({ entityId: 'self-entity', entityScripts: { 'self-entity': 'demo/door' } }))
+    pickNode('b')
+    expect(screen.queryByRole('button', { name: /View script/ })).toBeNull()
+    pickNode('a')
+    fireEvent.click(within(screen.getByTestId('node-inspector')).getByRole('button', { name: /View script/ }))
+    const view = screen.getByTestId('script-quick-view')
+    expect(within(view).getByText('demo/door.ts')).toBeInTheDocument()
+    expect(view.querySelector('[data-line="3"]')).toHaveClass('bg-primary/15')
+    fireEvent.click(within(view).getByRole('button', { name: /Open in Scripts/ }))
+    expect(window.location.hash).toBe('#/scripts?id=demo%2Fdoor')
+  })
+})
+
