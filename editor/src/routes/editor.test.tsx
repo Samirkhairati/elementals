@@ -78,7 +78,8 @@ describe('EditorPage wiring', () => {
       ctx.handlePaint(2, 3)
       ctx.handleCommit() // stroke end
     })
-    expect(ground().data).toEqual({ 20: { tilesetId: 'ts', x: 1, y: 1 } })
+    // The open map keeps offset cells (lib/mapCells.ts): column 2, row 3.
+    expect(ground().data).toEqual({ '2,3': { tilesetId: 'ts', x: 1, y: 1 } })
     expect(ctx.historyLength).toBe(3) // initial, entity, paint
     expect(ctx.historyIndex).toBe(2)
 
@@ -100,6 +101,8 @@ describe('EditorPage wiring', () => {
     expect(firstPayload).not.toHaveProperty('entities')
     expect(firstPayload.nodes.filter(n => n.type === 'entity')).toHaveLength(1)
     expect((firstPayload.nodes[0] as TileLayerNode).data).toBeUndefined()
+    // ...in the file's own cells: no cellAnchor on disk.
+    expect(firstPayload.nodes[0]).not.toHaveProperty('cellAnchor')
 
     // Second undo removes the entity as well.
     act(() => ctx.handleUndo())
@@ -111,7 +114,7 @@ describe('EditorPage wiring', () => {
     act(() => ctx.handleRedo())
     expect(ctx.entities.map(e => e.name)).toEqual(['Hero'])
     act(() => ctx.handleRedo())
-    expect(ground().data).toEqual({ 20: { tilesetId: 'ts', x: 1, y: 1 } })
+    expect(ground().data).toEqual({ '2,3': { tilesetId: 'ts', x: 1, y: 1 } })
 
     await waitFor(() => expect(saveMap).toHaveBeenCalledTimes(2), { timeout: 1500 })
     const last = saveMap.mock.calls[1][2] as MapData

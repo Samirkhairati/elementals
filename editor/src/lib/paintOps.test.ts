@@ -281,7 +281,7 @@ describe('floodRegion / fillCells', () => {
     for (let y = 0; y < size.height; y++) data[idx(2, y)] = t(9)
     const region = floodRegion(data, size, 0, 0)!
     expect(region).toHaveLength(2 * size.height)
-    expect(region.every((i) => i % size.width < 2)).toBe(true)
+    expect(region.every((p) => p.x < 2)).toBe(true)
   })
 
   it('is null outside the map', () => {
@@ -289,15 +289,37 @@ describe('floodRegion / fillCells', () => {
   })
 
   it('fillCells writes the selection into exactly the given cells', () => {
-    const out = fillCells({}, size, [idx(0, 0), idx(1, 0)], single(t(4)), 'discontinuous', { x: 0, y: 0 })!
+    const out = fillCells({}, size, [{ x: 0, y: 0 }, { x: 1, y: 0 }], single(t(4)), 'discontinuous', { x: 0, y: 0 })!
     expect(out).toEqual({ [idx(0, 0)]: t(4), [idx(1, 0)]: t(4) })
   })
 
   it('a region found on one layer can be filled on another (multi-layer bucket)', () => {
     const primary: TileMap = { [idx(0, 0)]: t(1) } // a one-cell island on the primary layer
     const region = floodRegion(primary, size, 0, 0)!
-    expect(region).toEqual([idx(0, 0)])
+    expect(region).toEqual([{ x: 0, y: 0 }])
     const other = fillCells({ [idx(3, 3)]: t(8) }, size, region, single(t(2)), 'discontinuous', { x: 0, y: 0 })!
     expect(other).toEqual({ [idx(3, 3)]: t(8), [idx(0, 0)]: t(2) })
+  })
+})
+
+describe('offset cells (a layer with a cellAnchor)', () => {
+  const grid = { ...size, cellAnchor: { x: 16, y: 32 } }
+  const moved = { ...size, cellAnchor: { x: 16 + 64, y: 32 } } // its offset (0, 0) is the map tile (2, 0)
+
+  it('paints, erases and fills by "col,row" keys', () => {
+    expect(brushPaint({}, grid, 1, 2, single(t(1)), 'discontinuous', null)).toEqual({ '1,2': t(1) })
+    expect(erase({ '1,2': t(1) }, grid, 1, 2)).toEqual({})
+    expect(rectangleFill({}, grid, { x: 0, y: 0 }, { x: 1, y: 0 }, single(t(3)), 'discontinuous')).toEqual({ '0,0': t(3), '1,0': t(3) })
+  })
+
+  it('keys a cell relative to the anchor tile, and still stays inside the map', () => {
+    expect(brushPaint({}, moved, 3, 1, single(t(1)), 'discontinuous', null)).toEqual({ '1,1': t(1) })
+    expect(brushPaint({}, moved, size.width, 0, single(t(1)), 'discontinuous', null)).toBeNull()
+  })
+
+  it('a region found on an offset layer fills a map-cell layer at the same tiles', () => {
+    const region = floodRegion({ '0,0': t(1) }, grid, 0, 0)!
+    expect(region).toEqual([{ x: 0, y: 0 }])
+    expect(fillCells({}, size, region, single(t(2)), 'discontinuous', { x: 0, y: 0 })).toEqual({ [idx(0, 0)]: t(2) })
   })
 })

@@ -5,6 +5,7 @@ import { mapSaveQueue } from '@/lib/saveQueue'
 import { useSyncedState } from '@/hooks/useSyncedState'
 import { migrateMap } from '../../../../shared/engine/migrate'
 import { isSceneDoc } from '@/lib/sceneDocument'
+import { toDiskMap, toEditorMap } from '@/lib/mapCells'
 
 /**
  * Old maps (SpriteView, Interactable, layers and entities of schema 5 ...) become canonical, as one scene tree
@@ -67,7 +68,8 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
     if (!window.electronAPI) return []
     const mapRes = await window.electronAPI.getMaps()
     if (mapRes.success) {
-      const loadedMaps = (mapRes.maps || []).map(migrateLoadedMap)
+      // Open maps keep offset cells (lib/mapCells.ts); saving writes map cells again.
+      const loadedMaps = (mapRes.maps || []).map((m) => toEditorMap(migrateLoadedMap(m)))
       setMapFolders(mapRes.folders || [])
       setMaps(loadedMaps)
       // A rename rewrites `name` on disk; keep the open map in sync so the next
@@ -104,7 +106,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
 
   const onSelectMap = useCallback((raw: MapData) => {
     // A scene document is built clean by `sceneAsMap`: no map migration.
-    const m = isSceneDoc(raw) ? raw : migrateLoadedMap(raw)
+    const m = isSceneDoc(raw) ? raw : toEditorMap(migrateLoadedMap(raw))
     setActiveMapAndSync(m)
     onMapSelected?.(m)
   }, [onMapSelected, setActiveMapAndSync])
@@ -167,7 +169,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
     const lastDeleted = deletedMapsHistory[deletedMapsHistory.length - 1]
     setDeletedMapsHistory(prev => prev.slice(0, -1))
     setRestoredMapsHistory(prev => [...prev, lastDeleted])
-    await window.electronAPI.saveMap(lastDeleted.folderPath, lastDeleted.fileName, lastDeleted.mapData)
+    await window.electronAPI.saveMap(lastDeleted.folderPath, lastDeleted.fileName, toDiskMap(lastDeleted.mapData))
     await loadMaps()
     onSelectMap(lastDeleted.mapData)
     return true

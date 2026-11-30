@@ -3,6 +3,7 @@ import type { MapData } from '@/types/editor'
 import { mapKey, mapSaveQueue, type SaveQueue } from '@/lib/saveQueue'
 import { mapAsScene } from '@/lib/sceneDocument'
 import { flushSceneLibrary, saveSceneFile } from '@/lib/sceneLibrary'
+import { toDiskMap } from '@/lib/mapCells'
 
 export interface UseMapAutosaveOptions {
   /** Defaults to the shared `mapSaveQueue`. */
@@ -18,7 +19,7 @@ export function saveSceneDocument(map: MapData): Promise<void> | undefined {
   return flushSceneLibrary()
 }
 
-const defaultSave = (map: MapData) => (map.scene ? saveSceneDocument(map) : window.electronAPI?.saveMap(map.folderPath, map.fileName, map))
+const defaultSave = (map: MapData) => (map.scene ? saveSceneDocument(map) : window.electronAPI?.saveMap(map.folderPath, map.fileName, toDiskMap(map)))
 
 /** One open map: what it was saved as last (or opened with), compared when a save is due. */
 interface Tracked {

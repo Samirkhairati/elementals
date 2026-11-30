@@ -1,5 +1,6 @@
 import type { CopiedTile, Layer, SelectionLayerPart, TileSelection } from '@/types/editor'
 import { isDataLayer, type DataLayerNode } from '../../../shared/sceneTree'
+import { cellAt } from '../../../shared/cellKeys'
 
 /** Layers that hold tile cells and so can be sampled into / painted from a selection (the objects layer cannot). */
 export const isSampleableLayer = (layer: Pick<Layer, 'type'>) => layer.type !== 'objects'
@@ -30,7 +31,7 @@ export function sampleSelection(
     const tiles: (CopiedTile | null)[] = []
     for (let dy = 0; dy < box.height; dy++) {
       for (let dx = 0; dx < box.width; dx++) {
-        const existing = layer.data?.[(box.minY + dy) * mapWidth + box.minX + dx]
+        const existing = cellAt(layer, box.minX + dx, box.minY + dy, mapWidth)
         tiles.push(existing ? { tilesetId: existing.tilesetId, x: existing.x, y: existing.y } : null)
       }
     }

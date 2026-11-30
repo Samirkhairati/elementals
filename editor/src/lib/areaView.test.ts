@@ -24,11 +24,12 @@ const entity = (a: AreaNode = area()): EntityNode => ({ id: 'e1', type: 'entity'
 const tree = (a?: AreaNode): SceneNode[] => [{ id: 'g', type: 'group', name: 'Entities', children: [entity(a)] }]
 
 describe('areaView', () => {
-  it('shows the tiles at map indexes and the shapes in map pixels', () => {
+  it('shows the tiles as offsets from the anchor tile and the shapes in map pixels', () => {
     const v = areaView(area(), { x: 80, y: 128 }, MAP_W)
     expect(v.type).toBe('collision')
-    expect(Object.keys(v.data ?? {}).sort()).toEqual([String(3 * MAP_W + 2), String(3 * MAP_W + 3)])
-    expect(v.data?.[3 * MAP_W + 2]).toMatchObject({ tilesetId: '__collision__', group: 't1' })
+    expect(Object.keys(v.data ?? {}).sort()).toEqual(['0,0', '1,0'])
+    expect(v.cellAnchor).toEqual({ x: 80, y: 128 })
+    expect(v.data?.['0,0']).toMatchObject({ tilesetId: '__collision__', group: 't1' })
     const shape = v.children.find((c) => c.id === 's1')
     expect(shape).toMatchObject({ points: [{ x: 64, y: 96 }, { x: 96, y: 96 }, { x: 96, y: 128 }, { x: 64, y: 128 }], closed: true })
     expect(shape && 'box' in shape).toBe(false)

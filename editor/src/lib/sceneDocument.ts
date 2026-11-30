@@ -3,13 +3,14 @@
 // back at (0, 0) and writes the scene file (`mapAsScene`), never project/maps. Everything else (one root, no map-only nodes, no
 // instance of the scene in itself) is a rule of this document, kept by pure functions the editor calls on every change.
 // TileMaps and StaticBodies travel with a scene (S3, shared/sceneCells.ts): the file keys their cells as offsets from the origin's
-// tile; the document paints them as the canvas's cells (`bakeCells` on open, `cellsAsOffsets` on save).
+// tile; the document keeps them so, like an open map (docs/scenes-and-maps-plan.md phase 2), and `cellsAsOffsets` on save
+// makes them relative to the root's anchor again.
 
 import type { MapData } from '@/types/editor'
 import { canPlace, childrenOf, isContainer, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
 import { newSceneId, sceneFromNode, splitSceneId, type SceneFile } from '../../../shared/scenes'
-import { bakeCells, cellsAsOffsets } from '../../../shared/sceneCells'
+import { cellsAsOffsets, withOffsetCells } from '../../../shared/sceneCells'
 import { mapOfScene, SCENE_STAGE, SCENE_STAGE_ORIGIN, sceneOfMap, withoutMapOnly } from '../../../shared/mapScene'
 import type { SceneResolver } from '../../../shared/sceneInstance'
 
@@ -43,9 +44,11 @@ export function sceneAsMap(id: string, file: SceneFile): MapData {
   const asMap = mapOfScene(id, file)
   if (asMap) {
     const { fileName: _f, folderPath: _p, ...rest } = asMap
-    return { ...rest, name: id, fileName: id, folderPath: SCENE_DOC_FOLDER, scene: { ...scene, map: { rootId: file.root.id, name: asMap.name } } }
+    // Edited like an open map: offset cells (shared/sceneCells.ts `withOffsetCells`).
+    return { ...rest, nodes: withOffsetCells(rest.nodes, rest.width), name: id, fileName: id, folderPath: SCENE_DOC_FOLDER, scene: { ...scene, map: { rootId: file.root.id, name: asMap.name } } }
   }
-  const [root] = bakeCells([translateSubtree(file.root, SCENE_DOC_ORIGIN.x, SCENE_DOC_ORIGIN.y)], SCENE_DOC_WIDTH, SCENE_DOC_HEIGHT)
+  // The scene's cells are offsets already: they move with the root to the middle of the canvas.
+  const [root] = withOffsetCells([translateSubtree(file.root, SCENE_DOC_ORIGIN.x, SCENE_DOC_ORIGIN.y)], SCENE_DOC_WIDTH)
   return {
     name: id,
     fileName: id,

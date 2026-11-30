@@ -1,4 +1,5 @@
 import type { MapData } from '@/types/editor'
+import { cellKey, cellPos } from '../../../shared/cellKeys'
 import { isDataLayer, mapTree, type DataLayerNode, type EntityNode, type SceneNode } from '../../../shared/sceneTree'
 import { sceneIndex } from './sceneIndex'
 import { TILE_SIZE } from '../../../shared/engine/constants'
@@ -85,8 +86,8 @@ export function resizeLoss(map: ResizableMap, e: ResizeEdges): ResizeLoss {
   for (const layer of cellLayers(map)) {
     let tiles = 0
     for (const key of Object.keys(layer.data ?? {})) {
-      const idx = Number(key)
-      if (!inside((idx % map.width) + dc, Math.floor(idx / map.width) + dr, newW, newH)) tiles++
+      const at = cellPos(layer, key, map.width)
+      if (!at || !inside(at.col + dc, at.row + dr, newW, newH)) tiles++
     }
     if (tiles) {
       loss.layers.push({ layerId: layer.id, name: layer.name, type: layer.type, tiles })
@@ -105,8 +106,8 @@ export function occupiedCells(map: ResizableMap): Uint8Array {
   const cells = new Uint8Array(map.width * map.height)
   for (const layer of cellLayers(map)) {
     for (const key of Object.keys(layer.data ?? {})) {
-      const idx = Number(key)
-      if (idx >= 0 && idx < cells.length) cells[idx] = 1
+      const at = cellPos(layer, key, map.width)
+      if (at && inside(at.col, at.row, map.width, map.height)) cells[at.row * map.width + at.col] = 1
     }
   }
   return cells
@@ -117,15 +118,18 @@ function shiftNode(node: SceneNode, map: ResizableMap, e: ResizeEdges, newW: num
   const dc = tileShift(e.left)
   const dr = tileShift(e.top)
   if (isDataLayer(node)) {
-    if (!node.data) return node
+    // Offset cells (shared/cellKeys.ts) go with their anchor, moved by the whole tiles the map grows or shrinks by on the left / top.
+    const anchor = 'cellAnchor' in node && node.cellAnchor ? { x: node.cellAnchor.x + dc * TILE_SIZE, y: node.cellAnchor.y + dr * TILE_SIZE } : undefined
+    const moved = anchor ? ({ ...node, cellAnchor: anchor } as DataLayerNode) : node
+    if (!node.data) return moved
     const data: NonNullable<DataLayerNode['data']> = {}
     for (const [key, tile] of Object.entries(node.data)) {
-      const idx = Number(key)
-      const x = (idx % map.width) + dc
-      const y = Math.floor(idx / map.width) + dr
-      if (inside(x, y, newW, newH)) data[y * newW + x] = tile
+      const at = cellPos(node, key, map.width)
+      if (!at || !inside(at.col + dc, at.row + dr, newW, newH)) continue
+      const next = cellKey(moved, at.col + dc, at.row + dr, newW)
+      if (next !== null) data[next] = tile
     }
-    return { ...node, data }
+    return { ...moved, data } as DataLayerNode
   }
   if (node.type === 'picture') return { ...node, x: node.x + e.left, y: node.y + e.top }
   if (node.type === 'collisionShape') return { ...node, points: translatePoints(node.points, e.left, e.top) }

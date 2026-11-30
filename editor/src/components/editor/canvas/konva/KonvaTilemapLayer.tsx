@@ -175,8 +175,9 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             if (!isDataLayer(layer)) return
             const mapWidth = activeMap.width
             const mapHeight = activeMap.height
-            // A scene's layer placed by an instance keys its cells from the instance's tile (shared/sceneCells.ts).
-            const data = 'cellAnchor' in layer && layer.cellAnchor ? layerCells(layer, mapWidth, mapHeight) : layer.type === 'collision' ? shownCollisionCells(layer) : layer.data
+            // TileMaps and StaticBodies key their cells as offsets from their anchor's tile (shared/sceneCells.ts): drawn as map cells.
+            const own = layer.type === 'collision' ? shownCollisionCells(layer) : layer.data
+            const data = 'cellAnchor' in layer && layer.cellAnchor ? layerCells({ data: own, cellAnchor: layer.cellAnchor }, mapWidth, mapHeight) : own
             if (!data) return
 
             // Calculate visible tile bounds to cull offscreen draw calls

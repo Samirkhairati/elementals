@@ -1,10 +1,11 @@
 // An entity's Area or StaticBody as the collision tools see it: a collision layer in map pixels. An Area stores its painted
 // tiles as offsets from the tile of its entity's anchor ("dc,dr") and its shapes relative to the anchor (a StaticBody holds
 // one shape and no tiles), so the Collision panel, the shape editor (Move, Resize, Edit points, Pen) and the paint tools
-// get a view with map-indexed cells and absolute points, and what they make of it is written back (`areaFromView`).
-// Tiles that fall off the map stay in the Area untouched.
+// get a view with the same offset cells (its `cellAnchor` on the anchor's tile, shared/cellKeys.ts) and absolute points, and
+// what they make of it is written back (`areaFromView`).
 
 import { anchorTileOf } from '../../../shared/engine/triggerAreas'
+import { cellPos, isOffsetCellKey, offsetCellKey } from '../../../shared/cellKeys'
 import type { AreaCells, AreaNode, BodyNode, CollisionLayerNode, CollisionShapeNode, NodeCells, SceneNode, ShapeBox } from '../../../shared/sceneTree'
 import type { ShapePoint } from '../../../shared/collisionShapes'
 import { locate, updateNode } from '../../../shared/sceneTree'
@@ -53,19 +54,18 @@ const samePoints = (a: readonly ShapePoint[], b: readonly ShapePoint[]) => a.len
 
 const views = new WeakMap<ShapeHost, { key: string; view: CollisionLayerNode }>()
 
-/** The Area (or StaticBody) of an entity anchored at `anchor` as a collision layer of a map `mapWidth` tiles across (cached per node). */
-export function areaView(area: ShapeHost, anchor: Anchor, mapWidth: number): CollisionLayerNode {
-  const key = `${anchor.x},${anchor.y},${mapWidth}`
+/** The anchor of a tile (its bottom-centre): what a view's `cellAnchor` is, so its offsets are from that tile. */
+const tileAnchor = (t: { col: number; row: number }): Anchor => ({ x: t.col * 32 + 16, y: (t.row + 1) * 32 })
+
+/** The Area (or StaticBody) of an entity anchored at `anchor` as a collision layer (cached per node; `_mapWidth` is not needed any more). */
+export function areaView(area: ShapeHost, anchor: Anchor, _mapWidth?: number): CollisionLayerNode {
+  const key = `${anchor.x},${anchor.y}`
   const hit = views.get(area)
   if (hit && hit.key === key) return hit.view
-  const at = anchorTileOf(anchor.x, anchor.y)
   const data: NodeCells = {}
   for (const [k, cell] of Object.entries((area.type === 'area' && area.cells) || {})) {
-    const [dc, dr] = k.split(',').map(Number)
-    const col = at.col + dc
-    const row = at.row + dr
-    if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || row < 0 || col >= mapWidth) continue
-    data[row * mapWidth + col] = { tilesetId: '__collision__', x: 0, y: 0, ...(cell.group !== undefined ? { group: cell.group } : {}) }
+    if (!isOffsetCellKey(k)) continue
+    data[k] = { tilesetId: '__collision__', x: 0, y: 0, ...(cell.group !== undefined ? { group: cell.group } : {}) }
   }
   const children = area.children.map((c): SceneNode => {
     if (c.type !== 'collisionShape') return c
@@ -74,13 +74,13 @@ export function areaView(area: ShapeHost, anchor: Anchor, mapWidth: number): Col
     return { ...rest, points: shift(points, anchor.x, anchor.y), closed: box ? true : c.closed }
   })
   const { cells: _cells, ...base } = area as AreaNode
-  const view: CollisionLayerNode = { ...base, type: 'collision', data, children }
+  const view: CollisionLayerNode = { ...base, type: 'collision', data, cellAnchor: tileAnchor(anchorTileOf(anchor.x, anchor.y)), children }
   views.set(area, { key, view })
   return view
 }
 
 /**
- * The Area (or StaticBody) after its view was edited: cells back to anchor offsets (the Area's tiles off the map kept),
+ * The Area (or StaticBody) after its view was edited: cells back to offsets from the anchor's tile (the view may have moved them),
  * shapes back to anchor-relative points. A box shape stays a box while it is still an axis-aligned rectangle (moved or
  * resized); one whose points made it anything else becomes its points. A StaticBody never takes cells.
  */
@@ -89,19 +89,10 @@ export function areaFromView<T extends ShapeHost>(view: CollisionLayerNode, area
   if (area.type === 'body') return { ...area, ...withoutData(view), type: 'body', children: childrenFromView(view, area, anchor) } as T
   const at = anchorTileOf(anchor.x, anchor.y)
   const cells: AreaCells = {}
-  // Tiles the view could not show (left of, above or right of the map) are not the view's to drop.
-  for (const [k, cell] of Object.entries(area.cells ?? {})) {
-    const [dc, dr] = k.split(',').map(Number)
-    const col = at.col + dc
-    const row = at.row + dr
-    if (col < 0 || row < 0 || col >= mapWidth) cells[k] = cell
-  }
   for (const [k, cell] of Object.entries(view.data ?? {})) {
-    const idx = Number(k)
-    if (!Number.isInteger(idx) || idx < 0) continue
-    const col = idx % mapWidth
-    const row = Math.floor(idx / mapWidth)
-    cells[`${col - at.col},${row - at.row}`] = cell.group !== undefined ? { group: cell.group } : {}
+    const pos = cellPos(view, k, mapWidth)
+    if (!pos) continue
+    cells[offsetCellKey(pos.col - at.col, pos.row - at.row)] = cell.group !== undefined ? { group: cell.group } : {}
   }
   const next: AreaNode = { ...area, ...withoutData(view), type: 'area', children: childrenFromView(view, area, anchor) }
   if (Object.keys(cells).length > 0) next.cells = cells
@@ -110,7 +101,7 @@ export function areaFromView<T extends ShapeHost>(view: CollisionLayerNode, area
 }
 
 function withoutData(view: CollisionLayerNode) {
-  const { data: _data, type: _type, children: _children, ...rest } = view
+  const { data: _data, type: _type, children: _children, cellAnchor: _anchor, ...rest } = view
   return rest
 }
 

@@ -28,6 +28,7 @@ import {
   CanvasContextMenuState,
 } from '@/components/editor/canvas/CanvasContextMenu'
 import { useViewActiveRef } from '@/lib/viewActive'
+import { cellAt } from '../../../../../shared/cellKeys'
 
 const samePos = (a: Pos | null, b: Pos | null): boolean => a === b || (!!a && !!b && a.x === b.x && a.y === b.y)
 
@@ -282,9 +283,7 @@ export function useCanvasInteraction({
 
       const layer = indexRef.current.byId.get(layerId)?.node
       if (!layer || !isDataLayer(layer)) return
-      const currentData = layer.data || {}
-      const tileIndex = tileY * map.width + tileX
-      const existing = currentData[tileIndex]
+      const existing = cellAt(layer, tileX, tileY, map.width)
       if (existing) {
         setTileSelection({
           width: 1,

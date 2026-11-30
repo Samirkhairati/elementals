@@ -361,7 +361,14 @@ function validateShapeNode(node: Rec, label: string, errors: string[], warnings:
  * of a `size` map, as the export writes them.
  */
 function instanceProblemsOf(nodes: SceneNode[], options: ValidateEditorMapOptions, size: { width: number; height: number } | null, errors: string[], warnings: string[]): SceneNode[] {
-  if (!options.scenes) return nodes
+  // Offset cells (a scene's layers, and every layer the editor holds: shared/cellKeys.ts) are checked as the map cells they export as.
+  if (!options.scenes) {
+    try {
+      return size ? bakeCells(nodes, size.width, size.height) : nodes
+    } catch {
+      return nodes // a malformed tree: the node checks report it
+    }
+  }
   try {
     const expanded = expandTree(nodes, options.scenes)
     for (const p of expanded.problems) {

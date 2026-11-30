@@ -46,7 +46,8 @@ describe('collision items', () => {
       { kind: 'shape', id: 's2', name: 'Line 1', closed: false, count: 2 },
       { kind: 'shape', id: 's3', name: 'Rock', closed: true, count: 3 },
     ])
-    expect(tileGroupCells(l, 'a')).toEqual([0, 2])
+    expect(tileGroupCells(l, 'a', 10)).toEqual([{ col: 0, row: 0 }, { col: 2, row: 0 }])
+    expect(tileGroupCells({ ...l, data: { '1,0': { ...M, group: 'a' } }, cellAnchor: { x: 48, y: 64 } }, 'a', 10)).toEqual([{ col: 2, row: 1 }])
   })
 
   it('removing a tiles item removes its cells; removing a shape removes only it', () => {

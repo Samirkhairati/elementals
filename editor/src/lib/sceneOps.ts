@@ -267,14 +267,16 @@ export interface MapGrid {
 }
 
 /**
- * Everything on a StaticBody (or an entity's Area) moved by (dx, dy) pixels: its shapes by that much, its painted cells by the nearest whole
- * tiles (cells pushed off the map are dropped). The same array comes back for no move.
+ * Everything on a StaticBody (or an entity's Area) moved by (dx, dy) pixels: its shapes by that much, its painted cells with their
+ * `cellAnchor` (drawn on the tile it is nearest to); map cells by the nearest whole tiles (cells pushed off the map are dropped). The same array comes back for no move.
  */
 export function moveCollisionLayer(nodes: SceneNode[], id: string, dx: number, dy: number, grid: MapGrid): SceneNode[] {
   if (dx === 0 && dy === 0) return nodes
   // An entity's Area moves through its collision-layer view (its tiles and shapes move away from the anchor).
   return editCollisionTarget(nodes, id, grid.width, (n) => {
     const children = n.children.map((c) => (c.type === 'collisionShape' ? { ...c, points: c.points.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })) } : c))
+    // Offset cells (every layer the editor holds, shared/cellKeys.ts) go with their anchor; map cells shift by whole tiles.
+    if (n.cellAnchor) return { ...n, children, cellAnchor: { x: n.cellAnchor.x + dx, y: n.cellAnchor.y + dy } }
     const data = n.data ? shiftCells(n.data, dx / 32, dy / 32, grid.width, grid.height) : n.data
     return { ...n, children, ...(data ? { data } : {}) }
   })

@@ -9,6 +9,7 @@ import type { EntityNode } from '../../../../shared/sceneTree'
 import { allEntities } from '../../../../shared/sceneTree'
 import { installElectronAPI, makeEntity, makeLayer, makeMap, uninstallElectronAPI } from '@/test/helpers'
 import { useMapManager } from './useMapManager'
+import { toEditorMap } from '@/lib/mapCells'
 import { ENTITIES_GROUP_ID } from '../../../../shared/sceneTreeMigrate'
 
 const wrapper = ({ children }: { children: ReactNode }) => <StrictMode>{children}</StrictMode>
@@ -41,9 +42,11 @@ describe('useMapManager', () => {
     const map = makeMap({ nodes: [makeLayer('L')] })
     const { result } = renderHook(() => useMapManager({ onMapSelected }), { wrapper })
     act(() => result.current.onSelectMap(map))
-    expect(result.current.activeMap).toBe(map)
+    // Opened with its TileMaps in offset cells (lib/mapCells.ts).
+    expect(result.current.activeMap).toEqual(toEditorMap(map))
+    expect(result.current.activeMap?.nodes[0]).toMatchObject({ cellAnchor: { x: 16, y: 32 } })
     expect(onMapSelected).toHaveBeenCalledTimes(1)
-    expect(onMapSelected).toHaveBeenCalledWith(map)
+    expect(onMapSelected).toHaveBeenCalledWith(result.current.activeMap)
   })
 
   // An old map (schema 5: layers, entities, entity folders) as it is on disk.
@@ -210,7 +213,7 @@ describe('useMapManager', () => {
       await result.current.undoDeleteMap()
     })
     expect(saveMap).toHaveBeenCalledWith(null, 'test.json', map)
-    expect(result.current.activeMap).toBe(map)
+    expect(result.current.activeMap).toEqual(toEditorMap(map))
   })
   it('loadMaps refreshes the active map name after a rename so autosave cannot revert it', async () => {
     const map = makeMap({ name: 'old name' })

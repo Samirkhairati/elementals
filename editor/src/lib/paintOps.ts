@@ -1,5 +1,6 @@
 import type { CopiedTile, PaintMode, Pos, TileSelection } from '@/types/editor'
 import type { CellLayerNode } from '../../../shared/sceneTree'
+import { cellKey } from '../../../shared/sceneCells'
 
 /**
  * Pure tile-painting operations. They take plain layer data and return a *new*
@@ -9,14 +10,26 @@ import type { CellLayerNode } from '../../../shared/sceneTree'
 
 export type TileMap = NonNullable<CellLayerNode['data']>
 
+/**
+ * Where a layer's cells are: the map's size (painting stays inside it) and the layer's `cellAnchor` when it keys its cells as
+ * offsets (shared/sceneCells.ts; every TileMap and StaticBody of an open map does), else map cell indexes.
+ */
 export interface GridSize {
   width: number
   height: number
+  cellAnchor?: { x: number; y: number }
+}
+
+/** The grid of a layer on a map of `size`. */
+export function layerGrid(size: { width: number; height: number }, layer: object | undefined): GridSize {
+  const anchor = layer && 'cellAnchor' in layer ? (layer.cellAnchor as GridSize['cellAnchor']) : undefined
+  return anchor ? { width: size.width, height: size.height, cellAnchor: anchor } : { width: size.width, height: size.height }
 }
 
 const inBounds = (size: GridSize, x: number, y: number) => x >= 0 && x < size.width && y >= 0 && y < size.height
 
-const cellIndex = (size: GridSize, x: number, y: number) => y * size.width + x
+/** The key of the cell (x, y) of the map (inside it: callers check `inBounds`). */
+const cellIndex = (size: GridSize, x: number, y: number): string => cellKey(size, x, y, size.width) ?? ''
 
 /** Pick the tile of `selection` that tiles (modulo) onto (x, y) when the pattern is anchored at `anchor`. */
 export function anchoredTile(selection: TileSelection, x: number, y: number, anchor: Pos): CopiedTile | null {
@@ -58,7 +71,7 @@ class Draft {
     this.data = { ...(source || {}) }
   }
 
-  set(index: number, tile: CopiedTile | null) {
+  set(index: string, tile: CopiedTile | null) {
     const existing = this.data[index]
     if (tile === null) {
       if (existing !== undefined) {
@@ -169,7 +182,7 @@ export function bucketFill(
   const targetKey = tileKey(source[cellIndex(size, gridX, gridY)])
 
   const queue: Pos[] = [{ x: gridX, y: gridY }]
-  const visited = new Set<number>()
+  const visited = new Set<string>()
   const fallbackAnchor: Pos = anchor ?? { x: gridX, y: gridY }
 
   for (let head = 0; head < queue.length; head++) {
@@ -222,42 +235,44 @@ export function rectangleFill(
 }
 
 /**
- * The cell indices of the 4-connected region around (gridX, gridY) that holds the same tile as that cell.
+ * The cells (map columns and rows) of the 4-connected region around (gridX, gridY) that holds the same tile as that cell.
  * Lets a multi-layer bucket fill decide the region on one layer and apply it to all of them.
  */
-export function floodRegion(data: TileMap | undefined, size: GridSize, gridX: number, gridY: number): number[] | null {
+export function floodRegion(data: TileMap | undefined, size: GridSize, gridX: number, gridY: number): Pos[] | null {
   if (!inBounds(size, gridX, gridY)) return null
   const source = data || {}
   const targetKey = tileKey(source[cellIndex(size, gridX, gridY)])
   const queue: Pos[] = [{ x: gridX, y: gridY }]
-  const visited = new Set<number>()
+  const visited = new Set<string>()
+  const region: Pos[] = []
 
   for (let head = 0; head < queue.length; head++) {
     const { x, y } = queue[head]
     const idx = cellIndex(size, x, y)
     if (visited.has(idx)) continue
     visited.add(idx)
+    region.push({ x, y })
     for (const n of [{ x, y: y - 1 }, { x, y: y + 1 }, { x: x - 1, y }, { x: x + 1, y }]) {
       if (!inBounds(size, n.x, n.y)) continue
       const nIdx = cellIndex(size, n.x, n.y)
       if (!visited.has(nIdx) && tileKey(source[nIdx]) === targetKey) queue.push(n)
     }
   }
-  return [...visited]
+  return region
 }
 
 /** Writes the selection (tiled from `anchor`, or random per cell) into the given cells. */
 export function fillCells(
   data: TileMap | undefined,
   size: GridSize,
-  cells: number[],
+  cells: Pos[],
   selection: TileSelection,
   mode: PaintMode,
   anchor: Pos
 ): TileMap | null {
   const draft = new Draft(data)
-  for (const idx of cells) {
-    draft.set(idx, resolveSourceTile(selection, mode, idx % size.width, Math.floor(idx / size.width), anchor))
+  for (const { x, y } of cells) {
+    if (inBounds(size, x, y)) draft.set(cellIndex(size, x, y), resolveSourceTile(selection, mode, x, y, anchor))
   }
   return draft.result()
 }

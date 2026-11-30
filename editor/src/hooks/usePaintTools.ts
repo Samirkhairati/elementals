@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { TileSelection, ActiveTool, PaintMode, DebugInfo, MapData, Pos } from '@/types/editor'
-import { brushPaint, bucketFill, cellsOnLine, erase, fillCells, floodRegion, rectangleFill, type TileMap } from '@/lib/paintOps'
+import { brushPaint, bucketFill, cellsOnLine, erase, fillCells, floodRegion, layerGrid, rectangleFill, type TileMap } from '@/lib/paintOps'
 import { fitSelectionToLayer, partSelection, targetLayerIndex } from '@/lib/layerSelection'
 import { paintCollision } from '@/lib/sceneOps'
 import { lockedNode, shown, type SceneIndex } from '@/lib/sceneIndex'
@@ -165,9 +165,9 @@ export function usePaintTools({
         for (const t of targets) {
           const data =
             activeTool === 'brush'
-              ? stroke(t.layer.data, (d, x, y) => brushPaint(d, size, x, y, t.selection, multiMode, paintStartPos))
+              ? stroke(t.layer.data, (d, x, y) => brushPaint(d, layerGrid(size, t.layer), x, y, t.selection, multiMode, paintStartPos))
               : activeTool === 'eraser'
-                ? stroke(t.layer.data, (d, x, y) => erase(d, size, x, y))
+                ? stroke(t.layer.data, (d, x, y) => erase(d, layerGrid(size, t.layer), x, y))
                 : null
           if (data) updates.set(t.layer.id, data)
         }
@@ -182,9 +182,9 @@ export function usePaintTools({
       if (activeTool === 'brush') {
         const fitted = selectionFor(layer, tileSelection)
         if (!fitted) { setDebugInfo({ action: 'paint', error: 'Pick a tile for this layer', time }); return }
-        data = stroke(layer.data, (d, x, y) => brushPaint(d, size, x, y, fitted, paintMode, paintStartPos))
+        data = stroke(layer.data, (d, x, y) => brushPaint(d, layerGrid(size, layer), x, y, fitted, paintMode, paintStartPos))
       } else if (activeTool === 'eraser') {
-        data = stroke(layer.data, (d, x, y) => erase(d, size, x, y))
+        data = stroke(layer.data, (d, x, y) => erase(d, layerGrid(size, layer), x, y))
         if (!data) return
       }
 
@@ -203,12 +203,12 @@ export function usePaintTools({
         // The region is decided on the active layer (or the first one in the selection) and filled on all of them.
         const primary = targets.find((t) => t.layer.id === activeLayerId) ?? targets[0]
         if (!primary) return
-        const region = floodRegion(primary.layer.data, size, gridX, gridY)
+        const region = floodRegion(primary.layer.data, layerGrid(size, primary.layer), gridX, gridY)
         if (!region) return
         const anchor = paintStartPos ?? { x: gridX, y: gridY }
         const updates = new Map<string, TileMap>()
         for (const t of targets) {
-          const data = fillCells(t.layer.data, size, region, t.selection, multiMode, anchor)
+          const data = fillCells(t.layer.data, layerGrid(size, t.layer), region, t.selection, multiMode, anchor)
           if (data) updates.set(t.layer.id, data)
         }
         if (updates.size > 0) publishMany(updates, true)
@@ -219,7 +219,7 @@ export function usePaintTools({
       if (typeof layer === 'string') return
       const fitted = selectionFor(layer, tileSelection)
       if (!fitted) return
-      const data = bucketFill(layer.data, size, gridX, gridY, fitted, paintMode, paintStartPos)
+      const data = bucketFill(layer.data, layerGrid(size, layer), gridX, gridY, fitted, paintMode, paintStartPos)
       if (data) publish(layer.id, data, true)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -233,7 +233,7 @@ export function usePaintTools({
       if (isMulti && tileSelection) {
         const updates = new Map<string, TileMap>()
         for (const t of multiTargets(getIndex(), tileSelection)) {
-          const data = rectangleFill(t.layer.data, size, startPos, endPos, t.selection, multiMode)
+          const data = rectangleFill(t.layer.data, layerGrid(size, t.layer), startPos, endPos, t.selection, multiMode)
           if (data) updates.set(t.layer.id, data)
         }
         if (updates.size > 0) publishMany(updates, true)
@@ -244,7 +244,7 @@ export function usePaintTools({
       if (typeof layer === 'string') return
       const fitted = selectionFor(layer, tileSelection)
       if (!fitted) return
-      const data = rectangleFill(layer.data, size, startPos, endPos, fitted, paintMode)
+      const data = rectangleFill(layer.data, layerGrid(size, layer), startPos, endPos, fitted, paintMode)
       if (data) publish(layer.id, data, true)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

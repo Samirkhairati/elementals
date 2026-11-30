@@ -11,6 +11,7 @@
 // those into collision layers when a map is loaded or exported. Pure, no DOM or Node imports.
 
 import type { CollisionShape } from './collisionShapes.ts'
+import { cellKey, cellPos } from './cellKeys.ts'
 
 export const COLLISION_MARKER_ID = '__collision__'
 
@@ -31,6 +32,8 @@ interface CollisionCell {
 export interface CollisionLayerLike {
   type: string
   data?: Record<number | string, CollisionCell>
+  /** Its cells are `"col,row"` offsets from this anchor's tile (shared/cellKeys.ts); absent = map cell indexes. */
+  cellAnchor?: { x: number; y: number }
   tileGroups?: CollisionTileGroup[]
   shapes?: CollisionShape[]
 }
@@ -71,10 +74,14 @@ export function collisionItems(layer: CollisionLayerLike): CollisionItem[] {
   ]
 }
 
-/** The cell indexes of one tiles item. */
-export function tileGroupCells(layer: CollisionLayerLike, groupId: string): number[] {
-  const out: number[] = []
-  for (const [key, cell] of Object.entries(layer.data ?? {})) if (cellGroupId(layer, cell) === groupId) out.push(Number(key))
+/** The map tiles of one tiles item (a map-cell layer needs the map's `width`). */
+export function tileGroupCells(layer: CollisionLayerLike, groupId: string, width: number): { col: number; row: number }[] {
+  const out: { col: number; row: number }[] = []
+  for (const [key, cell] of Object.entries(layer.data ?? {})) {
+    if (cellGroupId(layer, cell) !== groupId) continue
+    const at = cellPos(layer, key, width)
+    if (at) out.push(at)
+  }
   return out
 }
 
@@ -105,7 +112,7 @@ export function hasNewCells(layer: Pick<CollisionLayerLike, 'data'>, data: Recor
  * item) and the other items' cells stay. Returns the move that was made and the new `data` (the same object when nothing moves).
  */
 export function moveTileGroup<D extends Record<number | string, CollisionCell>>(
-  layer: Pick<CollisionLayerLike, 'tileGroups'> & { data?: D },
+  layer: Pick<CollisionLayerLike, 'tileGroups' | 'cellAnchor'> & { data?: D },
   groupId: string,
   dCol: number,
   dRow: number,
@@ -113,17 +120,25 @@ export function moveTileGroup<D extends Record<number | string, CollisionCell>>(
   height: number
 ): { data: D; dCol: number; dRow: number } {
   const data = (layer.data ?? {}) as D
-  const own = Object.entries(data).filter(([, cell]) => cellGroupId(layer, cell) === groupId).map(([key, cell]) => ({ key: Number(key), cell }))
+  const own = Object.entries(data)
+    .filter(([, cell]) => cellGroupId(layer, cell) === groupId)
+    .flatMap(([key, cell]) => {
+      const at = cellPos(layer, key, width)
+      return at ? [{ ...at, cell }] : []
+    })
   if (own.length === 0 || width <= 0 || height <= 0) return { data, dCol: 0, dRow: 0 }
-  const cols = own.map((c) => c.key % width)
-  const rows = own.map((c) => Math.floor(c.key / width))
+  const cols = own.map((c) => c.col)
+  const rows = own.map((c) => c.row)
   const dc = Math.max(-Math.min(...cols), Math.min(width - 1 - Math.max(...cols), Math.round(dCol)))
   const dr = Math.max(-Math.min(...rows), Math.min(height - 1 - Math.max(...rows), Math.round(dRow)))
   // (`|| 0`: no -0 when the item sits on the edge it is pushed against)
   if (dc === 0 && dr === 0) return { data, dCol: 0, dRow: 0 }
   const out: Record<string, CollisionCell> = {}
   for (const [key, cell] of Object.entries(data)) if (cellGroupId(layer, cell) !== groupId) out[key] = cell
-  for (const { key, cell } of own) out[(Math.floor(key / width) + dr) * width + (key % width) + dc] = { ...cell, group: groupId }
+  for (const { col, row, cell } of own) {
+    const key = cellKey(layer, col + dc, row + dr, width)
+    if (key !== null) out[key] = { ...cell, group: groupId }
+  }
   return { data: out as D, dCol: dc || 0, dRow: dr || 0 }
 }
 
@@ -147,17 +162,17 @@ export function shiftCells<D extends Record<number | string, unknown>>(data: D, 
 }
 
 /** The box (map pixels) around every shape and painted cell of a layer, or null when it has none. */
-export function collisionBounds(layer: Pick<CollisionLayerLike, 'data' | 'shapes'>, width: number): { left: number; top: number; right: number; bottom: number } | null {
+export function collisionBounds(layer: Pick<CollisionLayerLike, 'data' | 'shapes' | 'cellAnchor'>, width: number): { left: number; top: number; right: number; bottom: number } | null {
   const xs: number[] = []
   const ys: number[] = []
   for (const s of layer.shapes ?? []) for (const p of s.points) {
     xs.push(p.x)
     ys.push(p.y)
   }
-  if (width > 0) for (const key of Object.keys(layer.data ?? {})) {
-    const k = Number(key)
-    const col = k % width
-    const row = Math.floor(k / width)
+  for (const key of Object.keys(layer.data ?? {})) {
+    const at = cellPos(layer, key, width)
+    if (!at) continue
+    const { col, row } = at
     xs.push(col * 32, col * 32 + 32)
     ys.push(row * 32, row * 32 + 32)
   }

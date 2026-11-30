@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { cellPos } from '../../../shared/cellKeys'
 import { makeGroup, makeLayer, makeMap, makePicture } from '@/test/helpers'
 import { nodeAnchor, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
 import { inheritedScene, instanceOf, sceneFromNode, type SceneFile } from '../../../shared/scenes'
@@ -49,7 +50,7 @@ describe('scene documents: sceneAsMap / mapAsScene', () => {
     expect(mapAsScene(doc).root).toMatchObject({ type: 'instance', scene: 'props/lamp', x: 0, y: 0 })
   })
 
-  it('tiles travel with the scene: offsets from the origin tile in the file, the canvas cells in the document (S3)', () => {
+  it('tiles travel with the scene: offsets from the origin tile in the file and in the document (S3, phase 2)', () => {
     const tile = (x: number) => ({ tilesetId: 'outside.png', x, y: 0 })
     const file = sceneFromNode(
       makeGroup('hut', [
@@ -59,17 +60,18 @@ describe('scene documents: sceneAsMap / mapAsScene', () => {
       'Hut',
     )
     const doc = sceneAsMap('hut', file)
-    // The origin's tile is (10, 7) of the 20-wide canvas.
+    // The document keeps the offsets; their anchor moved with the root to the origin's tile, (10, 7) of the canvas.
     const floor = walk(doc.nodes).find((e) => e.node.id === 'floor')!.node as { data: Record<string, unknown>; cellAnchor?: unknown }
-    expect(floor.cellAnchor).toBeUndefined()
-    expect(Object.keys(floor.data).sort()).toEqual([String(7 * 20 + 10), String(5 * 20 + 9)].sort())
+    expect(floor.cellAnchor).toEqual(SCENE_DOC_ORIGIN)
+    expect(Object.keys(floor.data).sort()).toEqual(['-1,-2', '0,0'])
+    expect(cellPos(floor, '-1,-2', 20)).toEqual({ col: 9, row: 5 })
     const walls = walk(doc.nodes).find((e) => e.node.id === 'walls')!.node as { data: Record<string, unknown> }
-    expect(Object.keys(walls.data)).toEqual([String(7 * 20 + 11)])
+    expect(Object.keys(walls.data)).toEqual(['1,0'])
     // Saved back: offsets again, the anchor at the origin.
     const back = mapAsScene(doc)
     expect(back).toEqual(file)
     // A cell painted in the document becomes an offset too.
-    const painted = { ...doc, nodes: [{ ...doc.nodes[0], children: (doc.nodes[0] as { children: SceneNode[] }).children.map((c) => (c.id === 'floor' ? { ...c, data: { ...(c as { data: object }).data, [8 * 20 + 12]: tile(3) } } : c)) } as SceneNode] }
+    const painted = { ...doc, nodes: [{ ...doc.nodes[0], children: (doc.nodes[0] as { children: SceneNode[] }).children.map((c) => (c.id === 'floor' ? { ...c, data: { ...(c as { data: object }).data, '2,1': tile(3) } } : c)) } as SceneNode] }
     const saved = walk([mapAsScene(painted).root]).find((e) => e.node.id === 'floor')!.node as { data: Record<string, unknown>; cellAnchor: unknown }
     expect(saved.data['2,1']).toEqual(tile(3))
     expect(saved.cellAnchor).toEqual({ x: 0, y: 0 })

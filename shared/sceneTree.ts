@@ -633,7 +633,7 @@ export const collisionShapeNodes = (layer: CollisionLayerNode): CollisionShapeNo
 
 /** A collision layer node as the layer shape the cell helpers of collisionLayers.ts work on (`tileGroups`, `shapes`). */
 export function collisionLayerLike(layer: CollisionLayerNode): CollisionLayerLike & { id: string } {
-  return { id: layer.id, type: 'collision', data: layer.data, tileGroups: collisionTileNodes(layer).map((t) => ({ id: t.id, name: t.name })), shapes: collisionShapeNodes(layer) }
+  return { id: layer.id, type: 'collision', data: layer.data, ...(layer.cellAnchor ? { cellAnchor: layer.cellAnchor } : {}), tileGroups: collisionTileNodes(layer).map((t) => ({ id: t.id, name: t.name })), shapes: collisionShapeNodes(layer) }
 }
 
 const shownCellsCache = new WeakMap<CollisionLayerNode, NodeCells | undefined>()

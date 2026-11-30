@@ -7,6 +7,9 @@
 
 import type { NodeCells, SceneNode } from './sceneTree.ts'
 import { childrenOf, isContainer } from './sceneTree.ts'
+import { anchorTile, cellPos, isOffsetCellKey, offsetCellKey } from './cellKeys.ts'
+
+export { anchorTile, cellAnchorOf, cellAt, cellKey, cellOrigin, cellPos, isOffsetCellKey, offsetCellKey } from './cellKeys.ts'
 
 const TILE = 32
 
@@ -15,15 +18,7 @@ export type SceneCellLayer = Extract<SceneNode, { type: 'tile' | 'collision' }>
 
 export const isSceneCellLayer = (node: SceneNode): node is SceneCellLayer => node.type === 'tile' || node.type === 'collision'
 
-/** An offset key (`"-1,2"`), not a map cell index. */
-export const isOffsetCellKey = (key: string): boolean => /^-?\d+,-?\d+$/.test(key)
 
-export const offsetCellKey = (dCol: number, dRow: number): string => `${dCol},${dRow}`
-
-/** The tile an anchor stands on (the nearest one to an anchor off the grid): its feet are at the bottom-centre of it. */
-export function anchorTile(anchor: { x: number; y: number }): { col: number; row: number } {
-  return { col: Math.round((anchor.x - TILE / 2) / TILE) || 0, row: Math.round(anchor.y / TILE) - 1 }
-}
 
 /** A layer's cells as map cells of a `width` x `height` map: the same object when they are map cells already; offsets outside the map are left out. */
 export function bakeLayerCells(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number, height: number): NodeCells | undefined {
@@ -42,15 +37,16 @@ export function bakeLayerCells(layer: { data?: NodeCells; cellAnchor?: { x: numb
   return out
 }
 
-const baked = new WeakMap<object, { width: number; height: number; data: NodeCells | undefined }>()
+const baked = new WeakMap<object, { x: number; y: number; width: number; height: number; data: NodeCells | undefined }>()
 
-/** `bakeLayerCells`, cached per layer object and map size (the canvas asks every frame). */
+/** `bakeLayerCells`, cached per cells object, anchor and map size (the canvas asks every frame; a moved layer keeps its cells object). */
 export function layerCells(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number, height: number): NodeCells | undefined {
-  if (!layer.cellAnchor) return layer.data
-  const hit = baked.get(layer)
-  if (hit && hit.width === width && hit.height === height) return hit.data
+  const anchor = layer.cellAnchor
+  if (!anchor || !layer.data) return layer.data
+  const hit = baked.get(layer.data)
+  if (hit && hit.x === anchor.x && hit.y === anchor.y && hit.width === width && hit.height === height) return hit.data
   const data = bakeLayerCells(layer, width, height)
-  baked.set(layer, { width, height, data })
+  baked.set(layer.data, { x: anchor.x, y: anchor.y, width, height, data })
   return data
 }
 
@@ -104,4 +100,69 @@ export function cellsAsOffsets(nodes: SceneNode[], anchor: { x: number; y: numbe
     return out
   }
   return nodes.map(go)
+}
+
+// ── one way to read and write a cell, whichever way the layer keys them ────────────────────────────────────────────
+// The editor keeps every TileMap and StaticBody of an open map in offset cells (docs/scenes-and-maps-plan.md phase 2): their
+// `cellAnchor` is the map's first tile (`MAP_CELL_ANCHOR`), so an offset is the map column and row, and a Node moving carries
+// them like any anchor. Files keep map cells: `withOffsetCells` on open, `withMapCells` on save. Code that reads or writes a
+// cell by column and row goes through `cellPos` / `cellKey`, which work for both kinds of layer.
+
+/** The anchor of the map's first tile (0, 0): a layer with it keys its cells by the map column and row. */
+export const MAP_CELL_ANCHOR = { x: TILE / 2, y: TILE } as const
+
+
+/**
+ * A map's tree as the editor holds it: every TileMap and StaticBody keyed by offsets from the map's first tile
+ * (`cellAnchor` = `MAP_CELL_ANCHOR`). A layer without `data` stays without, a layer with offsets already is left alone, and
+ * `data` keeps its place among the node's fields, so `withMapCells` gives the file back as it was. The same array when
+ * nothing changes.
+ */
+export function withOffsetCells(nodes: SceneNode[], width: number): SceneNode[] {
+  let changed = false
+  const go = (node: SceneNode): SceneNode => {
+    let out = node
+    if (isSceneCellLayer(node) && !node.cellAnchor) {
+      let data: NodeCells | undefined
+      if (node.data) {
+        data = {}
+        for (const [key, cell] of Object.entries(node.data)) {
+          const at = cellPos(node, key, width)
+          if (at) data[offsetCellKey(at.col, at.row)] = cell
+        }
+      }
+      out = (data ? { ...node, data, cellAnchor: { ...MAP_CELL_ANCHOR } } : { ...node, cellAnchor: { ...MAP_CELL_ANCHOR } }) as SceneNode
+    }
+    if (isContainer(out)) {
+      const kids = childrenOf(out) as SceneNode[]
+      const next = kids.map(go)
+      if (next.some((c, i) => c !== kids[i])) out = { ...out, children: next } as SceneNode
+    }
+    if (out !== node) changed = true
+    return out
+  }
+  const result = nodes.map(go)
+  return changed ? result : nodes
+}
+
+/** The editor's tree back as a map file keeps it: offset cells written into map cells (`bakeCells`); cells off the map are left out. */
+export const withMapCells = (nodes: SceneNode[], width: number, height: number): SceneNode[] => bakeCells(nodes, width, height)
+
+/**
+ * The cells a layer has painted, as map tiles: from (`minCol`, `minRow`) to (`maxCol`, `maxRow`), both included, and the
+ * count; null when it has none. Godot's `get_used_rect()`.
+ */
+export function usedCells(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number): { minCol: number; minRow: number; maxCol: number; maxRow: number; count: number } | null {
+  let out: { minCol: number; minRow: number; maxCol: number; maxRow: number; count: number } | null = null
+  for (const key of Object.keys(layer.data ?? {})) {
+    const at = cellPos(layer, key, width)
+    if (!at) continue
+    if (!out) out = { minCol: at.col, minRow: at.row, maxCol: at.col, maxRow: at.row, count: 0 }
+    out.minCol = Math.min(out.minCol, at.col)
+    out.minRow = Math.min(out.minRow, at.row)
+    out.maxCol = Math.max(out.maxCol, at.col)
+    out.maxRow = Math.max(out.maxRow, at.row)
+    out.count++
+  }
+  return out
 }

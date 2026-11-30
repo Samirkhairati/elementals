@@ -7,6 +7,7 @@ import { collisionTargetOf, shownAreas } from '@/lib/areaView'
 import { lockedNode, shown, type SceneIndex } from '@/lib/sceneIndex'
 import { translatePoints } from '../../../../../../shared/collisionShapes'
 import { cellGroupId, tileGroupCells } from '../../../../../../shared/collisionLayers'
+import { cellAt, cellPos } from '../../../../../../shared/cellKeys'
 import { isShapeTool } from '@/lib/canvasTools'
 import { colliderLocalRect, colliderPolygon, normalizeCollider } from '@/lib/entityVisuals'
 import {
@@ -299,7 +300,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     const col = Math.floor(p.x / 32)
     const row = Math.floor(p.y / 32)
     if (col < 0 || row < 0 || col >= mapWidth || (mapHeight > 0 && row >= mapHeight)) return null
-    const cell = collisionLayer.data?.[row * mapWidth + col]
+    const cell = cellAt(collisionLayer, col, row, mapWidth)
     const id = cell ? cellGroupId(collisionLayerLike(collisionLayer), cell) : null
     return id && collisionTileNodes(collisionLayer).find((t) => t.id === id)?.visible !== false ? id : null
   }
@@ -573,7 +574,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   const otherLayers = useMemo(() => index.layers.filter((l): l is CollisionLayerNode => l.type === 'collision' && shown(index, l.id) && (!layerMode || l.id !== activeLayerId)), [index, activeLayerId, layerMode])
   // Every shown Area: its tiles always, its shapes unless it is the one being edited.
   const areas = useMemo(() => shownAreas(index, mapWidth, shown), [index, mapWidth])
-  const pickedCells = useMemo(() => (collisionLayer && pickedTiles && mapWidth > 0 ? tileGroupCells(collisionLayerLike(collisionLayer), pickedTiles) : []), [collisionLayer, pickedTiles, mapWidth])
+  const pickedCells = useMemo(() => (collisionLayer && pickedTiles && mapWidth > 0 ? tileGroupCells(collisionLayerLike(collisionLayer), pickedTiles, mapWidth) : []), [collisionLayer, pickedTiles, mapWidth])
 
   // Delete removes the picked tiles item (with either brush); the shape editor's own keys handle shapes.
   useEffect(() => {
@@ -656,9 +657,10 @@ export const KonvaShapes = React.memo(function KonvaShapes({
               const { dc, dr } = areaShift(a)
               ctx.globalAlpha = active && !(layerMode && a.id === activeLayerId) ? 0.5 : 1
               for (const key of Object.keys(cells)) {
-                const idx = Number(key)
-                const x = ((idx % mapWidth) + dc) * 32
-                const y = (Math.floor(idx / mapWidth) + dr) * 32
+                const at = cellPos(a.view, key, mapWidth)
+                if (!at) continue
+                const x = (at.col + dc) * 32
+                const y = (at.row + dr) * 32
                 ctx.fillStyle = AREA_FILL
                 ctx.fillRect(x, y, 32, 32)
                 ctx.lineWidth = 1 / s
@@ -679,9 +681,9 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             ctx.strokeStyle = SELECTED
             ctx.fillStyle = 'rgba(251,191,36,0.18)'
             const shift = tileShift ?? { dCol: 0, dRow: 0 }
-            for (const idx of pickedCells) {
-              const x = ((idx % mapWidth) + shift.dCol) * 32
-              const y = (Math.floor(idx / mapWidth) + shift.dRow) * 32
+            for (const at of pickedCells) {
+              const x = (at.col + shift.dCol) * 32
+              const y = (at.row + shift.dRow) * 32
               ctx.fillRect(x, y, 32, 32)
               ctx.strokeRect(x + 1 / s, y + 1 / s, 32 - 2 / s, 32 - 2 / s)
             }
