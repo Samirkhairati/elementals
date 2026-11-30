@@ -68,7 +68,7 @@ const LAYER_Z: NodeProp[] = [zProp('Layer z-index', 'Draw order of the layer in 
 
 const NODE_PROPS: NodeProp[] = [
   zProp('Node z-index', 'Game depth of what is inside: higher draws on top. It adds to the z of the Nodes above it, and the z of the Nodes and layers inside adds to it (like Godot)'),
-  opacityProp('Node opacity', 'Multiplies the opacity of the sprites inside (1 = opaque)'),
+  opacityProp('Node opacity', 'Multiplies the opacity of the sprites and TileMaps inside (1 = opaque)'),
   { key: 'pickAsOne', label: 'Pick as one', kind: 'boolean', default: false, omitDefault: true, ariaLabel: 'Pick sprites as one', help: 'A click on one of its sprites on the map picks all of them (select this node in the Scene panel to pick single ones)' },
 ]
 
@@ -97,7 +97,7 @@ const INSTANCE_PROPS: NodeProp[] = [
 /** One entry per built-in node type; data only. */
 export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   group: info('group', 'Node', 'An anchor you place on the map; holds other nodes and components (add an Area with a CollisionShape to make it trigger events). Its z, opacity, look and y-sort pass down to what is inside', 'circle-dot', '#60a5fa', true, 'scene', true, true, NODE_PROPS),
-  tile: info('tile', 'TileMap', 'Tiles painted from a tileset', 'grid-2x2', '#cbd5e1', true, 'drawing', true, true, LAYER_Z),
+  tile: info('tile', 'TileMap', 'Tiles painted from a tileset', 'grid-2x2', '#cbd5e1', true, 'drawing', true, true, [...LAYER_Z, opacityProp('TileMap opacity', 'How opaque its tiles are (1 = opaque); it multiplies with the opacity of the Nodes above it')]),
   terrain: info('terrain', 'Terrain', 'Water, ice and other ground kinds the game reads (one per map)', 'droplet', '#60a5fa', false, 'drawing', true, false, LAYER_Z),
   pluginLayer: info('pluginLayer', 'Plugin layer', 'A map layer a plugin reads: painted tiles (one of each kind per map)', 'puzzle', '#a3a3a3', false, 'drawing', true, false, LAYER_Z),
   objects: info('objects', 'Objects Layer', 'Kept for old maps', 'box', '#fbbf24', false, 'drawing', true, false, LAYER_Z),

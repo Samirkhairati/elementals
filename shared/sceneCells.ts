@@ -105,7 +105,8 @@ export function cellsAsOffsets(nodes: SceneNode[], anchor: { x: number; y: numbe
 // ── one way to read and write a cell, whichever way the layer keys them ────────────────────────────────────────────
 // The editor keeps every TileMap and StaticBody of an open map in offset cells (docs/scenes-and-maps-plan.md phase 2): their
 // `cellAnchor` is the map's first tile (`MAP_CELL_ANCHOR`), so an offset is the map column and row, and a Node moving carries
-// them like any anchor. Files keep map cells: `withOffsetCells` on open, `withMapCells` on save. Code that reads or writes a
+// them like any anchor. Files keep map cells: `withOffsetCells` on open, `withMapCells` on save (a moved layer keeps its
+// offsets). Code that reads or writes a
 // cell by column and row goes through `cellPos` / `cellKey`, which work for both kinds of layer.
 
 /** The anchor of the map's first tile (0, 0): a layer with it keys its cells by the map column and row. */
@@ -145,8 +146,42 @@ export function withOffsetCells(nodes: SceneNode[], width: number): SceneNode[] 
   return changed ? result : nodes
 }
 
-/** The editor's tree back as a map file keeps it: offset cells written into map cells (`bakeCells`); cells off the map are left out. */
-export const withMapCells = (nodes: SceneNode[], width: number, height: number): SceneNode[] => bakeCells(nodes, width, height)
+/**
+ * The editor's tree back as a map file keeps it: a layer still on the map's first tile (`MAP_CELL_ANCHOR`) with every cell on
+ * the map is written in map cells, so an untouched map is saved byte for byte as it was. A moved TileMap or StaticBody, or one
+ * with cells off the map, keeps its offsets and `cellAnchor` (nothing is lost; the export and the canvas bake them). The same
+ * array when nothing changes.
+ */
+export function withMapCells(nodes: SceneNode[], width: number, height: number): SceneNode[] {
+  let changed = false
+  const go = (node: SceneNode): SceneNode => {
+    let out = node
+    if (isSceneCellLayer(node) && node.cellAnchor && fitsAsMapCells(node, width, height)) {
+      const { cellAnchor: _a, ...rest } = node
+      out = (node.data ? { ...rest, data: bakeLayerCells(node, width, height) } : rest) as SceneNode
+    }
+    if (isContainer(out)) {
+      const kids = childrenOf(out) as SceneNode[]
+      const next = kids.map(go)
+      if (next.some((c, i) => c !== kids[i])) out = { ...out, children: next } as SceneNode
+    }
+    if (out !== node) changed = true
+    return out
+  }
+  const result = nodes.map(go)
+  return changed ? result : nodes
+}
+
+/** Whether a layer can be written in map cells without losing anything: on the map's first tile, every cell on the map. */
+function fitsAsMapCells(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number, height: number): boolean {
+  const at = layer.cellAnchor
+  if (!at || at.x !== MAP_CELL_ANCHOR.x || at.y !== MAP_CELL_ANCHOR.y) return false
+  for (const key of Object.keys(layer.data ?? {})) {
+    const pos = cellPos(layer, key, width)
+    if (!pos || pos.col < 0 || pos.row < 0 || pos.col >= width || pos.row >= height) return false
+  }
+  return true
+}
 
 /**
  * The cells a layer has painted, as map tiles: from (`minCol`, `minRow`) to (`maxCol`, `maxRow`), both included, and the

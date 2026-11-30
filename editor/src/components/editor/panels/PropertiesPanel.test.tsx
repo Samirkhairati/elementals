@@ -41,8 +41,11 @@ describe('PropertiesPanel', () => {
   it('shows any node the same way: name, type, its fields; a TileMap has no transform', () => {
     setup([makeLayer('ground', { name: 'Ground', z: 2 })], 'ground')
     expect(screen.getByLabelText('Node name')).toHaveValue('Ground')
-    expect(screen.getByText('TileMap')).toBeInTheDocument()
+    // its type, and its own card (where its grid starts, what is painted)
+    expect(screen.getAllByText('TileMap').length).toBeGreaterThan(1)
+    expect(screen.getByTestId('tilemap-card')).toBeInTheDocument()
     expect(screen.getByLabelText('Layer z-index')).toHaveValue('2')
+    expect(screen.getByLabelText('TileMap opacity')).toHaveValue('1')
     expect(screen.queryByLabelText('Position X')).toBeNull()
   })
 

@@ -357,6 +357,21 @@ describe('convertEditorMapToTiled: relative z (schema 9)', () => {
   })
 })
 
+describe('convertEditorMapToTiled: TileMap opacity', () => {
+  it('a TileMap\'s opacity times its Nodes\' is the Tiled layer\'s; the collision layer stays opaque', () => {
+    const nodes = [
+      { id: 'n', type: 'group', name: 'n', opacity: 0.5, children: [{ id: 't', type: 'tile', name: 'water', opacity: 0.6, data: {} }] },
+      { id: 'u', type: 'tile', name: 'ground', data: {} },
+      { id: 'c', type: 'collision', name: 'StaticBody', data: { 0: { tilesetId: '__collision__', x: 0, y: 0 } }, children: [] },
+    ]
+    const tiled = convertEditorMapToTiled({ name: 'm', width: 2, height: 2, schemaVersion: SCHEMA_VERSION, nodes } as any, [])
+    const opacity = (name: string) => tiled.layers.find((l) => l.name === name)?.opacity
+    expect(opacity('water')).toBe(0.3)
+    expect(opacity('ground')).toBe(1)
+    expect(opacity('collision')).toBe(1)
+  })
+})
+
 describe('readPngSize', () => {
   it('reads the real tileset sizes', () => {
     const size = readPngSize(fs.readFileSync(path.join(REPO, 'project/tilesets/Outside/grass.png')))

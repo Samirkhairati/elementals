@@ -291,7 +291,8 @@ export function MapCanvas({
         id,
         // With `self` the node is in it whatever its type (a plain Node's anchor is drawn moved too).
         entities: new Set([...(self ? [id] : []), ...inside.filter((n) => n.type === 'entity').map((n) => n.id)]),
-        layers: new Set(inside.filter((n) => n.type === 'collision').map((n) => n.id)),
+        // StaticBodies, and TileMaps keeping offset cells (they travel with their Node, shared/sceneCells.ts).
+        layers: new Set(inside.filter((n) => n.type === 'collision' || (n.type === 'tile' && !!n.cellAnchor)).map((n) => n.id)),
         pictures: inside.filter((n) => n.type === 'picture').map((n) => n.id),
       }
     }

@@ -294,7 +294,8 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       height: map.height,
       id: ++layerId,
       name: tiledLayerType(layer) === 'tilelayer' ? tileLayerName(layer.name) : layer.name,
-      opacity: 1,
+      // A TileMap's own opacity times the Nodes' above it (the game sets it as the layer's alpha).
+      opacity: layer.type === 'tile' ? Math.round(effectiveOpacity(layer, ancestors) * 1000) / 1000 : 1,
       type: tiledLayerType(layer),
       // A plugin layer is data the plugin reads (by its `kind`), never drawn, like the collision layer.
       visible: layer.type === 'pluginLayer' ? false : visible,

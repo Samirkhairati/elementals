@@ -120,7 +120,7 @@ export function stageViewRect(stage: Konva.Stage | null): { x: number; y: number
 
 // The same layer: the same node and look, or the same host, look and sprites.
 function sameLayer(a: DrawLayer, b: DrawLayer): boolean {
-  if (a.kind === 'layer') return b.kind === 'layer' && a.node === b.node && a.look === b.look
+  if (a.kind === 'layer') return b.kind === 'layer' && a.node === b.node && a.look === b.look && a.opacity === b.opacity
   return b.kind === 'sprites' && a.host === b.host && a.look === b.look && a.pictures.length === b.pictures.length && a.pictures.every((p, i) => p === b.pictures[i])
 }
 
@@ -163,6 +163,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
       ) : (
         <Shape
           key={entry.key}
+          opacity={entry.opacity}
           listening={false}
           perfectDrawEnabled={false}
           shadowForStrokeEnabled={false}
@@ -179,6 +180,17 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             const own = layer.type === 'collision' ? shownCollisionCells(layer) : layer.data
             const data = 'cellAnchor' in layer && layer.cellAnchor ? layerCells({ data: own, cellAnchor: layer.cellAnchor }, mapWidth, mapHeight) : own
             if (!data) return
+
+            // A StaticBody or TileMap inside a Node being dragged: its painted tiles go along by the whole tiles the Node has
+            // moved (drawn plainly, without its look, until the drop).
+            const along = dragRef?.current?.along
+            if (along?.ids.includes(layer.id)) {
+              ctx.save()
+              ctx.translate(Math.round(along.dx / 32) * 32, Math.round(along.dy / 32) * 32)
+              drawTiles(ctx, data, images, mapWidth, 0, 0, mapWidth - 1, mapHeight - 1)
+              ctx.restore()
+              return
+            }
 
             // Calculate visible tile bounds to cull offscreen draw calls
             const stage = shape.getStage()
@@ -213,15 +225,6 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, (c) => drawTiles(c, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY), cacheAs)) return
             }
 
-            // A StaticBody inside a Node being dragged: its painted tiles go along by the whole tiles the Node has moved.
-            const along = layer.type === 'collision' ? dragRef?.current?.along : undefined
-            if (along?.ids.includes(layer.id)) {
-              ctx.save()
-              ctx.translate(Math.round(along.dx / 32) * 32, Math.round(along.dy / 32) * 32)
-              drawTiles(ctx, data, images, mapWidth, 0, 0, mapWidth - 1, mapHeight - 1)
-              ctx.restore()
-              return
-            }
             drawTiles(ctx, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY)
           }}
         />

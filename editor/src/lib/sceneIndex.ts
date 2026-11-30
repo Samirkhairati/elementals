@@ -11,6 +11,7 @@ import {
   isVisible,
   walk,
   effectiveLook,
+  effectiveOpacity,
   type BranchNode,
   type EntityNode,
   type LayerNode,
@@ -196,7 +197,7 @@ export function visiblePictures(host: SceneNode): PictureNode[] {
 
 /** One layer of the canvas: a layer node with the look it is graded with, or a run of sprites of one host. */
 export type DrawLayer =
-  | { kind: 'layer'; key: string; node: LayerNode; look: LookSet | undefined }
+  | { kind: 'layer'; key: string; node: LayerNode; look: LookSet | undefined; /** A TileMap's opacity times its Nodes' (1 for the rest). */ opacity: number }
   | { kind: 'sprites'; key: string; host: BranchNode; look: LookSet | undefined; pictures: PictureNode[] }
 
 /** One stretch of the draw order: neighbouring shown layers, or neighbouring shown entities (they sort among themselves). */
@@ -221,7 +222,14 @@ export function drawPlan(index: SceneIndex): DrawPlan {
   const layerAt = new Map<string, DrawLayer>()
   for (const layer of sceneLayers(index.nodes, { shownOnly: true })) {
     if (layer.kind === 'layer') {
-      layerAt.set(layer.node.id, { kind: 'layer', key: layer.key, node: layer.node, look: layer.node.type === 'tile' ? effectiveLook(layer.node, layer.ancestors) : undefined })
+      const tile = layer.node.type === 'tile'
+      layerAt.set(layer.node.id, {
+        kind: 'layer',
+        key: layer.key,
+        node: layer.node,
+        look: tile ? effectiveLook(layer.node, layer.ancestors) : undefined,
+        opacity: tile ? effectiveOpacity(layer.node, layer.ancestors) : 1,
+      })
     } else if (layer.host && isBranch(layer.host)) {
       const pictures = runDrawOrder(layer).map((s) => s.node)
       layerAt.set(layer.sprites[0].node.id, { kind: 'sprites', key: layer.key, host: layer.host, look: effectiveLook(layer.host, layer.hostAncestors), pictures })

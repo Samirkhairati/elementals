@@ -350,6 +350,18 @@ An **Instance** node:
   20 x 15 canvas (`sceneAsMap`) and turned back into offsets on save (`mapAsScene` / `cellsAsOffsets`); Save Branch as Scene and Update
   Scene do the same with the map's width. Painted cells do not turn with a rotated instance, and an instance's TileMap is painted in
   its scene, not on the map.
+* **Offset cells in open maps** (docs/scenes-and-maps-plan.md phase 2): the editor holds every TileMap and StaticBody of an open
+  map the same way, with `cellAnchor` = `MAP_CELL_ANCHOR` (the map's first tile), converting on load and save
+  (`editor/src/lib/mapCells.ts` `toEditorMap` / `toDiskMap`). Code that reads or writes a cell by column and row goes through
+  `cellPos` / `cellKey` / `cellAt` (`shared/cellKeys.ts`), which take both kinds of layer. A layer still on the first tile with every
+  cell on the map is saved in map cells, so untouched maps do not change; a TileMap or StaticBody that was moved (by its own
+  Column / Row or by a Node above it) or reaches off the map keeps its offsets and `cellAnchor` in the file, so nothing is cut off.
+  The export and the canvas bake them (cells off the map are not drawn or exported until the canvas is infinite, phase 3).
+  Terrain and plugin layers keep map cells.
+* **The TileMap card** (Properties, `panels/TileMapCard.tsx`): **Column** / **Row** of the tile its grid starts on (from the map's
+  first tile, or a scene's origin; changing it moves every painted tile, like a Godot TileMapLayer's position) and **Painted**,
+  the area its tiles cover (`usedCells`, Godot's `get_used_rect()`). A TileMap's **Opacity** (Drawing card) multiplies with its
+  Nodes' (`effectiveOpacity`), is drawn by the canvas and exported as the Tiled layer's `opacity`, which the game applies.
 * **Map scenes** (`shared/mapScene.ts`): a scene file with `map` (`width`, `height` and the map-level fields: pixel size,
   `settings`, `look`, `vars`) is a whole map. Its root is a Node standing on the map's first tile (the anchor (16, 32) moved to
   (0, 0)) holding the map's top-level nodes; TileMaps and StaticBodies key their cells as offsets from that tile like any scene's;

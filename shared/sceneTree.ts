@@ -109,6 +109,8 @@ export interface TileLayerNode extends NodeBase, ContainerFields {
   /** A scene's layer (shared/sceneCells.ts): `data` keys are `"col,row"` offsets from the tile whose anchor this is. */
   cellAnchor?: { x: number; y: number }
   z?: number
+  /** Multiplies with the opacity of the Nodes above it (1 = opaque, absent = 1); Godot's modulate alpha. */
+  opacity?: number
 }
 
 /**
@@ -955,7 +957,7 @@ export function inheritedYSort(ancestors: readonly SceneNode[]): boolean {
 /** Modifier nodes change their parent instead of drawing: Look. */
 export const isModifier = (node: SceneNode): boolean => node.type === 'look'
 
-const opacityOf = (node: SceneNode): number => ((node.type === 'picture' || node.type === 'group') && node.opacity !== undefined ? node.opacity : 1)
+const opacityOf = (node: SceneNode): number => ((node.type === 'picture' || node.type === 'group' || node.type === 'tile') && node.opacity !== undefined ? node.opacity : 1)
 
 /** The node's opacity multiplied by every ancestor's (1 = opaque). */
 export function effectiveOpacity(node: SceneNode, ancestors: readonly SceneNode[]): number {
@@ -1072,8 +1074,9 @@ const round3 = (v: number) => Math.round(v * 1000) / 1000
 
 /**
  * A node and everything below it moved by (dx, dy): Nodes, entities and sprites move their anchors, the shapes of the
- * map's StaticBody their points and, given the map's `grid` size, its painted cells (by whole tiles); TileMaps stay on
- * their grid and an entity's own shapes are already relative to it. The same node comes back for a zero move.
+ * map's StaticBody their points and, given the map's `grid` size, its painted cells (by whole tiles); a TileMap or
+ * StaticBody keeping offset cells moves its `cellAnchor` (its cells land on the nearest whole tiles); an entity's own
+ * shapes are already relative to it. The same node comes back for a zero move.
  */
 export function translateSubtree<T extends SceneNode>(node: T, dx: number, dy: number, grid?: { width: number; height: number }): T {
   if (dx === 0 && dy === 0) return node

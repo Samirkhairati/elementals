@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import {
   Undo,
   Redo,
@@ -27,6 +27,7 @@ import {
   Pipette,
   Scaling,
   Play,
+  ChevronDown,
 } from 'lucide-react'
 import type { ActiveTool } from '@/types/editor'
 import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
@@ -149,6 +150,12 @@ function MapToolbar() {
   const bindings = useBindings()
   const [infoOpen, setInfoOpen] = useState(false)
   const [gridPanel, setGridPanel] = useState<{ left: number; top: number } | null>(null)
+  const gridToggle = useRef<HTMLButtonElement>(null)
+  // The picture grid's settings below the button that opened them (kept inside the window).
+  const openGridPanel = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    setGridPanel({ left: Math.min(r.left, window.innerWidth - 256), top: r.bottom + 6 })
+  }
 
   const hasActiveMap = ctx.hasActiveMap
   const canUndo = hasActiveMap && ctx.historyIndex > 0
@@ -239,12 +246,23 @@ function MapToolbar() {
             onClick={ctx.toggleSnapToGrid}
             onContextMenu={(e) => {
               e.preventDefault()
-              const r = e.currentTarget.getBoundingClientRect()
-              setGridPanel({ left: Math.min(r.left, window.innerWidth - 256), top: r.bottom + 6 })
+              openGridPanel(e.currentTarget)
             }}
           >
             <Magnet />
           </ToolButton>
+          <button
+            ref={gridToggle}
+            type="button"
+            className="-ml-1 inline-flex items-center justify-center h-7 w-3.5 rounded text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:h-3 [&_svg]:w-3"
+            title="Picture grid size and offset"
+            aria-label="Grid snapping settings"
+            aria-haspopup="dialog"
+            aria-expanded={!!gridPanel}
+            onClick={(e) => (gridPanel ? setGridPanel(null) : openGridPanel(e.currentTarget))}
+          >
+            <ChevronDown />
+          </button>
         </ToolGroup>
 
         <Divider />
@@ -296,7 +314,7 @@ function MapToolbar() {
           <Info />
         </IconButton>
         <ShortcutsDialog open={infoOpen} onClose={() => setInfoOpen(false)} />
-        {gridPanel && <GridSettingsPanel at={gridPanel} onClose={() => setGridPanel(null)} />}
+        {gridPanel && <GridSettingsPanel at={gridPanel} trigger={gridToggle} onClose={() => setGridPanel(null)} />}
       </div>
     </div>
   )

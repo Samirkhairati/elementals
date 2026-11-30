@@ -2,7 +2,7 @@
 // Tiles in scenes (shared/sceneCells.ts, docs/scripting-v2-plan.md S3): a scene's TileMap and StaticBody cells are offsets from
 // their cellAnchor's tile; an instance carries them to its own tile and the export paints them into the map.
 import { describe, expect, it } from 'vitest'
-import { anchorTile, bakeCells, bakeLayerCells, cellsAsOffsets, isOffsetCellKey, layerCells } from '../../../shared/sceneCells'
+import { anchorTile, bakeCells, bakeLayerCells, cellsAsOffsets, isOffsetCellKey, layerCells, usedCells } from '../../../shared/sceneCells'
 import { convertEditorMapToTiled } from '../../../shared/mapExport'
 import { expandInstance, type SceneResolver } from '../../../shared/sceneInstance'
 import { sceneFromNode, type SceneFile } from '../../../shared/scenes'
@@ -66,6 +66,17 @@ describe('cells', () => {
     const placed = bakeCells([translateSubtree(file.root, at(1, 1).x, at(1, 1).y)], 6, 6)[0] as any
     expect(placed.children[0].data).toEqual({ [1 * 6 + 1]: tile(1), [2 * 6 + 2]: tile(2) })
     expect(placed.children[0].cellAnchor).toBeUndefined()
+  })
+})
+
+describe('the painted area of a TileMap (usedCells, Godot\'s get_used_rect)', () => {
+  it('reads offset cells from the anchor tile and map cells by index alike', () => {
+    const offsets = { data: { '0,0': tile(1), '-1,2': tile(2), '3,-1': tile(3) }, cellAnchor: at(4, 2) }
+    expect(usedCells(offsets, 10)).toEqual({ minCol: 3, minRow: 1, maxCol: 7, maxRow: 4, count: 3 })
+    const indices = { data: { [1 * 10 + 3]: tile(1), [4 * 10 + 7]: tile(2) } }
+    expect(usedCells(indices, 10)).toEqual({ minCol: 3, minRow: 1, maxCol: 7, maxRow: 4, count: 2 })
+    expect(usedCells({ data: {} }, 10)).toBeNull()
+    expect(usedCells({}, 10)).toBeNull()
   })
 })
 

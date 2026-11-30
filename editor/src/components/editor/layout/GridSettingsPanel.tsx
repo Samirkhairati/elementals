@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type RefObject } from 'react'
 import { useDismiss } from '@/hooks/useDismiss'
 import { RotateCcw } from 'lucide-react'
 import { EdButton, Field, InfoTip, NumberField } from '@/components/editor/ui/controls'
@@ -9,12 +9,12 @@ import { useGridStore } from '@/store/gridStore'
  * The picture grid's size and offset, opened by a right-click on the grid snapping button. Pictures snap to these lines
  * (an edge of the picture lands on one); the grid drawn in accent colour is this one whenever it is not the 32 px tile grid.
  */
-export function GridSettingsPanel({ at, onClose }: { at: { left: number; top: number }; onClose: () => void }) {
+export function GridSettingsPanel({ at, onClose, trigger }: { at: { left: number; top: number }; onClose: () => void; /** The button that opens and closes it (a press on it is not outside). */ trigger?: RefObject<Element | null> }) {
   const grid = useGridStore((s) => s.grid)
   const { setGrid, resetGrid } = useGridStore.getState()
   const box = useRef<HTMLDivElement>(null)
 
-  useDismiss(true, [box], onClose)
+  useDismiss(true, trigger ? [box, trigger] : [box], onClose)
 
   return (
     <div

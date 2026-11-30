@@ -33,6 +33,22 @@ describe('offset cells in the editor, map cells on disk', () => {
     expect(JSON.stringify(toDiskMap(toEditorMap(map)))).toBe(JSON.stringify(map))
   })
 
+  it('a moved TileMap, or one reaching off the map, keeps its offsets in the file (nothing is cut off), and opens as it was', () => {
+    const map: MapData = { name: 'm', fileName: 'm.json', folderPath: null, width: 4, height: 3, nodes: [layer({ 0: tile(1), 3: tile(2) })] }
+    const open = toEditorMap(map)
+    // Moved two columns right: the tile on column 3 is now off the 4-wide map.
+    const moved = { ...open, nodes: [{ ...open.nodes[0], cellAnchor: { x: 80, y: 32 } }] } as MapData
+    const saved = toDiskMap(moved)
+    expect(saved.nodes[0]).toMatchObject({ cellAnchor: { x: 80, y: 32 }, data: { '0,0': tile(1), '3,0': tile(2) } })
+    expect(validateEditorMap(saved).errors).toEqual([])
+    expect(toEditorMap(saved)).toBe(saved)
+    // Moved but still inside the map: kept as moved too (its position is part of it).
+    const inside = { ...open, nodes: [{ ...open.nodes[0], data: { '0,0': tile(1) }, cellAnchor: { x: 48, y: 64 } }] } as MapData
+    expect(toDiskMap(inside).nodes[0]).toMatchObject({ cellAnchor: { x: 48, y: 64 } })
+    // Back on the first tile with every cell on the map: map cells again.
+    expect(JSON.stringify(toDiskMap(open))).toBe(JSON.stringify(map))
+  })
+
   it('reads and writes a cell by column and row for both kinds of layer', () => {
     const onDisk = layer({ 6: tile(2) })
     const offsets = { ...layer({ '1,0': tile(2) }), cellAnchor: { x: 48, y: 64 } } // origin tile (1, 1)

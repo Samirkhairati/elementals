@@ -1,9 +1,8 @@
-# Scenes and maps: one library, one canvas (plan; phase 1 implemented)
+# Scenes and maps: one library, one canvas (plan; phases 1 and 2 implemented)
 
 The request: stop keeping scenes and maps apart. Maps become a `maps` folder inside Scenes; every scene and map is edited on
-an infinite canvas where a TileMap is added with its own dimensions; opening one is selecting it (a click highlights and
-shows it); and the gap between the two closes completely. Nothing here is built yet. Read the **Decisions** first: each
-has a recommendation and needs a yes or another choice before phase 1 starts.
+an infinite canvas; opening one is selecting it (a click highlights and shows it); and the gap between the two closes
+completely. Phases 1 and 2 are built (see each phase). Read the **Decisions** first: each has a recommendation.
 
 ## Where it stands
 
@@ -36,9 +35,8 @@ SCENES                                    +
 * **One kind of document.** The editor opens a scene. A map is a scene whose root is marked as a **level**: it carries what a
   map carries today (settings, look, vars, terrain, plugin layers, the play bounds). Godot has no maps, and any scene can be the
   main scene. A level scene placed inside another scene is a room: its level-only parts stay behind, as they do now.
-* **An infinite canvas.** No document has a fixed size. Each TileMap stores offset cells (`"col,row"`, the scene format) and
-  may have **dimensions** (`cols x rows` from its origin): it then draws its grid frame, paints only inside it, and the Resize
-  dialog edits it. A TileMap without dimensions is unbounded. A level's **bounds** (camera limits, export size, the "map" the
+* **An infinite canvas.** No document has a fixed size. Each TileMap stores offset cells (`"col,row"`, the scene format) and is
+  unbounded, like Godot's TileMapLayer (no dimensions; decided in phase 2). A level's **bounds** (camera limits, export size, the "map" the
   game sees) are its own rectangle, drawn as a frame and dragged by its edges; by default the union of its TileMaps' dimensions.
 * **Opening is selecting.** One click on a row opens it in a **preview tab** (title in italics, replaced by the next click,
   as in VS Code); the first edit or a double-click keeps the tab. The row of the shown document is highlighted, open ones carry a
@@ -78,12 +76,17 @@ Each phase ends with `npm run verify`, a look in the harness, and its own commit
    * New Map / New Scene from the header's `+` menu, and from a folder's menu.
    * Preview tabs in `EditorDockview` (`preview: true` on the open document, cleared on the first commit or a double-click).
    * Tests: the list order, a click opening a preview tab, the next click replacing it, an edit keeping it.
-2. **Offset cells everywhere.**
-   * Maps load into the editor with their cells converted to offsets (`cellsAsOffsets`) and save back to map indices for as long
-     as they are `project/maps` files, so nothing on disk changes yet. The canvas, paint tools, flood fill, selection and the
-     minimap read offset cells only (one code path instead of two).
-   * TileMap **dimensions** (`cols`, `rows` on the `tile` node, optional): frame, paint clip, Resize per TileMap.
-   * Tests: paint ops on offset cells, round trip map -> editor -> map byte-identical for every map in `project/maps`.
+2. **Offset cells everywhere.** *Implemented, with changes decided on the way:*
+   * An open map holds every TileMap and StaticBody in offset cells from the map's first tile (`toEditorMap` / `toDiskMap`,
+     `editor/src/lib/mapCells.ts`); paint, fill, sampling, collision items, Areas and Resize go through one codec
+     (`shared/cellKeys.ts`: `cellPos` / `cellKey` / `cellAt`). Every project map round-trips byte for byte (`mapCells.test.ts`).
+   * A TileMap now travels with a moved Node (as an instance's always did); a moved one keeps its offsets and `cellAnchor` in the
+     file instead of being cut to the map.
+   * **No dimensions** (decided: Godot's TileMapLayer has none). Instead the **TileMap card**: Column / Row (its position), Painted
+     (the used rect), and a TileMap **Opacity** that the export and the game apply. "Enabled" is the eye, which already exports.
+   * Snap grid size and offset already existed (right-click the magnet); the magnet now has a small arrow that opens them.
+   * Left for phase 3: the drawing readers (canvas, minimap) still bake to the map's size, so tiles off the map are kept but not
+     shown; Terrain and plugin layers keep map cells. Tile size stays 32 px.
 3. **The infinite canvas.**
    * No stage size from the map: the grid, the background and hit testing cover the visible area; zoom **reset** fits the
      content (or the level bounds); the minimap shows the content box.
