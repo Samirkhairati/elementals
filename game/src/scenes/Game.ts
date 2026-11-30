@@ -119,6 +119,8 @@ export class Game extends Scene {
   private hasFollowPoint = false;
   /** The zoom that fits the view into the window (the controller's zoom multiplies it). */
   private baseZoom = 1;
+  /** The middle of the view when the running glide started (see updateCameraLag). */
+  private panStart: { x: number; y: number } | null = null;
   /** The zoom and limits the camera's bounds were last made for (see applyCameraView). */
   private appliedView: { zoom: number; limits: CameraProps | null | undefined; map: string } = { zoom: Number.NaN, limits: undefined, map: "" };
   /** The eased camera position before it is put on the screen-pixel grid (see updateCameraLag). */
@@ -529,6 +531,8 @@ export class Game extends Scene {
     this.followPoint.x = frame.look.x;
     this.followPoint.y = frame.look.y;
     this.hasFollowPoint = true;
+    this.panStart = null;
+    this.cameras.main.useBounds = true;
     this.cameras.main.centerOn(frame.look.x, frame.look.y);
     this.syncSmoothScroll();
   }
@@ -555,11 +559,28 @@ export class Game extends Scene {
   private updateCameraLag(delta: number) {
     const cam = this.cameras.main;
     const frame = this.cameraControl.update(delta);
+    // Where a glide starts: read before the new limits are set (Phaser's setBounds pulls the scroll inside them at once).
+    if (frame.pan && !this.panStart) this.panStart = { x: cam.scrollX + cam.width * cam.originX, y: cam.scrollY + cam.height * cam.originY };
     this.applyCameraView(frame);
-    if (frame.look) {
-      this.followPoint.x = frame.look.x;
-      this.followPoint.y = frame.look.y;
+    if (frame.pan && this.panStart) {
+      // A glide (follow / pan / reset over ms): from the middle of the view as it was to the new target kept inside the
+      // new limits at this zoom, so the view never jumps to a clamped spot first and catches up after.
+      const end = this.clampedCentre(frame.pan.destination);
+      // Both ends are inside their limits; the way between them is not limited (the old and new limits may differ).
+      cam.useBounds = false;
+      this.followPoint.x = this.panStart.x + (end.x - this.panStart.x) * frame.pan.t;
+      this.followPoint.y = this.panStart.y + (end.y - this.panStart.y) * frame.pan.t;
       this.hasFollowPoint = true;
+    } else {
+      if (this.panStart) {
+        this.panStart = null;
+        cam.useBounds = true;
+      }
+      if (frame.look) {
+        this.followPoint.x = frame.look.x;
+        this.followPoint.y = frame.look.y;
+        this.hasFollowPoint = true;
+      }
     }
     if (!this.hasFollowPoint) return;
     const target = this.followPoint;
@@ -586,16 +607,26 @@ export class Game extends Scene {
    */
   private followOnScreenGrid(target: { x: number; y: number }, dt: number, lag: number) {
     const cam = this.cameras.main;
-    let wantX = target.x - cam.width * cam.originX;
-    let wantY = target.y - cam.height * cam.originY;
-    if (cam.useBounds) {
-      wantX = cam.clampX(wantX);
-      wantY = cam.clampY(wantY);
-    }
+    const wantX = target.x - cam.width * cam.originX;
+    const wantY = target.y - cam.height * cam.originY;
+    // The eased position follows the target itself and only what is shown is kept inside the limits: when the limits
+    // move (a zoom, another Camera's box) the view moves with them at once instead of easing after them.
     const s = this.smoothScroll;
     s.x += (wantX - s.x) * followLerp(Math.abs(wantX - s.x), dt, lag, cam.zoom);
     s.y += (wantY - s.y) * followLerp(Math.abs(wantY - s.y), dt, lag, cam.zoom);
-    cam.setScroll(snapToScreenPixel(s.x, cam.zoom), snapToScreenPixel(s.y, cam.zoom));
+    const x = cam.useBounds ? cam.clampX(s.x) : s.x;
+    const y = cam.useBounds ? cam.clampY(s.y) : s.y;
+    cam.setScroll(snapToScreenPixel(x, cam.zoom), snapToScreenPixel(y, cam.zoom));
+  }
+
+  /** A world point as the middle of the view kept inside the camera's bounds at its zoom. */
+  private clampedCentre(point: { x: number; y: number }) {
+    const cam = this.cameras.main;
+    const ox = cam.width * cam.originX;
+    const oy = cam.height * cam.originY;
+    // (the bounds are kept while a glide turns them off, see updateCameraLag; none set yet = no limits)
+    if (cam.getBounds().width <= 0) return { x: point.x, y: point.y };
+    return { x: cam.clampX(point.x - ox) + ox, y: cam.clampY(point.y - oy) + oy };
   }
 
   private syncSmoothScroll() {

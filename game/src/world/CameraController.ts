@@ -46,6 +46,11 @@ export interface CameraFrame {
   limits: CameraProps | null;
   /** The node followed (null while it holds a point). */
   following: Entity | null;
+  /**
+   * While a follow / pan / reset glides: how far along it is (0..1, eased) and where it ends (the look of the new target,
+   * not limited). The view glides from where it was to that point kept inside the new limits. Null otherwise.
+   */
+  pan: { t: number; destination: CameraPoint } | null;
 }
 
 type Target = { kind: "default" } | { kind: "node"; entity: Entity } | { kind: "point"; point: CameraPoint };
@@ -60,6 +65,8 @@ interface Tween {
 
 interface Pan {
   from: CameraPoint;
+  /** The zoom when it started: the zoom glides to the new target's with the look. */
+  fromZoom: number;
   elapsed: number;
   ms: number;
   done: () => void;
@@ -76,7 +83,7 @@ export class CameraController implements CameraService {
   private zoomOverride: number | null = null;
   /** The look offset set by a script (null = the followed camera's). */
   private offsetOverride: CameraPoint | null = null;
-  private last: CameraFrame = { look: null, zoom: 1, lag: null, limits: null, following: null };
+  private last: CameraFrame = { look: null, zoom: 1, lag: null, limits: null, following: null, pan: null };
 
   constructor(world: CameraWorld) {
     this.world = world;
@@ -141,7 +148,7 @@ export class CameraController implements CameraService {
     this.zoomOverride = null;
     this.offsetOverride = null;
     this.target = { kind: "default" };
-    this.last = { look: null, zoom: 1, lag: null, limits: null, following: null };
+    this.last = { look: null, zoom: 1, lag: null, limits: null, following: null, pan: null };
   }
 
   /** The frame `update` gave last. */
@@ -156,18 +163,22 @@ export class CameraController implements CameraService {
     const cameraProps = this.cameraOfTarget(this.target);
     let look = this.lookOf(this.target, cameraProps);
     let lag: number | null = cameraProps.ownLag ? cameraProps.lag : null;
+    let zoom = this.zoomOverride ?? cameraProps.zoom;
+    let panFrame: CameraFrame["pan"] = null;
     const pan = this.pan;
     if (pan && look) {
       pan.elapsed += dt;
       const t = easeInOut(pan.elapsed / pan.ms);
+      panFrame = { t, destination: look };
       look = { x: lerp(pan.from.x, look.x, t), y: lerp(pan.from.y, look.y, t) };
+      zoom = lerp(pan.fromZoom, zoom, t);
       lag = 0;
       if (pan.elapsed >= pan.ms) {
         this.pan = null;
+        panFrame = null;
         pan.done();
       }
     }
-    let zoom = this.zoomOverride ?? cameraProps.zoom;
     const tween = this.zoomTween;
     if (tween) {
       tween.elapsed += dt;
@@ -181,7 +192,7 @@ export class CameraController implements CameraService {
     }
     const following = this.target.kind === "node" ? this.target.entity : this.target.kind === "default" ? this.world.defaultTarget() : null;
     const limitsOf = this.target.kind === "point" ? this.cameraOfTarget({ kind: "default" }) : cameraProps;
-    this.last = { look, zoom: clampZoom(zoom), lag, limits: limitsOf.limit === "box" ? limitsOf : null, following };
+    this.last = { look, zoom: clampZoom(zoom), lag, limits: limitsOf.limit === "box" ? limitsOf : null, following, pan: panFrame };
     return this.last;
   }
 
@@ -191,7 +202,7 @@ export class CameraController implements CameraService {
     const from = this.last.look;
     if (ms <= 0 || !from) return Promise.resolve();
     return new Promise((resolve) => {
-      this.pan = { from: { ...from }, elapsed: 0, ms, done: resolve };
+      this.pan = { from: { ...from }, fromZoom: this.last.zoom, elapsed: 0, ms, done: resolve };
     });
   }
 

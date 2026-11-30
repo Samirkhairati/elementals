@@ -27,7 +27,7 @@ describe("CameraController", () => {
   it("looks at the player's body by default, at the game's zoom, with the game's lag, inside the map", () => {
     const w = fakeWorld();
     const cam = new CameraController(w.world);
-    expect(cam.update(16)).toEqual({ look: { x: 100, y: 176 }, zoom: 1, lag: null, limits: null, following: PLAYER });
+    expect(cam.update(16)).toEqual({ look: { x: 100, y: 176 }, zoom: 1, lag: null, limits: null, following: PLAYER, pan: null });
   });
 
   it("the map's current Camera wins: its offset, zoom, own lag and box limits", () => {
@@ -60,6 +60,24 @@ describe("CameraController", () => {
     expect(cam.update(16)).toMatchObject({ look: { x: 320, y: 76 }, lag: null, following: NPC });
     await cam.follow(null);
     expect(cam.update(16).following).toBe(PLAYER);
+  });
+
+  it("following a node with a Camera of its own glides its zoom with the look, and says where the glide ends", async () => {
+    const w = fakeWorld();
+    w.cameras.set(NPC, { ...DEFAULT_CAMERA, zoom: 3, limit: "box", limitX: 0, limitY: 0, limitW: 10, limitH: 10 });
+    const cam = new CameraController(w.world);
+    cam.update(16);
+    void cam.follow(NPC, 100);
+    const half = cam.update(50);
+    expect(half.zoom).toBeCloseTo(2);
+    expect(half.pan).toEqual({ t: 0.5, destination: { x: 300, y: 76 } });
+    const end = cam.update(50);
+    expect(end.zoom).toBe(3);
+    expect(end.pan).toBeNull();
+    // and back: the zoom glides down with the reset
+    void cam.reset(100);
+    expect(cam.update(50).zoom).toBeCloseTo(2);
+    expect(cam.update(50).zoom).toBe(1);
   });
 
   it("panTo holds a point; a followed node that is gone hands back to the default", async () => {
