@@ -12,6 +12,8 @@ import { isMapPanelId, parseMapPanelId } from './dockview/types';
 import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
 import { mapKey, mapSaveQueue } from '@/lib/saveQueue';
 import { Package } from 'lucide-react';
+import { previewTab, useIsPreviewTab } from '@/lib/previewTab';
+import { cn } from '@/lib/utils';
 import { sceneIndex } from '@/lib/sceneIndex';
 import { useLookView } from '@/lib/look/lookView';
 import { EditorTopToolbar } from './EditorTopToolbar';
@@ -36,11 +38,19 @@ const TabHeaderComponent = (props: IDockviewPanelHeaderProps) => {
   const parsed = isMap ? parseMapPanelId(props.api.id) : null;
   const scene = parsed?.folderPath === SCENE_DOC_FOLDER;
   const unsaved = useUnsaved(scene && parsed ? mapKey(parsed) : null);
-  if (!scene) return <DockviewDefaultTab {...props} hideClose={!isMap} />;
-  // A scene opened in its own tab: its icon, its id, and a dot while its edits are not written yet.
+  // The preview tab (lib/previewTab.ts): its title in italics until it is kept (a double-click on it keeps it).
+  const preview = useIsPreviewTab(props.api.id);
+  if (!isMap) return <DockviewDefaultTab {...props} hideClose />;
   return (
-    <div className="flex h-full items-center" data-testid="scene-tab" title={`Scene ${parsed?.fileName}`}>
-      <Package className="ml-2.5 mr-1 size-3.5 shrink-0 text-primary/80" aria-hidden />
+    <div
+      className={cn('flex h-full items-center', preview && 'italic')}
+      data-testid={scene ? 'scene-tab' : 'map-tab'}
+      data-preview={preview ? 'true' : undefined}
+      title={scene ? `Scene ${parsed?.fileName}${preview ? ' (preview: edit it or double-click to keep the tab)' : ''}` : preview ? 'Preview: edit it or double-click to keep the tab' : undefined}
+      onDoubleClick={() => previewTab.keep(props.api.id)}
+    >
+      {/* A scene opened in its own tab: its icon, its id, and a dot while its edits are not written yet. */}
+      {scene && <Package className="ml-2.5 mr-1 size-3.5 shrink-0 text-primary/80" aria-hidden />}
       <DockviewDefaultTab {...props} />
       {unsaved && <span className="mr-1 size-1.5 shrink-0 rounded-full bg-primary" data-testid="scene-tab-unsaved" aria-label="Unsaved changes" />}
     </div>

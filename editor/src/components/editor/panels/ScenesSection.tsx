@@ -1,17 +1,20 @@
-// The Scenes section of the Maps panel: the library's scenes in folders (project/scenes, then the legacy prefabs.json entries and
-// the built-in ones), each opened in its own tab with a click, like a map. The scene being edited is highlighted, the others
-// open in a tab carry a dot. Collapsed by default, remembered like the map folders; the header's + makes a new scene.
+// The Scenes list (the dock panel `maps`, titled SCENES; docs/scenes-and-maps-plan.md phase 1): the project's maps as a `maps`
+// folder (the Maps panel builds that row and its tree, project/maps on disk), then the library's scenes in folders
+// (project/scenes, then the legacy prefabs.json entries and the built-in ones). A click shows one in a preview tab, a
+// double-click keeps it; the one being edited is highlighted, the others open in a tab carry a dot. The header's + makes
+// a map, a map folder or a scene.
 // Right-click: Open, New Scene…, New Inherited Scene…, Rename…, Delete… (asks first, counting the instances it would orphan).
 
 import { useMemo, useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight, ExternalLink, Folder as FolderIcon, Package, Pencil, Plus, Split, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, ExternalLink, Folder as FolderIcon, FolderPlus, Map as MapIcon, Package, Pencil, Plus, Split, Trash2 } from 'lucide-react'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { prefabTree, type PrefabFolder } from '../../../../../shared/prefabs'
 import type { SceneEntry } from '../../../../../shared/scenes'
 import type { MapData } from '@/types/editor'
 import { deleteSceneEntry, useSceneLibrary } from '@/lib/sceneLibrary'
 import { countSceneInstances } from '@/lib/sceneDocument'
-import { useRememberedOpen, useRememberedPaths } from '@/lib/openState'
+import { useRememberedPaths } from '@/lib/openState'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { NamedIcon } from '../ui/icons'
 import { InfoTip } from '../ui/controls'
 import { RenameInput } from '../ui/RenameInput'
@@ -25,15 +28,25 @@ export interface ScenesSectionProps {
   openIds?: ReadonlySet<string>
   /** The scene being edited (the active tab), if a scene is. */
   activeId?: string
+  /** Double-click: keep the scene's preview tab. */
+  keepScene?: (id: string) => void
   renameScene: (id: string, name: string) => void
   setConfirmDialog: (v: { open: boolean; title: string; description: string; action: () => void }) => void
 }
 
 const READ_ONLY = 'Listed from prefabs.json (or built in): open it and edit it, and saving it makes a scene file.'
 
-export function ScenesSection({ openScene, documents, openIds, activeId, renameScene, setConfirmDialog }: ScenesSectionProps) {
+/** What the Maps panel puts into the list: its `maps` folder row (with the map tree), and the map entries of the + menu. */
+export interface ScenesListMaps {
+  /** The `maps` folder row and its tree, with `extra` rows (the map scenes, scenes/maps) listed after the maps. */
+  folder: (extra: ReactNode[]) => ReactNode
+  count: number
+  onNewMap: () => void
+  onNewFolder: () => void
+}
+
+export function ScenesSection({ openScene, keepScene, documents, openIds, activeId, renameScene, setConfirmDialog, maps }: ScenesSectionProps & { maps?: ScenesListMaps }) {
   const lib = useSceneLibrary()
-  const [open, setOpen] = useRememberedOpen('panel.maps.scenes', false)
   const folders = useRememberedPaths('tree.panel.scenes')
   const [renaming, setRenaming] = useState<string | null>(null)
   const tree = useMemo(() => prefabTree(lib.entries), [lib.entries])
@@ -66,6 +79,7 @@ export function ScenesSection({ openScene, documents, openIds, activeId, renameS
             onClick={() => {
               if (renaming !== entry.id) openScene(entry.id)
             }}
+            onDoubleClick={() => keepScene?.(entry.id)}
           >
             <NamedIcon name={entry.icon ?? 'package'} className="text-muted-foreground" />
             {renaming === entry.id ? (
@@ -125,48 +139,66 @@ export function ScenesSection({ openScene, documents, openIds, activeId, renameS
     ...folder.prefabs.map((p) => sceneRow(p as SceneEntry, depth)),
   ]
 
+  // Map scenes (Save as Map Scene writes them to scenes/maps) are listed in the maps folder, with the maps.
+  const mapScenes = maps ? tree.folders.find((f) => f.path === 'maps') : undefined
+  const listed = mapScenes ? { ...tree, folders: tree.folders.filter((f) => f !== mapScenes) } : tree
+  const newScene = () => openPrefabDialog({ mode: 'new', folder: '' })
   return (
-    <div className="mt-2 border-t border-border pt-1" data-testid="scenes-section">
-      <ContextMenu>
-        <ContextMenuTrigger>
-          <div className="ed-row" onClick={() => setOpen(!open)} data-testid="scenes-header">
-            {open ? <ChevronDown className="text-muted-foreground" /> : <ChevronRight className="text-muted-foreground" />}
-            <Package className="text-muted-foreground" />
-            <span className="ed-row-label font-medium">Scenes</span>
-            <span className="ed-badge" title="Scenes in the project">
-              {lib.entries.length}
-            </span>
-            <InfoTip>
-              Saved node trees (project/scenes) that maps and other scenes place as instances. Click one to edit it in its own tab: saving it updates every instance. A map scene (saved from a map&apos;s menu) opens as its map. Right-click for New Inherited Scene, Rename and Delete.
-            </InfoTip>
-            <button
-              type="button"
-              className="ed-iconbtn ml-auto"
-              title="New Scene…"
-              aria-label="New Scene"
-              data-testid="scenes-new"
-              onClick={(e) => {
-                e.stopPropagation()
-                openPrefabDialog({ mode: 'new', folder: '' })
-              }}
-            >
+    <div className="flex min-h-full w-full flex-col gap-0.5" data-testid="scenes-section">
+      <div className="mb-1 flex items-center gap-1 px-1 text-[11px] text-muted-foreground" data-testid="scenes-header">
+        <span className="min-w-0 truncate">
+          {maps ? `${maps.count} map${maps.count === 1 ? '' : 's'} · ` : ''}
+          {lib.entries.length} scene{lib.entries.length === 1 ? '' : 's'}
+        </span>
+        <InfoTip>
+          Everything you build, in one list. Maps (project/maps) are the levels the game loads, in the maps folder. Scenes (project/scenes) are saved node trees that maps and other scenes place as instances: saving one updates every instance. Click a map or scene to show it in a preview tab (title in italics), which the next click replaces; edit it or double-click it to keep the tab. Right-click for more.
+        </InfoTip>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" className="ed-iconbtn ml-auto" title="New…" aria-label="New" data-testid="scenes-new">
               <Plus />
             </button>
-          </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {maps && (
+              <DropdownMenuItem onSelect={maps.onNewMap} data-testid="scenes-new-map">
+                <MapIcon />
+                New Map…
+              </DropdownMenuItem>
+            )}
+            {maps && (
+              <DropdownMenuItem onSelect={maps.onNewFolder}>
+                <FolderPlus />
+                New Map Folder…
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={() => setTimeout(newScene, 0)} data-testid="scenes-new-scene">
+              <Package />
+              New Scene…
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {maps?.folder(mapScenes ? folderRows(mapScenes, 0) : [])}
+      {folderRows(listed, 0)}
+      {/* The free space below the rows: right-click makes a new scene. */}
+      <ContextMenu>
+        <ContextMenuTrigger className="block min-h-[3rem] w-full flex-1" data-testid="scenes-empty-space">
+          {lib.entries.length === 0 && <div className="ed-empty">No scenes yet: right-click to make one.</div>}
         </ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'new', folder: '' }), 0)}>
+          {maps && (
+            <ContextMenuItem onClick={maps.onNewMap}>
+              <MapIcon />
+              New Map…
+            </ContextMenuItem>
+          )}
+          <ContextMenuItem onClick={() => setTimeout(newScene, 0)}>
             <Plus />
             New Scene…
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
-      {open && (
-        <div className="flex flex-col gap-0.5">
-          {lib.entries.length === 0 && <div className="ed-empty">No scenes yet: right-click to make one.</div>}
-          {folderRows(tree, 0)}
-        </div>
-      )}
     </div>
   )
 }

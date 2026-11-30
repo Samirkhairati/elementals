@@ -16,6 +16,10 @@ import { MapData } from '@/types/editor'
 import { newMapScene } from '@/lib/sceneDocument'
 import { getSceneLibrary, loadSceneLibrary, saveSceneFile } from '@/lib/sceneLibrary'
 import { ScenesSection, type ScenesSectionProps } from './ScenesSection'
+import { useRememberedOpen } from '@/lib/openState'
+
+/** The drop-target key of the `maps` folder row itself (the top of project/maps). */
+const ROOT_DROP = '\u0000maps'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -66,7 +70,9 @@ interface MapsPanelProps {
   handleMapSettings?: (m: MapData) => void
   handleMapDrop: (e: React.DragEvent, targetFolder: string | null) => void
   onSelectMap: (m: MapData) => void
-  /** The scenes of the library, listed under the maps (omitted: no Scenes section). */
+  /** Double-click: keep the map's preview tab. */
+  keepMap?: (m: MapData) => void
+  /** The scenes of the library: the maps become the `maps` folder of the Scenes list (omitted: the maps folder alone). */
   scenes?: ScenesSectionProps
 }
 
@@ -90,8 +96,10 @@ export function MapsPanel({
   handleMapSettings,
   handleMapDrop,
   onSelectMap,
+  keepMap,
   scenes,
 }: MapsPanelProps) {
+  const [mapsOpen, setMapsOpen] = useRememberedOpen('panel.scenes.maps', true)
   const [draggedFileName, setDraggedFileName] = useState<string | null>(null)
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null)
   const [mapDropTarget, setMapDropTarget] = useState<{
@@ -267,6 +275,8 @@ export function MapsPanel({
                     handleMapDrop(e, m.folderPath)
                   }}
                   onClick={() => onSelectMap(m)}
+                  onDoubleClick={() => keepMap?.(m)}
+                  data-testid={`map-row-${m.fileName}`}
                   className="ed-row"
                   data-selected={isSelected ? 'true' : undefined}
                 >
@@ -353,55 +363,53 @@ export function MapsPanel({
     )
   }
 
-  if (maps.length === 0 && mapFolders.length === 0) {
-    return (
-      <>
+  const mapCount = maps.filter((m) => !m.scene).length
+  const mapsFolder = (extra: React.ReactNode[] = []) => (
+    <div className="group/folder" data-testid="maps-folder">
       <ContextMenu>
-        <ContextMenuTrigger className="block w-full">
+        <ContextMenuTrigger>
           <div
-            className="ed-empty"
-            onDragOver={(e) => e.preventDefault()}
+            className="ed-row"
+            data-drop={dragOverFolder === ROOT_DROP ? 'true' : undefined}
+            data-testid="maps-folder-row"
+            title="project/maps: the levels the game loads"
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDragOverFolder(ROOT_DROP)
+              setMapDropTarget(null)
+            }}
+            onDragLeave={() => {
+              if (dragOverFolder === ROOT_DROP) setDragOverFolder(null)
+            }}
             onDrop={(e) => {
               setDragOverFolder(null)
               setMapDropTarget(null)
               handleMapDrop(e, null)
             }}
+            onClick={() => setMapsOpen(!mapsOpen)}
           >
-            <p>Right-click here to create a map or folder.</p>
+            {mapsOpen ? <ChevronDown className="text-muted-foreground" /> : <ChevronRight className="text-muted-foreground" />}
+            <FolderIcon className="text-primary" />
+            <span className="ed-row-label">maps</span>
+            <span className="ed-badge" title="Maps in the project">{mapCount}</span>
           </div>
         </ContextMenuTrigger>
-        <RootContextMenuContent
-          onOpenCreateMap={() => openCreateMap(null)}
-          onOpenCreateFolder={() => openCreateFolder(null)}
-        />
+        <RootContextMenuContent onOpenCreateMap={() => openCreateMap(null)} onOpenCreateFolder={() => openCreateFolder(null)} />
       </ContextMenu>
-      {scenes && <ScenesSection {...scenes} />}
-      </>
-    )
-  }
-
-  return (
-    <div className="flex min-h-full w-full flex-col">
-    <ContextMenu>
-      <ContextMenuTrigger className="block min-h-[3rem] w-full flex-1">
-        <div
-          className="flex min-h-full h-full w-full flex-col gap-0.5"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            setDragOverFolder(null)
-            setMapDropTarget(null)
-            handleMapDrop(e, null)
-          }}
-        >
-          {renderMapTree(null, 0)}
+      {mapsOpen && (
+        <div className="ed-tree-children mt-0.5">
+          {maps.length === 0 && mapFolders.length === 0 && extra.length === 0 ? <div className="ed-empty">No maps yet: right-click maps to make one.</div> : renderMapTree(null, 0)}
+          {extra}
         </div>
-      </ContextMenuTrigger>
-      <RootContextMenuContent
-        onOpenCreateMap={() => openCreateMap(null)}
-        onOpenCreateFolder={() => openCreateFolder(null)}
-      />
-    </ContextMenu>
-    {scenes && <ScenesSection {...scenes} />}
+      )}
     </div>
+  )
+
+  if (!scenes) return <div className="flex min-h-full w-full flex-col">{mapsFolder()}</div>
+  return (
+    <ScenesSection
+      {...scenes}
+      maps={{ folder: mapsFolder, count: mapCount, onNewMap: () => openCreateMap(null), onNewFolder: () => openCreateFolder(null) }}
+    />
   )
 }

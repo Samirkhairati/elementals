@@ -8,7 +8,6 @@ async function setup(props: { openIds?: Set<string>; activeId?: string } = {}) {
   await loadSceneLibrary()
   const openScene = vi.fn()
   render(<ScenesSection openScene={openScene} documents={[]} renameScene={() => {}} setConfirmDialog={() => {}} {...props} />)
-  fireEvent.click(screen.getByTestId('scenes-header'))
   // The built-in scenes (jsdom has no project) sit in a folder.
   for (const folder of screen.queryAllByTestId(/^scene-folder-/)) fireEvent.click(folder)
   return { openScene, ids: getSceneLibrary().entries.map((e) => e.id) }

@@ -6,6 +6,9 @@ import { useEditorSelector, type EditorContextValue } from '../EditorContext';
 import type { MapData } from '@/types/editor';
 
 import { MapsPanel } from '@/components/editor/panels/MapsPanel';
+import { previewTab } from '@/lib/previewTab';
+import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
+import { getMapPanelId } from './types';
 import { SceneTree } from '@/components/editor/panels/SceneTree';
 import { CollisionPanel } from '@/components/editor/panels/CollisionPanel';
 import { PropertiesPanel } from '@/components/editor/panels/PropertiesPanel';
@@ -80,7 +83,9 @@ export function MapsWrapper(_props: IDockviewPanelProps) {
         handleMapSettings={ctx.handleMapSettings}
         handleMapDrop={ctx.handleMapDrop}
         onSelectMap={ctx.onSelectMap}
+        keepMap={(m) => previewTab.keep(getMapPanelId(m.folderPath, m.fileName))}
         scenes={{
+          keepScene: (id) => previewTab.keep(getMapPanelId(SCENE_DOC_FOLDER, id)),
           openScene: ctx.openScene,
           documents: ctx.documents,
           openIds,

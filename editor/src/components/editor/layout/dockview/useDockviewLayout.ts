@@ -2,6 +2,7 @@ import { useRef, useState, useCallback, useEffect } from 'react';
 import { DockviewApi, DockviewReadyEvent, type IDockviewPanel } from 'dockview-react';
 import type { SerializedDockview } from 'dockview-core';
 import { ALL_PANELS, PanelId, getMapPanelId, isMapPanelId, parseMapPanelId } from './types';
+import { previewTab } from '@/lib/previewTab';
 import { MapData } from '@/types/editor';
 import { PANEL_PLACEMENT, panelPosition } from './panelPlacement';
 import { useViewActiveRef } from '@/lib/viewActive';
@@ -57,7 +58,7 @@ const FOCUS_PANELS = ['images', 'collision'];
  */
 const RETIRED_PANELS = ['entities', 'properties', 'look'];
 /** Panels whose title changed: a saved layout keeps the old one. */
-const RENAMED_PANELS: Record<string, string> = { layers: 'SCENE', inspector: 'PROPERTIES', images: 'GRAPHICS' };
+const RENAMED_PANELS: Record<string, string> = { maps: 'SCENES', layers: 'SCENE', inspector: 'PROPERTIES', images: 'GRAPHICS' };
 
 export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
   const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false } = options;
@@ -161,7 +162,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     const mapsPanel = api.addPanel({
       id: 'maps',
       component: 'maps',
-      title: 'MAPS',
+      title: 'SCENES',
       position: { referencePanel: centerPanel, direction: 'left' },
     });
 
@@ -282,6 +283,26 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       updateOpenPanels();
       return;
     }
+
+    // The preview tab (lib/previewTab.ts) gives its place to the map opened next, unless it was kept meanwhile.
+    const previewId = previewTab.get();
+    const previewPanel = previewId && previewId !== mapPanelId ? api.getPanel(previewId) : undefined;
+    if (previewPanel) {
+      const panel = api.addPanel({
+        id: mapPanelId,
+        component: 'canvas',
+        title: map.name || map.fileName,
+        params: { folderPath: map.folderPath, fileName: map.fileName },
+        position: { referencePanel: previewPanel, direction: 'within', index: previewPanel.group.panels.indexOf(previewPanel) + 1 },
+      });
+      previewTab.set(mapPanelId);
+      previewPanel.api.close();
+      panel.api.setActive();
+      api.layout(api.width, api.height);
+      updateOpenPanels();
+      return;
+    }
+    previewTab.set(mapPanelId);
 
     const emptyPanel = api.getPanel('empty_canvas');
     if (emptyPanel) {
@@ -459,6 +480,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     });
 
     api.onDidRemovePanel((panel) => {
+      previewTab.closed(panel.id);
       updateOpenPanels();
       if (!isMapPanelId(panel.id)) return;
       const parsed = parseMapPanelId(panel.id);

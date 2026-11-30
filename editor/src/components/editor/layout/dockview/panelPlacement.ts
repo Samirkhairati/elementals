@@ -15,7 +15,7 @@ export interface PanelPlacement {
 }
 
 export const PANEL_PLACEMENT: Record<string, PanelPlacement> = {
-  maps: { title: 'MAPS', anchors: [[['layers'], 'above']], mapSide: 'left' },
+  maps: { title: 'SCENES', anchors: [[['layers'], 'above']], mapSide: 'left' },
   layers: { title: 'SCENE', anchors: [[['maps'], 'below']], mapSide: 'left' },
   tilesets: { title: 'TILESET BROWSER', anchors: [[['preview', 'activeSelection'], 'above']], mapSide: 'right' },
   preview: {

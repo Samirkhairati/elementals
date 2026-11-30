@@ -16,6 +16,8 @@ import { useEditorClipboard } from '@/store/editorClipboard'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { usePaintTools } from '@/hooks/usePaintTools'
 import { useMapAutosave } from '@/hooks/useMapAutosave'
+import { previewTab } from '@/lib/previewTab'
+import { getMapPanelId } from '@/components/editor/layout/dockview/types'
 import { useStableCallback } from '@/hooks/useStableCallback'
 import { useShallowStable } from '@/hooks/useShallowStable'
 import { useTilesetManager } from '@/hooks/editor/useTilesetManager'
@@ -149,6 +151,8 @@ export function EditorPage() {
   // One history step of the map's scene tree (+ its size and look), read from the open map.
   const commitSnapshot = useStableCallback(() => {
     const map = mapManager.getActiveMap()
+    // The first edit keeps the preview tab (lib/previewTab.ts).
+    if (map) previewTab.keep(getMapPanelId(map.folderPath, map.fileName))
     historyState.commitHistory({
       nodes: map?.nodes ?? [],
       size: mapSize(map),

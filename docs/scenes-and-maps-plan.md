@@ -1,4 +1,4 @@
-# Scenes and maps: one library, one canvas (plan, awaiting a decision)
+# Scenes and maps: one library, one canvas (plan; phase 1 implemented)
 
 The request: stop keeping scenes and maps apart. Maps become a `maps` folder inside Scenes; every scene and map is edited on
 an infinite canvas where a TileMap is added with its own dimensions; opening one is selecting it (a click highlights and
@@ -70,7 +70,9 @@ SCENES                                    +
 
 Each phase ends with `npm run verify`, a look in the harness, and its own commits.
 
-1. **One list** (editor only, no format change).
+1. **One list** (editor only, no format change). *Implemented:* the dock panel is titled SCENES; the map scenes Save as Map
+   Scene writes to `scenes/maps/` are listed inside the `maps` folder after the maps; the preview tab is `lib/previewTab.ts`
+   (the dock's `openMapTab` puts the next document in its place, `commitSnapshot` and double-clicks keep it).
    * The Scenes section becomes the whole panel: `maps/` (virtual, from `project/maps`) first, then the scene folders.
    * Map rows keep the map menu (Export to Game, Resize, Settings, Rename, Delete), scene rows the scene menu, one row component.
    * New Map / New Scene from the header's `+` menu, and from a folder's menu.
