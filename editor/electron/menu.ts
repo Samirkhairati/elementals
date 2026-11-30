@@ -37,7 +37,8 @@ export function setupMenu(win: BrowserWindow, projectDir?: string) {
               { type: 'separator' },
             ]
           : []),
-        isMac ? { role: 'close' } : { role: 'quit' },
+        // Cmd / Ctrl+W closes the open map tab in the editor (the `tab.close` shortcut); the window closes with Shift.
+        isMac ? { role: 'close', accelerator: 'CmdOrCtrl+Shift+W' } : { role: 'quit' },
       ],
     },
     {
@@ -132,7 +133,7 @@ export function setupMenu(win: BrowserWindow, projectDir?: string) {
               { type: 'separator' },
               { role: 'window' },
             ]
-          : [{ role: 'close' }]),
+          : [{ role: 'close', accelerator: 'CmdOrCtrl+Shift+W' }]),
       ],
     },
   ];

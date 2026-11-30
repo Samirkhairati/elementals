@@ -46,6 +46,7 @@ export const SHORTCUT_ACTIONS: ShortcutAction[] = [
   { id: 'tool.eraser', label: 'Eraser tool', group: 'Tools', defaults: ['E'] },
   { id: 'tool.rectangle', label: 'Rectangle tool', group: 'Tools', defaults: ['M'] },
   { id: 'tool.bucket', label: 'Bucket tool', group: 'Tools', defaults: ['G'] },
+  { id: 'tab.close', label: 'Close the open map or scene tab', group: 'Views', defaults: ['Mod+W'], inTextFields: true },
   { id: 'view.next', label: 'Next view', group: 'Views', defaults: ['Ctrl+Tab'], inTextFields: true },
   { id: 'view.prev', label: 'Previous view', group: 'Views', defaults: ['Ctrl+Shift+Tab'], inTextFields: true },
   ...Array.from({ length: VIEW_COUNT }, (_, i) => ({

@@ -16,6 +16,7 @@ import { sceneIndex } from '@/lib/sceneIndex';
 import { useLookView } from '@/lib/look/lookView';
 import { EditorTopToolbar } from './EditorTopToolbar';
 import { usePicturePickerOpen } from '@/lib/picturePickerEvent';
+import { useShortcuts } from '@/hooks/useShortcuts';
 
 /** True while a scene tab has edits waiting to be written (they are, shortly after each change). */
 function useUnsaved(key: string | null): boolean {
@@ -89,6 +90,15 @@ export function EditorDockview() {
     entityFocus: parentCtx.entityFocus || mapLookOpen,
     imageFocus: parentCtx.imageFocus || pickerOpen,
     collisionFocus: parentCtx.collisionFocus,
+  });
+
+  // Ctrl / Cmd+W closes the map (or scene) tab being edited, like a code editor's tab.
+  const openMap = parentCtx.activeMap;
+  useShortcuts({
+    'tab.close': (e) => {
+      e.preventDefault();
+      if (openMap) closeMapTab(openMap.folderPath, openMap.fileName);
+    },
   });
 
   const { openLook } = parentCtx;
