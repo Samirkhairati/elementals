@@ -1,0 +1,110 @@
+# Scenes and maps: one library, one canvas (plan, awaiting a decision)
+
+The request: stop keeping scenes and maps apart. Maps become a `maps` folder inside Scenes; every scene and map is edited on
+an infinite canvas where a TileMap is added with its own dimensions; opening one is selecting it (a click highlights and
+shows it); and the gap between the two closes completely. Nothing here is built yet. Read the **Decisions** first: each
+has a recommendation and needs a yes or another choice before phase 1 starts.
+
+## Where it stands
+
+* **Maps** are `project/maps/**.json` (`MapData`): a fixed `width` x `height` in tiles, TileMaps and the map's StaticBody key
+  cells by map index (`row * width + col`), and map-level fields (`settings`, `look`, `vars`, terrain, plugin layers). The
+  game id is the file name (`maps:export`, Export to Game).
+* **Scenes** are `project/scenes/**.json` (`SceneFile`): a node tree rooted at (0, 0), TileMaps and StaticBodies key cells as
+  offsets `"col,row"` from their `cellAnchor` (`shared/sceneCells.ts`), so a scene's tiles are already unbounded.
+* **Map scenes** (`shared/mapScene.ts`) already bridge the formats: a scene file with `map` (size, settings, look, vars) opens
+  as a map, exports as a game map and instances into another map as a room. `sceneOfMap` / `mapOfScene` convert.
+* The Maps panel lists maps and, below them, a collapsible Scenes section. Both now open with one click (commit 08d6916); each
+  opened document gets a tab.
+
+So most of the data model is there. What is missing is one list, one kind of document in the editor, and a canvas that does
+not start from a fixed map size.
+
+## Target
+
+```
+SCENES                                    +
+  > maps/                                  (every map: a scene with a Level root)
+      city            <- click: highlighted, shown in the editor (a preview tab)
+      pokecentre
+  > npcs/
+      villager
+  > props/
+  player
+```
+
+* **One kind of document.** The editor opens a scene. A map is a scene whose root is marked as a **level**: it carries what a
+  map carries today (settings, look, vars, terrain, plugin layers, the play bounds). Godot has no maps, and any scene can be the
+  main scene. A level scene placed inside another scene is a room: its level-only parts stay behind, as they do now.
+* **An infinite canvas.** No document has a fixed size. Each TileMap stores offset cells (`"col,row"`, the scene format) and
+  may have **dimensions** (`cols x rows` from its origin): it then draws its grid frame, paints only inside it, and the Resize
+  dialog edits it. A TileMap without dimensions is unbounded. A level's **bounds** (camera limits, export size, the "map" the
+  game sees) are its own rectangle, drawn as a frame and dragged by its edges; by default the union of its TileMaps' dimensions.
+* **Opening is selecting.** One click on a row opens it in a **preview tab** (title in italics, replaced by the next click,
+  as in VS Code); the first edit or a double-click keeps the tab. The row of the shown document is highlighted, open ones carry a
+  dot (as the Scenes list now does).
+
+## Decisions
+
+1. **Move the files, or only list them together?**
+   *Recommended: list first, move later.* Phase 1 shows `project/maps` as the `maps/` folder of the Scenes list without touching
+   any file (a virtual folder). Phase 4 offers an explicit **Convert maps to scenes** command that writes
+   `project/scenes/maps/<id>.json` level scenes and removes the old files. It is never run on load (existing data is never fixed
+   behind the author's back), it keeps every game id, and it is one commit the author can revert.
+2. **What makes a scene a level?**
+   *Recommended: a `level` field on the scene file* (what `map` is today, renamed in a migration that reads both), not a
+   separate node type. The Properties panel shows a **Level** card on the root (settings, bounds, vars) with Add / Remove,
+   like a component.
+3. **How the game names levels.**
+   *Recommended: unchanged ids.* A level's game id stays its file name lower-cased (`maps/city.json` -> `city`). Transfer commands,
+   `?map=` and saves keep working. Two levels with the same file name in different folders are reported by `maps:check`
+   (`duplicate-id`) instead of being renamed.
+4. **Tabs.**
+   *Recommended: preview tabs* as above. The alternative, one tab per click, is what the user found noisy.
+5. **Negative space.**
+   *Recommended: allowed.* Cells and nodes may sit left of or above the origin. The export shifts everything by the level's
+   bounds so the Tiled map starts at (0, 0), and writes the shift as map properties `originX` / `originY` so the game can map
+   positions back for scripts that log them.
+
+## Phases
+
+Each phase ends with `npm run verify`, a look in the harness, and its own commits.
+
+1. **One list** (editor only, no format change).
+   * The Scenes section becomes the whole panel: `maps/` (virtual, from `project/maps`) first, then the scene folders.
+   * Map rows keep the map menu (Export to Game, Resize, Settings, Rename, Delete), scene rows the scene menu, one row component.
+   * New Map / New Scene from the header's `+` menu, and from a folder's menu.
+   * Preview tabs in `EditorDockview` (`preview: true` on the open document, cleared on the first commit or a double-click).
+   * Tests: the list order, a click opening a preview tab, the next click replacing it, an edit keeping it.
+2. **Offset cells everywhere.**
+   * Maps load into the editor with their cells converted to offsets (`cellsAsOffsets`) and save back to map indices for as long
+     as they are `project/maps` files, so nothing on disk changes yet. The canvas, paint tools, flood fill, selection and the
+     minimap read offset cells only (one code path instead of two).
+   * TileMap **dimensions** (`cols`, `rows` on the `tile` node, optional): frame, paint clip, Resize per TileMap.
+   * Tests: paint ops on offset cells, round trip map -> editor -> map byte-identical for every map in `project/maps`.
+3. **The infinite canvas.**
+   * No stage size from the map: the grid, the background and hit testing cover the visible area; zoom **reset** fits the
+     content (or the level bounds); the minimap shows the content box.
+   * The level **bounds** frame on the canvas, with handles; the camera preview (`drawCameraView`) clamps to it.
+   * Export: bounds -> Tiled size and the origin shift; `maps:check` stays IN SYNC for unchanged maps.
+4. **Levels are scenes.**
+   * `level` on the scene file (reading `map` too), the Level card in Properties.
+   * The **Convert maps to scenes** command (decision 1), with a dry run listing what it writes.
+   * `assets:sync` / `maps:export` read levels from both places during the change; the game is not touched (it loads
+     `data/maps/<id>.json` as now).
+5. **Cleanup.** Once the project has no `project/maps` files: remove the Maps-only paths in the editor (`MapsPanel`, the map
+   index keys), update CLAUDE.md, `docs/maps.md`, the demos' builders (`scripts/demos/kit.mjs` writes level scenes).
+
+## Risks
+
+* **Paint performance.** Map index arrays are fast for big maps; offset keys are strings. Phase 2 measures painting and drawing
+  on the largest map (`city`) before switching, and keeps a per-TileMap index cache if needed.
+* **Plugins.** The Creatures plugin's Encounters layer is level-only; plugin manifests do not change.
+* **Open branches.** The phase 5 and phase 6 branches touch the scene tree and the editor's map loading. Merging them first
+  avoids a painful rebase of phase 2.
+
+## Questions for the author
+
+* Are the five recommended decisions right?
+* Should a map placed in another scene keep its TileMaps as editable children by default, or stay one picked block (today's rule)?
+* Merge phases 5 and 6 before this starts?

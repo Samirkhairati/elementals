@@ -185,6 +185,9 @@ Left for later:
 - **A map scene placed as a room keeps its own warps** (a gate that leads out of the garden still leads there from the room copy; the
   Camera & Player demo turns its gate off with an override) and leaves its map-level fields behind: the room's graphs that use map
   variables (`vars` of the map scene) read the host map's variables of that name, and its `look` / `settings` do not apply.
+- **The editor writes `fileName` / `folderPath` into map files** (and an empty `children: []` on leaf nodes): editor bookkeeping that
+  ends up in `project/maps/*.json` on the first save, so a regenerated demo map and the editor's save of it differ only by these.
+  Strip them in the save path (and on read) so the files hold only the map.
 - **The older demo builders** (`scripts/demos/{trigger-gallery,behaviours,scripts,scenes}.mjs`) keep their own copies of what
   `scripts/demos/kit.mjs` now shares (ids, event states, entities, pads, writing with `--check`); moving them onto the kit would
   shorten each by a third.
