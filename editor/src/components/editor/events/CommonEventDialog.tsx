@@ -54,7 +54,7 @@ function CommonEventBody({ event, onGraphChange }: { event: CommonEvent; onGraph
             <DialogDescription className="text-xs">Runs for whoever calls it: “this event” and local flags are the caller’s. End returns to the caller.</DialogDescription>
           </header>
           <PortalContainerProvider value={content}>
-            <EventEditor common states={states} onChange={onChange} />
+            <EventEditor common docked states={states} onChange={onChange} />
           </PortalContainerProvider>
         </div>
       </DialogContent>

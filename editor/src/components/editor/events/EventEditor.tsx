@@ -5,7 +5,7 @@ import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from '
 import { useRememberedOpen } from '@/lib/openState'
 import { AlertCircle, AlertTriangle, ChevronDown, ChevronRight, MousePointerClick, Redo2, Undo2 } from 'lucide-react'
 import type { EventGraph, EventState } from '../../../../../shared/engine/types'
-import { getCommandDef } from '../../../../../shared/engine/commands'
+import { calledScriptId, getCommandDef } from '../../../../../shared/engine/commands'
 import { createDefaultEventState } from '../../../../../shared/engine/components'
 import { GRAPH_END, GRAPH_JUNCTION, GRAPH_START, describeEntries, getNode, updateNodeParams } from '../../../../../shared/engine/graph'
 import { cn } from '@/lib/utils'
@@ -35,6 +35,9 @@ import { StateTabs } from './StateTabs'
 import { StateSettings } from './StateSettings'
 import { ParamForm } from './ParamForm'
 import { ProblemsList } from './ProblemsList'
+import { EventDock } from './EventDock'
+import { ScriptQuickView } from './ScriptQuickView'
+import { useScriptProject } from '@/scripts/scriptProject'
 import { CommandIcon, PlannedBadge, iconFor } from './commandStyle'
 import { IconButton, SmallButton } from './primitives'
 
@@ -45,6 +48,8 @@ export interface EventEditorProps {
   className?: string
   /** Editing a common event: one graph, no state tabs and no state settings. */
   common?: boolean
+  /** Lay the panes out as dockview panels (the dialogs); off = fixed columns (tests, small hosts). */
+  docked?: boolean
 }
 
 const STRUCTURAL_INFO: Record<string, { label: string; description: string }> = {
@@ -53,7 +58,7 @@ const STRUCTURAL_INFO: Record<string, { label: string; description: string }> = 
   [GRAPH_JUNCTION]: { label: 'Reroute', description: 'A point to bend a wire around. Wire a later node back to one to make a loop (the loop must wait somewhere).' },
 }
 
-export function EventEditor({ states: statesProp, onChange, className, common = false }: EventEditorProps) {
+export function EventEditor({ states: statesProp, onChange, className, common = false, docked = false }: EventEditorProps) {
   const env = useEventEnv()
   const states = useMemo(() => (statesProp.length > 0 ? statesProp : [createDefaultEventState()]), [statesProp])
   const statesRef = useRef(states)
@@ -125,120 +130,245 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
   const def = selected ? getCommandDef(selected.type) : undefined
   const structural = selected ? STRUCTURAL_INFO[selected.type] : undefined
   const selectedIssues = selected ? (issuesByNode.get(selected.id) ?? []) : []
+  // The script the picked node runs: Call Script's (its autoload or target's), or a script's own command (script.<id>.<name>).
+  const scriptProject = useScriptProject()
+  const viewScript = !selected
+    ? null
+    : selected.type === 'callScript'
+      ? calledScriptId(selected.params, env.entityId, env.entityScripts, scriptProject.autoloads)
+      : selected.type.startsWith('script.')
+        ? selected.type.slice('script.'.length, selected.type.lastIndexOf('.'))
+        : null
+  const viewMethod = !selected ? undefined : selected.type === 'callScript' ? String(selected.params.method ?? '') : selected.type.slice(selected.type.lastIndexOf('.') + 1)
+
+  const statesPane = (
+    <StateTabs
+      states={states}
+      selectedId={state.id}
+      startIndex={startIndex}
+      problems={problems}
+      onSelect={selectState}
+      onRename={(id, name) => commit(updateState(statesRef.current, id, { name }))}
+      onAdd={() => {
+        const r = addState(statesRef.current)
+        commit(r.states)
+        selectState(r.id)
+      }}
+      onDuplicate={(id) => {
+        const r = duplicateState(statesRef.current, id)
+        commit(r.states)
+        if (r.id) selectState(r.id)
+      }}
+      onDelete={(id) => {
+        const remaining = deleteState(statesRef.current, id)
+        commit(remaining)
+        if (id === state.id) {
+          const idx = Math.min(stateIndex, remaining.length - 1)
+          selectState(remaining[idx].id)
+        }
+      }}
+      onMove={(id, delta) => commit(moveState(statesRef.current, id, delta))}
+    />
+  )
+
+  const graphPane = (
+    <>
+      {!common && (
+      <div className="shrink-0 border-b border-border bg-muted/10">
+        <button
+          type="button"
+          onClick={() => setSettingsOpen(!settingsOpen)}
+          aria-expanded={settingsOpen}
+          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-accent/40"
+        >
+          {settingsOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+          <span className="shrink-0 text-xs font-semibold">State {stateIndex + 1}</span>
+          {state.name.trim() && <span className="min-w-0 truncate text-xs text-foreground/80">“{state.name.trim()}”</span>}
+          <span className="ml-auto flex shrink-0 items-center gap-1.5">
+            <span className="rounded border border-border bg-background/60 px-1.5 py-0.5 text-[10px] text-muted-foreground">{common ? 'Common event' : describeEntries(state.graph) || 'No event node'}</span>
+            <span
+              className={cn(
+                'rounded border px-1.5 py-0.5 text-[10px]',
+                state.conditions.length > 0 ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border bg-background/60 text-muted-foreground',
+              )}
+            >
+              {state.conditions.length > 0 ? `${state.conditions.length} condition${state.conditions.length > 1 ? 's' : ''}` : 'Always eligible'}
+            </span>
+          </span>
+        </button>
+        {settingsOpen && (
+          <div className="max-h-[36vh] overflow-y-auto border-t border-border/60">
+            <StateSettings
+              state={state}
+              summaryContext={summaryContext}
+              onChange={(patch) => commit(updateState(statesRef.current, state.id, patch))}
+              onSelectNode={(id) => {
+                setSelectedNodeId(id)
+                setRightTab('node')
+              }}
+            />
+          </div>
+        )}
+      </div>
+      )}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <GraphCanvas
+          key={state.id}
+          graph={state.graph}
+          onChange={onGraphChange}
+          selectedId={selected ? selected.id : null}
+          onSelect={(id) => {
+            setSelectedNodeId(id)
+            if (id) setRightTab('node')
+          }}
+          issues={issuesByNode}
+          summaryContext={summaryContext}
+        />
+        {isEmptyGraph(state) && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4" data-testid="template-start">
+            <div className="pointer-events-auto max-w-md rounded-md border border-border bg-background/95 p-3 shadow-md">
+              <p className="mb-2 text-xs text-muted-foreground">Nothing happens yet. Add a node (Tab, right-click or “Add node”), or start from a template:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {EVENT_TEMPLATES.map((t) => {
+                  const Icon = iconFor(t.icon)
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      title={t.description}
+                      onClick={() => onApplyTemplate(t)}
+                      className="inline-flex h-7 items-center gap-1.5 rounded border border-border px-2 text-xs hover:bg-accent"
+                    >
+                      <Icon className="h-3.5 w-3.5" aria-hidden />
+                      {t.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  )
+
+  // Docked, the dialog's header shows them (EventUndoRedo).
+  const undoRedo = (
+    <span className="ml-auto flex items-center gap-0.5 pr-1.5">
+      <IconButton title="Undo" disabled={!env.undo || env.canUndo === false} onClick={() => env.undo?.()}>
+        <Undo2 className="h-3.5 w-3.5" />
+      </IconButton>
+      <IconButton title="Redo" disabled={!env.redo || env.canRedo === false} onClick={() => env.redo?.()}>
+        <Redo2 className="h-3.5 w-3.5" />
+      </IconButton>
+    </span>
+  )
+
+  const nodePane = (
+    selected ? (
+      <div className="p-3" data-testid="node-inspector">
+        <div className="mb-3 flex items-start gap-2.5 rounded-md border border-border/70 bg-card/40 p-2.5">
+          <CommandIcon icon={def?.icon} category={def?.category} className="mt-0.5" />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold">{structural?.label ?? def?.label ?? 'Unknown command'}</h3>
+              {def?.status === 'planned' && <PlannedBadge />}
+              <InfoTip label={`About ${structural?.label ?? def?.label ?? 'this command'}`}>
+                <p>{structural?.description ?? def?.description ?? `“${selected.type}” is not in the command catalog.`}</p>
+                {def?.status === 'planned' && <p className="mt-1 text-muted-foreground">Planned: you can place it now; the game skips it until that system exists.</p>}
+              </InfoTip>
+            </div>
+            {viewScript && (
+              <div className="mt-1.5">
+                <ScriptQuickView scriptId={viewScript} method={viewMethod} />
+              </div>
+            )}
+          </div>
+        </div>
+        {selectedIssues.length > 0 && (
+          <ul className="mb-2 space-y-0.5" data-testid="node-issues">
+            {selectedIssues.map((i, n) => (
+              <li key={n} className={cn('flex items-start gap-1 text-[11px]', i.severity === 'error' ? 'text-red-400' : 'text-amber-400')}>
+                {i.severity === 'error' ? <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" /> : <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />}
+                <span className="min-w-0 flex-1">
+                  {i.message}
+                  {i.code === 'needs-area' && env.addArea && (
+                    <SmallButton className="mt-1" onClick={() => env.addArea?.()} title="Adds an Area child node with the shape of its StaticBody (or one tile)">
+                      Add an Area
+                    </SmallButton>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!structural && (
+          <ParamForm
+            key={selected.id}
+            command={selected}
+            onPatch={(patch) => {
+              const cur = statesRef.current.find((p) => p.id === state.id)
+              if (cur) commit(updateState(statesRef.current, state.id, { graph: updateNodeParams(cur.graph, selected.id, patch) }))
+            }}
+          />
+        )}
+      </div>
+    ) : (
+      <div className="flex h-full flex-col items-center px-5 pt-10 text-center text-muted-foreground" data-testid="no-selection">
+        <MousePointerClick className="mb-3 h-6 w-6 opacity-60" aria-hidden />
+        <p className="text-xs text-foreground/90">Select a node to edit its parameters.</p>
+        <ul className="mt-4 w-full space-y-1.5 text-left text-[11px]">
+          <li className="rounded border border-border/60 bg-card/30 px-2.5 py-1.5">Drag from a node’s right handle to connect it, or drop the wire on empty canvas to add a node.</li>
+          <li className="rounded border border-border/60 bg-card/30 px-2.5 py-1.5">
+            <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">Tab</kbd> or right-click adds a node.
+          </li>
+          <li className="rounded border border-border/60 bg-card/30 px-2.5 py-1.5">
+            <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">Ctrl</kbd>
+            <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">C</kbd>/<kbd className="mx-1 rounded border border-border bg-background px-1 text-[10px]">V</kbd> copy and paste nodes and groups.
+          </li>
+        </ul>
+      </div>
+    )
+  )
+
+  const problemsPane = <ProblemsList problems={problems} states={states} onJump={jumpToProblem} />
+
+  if (docked) {
+    const issues = counts.errors + counts.warnings
+    return (
+      <div className={cn('relative flex min-h-0 flex-1 text-foreground', className)} data-testid="event-editor">
+        <EventDock
+          common={common}
+          inspector={rightTab}
+          onInspector={setRightTab}
+          problemsTitle={issues > 0 ? `Problems (${issues})` : 'Problems'}
+          panes={{
+            states: common ? null : <div className="min-h-0 flex-1 overflow-y-auto bg-muted/20">{statesPane}</div>,
+            graph: (
+              <section className="relative flex min-h-0 min-w-0 flex-1 flex-col" aria-label={`State ${stateIndex + 1}`}>
+                {graphPane}
+              </section>
+            ),
+            node: (
+              <div className="min-h-0 flex-1 overflow-y-auto bg-muted/10" ref={formRef}>
+                {nodePane}
+              </div>
+            ),
+            problems: <div className="min-h-0 flex-1 overflow-y-auto bg-muted/10">{problemsPane}</div>,
+          }}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className={cn('flex min-h-0 flex-1 text-foreground', className)} data-testid="event-editor">
       {/* states */}
-      {!common && (
-      <aside className="w-[210px] shrink-0 border-r border-border bg-muted/20">
-        <StateTabs
-          states={states}
-          selectedId={state.id}
-          startIndex={startIndex}
-          problems={problems}
-          onSelect={selectState}
-          onRename={(id, name) => commit(updateState(statesRef.current, id, { name }))}
-          onAdd={() => {
-            const r = addState(statesRef.current)
-            commit(r.states)
-            selectState(r.id)
-          }}
-          onDuplicate={(id) => {
-            const r = duplicateState(statesRef.current, id)
-            commit(r.states)
-            if (r.id) selectState(r.id)
-          }}
-          onDelete={(id) => {
-            const remaining = deleteState(statesRef.current, id)
-            commit(remaining)
-            if (id === state.id) {
-              const idx = Math.min(stateIndex, remaining.length - 1)
-              selectState(remaining[idx].id)
-            }
-          }}
-          onMove={(id, delta) => commit(moveState(statesRef.current, id, delta))}
-        />
-      </aside>
-      )}
+      {!common && <aside className="w-[210px] shrink-0 border-r border-border bg-muted/20">{statesPane}</aside>}
 
       {/* state content */}
       <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={`State ${stateIndex + 1}`}>
-        {!common && (
-        <div className="shrink-0 border-b border-border bg-muted/10">
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(!settingsOpen)}
-            aria-expanded={settingsOpen}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-accent/40"
-          >
-            {settingsOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
-            <span className="shrink-0 text-xs font-semibold">State {stateIndex + 1}</span>
-            {state.name.trim() && <span className="min-w-0 truncate text-xs text-foreground/80">“{state.name.trim()}”</span>}
-            <span className="ml-auto flex shrink-0 items-center gap-1.5">
-              <span className="rounded border border-border bg-background/60 px-1.5 py-0.5 text-[10px] text-muted-foreground">{common ? 'Common event' : describeEntries(state.graph) || 'No event node'}</span>
-              <span
-                className={cn(
-                  'rounded border px-1.5 py-0.5 text-[10px]',
-                  state.conditions.length > 0 ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border bg-background/60 text-muted-foreground',
-                )}
-              >
-                {state.conditions.length > 0 ? `${state.conditions.length} condition${state.conditions.length > 1 ? 's' : ''}` : 'Always eligible'}
-              </span>
-            </span>
-          </button>
-          {settingsOpen && (
-            <div className="max-h-[36vh] overflow-y-auto border-t border-border/60">
-              <StateSettings
-                state={state}
-                summaryContext={summaryContext}
-                onChange={(patch) => commit(updateState(statesRef.current, state.id, patch))}
-                onSelectNode={(id) => {
-                  setSelectedNodeId(id)
-                  setRightTab('node')
-                }}
-              />
-            </div>
-          )}
-        </div>
-        )}
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <GraphCanvas
-            key={state.id}
-            graph={state.graph}
-            onChange={onGraphChange}
-            selectedId={selected ? selected.id : null}
-            onSelect={(id) => {
-              setSelectedNodeId(id)
-              if (id) setRightTab('node')
-            }}
-            issues={issuesByNode}
-            summaryContext={summaryContext}
-          />
-          {isEmptyGraph(state) && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4" data-testid="template-start">
-              <div className="pointer-events-auto max-w-md rounded-md border border-border bg-background/95 p-3 shadow-md">
-                <p className="mb-2 text-xs text-muted-foreground">Nothing happens yet. Add a node (Tab, right-click or “Add node”), or start from a template:</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {EVENT_TEMPLATES.map((t) => {
-                    const Icon = iconFor(t.icon)
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        title={t.description}
-                        onClick={() => onApplyTemplate(t)}
-                        className="inline-flex h-7 items-center gap-1.5 rounded border border-border px-2 text-xs hover:bg-accent"
-                      >
-                        <Icon className="h-3.5 w-3.5" aria-hidden />
-                        {t.label}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        {graphPane}
       </section>
 
       {/* inspector / problems */}
@@ -274,79 +404,28 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
               </span>
             )}
           </button>
-          <span className="ml-auto flex items-center gap-0.5 pr-1.5">
-            <IconButton title="Undo" disabled={!env.undo || env.canUndo === false} onClick={() => env.undo?.()}>
-              <Undo2 className="h-3.5 w-3.5" />
-            </IconButton>
-            <IconButton title="Redo" disabled={!env.redo || env.canRedo === false} onClick={() => env.redo?.()}>
-              <Redo2 className="h-3.5 w-3.5" />
-            </IconButton>
-          </span>
+          {undoRedo}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto" ref={formRef}>
-          {rightTab === 'problems' ? (
-            <ProblemsList problems={problems} states={states} onJump={jumpToProblem} />
-          ) : selected ? (
-            <div className="p-3" data-testid="node-inspector">
-              <div className="mb-3 flex items-start gap-2.5 rounded-md border border-border/70 bg-card/40 p-2.5">
-                <CommandIcon icon={def?.icon} category={def?.category} className="mt-0.5" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm font-semibold">{structural?.label ?? def?.label ?? 'Unknown command'}</h3>
-                    {def?.status === 'planned' && <PlannedBadge />}
-                    <InfoTip label={`About ${structural?.label ?? def?.label ?? 'this command'}`}>
-                      <p>{structural?.description ?? def?.description ?? `“${selected.type}” is not in the command catalog.`}</p>
-                      {def?.status === 'planned' && <p className="mt-1 text-muted-foreground">Planned: you can place it now; the game skips it until that system exists.</p>}
-                    </InfoTip>
-                  </div>
-                </div>
-              </div>
-              {selectedIssues.length > 0 && (
-                <ul className="mb-2 space-y-0.5" data-testid="node-issues">
-                  {selectedIssues.map((i, n) => (
-                    <li key={n} className={cn('flex items-start gap-1 text-[11px]', i.severity === 'error' ? 'text-red-400' : 'text-amber-400')}>
-                      {i.severity === 'error' ? <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" /> : <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />}
-                      <span className="min-w-0 flex-1">
-                        {i.message}
-                        {i.code === 'needs-area' && env.addArea && (
-                          <SmallButton className="mt-1" onClick={() => env.addArea?.()} title="Adds an Area child node with the shape of its StaticBody (or one tile)">
-                            Add an Area
-                          </SmallButton>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {!structural && (
-                <ParamForm
-                  key={selected.id}
-                  command={selected}
-                  onPatch={(patch) => {
-                    const cur = statesRef.current.find((p) => p.id === state.id)
-                    if (cur) commit(updateState(statesRef.current, state.id, { graph: updateNodeParams(cur.graph, selected.id, patch) }))
-                  }}
-                />
-              )}
-            </div>
-          ) : (
-            <div className="flex h-full flex-col items-center px-5 pt-10 text-center text-muted-foreground" data-testid="no-selection">
-              <MousePointerClick className="mb-3 h-6 w-6 opacity-60" aria-hidden />
-              <p className="text-xs text-foreground/90">Select a node to edit its parameters.</p>
-              <ul className="mt-4 w-full space-y-1.5 text-left text-[11px]">
-                <li className="rounded border border-border/60 bg-card/30 px-2.5 py-1.5">Drag from a node’s right handle to connect it, or drop the wire on empty canvas to add a node.</li>
-                <li className="rounded border border-border/60 bg-card/30 px-2.5 py-1.5">
-                  <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">Tab</kbd> or right-click adds a node.
-                </li>
-                <li className="rounded border border-border/60 bg-card/30 px-2.5 py-1.5">
-                  <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">Ctrl</kbd>
-                  <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">C</kbd>/<kbd className="mx-1 rounded border border-border bg-background px-1 text-[10px]">V</kbd> copy and paste nodes and groups.
-                </li>
-              </ul>
-            </div>
-          )}
+          {rightTab === 'problems' ? problemsPane : nodePane}
         </div>
       </aside>
     </div>
+  )
+}
+
+/** Undo / Redo of the editor's history, for a host's header (the docked event editor). */
+export function EventUndoRedo() {
+  const env = useEventEnv()
+  if (!env.undo && !env.redo) return null
+  return (
+    <span className="flex items-center gap-0.5">
+      <IconButton title="Undo" disabled={!env.undo || env.canUndo === false} onClick={() => env.undo?.()}>
+        <Undo2 className="h-3.5 w-3.5" />
+      </IconButton>
+      <IconButton title="Redo" disabled={!env.redo || env.canRedo === false} onClick={() => env.redo?.()}>
+        <Redo2 className="h-3.5 w-3.5" />
+      </IconButton>
+    </span>
   )
 }
