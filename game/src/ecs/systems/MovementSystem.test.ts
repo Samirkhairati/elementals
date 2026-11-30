@@ -435,6 +435,37 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
     }
   }
 
+  for (const off of [3, -3, 7.5, -0.02, 0.02]) {
+    it(`continuous movement slides into a one-tile gap between two bodies when ${off} px off its row (corner assist)`, () => {
+      // Script Lab 2: a sign above-right and one below-left leave exactly one row to walk along.
+      const { world, t, free } = scene(false);
+      settingsStore.tileBasedMovement = false;
+      const other = world.createEntity();
+      world.addComponent(other, new TransformComponent({ x: px(8), y: py(12) }));
+      world.addComponent(other, new ColliderComponent({ width: 32, height: 32 }));
+      t.x = px(10);
+      t.y = py(11) + off;
+      free.vx = -1;
+      free.direction = Direction.LEFT;
+      for (let i = 0; i < 200; i++) world.update(16);
+      expect(t.x).toBeLessThan(px(6));
+      // Below the row it is slid up into it; above (overlapping the upper body) it walks away from that one as it is.
+      if (off > 0) expect(t.y).toBe(py(11));
+    });
+  }
+
+  it('corner assist does not pull a mover more than a quarter tile into a lane', () => {
+    const { world, t, free } = scene(false);
+    settingsStore.tileBasedMovement = false;
+    t.x = px(13);
+    t.y = py(10) + 10;
+    free.vx = -1;
+    free.direction = Direction.LEFT;
+    for (let i = 0; i < 200; i++) world.update(16);
+    expect(t.x).toBeCloseTo(px(11), 0);
+    expect(t.y).toBe(py(10) + 10);
+  });
+
   it('a character off to one side still stops the player and is the one bumped', () => {
     const { world, t, free } = scene();
     settingsStore.tileBasedMovement = false;

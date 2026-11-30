@@ -24,6 +24,8 @@ const MOVE_OFFSETS = {
 } as const;
 
 /** The tile holding an anchor point (the anchor sits on the bottom edge of its tile). */
+/** How far (px) off a lane a straight mover may be and still be slid into it when blocked (`assistIntoLane`). */
+const LANE_ASSIST = 8;
 const tileOf = (x: number, y: number) => ({ col: Math.floor(x / GAME_CONSTANTS.TILE_SIZE), row: Math.floor((y - 1) / GAME_CONSTANTS.TILE_SIZE) });
 
 export class MovementSystem extends System {
@@ -93,8 +95,9 @@ export class MovementSystem extends System {
     routed: boolean = false
   ): void {
     const isPlayer = world.hasComponent(entity, PlayerControlComponent);
-    // A running event locks player input, but must still be able to walk its own move routes.
-    const isLocked = gameState.isInputLocked && !routed;
+    // A running event locks player input, but must still be able to walk its own move routes (and an NPC that moves
+    // during events keeps walking).
+    const isLocked = gameState.isInputLocked && !routed && !grid.duringEvents;
 
     if (grid.isMoving) {
       const speed = grid.movementType === MovementType.RUN ? grid.speed * RUN_SPEED_MULTIPLIER : grid.speed;
@@ -239,6 +242,13 @@ export class MovementSystem extends System {
       }
     }
 
+    // Corner assist: walking straight into a body or wall while a few pixels off the lane beside it, slide into the lane
+    // (the tile-aligned row or column) when the way on is free there. Characters are whole tiles against bodies, so a
+    // one-tile gap between two of them only lets a mover through exactly on the grid line.
+    if (!moved && (normX === 0) !== (normY === 0)) {
+      moved = this.assistIntoLane(entity, transform, normX, normY, dist, world);
+    }
+
     if (moved && isPlayer) {
       this.syncPlayerGameState(transform.x, transform.y, free.direction);
     }
@@ -250,6 +260,34 @@ export class MovementSystem extends System {
       const at = other !== undefined ? world.getComponent(other, TransformComponent) : undefined;
       free.bumped = at ? tileOf(at.x, at.y) : tileOf(transform.x + dx * 10, transform.y + (dy > 0 ? 2 : dy < 0 ? -6 : 0));
     }
+  }
+
+  /**
+   * Moves a blocked straight mover (one of `normX` / `normY` is 0) up to `dist` towards the tile-aligned lane across its way
+   * when it is at most `LANE_ASSIST` pixels off it and the way on is free in the lane. Whether it moved.
+   */
+  private assistIntoLane(entity: Entity, transform: TransformComponent, normX: number, normY: number, dist: number, world: World): boolean {
+    const tile = GAME_CONSTANTS.TILE_SIZE;
+    const alongX = normX !== 0;
+    // The lane: the anchor's tile-aligned value across the way it walks (x = col*32+16, y = (row+1)*32).
+    const across = alongX ? transform.y : transform.x;
+    const lane = alongX ? Math.round(across / tile) * tile : Math.round((across - tile / 2) / tile) * tile + tile / 2;
+    const off = lane - across;
+    if (off === 0 || Math.abs(off) > LANE_ASSIST) return false;
+    const ahead = 1;
+    const laneX = alongX ? transform.x + Math.sign(normX) * ahead : lane;
+    const laneY = alongX ? lane : transform.y + Math.sign(normY) * ahead;
+    const fromX = alongX ? transform.x : lane;
+    const fromY = alongX ? lane : transform.y;
+    // The way on must be free in the lane, and the slide into it too.
+    if (!this.spatialSystem.canMove(fromX, fromY, laneX, laneY, 8, 4, entity, world)) return false;
+    const step = Math.sign(off) * Math.min(Math.abs(off), dist);
+    const toX = alongX ? transform.x : transform.x + step;
+    const toY = alongX ? transform.y + step : transform.y;
+    if (!this.spatialSystem.canMove(transform.x, transform.y, toX, toY, 8, 4, entity, world)) return false;
+    transform.x = toX;
+    transform.y = toY;
+    return true;
   }
 
   /**
