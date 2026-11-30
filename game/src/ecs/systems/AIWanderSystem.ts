@@ -75,7 +75,7 @@ export class AIWanderSystem extends System {
         this.initHome(wander, transform, tileSize);
       }
 
-      if (isLocked || grid.isMoving) continue;
+      if ((isLocked && !grid.duringEvents) || grid.isMoving) continue;
 
       wander.timer += delta;
       if (wander.timer < wander.interval) continue;

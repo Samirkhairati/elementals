@@ -150,7 +150,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
     accent: 'emerald',
     category: 'behavior',
     singleton: true,
-    defaultProps: { controller: 'none', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000, path: [], pathMode: 'loop', pathWait: 1000, followTarget: '', followDistance: 1, platformAuto: true, opensTiles: true },
+    defaultProps: { controller: 'none', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000, path: [], pathMode: 'loop', pathWait: 1000, followTarget: '', followDistance: 1, platformAuto: true, opensTiles: true, duringEvents: false },
     fields: [
       {
         key: 'controller',
@@ -186,6 +186,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'opensTiles', label: 'Opens its tiles', kind: 'boolean', help: 'While it stands still, the tiles of its Area can be walked on even where the map blocks them (a bridge over water, an elevator floor over a shaft).', visibleWhen: { key: 'controller', in: ['platform'] } },
       { key: 'followTarget', label: 'Follows', kind: 'text', help: 'Empty = the player; else the name (or id) of a node on the map.', visibleWhen: { key: 'controller', in: ['follow'] } },
       { key: 'followDistance', label: 'Distance', kind: 'number', unit: 'tiles', min: 1, max: 10, step: 1, help: 'How many tiles it stays behind.', visibleWhen: { key: 'controller', in: ['follow'] } },
+      { key: 'duringEvents', label: 'Moves during events', kind: 'boolean', help: 'Off: it stands still while an event that locks the player runs (a dialogue, a cutscene), like every NPC. On: it keeps wandering, patrolling or following (a guard on its round while the camera watches it).', visibleWhen: { key: 'controller', in: ['wander', 'patrol', 'follow', 'platform'] } },
     ],
   },
   Sight: {

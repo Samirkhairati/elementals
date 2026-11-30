@@ -82,7 +82,7 @@ function rangerStation() {
     {
       Sprite: sprite('characters/npc-red', { facing: 'down' }),
       Collider: SOLID_BOX,
-      Movement: movement({ controller: 'patrol', speed: 70, path: [{ x: 3, y: 0 }, { x: 3, y: 3 }, { x: 0, y: 3 }], pathMode: 'loop', pathWait: 500 }),
+      Movement: movement({ controller: 'patrol', speed: 70, path: [{ x: 3, y: 0 }, { x: 3, y: 3 }, { x: 0, y: 3 }], pathMode: 'loop', pathWait: 500, duringEvents: true }),
       Camera: camera({ zoom: 2.5, limit: 'box', limitX: YARD.c0, limitY: YARD.r0, limitW: YARD.c1 - YARD.c0 + 1, limitH: YARD.r1 - YARD.r0 + 1 }),
     },
     { groups: ['npc'] },
@@ -111,6 +111,7 @@ function rangerStation() {
     monitor,
     sign('ranger', 15, 10, 'A Camera that travels', [
       'The Ranger patrols the yard with a Camera of his own: zoom 2.5, Limits: a box of tiles (the yard). Followed, the view stays inside that box.',
+      'NPCs stand still while an event locks the player; his Movement has "Moves during events" on, so he keeps walking while the monitor shows him.',
       'The monitor: Camera Follow (the Ranger) -> Wait 3.5 s -> Camera Reset. A script does the same with this.game.camera.follow(node) and reset().',
     ]),
   ]

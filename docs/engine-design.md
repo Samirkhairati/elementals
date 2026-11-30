@@ -49,6 +49,8 @@ shapes; those export as `areas` and are tested exactly (`triggerCovers`), see do
 * *GridMovement / FreeMovement / PlayerControl / AIWander*: whether the world moves tile-by-tile or freely
   is a **game-wide setting**, not a per-entity choice, and "player control" and "wander" are just two ways
   to drive movement. Now there is one **Movement** with a `controller`: `none | player | wander`.
+  NPC controllers (wander, patrol, follow, platform) stand still while an event locks the player, unless the Movement's **Moves during
+  events** (`duringEvents`) is on (`GridMovementComponent.duringEvents`, read by the AI systems and the grid step).
 * *Interactable*: a hard-coded message/warp. Now it is an **Event** with states and commands.
 
 ### Nodes in the editor
@@ -334,7 +336,10 @@ of the fitted zoom, bounds from `cameraBounds(cameraLimits(...), view / zoom)`, 
 starts from its own camera (`clear`) and the camera cuts to it. The **commands** (Camera Follow / Pan / Zoom / Reset, `events/commands/screen.ts`
 through `EventContext.camera`) and scripts (`game.camera`: `follow`, `panTo`, `zoomTo`, `offset`, `reset`, `shake`, `fade`, and `following`,
 `position`, `zoom`) take it elsewhere for a while: following another node (gliding there over `ms`, eased), holding a point, zooming; a
-followed node that is gone hands it back. In the editor a selected node with a Camera shows the view it would give (the game's view size from
+followed node that is gone hands it back. A glide (follow / pan / reset with `ms`) also glides the zoom from the old target's to the new
+one's (`CameraFrame.pan`), and goes from the view as it was to the new target kept inside the new limits (bounds are off on the way, so a
+box limit never pulls the view to a clamped spot first); while following, the eased position follows the target itself and only what is
+shown is kept inside the limits, so a zoom near the edge moves the view with the limits instead of catching up after. In the editor a selected node with a Camera shows the view it would give (the game's view size from
 Game Settings over its zoom, kept inside its limits) and its box (`drawCameraView`, `lib/gameView.ts`).
 
 Demo: the **Camera & Player** map (`demo-camera`, `npm run demo:camera`, a pad in the Pokécentre): a Camera that is not current

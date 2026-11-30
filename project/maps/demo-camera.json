@@ -5921,6 +5921,7 @@
               "opensTiles": true,
               "followTarget": "",
               "followDistance": 1,
+              "duringEvents": true,
               "path": [
                 {
                   "x": 3,
@@ -6210,10 +6211,23 @@
                         "type": "showText",
                         "params": {
                           "speaker": "A Camera that travels",
+                          "text": "NPCs stand still while an event locks the player; his Movement has \"Moves during events\" on, so he keeps walking while the monitor shows him."
+                        },
+                        "out": {
+                          "next": "c9542a2d-165d-4fe9-8bd8-bb0b9ed8b558"
+                        },
+                        "x": 560,
+                        "y": 0
+                      },
+                      {
+                        "id": "c9542a2d-165d-4fe9-8bd8-bb0b9ed8b558",
+                        "type": "showText",
+                        "params": {
+                          "speaker": "A Camera that travels",
                           "text": "The monitor: Camera Follow (the Ranger) -> Wait 3.5 s -> Camera Reset. A script does the same with this.game.camera.follow(node) and reset()."
                         },
                         "out": {},
-                        "x": 560,
+                        "x": 840,
                         "y": 0
                       }
                     ],
@@ -6939,6 +6953,7 @@
                   "opensTiles": true,
                   "followTarget": "",
                   "followDistance": 1,
+                  "duringEvents": false,
                   "path": []
                 },
                 "Event": {

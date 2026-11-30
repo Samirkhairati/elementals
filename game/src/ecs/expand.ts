@@ -41,7 +41,7 @@ export function defaultExpandContext(): ExpandContext {
 
 /** Runtime components for the Movement component (by controller). `facing` is the Sprite's initial facing. */
 export function expandMovement(props: MovementProps, facing: SpriteProps["facing"]): unknown[] {
-  const grid = new GridMovementComponent({ speed: props.speed, direction: facing });
+  const grid = new GridMovementComponent({ speed: props.speed, direction: facing, duringEvents: props.controller !== "player" && props.duringEvents === true });
   switch (props.controller) {
     case "player":
       return [

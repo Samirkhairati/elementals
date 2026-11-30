@@ -95,7 +95,7 @@ export class AIPathSystem extends System {
       // Where it stands, or the tile it is stepping to.
       const at = grid.isMoving ? tileOfAnchor(grid.targetX, grid.targetY) : tileOfAnchor(transform.x, transform.y);
       if (patrol && !patrol.home) patrol.home = at;
-      if (locked) continue;
+      if (locked && !grid.duringEvents) continue;
       const dir = patrol ? this.patrolStep(world, entity, patrol, at, delta, grid.isMoving) : this.followStep(world, entity, follow!, at, delta, grid.isMoving);
       if (!dir) continue;
       grid.speed = patrol?.speed ?? follow!.speed;

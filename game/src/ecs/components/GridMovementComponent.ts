@@ -4,6 +4,8 @@ import { settingsStore } from "@/core/SettingsStore";
 export interface GridMovementInit {
   speed?: number;
   direction?: Direction;
+  /** Its AI keeps moving it while an event locks the player (Movement's "Moves during events"). */
+  duringEvents?: boolean;
 }
 
 export class GridMovementComponent {
@@ -23,10 +25,13 @@ export class GridMovementComponent {
   public bumped: { col: number; row: number } | null = null;
   /** It wanted to step and waits instead (a platform waiting for someone stepping on or off it): a route asks again. */
   public held = false;
+  /** Its AI (wander, patrol, follow, platform) keeps moving it while an event locks the player; off = it waits. */
+  public duringEvents: boolean;
 
   constructor(init?: GridMovementInit) {
     this.speed = init?.speed ?? settingsStore.movement.playerSpeed;
     this.direction = init?.direction ?? Direction.DOWN;
+    this.duringEvents = init?.duringEvents ?? false;
   }
 }
 

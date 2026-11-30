@@ -154,6 +154,8 @@ export interface MovementProps {
   platformAuto: boolean;
   /** platform controller only: the tiles of its Area can be walked on while it stands still (a bridge over water, an elevator floor). */
   opensTiles: boolean;
+  /** wander / patrol / follow / platform: it keeps moving while an event that locks the player runs (off = it waits, like every NPC). */
+  duringEvents?: boolean;
 }
 
 /** Script: a TypeScript script of `project/scripts` runs on the node (docs/scenes-and-scripting-plan.md "Phase 4"). */

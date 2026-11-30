@@ -110,6 +110,17 @@ describe('Patrol', () => {
     movement.destroy(world);
   });
 
+  it('with Moves during events it keeps walking while input is locked', () => {
+    const { world, movement } = setup();
+    const e = character(world, 1, 1);
+    world.getComponent(e, GridMovementComponent)!.duringEvents = true;
+    world.addComponent(e, new AIPatrolComponent({ path: [{ x: 3, y: 0 }], wait: 10000, speed: 320 }));
+    gameState.setInputLocked(true);
+    run(world, 800);
+    expect(tile(world, e)).toEqual([4, 1]);
+    movement.destroy(world);
+  });
+
   it('walks into a character in its way and waits (a bump), then goes around them', () => {
     const { world, movement } = setup();
     const e = character(world, 1, 1);
