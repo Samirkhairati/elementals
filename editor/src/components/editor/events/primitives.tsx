@@ -7,6 +7,7 @@ import { PortalContainerContext, PortalContainerProvider } from '../../ui/portal
 import React, { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
+import { SuggestInput } from '../ui/fields'
 
 export const inputClass =
   'h-7 w-full min-w-0 rounded border border-input bg-background/60 px-2 text-xs font-mono outline-none placeholder:text-muted-foreground/60 focus:ring-1 focus:ring-primary disabled:opacity-50'
@@ -36,7 +37,7 @@ interface PopoverProps {
 export function Popover({ open, onClose, anchorRef, children, width = 280, align = 'start', label, className }: PopoverProps) {
   const containerCtx = useContext(PortalContainerContext)
   const ref = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number; maxHeight: number } | null>(null)
+  const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number; maxHeight: number; width: number } | null>(null)
   const onCloseRef = useRef(onClose)
   useEffect(() => {
     onCloseRef.current = onClose
@@ -54,19 +55,22 @@ export function Popover({ open, onClose, anchorRef, children, width = 280, align
     const anchor = anchorRef.current
     if (!anchor) return
     const a = anchor.getBoundingClientRect()
-    const c = isBody ? { left: 0, top: 0, bottom: window.innerHeight } : container.getBoundingClientRect()
-    const vw = window.innerWidth
+    const c = isBody ? { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight } : container.getBoundingClientRect()
     // Room inside the container (the dialog clips what sticks out of it), not just inside the viewport.
     const below = c.bottom - a.bottom
     const above = a.top - c.top
     const useBelow = below >= 260 || below >= above
     const maxHeight = Math.max(160, Math.min(420, (useBelow ? below : above) - 12))
-    let left = (align === 'end' ? a.right - width : a.left) - c.left
-    left = Math.max(8 - c.left, Math.min(left, vw - width - 8 - c.left))
+    // Kept inside the container on both sides: a panel sticking out of a dialog would make the dialog scroll sideways
+    // (the whole layout jumps) as soon as its search field takes focus.
+    const room = c.right - c.left
+    const w = Math.min(width, room - 16)
+    let left = (align === 'end' ? a.right - w : a.left) - c.left
+    left = Math.max(8, Math.min(left, room - w - 8))
     setPos(
       useBelow
-        ? { left, top: a.bottom - c.top + 4, maxHeight }
-        : { left, bottom: c.bottom - a.top + 4, maxHeight },
+        ? { left, top: a.bottom - c.top + 4, maxHeight, width: w }
+        : { left, bottom: c.bottom - a.top + 4, maxHeight, width: w },
     )
   }, [open, container, isBody, anchorRef, align, width])
 
@@ -75,7 +79,7 @@ export function Popover({ open, onClose, anchorRef, children, width = 280, align
   useEffect(() => {
     if (!open || !positioned) return
     const el = ref.current
-    if (el && !el.contains(document.activeElement)) el.querySelector<HTMLElement>('input, [tabindex], button')?.focus()
+    if (el && !el.contains(document.activeElement)) el.querySelector<HTMLElement>('input, [tabindex], button')?.focus({ preventScroll: true })
   }, [open, positioned])
 
   useEffect(() => {
@@ -108,7 +112,7 @@ export function Popover({ open, onClose, anchorRef, children, width = 280, align
       data-ev-popover=""
       style={{
         position: isBody ? 'fixed' : 'absolute',
-        width,
+        width: pos?.width ?? width,
         left: pos?.left ?? 0,
         top: pos?.top,
         bottom: pos?.bottom,
@@ -159,13 +163,46 @@ function useDraft<T>(value: string, onCommit: (next: string) => T | void) {
   return { shown: draft ?? value, draft, setDraft, commit, cancel }
 }
 
-interface DraftTextProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
+interface DraftTextProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'list'> {
   value: string
   onCommit: (value: string) => void
+  /** Offered while typing, in the editor's own list. */
+  suggestions?: readonly string[]
 }
 
-export const DraftText = React.forwardRef<HTMLInputElement, DraftTextProps>(function DraftText({ value, onCommit, className, onBlur, onKeyDown, ...rest }, ref) {
+export const DraftText = React.forwardRef<HTMLInputElement, DraftTextProps>(function DraftText({ value, onCommit, className, onBlur, onKeyDown, suggestions, ...rest }, ref) {
   const d = useDraft(value, onCommit)
+  if (suggestions) {
+    // The editor's own suggestion list (not the browser's datalist); a picked one is committed at once.
+    return (
+      <SuggestInput
+        ref={ref}
+        type="text"
+        {...rest}
+        value={d.shown}
+        onValueChange={d.setDraft}
+        suggestions={suggestions}
+        onPick={(s) => {
+          d.cancel()
+          onCommit(s)
+        }}
+        onBlur={(e) => {
+          d.commit()
+          onBlur?.(e)
+        }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e)
+          if (e.defaultPrevented) return
+          if (e.key === 'Enter') d.commit()
+          else if (e.key === 'Escape' && d.draft !== null) {
+            e.stopPropagation()
+            d.cancel()
+          }
+        }}
+        className={cn(inputClass, className)}
+      />
+    )
+  }
   return (
     <input
       ref={ref}

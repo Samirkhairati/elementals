@@ -55,6 +55,7 @@ export function ListPicker({ items, value, onSelect, placeholder = 'Search…', 
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
+  const focused = useRef(false)
 
   const filtered = useMemo(() => items.filter((i) => matches(i, query.trim())), [items, query])
   // Rows in display order: optional clear row, then items (grouped when groups are given).
@@ -106,7 +107,13 @@ export function ListPicker({ items, value, onSelect, placeholder = 'Search…', 
       <div className="flex items-center gap-1.5 border-b border-border px-2 py-1.5">
         <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
         <input
-          autoFocus
+          ref={(el) => {
+            // focus without scrolling anything (autoFocus would scroll the dialog to it)
+            if (el && !focused.current) {
+              focused.current = true
+              el.focus({ preventScroll: true })
+            }
+          }}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)

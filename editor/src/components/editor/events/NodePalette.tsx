@@ -72,7 +72,7 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
   // The category last clicked: a short section at the end never reaches the top, so it stays highlighted while the list is at its end.
   const jumped = useRef<string | undefined>(undefined)
 
-  useEffect(() => inputRef.current?.focus(), [])
+  useEffect(() => inputRef.current?.focus({ preventScroll: true }), [])
   useEffect(() => setActive(0), [q])
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' })
@@ -103,7 +103,7 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
     if (first >= 0) setActive(first)
     jumped.current = group
     setInView(group)
-    inputRef.current?.focus()
+    inputRef.current?.focus({ preventScroll: true })
   }
 
   const pick = (entry: PaletteEntry | undefined) => entry && onPick(entry.type)
