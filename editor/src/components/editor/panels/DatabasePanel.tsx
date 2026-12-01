@@ -1,7 +1,7 @@
 import { Radio } from '../ui/fields'
 import { NumberField as SharedNumberField } from '../ui/controls'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, ChevronRight, ChevronUp, Copy, Pencil, Plus, Search, Trash2, TriangleAlert } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Copy, Pencil, Plus, Search, Trash2, TriangleAlert } from 'lucide-react'
 import type { CommonEvent, FunctionParam } from '../../../../../shared/engine/common'
 import type { EventGraph, PinType, StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
 import { cn } from '@/lib/utils'
@@ -9,6 +9,7 @@ import { countAccess, countEvents, describeRefs, scanCommonEventUsage, scanDatab
 import { CommonEventDialog } from '../events/CommonEventDialog'
 import { InlineConfirm } from '../ui/InlineConfirm'
 import { useRememberedOpen, useRememberedPaths } from '@/lib/openState'
+import { TreeChevron, TreeCount, TreeFolderIcon, treeIndent } from '../ui/tree'
 
 export interface DatabasePanelProps {
   switches: SwitchDef[]
@@ -177,23 +178,26 @@ interface Row {
   folder?: string
 }
 
-/** The heading of a Database group: a button that opens or closes it (closed until the author opens it, remembered per group). */
+/** The heading of a Database group, as a folder row of the one tree look (ui/tree.tsx): closed until the author opens it, remembered per group. */
 function GroupHeading({ label, count, open, onToggle }: { label: string; count: number; open: boolean; onToggle: () => void }) {
   return (
-    <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-1 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground">
-      {open ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
-      <h3 className="min-w-0 truncate">
-        {label} <span className="ml-1 rounded bg-muted px-1 font-normal normal-case">{count}</span>
+    <button type="button" aria-expanded={open} onClick={onToggle} className="ed-row min-w-0 flex-1 gap-1.5 text-left">
+      <TreeChevron open={open} />
+      <TreeFolderIcon open={open} />
+      <h3 className="flex min-w-0 items-center gap-1.5 font-normal">
+        <span className="truncate">{label}</span>
+        <TreeCount count={count} />
       </h3>
     </button>
   )
 }
 
-/** A folder heading inside a group: closed until opened, remembered per folder. */
+/** A folder inside a group, one level in: closed until opened, remembered per folder. */
 function FolderHeading({ folder, open, onToggle }: { folder: string; open: boolean; onToggle: () => void }) {
   return (
-    <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full items-center gap-1 text-left text-[10px] font-medium text-muted-foreground hover:text-foreground">
-      {open ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
+    <button type="button" aria-expanded={open} onClick={onToggle} className="ed-row gap-1.5 text-left" style={treeIndent(1, false)}>
+      <TreeChevron open={open} />
+      <TreeFolderIcon open={open} />
       <span className="min-w-0 truncate">{folder}</span>
     </button>
   )

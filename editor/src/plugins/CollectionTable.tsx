@@ -2,14 +2,16 @@
 // and the record's form, built from the collection's fields. Records save themselves (pluginProject.setRecords).
 
 import React, { useMemo, useState } from 'react'
-import { Copy, Plus, Trash2 } from 'lucide-react'
+import { Box, Copy, Plus, Trash2 } from 'lucide-react'
 import type { FieldDef } from '../../../shared/engine/types'
 import { checkRecordReferences, newRecord, type CollectionDef, type PluginRecord } from '../../../shared/plugins'
 import { DraftText, IconButton } from '@/components/editor/events/primitives'
 import { InlineConfirm } from '@/components/editor/ui/InlineConfirm'
 import type { DatabaseData } from '@/components/editor/database/useDatabaseData'
 import type { TableProps } from '@/components/editor/database/shared'
-import { EmptyDetail, ListRow, ListRows } from '@/components/editor/database/parts'
+import { EmptyDetail } from '@/components/editor/database/parts'
+import { Tree, TreeFolder, TreeItem } from '@/components/editor/ui/tree'
+import { useRememberedPaths } from '@/lib/openState'
 import { findAnyCollection, recordIdsOf, setRecords, usePluginProject } from './pluginProject'
 import { SchemaFields } from './SchemaFields'
 
@@ -90,23 +92,31 @@ export function CollectionBrowser({ collection, query, selected, onSelect }: Tab
   if (!def) return null
   if (list.length === 0) return <p className="ed-hint p-3">No {def.label.toLowerCase()} yet.</p>
   return (
-    <ListRows data-testid="collection-list">
-      {shown.map((r) => (
-        <li key={r.id}>
-          <ListRow
-            selected={selected === r.id}
-            tooltip={r.id}
-            name={
-              <>
-                {r.folder ? <span className="text-muted-foreground">{r.folder}/</span> : null}
-                {r.name}
-              </>
-            }
-            onClick={() => onSelect(r.id)}
-          />
-        </li>
-      ))}
-    </ListRows>
+    <CollectionTree collection={collection} records={shown} selected={selected} onSelect={onSelect} forceOpen={!!q} />
+  )
+}
+
+/** A collection's records as the one tree look: a folder per record folder (closed until opened, remembered), records under it. */
+function CollectionTree({ collection, records, selected, onSelect, forceOpen }: { collection: string; records: readonly PluginRecord[]; selected: string; onSelect: (id: string) => void; forceOpen: boolean }) {
+  const folders = useRememberedPaths(`tree.${collection}`)
+  const byFolder = new Map<string, PluginRecord[]>()
+  for (const r of records) byFolder.set(r.folder ?? '', [...(byFolder.get(r.folder ?? '') ?? []), r])
+  const flat = byFolder.size === 1 && byFolder.has('')
+  const item = (r: PluginRecord, depth: number) => (
+    <TreeItem key={r.id} flat={flat} depth={depth} selected={selected === r.id} title={r.id} name={r.name} icon={<Box className="h-3.5 w-3.5 shrink-0 text-lime-400" />} onClick={() => onSelect(r.id)} />
+  )
+  return (
+    <Tree data-testid="collection-list">
+      {[...byFolder].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b))).map(([folder, list]) =>
+        folder === '' ? (
+          list.map((r) => item(r, 0))
+        ) : (
+          <TreeFolder key={folder} name={folder} depth={0} open={forceOpen || folders.isOpen(folder)} onToggle={() => folders.toggle(folder)} count={list.length}>
+            {list.map((r) => item(r, 1))}
+          </TreeFolder>
+        ),
+      )}
+    </Tree>
   )
 }
 

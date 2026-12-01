@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRememberedPaths } from '@/lib/openState'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
-import { ChevronDown, ChevronRight, FolderPlus, Pencil, Trash2, X } from 'lucide-react'
+import { FolderPlus, Pencil, Trash2, X } from 'lucide-react'
+import { Tree, TreeFolder, TreeItem, TreeRowButton } from '../ui/tree'
 import { canMoveFolder } from '@/lib/assetOps'
 import { isFileDrag, readDrop } from '@/lib/droppedFiles'
 import { buildLibraryTree, type FolderNode, type LibraryItem } from '@/lib/libraryTree'
@@ -182,23 +183,13 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
   })
   const isDragged = (kind: 'item' | 'folder', key: string) => !!dragging && (dragging.kind === 'many' ? (kind === 'item' ? dragging.items : dragging.folders).includes(key) : dragging.kind === kind && dragging.key === key)
 
-  const folderRow = (node: FolderNode) => {
-    const open = isOpen(node.path)
-    return (
-      <div className="ed-row group" data-selected={isPicked({ kind: 'folder', key: node.path }) ? 'true' : undefined} data-dim={isDragged('folder', node.path) ? 'true' : undefined} data-current={library?.folder === node.path ? 'true' : undefined} {...dragProps({ kind: 'folder', key: node.path })}>
-        <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-ed-label font-medium text-foreground" aria-expanded={open} aria-current={library?.folder === node.path ? 'true' : undefined} onClick={(e) => { if (pick({ kind: 'folder', key: node.path }, e)) return; library?.setFolder(node.path); toggle(node.path) }}>
-          {open ? <ChevronDown className="text-muted-foreground" /> : <ChevronRight className="text-muted-foreground" />}
-          <span className="min-w-0 flex-1 truncate">{node.name}</span>
-          <span className="ed-hint tabular-nums opacity-70 group-hover:hidden">{countIn(node)}</span>
-        </button>
-        <span className="ed-row-actions hidden group-hover:flex group-focus-within:flex">
-          <button type="button" className="ed-iconbtn" title="New folder inside" aria-label={`New folder in ${node.path}`} onClick={() => folderActions.onCreate(node.path)}><FolderPlus /></button>
-          <button type="button" className="ed-iconbtn" title="Rename folder" aria-label={`Rename folder ${node.path}`} onClick={() => folderActions.onRename(node.path)}><Pencil /></button>
-          <button type="button" className="ed-iconbtn" data-tone="danger" title="Delete folder" aria-label={`Delete folder ${node.path}`} onClick={() => folderActions.onDelete(node.path)}><Trash2 /></button>
-        </span>
-      </div>
-    )
-  }
+  const folderActionButtons = (node: FolderNode) => (
+    <>
+      <TreeRowButton title={`New folder in ${node.path}`} onClick={() => folderActions.onCreate(node.path)}><FolderPlus /></TreeRowButton>
+      <TreeRowButton title={`Rename folder ${node.path}`} onClick={() => folderActions.onRename(node.path)}><Pencil /></TreeRowButton>
+      <TreeRowButton title={`Delete folder ${node.path}`} danger onClick={() => folderActions.onDelete(node.path)}><Trash2 /></TreeRowButton>
+    </>
+  )
 
   // Right-click: pick the item (unless it is one of the picked ones), then offer Delete… (the same confirm as the Delete button).
   const withItemMenu = (item: LibraryItem, child: React.ReactElement) => {
@@ -219,42 +210,47 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
     )
   }
 
-  const itemRow = (item: LibraryItem) => withItemMenu(item, (
-    <button
+  const itemRow = (item: LibraryItem, depth: number) => withItemMenu(item, (
+    <TreeItem
       key={item.key}
-      type="button"
-      data-selected={selected === item.key || isPicked({ kind: 'item', key: item.key }) ? 'true' : undefined}
-      data-dim={isDragged('item', item.key) ? 'true' : undefined}
-      className="ed-row flex h-auto w-full items-center gap-2 py-1 text-left text-ed-label"
+      name={item.name}
+      label={item.name}
+      depth={depth}
+      selected={selected === item.key || isPicked({ kind: 'item', key: item.key })}
+      dim={isDragged('item', item.key)}
+      title={item.key}
+      icon={thumb(item, 26)}
+      className="h-auto min-h-row py-1"
+      trailing={badge?.(item)}
       onClick={(e) => { if (!pick({ kind: 'item', key: item.key }, e)) onSelect(item.key) }}
       {...dragProps({ kind: 'item', key: item.key })}
-    >
-      {thumb(item, 26)}
-      <span className="min-w-0 flex-1 truncate">{item.name}</span>
-      {badge?.(item)}
-    </button>
+    />
   ))
 
-  // Each level sits in a list with a guide line under its parent's arrow, so depth reads at a glance.
-  const renderList = (node: FolderNode, root = false): React.ReactNode => (
-    <ul role={root ? 'tree' : 'group'} className={root ? 'flex flex-col gap-0.5' : 'ml-[15px] flex flex-col gap-0.5 border-l border-border pl-1'}>
-      {node.folders.map((f) => (
-        <li
-          key={f.path}
-          role="treeitem"
-          aria-expanded={isOpen(f.path)}
-          aria-label={f.path}
-          data-drop={dropTarget === f.path ? 'true' : undefined}
-          className="rounded-md data-[drop=true]:bg-primary/10 data-[drop=true]:ring-1 data-[drop=true]:ring-primary/60"
-          {...dropProps(f.path)}
-        >
-          {folderRow(f)}
-          {isOpen(f.path) && (f.folders.length > 0 || f.items.length > 0 ? renderList(f) : <p className="ed-hint ml-[15px] border-l border-border py-1 pl-3">Empty. Drop pictures here.</p>)}
-        </li>
-      ))}
-      {node.items.map((i) => <li key={i.key} role="treeitem" aria-selected={selected === i.key}>{itemRow(i)}</li>)}
-    </ul>
-  )
+  // One tree like the Scripts page: folders with their icon and count, pictures indented under them.
+  const renderList = (node: FolderNode, depth: number): React.ReactNode[] => [
+    ...node.folders.map((f) => (
+      <TreeFolder
+        key={f.path}
+        name={f.name}
+        label={f.path}
+        depth={depth}
+        open={isOpen(f.path)}
+        count={countIn(f)}
+        selected={isPicked({ kind: 'folder', key: f.path })}
+        current={library?.folder === f.path}
+        dim={isDragged('folder', f.path)}
+        onToggle={(e) => { if (pick({ kind: 'folder', key: f.path }, e)) return; library?.setFolder(f.path); toggle(f.path) }}
+        actions={folderActionButtons(f)}
+        rowProps={dragProps({ kind: 'folder', key: f.path })}
+        itemProps={{ 'data-drop': dropTarget === f.path ? 'true' : undefined, className: 'rounded-md data-[drop=true]:bg-primary/10 data-[drop=true]:ring-1 data-[drop=true]:ring-primary/60', ...dropProps(f.path) }}
+        empty="Empty. Drop pictures here."
+      >
+        {renderList(f, depth + 1)}
+      </TreeFolder>
+    )),
+    ...node.items.map((i) => itemRow(i, depth)),
+  ]
 
   const renderTiles = (node: FolderNode): React.ReactNode[] => [
     ...(node.path !== '' || node.items.length > 0 ? [(
@@ -272,9 +268,7 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
               {...dragProps({ kind: 'folder', key: node.path })}
             >{node.path}</button>
             <span className="flex items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-              <button type="button" className="ed-iconbtn" title="New folder inside" aria-label={`New folder in ${node.path}`} onClick={() => folderActions.onCreate(node.path)}><FolderPlus /></button>
-              <button type="button" className="ed-iconbtn" title="Rename or move folder" aria-label={`Rename folder ${node.path}`} onClick={() => folderActions.onRename(node.path)}><Pencil /></button>
-              <button type="button" className="ed-iconbtn" data-tone="danger" title="Delete folder" aria-label={`Delete folder ${node.path}`} onClick={() => folderActions.onDelete(node.path)}><Trash2 /></button>
+              {folderActionButtons(node)}
             </span>
           </div>
         )}
@@ -320,7 +314,7 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
           <button type="button" className="ed-iconbtn" title="Clear the selection (Esc)" aria-label="Clear selection" onClick={clearPicked}><X /></button>
         </div>
       )}
-      {nothing ? <p className="ed-hint p-3">{emptyText}</p> : nothingFound ? <p className="ed-hint p-3">Nothing matches “{query}”.</p> : mode === 'tiles' ? <div className="flex flex-col gap-3">{renderTiles(tree)}</div> : renderList(tree, true)}
+      {nothing ? <p className="ed-hint p-3">{emptyText}</p> : nothingFound ? <p className="ed-hint p-3">Nothing matches “{query}”.</p> : mode === 'tiles' ? <div className="flex flex-col gap-3">{renderTiles(tree)}</div> : <Tree>{renderList(tree, 0)}</Tree>}
       {dragging && <p className="ed-hint pointer-events-none absolute inset-x-0 bottom-1 text-center">Drop on a folder, or on empty space for the top level</p>}
       {dropTarget !== null && !dragging && library && <p className="ed-hint pointer-events-none absolute inset-x-0 bottom-1 text-center">Drop to import into {dropTarget || library.folder || 'the top level'}</p>}
     </div>

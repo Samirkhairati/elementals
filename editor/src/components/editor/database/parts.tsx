@@ -1,45 +1,8 @@
-// Building blocks every Database table shares: the rows of its list, and the header, sections and empty state of its detail.
+// Building blocks every Database table shares: the header, sections and empty state of its detail (its list is the one tree
+// look of ui/tree.tsx).
 
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/controls'
-
-interface ListRowProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'name'> {
-  selected: boolean
-  /** The name shown. */
-  name: React.ReactNode
-  /** A second line under the name (an id, a path), in the data font. */
-  sub?: React.ReactNode
-  /** A picture on the left. */
-  thumb?: React.ReactNode
-  /** Readouts and badges on the right. */
-  trailing?: React.ReactNode
-  /** The native tooltip. */
-  tooltip?: string
-}
-
-/** One row of a table's list: one line, or two with `sub` (the row grows to fit them). */
-export function ListRow({ selected, name, sub, thumb, trailing, tooltip, className, ...rest }: ListRowProps) {
-  const tall = sub !== undefined || thumb !== undefined
-  return (
-    <button type="button" title={tooltip} data-selected={selected ? 'true' : undefined} className={cn('ed-row text-left', tall && 'h-auto min-h-row py-1', className)} {...rest}>
-      {thumb}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate">{name}</span>
-        {sub !== undefined && <span className="ed-mono truncate text-[10px] leading-4 text-muted-foreground">{sub}</span>}
-      </span>
-      {trailing}
-    </button>
-  )
-}
-
-/** The list of a table: rows with the standard gap. */
-export function ListRows({ label, children, className, ...rest }: { label?: string; children: React.ReactNode; className?: string } & React.HTMLAttributes<HTMLUListElement>) {
-  return (
-    <ul aria-label={label} className={cn('flex flex-col gap-0.5', className)} {...rest}>
-      {children}
-    </ul>
-  )
-}
 
 /** A detail page: scrolls, with the standard inset and gap. */
 export function DetailPage({ children, className, ...rest }: { children: React.ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) {

@@ -11,6 +11,7 @@ import { CommandIcon, PlannedBadge } from './commandStyle'
 import { STRUCTURAL_PALETTE } from './graphModel'
 import { offered, paletteSections } from './paletteSections'
 import { usePluginProject } from '@/plugins/pluginProject'
+import { PluginsDivider } from '../ui/tree'
 
 export interface PaletteEntry {
   type: string
@@ -222,11 +223,3 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
 }
 
 /** The line between the engine's sections and the plugins' in the section column. */
-function PluginsDivider() {
-  return (
-    <div role="separator" aria-label="Plugins" className="mt-1.5 flex shrink-0 items-center gap-1.5 px-2 pb-0.5 pt-1 text-[9px] font-semibold uppercase tracking-wider text-lime-400">
-      Plugins
-      <span className="h-px flex-1 bg-border" />
-    </div>
-  )
-}

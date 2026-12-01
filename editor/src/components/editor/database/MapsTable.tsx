@@ -4,7 +4,8 @@ import { Map as MapIcon } from 'lucide-react'
 import { summarizeMap } from '@/lib/databaseModel'
 import type { DatabaseData } from './useDatabaseData'
 import type { TableProps } from './shared'
-import { ChipList, DetailHeader, DetailPage, DetailSection, EmptyDetail, ListRow, ListRows } from './parts'
+import { ChipList, DetailHeader, DetailPage, DetailSection, EmptyDetail } from './parts'
+import { Tree, TreeItem } from '../ui/tree'
 
 export function MapsBrowser({ data, query, selected, onSelect }: TableProps) {
   const q = query.trim().toLowerCase()
@@ -12,19 +13,20 @@ export function MapsBrowser({ data, query, selected, onSelect }: TableProps) {
   if (data.maps.length === 0) return <p className="ed-hint p-3">No maps yet.</p>
   if (list.length === 0) return <p className="ed-hint p-3">No maps match “{query}”.</p>
   return (
-    <ListRows label="Maps">
+    <Tree label="Maps">
       {list.map((m) => (
-        <li key={m.fileName}>
-          <ListRow
-            selected={selected === m.fileName}
-            thumb={<MapIcon className="text-muted-foreground" />}
-            name={m.name || m.fileName}
-            trailing={<span className="ed-mono text-ed-label text-muted-foreground">{m.width}×{m.height}</span>}
-            onClick={() => onSelect(m.fileName)}
-          />
-        </li>
+        <TreeItem
+          key={m.fileName}
+          flat
+          depth={0}
+          selected={selected === m.fileName}
+          icon={<MapIcon className="h-3.5 w-3.5 shrink-0 text-emerald-400" />}
+          name={m.name || m.fileName}
+          trailing={<span className="ed-mono text-ed-label text-muted-foreground">{m.width}×{m.height}</span>}
+          onClick={() => onSelect(m.fileName)}
+        />
       ))}
-    </ListRows>
+    </Tree>
   )
 }
 

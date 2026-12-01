@@ -6,7 +6,7 @@
 // Right-click: Open, New Scene…, New Inherited Scene…, Rename…, Delete… (asks first, counting the instances it would orphan).
 
 import { useMemo, useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight, ExternalLink, Folder as FolderIcon, FolderPlus, Map as MapIcon, Package, Pencil, Plus, Split, Trash2 } from 'lucide-react'
+import { ExternalLink, FolderPlus, Map as MapIcon, Package, Pencil, Plus, Split, Trash2 } from 'lucide-react'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { prefabTree, type PrefabFolder } from '../../../../../shared/prefabs'
 import type { SceneEntry } from '../../../../../shared/scenes'
@@ -18,6 +18,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { NamedIcon } from '../ui/icons'
 import { InfoTip } from '../ui/controls'
 import { RenameInput } from '../ui/RenameInput'
+import { TreeChevron, TreeCount, TreeFolderIcon, treeIndent } from '../ui/tree'
 import { openPrefabDialog } from '../dialogs/PrefabDialogs'
 
 export interface ScenesSectionProps {
@@ -71,9 +72,9 @@ export function ScenesSection({ openScene, keepScene, documents, openIds, active
       <ContextMenu key={entry.id}>
         <ContextMenuTrigger>
           <div
-            className="ed-row"
+            className="ed-row gap-1.5"
             data-selected={entry.id === activeId ? 'true' : undefined}
-            style={{ paddingLeft: 4 + depth * 14 }}
+            style={treeIndent(depth, true)}
             data-testid={`scene-row-${entry.id}`}
             title={`${entry.id}${fileScene ? '' : ' (from prefabs.json)'}`}
             onClick={() => {
@@ -81,7 +82,7 @@ export function ScenesSection({ openScene, keepScene, documents, openIds, active
             }}
             onDoubleClick={() => keepScene?.(entry.id)}
           >
-            <NamedIcon name={entry.icon ?? 'package'} className="text-muted-foreground" />
+            <NamedIcon name={entry.icon ?? 'package'} className="h-3.5 w-3.5 shrink-0 text-violet-400" />
             {renaming === entry.id ? (
               <RenameInput initial={entry.name} label="Scene name" onRename={(name) => renameScene(entry.id, name)} onClose={() => setRenaming(null)} />
             ) : (
@@ -120,10 +121,11 @@ export function ScenesSection({ openScene, keepScene, documents, openIds, active
       return [
         <ContextMenu key={`folder:${sub.path}`}>
           <ContextMenuTrigger>
-            <div className="ed-row" style={{ paddingLeft: 4 + depth * 14 }} data-testid={`scene-folder-${sub.path}`} onClick={() => folders.toggle(sub.path)}>
-              {isOpen ? <ChevronDown className="text-muted-foreground" /> : <ChevronRight className="text-muted-foreground" />}
-              <FolderIcon className="text-primary" />
-              <span className="ed-row-label">{sub.name}</span>
+            <div className="ed-row gap-1.5" style={treeIndent(depth, false)} data-testid={`scene-folder-${sub.path}`} onClick={() => folders.toggle(sub.path)}>
+              <TreeChevron open={isOpen} />
+              <TreeFolderIcon open={isOpen} />
+              <span className="ed-row-label flex-initial">{sub.name}</span>
+              <TreeCount count={sub.folders.length + sub.prefabs.length} />
             </div>
           </ContextMenuTrigger>
           <ContextMenuContent>

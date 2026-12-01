@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronRight, Folder as FolderIcon, FolderOpen, ImagePlus, Loader2, Search, Upload } from 'lucide-react'
+import { ImagePlus, Loader2, Search, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { GraphicInfo } from '../../../../../shared/engine/graphics'
 import type { SpriteAssetInfo } from '../../../../../shared/engine/types'
@@ -10,6 +10,7 @@ import { InfoTip, Segmented } from '../ui/controls'
 import { GraphicThumb, Tile, TileGroups, groupByFolder } from '../database/browse'
 import { groupAssets, splitAssetId } from '../inspector/SpritePicker'
 import { SpriteThumb } from '../sprites/SpriteThumb'
+import { TreeChevron, TreeCount, TreeFolderIcon, TreeLeafGap, treeIndent } from '../ui/tree'
 
 export type PictureTab = 'graphics' | 'sprites' | 'new'
 
@@ -257,23 +258,23 @@ function FolderTree({ node, selected, onSelect, depth }: { node: PictureFolder; 
         role="treeitem"
         aria-selected={selected === node.path}
         aria-expanded={node.folders.length > 0 ? open : undefined}
-        className="ed-row cursor-pointer"
-        style={{ paddingLeft: 4 + depth * 12 }}
+        className="ed-row cursor-pointer gap-1.5"
+        style={treeIndent(depth, false)}
         data-selected={selected === node.path ? 'true' : undefined}
         title={isRoot ? 'Everything' : node.path}
         onClick={() => onSelect(node.path)}
         onDoubleClick={() => setOpen((o) => !o)}
       >
         {node.folders.length > 0 ? (
-          <button type="button" className="ed-iconbtn" aria-label={open ? `Close ${node.name}` : `Open ${node.name}`} onClick={(e) => { e.stopPropagation(); setOpen((o) => !o) }}>
-            {open ? <ChevronDown /> : <ChevronRight />}
+          <button type="button" className="flex items-center" aria-label={open ? `Close ${node.name}` : `Open ${node.name}`} onClick={(e) => { e.stopPropagation(); setOpen((o) => !o) }}>
+            <TreeChevron open={open} />
           </button>
         ) : (
-          <span className="inline-block w-6 shrink-0" />
+          <TreeLeafGap />
         )}
-        {open && node.folders.length > 0 ? <FolderOpen className="text-yellow-400" /> : <FolderIcon className="text-yellow-400" />}
-        <span className="ed-row-label">{node.name}</span>
-        <span className="ed-badge" data-tone="count">{node.count}</span>
+        <TreeFolderIcon open={open && node.folders.length > 0} />
+        <span className="ed-row-label flex-initial">{node.name}</span>
+        <TreeCount count={node.count} />
       </div>
       {open && node.folders.map((f) => <FolderTree key={f.path} node={f} selected={selected} onSelect={onSelect} depth={depth + 1} />)}
     </div>

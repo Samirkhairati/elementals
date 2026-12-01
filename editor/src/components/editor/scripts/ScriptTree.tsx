@@ -1,9 +1,9 @@
 // The scripts as a folder tree: folders closed until opened (the open ones are remembered), a dot on the scripts that are
 // autoloads or fail to load, and a small menu per row (rename / move, delete; new script and new folder inside a folder).
 
-import { useState } from 'react'
 import { isScriptTestId } from '../../../../../shared/script'
-import { AlertTriangle, ChevronDown, ChevronRight, FileCode2, Folder, FolderOpen, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, FileCode2, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Tree, TreeFolder, TreeItem, TreeRowButton } from '../ui/tree'
 import { cn } from '@/lib/utils'
 import type { ScriptTreeNode } from '@/lib/scriptEdit'
 
@@ -48,84 +48,74 @@ export interface ScriptTreeProps {
 export function ScriptTree(props: ScriptTreeProps) {
   if (props.root.children.length === 0) return null
   return (
-    <ul aria-label="Scripts" className="flex flex-col gap-0.5" role="tree">
+    <Tree label="Scripts">
       {props.root.children.map((n) => (
-        <TreeNode key={n.path} node={n} depth={0} {...props} />
+        <ScriptNode key={n.path} node={n} depth={0} {...props} />
       ))}
-    </ul>
+    </Tree>
   )
 }
 
-function RowButton({ title, onClick, danger, children }: { title: string; onClick: () => void; danger?: boolean; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      title={title}
-      aria-label={title}
-      onClick={(e) => {
-        e.stopPropagation()
-        onClick()
-      }}
-      className={cn('ed-iconbtn h-5 w-5', danger && 'hover:text-destructive')}
-    >
-      {children}
-    </button>
-  )
-}
-
-function TreeNode({ node, depth, ...p }: ScriptTreeProps & { node: ScriptTreeNode; depth: number }) {
-  const [hover, setHover] = useState(false)
-  const indent = { paddingLeft: 4 + depth * 14 }
+function ScriptNode({ node, depth, ...p }: ScriptTreeProps & { node: ScriptTreeNode; depth: number }) {
   if (node.kind === 'folder') {
-    const isOpen = p.forceOpen || p.open.has(node.path)
+    const pack = p.packs?.get(node.path)
     return (
-      <li role="treeitem" aria-expanded={isOpen} aria-label={node.name}>
-        <div className="ed-row group" style={indent} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-          <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => p.onToggle(node.path)}>
-            {isOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
-            {isOpen ? <FolderOpen className="h-3.5 w-3.5 shrink-0 text-amber-400" /> : <Folder className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
-            <span className="truncate">{node.name}</span>
-            <span className="ed-mono text-[10px] text-muted-foreground">{node.children.length}</span>
-            {p.packs?.has(node.path) && (
-              <span className={cn('ed-badge', p.packs.get(node.path) === false && 'opacity-60')} title={p.packs.get(node.path) === false ? 'Script pack (off)' : 'Script pack'}>
-                {p.packs.get(node.path) === false ? 'pack off' : 'pack'}
-              </span>
-            )}
-          </button>
-          <span className={cn('flex shrink-0 items-center gap-0.5', !hover && 'opacity-0 group-focus-within:opacity-100')}>
-            <RowButton title={`New script in ${node.name}`} onClick={() => p.onNewScript(node.path)}><Plus className="h-3 w-3" /></RowButton>
-            <RowButton title={`New folder in ${node.name}`} onClick={() => p.onNewFolder(node.path)}><FolderPlus className="h-3 w-3" /></RowButton>
-            <RowButton title={`Rename or move ${node.name}`} onClick={() => p.onRename(node)}><Pencil className="h-3 w-3" /></RowButton>
-            <RowButton title={`Delete ${node.name}`} danger onClick={() => p.onDelete(node)}><Trash2 className="h-3 w-3" /></RowButton>
-          </span>
-        </div>
-        {isOpen && node.children.length > 0 && (
-          <ul role="group" className="flex flex-col gap-0.5">
-            {node.children.map((c) => (
-              <TreeNode key={c.path} node={c} depth={depth + 1} {...p} />
-            ))}
-          </ul>
-        )}
-      </li>
+      <TreeFolder
+        name={node.name}
+        depth={depth}
+        open={p.forceOpen || p.open.has(node.path)}
+        onToggle={() => p.onToggle(node.path)}
+        count={node.children.length}
+        badges={
+          pack !== undefined && (
+            <span className={cn('ed-badge', pack === false && 'opacity-60')} title={pack === false ? 'Script pack (off)' : 'Script pack'}>
+              {pack === false ? 'pack off' : 'pack'}
+            </span>
+          )
+        }
+        actions={
+          <>
+            <TreeRowButton title={`New script in ${node.name}`} onClick={() => p.onNewScript(node.path)}><Plus /></TreeRowButton>
+            <TreeRowButton title={`New folder in ${node.name}`} onClick={() => p.onNewFolder(node.path)}><FolderPlus /></TreeRowButton>
+            <TreeRowButton title={`Rename or move ${node.name}`} onClick={() => p.onRename(node)}><Pencil /></TreeRowButton>
+            <TreeRowButton title={`Delete ${node.name}`} danger onClick={() => p.onDelete(node)}><Trash2 /></TreeRowButton>
+          </>
+        }
+      >
+        {node.children.map((c) => (
+          <ScriptNode key={c.path} node={c} depth={depth + 1} {...p} />
+        ))}
+      </TreeFolder>
     )
   }
-  const bad = p.errors.has(node.path)
   return (
-    <li role="treeitem" aria-selected={p.selected === node.path} aria-label={node.name}>
-      <div className="ed-row group" data-selected={p.selected === node.path ? 'true' : undefined} style={{ paddingLeft: 4 + depth * 14 + 18 }} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-        <button type="button" title={node.path} className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => p.onSelect(node.path)}>
-          <FileCode2 className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-          <span className="truncate">{node.name}</span>
+    <TreeItem
+      name={node.name}
+      depth={depth}
+      selected={p.selected === node.path}
+      title={node.path}
+      icon={<ScriptIcon />}
+      onClick={() => p.onSelect(node.path)}
+      badges={
+        <>
           {p.dirty.has(node.path) && <span role="img" aria-label="Unsaved changes" title="Unsaved changes" className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />}
-          {p.autoloads.has(node.path) && <span className="ed-badge" title="Autoload: lives for the whole game">auto</span>}
+          {p.autoloads.has(node.path) && <AutoBadge />}
           {isScriptTestId(node.path) && <span className="ed-badge" title="A test of the scripts (npm run scripts:test)">test</span>}
-          {bad && <AlertTriangle className="h-3 w-3 shrink-0 text-destructive" aria-label="This script does not load" />}
-        </button>
-        <span className={cn('flex shrink-0 items-center gap-0.5', !hover && 'opacity-0 group-focus-within:opacity-100')}>
-          <RowButton title={`Rename or move ${node.name}`} onClick={() => p.onRename(node)}><Pencil className="h-3 w-3" /></RowButton>
-          <RowButton title={`Delete ${node.name}`} danger onClick={() => p.onDelete(node)}><Trash2 className="h-3 w-3" /></RowButton>
-        </span>
-      </div>
-    </li>
+          {p.errors.has(node.path) && <AlertTriangle className="h-3 w-3 shrink-0 text-destructive" aria-label="This script does not load" />}
+        </>
+      }
+      actions={
+        <>
+          <TreeRowButton title={`Rename or move ${node.name}`} onClick={() => p.onRename(node)}><Pencil /></TreeRowButton>
+          <TreeRowButton title={`Delete ${node.name}`} danger onClick={() => p.onDelete(node)}><Trash2 /></TreeRowButton>
+        </>
+      }
+    />
   )
 }
+
+/** The icon of a script row (the project's and the plugins'). */
+export const ScriptIcon = () => <FileCode2 className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+
+/** The badge of a script that runs as an autoload. */
+export const AutoBadge = ({ title = 'Autoload: lives for the whole game' }: { title?: string }) => <span className="ed-badge" title={title}>auto</span>

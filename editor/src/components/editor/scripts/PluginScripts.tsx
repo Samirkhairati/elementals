@@ -3,13 +3,15 @@
 // are the plugin's code, compiled into the editor and the game, so they change with the plugin, not here.
 
 import { useEffect, useMemo, useRef } from 'react'
-import { FileCode, Puzzle } from 'lucide-react'
+import { Puzzle } from 'lucide-react'
 import { INSTALLED_PLUGINS } from '../../../../../shared/plugins/installed'
 import { pluginOfScript } from '../../../../../shared/plugins/scripts'
 import { pluginScriptIds, pluginScriptInfo } from '@/scripts/scriptProject'
 import { cn } from '@/lib/utils'
 import { DetailHeader } from '../database/parts'
 import { InfoTip } from '../ui/controls'
+import { PluginsDivider, Tree, TreeFolder, TreeItem } from '../ui/tree'
+import { AutoBadge, ScriptIcon } from './ScriptTree'
 import { ErrorView, MetaView } from './ScriptMetaPanel'
 
 /** The source files of the plugins' scripts, by plugin id (read as text when the editor is built). */
@@ -41,8 +43,11 @@ export function definitionLine(source: string, name: string): number {
 /** Whether a script id is one a plugin ships. */
 export const isPluginScriptId = (id: string): boolean => pluginOfScript(id) !== null
 
-/** The plugins' scripts under the project's tree, by plugin, matching `query` when given. */
-export function PluginScriptList({ selected, query, onSelect }: { selected: string; query: string; onSelect: (id: string) => void }) {
+/**
+ * The plugins' scripts under the project's tree, after the Plugins line: a folder per plugin (opened and closed like the
+ * project's folders, `open` / `onToggle` with `plugin:<id>` keys), matching `query` when given.
+ */
+export function PluginScriptList({ selected, query, open, onToggle, onSelect }: { selected: string; query: string; open: ReadonlySet<string>; onToggle: (key: string) => void; onSelect: (id: string) => void }) {
   const q = query.trim().toLowerCase()
   const byPlugin = useMemo(() => {
     const out = new Map<string, string[]>()
@@ -53,37 +58,47 @@ export function PluginScriptList({ selected, query, onSelect }: { selected: stri
     }
     return out
   }, [q])
+  // The plugin of the script that is open shows it.
+  const openPlugin = pluginOfScript(selected)
   if (byPlugin.size === 0) return null
   return (
-    <section aria-label="Plugin scripts" className="mt-3 border-t border-border pt-2" data-testid="plugin-scripts">
-      <h3 className="flex items-center gap-1.5 px-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-lime-400">
-        Plugin scripts
-        <InfoTip label="About plugin scripts">
-          Scripts that come with the installed plugins (Plugins page). They are part of the plugin&apos;s code, so they are shown here read-only:
-          attach one with Properties › Add component › Script, call it with Call Script, or copy what you need into a script of your own.
-        </InfoTip>
-      </h3>
-      {[...byPlugin].map(([plugin, ids]) => (
-        <div key={plugin} className="mb-1">
-          <div className="flex items-center gap-1.5 px-1 py-0.5 text-ed-label text-muted-foreground">
-            <Puzzle className="h-3 w-3" aria-hidden />
-            {pluginName(plugin)}
-          </div>
-          {ids.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-current={id === selected ? 'true' : undefined}
-              onClick={() => onSelect(id)}
-              className={cn('flex w-full items-center gap-1.5 rounded py-0.5 pl-5 pr-1 text-left text-xs hover:bg-accent', id === selected && 'bg-accent text-foreground')}
-            >
-              <FileCode className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="min-w-0 flex-1 truncate">{nameOf(id)}</span>
-              {autoloadOf(id) && <span className="ed-badge" title={`Runs as the plugin's autoload ${autoloadOf(id)}`}>autoload</span>}
-            </button>
-          ))}
-        </div>
-      ))}
+    <section aria-label="Plugin scripts" className="mt-2" data-testid="plugin-scripts">
+      <PluginsDivider
+        className="mb-1 px-1"
+        info={
+          <InfoTip label="About plugin scripts">
+            Scripts that come with the installed plugins (Plugins page). They are part of the plugin&apos;s code, so they are shown here read-only:
+            attach one with Properties › Add component › Script, call it with Call Script, or copy what you need into a script of your own.
+          </InfoTip>
+        }
+      />
+      <Tree label="Plugin scripts">
+        {[...byPlugin].map(([plugin, ids]) => (
+          <TreeFolder
+            key={plugin}
+            name={pluginName(plugin)}
+            label={`${pluginName(plugin)} plugin`}
+            depth={0}
+            open={!!q || open.has(`plugin:${plugin}`) || openPlugin === plugin}
+            onToggle={() => onToggle(`plugin:${plugin}`)}
+            count={ids.length}
+            icon={<Puzzle className="h-3.5 w-3.5 shrink-0 text-lime-400" />}
+          >
+            {ids.map((id) => (
+              <TreeItem
+                key={id}
+                name={nameOf(id)}
+                depth={1}
+                selected={id === selected}
+                title={id}
+                icon={<ScriptIcon />}
+                badges={autoloadOf(id) && <AutoBadge title={`Runs as the plugin's autoload ${autoloadOf(id)}`} />}
+                onClick={() => onSelect(id)}
+              />
+            ))}
+          </TreeFolder>
+        ))}
+      </Tree>
     </section>
   )
 }

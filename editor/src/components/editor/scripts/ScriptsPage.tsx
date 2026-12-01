@@ -285,7 +285,7 @@ export function ScriptsPage() {
             onRename={(node) => setPrompt({ kind: 'rename', node })}
             onDelete={setConfirmDelete}
           />
-          <PluginScriptList selected={selected} query={query} onSelect={pick} />
+          <PluginScriptList selected={selected} query={query} open={open} onToggle={toggle} onSelect={pick} />
         </div>
       </div>
 

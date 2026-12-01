@@ -5,7 +5,7 @@
 
 import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useRememberedPaths } from '@/lib/openState'
-import { ChevronDown, ChevronRight, ExternalLink, Folder, FolderInput, Pencil, Search, Sparkles, Split, Stamp, Trash2 } from 'lucide-react'
+import { ExternalLink, FolderInput, Pencil, Search, Sparkles, Split, Stamp, Trash2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -23,6 +23,7 @@ import { RenameInput } from '../ui/RenameInput'
 import { InfoTip } from '../ui/controls'
 import { NamedIcon } from '../ui/icons'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
+import { TreeChevron, TreeFolderIcon, treeIndent } from '../ui/tree'
 
 type DialogState = { mode: 'new'; folder: string } | { mode: 'save'; nodeId: string } | { mode: 'update'; nodeId: string } | { mode: 'inherit'; sceneId: string } | { mode: 'manage'; parentId: string | null } | null
 
@@ -361,11 +362,11 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
     ...folder.folders.flatMap((sub) => {
       const open = folders.isOpen(sub.path)
       return [
-        <div key={`folder:${sub.path}`} className="ed-row group gap-1.5 px-1" style={{ paddingLeft: 4 + depth * 14 }} data-testid={`prefab-folder-row-${sub.path}`}>
+        <div key={`folder:${sub.path}`} className="ed-row group gap-1.5" style={treeIndent(depth, false)} data-testid={`prefab-folder-row-${sub.path}`}>
           <button type="button" className="flex items-center" aria-label={open ? `Close ${sub.name}` : `Open ${sub.name}`} onClick={() => toggle(sub.path)}>
-            {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+            <TreeChevron open={open} />
           </button>
-          <Folder className="size-3.5 text-amber-300/80" />
+          <TreeFolderIcon open={open} />
           {renaming === `folder:${sub.path}` ? (
             <RenameInput
               initial={sub.path}
@@ -374,7 +375,7 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
               onClose={() => setRenaming(null)}
             />
           ) : (
-            <span className="ed-row-label font-medium" title="Double-click to rename or move the folder (its path)" onDoubleClick={() => setRenaming(`folder:${sub.path}`)}>
+            <span className="ed-row-label" title="Double-click to rename or move the folder (its path)" onDoubleClick={() => setRenaming(`folder:${sub.path}`)}>
               {sub.name}
             </span>
           )}

@@ -523,10 +523,10 @@
   }
 
   /* Tree indentation guide */
+  /* What an open folder holds in a hand-built list: one level in (14px), like ui/tree.tsx */
   .ed-tree-children {
-    @apply relative flex flex-col gap-0.5 border-l border-border/40;
+    @apply relative flex flex-col gap-0.5;
     margin-left: 14px;
-    padding-left: 6px;
   }
 }
 

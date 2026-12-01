@@ -377,7 +377,7 @@ describe('Graphics', () => {
       await expandAll()
       const tree = await screen.findByRole('tree')
       fireEvent.click(rowOf(tree, 'orphan.png'))
-      await waitFor(() => expect(rowOf(tree, 'orphan.png')).toHaveAttribute('data-selected', 'true'))
+      await waitFor(() => expect(rowOf(tree, 'orphan.png').closest('.ed-row')).toHaveAttribute('data-selected', 'true'))
       fireEvent.click(rowOf(tree, 'walk.png'), { ctrlKey: true })
       expect(await screen.findByTestId('library-selection')).toHaveTextContent('2 pictures selected')
       fireEvent.click(rowOf(tree, 'walk.png'), { metaKey: true })

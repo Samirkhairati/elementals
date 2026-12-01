@@ -13,7 +13,8 @@ import { ColorField } from '../ui/fields'
 import { InlineConfirm } from '../ui/InlineConfirm'
 import { RenameInput } from '../ui/RenameInput'
 import type { DatabaseData } from './useDatabaseData'
-import { DetailHeader, DetailSection, EmptyDetail, ListRow, ListRows } from './parts'
+import { DetailHeader, DetailSection, EmptyDetail } from './parts'
+import { Tree, TreeItem } from '../ui/tree'
 
 const PREVIEW_W = 320
 const PREVIEW_H = 180
@@ -301,17 +302,17 @@ export function ShadersPage(_props: { data?: DatabaseData } = {}) {
         <div className="min-h-0 flex-1 overflow-y-auto p-2">
           {!lib.loaded && <p className="ed-hint p-1">Loading…</p>}
           {lib.loaded && shaders.length === 0 && <p className="ed-hint p-1">No shaders yet.</p>}
-          <ListRows label="Shaders">
-            {shaders.map((s) => (
-              <li key={s.id}>
-                {renaming && s.id === selected ? (
+          <Tree label="Shaders">
+            {shaders.map((s) =>
+              renaming && s.id === selected ? (
+                <li key={s.id}>
                   <RenameInput initial={s.id} label="Shader id" onRename={rename} onClose={() => setRenaming(false)} />
-                ) : (
-                  <ListRow selected={s.id === selected} thumb={<Sparkles className="text-muted-foreground" />} name={shaderLabel(s)} sub={s.id} onClick={() => pick(s.id)} />
-                )}
-              </li>
-            ))}
-          </ListRows>
+                </li>
+              ) : (
+                <TreeItem key={s.id} flat depth={0} selected={s.id === selected} icon={<Sparkles className="h-3.5 w-3.5 shrink-0 text-violet-400" />} name={shaderLabel(s)} sub={s.id} onClick={() => pick(s.id)} />
+              ),
+            )}
+          </Tree>
         </div>
       </div>
       <div className="min-h-0 min-w-0 flex-1">

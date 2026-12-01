@@ -7,7 +7,7 @@ import { CharacterEditor } from './characters/CharacterEditor'
 import { NewCharacterWizard } from './characters/NewCharacterWizard'
 import { CharacterThumb, GroupSection, Tile, TileGroups } from './browse'
 import type { DatabaseData } from './useDatabaseData'
-import { ListRow, ListRows } from './parts'
+import { Tree, TreeItem } from '../ui/tree'
 import type { TableProps } from './shared'
 
 export function CharactersBrowser({ data, query, selected, onSelect, mode }: TableProps) {
@@ -31,31 +31,29 @@ export function CharactersBrowser({ data, query, selected, onSelect, mode }: Tab
     )
   }
   return (
-    <div className="flex flex-col gap-3">
+    <Tree label="Sprites">
       {groups.map((g) => (
         <GroupSection key={g.folder} groupKey={`characters.${g.folder}`} title={g.folder} count={g.items.length} forceOpen={q !== ''}>
-          <ListRows>
-            {g.items.map((c) => (
-              <li key={c.id}>
-                <ListRow
-                  selected={selected === c.id}
-                  thumb={<CharacterThumb def={c.def} images={images} sizes={sizes} size={32} />}
-                  name={c.def.name || c.id}
-                  sub={c.id}
-                  trailing={
-                    <>
-                      <span className="ed-mono text-ed-label text-muted-foreground" title="Places that use this sprite">{used[c.id] ?? 0}</span>
-                      {problem(c.id)}
-                    </>
-                  }
-                  onClick={() => onSelect(c.id)}
-                />
-              </li>
-            ))}
-          </ListRows>
+          {g.items.map((c) => (
+            <TreeItem
+              key={c.id}
+              depth={1}
+              selected={selected === c.id}
+              icon={<CharacterThumb def={c.def} images={images} sizes={sizes} size={32} />}
+              name={c.def.name || c.id}
+              sub={c.id}
+              trailing={
+                <>
+                  <span className="ed-mono text-ed-label text-muted-foreground" title="Places that use this sprite">{used[c.id] ?? 0}</span>
+                  {problem(c.id)}
+                </>
+              }
+              onClick={() => onSelect(c.id)}
+            />
+          ))}
         </GroupSection>
       ))}
-    </div>
+    </Tree>
   )
 }
 

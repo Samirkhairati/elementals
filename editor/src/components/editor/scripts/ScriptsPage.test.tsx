@@ -96,6 +96,8 @@ describe('ScriptsPage', () => {
     await setup()
     const list = screen.getByRole('region', { name: 'Plugin scripts' })
     expect(within(list).getByText('Ambience')).toBeInTheDocument()
+    expect(within(list).queryByRole('button', { name: /daycycle/ })).toBeNull() // closed like the project's folders
+    fireEvent.click(within(list).getByRole('button', { name: /Ambience/ }))
     fireEvent.click(within(list).getByRole('button', { name: /daycycle/ }))
     const view = await screen.findByTestId('plugin-script-view')
     expect(view).toHaveTextContent('read-only')

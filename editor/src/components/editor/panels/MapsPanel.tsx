@@ -1,8 +1,5 @@
 import React, { useState } from 'react'
 import {
-  Folder as FolderIcon,
-  ChevronRight,
-  ChevronDown,
   Map as MapIcon,
   Plus,
   FolderPlus,
@@ -16,6 +13,7 @@ import { MapData } from '@/types/editor'
 import { newMapScene } from '@/lib/sceneDocument'
 import { getSceneLibrary, loadSceneLibrary, saveSceneFile } from '@/lib/sceneLibrary'
 import { ScenesSection, type ScenesSectionProps } from './ScenesSection'
+import { TreeChevron, TreeCount, TreeFolderIcon, TreeLeafGap } from '../ui/tree'
 import { useRememberedOpen } from '@/lib/openState'
 
 /** The drop-target key of the `maps` folder row itself (the top of project/maps). */
@@ -170,7 +168,7 @@ export function MapsPanel({
               <ContextMenu>
                 <ContextMenuTrigger>
                   <div
-                    className="ed-row"
+                    className="ed-row gap-1.5"
                     data-drop={isFolderDropTarget ? 'true' : undefined}
                     onDragOver={(e) => {
                       e.preventDefault()
@@ -189,13 +187,10 @@ export function MapsPanel({
                       toggleMapFolder(folder)
                     }}
                   >
-                    {isExpanded ? (
-                      <ChevronDown className="text-muted-foreground" />
-                    ) : (
-                      <ChevronRight className="text-muted-foreground" />
-                    )}
-                    <FolderIcon className="text-primary" />
-                    <span className="ed-row-label" title={folderName}>{folderName}</span>
+                    <TreeChevron open={isExpanded} />
+                    <TreeFolderIcon open={isExpanded} />
+                    <span className="ed-row-label flex-initial" title={folderName}>{folderName}</span>
+                    <TreeCount count={subFolders.length + subMaps.length} />
                   </div>
                 </ContextMenuTrigger>
                 <ContextMenuContent>
@@ -277,7 +272,7 @@ export function MapsPanel({
                   onClick={() => onSelectMap(m)}
                   onDoubleClick={() => keepMap?.(m)}
                   data-testid={`map-row-${m.fileName}`}
-                  className="ed-row"
+                  className="ed-row gap-1.5"
                   data-selected={isSelected ? 'true' : undefined}
                 >
                   {/* Horizontal drag indicator line */}
@@ -289,7 +284,8 @@ export function MapsPanel({
                     />
                   )}
 
-                  <MapIcon className="opacity-80" />
+                  <TreeLeafGap />
+                  <MapIcon className="text-emerald-400" />
                   <span className="ed-row-label" title={m.name}>{m.name}</span>
                 </div>
               </ContextMenuTrigger>
@@ -369,7 +365,7 @@ export function MapsPanel({
       <ContextMenu>
         <ContextMenuTrigger>
           <div
-            className="ed-row"
+            className="ed-row gap-1.5"
             data-drop={dragOverFolder === ROOT_DROP ? 'true' : undefined}
             data-testid="maps-folder-row"
             title="project/maps: the levels the game loads"
@@ -388,10 +384,10 @@ export function MapsPanel({
             }}
             onClick={() => setMapsOpen(!mapsOpen)}
           >
-            {mapsOpen ? <ChevronDown className="text-muted-foreground" /> : <ChevronRight className="text-muted-foreground" />}
-            <FolderIcon className="text-primary" />
-            <span className="ed-row-label">maps</span>
-            <span className="ed-badge" title="Maps in the project">{mapCount}</span>
+            <TreeChevron open={mapsOpen} />
+            <TreeFolderIcon open={mapsOpen} />
+            <span className="ed-row-label flex-initial">maps</span>
+            <TreeCount count={mapCount} title="Maps in the project" />
           </div>
         </ContextMenuTrigger>
         <RootContextMenuContent onOpenCreateMap={() => openCreateMap(null)} onOpenCreateFolder={() => openCreateFolder(null)} />
