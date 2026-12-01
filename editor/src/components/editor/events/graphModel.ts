@@ -3,7 +3,7 @@
 // (shared/engine/graph.ts). No React in here, and every function returns new data.
 
 import type { EventGraph, FieldDef, GraphFrame, GraphNode, PinType } from '../../../../../shared/engine/types'
-import { getCommandDef, isFieldVisible } from '../../../../../shared/engine/commands'
+import { getCommandDef, isFieldVisible, summarizeCommand } from '../../../../../shared/engine/commands'
 import { canBindField, isPinSource, paramAt, pinSource, setParamAt } from '../../../../../shared/engine/paramSources'
 import { fieldOfParam, type FunctionParam } from '../../../../../shared/engine/common'
 import {
@@ -28,6 +28,7 @@ import {
 } from '../../../../../shared/engine/graph'
 import { newId, type IdFn } from '../../../../../shared/engine/ids'
 import { isRecord } from '../../../../../shared/engine/util'
+import { numberRepeats } from '@/lib/listNames'
 
 /** Horizontal / vertical distance between nodes placed automatically. */
 export const NODE_STEP_X = 260
@@ -340,16 +341,34 @@ export function pinLabel(graph: Pick<EventGraph, 'nodes'>, source: { $pin: strin
   const label = node.type === GRAPH_START ? 'On Called' : (getCommandDef(node.type)?.label ?? node.type)
   const pins = outputPinsOfNode(node, functionParams)
   const pin = source.out ? pins.find((p) => p.id === source.out) : pins[0]
-  return pins.length > 1 || node.type === GRAPH_START ? `${label} · ${pin?.label ?? source.out}` : label
+  const named = pins.length > 1 || node.type === GRAPH_START ? `${label} · ${pin?.label ?? source.out}` : label
+  // What the node holds tells two of a kind apart: "Number 5", "Math • + 2", "Format Text "Hi {name}"".
+  const detail = node.type === GRAPH_START ? '' : nodeDetail(node)
+  return detail ? `${named} ${detail}` : named
 }
 
-/** Every output a param could be wired to in this graph (the form's "A wire" list): node, pin, label. */
+const DETAIL_MAX = 32
+
+/** A node's summary when it says more than its label (shortened). */
+function nodeDetail(node: GraphNode): string {
+  const def = getCommandDef(node.type)
+  if (!def) return ''
+  const text = summarizeCommand({ id: node.id, type: node.type, params: node.params } as never).trim()
+  if (!text || text === def.label) return ''
+  return text.length > DETAIL_MAX ? `${text.slice(0, DETAIL_MAX - 1)}…` : text
+}
+
+/**
+ * Every output a param could be wired to in this graph (the form's "A wire" list): node, pin, label. Labels name the node and
+ * what it holds; two that still read the same are numbered in graph order ("Number 5", "Number 5 #2").
+ */
 export function wireableOutputs(graph: Pick<EventGraph, 'nodes'>, except: string, functionParams?: readonly FunctionParam[]): Array<{ node: string; out: string; label: string; type: PinType }> {
-  return graph.nodes.flatMap((n) =>
+  const outs = graph.nodes.flatMap((n) =>
     n.id === except
       ? []
       : outputPinsOfNode(n, functionParams).map((p, i) => ({ node: n.id, out: i === 0 ? '' : p.id, label: pinLabel(graph, { $pin: n.id, out: i === 0 ? undefined : p.id }, functionParams), type: p.type })),
   )
+  return numberRepeats(outs, (o) => o.label, (o, label) => ({ ...o, label }))
 }
 
 /** Removes one wire by its canvas id: a flow wire (`from:port`) or a data wire (`d:<to>:<path>`). */

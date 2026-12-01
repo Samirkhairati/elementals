@@ -38,8 +38,11 @@ export interface EventEnv {
   /** Signal names known on the active map (built-in, sent and heard); without it the pickers offer the built-in ones. */
   signals?: string[]
   /** Entities of the active map (the owner included; pickers leave it out). */
-  /** The map's entities; `components` = the kinds of components each has (a target picker may want only Cameras). */
-  entities: { id: string; name: string; components?: readonly string[] }[]
+  /**
+   * The map's entities; `components` = the kinds of components each has (a target picker may want only Cameras); `at` = its
+   * tile ("(12, 5)"), which tells two of the same name apart in the pickers.
+   */
+  entities: { id: string; name: string; components?: readonly string[]; at?: string }[]
   /** The component kinds of the player (from Game Settings › Player scene); undefined = not known, the player is always offered. */
   playerComponents?: readonly string[]
   /** Variables declared on the nodes of the active map, by entity id (Node scope). */
@@ -104,6 +107,21 @@ export function useEventEnv(): EventEnv {
   const env = useContext(EventEnvContext)
   if (!env) throw new Error('useEventEnv must be used inside an EventEnvProvider')
   return env
+}
+
+/** The tile of an anchor (bottom-centre of its tile, map pixels) as "(col, row)". */
+export function tileText(x: number, y: number): string {
+  return `(${Math.floor(x / 32)}, ${Math.ceil(y / 32) - 1})`
+}
+
+/**
+ * A node's name in a plain list: its name, with its tile when another node of the list has the same name (two "Sign"s);
+ * nameless ones show their id.
+ */
+export function entityLabel(e: { id: string; name: string; at?: string }, all: readonly { id: string; name: string }[]): string {
+  const name = e.name || e.id
+  const twin = all.some((o) => o.id !== e.id && (o.name || o.id) === name)
+  return twin ? `${name} ${e.at ?? `· ${e.id}`}` : name
 }
 
 /** Map id = file name without its extension (what `warp.map` stores). */
@@ -198,7 +216,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
         spriteAssets: c.spriteAssets,
       },
       sprites: c.spriteList.map((s) => ({ id: s.id, name: s.meta.name || s.id, kind: s.meta.kind })),
-      entities: c.entities.map((e) => ({ id: e.id, name: e.name, components: Object.keys(e.components) })),
+      entities: c.entities.map((e) => ({ id: e.id, name: e.name, components: Object.keys(e.components), at: tileText(e.x, e.y) })),
       ...(playerComponents ? { playerComponents } : {}),
       signalAreas: c.entities.flatMap((e) => signalAreasOf(e.components).map((a) => ({ ...a, entityId: e.id }))),
       signals: [...new Set([...knownSignals(c.entities), ...scriptSignalNames])],

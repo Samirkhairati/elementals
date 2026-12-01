@@ -254,7 +254,7 @@ function MapToolbar() {
           <button
             ref={gridToggle}
             type="button"
-            className="-ml-1 inline-flex items-center justify-center h-7 w-3.5 rounded text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:h-3 [&_svg]:w-3"
+            className="inline-flex h-7 w-4 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground [&_svg]:h-3 [&_svg]:w-3"
             title="Picture grid size and offset"
             aria-label="Grid snapping settings"
             aria-haspopup="dialog"

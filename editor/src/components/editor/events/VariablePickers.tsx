@@ -6,7 +6,7 @@ import { Plus } from 'lucide-react'
 import { Select } from '../ui/fields'
 import { DraftNumber, DraftText } from './primitives'
 import { PickerField, StagePicker, StageValuePicker, SwitchPicker, VariablePicker, type PickerItem } from './pickers'
-import { useEventEnv } from './eventEnv'
+import { entityLabel, useEventEnv } from './eventEnv'
 import {
   VAR_SCOPES,
   VAR_SCOPE_LABELS,
@@ -94,7 +94,7 @@ export function VarRefPicker({ value, onChange, label = 'Variable' }: { value: V
         <Select
           aria-label={`${label} node`}
           value={ref.node ?? SELF}
-          options={[{ value: SELF, label: 'Self' }, ...(ref.node && !others.some((e) => e.id === ref.node) ? [{ value: ref.node, label: `${ref.node} (missing)` }] : []), ...others.map((e) => ({ value: e.id, label: e.name }))]}
+          options={[{ value: SELF, label: 'Self' }, ...(ref.node && !others.some((e) => e.id === ref.node) ? [{ value: ref.node, label: `${ref.node} (missing)` }] : []), ...others.map((e) => ({ value: e.id, label: entityLabel(e, env.entities) }))]}
           onChange={(v) => onChange({ scope: 'node', type: ref.type, name: ref.name, ...(v === SELF ? {} : { node: v }) })}
           className="min-w-[4.5rem] flex-1"
         />
@@ -142,7 +142,7 @@ export function VarValueInput({ varRef, value, onChange, label = 'Value' }: { va
         <Select
           aria-label={label}
           value={typeof v === 'string' ? v : ''}
-          options={[{ value: '', label: '(none)' }, ...env.entities.map((e) => ({ value: e.id, label: e.name }))]}
+          options={[{ value: '', label: '(none)' }, ...env.entities.map((e) => ({ value: e.id, label: entityLabel(e, env.entities) }))]}
           onChange={onChange}
           className="min-w-[7rem] flex-1"
         />

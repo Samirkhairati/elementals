@@ -283,4 +283,15 @@ describe('data wires (phase 5 B4)', () => {
     const fn = graphOf(node('start', 'start'), say('s'))
     expect(pinLabel(fn, { $pin: 'start', out: 'amount' }, [{ name: 'amount', type: 'number' }])).toBe('On Called · amount')
   })
+
+  it('outputs of the same kind are told apart by what they hold, then numbered', () => {
+    const g = graphOf(
+      node('n1', 'numberValue', {}, 0, 0, { value: 5 }),
+      node('n2', 'numberValue', {}, 0, 0, { value: 7 }),
+      node('n3', 'numberValue', {}, 0, 0, { value: 5 }),
+      node('t', 'formatText', {}, 0, 0, { template: 'Hi {name}' }),
+      say('s'),
+    )
+    expect(wireableOutputs(g, 's').map((o) => o.label)).toEqual(['Number 5', 'Number 7', 'Number 5 #2', 'Format Text "Hi {name}"'])
+  })
 })

@@ -7,7 +7,8 @@ import type { CommandTarget, Facing } from '../../../../../shared/engine/types'
 import { previewFrame } from '../../../../../shared/engine/sprites'
 import { BUILT_IN_SIGNALS, SIGNAL_FROM_ANY, SIGNAL_FROM_SELF, cleanSignalName } from '../../../../../shared/engine/signals'
 import { cn } from '@/lib/utils'
-import { useEventEnv } from './eventEnv'
+import { entityLabel, useEventEnv } from './eventEnv'
+import { numberRepeats } from '@/lib/listNames'
 import { Select } from '../ui/fields'
 import { DraftText, Popover, inputClass } from './primitives'
 import type { EventEnv } from './eventEnv'
@@ -679,7 +680,7 @@ export function TargetPicker({ value, onChange, id, withComponent }: { value: Co
       ...(withComponent ? [] : [{ id: 'other', label: 'Other (who started it)', description: 'Whoever caused this run: the one who stepped in, bumped into it, came near or sent the signal. The player when nobody else did.', group: 'special' }]),
       ...env.entities
         .filter((e) => e.id !== env.entityId && has(e))
-        .map((e) => ({ id: `entity:${e.id}`, label: e.name || e.id, sub: 'on this map', group: 'entities' })),
+        .map((e) => ({ id: `entity:${e.id}`, label: e.name || e.id, sub: e.at ?? 'on this map', group: 'entities' })),
     ],
     [env.entities, env.entityId, has, selfHas, playerHas, withComponent],
   )
@@ -689,7 +690,7 @@ export function TargetPicker({ value, onChange, id, withComponent }: { value: Co
   // A node chosen before it lost the component (or This event without one).
   const lacking = !!withComponent && !missing && (encoded === 'player' ? !playerHas : (encoded === 'self' || encoded.startsWith('entity:')) && !!target && !has(target))
   const display =
-    encoded === 'self' ? 'This event' : encoded === 'player' ? 'Player' : encoded === 'other' ? 'Other (who started it)' : missing ? `Missing: ${encoded.slice(7)}` : env.entities.find((e) => `entity:${e.id}` === encoded)?.name || encoded.slice(7)
+    encoded === 'self' ? 'This event' : encoded === 'player' ? 'Player' : encoded === 'other' ? 'Other (who started it)' : missing ? `Missing: ${encoded.slice(7)}` : target ? entityLabel(target, env.entities) : encoded.slice(7)
   return (
     <PickerField
       id={id}
@@ -796,7 +797,8 @@ export function SignalSenderPicker({ value, onChange, id }: { value: string; onC
   const areas = useMemo(
     () =>
       (env.signalAreas ?? []).map((a) => {
-        const owner = a.entityId === env.entityId ? 'This entity' : env.entities.find((e) => e.id === a.entityId)?.name || a.entityId
+        const node = env.entities.find((e) => e.id === a.entityId)
+        const owner = a.entityId === env.entityId ? 'This entity' : node ? entityLabel(node, env.entities) : a.entityId
         return { id: a.id, label: `${owner} › ${a.name || 'Area'}` }
       }),
     [env.signalAreas, env.entities, env.entityId],
@@ -805,15 +807,16 @@ export function SignalSenderPicker({ value, onChange, id }: { value: string; onC
     () => [
       { id: SIGNAL_FROM_ANY, label: 'Anyone', description: 'Any entity on this map that sends it.', group: 'special' },
       { id: SIGNAL_FROM_SELF, label: 'This entity', description: 'Only when this entity sends it (its own Area, its own Emit Signal).', group: 'special' },
-      ...env.entities.filter((e) => e.id !== env.entityId).map((e) => ({ id: e.id, label: e.name || e.id, sub: 'on this map', group: 'entities' })),
-      ...areas.map((a) => ({ id: a.id, label: a.label, description: 'Only body_entered / body_exited of this Area.', group: 'areas' })),
+      ...env.entities.filter((e) => e.id !== env.entityId).map((e) => ({ id: e.id, label: e.name || e.id, sub: e.at ?? 'on this map', group: 'entities' })),
+      ...numberRepeats(areas, (a) => a.label, (a, label) => ({ ...a, label })).map((a) => ({ id: a.id, label: a.label, description: 'Only body_entered / body_exited of this Area.', group: 'areas' })),
     ],
     [env.entities, env.entityId, areas],
   )
   const area = areas.find((a) => a.id === value)
+  const sender = env.entities.find((e) => e.id === value)
   const missing = value !== SIGNAL_FROM_ANY && value !== SIGNAL_FROM_SELF && !env.entities.some((e) => e.id === value) && !area
   const display =
-    value === SIGNAL_FROM_ANY ? 'Anyone' : value === SIGNAL_FROM_SELF ? 'This entity' : missing ? `Missing: ${value}` : (area?.label ?? (env.entities.find((e) => e.id === value)?.name || value))
+    value === SIGNAL_FROM_ANY ? 'Anyone' : value === SIGNAL_FROM_SELF ? 'This entity' : missing ? `Missing: ${value}` : (area?.label ?? (sender ? entityLabel(sender, env.entities) : value))
   return (
     <PickerField
       id={id}
@@ -843,7 +846,11 @@ export function AreaPicker({ value, onChange, id }: { value: string; onChange: (
   const missing = value !== '' && !areas.some((a) => a.id === value)
   const options = [
     { value: '', label: env.hasArea === false ? 'Any of its Areas (it has none yet)' : 'Any of its Areas' },
-    ...areas.map((a) => ({ value: a.id, label: a.name || 'Area' })),
+    ...numberRepeats(
+      areas.map((a) => ({ value: a.id, label: a.name || 'Area' })),
+      (o) => o.label,
+      (o, label) => ({ ...o, label }),
+    ),
     ...(missing ? [{ value, label: 'Missing Area' }] : []),
   ]
   return <Select id={id} value={value} options={options} onChange={onChange} />
