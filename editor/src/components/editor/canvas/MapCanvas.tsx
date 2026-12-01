@@ -29,6 +29,8 @@ import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaSightHandles } from './konva/KonvaSightHandles'
 import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
 import { KonvaBodyAnchor } from './konva/KonvaBodyAnchor'
+import { KonvaPluginNodes } from './konva/KonvaPluginNodes'
+import { usePluginProject } from '@/plugins/pluginProject'
 import { ANCHOR_COLORS } from './konva/entityDraw'
 import { collisionTargetOf } from '@/lib/areaView'
 import { resizedComponent, type ColliderPatch } from '@/lib/entityVisuals'
@@ -303,6 +305,7 @@ export function MapCanvas({
   }, [])
 
   const activeLayer = useMemo(() => index.byId.get(activeLayerId ?? '')?.node ?? null, [index, activeLayerId])
+  const plugins = usePluginProject()
   // A sprite of a placed prefab drags its whole prefab (what it holds moves along).
   const movePrefabNode = useCallback((id: string, x: number, y: number) => moveEntity?.(id, x, y, true), [moveEntity])
   // The StaticBody, or the entity's Area, the collision tools work on.
@@ -513,6 +516,17 @@ export function MapCanvas({
                 spriteAssets={spriteAssets}
                 view={view}
                 onOpenEvent={openEventEditor}
+              />
+
+              {/* A plugin's node types (Fireflies...): their boxes; a click picks one, Move drags the picked one */}
+              <KonvaPluginNodes
+                index={index}
+                enabledPlugins={plugins.loaded ? plugins.project.enabled : undefined}
+                activeId={activeLayerId}
+                select={activateLayer || (() => {})}
+                moveNode={moveEntity || (() => {})}
+                snapToGrid={snapToGrid}
+                placing={placingAnything}
               />
 
               {/* The anchor of the active plain Node: drag it to move the Node (Alt: the anchor only) */}

@@ -28,6 +28,8 @@ import { ScriptComponent } from "./components/ScriptComponent";
 import { CameraComponent } from "./components/CameraComponent";
 import { isOffGrid } from "@shared/engine/placement.ts";
 import { expanderOfPluginComponent, isPluginComponentKind } from "./pluginComponents";
+import { expanderOfPluginController } from "./pluginControllers";
+import { controllerValues } from "@shared/plugins/controllers.ts";
 
 export interface ExpandContext {
   sprites: SpriteRegistry;
@@ -39,8 +41,12 @@ export function defaultExpandContext(): ExpandContext {
 }
 
 
-/** Runtime components for the Movement component (by controller). `facing` is the Sprite's initial facing. */
-export function expandMovement(props: MovementProps, facing: SpriteProps["facing"]): unknown[] {
+/**
+ * Runtime components for the Movement component (by controller). `facing` is the Sprite's initial facing. A plugin's
+ * controller (`ambience.skittish`) gets the grid movement and what its plugin's `controllers` hook makes; while that plugin
+ * is off (no hook) the entity stands still and `ctx.warn` says so.
+ */
+export function expandMovement(props: MovementProps, facing: SpriteProps["facing"], entity?: EngineEntity, ctx?: ExpandContext): unknown[] {
   const grid = new GridMovementComponent({ speed: props.speed, direction: facing, duringEvents: props.controller !== "player" && props.duringEvents === true });
   switch (props.controller) {
     case "player":
@@ -64,8 +70,18 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
         new PlatformComponent(props.opensTiles !== false),
         ...(props.platformAuto !== false ? [new AIPatrolComponent({ path: props.path, mode: props.pathMode, wait: props.pathWait, speed: props.speed })] : []),
       ];
-    default:
+    case "none":
       return [grid];
+    default: {
+      const expander = expanderOfPluginController(props.controller);
+      if (!expander) {
+        ctx?.warn(`[Movement] no running plugin has the controller "${props.controller}"; the entity stands still`);
+        return [grid];
+      }
+      const values = controllerValues(props.controller, props.controllerProps);
+      const made = expander(values, props, entity ?? { id: "", name: "", x: 0, y: 0, components: {} });
+      return [grid, ...(Array.isArray(made) ? made : [])];
+    }
   }
 }
 
@@ -133,7 +149,7 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
   }
 
   if (components.Movement !== undefined) {
-    out.push(...expandMovement(normalizeProps("Movement", components.Movement), spriteProps?.facing ?? "down"));
+    out.push(...expandMovement(normalizeProps("Movement", components.Movement), spriteProps?.facing ?? "down", entity, ctx));
   }
 
   if (components.Sight !== undefined) {

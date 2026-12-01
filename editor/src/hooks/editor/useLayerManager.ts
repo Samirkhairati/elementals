@@ -41,6 +41,7 @@ import { NO_SELECTION, pruneSelection, selectNode, type SelectMode } from '@/lib
 import { collisionLayerLike, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
 import { getCanvasViewRect } from '@/lib/look/lookView'
 import { pluginLayerType } from '../../../../shared/plugins/layers'
+import { pluginNodeType } from '../../../../shared/plugins/pluginNodes'
 import { moveTileGroup, nextTileGroupName } from '../../../../shared/collisionLayers'
 import type { CollisionShape } from '../../../../shared/collisionShapes'
 import { useImageItems } from './useImageItems'
@@ -174,10 +175,15 @@ export function useLayerManager(tree: SceneTreeApi) {
           const parentPath = parentPathFor(prev, type, anchor, kind)
           const id = newId()
           const parent = parentPath[parentPath.length - 1]
-          const name = type === 'pluginLayer' ? (pluginLayerType(kind ?? '')?.label ?? 'Layer') : newNodeName(siblingNames(prev, parent?.id ?? null), type)
+          const name =
+            type === 'pluginLayer'
+              ? (pluginLayerType(kind ?? '')?.label ?? 'Layer')
+              : type === 'pluginNode'
+                ? newNodeName(siblingNames(prev, parent?.id ?? null), type, pluginNodeType(kind ?? '')?.label)
+                : newNodeName(siblingNames(prev, parent?.id ?? null), type)
           let made0 = makeNode(type, id, name, parent?.type, kind)
           // A new Node gets an anchor: its parent's, else the middle of the map view (on a tile anchor), so it is on screen.
-          if (made0.type === 'group') made0 = { ...made0, ...newNodeAnchor(parent) }
+          if (made0.type === 'group' || made0.type === 'pluginNode') made0 = { ...made0, ...newNodeAnchor(parent) }
           const result = addNode(prev, made0, anchor)
           if (!result.node) return prev
           made = result.node.id

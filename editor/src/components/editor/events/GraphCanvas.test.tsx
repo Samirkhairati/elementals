@@ -316,3 +316,53 @@ describe('GraphCanvas', () => {
     })
   })
 })
+
+describe('GraphCanvas: data wires and the debugger (phase 5)', () => {
+  const dataGraph = (): EventGraph => ({
+    nodes: [
+      { id: 'start', type: 'start', params: {}, out: { next: 's' }, x: 0, y: 0 },
+      { id: 'm', type: 'math', params: { op: 'add', a: 1, b: 2 }, out: {}, x: 0, y: 200 },
+      { id: 's', type: 'showText', params: { speaker: '', text: { $pin: 'm' } }, out: {}, x: 300, y: 0 },
+    ],
+    frames: [],
+  })
+  const renderCanvas = (props: Partial<React.ComponentProps<typeof GraphCanvas>> = {}) =>
+    render(
+      <div style={{ width: 900, height: 600 }}>
+        <GraphCanvas graph={dataGraph()} selectedId={null} onSelect={() => {}} onChange={() => {}} issues={new Map()} summaryContext={summaryContext} {...props} />
+      </div>,
+    )
+
+  it('a data node is a small card with its value outputs; a wired param shows its input pin', () => {
+    renderCanvas()
+    const math = screen.getByTestId('node-m')
+    expect(math).toHaveAttribute('data-data-node')
+    expect(math.querySelector('[data-pin-out="value"]')).toBeTruthy()
+    expect(math.querySelector('[data-pin-in="a"]')).toBeTruthy()
+    const say = screen.getByTestId('node-s')
+    expect(say.querySelector('[data-pin-in="text"]')).toBeTruthy()
+    // Not wired and not selected: no handle for the speaker.
+    expect(say.querySelector('[data-pin-in="speaker"]')).toBeNull()
+  })
+
+  it('On Called shows a pin per function parameter', () => {
+    renderCanvas({ functionParams: [{ name: 'amount', type: 'number' }] })
+    expect(document.querySelector('[data-node-type="start"] [data-pin-out="amount"]')).toBeTruthy()
+  })
+
+  it('F9 toggles a breakpoint on the selection; the debugger state and the breakpoint show on the nodes', () => {
+    const onToggle = vi.fn()
+    renderCanvas({ onToggleBreakpoint: onToggle, breakpoints: new Set(['s']), debug: { running: new Set(['s']), recent: new Set(), paused: null } })
+    const say = screen.getByTestId('node-s')
+    expect(say).toHaveAttribute('data-debug', 'running')
+    expect(say.querySelector('[data-breakpoint]')).toBeTruthy()
+    fireEvent.click(say)
+    fireEvent.keyDown(screen.getByTestId('graph-canvas'), { key: 'F9' })
+    expect(onToggle).toHaveBeenCalledWith(['s'])
+  })
+
+  it('a held node is marked paused', () => {
+    renderCanvas({ debug: { running: new Set(['s']), recent: new Set(), paused: 's' } })
+    expect(screen.getByTestId('node-s')).toHaveAttribute('data-debug', 'paused')
+  })
+})

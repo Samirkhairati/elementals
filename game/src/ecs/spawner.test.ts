@@ -16,6 +16,8 @@ import { AIWanderComponent } from './components/AIWanderComponent';
 import { PlayerControlComponent } from './components/PlayerControlComponent';
 import { GridMovementComponent } from './components/GridMovementComponent';
 import { GAME_CONSTANTS } from '@/constants/game';
+import { INSTALLED_PLUGINS } from '@shared/plugins/installed.ts';
+import { registerPluginController, unregisterPluginController, type PluginControllerExpander } from './pluginControllers';
 
 let warn: ReturnType<typeof vi.spyOn>;
 const sprites = testSprites();
@@ -199,6 +201,15 @@ describe('real map files', () => {
   // The real maps use the real characters (public/data/characters.json), not the handful in the test fixture.
   const realSprites = new SpriteRegistry();
   realSprites.load(JSON.parse(readFileSync(new URL('../../public/data/characters.json', import.meta.url), 'utf8')));
+
+  // The controllers of the plugins the game ships switched on (public/data/plugins.json), as the running plugins would register
+  // them (stand-ins: what they make is the plugins' own tests' business).
+  const bundle = JSON.parse(readFileSync(new URL('../../public/data/plugins.json', import.meta.url), 'utf8')) as { plugins?: { id: string }[] };
+  const enabled = new Set((bundle.plugins ?? []).map((p) => p.id));
+  const standIn: PluginControllerExpander = () => [];
+  const controllers = INSTALLED_PLUGINS.filter((m) => enabled.has(m.id)).flatMap((m) => (m.controllers ?? []).map((c) => c.id));
+  beforeEach(() => controllers.forEach((id) => registerPluginController(id, standIn)));
+  afterEach(() => controllers.forEach((id) => unregisterPluginController(id, standIn)));
 
   it.each(files)('%s: entities (if any) hydrate with zero problems', (file) => {
     const data = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));

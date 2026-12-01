@@ -120,6 +120,28 @@ export function checkPlugins(manifests: readonly PluginManifest[]): string[] {
       if (hookIds.has(h.id)) problems.push(`plugin "${m.id}": hook "${h.id}" is defined twice`);
       hookIds.add(h.id);
     }
+    const controllerIds = new Set<string>();
+    for (const c of m.controllers ?? []) {
+      if (!own(c.id)) problems.push(`plugin "${m.id}": controller "${c.id}" must be named "${prefix}<name>"`);
+      if (controllerIds.has(c.id)) problems.push(`plugin "${m.id}": controller "${c.id}" is defined twice`);
+      controllerIds.add(c.id);
+      checkFields(c.props, `controller "${c.id}"`, manifests, problems, true);
+    }
+    const nodeKinds = new Set<string>();
+    for (const t of m.nodeTypes ?? []) {
+      if (!own(t.kind)) problems.push(`plugin "${m.id}": node type "${t.kind}" must be named "${prefix}<name>"`);
+      if (nodeKinds.has(t.kind)) problems.push(`plugin "${m.id}": node type "${t.kind}" is defined twice`);
+      nodeKinds.add(t.kind);
+      if (!(t.size.width > 0 && t.size.height > 0)) problems.push(`node type "${t.kind}": its size must be at least one tile`);
+      checkFields(t.props, `node type "${t.kind}"`, manifests, problems, true);
+    }
+    const autoloadNames = new Set<string>();
+    for (const a of m.autoloads ?? []) {
+      if (!own(a.name)) problems.push(`plugin "${m.id}": autoload "${a.name}" must be named "${prefix}<name>"`);
+      if (autoloadNames.has(a.name)) problems.push(`plugin "${m.id}": autoload "${a.name}" is defined twice`);
+      autoloadNames.add(a.name);
+      if (!a.script || a.script.includes(':')) problems.push(`plugin "${m.id}": autoload "${a.name}" must name one of its own scripts`);
+    }
     for (const s of m.settings ?? []) {
       if (s.kind === 'pick' && s.hook && !(m.hooks ?? []).some((h) => h.id === s.hook)) problems.push(`plugin "${m.id}": setting "${s.key}" picks scripts with hook "${s.hook}", which it does not declare`);
     }

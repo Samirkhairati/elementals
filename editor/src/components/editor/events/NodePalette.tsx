@@ -25,17 +25,18 @@ export interface PaletteEntry {
  * Everything the palette can add, in display order (categories as in the catalog, then flow helpers). Commands of a
  * plugin are offered only while it is in `enabledPlugins` (all of them when that is not given).
  */
-export function paletteEntries(enabledPlugins?: readonly string[], eventNodes = true): PaletteEntry[] {
+export function paletteEntries(enabledPlugins?: readonly string[], eventNodes = true, dataOnly = false): PaletteEntry[] {
   const out: PaletteEntry[] = []
   for (const cat of COMMAND_CATEGORIES) {
     for (const d of Object.values(COMMAND_CATALOG)) {
       if (d.category !== cat.id || TREE_ONLY_TYPES.includes(d.type) || d.hidden) continue
+      if (dataOnly && !d.data) continue
       if (d.entry && !eventNodes) continue
       if (d.plugin && enabledPlugins && !enabledPlugins.includes(d.plugin)) continue
       out.push({ type: d.type, label: d.label, description: d.description, icon: d.icon, category: d.category, group: cat.label, planned: d.status === 'planned' })
     }
   }
-  for (const s of STRUCTURAL_PALETTE) out.push({ type: s.type, label: s.label, description: s.description, group: 'Flow', planned: false })
+  if (!dataOnly) for (const s of STRUCTURAL_PALETTE) out.push({ type: s.type, label: s.label, description: s.description, group: 'Flow', planned: false })
   return out
 }
 
@@ -54,13 +55,15 @@ export interface NodePaletteProps {
   title?: string
   /** Offer the event nodes ("When ..."): not in a common event, nor when the new node is wired after another one. */
   eventNodes?: boolean
+  /** Only the data nodes (a value wire dropped from a param). */
+  dataOnly?: boolean
 }
 
-export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', eventNodes = true }: NodePaletteProps) {
+export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', eventNodes = true, dataOnly = false }: NodePaletteProps) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const { project } = usePluginProject()
-  const entries = useMemo(() => paletteEntries(project.enabled, eventNodes), [project.enabled, eventNodes])
+  const entries = useMemo(() => paletteEntries(project.enabled, eventNodes, dataOnly), [project.enabled, eventNodes, dataOnly])
   const q = query.trim().toLowerCase()
   const shown = useMemo(() => (q ? entries.filter((e) => matches(e, q)) : entries), [entries, q])
   const inputRef = useRef<HTMLInputElement>(null)

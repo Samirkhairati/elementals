@@ -25,6 +25,7 @@ import { cleanTriggerAreas } from './triggerAreas.ts';
 import { CAMERA_LAG_MAX, CAMERA_OFFSET_MAX, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, DEFAULT_CAMERA } from './camera.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
+import { isPluginController } from '../plugins/controllers.ts';
 
 export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera'] as const satisfies readonly ComponentType[];
 
@@ -504,7 +505,14 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
   }
   if (type === 'Collider' || type === 'Area') Object.assign(out, colliderShape(input));
   // A Patrol path is a list of tile points (no schema field: the Movement card edits it).
-  if (type === 'Movement') out.path = cleanPath(input.path);
+  if (type === 'Movement') {
+    out.path = cleanPath(input.path);
+    // A plugin's controller (`ambience.skittish`) is kept as it is, with its own values (its plugin cleans them).
+    if (isPluginController(input.controller)) {
+      out.controller = input.controller;
+      out.controllerProps = isRecord(input.controllerProps) ? cloneJson(input.controllerProps) : {};
+    }
+  }
   // A script's property values are free-form JSON (the script's own definitions clean them, see shared/script).
   if (type === 'Script') out.props = isRecord(input.props) ? cloneJson(input.props) : {};
   // Area nodes made of tiles and shapes (or several of them): where events trigger, see triggerAreas.ts.

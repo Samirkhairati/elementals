@@ -6,7 +6,9 @@
 
 import { useSyncExternalStore } from 'react'
 import { COMMAND_CATALOG } from '../../../shared/engine/commands'
-import { clearScriptConditions, scriptCommandDefs, scriptConditionDefs, setScriptConditions, type ResourceDef, type ScriptMeta } from '../../../shared/script'
+import { clearScriptConditions, moduleMetadata, scriptCommandDefs, scriptConditionDefs, setScriptConditions, type ResourceDef, type ScriptMeta } from '../../../shared/script'
+import { PLUGIN_SCRIPTS } from '../../../shared/plugins/installedScripts'
+import { pluginOfScript, pluginScriptsOf } from '../../../shared/plugins/scripts'
 import { runIpc } from '@/lib/opResult'
 import { setResourceTables } from '@/plugins/pluginProject'
 import { autoloadsAfterRename, autoloadsWithout, renamedAutoload, withAutoload, type AutoloadEntry } from '@/lib/scriptEdit'
@@ -44,11 +46,33 @@ export interface ScriptProjectState {
   syncNote: string | null
 }
 
+// ── scripts the installed plugins ship ──
+
+let pluginInfoCache: Record<string, ScriptInfo> | null = null
+
+/**
+ * What the installed plugins' scripts declare (`<pluginId>:<name>`, shared/plugins/installedScripts.ts), read from their
+ * definitions here (they are compiled in, no child Node needed). Every installed plugin's, on or off: the pickers offer the
+ * enabled plugins' and the validation flags one of an off plugin (`plugin-off`).
+ */
+export function pluginScriptInfo(): Record<string, ScriptInfo> {
+  if (!pluginInfoCache) {
+    pluginInfoCache = {}
+    for (const [id, def] of pluginScriptsOf(PLUGIN_SCRIPTS, Object.keys(PLUGIN_SCRIPTS))) pluginInfoCache[id] = { meta: moduleMetadata({ default: def }), error: null }
+  }
+  return pluginInfoCache
+}
+
+/** The ids of the installed plugins' scripts (of `pluginIds` only, when given). */
+export function pluginScriptIds(pluginIds?: readonly string[]): string[] {
+  return Object.keys(pluginScriptInfo()).filter((id) => !pluginIds || pluginIds.includes(pluginOfScript(id) ?? ''))
+}
+
 let state: ScriptProjectState = {
   loaded: false,
   scripts: [],
   folders: [],
-  info: {},
+  info: pluginScriptInfo(),
   metaLoaded: false,
   metaLoading: false,
   metaError: null,
@@ -86,8 +110,10 @@ export function registerScriptNodes(info: Record<string, ScriptInfo>): void {
   clearScriptConditions()
   for (const [id, entry] of Object.entries(info)) {
     if (!entry.meta) continue
+    // a plugin's script: its nodes are its plugin's (hidden in the palette while it is off, flagged where used)
+    const plugin = pluginOfScript(id)
     for (const d of scriptCommandDefs(id, entry.meta)) {
-      COMMAND_CATALOG[d.type] = d
+      COMMAND_CATALOG[d.type] = plugin ? { ...d, plugin } : d
       registeredCommands.add(d.type)
     }
     setScriptConditions(id, scriptConditionDefs(id, entry.meta))
@@ -110,7 +136,7 @@ export async function refreshScriptMeta(): Promise<void> {
     set({ metaLoading: false, metaLoaded: true, metaError: r.error })
     return
   }
-  const info: Record<string, ScriptInfo> = {}
+  const info: Record<string, ScriptInfo> = { ...pluginScriptInfo() }
   for (const s of r.scripts) info[s.id] = { meta: s.error ? null : ((s.meta as ScriptMeta | undefined) ?? null), error: s.error ?? null }
   registerScriptNodes(info)
   set({ info, metaLoaded: true, metaLoading: false, metaError: null })
@@ -153,9 +179,9 @@ export function useScriptProject(): ScriptProjectState {
   return s
 }
 
-/** The ids of the loaded scripts that are scripts (not only resource files), for the validation. */
+/** The ids of the loaded scripts and of the installed plugins' scripts, for the validation. */
 export function scriptIds(s: ScriptProjectState = state): string[] {
-  return s.scripts.map((x) => x.id)
+  return [...s.scripts.map((x) => x.id), ...pluginScriptIds()]
 }
 
 export function readAutoloads(raw: unknown): AutoloadEntry[] {
@@ -317,7 +343,7 @@ export function metaOf(id: string, s: ScriptProjectState = state): ScriptMeta | 
 /** Tests: a given store state. */
 export function resetScriptProjectForTests(next: Partial<ScriptProjectState> = {}): void {
   loading = null
-  state = { ...state, loaded: true, scripts: [], folders: [], info: {}, metaLoaded: true, metaLoading: false, metaError: null, autoloads: [], packs: cleanPacksFile(null), resourceProblems: [], error: null, syncNote: null, ...next }
+  state = { ...state, loaded: true, scripts: [], folders: [], metaLoaded: true, metaLoading: false, metaError: null, autoloads: [], packs: cleanPacksFile(null), resourceProblems: [], error: null, syncNote: null, ...next, info: { ...pluginScriptInfo(), ...(next.info ?? {}) } }
   registerScriptNodes(state.info)
   for (const l of listeners) l()
 }

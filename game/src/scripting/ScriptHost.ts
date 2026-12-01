@@ -54,8 +54,8 @@ import type { AutoloadEntry } from "./data";
 import { scriptErrors, scriptLogs, type ScriptErrors, type ScriptLogs } from "./errors";
 import { scriptTimings, type ScriptTimings } from "./timings";
 import type { GamePack } from "@shared/script/packs.ts";
-import { NodeRefImpl, easing, varsProxy, type NodeEnv } from "./nodeRef";
-import type { ScriptRegistry } from "./registry";
+import { NodeRefImpl, easing, scriptVarType, varsProxy, type NodeEnv } from "./nodeRef";
+import { withScripts, type ScriptRegistry, type ScriptSource } from "./registry";
 import { ScriptSystem } from "./ScriptSystem";
 
 export interface ScriptHostOptions {
@@ -85,8 +85,20 @@ export interface ScriptHostOptions {
   saves?: SaveService;
   /** `game.random` (default: seeded from Math.random). */
   random?: RandomApi;
-  /** What enabled plugins give scripts (`game.plugin(id)`); without it every plugin answers null. */
-  plugins?: { scriptApi(id: string): object | null };
+  /** What enabled plugins give scripts (`game.plugin(id)`, their records, scripts and autoloads); without it every plugin answers null. */
+  plugins?: PluginsPort;
+}
+
+/** The running plugins as the scripts meet them (the PluginHost). */
+export interface PluginsPort {
+  /** `game.plugin(id)`. */
+  scriptApi(id: string): object | null;
+  /** A running plugin's collection (`<pluginId>.<collectionId>`): `game.resources` reads it like a resource table. */
+  collection?(key: string): readonly ResourceRecord[] | undefined;
+  /** The scripts the running plugins ship (`<pluginId>:<name>`), beside the project's. */
+  scripts?(): ReadonlyMap<string, ScriptDef>;
+  /** The autoloads the running plugins declare; they start after the project's. */
+  autoloads?(): readonly AutoloadEntry[];
 }
 
 /** A script running: on an entity, or (an autoload) on nothing. */
@@ -147,7 +159,7 @@ export class ScriptHost {
 
   private readonly world: World;
   private readonly runtime: EventRuntime;
-  private readonly registry: ScriptRegistry;
+  private readonly registry: ScriptSource;
   private readonly triggers?: Pick<TriggerSystem, "fire" | "sees">;
   private readonly random: RandomApi;
   private readonly terrainAt: (col: number, row: number) => string;
@@ -169,18 +181,20 @@ export class ScriptHost {
   private lockCounter = 0;
   private active = false;
   private readonly saves?: SaveService;
-  private readonly plugins?: { scriptApi(id: string): object | null };
+  private readonly plugins?: PluginsPort;
   /** Saved node-script data of a game being loaded, by node id: handed to the instances its map creates, then dropped. */
   private pendingNodes = new Map<string, unknown>();
 
   constructor(options: ScriptHostOptions) {
     this.world = options.world;
     this.runtime = options.runtime;
-    this.registry = options.registry;
+    this.registry = withScripts(options.registry, new Map(options.plugins?.scripts?.() ?? []));
     this.triggers = options.triggers;
     this.terrainAt = options.terrainAt ?? (() => "");
     this.resources = options.resources ?? new Map();
-    this.autoloadEntries = options.autoloads ?? [];
+    // The plugins' autoloads come after the project's; a name the project already uses is the project's.
+    const own = options.autoloads ?? [];
+    this.autoloadEntries = [...own, ...(options.plugins?.autoloads?.() ?? []).filter((a) => !own.some((o) => o.name === a.name))];
     this.packs = new Map((options.packs ?? []).map((p) => [p.id, p]));
     this.errors = options.errors ?? scriptErrors;
     this.logs = options.logs ?? scriptLogs;
@@ -700,13 +714,14 @@ export class ScriptHost {
         else if (typeof value === "number") {
           if (f.hasStage(name)) return;
           f.setVariable(name, value);
-        } else if (f.hasStage(name)) f.setStage(name, value);
+        } else if (typeof value !== "string") return; // the game keeps no positions or lists
+        else if (f.hasStage(name)) f.setStage(name, value);
         else f.setVar({ scope: "game", type: "text", name }, runtime.mapId, "", value);
       },
     );
     const mapVars = varsProxy(
       (name) => runtime.flags.peekVar("map", runtime.mapId, "", name),
-      (name, value) => void runtime.flags.setVar({ scope: "map", type: typeof value === "boolean" ? "bool" : typeof value === "number" ? "number" : "text", name }, runtime.mapId, "", value),
+      (name, value) => void runtime.flags.setVar({ scope: "map", type: scriptVarType(value), name }, runtime.mapId, "", value),
     );
     const run: GameApi["run"] = async (type, params = {}, options: RunOptions = {}) => {
       if (!getCommandDef(type)) {
@@ -797,7 +812,7 @@ export class ScriptHost {
         const entity = (node as NodeRefImpl | null)?.entity ?? null;
         return entity === null || !world.isAlive(entity) ? null : runtime.ops.stepsToTile(entity, to);
       },
-      resources: (id) => this.resources.get(id) ?? [],
+      resources: (id) => this.resources.get(id) ?? this.plugins?.collection?.(id) ?? [],
       autoload: ((name: string) => this.autoload(name)) as GameApi["autoload"],
       pack: ((id: string) => {
         const p = this.packs.get(String(id));

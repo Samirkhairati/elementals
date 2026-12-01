@@ -8,13 +8,24 @@
 import type { ComparisonOp } from './types.ts';
 import { isRecord } from './util.ts';
 
-export const VAR_TYPES = ['bool', 'number', 'text', 'stage', 'node'] as const;
+export const VAR_TYPES = ['bool', 'number', 'text', 'stage', 'node', 'position', 'list'] as const;
 export type VarType = (typeof VAR_TYPES)[number];
 
 export const VAR_SCOPES = ['node', 'map', 'game'] as const;
 export type VarScope = (typeof VAR_SCOPES)[number];
 
-export type VarValue = boolean | number | string;
+/** A place on the map in tiles (column, row; fractional for a node off the grid): the value of a `position` variable. */
+export interface VarPosition {
+  x: number;
+  y: number;
+}
+
+/** One plain value. */
+export type VarScalar = boolean | number | string;
+/** What a list holds: plain values and positions (no lists inside lists). */
+export type VarItem = VarScalar | VarPosition;
+/** The value of a variable: plain, a position, or a list (phase 5, docs/phase5-plan.md A1). */
+export type VarValue = VarItem | VarItem[];
 
 /**
  * A variable: `scope` and `type` say where it lives and what it holds; `name` is its id there. `node` (node scope only):
@@ -35,12 +46,12 @@ export interface VarDecl {
 }
 
 /** Labels for the editor. */
-export const VAR_TYPE_LABELS: Record<VarType, string> = { bool: 'On / off', number: 'Number', text: 'Text', stage: 'Stage', node: 'Node' };
+export const VAR_TYPE_LABELS: Record<VarType, string> = { bool: 'On / off', number: 'Number', text: 'Text', stage: 'Stage', node: 'Node', position: 'Position', list: 'List' };
 export const VAR_SCOPE_LABELS: Record<VarScope, string> = { node: 'Node', map: 'Map', game: 'Game' };
 
 /** Which scopes each type may live in: stages are the game's (their values are listed in the database). */
 export function typesOfScope(scope: VarScope): readonly VarType[] {
-  return scope === 'game' ? ['bool', 'number', 'text', 'stage'] : ['bool', 'number', 'text', 'node'];
+  return scope === 'game' ? ['bool', 'number', 'text', 'stage'] : ['bool', 'number', 'text', 'node', 'position', 'list'];
 }
 
 /** The classic self switch names: the quick picks of the Self switch preset. */
@@ -48,7 +59,67 @@ export const SELF_SWITCH_NAMES = ['A', 'B', 'C', 'D'] as const;
 
 /** The value a variable of `type` has before anything sets it. */
 export function defaultVarValue(type: VarType): VarValue {
+  if (type === 'position') return { x: 0, y: 0 };
+  if (type === 'list') return [];
   return type === 'bool' ? false : type === 'number' ? 0 : '';
+}
+
+/** Whether a value is a position (`{ x, y }` with finite numbers). */
+export function isVarPosition(v: unknown): v is VarPosition {
+  return isRecord(v) && typeof v.x === 'number' && Number.isFinite(v.x) && typeof v.y === 'number' && Number.isFinite(v.y);
+}
+
+/** A value a list can hold, copied; undefined for anything else (a list, a record that is not a position, NaN). */
+export function varItemOf(v: unknown): VarItem | undefined {
+  if (typeof v === 'boolean' || typeof v === 'string') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
+  return isVarPosition(v) ? { x: v.x, y: v.y } : undefined;
+}
+
+/** Whether two values are the same (positions and lists by their content). */
+export function sameVarValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (isVarPosition(a) && isVarPosition(b)) return a.x === b.x && a.y === b.y;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => sameVarValue(v, b[i]));
+  return false;
+}
+
+/** A value as text (Show Text, Format Text, a text variable): positions as `(x, y)`, lists comma-separated. */
+export function varValueText(v: unknown): string {
+  if (v === undefined || v === null) return '';
+  if (isVarPosition(v)) return `(${round3(v.x)}, ${round3(v.y)})`;
+  if (Array.isArray(v)) return v.map(varValueText).join(', ');
+  if (typeof v === 'number') return String(round3(v));
+  return typeof v === 'object' ? JSON.stringify(v) : String(v);
+}
+
+const round3 = (n: number): number => Math.round(n * 1000) / 1000;
+
+/** One typed-in item: a number, true / false, `(x, y)` a position, anything else text (trimmed). */
+export function parseVarItem(text: string): VarItem {
+  const t = text.trim();
+  const pos = /^\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)$/.exec(t);
+  if (pos && Number.isFinite(Number(pos[1])) && Number.isFinite(Number(pos[2]))) return { x: Number(pos[1]), y: Number(pos[2]) };
+  if (t === 'true' || t === 'false') return t === 'true';
+  if (t !== '' && Number.isFinite(Number(t))) return Number(t);
+  return t;
+}
+
+/** A typed-in list (`1, 2, (3, 4), ruby`): split on commas outside parentheses, empty items dropped. The editor's list fields. */
+export function parseVarList(text: string): VarItem[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let at = '';
+  for (const ch of text) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) {
+      parts.push(at);
+      at = '';
+    } else at += ch;
+  }
+  parts.push(at);
+  return parts.filter((p) => p.trim() !== '').map(parseVarItem);
 }
 
 export const isVarType = (v: unknown): v is VarType => typeof v === 'string' && (VAR_TYPES as readonly string[]).includes(v);
@@ -56,6 +127,8 @@ export const isVarScope = (v: unknown): v is VarScope => typeof v === 'string' &
 
 /** A value made to fit `type` (a wrong kind of value becomes the type's default). */
 export function coerceVarValue(type: VarType, value: unknown): VarValue {
+  if (type === 'position') return isVarPosition(value) ? { x: value.x, y: value.y } : { x: 0, y: 0 };
+  if (type === 'list') return Array.isArray(value) ? value.flatMap((v) => (varItemOf(v) === undefined ? [] : [varItemOf(v) as VarItem])) : [];
   if (type === 'bool') return value === true;
   if (type === 'number') return typeof value === 'number' && Number.isFinite(value) ? value : 0;
   return typeof value === 'string' ? value : '';
@@ -99,12 +172,16 @@ export function setOpsOfType(type: VarType): readonly SetVarOp[] {
       return ['set', 'append'];
     case 'stage':
       return ['set', 'advance'];
+    case 'position':
+      return ['set', 'add'];
+    case 'list':
+      return ['set', 'push', 'removeAt', 'removeValue', 'clear'];
     default:
       return ['set'];
   }
 }
 
-export type SetVarOp = 'set' | 'toggle' | 'add' | 'sub' | 'mul' | 'div' | 'mod' | 'append' | 'advance';
+export type SetVarOp = 'set' | 'toggle' | 'add' | 'sub' | 'mul' | 'div' | 'mod' | 'append' | 'advance' | 'push' | 'removeAt' | 'removeValue' | 'clear';
 export const SET_VAR_OP_LABELS: Record<SetVarOp, string> = {
   set: 'Set',
   toggle: 'Toggle',
@@ -115,6 +192,10 @@ export const SET_VAR_OP_LABELS: Record<SetVarOp, string> = {
   mod: 'Modulo',
   append: 'Append',
   advance: 'Advance to the next value',
+  push: 'Add to the end',
+  removeAt: 'Remove the item at',
+  removeValue: 'Remove the value',
+  clear: 'Clear',
 };
 
 /** Where Set Variable takes its value from. */

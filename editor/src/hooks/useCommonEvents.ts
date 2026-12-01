@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CommonEvent } from '../../../shared/engine/common'
-import type { EventGraph } from '../../../shared/engine/types'
+import { normalizeFunctionParams, type CommonEvent, type FunctionParam } from '../../../shared/engine/common'
+import type { EventGraph, PinType } from '../../../shared/engine/types'
 import { createGraph } from '../../../shared/engine/graph'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS, type SaveQueue } from '@/lib/saveQueue'
 import { runIpc } from '@/lib/opResult'
@@ -22,6 +22,8 @@ export interface UseCommonEvents {
   addEvent: (name?: string) => string
   renameEvent: (id: string, name: string) => void
   setEventGraph: (id: string, graph: EventGraph) => void
+  /** A function's parameters and return type (docs/phase5-plan.md C1); an empty list / undefined removes them. */
+  setEventSignature: (id: string, params: FunctionParam[], returns: PinType | undefined) => void
   setEventFolder: (id: string, folder: string) => void
   removeEvent: (id: string) => void
   flush: () => Promise<void>
@@ -121,6 +123,19 @@ export function useCommonEvents(options: UseCommonEventsOptions = {}): UseCommon
 
   const renameEvent = useCallback((id: string, name: string) => update(id, (e) => (e.name === name ? e : { ...e, name })), [update])
   const setEventGraph = useCallback((id: string, graph: EventGraph) => update(id, (e) => (e.graph === graph ? e : { ...e, graph })), [update])
+  const setEventSignature = useCallback(
+    (id: string, params: FunctionParam[], returns: PinType | undefined) =>
+      update(id, (e) => {
+        const clean = normalizeFunctionParams(params)
+        const next: CommonEvent = { ...e }
+        if (clean.length > 0) next.params = clean
+        else delete next.params
+        if (returns) next.returns = returns
+        else delete next.returns
+        return JSON.stringify([e.params ?? [], e.returns ?? null]) === JSON.stringify([next.params ?? [], next.returns ?? null]) ? e : next
+      }),
+    [update],
+  )
   const setEventFolder = useCallback(
     (id: string, folder: string) =>
       update(id, (e) => {
@@ -154,5 +169,5 @@ export function useCommonEvents(options: UseCommonEventsOptions = {}): UseCommon
   const getEvent = useCallback((id: string | null | undefined) => (id ? events.find((e) => e.id === id) : undefined), [events])
   const flush = useCallback(() => queue.flushAll(), [queue])
 
-  return { events, loading, error, getEvent, addEvent, renameEvent, setEventGraph, setEventFolder, removeEvent, flush }
+  return { events, loading, error, getEvent, addEvent, renameEvent, setEventGraph, setEventSignature, setEventFolder, removeEvent, flush }
 }

@@ -51,6 +51,7 @@ registerCommandHandler("callScript", async (cmd, rt) => {
   const ref = normalizeVarRef(cmd.params.result);
   if (!bool(cmd.params, "wait", true) && !ref) return void promise;
   const result = await rt.guard(promise);
+  rt.output?.({ result });
   // The result into a variable (when it fits its type: a number into a number variable ...).
   if (ref && (typeof result === "boolean" || typeof result === "number" || typeof result === "string")) {
     const fits = ref.type === "bool" ? typeof result === "boolean" : ref.type === "number" ? typeof result === "number" : typeof result === "string";

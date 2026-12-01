@@ -9,6 +9,7 @@ import {
   type EngineEntity,
   type EventState,
   type Facing,
+  type GraphNode,
   type LegacyTriggerState,
 } from "@shared/engine/index.ts";
 import { World } from "@/ecs/World";
@@ -168,6 +169,8 @@ export interface EntityOptions {
   camera?: Record<string, unknown>;
   /** Groups the node is in. */
   groups?: string[];
+  /** More components as they are stored (a plugin's, `{ "creatures.trainerTeam": {...} }`); put in last. */
+  components?: Record<string, unknown>;
   /** Display name (default: the id). */
   name?: string;
   /** Editor id of the entity it sits in. */
@@ -189,6 +192,7 @@ export function makeEntityDef(o: EntityOptions = {}): EngineEntity {
   if (o.states) components.Event = { states: o.states };
   if (o.script) components.Script = { script: o.script.script, props: o.script.props ?? {} };
   if (o.camera) components.Camera = createDefaultComponent("Camera", o.camera);
+  Object.assign(components, o.components ?? {});
   const groups = [...(o.tag ? [o.tag] : []), ...(o.groups ?? [])];
   return migrateEntity({ id, name: o.name ?? id, x, y, ...(groups.length > 0 ? { groups } : {}), ...(o.parent ? { parent: o.parent } : {}), components }).value;
 }
@@ -270,6 +274,15 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
       const { entities } = hydrateMapEntities(world, [def], expandCtx);
       player = entities[0];
       return entities[0];
+    },
+    /**
+     * Starts an ad-hoc event whose graph is `nodes` (one of them the `start` node) on a fresh invisible entity (made with
+     * `options`): data wires, flow nodes and functions are tested with it.
+     */
+    runGraph(nodes: GraphNode[], options: EntityOptions = {}) {
+      const graph = { nodes, frames: [] };
+      const entity = rig.add({ id: `adhoc${++idCounter}`, sprite: false, collider: false, ...options, states: [{ id: `g${idCounter}`, name: "graph", conditions: [], graph, solid: null, appearance: {} }] });
+      return runtime.start(entity, 0, undefined, { blocking: true });
     },
     /** Starts an ad-hoc event made of `commands` on a fresh invisible entity (or `on`). */
     runCommands(commands: Command[], on?: Entity) {

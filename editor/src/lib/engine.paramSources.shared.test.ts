@@ -41,8 +41,10 @@ describe('sources', () => {
     expect(canBindField({ kind: 'text' })).toBe(true)
     expect(canBindField({ kind: 'varValue' })).toBe(true)
     expect(canBindField({ kind: 'varRef' })).toBe(false)
-    expect(canBindField({ kind: 'target' })).toBe(false)
-    expect(canBindField({ kind: 'position', keys: ['x', 'y'] })).toBe(false)
+    // Phase 5: a node (a Node value) and a place (a position, into its x / y) can come from a variable or a wire.
+    expect(canBindField({ kind: 'target' })).toBe(true)
+    expect(canBindField({ kind: 'position', keys: ['x', 'y'] })).toBe(true)
+    expect(canBindField({ kind: 'select', keys: ['a', 'b'] })).toBe(false)
     expect(canBindField({ kind: 'item', multiple: true })).toBe(false)
   })
 
@@ -110,8 +112,10 @@ describe('the editor sees them', () => {
     expect(issues('wait', { ms: { $var: name } }).map((i) => i.code)).toEqual(['source-type'])
     expect(issues('wait', { ms: { $signal: '' } }).map((i) => i.code)).toEqual(['missing-param'])
     expect(issues('wait', { ms: { $var: null } }).map((i) => i.message)).toEqual(['Duration: no variable picked'])
-    // a field that cannot take one
-    expect(issues('setFacing', { target: { $var: coins }, facing: 'up' }).map((i) => i.code)).toContain('bad-param')
+    // a field that cannot take one, and a target from a variable that holds no node
+    expect(issues('setFacing', { target: 'self', facing: { $var: coins } }).map((i) => i.code)).toEqual([])
+    expect(issues('setFacing', { target: { $var: coins }, facing: 'up' }).map((i) => i.code)).toContain('source-type')
+    expect(issues('showChoices', { options: { $var: coins } }).map((i) => i.code)).toContain('bad-param')
     // Set Variable's value takes what its variable is
     expect(issues('setVar', { ref: coins, op: 'set', operand: 'const', value: { $var: name } }).map((i) => i.code)).toEqual(['source-type'])
     expect(issues('setVar', { ref: coins, op: 'set', operand: 'const', value: { $signal: 'n' } })).toEqual([])

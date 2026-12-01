@@ -284,7 +284,7 @@ export function buildValidationContext(env: ValidationEnv, states: readonly Even
     ...(env.hasArea !== undefined ? { hasArea: env.hasArea } : {}),
     ...(env.hasSight !== undefined ? { hasSight: env.hasSight } : {}),
     // Without a list (tests, hosts that have none) common event ids are not checked.
-    ...(env.commonEvents ? { commonIds: env.commonEvents.map((e) => e.id) } : {}),
+    ...(env.commonEvents ? { commonIds: env.commonEvents.map((e) => e.id), commonParams: Object.fromEntries(env.commonEvents.map((e) => [e.id, (e.params ?? []).map((p) => p.name)])) } : {}),
     // Likewise scripts: without their ids a script node is not checked.
     ...(env.scriptIds ? { scriptIds: env.scriptIds } : {}),
     // Call Script is checked against the called script's methods once they are known.

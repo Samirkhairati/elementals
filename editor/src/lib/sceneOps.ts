@@ -32,6 +32,7 @@ import {
   type SceneNode,
   type SceneNodeType,
 } from '../../../shared/sceneTree'
+import { pluginNodeType } from '../../../shared/plugins/pluginNodes'
 import { ENTITIES_GROUP_ID } from '../../../shared/sceneTreeMigrate'
 import { assignNewCells, hasNewCells, nextTileGroupName, shiftCells } from '../../../shared/collisionLayers'
 import { cloneEntity, createDefaultComponent } from '../../../shared/engine/components'
@@ -64,7 +65,7 @@ export function siblingNames(nodes: readonly SceneNode[], parentId: string | nul
  * The name a new node of `type` gets: "Layer 1", "Collision", "Node", "Entity 3"... Names only need to be free among
  * the nodes beside it (`siblings`, see `siblingNames`), like Godot: a Look in every Node is just "Look".
  */
-export function newNodeName(siblings: Iterable<string>, type: SceneNodeType): string {
+export function newNodeName(siblings: Iterable<string>, type: SceneNodeType, label?: string): string {
   const taken = new Set(siblings)
   if (type === 'tile') {
     let n = 1
@@ -88,7 +89,7 @@ export function newNodeName(siblings: Iterable<string>, type: SceneNodeType): st
   }
   // Component nodes keep their type's name (an entity has one of each): AnimatedSprite, StaticBody...
   if (isComponentType(type)) return NODE_TYPES[type].label
-  return uniqueName(base[type] ?? NODE_TYPES[type]?.label ?? 'Node', taken)
+  return uniqueName(label ?? base[type] ?? NODE_TYPES[type]?.label ?? 'Node', taken)
 }
 
 /** `name` + " Copy", " Copy 2"...: free among `taken` (the names are added to it). */
@@ -137,6 +138,12 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
     case 'pluginLayer':
       // A plugin's map layer (Encounters of the Creatures plugin...): painted tiles of one kind.
       return { id, type, name, kind: kind ?? '' }
+    case 'pluginNode': {
+      // A node of a plugin's type (Fireflies of the Ambience plugin...): its box from the type, its values its defaults.
+      const def = pluginNodeType(kind ?? '')
+      const size = def?.size ?? { width: 1, height: 1 }
+      return { id, type, name, kind: kind ?? '', x: 0, y: 0, width: size.width * 32, height: size.height * 32, props: {} }
+    }
     case 'collisionTiles':
     case 'terrain':
     case 'objects':

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "grove-ranger",
+      "name": "Grove ranger",
+      "sprite": "",
+      "team": [
+        {
+          "species": "embercub",
+          "level": 5
+        }
+      ],
+      "reward": 120,
+      "defeatText": "The grove's creatures like you. Well fought!"
+    }
+  ]
+}

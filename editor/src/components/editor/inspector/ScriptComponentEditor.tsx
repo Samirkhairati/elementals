@@ -9,7 +9,9 @@ import { FilePlus, FileCode2, RotateCcw } from 'lucide-react'
 import { isRecord } from '../../../../../shared/engine/util'
 import { isScriptTestId } from '../../../../../shared/script'
 import { NEW_SCRIPT_TEMPLATE, scriptIdFromName, uniqueScriptId } from '@/lib/scriptEdit'
-import { createScript, metaOf, useScriptProject } from '@/scripts/scriptProject'
+import { createScript, metaOf, pluginScriptIds, useScriptProject } from '@/scripts/scriptProject'
+import { usePluginProject } from '@/plugins/pluginProject'
+import { findManifest, INSTALLED_PLUGINS, pluginOfScript } from '../../../../../shared/plugins'
 import type { PropBag } from '@/types/editor'
 import { EdButton, Field, IconButton } from '../ui/controls'
 import { EditorEventEnvProvider, useEventEnv } from '../events/eventEnv'
@@ -24,12 +26,23 @@ export function ScriptCardBody({ entityId, value, onChange, onChangeMany, nodeNa
   const env = useEventEnv()
   const scriptId = typeof value.script === 'string' ? value.script : ''
   const stored = isRecord(value.props) ? value.props : {}
-  const known = project.scripts.some((s) => s.id === scriptId)
+  const plugins = usePluginProject()
+  // A script a plugin ships (`ambience:lantern`) is known while that plugin is installed; it runs while the plugin is on.
+  const scriptPlugin = scriptId ? pluginOfScript(scriptId) : null
+  const pluginScript = scriptPlugin !== null && pluginScriptIds().includes(scriptId)
+  const pluginOff = pluginScript && !plugins.project.enabled.includes(scriptPlugin)
+  const known = pluginScript || project.scripts.some((s) => s.id === scriptId)
   const info = scriptId ? project.info[scriptId] : undefined
   const meta = scriptId ? metaOf(scriptId, project) : null
   const items = useMemo<PickerItem[]>(
-    () => project.scripts.filter((s) => !isScriptTestId(s.id) && project.info[s.id]?.meta?.script !== false).map((s) => ({ id: s.id, label: s.id.slice(s.id.lastIndexOf('/') + 1), sub: s.id.includes('/') ? s.id : undefined })),
-    [project.scripts, project.info],
+    () => [
+      ...project.scripts.filter((s) => !isScriptTestId(s.id) && project.info[s.id]?.meta?.script !== false).map((s) => ({ id: s.id, label: s.id.slice(s.id.lastIndexOf('/') + 1), sub: s.id.includes('/') ? s.id : undefined })),
+      ...pluginScriptIds(plugins.project.enabled).map((id) => {
+        const owner = pluginOfScript(id) ?? ''
+        return { id, label: id.slice(owner.length + 1), sub: `${findManifest(INSTALLED_PLUGINS, owner)?.name ?? owner} plugin` }
+      }),
+    ],
+    [project.scripts, project.info, plugins.project.enabled],
   )
 
   const setProp = (name: string, v: unknown) => onChange('props', { ...stored, [name]: v })
@@ -62,6 +75,11 @@ export function ScriptCardBody({ entityId, value, onChange, onChangeMany, nodeNa
       {scriptId && project.loaded && !known && (
         <p role="alert" className="text-ed-label text-destructive" data-testid="missing-script">
           Script &quot;{scriptId}&quot; does not exist (missing-script). Pick another, or make it on the Scripts page.
+        </p>
+      )}
+      {pluginOff && (
+        <p role="alert" className="text-ed-label text-amber-400" data-testid="script-plugin-off">
+          This script belongs to the {findManifest(INSTALLED_PLUGINS, scriptPlugin ?? '')?.name ?? scriptPlugin} plugin, which is off (plugin-off): it does not run until the plugin is switched on.
         </p>
       )}
       {known && info?.error && <ErrorView error={info.error} />}
@@ -97,7 +115,7 @@ export function ScriptCardBody({ entityId, value, onChange, onChangeMany, nodeNa
         </Field>
       )}
       <div className="flex flex-wrap gap-1.5">
-        {known && (
+        {known && !pluginScript && (
           <EdButton size="sm" onClick={() => openScript(scriptId)}>
             <FileCode2 />Open script
           </EdButton>

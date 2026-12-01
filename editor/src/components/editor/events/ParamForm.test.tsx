@@ -19,7 +19,7 @@ describe('ParamForm: every FieldKind has a real control', () => {
   it('covers every kind used by the catalog', () => {
     const kinds = new Set<FieldKind>()
     for (const def of Object.values(COMMAND_CATALOG)) for (const f of def.params) kinds.add(f.kind)
-    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene']
+    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene', 'anyValue', 'listValue', 'functionArgs']
     expect([...kinds].filter((k) => !covered.includes(k))).toEqual([])
     // and no command renders raw JSON or crashes with its defaults
     for (const def of Object.values(COMMAND_CATALOG)) {
@@ -579,12 +579,15 @@ describe('ParamForm: a value from a variable or the signal (E1)', () => {
     expect(onPatch).toHaveBeenLastCalledWith({ ms: COMMAND_CATALOG.wait.defaultParams.ms })
   })
 
-  it('booleans and Call Script values offer it too; targets, lists and event nodes do not', () => {
+  it('booleans, Call Script values and targets (phase 5) offer it too; lists and event nodes do not', () => {
     setup(cmd('t', 'showText', { speaker: '', text: 'hi' }))
     expect(screen.getByRole('button', { name: 'Text: value from' })).toBeInTheDocument()
     cleanup()
+    setup(cmd('c', 'showChoices'))
+    expect(screen.queryByRole('button', { name: 'Options: value from' })).toBeNull()
+    cleanup()
     setup(cmd('f', 'setFacing', { target: 'self', facing: 'up' }))
-    expect(screen.queryByRole('button', { name: 'Target: value from' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Target: value from' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Direction: value from' })).toBeInTheDocument()
     cleanup()
     setup(cmd('o', 'onTimer', { ms: 1000 }))

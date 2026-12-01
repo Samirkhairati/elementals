@@ -1,4 +1,4 @@
-import { SELF_SWITCH_KEYS, normalizeVarRef, varRefLabel, type SelfSwitchKey, type VarValue } from "@shared/engine/index.ts";
+import { SELF_SWITCH_KEYS, coerceVarValue, isVarPosition, normalizeVarRef, sameVarValue, varItemOf, varRefLabel, varValueText, type SelfSwitchKey, type VarValue } from "@shared/engine/index.ts";
 import { registerCommandHandler } from "./registry";
 import { bool, num, str } from "./params";
 
@@ -49,8 +49,14 @@ registerCommandHandler("setVar", (cmd, rt) => {
       operand = (p.value ?? "") as VarValue;
   }
 
-  if (ref.type === "text" && op === "append") return set(String(current) + String(operand));
-  if (ref.type !== "number" || op === "set") return set(ref.type === "text" ? String(operand) : operand);
+  if (ref.type === "list") return setList(current, op, operand, p.index, set);
+  if (ref.type === "position") {
+    // `add` moves it by the operand (a position); `set` takes a position (anything else is (0, 0)).
+    if (op === "add" && isVarPosition(current) && isVarPosition(operand)) return set({ x: current.x + operand.x, y: current.y + operand.y });
+    return set(coerceVarValue("position", operand));
+  }
+  if (ref.type === "text" && op === "append") return set(varValueText(current) + varValueText(operand));
+  if (ref.type !== "number" || op === "set") return set(ref.type === "text" ? varValueText(operand) : operand);
   const a = current as number;
   const b = typeof operand === "number" ? operand : Number(operand) || 0;
   switch (op) {
@@ -70,6 +76,25 @@ registerCommandHandler("setVar", (cmd, rt) => {
       return set(b);
   }
 });
+
+/** A list variable changed by Set Variable: `set` a whole list, `push` an item (a list pushes its items), `removeAt` an index, `removeValue` every equal item, `clear`. */
+function setList(current: VarValue, op: string, operand: VarValue, index: unknown, set: (value: VarValue) => void): void {
+  const list = Array.isArray(current) ? current : [];
+  switch (op) {
+    case "clear":
+      return set([]);
+    case "push":
+      return set([...list, ...(Array.isArray(operand) ? operand : varItemOf(operand) === undefined ? [] : [operand])]);
+    case "removeAt": {
+      const at = typeof index === "number" && Number.isFinite(index) ? Math.trunc(index) : -1;
+      return at >= 0 && at < list.length ? set(list.filter((_, i) => i !== at)) : undefined;
+    }
+    case "removeValue":
+      return set(list.filter((v) => !sameVarValue(v, operand)));
+    default:
+      return set(Array.isArray(operand) ? operand : varItemOf(operand) === undefined ? [] : [operand as Exclude<VarValue, unknown[]>]);
+  }
+}
 
 registerCommandHandler("setSwitch", (cmd, rt) => {
   const id = str(cmd.params, "id");

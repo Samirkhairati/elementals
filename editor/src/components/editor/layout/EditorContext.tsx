@@ -266,6 +266,7 @@ export interface EditorBaseContextValue
   addCommonEvent: Common['addEvent']
   renameCommonEvent: Common['renameEvent']
   setCommonEventGraph: Common['setEventGraph']
+  setCommonEventSignature: Common['setEventSignature']
   removeCommonEvent: Common['removeEvent']
 }
 

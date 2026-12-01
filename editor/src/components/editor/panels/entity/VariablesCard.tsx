@@ -5,6 +5,7 @@
 import { Plus, Trash2, Variable } from 'lucide-react'
 import { Card, EdButton, IconButton, InfoTip, NumberField, TextField } from '../../ui/controls'
 import { Select } from '../../ui/fields'
+import { ListValueInput, PositionValueInput } from '../../events/VariablePickers'
 import { SELF_SWITCH_NAMES, VAR_TYPE_LABELS, coerceVarValue, defaultVarValue, typesOfScope, type VarDecl, type VarType, type VarValue } from '../../../../../../shared/engine/variables'
 
 /** A name not used yet: `base`, else base2, base3... */
@@ -20,6 +21,10 @@ function InitialInput({ decl, onChange, disabled, entities }: { decl: VarDecl; o
       return <Select aria-label={label} disabled={disabled} value={decl.initial === true ? 'on' : 'off'} options={[{ value: 'on', label: 'ON' }, { value: 'off', label: 'OFF' }]} onChange={(v) => onChange(v === 'on')} className="w-16 shrink-0" />
     case 'number':
       return <NumberField aria-label={label} disabled={disabled} value={typeof decl.initial === 'number' ? decl.initial : 0} onCommit={onChange} className="w-20 shrink-0" />
+    case 'position':
+      return <PositionValueInput label={label} disabled={disabled} value={decl.initial} onChange={onChange} />
+    case 'list':
+      return <ListValueInput label={label} disabled={disabled} value={decl.initial} onChange={onChange} />
     case 'node':
       return (
         <Select

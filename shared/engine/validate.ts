@@ -4,6 +4,8 @@ import type { EntityIssue, FieldDef, IssueSeverity, ValidationContext } from './
 import { COMPONENT_SCHEMAS, isComponentType } from './components.ts';
 import { isPluginOn, pluginName, validateCommands, validateConditions } from './commands.ts';
 import { pluginComponentType } from '../plugins/components.ts';
+import { pluginOfScript } from '../plugins/scripts.ts';
+import { isPluginController, pluginControllerType } from '../plugins/controllers.ts';
 import { validateGraph } from './graph.ts';
 import { isFacing } from './constants.ts';
 import { isLegacyComponentType } from './migrate.ts';
@@ -119,15 +121,26 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
     }
 
     const schema = COMPONENT_SCHEMAS[type];
+    // A plugin's controller is no option of the core select: its plugin is checked below instead.
+    const pluginController = type === 'Movement' && isPluginController(props.controller) ? props.controller : null;
     for (const field of schema.fields) {
+      if (pluginController && field.key === 'controller') continue;
       if (Object.hasOwn(props, field.key)) checkField(field, props[field.key], `${base}.${field.key}`, add);
+    }
+    if (pluginController) {
+      const def = pluginControllerType(pluginController);
+      if (!def) add('warning', 'unknown-controller', `Movement: no installed plugin has the controller "${pluginController}" (it stands still)`, `${base}.controller`);
+      else if (ctx.enabledPlugins && !ctx.enabledPlugins.includes(def.plugin)) add('warning', 'plugin-off', `Movement: the controller "${def.label}" belongs to the plugin "${def.plugin}", which is off (it stands still)`, `${base}.controller`);
     }
     if (type !== 'Event') {
       const known = new Set(schema.fields.map((f) => f.key));
       // Several Areas (or painted tiles / shapes) are listed in `areas` beside the box around them (engine/triggerAreas.ts).
       if (type === 'Area' || type === 'Collider') known.add('areas');
       // A Patrol path is a list of points (its own editor), not a schema field.
-      if (type === 'Movement') known.add('path');
+      if (type === 'Movement') {
+        known.add('path');
+        known.add('controllerProps');
+      }
       // The old line / cone of a Sight is still read (normalizeSight), not a mistake.
       if (type === 'Sight') known.add('shape');
       // A script's property values are its own (cleaned against the script's definitions).
@@ -144,7 +157,10 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
     }
 
     if (type === 'Script') {
+      const scriptPlugin = typeof props.script === 'string' ? pluginOfScript(props.script) : null;
       if (typeof props.script !== 'string' || props.script === '') add('warning', 'no-script', 'The Script component has no script picked', `${base}.script`);
+      // A script a plugin ships (`ambience:lantern`): it runs while its plugin is on.
+      else if (scriptPlugin && ctx.enabledPlugins && !ctx.enabledPlugins.includes(scriptPlugin)) add('warning', 'plugin-off', `Script "${props.script}" belongs to the plugin "${scriptPlugin}", which is off: it does not run`, `${base}.script`);
       else if (ctx.scriptIds && !ctx.scriptIds.includes(props.script)) add('error', 'missing-script', `Script "${props.script}" does not exist`, `${base}.script`);
       else {
         const nodeProps = ctx.scriptNodeProps?.[props.script] ?? [];

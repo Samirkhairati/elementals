@@ -1,4 +1,4 @@
-import type { ComparisonOp, Condition, PluginCondition } from "@shared/engine/index.ts";
+import { sameVarValue, type ComparisonOp, type Condition, type PluginCondition } from "@shared/engine/index.ts";
 import type { GameFlags } from "./GameFlags";
 import type { Inventory } from "./Inventory";
 
@@ -70,8 +70,8 @@ export function evaluateCondition(condition: Condition, ctx: ConditionContext): 
         const wanted = ctx.flags.stageValueIndex(ref.name, String(value));
         return at >= 0 && wanted >= 0 && compareNumbers(at, op, wanted);
       }
-      if (op === "==") return current === value;
-      if (op === "!=") return current !== value;
+      if (op === "==") return sameVarValue(current, value);
+      if (op === "!=") return !sameVarValue(current, value);
       return false;
     }
     default:

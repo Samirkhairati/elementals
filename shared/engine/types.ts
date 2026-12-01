@@ -122,6 +122,8 @@ export interface AreaProps {
 }
 
 export type Controller = 'none' | 'player' | 'wander' | 'patrol' | 'follow' | 'platform';
+/** What drives a Movement: a core controller or a plugin's (`<pluginId>.<name>`, shared/plugins/controllers.ts). */
+export type MovementController = Controller | `${string}.${string}`;
 
 /** A point of a Patrol path: tiles from the tile the entity starts on. */
 export interface PathPoint {
@@ -130,8 +132,10 @@ export interface PathPoint {
 }
 
 export interface MovementProps {
-  /** Who drives this entity. */
-  controller: Controller;
+  /** Who drives this entity: a core controller or a plugin's (`ambience.skittish`, its values in `controllerProps`). */
+  controller: MovementController;
+  /** A plugin controller's own values (its `props`); absent for the core controllers. */
+  controllerProps?: Record<string, unknown>;
   /** Pixels per second while walking. */
   speed: number;
   /** player controller only: allow running with the run key. */
@@ -419,6 +423,9 @@ export type FieldKind =
   | 'stage' // global stage picker
   | 'varRef' // a typed variable of a node, the map or the game (`VarRef`, variables.ts)
   | 'varValue' // a value of the type of the variable in the param named by `refKey`
+  | 'anyValue' // a value of any type (a number, on / off, text or a position typed in; a wire brings any value)
+  | 'listValue' // a list typed in (`1, 2, (3, 4), ruby`), or a list from a variable or a wire
+  | 'functionArgs' // Call Common Event: the values of the called function's declared parameters, by name (an object)
   | 'commonEvent' // common event picker
   | 'scene' // a scene of project/scenes (its id), as Spawn Scene places it
   | 'signal' // a signal name (built-in or sent by an Emit Signal somewhere)
@@ -453,6 +460,8 @@ export interface FieldDef {
   options?: { label: string; value: string }[];
   /** Only show/validate this field when another prop has one of these values. */
   visibleWhen?: { key: string; in: (string | number | boolean)[] };
+  /** Hidden (and not checked) while another param has one of these values; checked after `visibleWhen`. */
+  hiddenWhen?: { key: string; in: (string | number | boolean)[] };
   /** The field must be filled in (non-empty string / defined). Validation reports it as a warning. */
   required?: boolean;
   /**
@@ -476,6 +485,8 @@ export interface FieldDef {
   fields?: FieldDef[];
   /** The value of an unset field (node properties in shared/nodeTypes.ts; plugin components give theirs as `defaults`). */
   default?: unknown;
+  /** false: the field always takes a plain value (never a variable, the signal's data or a wire), e.g. a count that shapes the node's outputs. */
+  bindable?: false;
 }
 
 /** Props of every component type, by name. */
@@ -512,10 +523,21 @@ export type CoreCommandCategory =
   | 'audio'
   | 'rpg'
   | 'script'
+  | 'data'
   | 'advanced';
 
 /** A core category or one a plugin adds (its id is the plugin's, or `<pluginId>.<name>`). */
 export type CommandCategory = CoreCommandCategory | (string & {});
+
+/** What a data pin carries (`any`: whatever comes; the editor colours the pins and wires by it). */
+export type PinType = 'number' | 'text' | 'bool' | 'position' | 'node' | 'list' | 'any';
+
+/** An output pin of a node. */
+export interface PinDef {
+  id: string;
+  label: string;
+  type: PinType;
+}
 
 export interface BranchDef {
   id: string;
@@ -551,6 +573,13 @@ export interface CommandDef {
   hidden?: boolean;
   /** Set on the commands a plugin adds (its id): the command only runs, and is only offered, while that plugin is enabled. */
   plugin?: string;
+  /**
+   * A data node (docs/phase5-plan.md B2): it has no flow (no wire leads into it or out of it); its `outputs` are worked out from
+   * its params whenever a param of another node is wired to one of them (shared/engine/dataNodes.ts).
+   */
+  data?: boolean;
+  /** Output pins (data wires start here): a data node's values, or what a flow node gives after it ran (a call's result). */
+  outputs?: PinDef[] | ((params: Record<string, unknown>) => PinDef[]);
   /**
    * The command waits for time or input, so a cycle through it cannot freeze the game (event-graph
    * `cycle-without-wait`). A function decides from the node's params (`playAnimation` yields only with `wait`).
@@ -602,6 +631,10 @@ export type IssueSeverity = 'error' | 'warning';
 
 /** Names of things a command/entity may reference; a missing list disables that check. */
 export interface ValidationContext {
+  /** A common event's declared parameters: the pins of its `start` node ("On Called"), docs/phase5-plan.md C1. */
+  functionParams?: { name: string; type: PinType }[];
+  /** The declared parameter names of each common event, for Call Common Event's arguments. */
+  commonParams?: Record<string, string[]>;
   switchIds?: string[];
   variableIds?: string[];
   stageIds?: string[];

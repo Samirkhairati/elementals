@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "grove-meadow",
+      "name": "Grove meadow",
+      "ground": "grove grass",
+      "rate": 15,
+      "entries": [
+        {
+          "species": "sproutle",
+          "minLevel": 3,
+          "maxLevel": 5,
+          "weight": 2
+        },
+        {
+          "species": "embercub",
+          "minLevel": 3,
+          "maxLevel": 4,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "grove-reeds",
+      "name": "Grove reeds",
+      "ground": "",
+      "rate": 20,
+      "entries": [
+        {
+          "species": "puddlit",
+          "minLevel": 4,
+          "maxLevel": 6,
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

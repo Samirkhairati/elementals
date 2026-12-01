@@ -82,6 +82,7 @@ import {
 } from '../../../../../shared/sceneTree'
 import { nodeInfoOf } from '../../../../../shared/nodeTypes'
 import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
+import { pluginNodeTypes } from '../../../../../shared/plugins/pluginNodes'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { entityView, sceneIndex, type SceneIndex } from '@/lib/sceneIndex'
 import { SCENE_ROOT_ID, canDrop, countWithin, topLevelIds, type DropWhere, type NewNodeType } from '@/lib/sceneOps'
@@ -169,7 +170,7 @@ export function NodeTypeIcon({ type, kind, className }: { type: SceneNodeType; k
   return <Icon className={className} style={{ color: info.accent }} />
 }
 
-const kindOf = (node: SceneNode) => (node.type === 'pluginLayer' ? node.kind : undefined)
+const kindOf = (node: SceneNode) => (node.type === 'pluginLayer' || node.type === 'pluginNode' ? node.kind : undefined)
 
 function NodeIcon({ node }: { node: SceneNode }) {
   return <NodeTypeIcon type={node.type} kind={kindOf(node)} />
@@ -553,7 +554,10 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
   const bindings = useBindings()
   const prefabs = useSceneLibrary().prefabs
   // The map layers of the plugins switched on (Encounters of Creatures...), offered in place of the generic plugin layer.
-  const pluginLayers = pluginLayerTypes(enabledManifests(usePluginProject().project))
+  const pluginProject = usePluginProject().project
+  const pluginLayers = pluginLayerTypes(enabledManifests(pluginProject))
+  // The node types of the plugins switched on (Fireflies of Ambience...), offered in place of the generic plugin node.
+  const pluginNodes = pluginNodeTypes(enabledManifests(pluginProject))
   // A scene document has no map cells: the map-only nodes are not offered in it.
   const isScene = useEditorSelector(selectIsScene)
   const types = childTypesOf(parentPath).filter((t) => !NOT_OFFERED.includes(t) && !(isScene && isMapOnlyType(t)))
@@ -572,17 +576,25 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
                 return pluginLayers.map((layer) => {
                   const free = canHold(parentPath, type, nodes, undefined, layer.kind)
                   return (
-                    <ContextMenuItem key={layer.kind} disabled={!free} title={free ? `${layer.description} (${layer.plugin} plugin)` : 'A map has one of these'} onClick={() => onPick(type, layer.kind)} data-testid={`add-node-${layer.kind}`}>
+                    <ContextMenuItem key={layer.kind} disabled={!free} title={free ? `${layer.description} (${layer.plugin} plugin)${layer.help ? `. ${layer.help}` : ''}` : 'A map has one of these'} onClick={() => onPick(type, layer.kind)} data-testid={`add-node-${layer.kind}`}>
                       <NodeTypeIcon type={type} kind={layer.kind} />
                       {layer.label}
                     </ContextMenuItem>
                   )
                 })
               }
+              if (type === 'pluginNode') {
+                return pluginNodes.map((def) => (
+                  <ContextMenuItem key={def.kind} title={`${def.description} (${def.plugin} plugin)${def.help ? `. ${def.help}` : ''}`} onClick={() => onPick(type, def.kind)} data-testid={`add-node-${def.kind}`}>
+                    <NodeTypeIcon type={type} kind={def.kind} />
+                    {def.label}
+                  </ContextMenuItem>
+                ))
+              }
               const info = NODE_TYPES[type]
               const free = canHold(parentPath, type, nodes)
               return (
-                <ContextMenuItem key={type} disabled={!free} title={free ? info.description : 'It already has one of these'} onClick={() => onPick(type)} data-testid={`add-node-${type}`}>
+                <ContextMenuItem key={type} disabled={!free} title={free ? `${info.description}. ${info.help}` : 'It already has one of these'} onClick={() => onPick(type)} data-testid={`add-node-${type}`}>
                   <NodeTypeIcon type={type} />
                   {info.label}
                   {keyOf[type] && <ContextMenuShortcut>{keyOf[type]}</ContextMenuShortcut>}

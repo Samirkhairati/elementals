@@ -2,8 +2,8 @@ import { Radio } from '../ui/fields'
 import { NumberField as SharedNumberField } from '../ui/controls'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, ChevronRight, ChevronUp, Copy, Pencil, Plus, Search, Trash2, TriangleAlert } from 'lucide-react'
-import type { CommonEvent } from '../../../../../shared/engine/common'
-import type { EventGraph, StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
+import type { CommonEvent, FunctionParam } from '../../../../../shared/engine/common'
+import type { EventGraph, PinType, StageDef, SwitchDef, VariableDef } from '../../../../../shared/engine/types'
 import { cn } from '@/lib/utils'
 import { countAccess, countEvents, describeRefs, scanCommonEventUsage, scanDatabaseUsage, type UsageMap, type UsageRef } from '@/lib/databaseUsage'
 import { CommonEventDialog } from '../events/CommonEventDialog'
@@ -39,6 +39,8 @@ export interface DatabasePanelProps {
   renameCommonEvent?: (id: string, name: string) => void
   removeCommonEvent?: (id: string) => void
   setCommonEventGraph?: (id: string, graph: EventGraph) => void
+  /** A common event's parameters and return type (a function). */
+  setCommonEventSignature?: (id: string, params: FunctionParam[], returns: PinType | undefined) => void
 }
 
 type Kind = 'switch' | 'variable'
@@ -563,6 +565,7 @@ export function DatabasePanel({
   renameCommonEvent,
   removeCommonEvent,
   setCommonEventGraph,
+  setCommonEventSignature,
 }: DatabasePanelProps) {
   const [query, setQuery] = useState('')
   const [editingCommon, setEditingCommon] = useState<string | null>(null)
@@ -664,7 +667,7 @@ export function DatabasePanel({
             onRemove={removeCommonEvent}
             onOpen={setEditingCommon}
           />
-          <CommonEventDialog event={commonEvents.find((e) => e.id === editingCommon)} onClose={() => setEditingCommon(null)} onGraphChange={setCommonEventGraph} />
+          <CommonEventDialog event={commonEvents.find((e) => e.id === editingCommon)} onClose={() => setEditingCommon(null)} onGraphChange={setCommonEventGraph} onSignatureChange={setCommonEventSignature} />
         </>
       )}
     </div>

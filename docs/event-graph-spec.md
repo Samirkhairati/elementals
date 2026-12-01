@@ -301,7 +301,8 @@ waiting node.
 ### 5.3 Observability
 
 `EventInterpreter` gains a read-only `currentNodeId: string | null`, set before each node, exposed on
-`RunningEvent`. Nothing consumes it in v1; it is the hook for the later Play-mode overlay and for tests.
+`RunningEvent`. Phase 5 added `activeNodeIds` (every node a run is on: several inside Parallel) and the graph debugger that reads
+it (§5.3e).
 
 ### 5.3a Param sources (a value when the command runs)
 
@@ -311,6 +312,7 @@ A command param may hold, instead of a value, where to take it from when the com
 |---|---|
 | `{ "$var": VarRef }` | the variable's value at that moment (node, map or game; a node variable of `''` is the event's own node) |
 | `{ "$signal": "floor" }` | a field of the data the signal that started the run carries (a script's `emit(name, data)`, a plugin's `fire(..., { data })`); `at.col` reads inside it |
+| `{ "$pin": "<nodeId>", "out"?: "<pin>" }` | a **data wire**: the value of that node's output pin (no `out` = its first pin), §5.3b |
 
 The interpreter resolves them right before the handler (`EventInterpreter.withSources`): top-level params are made to fit their
 field (`valueForField`: numbers for number fields, on / off for booleans, text for the rest); inside records and lists (Call Script's
@@ -324,6 +326,66 @@ A variable / The signal's data); a bound field shows the variable picker or the 
 project's scripts declare on their signals), and the node's summary names it (`Duration ← signal data delay`). Validation: the
 variable exists (`dangling-var`), fits a number / on-off field (`source-type`), a data field is named (`missing-param`), and a graph
 that uses signal data has an On Signal node (`signal-data-unheard`).
+
+Phase 5 widened the list: `target` fields (a Node value or an editor id becomes `{ entity: id }`), `position` fields (the source is
+stored on the field's key, e.g. Warp's `x`, and resolves into its x / y, in tiles), `anyValue` and `listValue` fields, and a
+`FieldDef` with `bindable: false` takes none (Sequence's and Parallel's count). The `{}` menu offers **A wire** inside a graph.
+
+### 5.3b Data wires and data nodes (phase 5, docs/phase5-plan.md)
+
+A **data wire** is a param source (`{ $pin }` above): it lives in the param of the node that reads it, so there is no new edge list
+and no schema bump. `dataEdgesOf(graph)` lists them for the canvas and validation (`id = d:<to>:<param path>`); copying, pasting,
+cutting and deleting keep them right (`remapPins`: a wire to a node outside what is kept goes back to the param's default).
+
+**Data nodes** (`CommandDef.data: true`, category `data`, `shared/engine/dataNodes.ts`) have no flow ports, typed **output pins**
+(`outputs`: `PinDef { id, label, type }`, a list or a function of the params) and params as inputs (which take wires themselves).
+They run when something reads them: `evaluateDataNode(node, env)` is pure, lazy and runs on **every** read (a Random read twice gives
+two numbers: store it in a variable to keep it). The game gives the `DataEnv` (variables, node positions in tiles, groups, random,
+the function's inputs). The catalog: Number / Text / On-Off / Position values, Get Variable, Math (add, subtract, multiply, divide,
+modulo, min, max, power), Round (round, floor, ceil, abs, negate, square root), Compare, Logic (and, or, xor, not), Random (integer,
+fraction, pick from a list), Node Position (position, column, row), Make / Split Position, Distance (between nodes or positions, in a
+line or in steps), Format Text (`{a}`..`{d}`), List Length / List Item / List Contains, Group Nodes (the nodes and the count),
+Function Input.
+
+**Flow nodes have outputs too**: Call Common Event `result`, Call Script `result`, Spawn Scene `node`, For Each `item` / `index`,
+Repeat `index`. A handler sets them with `rt.output(values)`; the interpreter keeps the last outputs of each node of the running
+graph (`Frame.outputs`), so a wire from a flow node reads what it gave the last time it ran (nothing before that: the param's default).
+
+Pin types: `number`, `text`, `bool`, `position`, `node`, `list`, `any`. `pinTypesFit` says which output fits which input (anything
+into text or any, one value into a list, number and bool both ways); the canvas refuses the rest.
+
+Validation: `pin-missing` (the node is gone), `pin-unknown` (it has no such output), `pin-into-event` (an event node's params are
+read when it starts), `data-cycle` (data nodes reading themselves); `liveNodes` counts a data node read by a live node as live.
+
+### 5.3c Flow nodes (phase 5)
+
+| Node | Ports | What it does |
+|---|---|---|
+| `forEach` | `body`, `done`; out `item`, `index` | Body once per node of a group (`over: 'group'`, the item is the node's editor id) or per item of a list (`over: 'list'`), each run to where its wires end, then Done |
+| `repeat` | `body`, `done`; out `index` | Body `count` times (at most 10 000) |
+| `sequence` | `then1`..`thenN` (N = `count`, 2-6) | each output to its end, one after the other; then the run is over |
+| `parallel` | `branch1`..`branchN` (2-4), `done` | the branches at the same time (`Promise.all`), Done when all have ended |
+| `returnValue` | none | ends the function it is in with `value` (§7) |
+
+A body runs as a sub-walk (`EventInterpreter.chain`): End or Return inside a loop body or a Sequence output ends the whole run,
+as anywhere; inside a Parallel branch it ends that branch only (the others go on, then Done). A body wired back
+into its own loop node is `loop-body-back`. A loop yields a tick between items, so a loop of instant nodes does not freeze the game.
+
+### 5.3d Variables of phase 5
+
+`position` (`{ x, y }` in tiles) and `list` (plain values and positions) variables, Node and Map scope only (`typesOfScope`). Set
+Variable: positions set / add (vector), lists set / push / remove at / remove value / clear; `==` / `!=` compare by content
+(`sameVarValue`); text shows positions as `(x, y)` and lists comma-joined (`varValueText`). Scripts see them as `Point` and arrays.
+
+### 5.3e The graph debugger (phase 5)
+
+Every run tells the `RunDebugger` (`EventContext.debug`; the game's `GraphDebugger`, game/src/events/debugger.ts) when it begins,
+enters a node, leaves and ends. A breakpoint is a node id: `enter` returns a promise that holds the run before that node until
+**Continue** (on to the next breakpoint) or **Step** (one node). Snapshots (`DebugSnapshot`: the runs with their owner map / entity
+/ state and the nodes they are on, the nodes entered since the last snapshot, the held run, the breakpoints) go to a sink at most
+every 100 ms. The game sends them over the dev server's HMR socket; the dev server relays them to editors (docs/game-runtime.md
+"Graph debugger"). In the editor the running node glows green, the ones just passed stay lit for a moment, the held one is amber,
+breakpoints are red dots (F9 or the node menu; kept in the editor's local storage, not in the map).
 
 ### 5.4 What does not change
 
@@ -421,7 +483,11 @@ export interface GameFlagsSnapshot {
 * Validation: unknown id → error; a cycle among common events (A → B → A) → error, reported on every
   member of the cycle.
 * The Database panel gets a **Common events** list. Opening one uses the same canvas with no state settings.
-* No parameters in v1; common events read and write global flags and act on `self`.
+* **Functions (phase 5)**: a common event may declare `params: [{ name, type }]` (a pin type) and `returns` (a pin type). Its Start
+  node reads "On Called" and has an output pin per parameter; a **Function Input** data node reads one by name; a **Return** node
+  ends it with a value. Call Common Event has `args` (a field per declared parameter, each can take a wire or a variable; a Node
+  parameter given as this event / the player / Other gets that node's id) and `result` (a variable that gets the returned value); its
+  `result` output pin gives the value too. Validation: `return-outside-function`, `unknown-argument`, `missing-argument`.
 
 ---
 

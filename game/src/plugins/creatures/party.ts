@@ -1,5 +1,6 @@
 import { isRecord } from "@shared/engine/index.ts";
 import type { PluginRecord } from "@shared/plugins/index.ts";
+import { maxHpFor } from "@shared/plugins/creatures/battle.ts";
 
 /** One creature the player owns. */
 export interface OwnedCreature {
@@ -20,10 +21,7 @@ export interface PartyState {
   nextUid: number;
 }
 
-/** HP at a level from the species' base HP (the classic formula, without individual values). */
-export function maxHpFor(baseHp: number, level: number): number {
-  return Math.floor((2 * baseHp * level) / 100) + level + 10;
-}
+export { maxHpFor };
 
 const int = (v: unknown, fallback: number): number => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : fallback);
 
@@ -58,6 +56,19 @@ export class Party {
   public healAll(): void {
     for (const c of this.party) c.hp = c.maxHp;
     this.changed();
+  }
+
+  /** A party member's HP after a battle (kept between 0 and its max). */
+  public setHp(uid: string, hp: number): void {
+    const c = this.party.find((m) => m.uid === uid);
+    if (!c) return;
+    c.hp = Math.max(0, Math.min(c.maxHp, Math.round(hp)));
+    this.changed();
+  }
+
+  /** Whether a party member can still fight. */
+  public canFight(): boolean {
+    return this.party.some((c) => c.hp > 0);
   }
 
   /** Party members of a species ('' = any). */

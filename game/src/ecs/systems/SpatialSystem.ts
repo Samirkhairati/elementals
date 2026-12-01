@@ -88,6 +88,11 @@ export class SpatialSystem extends System {
     this.terrainAt = fn;
   }
 
+  /** The terrain kind of a tile ('' = none or no terrain); what On Terrain and plugins (`ctx.terrainAt`) read. */
+  public terrainKindAt(col: number, row: number): string {
+    return this.terrainAt?.(col, row) ?? "";
+  }
+
   /** Whether the map's tile collision does not stop `entity` here: it may walk on this tile's terrain kind. */
   private mayWalkOn(world: World, entity: Entity | undefined, x: number, y: number): boolean {
     if (entity === undefined || !this.terrainAt) return false;

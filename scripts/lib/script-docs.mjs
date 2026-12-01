@@ -18,6 +18,7 @@ export const SDK_TESTING = path.join(REPO_ROOT, 'shared', 'script', 'testing.ts'
 export const PLUGIN_API_FILES = [
   { title: 'Plugins', file: path.join(REPO_ROOT, 'shared', 'plugins', 'scriptApis.ts') },
   { title: 'Plugin: Creatures', file: path.join(REPO_ROOT, 'shared', 'plugins', 'creatures', 'scriptApi.ts') },
+  { title: 'Plugin: Ambience', file: path.join(REPO_ROOT, 'shared', 'plugins', 'ambience', 'scriptApi.ts') },
 ]
 
 /** The SDK functions a script calls (the rest of sdk.ts is for the editor and the game). */

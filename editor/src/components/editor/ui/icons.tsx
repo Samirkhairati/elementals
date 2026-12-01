@@ -33,6 +33,10 @@ import {
   Leaf,
   MapPin,
   MessageCircle,
+  Moon,
+  MoonStar,
+  Rabbit,
+  Sunrise,
   Move,
   Music,
   Package,
@@ -107,6 +111,10 @@ const ICONS: Record<string, LucideIcon> = {
   'book-open': BookOpen,
   hammer: Hammer,
   sparkles: Sparkles,
+  rabbit: Rabbit,
+  moon: Moon,
+  'moon-star': MoonStar,
+  sunrise: Sunrise,
 }
 
 /** Icons an entity can be given (Tag component) for its marker on the map and its rows in the lists. */

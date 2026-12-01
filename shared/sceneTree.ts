@@ -33,6 +33,7 @@ export type SceneNodeType =
   | 'tile'
   | 'terrain'
   | 'pluginLayer'
+  | 'pluginNode'
   | 'objects'
   | 'picture'
   | 'look'
@@ -256,6 +257,7 @@ export type SceneNode =
   | CollisionShapeNode
   | TerrainNode
   | PluginLayerNode
+  | PluginNodeNode
   | ObjectsLayerNode
   | EntityNode
   | AnimatedSpriteNode
@@ -281,6 +283,23 @@ export interface PluginLayerNode extends NodeBase {
   kind: string
   data?: NodeCells
   z?: number
+}
+
+/**
+ * A node of a type a plugin adds (`kind`: `<pluginId>.<name>`, declared in its manifest's `nodeTypes`,
+ * shared/plugins/pluginNodes.ts): a box on the map, bottom-centred on its anchor (`x`, `y`, map pixels), with props of its
+ * own. A leaf; it sits in the map, a Node or an entity (moved with it). The game part of its plugin makes what it is in the game.
+ */
+export interface PluginNodeNode extends NodeBase {
+  type: 'pluginNode'
+  kind: string
+  x: number
+  y: number
+  /** Its box in pixels. */
+  width: number
+  height: number
+  /** Its values (only the ones that differ from the type's defaults need to be stored). */
+  props: Record<string, unknown>
 }
 
 /** Kept for old maps. */
@@ -316,6 +335,7 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'look',
   'terrain',
   'pluginLayer',
+  'pluginNode',
   'objects',
   'collision',
   'collisionTiles',
@@ -465,7 +485,7 @@ export function nodeIds(nodes: readonly SceneNode[]): Set<string> {
 
 // ── placement rules ────────────────────────────────────────────────────────────────────────────────
 
-const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'pluginLayer', 'objects', 'collision', 'entity', 'instance']
+const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'pluginLayer', 'objects', 'collision', 'entity', 'instance', 'pluginNode']
 const BRANCH_CHILDREN: readonly SceneNodeType[] = [...ROOT_CHILDREN, 'picture', 'look', ...COMPONENT_TYPES]
 const HOLDS: Partial<Record<SceneNodeType, readonly SceneNodeType[]>> = {
   group: BRANCH_CHILDREN,
@@ -1032,7 +1052,7 @@ export function entityFromGroup(node: GroupNode, components: EntityNode['compone
 
 /** Where a node's anchor is: a Node's or entity's position (a Node without one is at the map's origin), a sprite's anchor. */
 export function nodeAnchor(node: SceneNode): { x: number; y: number } | null {
-  if (node.type === 'entity' || node.type === 'picture') return { x: node.x, y: node.y }
+  if (node.type === 'entity' || node.type === 'picture' || node.type === 'pluginNode') return { x: node.x, y: node.y }
   if (node.type === 'group' || node.type === 'instance') return { x: node.x ?? 0, y: node.y ?? 0 }
   return null
 }
@@ -1082,7 +1102,7 @@ export function translateSubtree<T extends SceneNode>(node: T, dx: number, dy: n
   if (dx === 0 && dy === 0) return node
   const go = (n: SceneNode, inBody: boolean): SceneNode => {
     let out: SceneNode = n
-    if (n.type === 'entity' || n.type === 'picture') out = { ...n, x: round3(n.x + dx), y: round3(n.y + dy) }
+    if (n.type === 'entity' || n.type === 'picture' || n.type === 'pluginNode') out = { ...n, x: round3(n.x + dx), y: round3(n.y + dy) }
     else if (n.type === 'group' || n.type === 'instance') out = { ...n, x: round3((n.x ?? 0) + dx), y: round3((n.y ?? 0) + dy) }
     else if (n.type === 'collisionShape' && !inBody) out = { ...n, points: n.points.map((p) => ({ ...p, x: round3(p.x + dx), y: round3(p.y + dy) })) }
     // A scene's painted cells are offsets from their anchor: it moves, the cells go with it (shared/sceneCells.ts).
@@ -1126,6 +1146,9 @@ export function rotateSubtree<T extends SceneNode>(node: T, degrees: number): T 
       if (r === undefined) delete next.rotation
       else next.rotation = r
       out = next
+    } else if (n.type === 'pluginNode' && !top) {
+      // A plugin's box has no rotation of its own: its anchor goes around, the box stays upright.
+      out = { ...n, ...turnPoint(n.x, n.y) }
     }
     if (!isContainer(out) || out.type === 'body' || out.type === 'area' || out.type === 'collision' || out.type === 'tile') return out
     const children = kids(out).map((c) => go(c, false))

@@ -18,6 +18,8 @@ import { EntityData, ComponentType, type PropBag } from '@/types/editor'
 import { NODE_TYPES, childrenOf, effectiveZ, isBranch, isLayerNode, nodeAnchor, walk, type SceneNode, type WalkEntry } from '../../../../../shared/sceneTree'
 import { nodeInfoOf, type NodeProp } from '../../../../../shared/nodeTypes'
 import { isPluginComponent, pluginComponentType, pluginComponentTypes, pluginOfComponent, type PluginComponentInfo } from '../../../../../shared/plugins/components'
+import { pluginNodeType, pluginNodeValues, pluginOfNodeKind } from '../../../../../shared/plugins/pluginNodes'
+import type { PluginNodeNode } from '../../../../../shared/sceneTree'
 import { entityOf, sceneIndex } from '@/lib/sceneIndex'
 import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
 import { COMPONENT_TYPES } from '../../../../../shared/engine/components'
@@ -37,7 +39,7 @@ import { TerrainKindsCard } from './TerrainKindsCard'
 import { TileMapCard } from './TileMapCard'
 import { MAP_CELL_ANCHOR } from '../../../../../shared/sceneCells'
 import { isRootedSceneDoc, SCENE_DOC_ORIGIN } from '@/lib/sceneDocument'
-import { Badge, Card, EdButton, EyeButton, Field, IconButton, NumberField, TextField, Toggle } from '../ui/controls'
+import { Badge, Card, EdButton, EyeButton, Field, IconButton, InfoTip, NumberField, TextField, Toggle } from '../ui/controls'
 import { accentVar, NamedIcon } from '../ui/icons'
 import { Slider } from '../ui/fields'
 import { SpriteThumb } from '../sprites/SpriteThumb'
@@ -215,7 +217,7 @@ function PluginComponentCard({ info, values, enabled, disabled, overrides, onCha
       icon={<span style={{ color: info.accent }}><NamedIcon name={info.icon} /></span>}
       title={info.label}
       summary={joinSummary(!enabled && 'plugin off', overriddenSummary(overrides))}
-      info={info.description}
+      info={info.help ? `${info.description}. ${info.help}` : info.description}
       className="text-left"
       data-testid={`plugin-component-${info.kind}`}
       actions={
@@ -233,6 +235,35 @@ function PluginComponentCard({ info, values, enabled, disabled, overrides, onCha
     >
       {!enabled && <div className="text-ed-label text-amber-400" data-testid="plugin-off">The {info.plugin} plugin is off in this project: the game skips this component.</div>}
       <NodePropsFields props={info.props} values={values} disabled={disabled} overrides={overrides} sprites={spriteList} onChange={onChange} />
+    </Card>
+  )
+}
+
+/** A plugin's node type (`ambience.fireflies`): its box in pixels and its props, built from the plugin's schema. */
+function PluginNodeCard({ node, enabled, disabled, onEdit }: { node: PluginNodeNode; enabled: boolean; disabled: boolean; onEdit: (patch: Partial<PluginNodeNode>) => void }) {
+  const info = pluginNodeType(node.kind)
+  const values = pluginNodeValues(node.kind, node.props)
+  return (
+    <Card
+      collapsible
+      defaultOpen
+      openKey={`props.card.pluginNode.${node.kind}`}
+      icon={<span style={{ color: info?.accent }}><NamedIcon name={info?.icon ?? 'puzzle'} /></span>}
+      title={info?.label ?? node.kind}
+      summary={joinSummary(!enabled && 'plugin off', `${node.width} × ${node.height} px`)}
+      info={info ? (info.help ? `${info.description} ${info.help}` : info.description) : 'No installed plugin defines this node type: the export leaves it out.'}
+      className="text-left"
+      data-testid={`plugin-node-${node.kind}`}
+    >
+      {!enabled && info && <div className="text-ed-label text-amber-400" data-testid="plugin-off">The {info.plugin} plugin is off in this project: the export leaves this node out.</div>}
+      {!info && <div className="text-ed-label text-amber-400" data-testid="unknown-plugin-node">Unknown node type "{node.kind}".</div>}
+      <Field label="Size" info="Its box in pixels, bottom-centred on its anchor (a tile is 32 px).">
+        <div className="flex gap-1.5">
+          <NumberField aria-label="Width" value={node.width} min={1} step={1} disabled={disabled} unit="px" onCommit={(v) => onEdit({ width: Math.max(1, v) })} />
+          <NumberField aria-label="Height" value={node.height} min={1} step={1} disabled={disabled} unit="px" onCommit={(v) => onEdit({ height: Math.max(1, v) })} />
+        </div>
+      </Field>
+      {info && <NodePropsFields props={info.props} values={values} disabled={disabled} onChange={(prop, value) => onEdit({ props: { ...node.props, [prop.key]: value } })} />}
     </Card>
   )
 }
@@ -342,9 +373,11 @@ export function PropertiesPanel() {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <TextField value={node.name} disabled={locked} onCommit={(name) => name.trim() && ctx.editNode(node.id, { name: name.trim() })} aria-label="Node name" />
             <div className="flex flex-wrap items-center gap-1">
-              <span className="text-ed-label text-muted-foreground" title={kind.description}>
-                {kind.label}
-              </span>
+              <span className="text-ed-label text-muted-foreground">{kind.label}</span>
+              <InfoTip label={`About ${kind.label}`} className="-ml-0.5">
+                <p data-testid="node-type-help">{kind.description}.</p>
+                <p className="mt-1 text-muted-foreground">{kind.help}</p>
+              </InfoTip>
               {entity && <EntityBadges entity={entity} />}
               <span className="ml-auto truncate font-mono text-[10px] text-muted-foreground/70" title={node.id}>
                 {node.id.slice(0, 8)}
@@ -543,6 +576,9 @@ export function PropertiesPanel() {
 
       {/* terrain kinds: which painted tile is which ground (On Terrain) */}
       {node.type === 'terrain' && <TerrainKindsCard node={node} tilesets={ctx.tilesets} disabled={locked} onChange={(kinds) => ctx.editNode(node.id, { kinds })} />}
+
+      {/* a plugin's node type: its box and props */}
+      {node.type === 'pluginNode' && <PluginNodeCard node={node} enabled={!enabledIds || enabledIds.includes(pluginOfNodeKind(node.kind) ?? '')} disabled={locked} onEdit={(patch) => ctx.editNode(node.id, patch)} />}
 
       {/* variables: what its events remember (Godot's exported vars; self switches are bools here) */}
       {node.type === 'entity' && <VariablesCard scope="node" openKey="props.card.Variables" vars={node.vars} entities={ctx.entities} disabled={locked} onChange={(vars) => ctx.editNode(node.id, { vars })} />}

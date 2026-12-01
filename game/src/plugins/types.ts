@@ -1,7 +1,9 @@
 import type { PluginCondition } from "@shared/engine/index.ts";
-import type { PluginManifest, PluginRecord, PluginSettingValue } from "@shared/plugins/index.ts";
+import type { ExportedPluginNode, PluginManifest, PluginRecord, PluginSettingValue } from "@shared/plugins/index.ts";
 import type { PluginHooks } from "@shared/plugins/scriptApis.ts";
+import type { ScriptDef } from "@shared/script/index.ts";
 import type { World } from "@/ecs/World";
+import type { Entity } from "@/ecs/Entity";
 import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
 import type { GameFlags } from "@/events/GameFlags";
@@ -9,6 +11,7 @@ import type { Inventory } from "@/events/Inventory";
 import type { CommandHandler } from "@/events/types";
 import type { FireOptions } from "@/events/TriggerSystem";
 import type { PluginComponentExpander } from "@/ecs/pluginComponents";
+import type { PluginControllerExpander } from "@/ecs/pluginControllers";
 
 /**
  * The game side of a plugin (its data side is the manifest in shared/plugins). `activate` runs once when the Game scene
@@ -18,6 +21,11 @@ import type { PluginComponentExpander } from "@/ecs/pluginComponents";
 export interface GamePlugin {
   /** The manifest's id. */
   id: string;
+  /**
+   * The scripts the plugin ships (usually its entry of PLUGIN_SCRIPTS, shared/plugins/installedScripts.ts), by name: while it is
+   * on they run like the project's scripts as `<pluginId>:<name>` (the Script component, Call Script, the manifest's autoloads).
+   */
+  scripts?: Readonly<Record<string, ScriptDef>>;
   activate(ctx: GamePluginContext): GamePluginInstance | void;
 }
 
@@ -34,6 +42,19 @@ export interface GamePluginInstance {
    * plugin is off.
    */
   components?: Record<string, PluginComponentExpander>;
+  /**
+   * Turns one of the plugin's movement controllers (`<pluginId>.<name>`, Movement's `controller`, see
+   * shared/plugins/controllers.ts) into the runtime components its systems drive; it gets the controller's values (defaults
+   * with the stored `controllerProps` over them). The entity has its grid movement already.
+   */
+  controllers?: Record<string, PluginControllerExpander>;
+  /**
+   * Makes one of the plugin's node types (`<pluginId>.<name>`, a `pluginNode` of the map, see shared/plugins/pluginNodes.ts)
+   * after a map loaded: it gets the node as exported (map pixels, values with the defaults) and returns what to update each
+   * frame and to take down when the next map loads or the game stops (a function = its destroy). Not called while the plugin
+   * is off.
+   */
+  nodes?: Record<string, PluginNodeMaker>;
   /** ECS systems added to the world (ordered by `priority` with the engine's). */
   systems?: System[];
   /** A map was loaded and its entities placed; `raw` is the exported map JSON (read it with world/tiledRaw.ts). */
@@ -52,9 +73,51 @@ export interface GamePluginInstance {
   destroy?(): void;
 }
 
+/** What a plugin may draw with (a Phaser Graphics object in the game; the methods a plugin node needs). */
+export interface PluginGraphics {
+  clear(): unknown;
+  fillStyle(color: number, alpha?: number): unknown;
+  fillCircle(x: number, y: number, radius: number): unknown;
+  setDepth(depth: number): unknown;
+  setVisible(visible: boolean): unknown;
+  destroy(): void;
+}
+
+/** What a plugin node's maker gets. */
+export interface PluginNodeContext {
+  /** The node as the export wrote it (`pluginNodes` of the map). */
+  readonly node: ExportedPluginNode;
+  /** The entity it sits in (it travels with it: read its Transform), when it does and that entity exists. */
+  readonly parent: Entity | null;
+  /** A new Graphics object to draw with (taken down with the node by the host); null where the game draws nothing (tests). */
+  graphics(): PluginGraphics | null;
+}
+
+/** A plugin node while its map is loaded. */
+export interface PluginNodeInstance {
+  update?(delta: number): void;
+  destroy?(): void;
+}
+
+export type PluginNodeMaker = (ctx: PluginNodeContext) => PluginNodeInstance | (() => void) | void;
+
+/** How `ctx.run` runs a command. */
+export interface PluginRunOptions {
+  self?: Entity | null;
+  other?: Entity;
+  data?: Readonly<Record<string, unknown>>;
+  /** Default true. */
+  blocking?: boolean;
+  signal?: AbortSignal;
+}
+
 /** Runs a Phaser scene a plugin added (a battle, a menu) on top of the map. */
 export interface PluginScenes {
-  /** Adds a scene class under `key` (once; later calls are ignored). Use keys of your own: `<pluginId>:<name>`. */
+  /**
+   * Adds a scene class under `key` (once; later calls are ignored). Use keys of your own: `<pluginId>:<name>`. Or a
+   * `{ load }` that imports the class the first time the scene runs (`{ load: () => import("./BattleScene").then((m) =>
+   * m.BattleScene) }`), so Phaser code stays out of the plugin's module (tests run it without Phaser).
+   */
   add(key: string, scene: unknown): void;
   /**
    * Starts the scene over the paused map and resolves with what it passes to `data.finish(result)` (input is locked
@@ -104,8 +167,21 @@ export interface GamePluginContext {
    * in its manifest's commands with `entry: true`): the plugin decides when they happen. Returns how many started.
    */
   fireEventNode(type: string, options?: FireOptions): number;
+  /**
+   * Runs a command of the catalog (core, this plugin's or another's) as a one-node event, the way a script's `game.run` does:
+   * `self` is its Self (none = no node), `other` its Other, `data` what `{ $signal: key }` params read. Blocking (the player
+   * waits) unless `blocking: false`. Resolves true when it ran to the end.
+   */
+  run(type: string, params?: Record<string, unknown>, options?: PluginRunOptions): Promise<boolean>;
   readonly scenes: PluginScenes;
   readonly bus: PluginBus;
+  /**
+   * Whether a character can step onto the tile (`col`, `row`): the map's collision and the bodies there (`mover` itself never
+   * blocks). Always true where the game gives no map (tests without one).
+   */
+  walkable(col: number, row: number, mover?: Entity): boolean;
+  /** The terrain kind of the tile (`col`, `row`) on the loaded map ('' = none; the Terrain node's kinds, On Terrain's). */
+  terrainAt(col: number, row: number): string;
   /** The project's scripts, through hooks. */
   readonly scripts: PluginScripts;
   /** Offers an API to other plugins as `<pluginId>.<name>`. */

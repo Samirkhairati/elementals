@@ -11,6 +11,7 @@ import { findNode } from '../../../../../shared/sceneTree'
 import { OPEN_PICTURE_PICKER_EVENT } from '@/lib/picturePickerEvent'
 import { expandAll, getOpenIds, resetSceneOpen, sceneOpenKey } from '@/lib/sceneOpen'
 import { SceneTree, dropWhere } from './SceneTree'
+import { resetPluginProjectForTests } from '@/plugins/pluginProject'
 
 // Draw order (the first node draws first, at the back). The panel lists it top first: Trees, Ground, Deco... see `order`.
 const town = (): SceneNode[] => [
@@ -308,6 +309,21 @@ describe('SceneTree: menus', () => {
     expect(item(/^Terrain/)).toHaveAttribute('data-disabled')
     expect(item(/^StaticBody/)).not.toHaveAttribute('data-disabled')
     expect(screen.queryByRole('menuitem', { name: /^Sprite/ })).toBeNull() // not at the map root
+  })
+
+  it("lists the enabled plugins' node types and makes one with its type's box; an off plugin's are not offered", () => {
+    resetPluginProjectForTests({ project: { version: 1, enabled: ['ambience'], settings: {} } })
+    const { node } = setup()
+    menu('town')
+    fireEvent.click(item(/Add Child Node/))
+    fireEvent.click(screen.getByTestId('add-node-ambience.fireflies'))
+    const made = node('town').children.find((c: SceneNode) => c.type === 'pluginNode')
+    expect(made).toMatchObject({ kind: 'ambience.fireflies', name: 'Fireflies', width: 128, height: 96, props: {} })
+    resetPluginProjectForTests({ project: { version: 1, enabled: [], settings: {} } })
+    menu('town')
+    fireEvent.click(item(/Add Child Node/))
+    expect(screen.queryByTestId('add-node-ambience.fireflies')).toBeNull()
+    resetPluginProjectForTests()
   })
 
   it('a sprite\'s Add Child Node lists only a Look, and no sprite inside it', () => {

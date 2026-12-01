@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Bug, Puzzle, type LucideIcon } from 'lucide-react'
+import { Bug, Puzzle, Sparkles, type LucideIcon } from 'lucide-react'
 import { INSTALLED_PLUGINS, collectionKey, defaultPluginSettings, type PluginManifest, type PluginSettingValue } from '../../../shared/plugins'
 import { Badge, Section, Toggle } from '@/components/editor/ui/controls'
 import { setPluginEnabled, setPluginSetting, usePluginProject } from '@/plugins/pluginProject'
 import { SettingRow } from './game-settings'
+import { pluginContents } from '@/plugins/pluginContents'
+import { pluginScriptIds } from '@/scripts/scriptProject'
 
-const ICONS: Record<string, LucideIcon> = { Bug, Puzzle }
+const ICONS: Record<string, LucideIcon> = { Bug, Puzzle, Sparkles }
 
 /**
  * The plugins built into this editor and whether this project uses them (`project/plugins.json`). A plugin brings
@@ -61,8 +63,6 @@ function nameOf(id: string): string {
 
 function PluginCard({ manifest: m, on, settings, blockedBy, onToggle }: { manifest: PluginManifest; on: boolean; settings: Record<string, PluginSettingValue>; blockedBy: string[] | null; onToggle: (on: boolean) => void }) {
   const Icon = (m.icon && ICONS[m.icon]) || Puzzle
-  const commands = m.commands ?? []
-  const planned = commands.filter((c) => c.status === 'planned').length
   return (
     <section className="rounded-lg border border-border bg-card/40 p-4" data-testid={`plugin-${m.id}`} aria-label={`${m.name} plugin`}>
       <header className="flex items-start gap-3">
@@ -83,17 +83,11 @@ function PluginCard({ manifest: m, on, settings, blockedBy, onToggle }: { manife
         </p>
       ) : null}
       <ul className="mt-3 space-y-1 text-muted-foreground" aria-label="What it adds">
-        {commands.length > 0 ? (
-          <li>
-            <span className="text-foreground">Event commands:</span> {commands.map((c) => c.label).join(', ')}
-            {planned > 0 ? ` (${planned} planned)` : ''}
+        {pluginContents(m, pluginScriptIds([m.id])).map((row) => (
+          <li key={row.label}>
+            <span className="text-foreground">{row.label}:</span> {row.items.join(', ')}
           </li>
-        ) : null}
-        {m.conditions?.length ? (
-          <li>
-            <span className="text-foreground">Conditions:</span> {m.conditions.map((c) => c.label).join(', ')}
-          </li>
-        ) : null}
+        ))}
         {m.collections?.length ? (
           <li>
             <span className="text-foreground">Database:</span>{' '}

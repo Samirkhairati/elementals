@@ -15,6 +15,9 @@ export interface CommonEventFile {
   id: string;
   name: string;
   folder?: string;
+  /** A function's parameters and return type (docs/phase5-plan.md C1), kept as sent; the shared normaliser cleans them on read. */
+  params?: unknown[];
+  returns?: string;
   graph: { nodes: unknown[]; frames: unknown[] };
 }
 
@@ -52,7 +55,11 @@ export function normalizeCommonEvent(ev: unknown): CommonEventFile {
   const errors = validateCommonEvent(ev);
   if (errors.length > 0) throw new Error(`Invalid common event: ${errors.join('; ')}`);
   const e = ev as CommonEventFile;
-  return { version: 1, id: e.id, name: e.name.trim(), ...cleanFolder(e.folder), graph: { nodes: e.graph.nodes, frames: e.graph.frames ?? [] } };
+  const fn = {
+    ...(Array.isArray(e.params) && e.params.length > 0 ? { params: e.params } : {}),
+    ...(typeof e.returns === 'string' && e.returns !== '' ? { returns: e.returns } : {}),
+  };
+  return { version: 1, id: e.id, name: e.name.trim(), ...cleanFolder(e.folder), ...fn, graph: { nodes: e.graph.nodes, frames: e.graph.frames ?? [] } };
 }
 
 function fileFor(projectDir: string, id: string): string {

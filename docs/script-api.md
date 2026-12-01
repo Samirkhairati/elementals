@@ -68,12 +68,20 @@ A point in map pixels (an anchor: the bottom-centre of whatever stands on the ti
 | `x: number` |  |
 | `y: number` |  |
 
-### `ScriptVarValue`
+### `ScriptVarItem`
 
-What a variable holds.
+One value of a list variable.
 
 ```ts
-export type ScriptVarValue = boolean | number | string;
+export type ScriptVarItem = boolean | number | string | Point;
+```
+
+### `ScriptVarValue`
+
+What a variable holds: on / off, a number, text, a position (in tiles) or a list.
+
+```ts
+export type ScriptVarValue = ScriptVarItem | ScriptVarItem[];
 ```
 
 ### `VarsApi`
@@ -644,6 +652,7 @@ By plugin id: what `game.plugin(id)` returns while that plugin is on.
 | Member | |
 |---|---|
 | `creatures: CreaturesScriptApi` |  |
+| `ambience: AmbienceScriptApi` |  |
 
 ### `PluginHooks`
 
@@ -696,6 +705,19 @@ The hooks of the Creatures plugin, by id: what a script's hook gets and returns.
 |---|---|
 | `'creatures.giveLevel': { input: { species: string; level: number }; output: number \| undefined }` | The level a creature is given at (Give Creature, `give`): return a level, or nothing to keep `level`. Only the script picked in the plugin's Level rule setting is asked when one is picked. |
 | `'creatures.creatureGiven': { input: { creature: CreatureInfo; to: 'party' \| 'storage' }; output: void }` | A creature was given: it went to the party or (full) to storage. Every script that has it hears it. |
+| `'creatures.battle': { input: { kind: 'trainer' \| 'wild'; trainer: string; foes: Array<{ species: string; level: number }>; party: CreatureInfo[] }; output: 'won' \| 'lost' \| undefined; }` | A battle is about to start (Start Battle): return 'won' or 'lost' to decide it without the battle scene, or nothing to play it. Only the script picked in the plugin's Battle rule setting is asked when one is picked. |
+
+## Plugin: Ambience
+
+### `AmbienceScriptApi`
+
+`this.game.plugin('ambience')`.
+
+| Member | |
+|---|---|
+| `isNight(): boolean` | Whether it is night. |
+| `setNight(night: boolean): void` | Makes it night or day: the event nodes On Nightfall / On Daybreak start, conditions are checked again and the fireflies that only fly at night come out or go. Nothing happens when it already is. |
+| `dayLength(): number` | The plugin's Day length setting, in seconds (half a day and half a night). |
 
 ## Testing scripts
 

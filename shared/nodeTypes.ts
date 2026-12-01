@@ -11,6 +11,7 @@
 import type { FieldDef } from './engine/types.ts'
 import type { SceneNodeType } from './sceneTree.ts'
 import { pluginLayerType } from './plugins/layers.ts'
+import { pluginNodeType } from './plugins/pluginNodes.ts'
 
 /** Where a type is offered in the Add Node menu. */
 export type NodeCategory = 'scene' | 'drawing' | 'collision' | 'entity' | 'component'
@@ -32,6 +33,8 @@ export interface NodeTypeInfo {
   label: string
   /** What the Add Node menu says about it. */
   description: string
+  /** How it works: the (i) of its header in the Properties panel, the Add Child Node menu and docs/node-reference.md. */
+  help: string
   /** lucide icon name (kebab-case). */
   icon: string
   /** Hex colour of the icon. */
@@ -46,10 +49,32 @@ export interface NodeTypeInfo {
 }
 
 const section = (drawing: boolean, look: boolean) => ({ node: true, drawing, look })
+
+/** How each node type works, in a few sentences (docs/node-reference.md is generated from these). */
+const NODE_HELP: Record<SceneNodeType, string> = {
+  group:
+    'Moving or turning it carries what it holds (Alt: only its anchor). Give it components in the Properties panel (Movement, Sight, Event, a Script...) and it becomes an entity; children of type AnimatedSprite, StaticBody or Area give it a look and a shape. YSort sorts what it holds by their feet.',
+  tile: 'Paint with the tile tools while it is picked. Its z adds to the z of the Nodes above it and is its depth in the game; TileMaps of the same z draw in the order of the Scene panel.',
+  terrain: 'Paint the ground kinds (water, ice, grass...) and name them in its Terrain kinds card. The game reads them: On Terrain, Movement terrain rules, plugins (wild encounters use a kind as their ground). It is data and never draws in the game.',
+  pluginLayer: 'Painted like a TileMap; the plugin reads its cells. Left out of the export while its plugin is off.',
+  pluginNode: 'Its box (in pixels, bottom-centred on its anchor) and its fields come from the plugin; the game part of the plugin makes it after the map loads. Inside an entity it travels with it. Left out of the export while its plugin is off.',
+  objects: 'An old layer kind, kept so old maps open. Use Nodes and Sprites instead.',
+  picture: 'Crops are regions of the one shared picture, never copies. Lock pictures to their layer (top toolbar) picks a sprite on the canvas only while its own Node is active; a Node with Pick as one is picked whole.',
+  look: 'One per TileMap, Sprite or Node; a Node\'s look grades everything inside it. Profiles (project looks) switch all looks at once.',
+  collision: 'Paint tiles or draw shapes (+ Tiles / + Shape / + Rect in the Collision panel). Every StaticBody of the map exports into the one collision layer the game reads.',
+  collisionTiles: 'Painting with the collision tools puts cells into the picked set.',
+  collisionShape: 'Edit its points with Edit points, draw it with the Pen or the Rectangle tool. A closed polygon blocks its inside; an open line blocks crossing it.',
+  entity: 'Its components are in the Properties panel; its AnimatedSprite, StaticBody and Areas are child nodes. Transform is its anchor: the bottom-centre of its tile.',
+  animatedSprite: 'Pick a character of the database; it plays the clip of its facing and what Movement or events ask for.',
+  body: 'Needs a CollisionShape (or the default one-tile box). A body stops movement and gives On Bump; it never triggers On Enter or On Interact (that is an Area).',
+  instance: 'Editable children shows the scene\'s nodes so you can change them here (each change is an override, with a revert arrow). Save Branch as Scene / Update Scene are in the row menu.',
+  area: 'Interact, Enter, Exit, While Inside and Near only see Areas: without one those event nodes never fire. Paint its tiles or give it shapes with the collision tools while it is picked; it sends body_entered / area_entered signals.',
+}
 const info = (type: SceneNodeType, label: string, description: string, icon: string, accent: string, container: boolean, category: NodeCategory, drawing = false, look = false, props: NodeProp[] = []): NodeTypeInfo => ({
   type,
   label,
   description,
+  help: NODE_HELP[type],
   icon,
   accent,
   container,
@@ -100,6 +125,7 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   tile: info('tile', 'TileMap', 'Tiles painted from a tileset', 'grid-2x2', '#cbd5e1', true, 'drawing', true, true, [...LAYER_Z, opacityProp('TileMap opacity', 'How opaque its tiles are (1 = opaque); it multiplies with the opacity of the Nodes above it')]),
   terrain: info('terrain', 'Terrain', 'Water, ice and other ground kinds the game reads (one per map)', 'droplet', '#60a5fa', false, 'drawing', true, false, LAYER_Z),
   pluginLayer: info('pluginLayer', 'Plugin layer', 'A map layer a plugin reads: painted tiles (one of each kind per map)', 'puzzle', '#a3a3a3', false, 'drawing', true, false, LAYER_Z),
+  pluginNode: info('pluginNode', 'Plugin node', 'A node of a type a plugin adds: a box on the map with settings of its own', 'puzzle', '#a3a3a3', false, 'scene'),
   objects: info('objects', 'Objects Layer', 'Kept for old maps', 'box', '#fbbf24', false, 'drawing', true, false, LAYER_Z),
   picture: info('picture', 'Sprite', 'A picture or the first frame of a sprite, placed anywhere', 'image', '#a78bfa', true, 'drawing', true, true, SPRITE_PROPS),
   look: info('look', 'Look', 'Colour grading and drop shadow of its parent (and of what is inside a Node)', 'palette', '#f472b6', false, 'drawing'),
@@ -125,12 +151,29 @@ export function pluginLayerInfo(kind: string): NodeTypeInfo {
   let hit = pluginLayerInfos.get(kind)
   if (!hit) {
     const def = pluginLayerType(kind)
-    hit = def ? { ...NODE_TYPES.pluginLayer, label: def.label, description: def.description, icon: def.icon, accent: def.accent } : NODE_TYPES.pluginLayer
+    hit = def ? { ...NODE_TYPES.pluginLayer, label: def.label, description: def.description, help: def.help ?? NODE_TYPES.pluginLayer.help, icon: def.icon, accent: def.accent } : NODE_TYPES.pluginLayer
     pluginLayerInfos.set(kind, hit)
   }
   return hit
 }
 
-/** What a node is as the editor lists it (a plugin layer by its kind). */
+const pluginNodeInfos = new Map<string, NodeTypeInfo>()
+
+/** The info of a plugin's node type (`ambience.fireflies`): its plugin's label, icon and colour; the generic entry when none is installed. */
+export function pluginNodeInfo(kind: string): NodeTypeInfo {
+  let hit = pluginNodeInfos.get(kind)
+  if (!hit) {
+    const def = pluginNodeType(kind)
+    hit = def ? { ...NODE_TYPES.pluginNode, label: def.label, description: def.description, help: def.help ?? NODE_TYPES.pluginNode.help, icon: def.icon, accent: def.accent } : NODE_TYPES.pluginNode
+    pluginNodeInfos.set(kind, hit)
+  }
+  return hit
+}
+
+/** What a node is as the editor lists it (a plugin layer or node by its kind). */
 export const nodeInfoOf = (node: { type: SceneNodeType; kind?: string }): NodeTypeInfo =>
-  node.type === 'pluginLayer' && typeof node.kind === 'string' ? pluginLayerInfo(node.kind) : NODE_TYPES[node.type]
+  node.type === 'pluginLayer' && typeof node.kind === 'string'
+    ? pluginLayerInfo(node.kind)
+    : node.type === 'pluginNode' && typeof node.kind === 'string'
+      ? pluginNodeInfo(node.kind)
+      : NODE_TYPES[node.type]

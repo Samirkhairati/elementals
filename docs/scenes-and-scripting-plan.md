@@ -4,7 +4,12 @@ Status: **phase 1 implemented** (event nodes, Areas detect, bodies collide, grou
 **phase 2 implemented** except the Path edited by dragging points on the map (see below). **Phase 3 implemented** (scenes, instances,
 inheritance, scene tabs, the node type registry, revert arrows, plugin components; see "Phase 3"). **Phase 4 implemented** (SDK, metadata CLI,
 sync, runtime, Call Script, script graph nodes, autoloads, resources, demo scripts, and the editor parts: the Script component card, the Scripts
-page, the metadata in the palette). Phases 5 and 6 are open; each has a GitHub issue (label `roadmap`), linked from the tracking issue "Scenes,
+page, the metadata in the palette). **Phase 5 implemented** (data wires and data nodes, position and list variables, functions,
+For Each / Repeat / Sequence / Parallel, the graph debugger; the checklist is docs/phase5-plan.md, the report docs/phase5-report.md, the
+demo the **Data Lab** `demo-data`). **Phase 6 implemented** (plugin node types, controllers, scripts, autoloads, resources and event
+nodes; the Ambience example plugin; Creatures battles, wild encounters and the Trainer prefab's battle; help for every node type and
+`docs/node-reference.md`; `npm run starter`; the checklist is docs/phase6-plan.md, the report docs/phase6-report.md, the demo the
+**Plugin Grove** `demo-plugins`). Each phase has a GitHub issue (label `roadmap`), linked from the tracking issue "Scenes,
 signals, behaviours and scripts".
 Phase 1's demo is the **Trigger Gallery** map (`demo-triggers`: one signed station per event node, reached from the pad in
 the Pokécentre; rebuilt by `npm run demo:gallery`, `scripts/demos/trigger-gallery.mjs`). Phase 2's is the **Behaviour
@@ -322,7 +327,7 @@ the game's `COMMAND_CATALOG` entries are made while a `ScriptHost` runs), the Da
 plugin `CollectionDef`), running the sync on a script save (`withAssetSync` around save / create / delete script), the
 Script Lab map, and showing script errors in the editor. A script is a component of its node (`components.Script`), not a node type.
 
-## Phase 5: visual scripting data
+## Phase 5: visual scripting data (implemented, docs/phase5-plan.md)
 
 * **Variables** on nodes, maps and the game exist since schema 11 (see "Variables, Godot-style"); phase 5 adds
   positions and lists to the types and lets a pin take a variable's value.
@@ -338,6 +343,9 @@ Script Lab map, and showing script errors in the editor. A script is a component
   and the project's scripts. The Creatures plugin moves its encounters to terrain / Area signals and battles to the
   Trainer prefab.
 * Docs and the in-editor help for every node and event node; a starter project with all demos.
+* **Status: implemented** (docs/phase6-plan.md, docs/phase6-report.md). Encounters come from terrain kinds named by Encounter
+  tables and from the Areas of nodes with the Wild Encounters component (with the event node On Wild Encounter) rather than from
+  signals; the old Encounters layer still counts.
 
 ## Rules that hold in every phase
 

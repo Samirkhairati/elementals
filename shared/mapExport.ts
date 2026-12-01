@@ -17,6 +17,7 @@ import { expandedNodes, type SceneResolver } from './sceneInstance.ts'
 import { bakeCells } from './sceneCells.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { isPluginComponent, pluginOfComponent } from './plugins/components.ts'
+import { pluginNodeValues, pluginOfNodeKind, type ExportedPluginNode } from './plugins/pluginNodes.ts'
 import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
@@ -359,6 +360,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     width: map.width,
     schemaVersion: typeof migrated.schemaVersion === 'number' ? migrated.schemaVersion : SCHEMA_VERSION,
     entities: exportEntities(nodes, options.enabledPlugins),
+    ...withPluginNodes(exportPluginNodes(nodes, options.enabledPlugins)),
     ...(map.vars && map.vars.length > 0 ? { vars: normalizeVarDecls(map.vars) } : {}),
   }
 }
@@ -387,6 +389,36 @@ function exportEntities(nodes: readonly SceneNode[], enabledPlugins?: readonly s
     const entity = withEnabledPlugins(engineEntityOf(node) as unknown as EngineEntity, enabledPlugins)
     const parent = owningEntity(ancestors)
     return [parent ? { ...entity, parent: parent.id } : entity]
+  })
+}
+
+const withPluginNodes = (list: ExportedPluginNode[]): { pluginNodes?: ExportedPluginNode[] } => (list.length > 0 ? { pluginNodes: list } : {})
+
+/**
+ * The plugin nodes (`pluginNode`, a plugin's node type) as the game's plugins read them (`pluginNodes`, map pixels): their
+ * type's defaults with the stored values over them, the entity they sit in (`parent`), whether they are shown. A node of a
+ * plugin that is off is left out; a map without any writes no `pluginNodes`.
+ */
+export function exportPluginNodes(nodes: readonly SceneNode[], enabledPlugins?: readonly string[]): ExportedPluginNode[] {
+  return walk(nodes).flatMap(({ node, ancestors }) => {
+    if (node.type !== 'pluginNode') return []
+    const plugin = pluginOfNodeKind(node.kind) ?? ''
+    if (enabledPlugins && !enabledPlugins.includes(plugin)) return []
+    const parent = owningEntity(ancestors)
+    const out: ExportedPluginNode = {
+      id: node.id,
+      name: node.name,
+      kind: node.kind,
+      plugin,
+      x: node.x,
+      y: node.y,
+      width: node.width,
+      height: node.height,
+      props: pluginNodeValues(node.kind, node.props),
+      ...(parent ? { parent: parent.id } : {}),
+      visible: isVisible(node, ancestors),
+    }
+    return [out]
   })
 }
 

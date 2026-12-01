@@ -16,7 +16,9 @@ import type {
   ValidationContext,
 } from './types.ts';
 import { COMMAND_CATALOG, getBranchDefs, getCommandDef, validateCommandParams } from './commands.ts';
-import { paramSourcesIn } from './paramSources.ts';
+import { paramSourcesIn, pinsIn, remapPins } from './paramSources.ts';
+import { outputPinsOf } from './dataNodes.ts';
+import type { PinDef } from './types.ts';
 import { newId, type IdFn } from './ids.ts';
 import { AREA_EVENT_TYPES, DEFAULT_EVENT_NODE } from './eventNodes.ts';
 import { cloneJson, deepEqual, isRecord } from './util.ts';
@@ -59,6 +61,20 @@ export function isEventNodeType(type: string): boolean {
   return getCommandDef(type)?.entry === true;
 }
 
+/** A data node (no flow: values for wires, dataNodes.ts). */
+export function isDataNode(node: Pick<GraphNode, 'type'>): boolean {
+  return getCommandDef(node.type)?.data === true;
+}
+
+/**
+ * The output pins of a node: a data node's values, what a flow node gives after it ran (a call's result, a loop's item), and
+ * for a common event's `start` its declared parameters (`functionParams`).
+ */
+export function outputPinsOfNode(node: Pick<GraphNode, 'type' | 'params'>, functionParams?: readonly { name: string; type: PinDef['type'] }[]): PinDef[] {
+  if (node.type === GRAPH_START) return (functionParams ?? []).map((p) => ({ id: p.name, label: p.name, type: p.type }));
+  return outputPinsOf(getCommandDef(node.type), isRecord(node.params) ? node.params : {});
+}
+
 /** Where runs start: an event node, or the `start` node of a common event. Nothing may lead into one. */
 export function isEntryNode(node: Pick<GraphNode, 'type'>): boolean {
   return node.type === GRAPH_START || isEventNodeType(node.type);
@@ -79,7 +95,7 @@ export function getPortDefs(node: Pick<GraphNode, 'type' | 'params'>): PortDef[]
       return [];
   }
   const d = getCommandDef(node.type);
-  if (!d || TREE_ONLY_TYPES.includes(node.type)) return [];
+  if (!d || d.data || TREE_ONLY_TYPES.includes(node.type)) return [];
   const branches = getBranchDefs(node);
   // Branching commands (conditional, showChoices) have no `next`: each branch wires onward by itself.
   return branches.length > 0 ? branches.map((b) => ({ ...b })) : [{ ...NEXT }];
@@ -184,7 +200,7 @@ export function cloneGraph(graph: EventGraph, freshIds = false, idFn: IdFn = new
     nodes: graph.nodes.map((n) => ({
       id: map.get(n.id) as string,
       type: n.type,
-      params: cloneJson(n.params),
+      params: freshIds ? remapPins(cloneJson(n.params), (id) => map.get(id) ?? id) : cloneJson(n.params),
       out: Object.fromEntries(Object.entries(n.out).map(([port, to]) => [port, map.get(to) ?? to])),
       x: n.x,
       y: n.y,
@@ -227,8 +243,16 @@ function unwire(graph: EventGraph, targetIds: ReadonlySet<string>): GraphNode[] 
 export function removeNodes(graph: EventGraph, ids: readonly string[]): EventGraph {
   const doomed = new Set(ids.filter((id) => getNode(graph, id)?.type !== GRAPH_START && getNode(graph, id)));
   if (doomed.size === 0) return graph;
-  const nodes = unwire(graph, doomed).filter((n) => !doomed.has(n.id));
+  const nodes = cutPins(unwire(graph, doomed).filter((n) => !doomed.has(n.id)), doomed);
   return { ...graph, nodes };
+}
+
+/** The nodes with every data wire from one of `gone` cut (the param back at its default). */
+function cutPins(nodes: GraphNode[], gone: ReadonlySet<string>): GraphNode[] {
+  return nodes.map((n) => {
+    const params = remapPins(n.params, (id) => (gone.has(id) ? undefined : id), getCommandDef(n.type)?.defaultParams);
+    return params === n.params ? n : { ...n, params };
+  });
 }
 
 export function removeNode(graph: EventGraph, id: string): EventGraph {
@@ -254,7 +278,7 @@ export function dissolveNode(graph: EventGraph, id: string): EventGraph {
       for (const k of keys) out[k] = target;
       return { ...n, out };
     });
-  return { ...graph, nodes };
+  return { ...graph, nodes: cutPins(nodes, new Set([id])) };
 }
 
 /**
@@ -264,7 +288,7 @@ export function dissolveNode(graph: EventGraph, id: string): EventGraph {
 export function connect(graph: EventGraph, from: string, port: string, to: string): EventGraph {
   const source = getNode(graph, from);
   const target = getNode(graph, to);
-  if (!source || !target || from === to || isEntryNode(target)) return graph;
+  if (!source || !target || from === to || isEntryNode(target) || isDataNode(target)) return graph;
   if (!getPortDefs(source).some((p) => p.id === port)) return graph;
   if (source.out[port] === to) return graph;
   return replaceNode(graph, from, (n) => ({ ...n, out: { ...n.out, [port]: to } }));
@@ -337,7 +361,7 @@ export function extractFragment(graph: EventGraph, ids: readonly string[], frame
     nodes: chosen.map((n) => ({
       id: n.id,
       type: n.type,
-      params: cloneJson(n.params),
+      params: remapPins(cloneJson(n.params), (id) => (inside.has(id) ? id : undefined), getCommandDef(n.type)?.defaultParams),
       out: Object.fromEntries(Object.entries(n.out).filter(([, to]) => inside.has(to))),
       x: n.x - minX,
       y: n.y - minY,
@@ -355,7 +379,7 @@ export function pasteFragment(graph: EventGraph, fragment: GraphFragment, at: { 
     .map((n) => ({
       id: fresh.get(n.id) as string,
       type: n.type,
-      params: cloneJson(n.params),
+      params: remapPins(cloneJson(n.params), (id) => fresh.get(id), getCommandDef(n.type)?.defaultParams),
       out: Object.fromEntries(Object.entries(n.out).filter(([, to]) => fresh.has(to)).map(([port, to]) => [port, fresh.get(to) as string])),
       x: n.x + at.x,
       y: n.y + at.y,
@@ -387,6 +411,101 @@ export function edgesOf(graph: EventGraph): GraphEdge[] {
     }
   }
   return edges;
+}
+
+/** A data wire: param `param` (a path: `a`, `args.amount`) of node `to` takes output `out` of node `from`. */
+export interface DataEdge {
+  /** `d:${to}:${param}`, unique because a param holds at most one wire. */
+  id: string;
+  from: string;
+  /** The output pin ('' = the node's first). */
+  out: string;
+  to: string;
+  param: string;
+}
+
+/** Every data wire of the graph whose ends both exist. */
+export function dataEdgesOf(graph: Pick<EventGraph, 'nodes'>): DataEdge[] {
+  const ids = new Set(graph.nodes.map((n) => n.id));
+  const edges: DataEdge[] = [];
+  for (const n of graph.nodes) {
+    for (const p of pinsIn(n.params)) if (ids.has(p.node)) edges.push({ id: `d:${n.id}:${p.path}`, from: p.node, out: p.out ?? '', to: n.id, param: p.path });
+  }
+  return edges;
+}
+
+/** The pin a data wire really reads: `out`, or the node's first output when `out` is empty. */
+export function resolvedPin(node: Pick<GraphNode, 'type' | 'params'>, out: string | undefined, functionParams?: readonly { name: string; type: PinDef['type'] }[]): PinDef | undefined {
+  const pins = outputPinsOfNode(node, functionParams);
+  return out ? pins.find((p) => p.id === out) : pins[0];
+}
+
+/**
+ * The nodes that can run or give a value to one that runs: those reachable from an entry, and the data nodes (and flow nodes'
+ * outputs) feeding them through data wires.
+ */
+export function liveNodes(graph: EventGraph): Set<string> {
+  const live = reachableFromEntries(graph);
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  const stack = [...live];
+  while (stack.length > 0) {
+    const n = byId.get(stack.pop() as string);
+    if (!n) continue;
+    for (const p of pinsIn(n.params)) if (byId.has(p.node) && !live.has(p.node)) {
+      live.add(p.node);
+      stack.push(p.node);
+    }
+  }
+  return live;
+}
+
+/** Ids of the data nodes that read themselves through their wires (a data cycle can never be worked out). */
+export function findDataCycles(graph: Pick<EventGraph, 'nodes'>): Set<string> {
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  const bad = new Set<string>();
+  const state = new Map<string, 1 | 2>();
+  const path: string[] = [];
+  const visit = (id: string): void => {
+    state.set(id, 1);
+    path.push(id);
+    const n = byId.get(id);
+    for (const p of n ? pinsIn(n.params) : []) {
+      const to = byId.get(p.node);
+      if (!to || !isDataNode(to)) continue;
+      const s = state.get(p.node);
+      if (s === 1) for (const q of path.slice(path.indexOf(p.node))) bad.add(q);
+      else if (s === undefined) visit(p.node);
+    }
+    path.pop();
+    state.set(id, 2);
+  };
+  for (const n of graph.nodes) if (isDataNode(n) && !state.has(n.id)) visit(n.id);
+  return bad;
+}
+
+/** The flow nodes that run their outputs to their ends (For Each, Repeat, Sequence, Parallel). */
+export const SUB_FLOW_TYPES: readonly string[] = ['forEach', 'repeat', 'sequence', 'parallel'];
+
+/** Loop / Sequence / Parallel nodes whose body (a port other than Done) leads back to themselves. */
+export function findLoopsIntoThemselves(graph: Pick<EventGraph, 'nodes'>): string[] {
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  const out: string[] = [];
+  for (const n of graph.nodes) {
+    if (!SUB_FLOW_TYPES.includes(n.type)) continue;
+    const seen = new Set<string>();
+    const stack = Object.entries(n.out).filter(([port]) => port !== 'done').map(([, to]) => to);
+    let back = false;
+    while (stack.length > 0 && !back) {
+      const id = stack.pop() as string;
+      if (id === n.id) back = true;
+      else if (!seen.has(id)) {
+        seen.add(id);
+        stack.push(...Object.values(byId.get(id)?.out ?? {}));
+      }
+    }
+    if (back) out.push(n.id);
+  }
+  return out;
 }
 
 /** What starts a state's runs, for lists and headers: its event nodes' labels in graph order ("On Enter + On Bump"); '' without any. */
@@ -519,10 +638,26 @@ export function validateGraph(graph: unknown, ctx: ValidationContext = {}, optio
       add(node.id, 'error', 'legacy-flow-node', `"${node.type}" cannot be used in a graph (use a wire back for loops, End instead of Exit Event)`);
     } else {
       validateCommandParams({ type: node.type, params: node.params }, nodeCtx, (severity, code, message) => add(node.id, severity, code, message));
+      if (node.type === 'returnValue' && !common) add(node.id, 'warning', 'return-outside-function', 'Return gives a value back only in a common event (a function); here it just ends the run');
+      if (node.type === 'callCommonEvent' && ctx.commonParams && typeof params.id === 'string') {
+        const declared = ctx.commonParams[params.id];
+        const given = isRecord(params.args) ? Object.keys(params.args) : [];
+        if (declared) {
+          for (const k of given) if (!declared.includes(k)) add(node.id, 'warning', 'unknown-argument', `"${k}" is not a parameter of this common event (it is ignored)`);
+          for (const k of declared) if (!given.includes(k)) add(node.id, 'warning', 'missing-argument', `No value for the parameter "${k}" (it gets nothing)`);
+        }
+      }
       // Signal data is only there in a run an On Signal node started (a common event gets the data of the run that calls it).
       if (!common && !hearsSignals && paramSourcesIn(params).some(({ source }) => !!source && '$signal' in source)) {
         add(node.id, 'warning', 'signal-data-unheard', 'This takes a value from the signal\'s data, but no On Signal node starts this graph (it gets nothing)');
       }
+    }
+
+    for (const pin of pinsIn(params)) {
+      const from = valid.find((n) => n.id === pin.node);
+      if (!from) add(node.id, 'error', 'pin-missing', `${pin.path}: the wire comes from a node that does not exist`);
+      else if (!resolvedPin(from, pin.out, ctx.functionParams)) add(node.id, 'error', 'pin-unknown', `${pin.path}: the node it is wired to has no output "${pin.out ?? ''}"`);
+      else if (isEventNodeType(node.type)) add(node.id, 'error', 'pin-into-event', `${pin.path}: an event node takes plain values, not wires`);
     }
 
     const offered = new Set(getPortDefs({ type: node.type, params }).map((p) => p.id));
@@ -535,6 +670,8 @@ export function validateGraph(graph: unknown, ctx: ValidationContext = {}, optio
   }
 
   const typed = { nodes: valid, frames: [] } as EventGraph;
+  for (const id of findDataCycles(typed)) add(id, 'error', 'data-cycle', 'This node takes a value from itself through its wires, so it can never be worked out');
+  for (const id of findLoopsIntoThemselves(typed)) add(id, 'warning', 'loop-body-back', 'A wire of this loop\'s Body (or a branch) leads back into it: each pass starts it again. End the body where its wires end instead');
   if (starts.length > 0 || events.length > 0) {
     // Nodes nothing leads to are allowed (scratch space, parked ideas): they never run and are not a problem.
     for (const id of findYieldlessCycles(typed)) {

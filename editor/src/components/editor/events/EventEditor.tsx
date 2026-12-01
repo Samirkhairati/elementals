@@ -5,6 +5,7 @@ import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from '
 import { useRememberedOpen } from '@/lib/openState'
 import { AlertCircle, AlertTriangle, ChevronDown, ChevronRight, MousePointerClick, Redo2, Undo2 } from 'lucide-react'
 import type { EventGraph, EventState } from '../../../../../shared/engine/types'
+import type { FunctionParam } from '../../../../../shared/engine/common'
 import { calledScriptId, getCommandDef } from '../../../../../shared/engine/commands'
 import { createDefaultEventState } from '../../../../../shared/engine/components'
 import { GRAPH_END, GRAPH_JUNCTION, GRAPH_START, describeEntries, getNode, updateNodeParams } from '../../../../../shared/engine/graph'
@@ -34,6 +35,9 @@ import { GraphCanvas } from './GraphCanvas'
 import { StateTabs } from './StateTabs'
 import { StateSettings } from './StateSettings'
 import { ParamForm } from './ParamForm'
+import { DebugBar } from './DebugBar'
+import { gameDebugStore, useGameDebug, viewForGraph } from '@/lib/graphDebug'
+import { GraphWireProvider, type GraphWireInfo } from './ParamSource'
 import { ProblemsList } from './ProblemsList'
 import { EventDock } from './EventDock'
 import { ScriptQuickView } from './ScriptQuickView'
@@ -50,15 +54,17 @@ export interface EventEditorProps {
   common?: boolean
   /** Lay the panes out as dockview panels (the dialogs); off = fixed columns (tests, small hosts). */
   docked?: boolean
+  /** A common event's parameters (the pins of its On Called node). */
+  functionParams?: readonly FunctionParam[]
 }
 
 const STRUCTURAL_INFO: Record<string, { label: string; description: string }> = {
-  [GRAPH_START]: { label: 'Start', description: 'The event begins here. Wire it to the first node.' },
+  [GRAPH_START]: { label: 'On Called', description: 'The common event begins here when something calls it. Wire it to the first node; its pins give the parameters the caller passed.' },
   [GRAPH_END]: { label: 'End', description: 'The event stops here. A wire that leads nowhere also ends it; this just makes it visible.' },
   [GRAPH_JUNCTION]: { label: 'Reroute', description: 'A point to bend a wire around. Wire a later node back to one to make a loop (the loop must wait somewhere).' },
 }
 
-export function EventEditor({ states: statesProp, onChange, className, common = false, docked = false }: EventEditorProps) {
+export function EventEditor({ states: statesProp, onChange, className, common = false, docked = false, functionParams }: EventEditorProps) {
   const env = useEventEnv()
   const states = useMemo(() => (statesProp.length > 0 ? statesProp : [createDefaultEventState()]), [statesProp])
   const statesRef = useRef(states)
@@ -85,8 +91,20 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
   const stateIndex = states.indexOf(state)
   const selected = selectedNodeId ? getNode(state.graph, selectedNodeId) : undefined
 
-  const vctx = useMemo(() => buildValidationContext(env, states), [env, states])
+  const vctx = useMemo(() => ({ ...buildValidationContext(env, states), ...(common ? { functionParams: [...(functionParams ?? [])] } : {}) }), [env, states, common, functionParams])
   const summaryContext = useMemo(() => buildSummaryContext(env), [env])
+  const ownParams = common ? functionParams : undefined
+  const wireInfo = useMemo<GraphWireInfo | null>(() => (selected ? { graph: state.graph, nodeId: selected.id, functionParams: ownParams } : null), [selected, state.graph, ownParams])
+  // The game's debugger: what its runs are doing in this graph, and the breakpoints.
+  const debugState = useGameDebug()
+  const nodeIds = useMemo(() => new Set(state.graph.nodes.map((n) => n.id)), [state.graph])
+  const debugView = useMemo(() => viewForGraph(debugState.snapshot, nodeIds, debugState.recentAt), [debugState.snapshot, debugState.recentAt, nodeIds])
+  const breakpoints = useMemo(() => new Set(debugState.breakpoints), [debugState.breakpoints])
+  const breakpointsHere = useMemo(() => [...nodeIds].filter((id) => breakpoints.has(id)), [nodeIds, breakpoints])
+  const pausedNode = debugView.paused ? getNode(state.graph, debugView.paused) : undefined
+  const pausedHere = pausedNode ? (pausedNode.type === GRAPH_START ? 'On Called' : (getCommandDef(pausedNode.type)?.label ?? pausedNode.type)) : undefined
+  // The parameters of every common event, for the argument pins of Call Common Event.
+  const commonParams = useMemo(() => Object.fromEntries((env.commonEvents ?? []).map((e) => [e.id, e.params ?? []])), [env.commonEvents])
   const kind = common ? 'common' : 'state'
   const problems = useMemo(() => collectProblems(states, vctx, kind), [states, vctx, kind])
   const counts = countBySeverity(problems)
@@ -223,6 +241,19 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
           }}
           issues={issuesByNode}
           summaryContext={summaryContext}
+          functionParams={ownParams}
+          commonParams={commonParams}
+          debug={debugView}
+          breakpoints={breakpoints}
+          onToggleBreakpoint={(ids) => gameDebugStore.toggleBreakpoints(ids)}
+          toolbarEnd={
+            <DebugBar
+              state={debugState}
+              pausedHere={pausedHere}
+              breakpointsHere={breakpointsHere.length}
+              onClearHere={() => gameDebugStore.setBreakpoints(debugState.breakpoints.filter((id) => !nodeIds.has(id)))}
+            />
+          }
         />
         {isEmptyGraph(state) && (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4" data-testid="template-start">
@@ -303,14 +334,16 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
           </ul>
         )}
         {!structural && (
-          <ParamForm
-            key={selected.id}
-            command={selected}
-            onPatch={(patch) => {
-              const cur = statesRef.current.find((p) => p.id === state.id)
-              if (cur) commit(updateState(statesRef.current, state.id, { graph: updateNodeParams(cur.graph, selected.id, patch) }))
-            }}
-          />
+          <GraphWireProvider value={wireInfo}>
+            <ParamForm
+              key={selected.id}
+              command={selected}
+              onPatch={(patch) => {
+                const cur = statesRef.current.find((p) => p.id === state.id)
+                if (cur) commit(updateState(statesRef.current, state.id, { graph: updateNodeParams(cur.graph, selected.id, patch) }))
+              }}
+            />
+          </GraphWireProvider>
         )}
       </div>
     ) : (

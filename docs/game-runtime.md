@@ -26,7 +26,7 @@ How the game (`game/src`) runs the data the editor writes. The data contract is 
   their painted tiles and shapes). The geometry is pure, `world/colliderView.ts` (`mapColliderView` once per map,
   `entityColliderView` every frame, so movers, tweens, platforms, the player and spawned scenes are tracked), built from the same
   box functions `SpatialSystem` blocks with (`colliderBox`, `characterBox`, `worldShape`, `FEET_HALF_WIDTH` / `FEET_HEIGHT`);
-  `Game.drawColliders` only draws it. While it is on, the older event overlay
+  `Game.drawColliders` only draws it. Plugin nodes have no collision and are not drawn. While it is on, the older event overlay
   (bodies and Areas of event entities) is left out.
 * **Frame-rate limit** (`core/frameRate.ts`, game setting `display.maxFps`, default 60): without it Phaser steps on every
   `requestAnimationFrame`, so a 120-165 Hz screen draws 2-3x the frames for no visible gain (measured: ~62% -> ~30% CPU).
@@ -140,6 +140,27 @@ BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UISc
 * **Planned commands** (`status: 'planned'` and no handler) log one warning per command type and are skipped. `giveItem`/`removeItem` are
   implemented against the in-memory inventory (catalog status `implemented`).
 
+## Data wires, flow nodes, functions (phase 5, docs/phase5-plan.md)
+* A param `{ $pin }` is read by `resolveParamSources` through the interpreter's `DataEnv`: a data node (`def.data`) is evaluated on
+  the spot by `evaluateDataNode` (shared/engine/dataNodes.ts, on every read, data cycles cut), a flow node gives its last outputs
+  (`Frame.outputs`, set by a handler with `rt.output(values)`). Node positions are in tiles; a Node value is the entity's editor id.
+* For Each / Repeat / Sequence / Parallel are walked by the interpreter itself (`EventInterpreter.chain` per output); Parallel runs its branches with `Promise.all`; a loop
+  yields a tick between items. Return (`returnValue`) ends a function with its value.
+* A **function** call (Call Common Event with `args`) runs the common event in a new frame whose inputs are the arguments; Function
+  Input nodes and the On Called pins read them; the returned value goes to the `result` variable and the node's `result` output.
+
+## Graph debugger (`events/debugger.ts`, `events/debugLink.ts`, `vite-plugin-debug-relay.ts`)
+* `GraphDebugger` implements `RunDebugger` (`EventContext.debug`): `begin` / `enter` / `leave` / `end` per run (owner = map, entity,
+  state; the common event it is in). `enter` on a breakpoint returns a promise that holds that run (the rest of the game goes on)
+  until `continue()` (to the next breakpoint) or `step()` (to the next node). Snapshots go to its `sink` at most every 100 ms and at
+  once when a run is held. The Game scene turns it on in a dev build or with `?debug=1` (`window.__game.debugger` in the console).
+* The link: the game sends snapshots over Vite's HMR socket (`elementals:debug`) and listens for commands (`elementals:debug-cmd`);
+  the game's dev server plugin `vite-plugin-debug-relay.ts` keeps the last snapshot and the breakpoints and serves editors at
+  `GET /__debug/stream` (server-sent events) and `POST /__debug/command` (`{ type: 'breakpoints', ids } | continue | step`), open
+  to any origin (CORS `*`; a dev server only). A game that starts later asks for the breakpoints (`hello`). A built game has no relay.
+* The editor end is `editor/src/lib/graphDebug.ts` (`gameDebugStore`, one connection per window, reconnecting with a growing wait)
+  and the debug bar of the event editor (`events/DebugBar.tsx`).
+
 ## Adding a command to the interpreter
 1. Define it in `shared/engine/commands.ts` (catalog entry, params, `status`).
 2. Register a handler in `game/src/events/commands/<group>.ts`:
@@ -157,8 +178,11 @@ BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UISc
 
 A command that belongs to a game system of its own (creatures, battles, crafting ...) is a **plugin** command instead: declared in the
 plugin's manifest and handled by its `GamePlugin` (`game/src/plugins/`), which the `PluginHost` registers and removes with the Game scene.
-The host also adds plugin condition evaluators (`EventRuntime.setPluginConditions`), systems, `onMapLoaded` / `update` hooks and plugin
-scenes (`ctx.scenes.run`). See docs/plugins.md.
+The host also adds plugin condition evaluators (`EventRuntime.setPluginConditions`), systems, `onMapLoaded` / `update` hooks, plugin
+scenes (`ctx.scenes.run`, loaded lazily with `{ load }`), the runtime components of plugin components and movement controllers
+(`ecs/pluginComponents.ts`, `ecs/pluginControllers.ts`, read by `expand.ts`) and the map's plugin nodes (the export's `pluginNodes`, made by
+the plugin's `nodes` hook after the map loads, `PluginHost.makeNodes` / `dropNodes`; `graphics()` comes from the Game scene). A plugin starts
+its event nodes with `ctx.fireEventNode` (with `data` the run reads like a signal's) and runs any command with `ctx.run`. See docs/plugins.md.
 
 ## Scripts (`game/src/scripting`, docs/scenes-and-scripting-plan.md "Phase 4")
 TypeScript scripts of the project (`project/scripts/**/*.ts`) run over the ECS. The game never reads `project/`: `assets:sync` copies the
@@ -285,6 +309,9 @@ export default defineScript({
   `ScriptHooksPort`, connected in the Game scene) calls the running instances that have the hook, autoloads first, with `this` = the
   instance, errors reported as `hook <id>`. Like methods, a hook written before `methods` that uses `this` names its return type
   (`methods-untyped` points at it). The script metadata lists them (`ScriptMeta.hooks`) for the plugin settings that pick a script.
+  **Plugin scripts** (phase 6): an enabled plugin's scripts (`GamePlugin.scripts`, ids `<pluginId>:<name>`) join the registry, so the
+  Script component, Call Script and their graph nodes use them like the project's; its manifest `autoloads` start with the project's
+  (`game.autoload('<pluginId>.<name>')`), and its collections are resource tables (`game.resources('<pluginId>.<collection>')`).
 * **Helper modules** (D1): a file of `project/scripts` without a default `defineScript` is a module other scripts import
   (`import { tileDistance } from '../lib/grid.ts'`): the sync copies it, the game's registry skips it as a script (`definitionsOf`), the
   editor shows it as "declares no script" and does not offer it on nodes, and a hot reload of it reaches the scripts that import it.

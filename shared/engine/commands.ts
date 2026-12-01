@@ -19,12 +19,24 @@ import { newId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
 import { INSTALLED_PLUGINS } from '../plugins/installed.ts';
 import { EVENT_NODE_DEFS } from './eventNodes.ts';
+import { DATA_NODE_DEFS } from './dataNodes.ts';
 import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
 import { findScriptConditionDef } from '../script/registry.ts';
 import { SCRIPT_NODE_PREFIX } from '../script/graph.ts';
-import { VAR_TYPE_LABELS, coerceVarValue, normalizeVarRef, opsOfType, varRefLabel } from './variables.ts';
+import { VAR_TYPE_LABELS, coerceVarValue, isVarPosition, normalizeVarRef, opsOfType, sameVarValue, varItemOf, varRefLabel, varValueText } from './variables.ts';
+
+/** The most times a Repeat runs. */
+export const MAX_REPEAT = 10000;
+
+/** A Sequence's / Parallel's number of outputs, kept within its range. */
+function flowCount(v: unknown, min: number, max: number): number {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.trunc(v))) : min;
+}
 import { canBindField, isParamSource, paramSourceOf, paramSourcesSummary, varTypesForField } from './paramSources.ts';
-import type { VarType } from './variables.ts';
+import type { VarType, VarValue } from './variables.ts';
+
+/** What a value of each variable type is called in a problem ("Value: must be a number"). */
+const VAR_VALUE_WORDS: Record<VarType, string> = { bool: 'on or off', number: 'a number', text: 'text', stage: 'a value of the stage', node: 'a node', position: 'a position', list: 'a list' };
 
 // ── summary helpers ─────────────────────────────────────────────────────────────────────────────
 
@@ -77,6 +89,8 @@ function describeVarValue(raw: unknown, value: unknown, ctx?: SummaryContext): s
   if (ref.type === 'number') return String(num(value));
   if (ref.type === 'stage') return ctx?.stageValueName?.(ref.name, str(value)) ?? (str(value) || '(none)');
   if (ref.type === 'node') return str(value) ? `"${ctx?.entityName?.(str(value)) ?? str(value)}"` : '(none)';
+  if (isParamSource(value)) return '(wired)';
+  if (ref.type === 'position' || ref.type === 'list') return Array.isArray(value) ? `[${varValueText(value)}]` : varValueText(value);
   return `"${str(value)}"`;
 }
 
@@ -85,7 +99,9 @@ function summarizeSetVar(p: Record<string, unknown>, ctx?: SummaryContext): stri
   const op = str(p.op, 'set');
   if (op === 'toggle') return `Toggle ${target}`;
   if (op === 'advance') return `${target} advances`;
-  const symbol: Record<string, string> = { set: '=', add: '+=', sub: '-=', mul: '*=', div: '/=', mod: '%=', append: '+=' };
+  if (op === 'clear') return `Clear ${target}`;
+  if (op === 'removeAt') return `Remove item ${isParamSource(p.index) ? '(wired)' : num(p.index)} of ${target}`;
+  const symbol: Record<string, string> = { set: '=', add: '+=', sub: '-=', mul: '*=', div: '/=', mod: '%=', append: '+=', push: '<<', removeValue: '-=' };
   const rhs = p.operand === 'var' ? describeVar(p.source, ctx) : p.operand === 'random' ? `random ${num(p.min)}..${num(p.max, 10)}` : describeVarValue(p.ref, p.value, ctx);
   return `${target} ${symbol[op] ?? '='} ${rhs}`;
 }
@@ -328,12 +344,94 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     type: 'callCommonEvent',
     label: 'Call Common Event',
     category: 'flow',
-    description: 'Run a shared event defined once for the whole game.',
+    description: 'Run a shared event defined once for the whole game. A common event with parameters is a function: give it values and use what it returns.',
     icon: 'phone-call',
-    params: [{ key: 'id', label: 'Common event', kind: 'commonEvent', required: true }],
-    defaultParams: { id: '' },
+    params: [
+      { key: 'id', label: 'Common event', kind: 'commonEvent', required: true },
+      { key: 'args', label: 'Arguments', kind: 'functionArgs', help: "The values of the common event's parameters (declared in its settings); each can come from a wire or a variable." },
+      { key: 'result', label: 'Store the result in', kind: 'varRef', help: 'A variable that gets the value its Return node gives. The Result pin gives it to wired nodes too.' },
+    ],
+    defaultParams: { id: '', args: {}, result: null },
+    outputs: [{ id: 'result', label: 'Result', type: 'any' }],
     status: 'implemented',
-    summarize: (p, ctx) => `Call common event ${named(ctx?.commonEventName, str(p.id)) || '(none)'}`,
+    summarize: (p, ctx) => {
+      const args = isRecord(p.args) ? Object.entries(p.args).map(([k, v]) => `${k}: ${isParamSource(v) ? '•' : varValueText(v)}`) : [];
+      return `Call ${named(ctx?.commonEventName, str(p.id)) || '(none)'}${args.length > 0 ? `(${args.join(', ')})` : ''}`;
+    },
+  }),
+  forEach: def({
+    type: 'forEach',
+    label: 'For Each',
+    category: 'flow',
+    description: 'Runs Body once for every node of a group (or every item of a list), then goes on with Done. The Item and Index pins give the one it is at.',
+    icon: 'repeat-2',
+    params: [
+      { key: 'over', label: 'Over', kind: 'select', options: opts(['group', 'The nodes of a group'], ['list', 'The items of a list']) },
+      { key: 'group', label: 'Group', kind: 'group', required: true, visibleWhen: { key: 'over', in: ['group'] }, help: 'Every node of this group on the map, in map order (Item is the node).' },
+      { key: 'list', label: 'List', kind: 'listValue', visibleWhen: { key: 'over', in: ['list'] }, help: 'A list typed in, or wired from a list variable or a List node.' },
+    ],
+    defaultParams: { over: 'group', group: '', list: [] },
+    branches: [
+      { id: 'body', label: 'Body' },
+      { id: 'done', label: 'Done' },
+    ],
+    outputs: [
+      { id: 'item', label: 'Item', type: 'any' },
+      { id: 'index', label: 'Index', type: 'number' },
+    ],
+    status: 'implemented',
+    summarize: (p) => (p.over === 'list' ? `For each item of ${isParamSource(p.list) ? 'a wire' : `[${varValueText(p.list)}]`}` : `For each node in group "${str(p.group) || '(none)'}"`),
+  }),
+  repeat: def({
+    type: 'repeat',
+    label: 'Repeat',
+    category: 'flow',
+    description: 'Runs Body a number of times, then goes on with Done. The Index pin counts from 0.',
+    icon: 'repeat',
+    params: [{ key: 'count', label: 'Times', kind: 'number', min: 0, max: MAX_REPEAT, step: 1 }],
+    defaultParams: { count: 3 },
+    branches: [
+      { id: 'body', label: 'Body' },
+      { id: 'done', label: 'Done' },
+    ],
+    outputs: [{ id: 'index', label: 'Index', type: 'number' }],
+    status: 'implemented',
+    summarize: (p) => `Repeat ${isParamSource(p.count) ? '(wired)' : num(p.count, 3)} times`,
+  }),
+  sequence: def({
+    type: 'sequence',
+    label: 'Sequence',
+    category: 'flow',
+    description: 'Runs its outputs one after the other: each one to where its wires end, then the next.',
+    icon: 'list-ordered',
+    params: [{ key: 'count', label: 'Outputs', kind: 'number', min: 2, max: 6, step: 1, bindable: false }],
+    defaultParams: { count: 2 },
+    branchesFor: (p) => Array.from({ length: flowCount(p.count, 2, 6) }, (_, i) => ({ id: `then${i + 1}`, label: `Then ${i + 1}` })),
+    status: 'implemented',
+    summarize: (p) => `${flowCount(p.count, 2, 6)} steps, one after the other`,
+  }),
+  parallel: def({
+    type: 'parallel',
+    label: 'Parallel',
+    category: 'flow',
+    description: 'Runs its branches at the same time and goes on with Done when all of them have ended (walk two characters at once, a timer beside a dialogue).',
+    icon: 'git-fork',
+    params: [{ key: 'count', label: 'Branches', kind: 'number', min: 2, max: 4, step: 1, bindable: false }],
+    defaultParams: { count: 2 },
+    branchesFor: (p) => [...Array.from({ length: flowCount(p.count, 2, 4) }, (_, i) => ({ id: `branch${i + 1}`, label: `Branch ${i + 1}` })), { id: 'done', label: 'Done' }],
+    status: 'implemented',
+    summarize: (p) => `${flowCount(p.count, 2, 4)} branches at once, then Done`,
+  }),
+  returnValue: def({
+    type: 'returnValue',
+    label: 'Return',
+    category: 'flow',
+    description: 'Ends the common event it is in (a function) and gives the caller a value: its Call Common Event stores it and gives it on its Result pin.',
+    icon: 'corner-down-left',
+    params: [{ key: 'value', label: 'Value', kind: 'anyValue', help: 'What the function gives back: wire it from a data node, or type a value.' }],
+    defaultParams: { value: '' },
+    status: 'implemented',
+    summarize: (p) => `Return ${isParamSource(p.value) ? '(wired)' : varValueText(p.value) || '(nothing)'}`,
   }),
   emitSignal: def({
     type: 'emitSignal',
@@ -356,14 +454,15 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     icon: 'variable',
     params: [
       { key: 'ref', label: 'Variable', kind: 'varRef', required: true },
-      { key: 'op', label: 'Operation', kind: 'select', options: opts(['set', 'Set'], ['toggle', 'Toggle'], ['add', 'Add'], ['sub', 'Subtract'], ['mul', 'Multiply'], ['div', 'Divide'], ['mod', 'Modulo'], ['append', 'Append'], ['advance', 'Advance to the next value']) },
+      { key: 'op', label: 'Operation', kind: 'select', options: opts(['set', 'Set'], ['toggle', 'Toggle'], ['add', 'Add'], ['sub', 'Subtract'], ['mul', 'Multiply'], ['div', 'Divide'], ['mod', 'Modulo'], ['append', 'Append'], ['advance', 'Advance to the next value'], ['push', 'Add to the end'], ['removeAt', 'Remove the item at'], ['removeValue', 'Remove the value'], ['clear', 'Clear']) },
       { key: 'operand', label: 'From', kind: 'select', options: opts(['const', 'A value'], ['var', 'Another variable'], ['random', 'A random number']) },
-      { key: 'value', label: 'Value', kind: 'varValue', refKey: 'ref', visibleWhen: { key: 'operand', in: ['const'] } },
+      { key: 'value', label: 'Value', kind: 'varValue', refKey: 'ref', visibleWhen: { key: 'operand', in: ['const'] }, hiddenWhen: { key: 'op', in: ['toggle', 'clear', 'advance'] } },
+      { key: 'index', label: 'Index', kind: 'number', step: 1, min: 0, visibleWhen: { key: 'op', in: ['removeAt'] }, help: 'The place of the item in the list: 0 is the first.' },
       { key: 'source', label: 'Source variable', kind: 'varRef', required: true, visibleWhen: { key: 'operand', in: ['var'] } },
       { key: 'min', label: 'Minimum', kind: 'number', step: 1, visibleWhen: { key: 'operand', in: ['random'] } },
       { key: 'max', label: 'Maximum', kind: 'number', step: 1, visibleWhen: { key: 'operand', in: ['random'] } },
     ],
-    defaultParams: { ref: { scope: 'node', type: 'bool', name: 'A' }, op: 'set', operand: 'const', value: true, source: { scope: 'game', type: 'number', name: '' }, min: 0, max: 10 },
+    defaultParams: { ref: { scope: 'node', type: 'bool', name: 'A' }, op: 'set', operand: 'const', value: true, source: { scope: 'game', type: 'number', name: '' }, min: 0, max: 10, index: 0 },
     status: 'implemented',
     summarize: (p, ctx) => summarizeSetVar(p, ctx),
   }),
@@ -961,6 +1060,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
       { key: 'result', label: 'Store the result in', kind: 'varRef', help: 'A variable that gets what the method returns (a true / false, number or text that fits its type). Waits for the method.' },
     ],
     defaultParams: { target: 'self', autoload: '', method: '', values: {}, args: [], wait: true, result: null },
+    outputs: [{ id: 'result', label: 'Result', type: 'any' }],
     status: 'implemented',
     yields: (p) => p.wait !== false,
     summarize: (p, ctx) => `Call ${str(p.method) || '(no method)'} of ${str(p.autoload) ? `autoload "${str(p.autoload)}"` : describeTarget(p.target, ctx)}`,
@@ -981,6 +1081,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
       { key: 'store', label: 'Remember it in', kind: 'varRef', help: 'A variable of type Node that gets the spawned root (to move it, talk to it or destroy it later).' },
     ],
     defaultParams: { scene: '', at: 'position', x: 0, y: 0, free: false, target: 'self', store: null },
+    outputs: [{ id: 'node', label: 'Spawned node', type: 'node' }],
     yields: () => true,
     status: 'implemented',
     summarize: (p, ctx) => `Spawn ${str(p.scene) || '(no scene)'} ${p.at === 'target' ? `at ${describeTarget(p.target, ctx)}` : `at (${num(p.x)}, ${num(p.y)}${p.free === true ? ' px' : ''})`}`,
@@ -1034,6 +1135,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
 export const COMMAND_CATALOG: Record<string, CommandDef> = {
   ...EVENT_NODE_DEFS,
   ...CORE_COMMANDS,
+  ...DATA_NODE_DEFS,
   ...Object.fromEntries(INSTALLED_PLUGINS.flatMap((p) => (p.commands ?? []).map((d) => [d.type, { ...d, plugin: p.id }] as const))),
 };
 
@@ -1041,6 +1143,7 @@ export const COMMAND_CATEGORIES: { id: CommandCategory; label: string; plugin?: 
   { id: 'when', label: 'When (event nodes)' },
   { id: 'dialogue', label: 'Dialogue' },
   { id: 'flow', label: 'Flow' },
+  { id: 'data', label: 'Data (values for wires)' },
   { id: 'state', label: 'State' },
   { id: 'character', label: 'Character' },
   { id: 'map', label: 'Map & Screen' },
@@ -1077,6 +1180,7 @@ export function summarizeCommand(cmd: Command, ctx?: SummaryContext): string {
   } catch {
     text = d.label;
   }
+  if (d.data) return text;
   // Params that take their value when it runs are named after it: `Wait 0 ms · Duration ← variable delay`.
   const sources = paramSourcesSummary(params, d.params, ctx?.entityName);
   return sources ? `${text} · ${sources}` : text;
@@ -1093,9 +1197,10 @@ export function getBranchDefs(cmd: Pick<Command, 'type' | 'params'>): BranchDef[
 
 /** Whether a param field applies given the command's other params (`visibleWhen`). */
 export function isFieldVisible(field: FieldDef, params: Record<string, unknown>, defaults?: Record<string, unknown>): boolean {
-  if (!field.visibleWhen) return true;
-  const current = params[field.visibleWhen.key] ?? defaults?.[field.visibleWhen.key];
-  return (field.visibleWhen.in as unknown[]).includes(current);
+  const valueOf = (key: string) => params[key] ?? defaults?.[key];
+  if (field.visibleWhen && !(field.visibleWhen.in as unknown[]).includes(valueOf(field.visibleWhen.key))) return false;
+  if (field.hiddenWhen && (field.hiddenWhen.in as unknown[]).includes(valueOf(field.hiddenWhen.key))) return false;
+  return true;
 }
 
 // ── command construction (legacy trees: only migration and tests build them now) ─────────────────
@@ -1223,6 +1328,7 @@ function validateTarget(value: unknown, label: string, ctx: ValidationContext, r
 
 function validateField(field: FieldDef, params: Record<string, unknown>, ctx: ValidationContext, report: Report): void {
   if (field.kind === 'position') {
+    if (isParamSource(params[field.key])) return validateParamSource(field, params[field.key], params, ctx, report);
     for (const k of field.keys ?? ['x', 'y']) {
       const v = params[k];
       if (typeof v !== 'number' || !Number.isFinite(v)) report('error', 'bad-param', `${field.label}: "${k}" must be a number`);
@@ -1297,7 +1403,9 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
       return;
     case 'varValue': {
       const ref = normalizeVarRef(params[field.refKey ?? 'ref']);
-      if (ref && coerceVarValue(ref.type, v) !== v) bad(`must be ${ref.type === 'bool' ? 'on or off' : ref.type === 'number' ? 'a number' : 'text'}`);
+      // A list takes one item too (Add to the end, Remove the value; Set makes a list of one).
+      const fits = ref?.type === 'list' ? Array.isArray(v) || varItemOf(v) !== undefined : !ref || sameVarValue(coerceVarValue(ref.type, v), v as VarValue);
+      if (ref && !fits) bad(`must be ${VAR_VALUE_WORDS[ref.type]}`);
       return;
     }
     case 'clip':
@@ -1340,8 +1448,15 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
       });
       return;
     case 'scriptValues':
-      // Its values are checked against the called method's params (validateCallScript).
+    case 'functionArgs':
+      // Its values are checked against the called method's / function's params (validateCallScript, validateGraph).
       if (!isRecord(v)) bad('must be an object');
+      return;
+    case 'anyValue':
+      if (typeof v === 'object' && !isVarPosition(v)) bad('must be a number, on / off, text or a position');
+      return;
+    case 'listValue':
+      if (!Array.isArray(v)) bad('must be a list');
       return;
     default:
       if (typeof v !== 'string') bad('must be text');

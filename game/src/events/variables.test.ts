@@ -107,6 +107,44 @@ describe('Set Variable', () => {
     expect(rig.warnings.some((w) => w.includes('modulo by zero'))).toBe(true);
   });
 
+  it('positions: set and moved by another position; compared by their content', async () => {
+    const at = self('at', 'position');
+    const run = rig.runCommands([
+      cmd('setVar', { ref: at, op: 'set', operand: 'const', value: { x: 2, y: 3 } }),
+      cmd('setVar', { ref: at, op: 'add', operand: 'const', value: { x: 1, y: -1 } }),
+    ])!;
+    await run.done;
+    expect(rig.runtime.flags.getVar(at, rig.runtime.mapId, run.entityId)).toEqual({ x: 3, y: 2 });
+    const ctx = { flags: rig.runtime.flags, inventory: new Inventory(), mapId: rig.runtime.mapId, entityId: run.entityId };
+    expect(evaluateCondition({ kind: 'var', ref: at, op: '==', value: { x: 3, y: 2 } }, ctx)).toBe(true);
+    expect(evaluateCondition({ kind: 'var', ref: at, op: '!=', value: { x: 3, y: 2 } }, ctx)).toBe(false);
+  });
+
+  it('lists: set, add to the end, remove at an index or by value, clear', async () => {
+    const bag = mapVar('bag', 'list');
+    const get = () => rig.runtime.flags.getVar(bag, rig.runtime.mapId, '');
+    await rig.runCommands([
+      cmd('setVar', { ref: bag, op: 'set', operand: 'const', value: [1, 'ruby', { x: 1, y: 2 }] }),
+      cmd('setVar', { ref: bag, op: 'push', operand: 'const', value: 'ruby' }),
+      cmd('setVar', { ref: bag, op: 'removeAt', operand: 'const', index: 0 }),
+    ])!.done;
+    expect(get()).toEqual(['ruby', { x: 1, y: 2 }, 'ruby']);
+    await rig.runCommands([cmd('setVar', { ref: bag, op: 'removeValue', operand: 'const', value: 'ruby' })])!.done;
+    expect(get()).toEqual([{ x: 1, y: 2 }]);
+    await rig.runCommands([cmd('setVar', { ref: bag, op: 'clear' })])!.done;
+    expect(get()).toEqual([]);
+  });
+
+  it('positions and lists survive a snapshot', () => {
+    const f = new GameFlags(TEST_DB);
+    f.setVar(mapVar('bag', 'list'), 'm', '', [1, { x: 2, y: 3 }]);
+    f.setVar(self('at', 'position'), 'm', 'e', { x: 4, y: 5 });
+    const g = new GameFlags(TEST_DB);
+    g.load(JSON.parse(JSON.stringify(f.toJSON())));
+    expect(g.getVar(mapVar('bag', 'list'), 'm', '')).toEqual([1, { x: 2, y: 3 }]);
+    expect(g.getVar(self('at', 'position'), 'm', 'e')).toEqual({ x: 4, y: 5 });
+  });
+
   it('appends text and advances a stage', async () => {
     const stage = TEST_DB.stages[0];
     const run = rig.runCommands([

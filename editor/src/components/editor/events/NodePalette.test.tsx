@@ -2,6 +2,7 @@ import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { NodePalette, paletteEntries } from './NodePalette'
+import { getPluginProjectState } from '@/plugins/pluginProject'
 
 function setup() {
   const onPick = vi.fn()
@@ -12,7 +13,8 @@ function setup() {
 describe('NodePalette categories', () => {
   it('lists every category of the one list on the left, the first one in view', () => {
     const { nav } = setup()
-    const groups = [...new Set(paletteEntries().map((e) => e.group))]
+    // what the project enables (an off plugin's category is not listed)
+    const groups = [...new Set(paletteEntries(getPluginProjectState().project.enabled).map((e) => e.group))]
     expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual(groups)
     expect(within(nav).getByRole('button', { current: true })).toHaveTextContent(groups[0])
   })

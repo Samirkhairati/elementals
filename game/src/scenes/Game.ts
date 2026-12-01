@@ -4,6 +4,8 @@ import { GAME_CONSTANTS } from "@/constants/game";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
 import { bootParams } from "@/core/bootParams";
+import { GraphDebugger } from "@/events/debugger";
+import { linkDebugger, type HotChannel } from "@/events/debugLink";
 import { MapSystem } from "@/world/MapSystem";
 import { ImageLayerRenderer } from "@/world/imageLayers";
 import { AttachedImagesSystem } from "@/world/attachedImages";
@@ -81,6 +83,8 @@ export interface GameDebugHandle {
   triggers: TriggerSystem;
   plugins: PluginHost;
   scripts: ScriptHost;
+  /** The graph debugger: breakpoints by node id, continue / step, snapshots. */
+  debugger: GraphDebugger;
   /** What debug mode draws on top: `debug.colliders = true` shows the collider view (also F2). */
   debug: DebugView;
   spawn(defs: unknown[]): Entity[];
@@ -108,6 +112,7 @@ export class Game extends Scene {
   private renderBridgeSystem!: RenderBridgeSystem;
   private triggerSystem!: TriggerSystem;
   private runtime!: EventRuntime;
+  private readonly graphDebugger = new GraphDebugger();
   private cameraEffects!: CameraEffects;
   private playerEntity?: Entity;
   /** The player scene last said to be missing (said once). */
@@ -200,6 +205,11 @@ export class Game extends Scene {
       editorIdOf: (entity) => this.runtime.editorIdOf(entity),
       warn: (m) => console.warn(m),
     });
+    // The graph debugger (events/debugger.ts): on the dev server it talks to the editor; with ?debug=1 the console drives it.
+    if (import.meta.env.DEV || bootParams.debug) {
+      this.runtime.debugger = this.graphDebugger;
+      linkDebugger(this.graphDebugger, import.meta.hot as HotChannel | undefined);
+    }
     this.triggerSystem = new TriggerSystem(this.runtime);
     // `playerNear` with a line of sight: a tile hides the player when something solid stands on its centre.
     this.triggerSystem.setSightBlocker((col, row, ignore) => !this.spatialSystem.isWalkable((col + 0.5) * GAME_CONSTANTS.TILE_SIZE, (row + 0.5) * GAME_CONSTANTS.TILE_SIZE, ignore));
@@ -232,7 +242,7 @@ export class Game extends Scene {
 
     // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.
     this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins) });
-    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem });
+    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem, spatial: this.spatialSystem, graphics: () => this.add.graphics() });
 
     // Scripts: after the plugins, before the first map, so the autoloads exist and the scripts of the map start with it.
     this.spatialSystem.setTerrain((col, row) => this.mapSystem.terrain.kindAt(col, row));
@@ -756,6 +766,7 @@ export class Game extends Scene {
       triggers: this.triggerSystem,
       plugins: this.gamePlugins,
       scripts: this.scripts,
+      debugger: this.graphDebugger,
       debug: debugView,
       spawn: (defs) => {
         const result = hydrateMapEntities(this.world, defs);

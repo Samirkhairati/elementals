@@ -7,6 +7,7 @@ import type { CollisionShape, ShapePoint } from './collisionShapes.ts'
 import type { LookSet } from './look/types.ts'
 import type { CollisionTileGroup } from './collisionLayers.ts'
 import type { SceneNode } from './sceneTree.ts'
+import type { ExportedPluginNode } from './plugins/pluginNodes.ts'
 
 /** `polygons` is the old shapes-only collision layer: loading or exporting a map turns it into a `collision` layer. */
 export type EditorLayerType = 'tile' | 'collision' | 'terrain' | 'objects' | 'encounters' | 'image' | 'folder' | 'polygons'
@@ -223,6 +224,8 @@ export interface TiledMap {
   /** Always written by the exporter; entities are canonical (migrated) engine entities. */
   schemaVersion: number
   entities: EngineEntity[]
+  /** A plugin's node types placed on the map (shared/plugins/pluginNodes.ts); only written when there are any. */
+  pluginNodes?: ExportedPluginNode[]
   /** The map's variables (schema 11, Map scope), when it declares any. */
   vars?: VarDecl[]
 }

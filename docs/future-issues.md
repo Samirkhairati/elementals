@@ -144,11 +144,19 @@ Left for later:
 
 ## Plugins
 
-- **Plugins add painted map layers, components and built-in scenes, not other node types** (docs/plugins.md). A node that
-  draws or has a shape of its own (an encounter zone as a polygon) would need `NODE_TYPES` and the placement rules to accept
-  namespaced types. Painted cells (`pluginLayer`) cover Encounters for now.
-- **Nothing in the game reads the Encounters layer yet**: wild encounters are still to come in the Creatures plugin
-  (`onMapLoaded` reads the hidden tile layer by its `kind`).
+- **Plugin node types draw only what their game part draws** (docs/plugins.md "Node types"): a `pluginNode` is a box with props;
+  it has no picture of its own in the editor (a dashed box) and no shape that blocks or detects. Fine for effects (Fireflies);
+  a plugin zone that should detect would still use an entity with an Area and the plugin's component (as Wild Encounters does).
+- **A plugin's game part reaches Phaser through two small ports** (`graphics()` for plugin nodes, lazy `scenes.add({ load })`):
+  enough for Fireflies and the battle scene; a plugin that wants sprites or sounds needs the preload hook below.
+- **Wild encounters roll on every tile change, battles are simple** (Creatures, docs/plugins.md): no repel, no encounter
+  cooldown after a battle, no catching, no experience, no prize money, and the battle scene draws coloured discs (no species
+  sprites). Each is plugin work.
+- **Ambience's night has no look**: day and night change fireflies, lanterns and events, not the map's colours. A Look profile per
+  time of day switched by the plugin (it would need a core way for a plugin to pick the active Look profile) is the likely fix.
+- **Demo records are added to the project's tables** (`scripts/demos/plugins.mjs` adds elements, moves, species, a trainer,
+  encounter tables and moods when their ids are missing, and switches Ambience on): a project made with `npm run starter` keeps
+  them; delete them in the Database when starting a real game.
 - **Plugin prefab ids are not checked by `checkPlugins`** (namespace, duplicates): calling `prefabs` there would need the
   `PrefabKit`; the test in `pluginLayers.shared.test.ts` covers the installed one.
 - **A Pokémon name left in core**: the game UI's bitmap font key `PokemonFont` (`fonts/PokemonFont2.*`, Preloader and the
@@ -179,6 +187,23 @@ Left for later:
   checked against what the listened signal declares (the editor only suggests the declared names), and the graph's Emit Signal sends no
   data (scripts and plugins do).
 - **Script props are only cleaned by kind**: no per-prop validation in the editor yet, a `node` prop is an editor id (renaming the node breaks it).
+
+## Visual scripting data (phase 5)
+
+- **End inside a Parallel branch ends that branch only**, and Parallel waits for all branches: there is no "race" / "any" mode, and no
+  Break node to leave a For Each or Repeat early (End leaves the whole run).
+- **Position and list variables are Node and Map scope only** (`typesOfScope`): a game-wide list (a party, an inventory of tiles) needs
+  a script or a plugin collection for now.
+- **Data nodes are evaluated on every read** (`evaluateDataNode`): a chain of data nodes read by many params is recomputed each
+  time, and Random changes on each read (the Data Lab stores it in a variable first). A per-node cache for one command's reads
+  would make both cheaper and clearer.
+- **A wire from a flow node reads its last outputs** (`Frame.outputs`): before that node ran it gives the param's default, with no
+  warning; validation could flag a wire from a node that is not on every path before its reader.
+- **The graph debugger**: a breakpoint holds one run only (the rest of the game, other events and movement go on); breakpoint ids are
+  node ids not scoped by map or graph (an id two graphs share would stop both; pasted nodes get new ids, so rare); it needs the game's
+  dev server (no relay in a built game) and shows no variable or wire values yet (a watch panel would read them from the snapshot).
+- **The editor's debugger link is per window** (`gameDebugStore`): two editor windows each connect and each sends its breakpoints, the
+  last one wins.
 
 ## Maps and scenes (scripting v2)
 

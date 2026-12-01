@@ -12,8 +12,9 @@ A plugin is compiled in (there is no loading of code at run time) and split the 
 
 | Part | Where | What |
 |---|---|---|
-| Manifest | `shared/plugins/<id>/manifest.ts` | Pure data and functions: id, version, settings, collections (database tables), commands, condition kinds, entity components. Built with `definePlugin` and the helpers in `shared/plugins/sdk.ts`. |
-| Game part | `game/src/plugins/<id>/` | A `GamePlugin` (`game/src/plugins/types.ts`): command handlers, condition evaluators, systems, scenes, save/load. Optional (a data-only plugin has none). |
+| Manifest | `shared/plugins/<id>/manifest.ts` | Pure data and functions: id, version, settings, collections (database tables), commands and event nodes, condition kinds, entity components, map layers, node types, movement controllers, autoloads, hooks, prefabs. Built with `definePlugin` and the helpers in `shared/plugins/sdk.ts`. |
+| Scripts | `shared/plugins/<id>/scripts.ts` | `defineScript` modules the plugin ships (ids `<pluginId>:<name>`), listed in `PLUGIN_SCRIPTS` (`shared/plugins/installedScripts.ts`). Optional. |
+| Game part | `game/src/plugins/<id>/` | A `GamePlugin` (`game/src/plugins/types.ts`): command handlers, condition evaluators, component / controller / node makers, systems, scenes, save/load. Optional (a data-only plugin has none). |
 | Editor part | `editor/src/plugins/` | Nothing per plugin yet: the editor builds everything from the manifest (tables, forms, palette, conditions, settings). |
 
 Installed lists: `shared/plugins/installed.ts` (`INSTALLED_PLUGINS`, every manifest) and `game/src/plugins/installed.ts`
@@ -24,7 +25,10 @@ Installed lists: `shared/plugins/installed.ts` (`INSTALLED_PLUGINS`, every manif
 Everything a plugin adds is namespaced by its id (lower-case, `[a-z][a-z0-9-]*`):
 
 * commands `creatures.giveCreature`, condition kinds `creatures.partyHas` (stored `{ kind, ...params }`, `PluginCondition`);
-* entity components `creatures.trainerTeam` (see "Components" below);
+* entity components `creatures.trainerTeam` (see "Components" below), node types `ambience.fireflies`, movement controllers
+  `ambience.skittish`, event nodes `creatures.onWildEncounter`;
+* scripts `ambience:lantern` (a colon: a script id is a path in the project, `<pluginId>:<name>` cannot clash with one), autoloads
+  `ambience.daycycle`;
 * collections `creatures.species` (a record field of kind `record` points at one with `collection: 'creatures.species'`);
 * services between plugins `creatures.party` (`ctx.provide('party', api)` / `ctx.use('creatures.party')`);
 * scene keys `creatures:battle`;
@@ -63,6 +67,16 @@ selectable as it is). Commands use the usual `CommandDef` (fields, `yields`, `br
 written yet); the field kinds `record` (`collection`, `multiple`) and `list` (`fields`, a list of sub-records such as a
 learnset) exist for plugin data.
 
+**Event nodes.** A command with `entry: true` and `category: 'when'` is an event node ("When" in the palette, like On Interact),
+with its own `blocks` / `priority` params by convention. The game part starts it with `ctx.fireEventNode(type, { entity?, other?,
+data?, accept? })`: every listening node (or only `entity`'s), Other = `other`, and `data` is what the run's params read with
+`{ $signal: key }` (the same source a signal's data uses); it returns how many runs started, so a plugin can do something itself
+when nobody listens. Ambience fires On Nightfall / On Daybreak when the time changes; Creatures fires On Wild Encounter with
+`{ species, level, ground }` and starts the battle itself when it returns 0.
+
+**Running commands.** `ctx.run(type, params, { self?, other?, data?, blocking?, signal? })` runs any command of the catalog (core,
+its own or another plugin's) as a one-node event, the way a script's `game.run` does, and resolves true when it ran to the end.
+
 ## Components
 
 A plugin may give entities **components** of its own (`components` in the manifest, `PluginComponentDef`: `kind`
@@ -97,6 +111,34 @@ appear). `shared/plugins/layers.ts` has `pluginLayerTypes` / `pluginLayerType`.
 * Old maps: the core `encounters` layer is read back as the `creatures.encounters` layer (`typedNodes`, cells kept). New maps no
   longer start with an Encounters layer.
 
+## Node types
+
+A plugin may add **node types** that have a box and props but no picture of their own (`nodeTypes` in the manifest,
+`PluginNodeDef`: `kind` `<pluginId>.<name>`, label, description, `help`, lucide icon, accent colour, `props`, `defaults`, `size`
+in tiles). `shared/plugins/pluginNodes.ts` has `pluginNodeTypes` / `pluginNodeType` / `pluginNodeValues`.
+
+* **Tree**: one node type for all of them, `pluginNode` (`{ type: 'pluginNode', kind, x, y, width, height, props }`: the anchor in
+  map pixels, the box bottom-centred on it like an Area's), a leaf the map root, a Node or an entity can hold. Moving or turning
+  its parent carries it.
+* **Editor**: Add Child Node lists the enabled plugins' types (with their help); the Properties panel shows its size and a form
+  built from `props` (testid `plugin-node-<kind>`; an off plugin's is flagged); the canvas draws a dashed box in the accent colour
+  with its label and anchor, picked and dragged like a body (`KonvaPluginNodes`).
+* **Export**: the map's top-level `pluginNodes` array (`ExportedPluginNode`: kind, plugin, name, x, y, width, height, props,
+  `parent` = the owning entity's id, `visible`); left out while the plugin is off.
+* **Game**: after the map loads, the plugin's `nodes` hook (by kind) gets a `PluginNodeContext` (the node, its parent entity, and
+  `graphics()` for a Phaser Graphics) and returns `{ update?, destroy? }`; they are destroyed with the map. Ambience's
+  **Fireflies** is one.
+
+## Movement controllers
+
+A plugin may add **behaviours**: choices of the Movement component's `controller` beside wander / patrol / follow (`controllers` in
+the manifest, `PluginControllerDef`: id `<pluginId>.<name>`, label, description, `help`, icon, `props`, `defaults`). The entity
+keeps `controller: '<pluginId>.<name>'` and its values in Movement's `controllerProps`; the Movement card lists the enabled
+plugins' controllers and builds the form from `props`. In the game the plugin's `controllers` hook turns them into runtime
+components (`ecs/pluginControllers.ts`, the entity gets grid movement as with any controller) that the plugin's own systems
+drive; `ctx.walkable(col, row, mover)` says whether a tile is free. Off plugin = the entity stands still (`plugin-off` warning).
+Ambience's **Skittish** is one.
+
 ## Prefabs
 
 A plugin may ship **built-in scenes** (`prefabs: (kit) => Prefab[]` in the manifest, ids `<pluginId>.<name>`). The function gets
@@ -118,10 +160,12 @@ an event that walks up, talks and starts the battle when it spots the player or 
 6. `destroy()` takes all of it down again (handlers, systems, bus listeners, scenes).
 
 `ctx` (see `GamePluginContext`) gives the settings, the plugin's records, the world, flags, inventory, `refreshStates()` (call it
-when something a condition reads changed), the event bus, services, and **scenes**: `ctx.scenes.add(key, SceneClass)` then
-`await ctx.scenes.run(key, data, signal)` pauses the map, locks input, runs the scene and resolves with what it passes to
-`data.finish(result)`. That is how a yielding command such as `creatures.startBattle` will run a battle and take its `won` /
-`lost` branch.
+when something a condition reads changed), the event bus, services, `fireEventNode` and `run` (see "Events"), `walkable(col, row,
+mover?)`, `terrainAt(col, row)` (the loaded map's terrain kind, `''` = none), `scripts` (hooks, see below), and **scenes**:
+`ctx.scenes.add(key, SceneClass)` or `ctx.scenes.add(key, { load: () => import('./MyScene').then((m) => m.MyScene) })` (loaded
+the first time it runs, so the plugin's module does not import Phaser and its tests run in Node), then `await ctx.scenes.run(key,
+data, signal)` pauses the map, locks input, runs the scene and resolves with what it passes to `data.finish(result)`. That is how
+`creatures.startBattle` runs a battle and takes its `won` / `lost` branch.
 
 ## Scripts: script API and hooks
 
@@ -141,9 +185,24 @@ A plugin meets the project's scripts (docs/game-runtime.md "Scripts") two ways, 
   page lists the scripts whose metadata has the hook (`ScriptMeta.hooks`); its value goes to `ask` / `notify` as `script`. A picked
   script that is not running (not an autoload, not on a node of the map) is reported once. `pick: 'scene'` picks a scene the same way.
 
-Creatures has `creatures.giveLevel` (`first`, `{ species, level }` -> a level; the **Level rule** setting picks the script) and
-`creatures.creatureGiven` (`all`, `{ creature, to }`), both run by Give Creature and the script API's `give`. The **Plugin hooks**
-script template answers both.
+Creatures has `creatures.giveLevel` (`first`, `{ species, level }` -> a level; the **Level rule** setting picks the script),
+`creatures.creatureGiven` (`all`, `{ creature, to }`), both run by Give Creature and the script API's `give`, and
+`creatures.battle` (`first`, `{ kind, trainer, foes, party }` -> `'won'` / `'lost'`, or nothing to play the battle; the **Battle
+rule** setting picks the script). The **Plugin hooks** script template answers the first two.
+
+### Plugin scripts, autoloads and resources
+
+* **Scripts**: a plugin ships `defineScript` modules (`shared/plugins/<id>/scripts.ts`, a record by name, listed in
+  `PLUGIN_SCRIPTS`; the game part also lists them as `GamePlugin.scripts`). Their ids are `<pluginId>:<name>`. While the plugin is
+  on the game puts them into the script registry, so the Script component, Call Script and the graph nodes a script registers
+  (`script.<id>.<name>`) use them like the project's; the editor lists them in the Script component's picker (metadata from
+  `moduleMetadata`, no child Node needed) and their graph nodes in the palette. A Script naming one of an off plugin is flagged
+  `plugin-off` and does not run. They reach their plugin through `this.game.plugin('<id>')`.
+* **Autoloads**: `autoloads: [{ name, script, description? }]` in the manifest (`script` is one of its own); the game starts them
+  with the project's autoloads while the plugin is on, as `game.autoload('<pluginId>.<name>')` (Call Script's autoload too). The
+  Plugins page lists them.
+* **Resources**: the enabled plugins' collections are resource tables: `this.game.resources('<pluginId>.<collection>')` gives
+  their records (the `ResourceRecord` shape, cleaned), nothing while the plugin is off.
 
 ## Adding a plugin
 
@@ -158,22 +217,62 @@ script template answers both.
 
 ## Creatures (the monster-taming plugin)
 
-A skeleton for now (`shared/plugins/creatures/manifest.ts`, `game/src/plugins/creatures/`):
+`shared/plugins/creatures/manifest.ts`, `game/src/plugins/creatures/`:
 
-* settings: party size, level cap, wild encounters on/off, Level rule (a script with the `creatures.giveLevel` hook);
-* collections: Elements, Species (stats, elements, sprite, learnset, evolution), Moves, Trainers (team, reward);
-* commands: Give Creature and Heal Party (implemented), Start Battle (planned, yields, `won` / `lost` branches);
-* map layer: **Encounters** (`creatures.encounters`, one per map);
-* built-in scene: **Trainer** (`creatures.trainer`);
-* component: **Trainer Team** (`creatures.trainerTeam`: a trainer of the database and/or the team listed on the character); the game
-  makes a `TrainerTeamComponent` and the `creatures.trainers` service's `teamOf(entity)` gives the team Start Battle will use;
+* settings: party size, level cap, wild encounters on/off, Level rule (a script with `creatures.giveLevel`), Battle rule (a script
+  with `creatures.battle`);
+* collections: Elements (colour, strong / weak against), Species (stats, elements, sprite, learnset, evolution), Moves, Trainers
+  (team, reward, what they say when beaten), **Encounter tables** (`creatures.encounter-tables`: Ground, chance per step, creatures
+  with a level range and a weight);
+* commands: Give Creature, Heal Party (also remembers where the player stands: a lost battle comes back there), **Start Battle**
+  (trainer: the param or the Trainer Team of Self; wild: the species and level, or with no species the encounter that started the
+  run; `won` / `lost` branches; Say the defeat text; Game goes on when lost, else losing heals the party, takes the player to the
+  last Heal Party spot and ends the event);
+* event node: **On Wild Encounter** (`creatures.onWildEncounter`, data `species`, `level`, `ground`);
+* map layer: **Encounters** (`creatures.encounters`, one per map; its cells are the ground `encounters`);
+* built-in scene: **Trainer** (`creatures.trainer`: Sight 4 tiles, On Spotted / On Interact: "!", walks up, Start Battle; Won sets
+  self switch A, then it only talks; Lost has its own line);
+* components: **Trainer Team** (`creatures.trainerTeam`: a trainer of the database and/or the team listed on the character) and
+  **Wild Encounters** (`creatures.wildEncounters`: a table or its own list and a chance, for the node's Areas);
 * condition: Party has (a species, or any creature, at least N);
-* game: the `Party` (party + storage, saved with the game), provided as the `creatures.party` service;
-* scripts: `game.plugin('creatures')` and the hooks `creatures.giveLevel` / `creatures.creatureGiven` (see "Scripts" above).
+* game: the `Party` (party + storage + the heal spot, saved with the game, the `creatures.party` service), the battles
+  (`creatures.battles` service);
+* scripts: `game.plugin('creatures')` and the hooks `creatures.giveLevel` / `creatures.creatureGiven` / `creatures.battle`.
 
-Battles, catching, wild encounters, experience and evolution are to come, inside this plugin.
+**Battles.** `shared/plugins/creatures/battle.ts` is the pure model: battlers from species and level (HP and stats from the base
+stats, the last four learned moves with power, Struggle when none), damage with the element chart (x2 strong, x0.5 weak), turns
+by speed (the player wins ties), a seeded random, `autoBattle` for a whole fight. Start Battle asks the `creatures.battle` hook
+first; else it runs the scene `creatures:battle` (`BattleScene.ts`, loaded lazily: HP panels, the move menu with arrows / 1-4 /
+Enter / a click, a line per event) and falls back to `autoBattle` where no scene can run (tests). The party's HP is written back.
+
+**Wild encounters.** `encounters.ts`: the `WildEncounterSystem` counts a step whenever the player moves onto a neighbouring tile
+(tile-based or free movement; warps, Set Position and a new map do not count) while input is free. Where: the Areas of a node with
+Wild Encounters (its list, else its table's; its chance, else the table's, else 10%), else encounter ground (the terrain kind an
+Encounter table names as its Ground, `ctx.terrainAt`), else a cell of the old Encounters layer (ground `encounters`). Met: On Wild
+Encounter starts on that node (for ground: on every node that has no Wild Encounters of its own); when none started, the plugin
+runs Start Battle (wild, the met creature) itself. Nothing in the map data is rewritten.
+
+Not there yet: catching, experience and evolution, prize money, creature sprites in battle (coloured discs with the initial).
+
+## Ambience (the example plugin)
+
+`shared/plugins/ambience/`, `game/src/plugins/ambience/`: a small plugin that uses the extension points Creatures does not need.
+
+* settings: Day length (seconds of a whole day), Start at night;
+* collection: Moods (`ambience.moods`: when, what it says, a colour), read by the day cycle as a resource;
+* scripts: `ambience:daycycle` (run as the autoload `ambience.daycycle`: switches day and night every half day, toasts the next
+  mood; methods `untilChange()`, `skip()`) and `ambience:lantern` (a node script: pulses at night; props period and low);
+* event nodes: On Nightfall / On Daybreak; condition: Is night; command: Set Night;
+* controller: **Skittish** (runs a few tiles away from the player, then rests; props range, distance, rest);
+* node type: **Fireflies** (a swarm drifting in its box above the map; count, colour, speed, only at night);
+* game: `ctx.provide('time', ...)` for other plugins, `scriptApi` `{ isNight, setNight, dayLength }`, night saved with the game.
+
+There is no night tint of the map yet (a Look profile per time of day would be the way).
+
+The **Plugin Grove** demo (`demo-plugins`, `npm run demo:plugins`, the Pokécentre pad at (0, 8)) has a station per piece of both
+plugins; `docs/node-reference.md` (`npm run docs:nodes`) lists what every installed plugin adds.
 
 ## Not there yet
 
-See docs/future-issues.md "Plugins": plugin node types that draw or have a shape (beyond painted map layers), a preload hook for a
-plugin's own assets, and the game side of Encounters (nothing reads the layer yet).
+See docs/future-issues.md "Plugins": a preload hook for a plugin's own assets (pictures for plugin nodes and battle sprites),
+plugin node types with a picture of their own, and plugins that are loaded rather than compiled in.

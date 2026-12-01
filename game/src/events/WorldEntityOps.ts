@@ -16,6 +16,7 @@ import { AIWanderComponent } from "@/ecs/components/AIWanderComponent";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
 import { EntityInfoComponent } from "@/ecs/components/EntityInfoComponent";
+import { GroupsComponent } from "@/ecs/components/GroupsComponent";
 import { MoveRouteComponent, type RouteRequest } from "@/ecs/components/MoveRouteComponent";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { applySpriteProps, getEntityFacing, setEntityFacing } from "@/sprites/spriteState";
@@ -67,6 +68,21 @@ export class WorldEntityOps implements EntityOps {
       if (info.editorId === editorId) return entity;
     }
     return undefined;
+  }
+
+  public anchorOf(entity: Entity): { x: number; y: number } | undefined {
+    const t = this.world.isAlive(entity) ? this.world.getComponent(entity, TransformComponent) : undefined;
+    return t ? { x: t.x, y: t.y } : undefined;
+  }
+
+  public editorIdOf(entity: Entity): string {
+    return this.world.getComponent(entity, EntityInfoComponent)?.editorId ?? "";
+  }
+
+  public inGroup(group: string): Entity[] {
+    const out: Entity[] = [];
+    for (const [entity, g] of this.world.view(GroupsComponent)) if (g.has(group) && this.world.isAlive(entity)) out.push(entity);
+    return out;
   }
 
   public resolve(target: CommandTarget, self: Entity, other?: Entity): Entity | undefined {

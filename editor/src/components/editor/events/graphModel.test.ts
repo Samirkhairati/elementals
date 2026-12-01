@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { EventGraph, GraphNode } from '../../../../../shared/engine/types'
-import { commandNodes, createGraph, extractFragment, findStart } from '../../../../../shared/engine/graph'
+import { commandNodes, createGraph, dataEdgesOf, extractFragment, findStart } from '../../../../../shared/engine/graph'
 import { createSequentialIdGenerator } from '../../../../../shared/engine/ids'
 import {
   NODE_STEP_X,
   NODE_STEP_Y,
   addCommandNode,
   addFrameAround,
+  dataInputsOf,
   deleteNodes,
+  disconnectNodes,
   duplicateNodes,
   findFreeSpot,
   getMemoryClipboard,
@@ -16,13 +18,19 @@ import {
   nodeInFrame,
   nodesInFrame,
   parseFragment,
+  pinLabel,
+  pinTypeOfField,
   positionForNewNode,
   readFragmentClipboard,
   removeFrame,
+  removeWire,
   serializeFragment,
   setMemoryClipboard,
   snapToGrid,
+  unwireData,
   updateFrame,
+  wireData,
+  wireableOutputs,
   writeFragmentClipboard,
 } from './graphModel'
 
@@ -228,4 +236,51 @@ describe('isEditableNode', () => {
 
 it('commandNodes ignores structural nodes', () => {
   expect(commandNodes(graphOf(node('s', 'start'), node('a', 'wait'), node('j', 'junction'), node('e', 'end'))).map((n) => n.id)).toEqual(['a'])
+})
+
+describe('data wires (phase 5 B4)', () => {
+  const math = (id: string, params: Record<string, unknown> = {}) => node(id, 'math', {}, 0, 0, { op: 'add', a: 1, b: 2, ...params })
+  const say = (id: string, params: Record<string, unknown> = {}) => node(id, 'showText', {}, 0, 0, { speaker: '', text: 'hi', ...params })
+
+  it('dataInputsOf lists the bindable params, and one per argument of a called function', () => {
+    expect(dataInputsOf(math('m')).map((i) => i.path)).toEqual(expect.arrayContaining(['a', 'b']))
+    expect(dataInputsOf(node('e', 'onInteract'))).toEqual([])
+    const call = node('c', 'callCommonEvent', {}, 0, 0, { id: 'f', args: {} })
+    expect(dataInputsOf(call, [{ name: 'amount', type: 'number' }]).map((i) => [i.path, i.kind])).toContainEqual(['args.amount', 'number'])
+    expect(pinTypeOfField('number')).toBe('number')
+    expect(pinTypeOfField('target')).toBe('node')
+  })
+
+  it('wireData stores a pin source (no `out` for the first pin) and refuses what cannot be wired', () => {
+    const g = graphOf(math('m'), say('s'), math('m2'))
+    const w = wireData(g, 'm', 'value', 's', 'text')
+    expect(w.nodes.find((n) => n.id === 's')!.params.text).toEqual({ $pin: 'm' })
+    expect(wireData(g, 'm', 'nope', 's', 'text')).toBe(g)
+    expect(wireData(g, 'm', 'value', 'm', 'a')).toBe(g)
+    expect(wireData(g, 'm', 'value', 's', 'notAParam')).toBe(g)
+    // m -> m2.a, then m2 -> m.a would make them read each other.
+    const chained = wireData(g, 'm', 'value', 'm2', 'a')
+    expect(wireData(chained, 'm2', 'value', 'm', 'a')).toBe(chained)
+  })
+
+  it('unwireData and removeWire put the param back to its default; disconnectNodes cuts data wires too', () => {
+    const g = wireData(graphOf(math('m'), say('s')), 'm', 'value', 's', 'text')
+    const edge = dataEdgesOf(g)[0]
+    expect(edge.id).toBe('d:s:text')
+    const back = unwireData(g, 's', 'text')
+    expect(back.nodes.find((n) => n.id === 's')!.params.text).toBe('')
+    expect(removeWire(g, edge.id).nodes.find((n) => n.id === 's')!.params.text).toBe('')
+    expect(dataEdgesOf(disconnectNodes(g, ['m']))).toEqual([])
+    expect(unwireData(back, 's', 'text')).toBe(back)
+  })
+
+  it('wireableOutputs and pinLabel name the outputs a param can read', () => {
+    const g = graphOf(math('m'), say('s'), node('r', 'random', {}, 0, 0, { mode: 'int', min: 1, max: 6 }))
+    const outs = wireableOutputs(g, 's')
+    expect(outs.map((o) => o.node)).toEqual(expect.arrayContaining(['m', 'r']))
+    expect(outs.every((o) => o.node !== 's')).toBe(true)
+    expect(pinLabel(g, { $pin: 'gone' })).toMatch(/gone/)
+    const fn = graphOf(node('start', 'start'), say('s'))
+    expect(pinLabel(fn, { $pin: 'start', out: 'amount' }, [{ name: 'amount', type: 'number' }])).toBe('On Called · amount')
+  })
 })
