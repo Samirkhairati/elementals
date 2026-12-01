@@ -154,6 +154,8 @@ export interface EditorBaseContextValue
   handleExportMapToGame: (map: MapData) => void
   /** Opens the resize dialog for the map (opening the map first). */
   handleResizeMap: (map: MapData) => void
+  /** Moves the open map's bounds by whole tiles per edge, keeping every painted cell (the canvas's bounds handles). */
+  setMapBounds: (edges: { left: number; top: number; right: number; bottom: number }) => void
   handleMapSettings: (map: MapData) => void
   /** Play: opens the game on the open scene (its play map) or map, saved and synced first (lib/playGame.ts). */
   playActive: () => void

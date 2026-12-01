@@ -48,6 +48,8 @@ import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
 import type { CameraProps, SightProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
+import { contentRect } from '@/lib/canvasExtent'
+import { KonvaBoundsHandles } from './konva/KonvaBoundsHandles'
 import { useEditorSelector, type EditorContextValue } from '@/components/editor/layout/EditorContext'
 import { useDropShadow } from '@/components/editor/look/DropShadowMenuItem'
 import { hasShadow } from '@/lib/look/lookEdit'
@@ -127,6 +129,8 @@ interface MapCanvasProps {
   moveCollisionTiles?: (layerId: string, groupId: string, dCol: number, dRow: number, width: number, height: number) => void
   /** Moves everything on a StaticBody by (dx, dy) pixels (its anchor on the map). */
   moveCollisionLayer?: (layerId: string, dx: number, dy: number) => void
+  /** The bounds handles (while the map itself is selected): edges in tiles, keeping every painted cell. */
+  setMapBounds?: (edges: { left: number; top: number; right: number; bottom: number }) => void
 }
 
 /** The sprite hosts that are not inside another one of the list (picking a host's handles covers the hosts inside it). */
@@ -185,6 +189,7 @@ export function MapCanvas({
   deleteCollisionItem,
   moveCollisionTiles,
   moveCollisionLayer,
+  setMapBounds,
 }: MapCanvasProps) {
   // Preload and cache tileset image textures
   const images = useTilesetImages(tilesets)
@@ -211,6 +216,7 @@ export function MapCanvas({
     zoomTo,
     zoomBy,
     panToWorld,
+    shiftBy,
   } = useCanvasViewport({ activeMap })
   const viewportHandle = useMemo<ViewportHandle>(
     () => ({ viewStore, zoomTo, zoomBy, panToWorld, reset: centerMap }),
@@ -560,6 +566,15 @@ export function MapCanvas({
               {/* The selected Camera's limits: a box of tiles with corner, edge and move handles */}
               <KonvaCameraLimitHandles entity={cameraEntity} mapPx={mapPx} onChange={handleCameraChange} />
 
+              {/* The map's bounds (what the game gets) on the infinite canvas; handles while the map itself is selected */}
+              <KonvaBoundsHandles
+                width={activeMap.width}
+                height={activeMap.height}
+                editable={!placingAnything && !activeLayerId && !selectedEntityId && (activeTool === 'move' || activeTool === 'anchor')}
+                onChange={setMapBounds}
+                onShift={shiftBy}
+              />
+
               {/* Entity areas, selection, badges and labels stay on top of every layer so they remain readable */}
               <KonvaEntities
                 part="overlays"
@@ -640,6 +655,7 @@ export function MapCanvas({
             dimensions={dimensions}
             mapWidth={activeMap.width}
             mapHeight={activeMap.height}
+            content={contentRect(activeMap)}
             nodes={activeMap.nodes}
             images={images}
             assets={spriteAssets}

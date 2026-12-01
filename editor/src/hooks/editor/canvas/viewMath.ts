@@ -26,13 +26,18 @@ export function sameView(a: CanvasView, b: CanvasView, eps = 1e-6): boolean {
 
 /** The "reset" view: the whole map centred, at 80% of the available room and never bigger than 100%. */
 export function fitView(box: Size, mapTilesW: number, mapTilesH: number): CanvasView {
-  const mapW = mapTilesW * TILE_SIZE
-  const mapH = mapTilesH * TILE_SIZE
-  const scale = Math.min(1, Math.max(MIN_CANVAS_ZOOM, Math.min((box.width * 0.8) / mapW, (box.height * 0.8) / mapH)))
+  return fitRect(box, { x: 0, y: 0, width: mapTilesW * TILE_SIZE, height: mapTilesH * TILE_SIZE })
+}
+
+/** The view that shows a box of the world (pixels: everything a map holds, which may reach past its bounds) centred, like `fitView`. */
+export function fitRect(box: Size, rect: { x: number; y: number; width: number; height: number }): CanvasView {
+  const w = Math.max(1, rect.width)
+  const h = Math.max(1, rect.height)
+  const scale = Math.min(1, Math.max(MIN_CANVAS_ZOOM, Math.min((box.width * 0.8) / w, (box.height * 0.8) / h)))
   return {
     scale,
-    x: Math.round((box.width - mapW * scale) / 2),
-    y: Math.round((box.height - mapH * scale) / 2),
+    x: Math.round((box.width - w * scale) / 2 - rect.x * scale),
+    y: Math.round((box.height - h * scale) / 2 - rect.y * scale),
   }
 }
 

@@ -33,7 +33,7 @@ import { useCommonEvents } from '@/hooks/useCommonEvents'
 import { useEntityPlacement } from '@/hooks/editor/useEntityPlacement'
 import { exportMap, exportMapToGame } from '@/hooks/useExportMap'
 import { gameUrl, type PlayTarget } from '@/lib/playGame'
-import { applyResize, mapPixelSize, type ResizeEdges } from '@/lib/mapResize'
+import { applyResize, isNoResize, mapPixelSize, resizeProblem, tileEdges, type ResizeEdges } from '@/lib/mapResize'
 import { ResizeMapDialog } from '@/components/editor/dialogs/ResizeMapDialog'
 import { MapSettingsDialog } from '@/components/editor/dialogs/MapSettingsDialog'
 import type { VarDecl } from '../../../shared/engine/variables'
@@ -517,6 +517,19 @@ export function EditorPage() {
     setNotice({ kind: 'info', text: `Resized "${active.name}" to ${px.width} × ${px.height} px (${resized.width} × ${resized.height} tiles).` })
   })
 
+  // The bounds handles of the canvas (docs/scenes-and-maps-plan.md phase 3): a resize that keeps every painted cell, one step.
+  const setMapBounds = useStableCallback((edgesInTiles: ResizeEdges) => {
+    const active = mapManager.getActiveMap()
+    if (!active) return
+    const edges = tileEdges(edgesInTiles)
+    if (isNoResize(edges) || resizeProblem(active, edges)) return
+    const resized = applyResize(active, edges, { keepCells: true })
+    mapManager.setActiveMap(resized)
+    tree.pruneToTree()
+    commitSnapshot()
+    setNotice({ kind: 'info', text: `The bounds of "${active.name}" are ${resized.width} × ${resized.height} tiles.` })
+  })
+
   // ── Context Value for all panels ─────────────────────────────────────────
   // Kept the same object while every field is unchanged (useShallowStable), so the context only re-propagates to the
   // Dockview panels when something actually changed. There is no dependency list: a new field is just added below.
@@ -543,6 +556,7 @@ export function EditorPage() {
     handleExportMap,
     handleExportMapToGame,
     handleResizeMap,
+    setMapBounds,
     handleMapSettings,
     playActive,
     setLook,

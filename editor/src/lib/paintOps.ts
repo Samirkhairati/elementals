@@ -1,6 +1,7 @@
 import type { CopiedTile, PaintMode, Pos, TileSelection } from '@/types/editor'
 import type { CellLayerNode } from '../../../shared/sceneTree'
 import { cellKey } from '../../../shared/sceneCells'
+import { usedTileRect } from './canvasExtent'
 
 /**
  * Pure tile-painting operations. They take plain layer data and return a *new*
@@ -11,22 +12,42 @@ import { cellKey } from '../../../shared/sceneCells'
 export type TileMap = NonNullable<CellLayerNode['data']>
 
 /**
- * Where a layer's cells are: the map's size (painting stays inside it) and the layer's `cellAnchor` when it keys its cells as
- * offsets (shared/sceneCells.ts; every TileMap and StaticBody of an open map does), else map cell indexes.
+ * Where a layer's cells are: the map's size and the layer's `cellAnchor` when it keys its cells as offsets
+ * (shared/sceneCells.ts; every TileMap and StaticBody of an open map does), else map cell indexes. Offset cells have no edge (the
+ * infinite canvas, docs/scenes-and-maps-plan.md phase 3): brushes paint anywhere, and fills stay inside `fillArea` (the map's
+ * bounds and the cells painted already, so a fill of empty space ends). Map cells stay on the map.
  */
 export interface GridSize {
   width: number
   height: number
   cellAnchor?: { x: number; y: number }
+  /** Where a fill may spread (tiles, inclusive); the map when absent. */
+  fillArea?: { col0: number; row0: number; col1: number; row1: number }
 }
 
 /** The grid of a layer on a map of `size`. */
 export function layerGrid(size: { width: number; height: number }, layer: object | undefined): GridSize {
   const anchor = layer && 'cellAnchor' in layer ? (layer.cellAnchor as GridSize['cellAnchor']) : undefined
-  return anchor ? { width: size.width, height: size.height, cellAnchor: anchor } : { width: size.width, height: size.height }
+  if (!anchor) return { width: size.width, height: size.height }
+  const used = usedTileRect(layer as { data?: TileMap; cellAnchor?: { x: number; y: number } }, size.width, size.height)
+  const fillArea = {
+    col0: Math.min(0, used?.col0 ?? 0),
+    row0: Math.min(0, used?.row0 ?? 0),
+    col1: Math.max(size.width - 1, used?.col1 ?? 0),
+    row1: Math.max(size.height - 1, used?.row1 ?? 0),
+  }
+  return { width: size.width, height: size.height, cellAnchor: anchor, fillArea }
 }
 
-const inBounds = (size: GridSize, x: number, y: number) => x >= 0 && x < size.width && y >= 0 && y < size.height
+const onMap = (size: GridSize, x: number, y: number) => x >= 0 && x < size.width && y >= 0 && y < size.height
+/** Where a brush, the eraser or a rectangle may put a cell: anywhere for offset cells, on the map for map cells. */
+const inBounds = (size: GridSize, x: number, y: number) => !!size.cellAnchor || onMap(size, x, y)
+/** Where a fill may spread. */
+function inFill(size: GridSize, x: number, y: number): boolean {
+  const a = size.fillArea
+  if (!size.cellAnchor || !a) return onMap(size, x, y)
+  return x >= a.col0 && x <= a.col1 && y >= a.row0 && y <= a.row1
+}
 
 /** The key of the cell (x, y) of the map (inside it: callers check `inBounds`). */
 const cellIndex = (size: GridSize, x: number, y: number): string => cellKey(size, x, y, size.width) ?? ''
@@ -176,7 +197,7 @@ export function bucketFill(
   mode: PaintMode,
   anchor: Pos | null
 ): TileMap | null {
-  if (!inBounds(size, gridX, gridY)) return null
+  if (!inFill(size, gridX, gridY)) return null
   const source = data || {}
   const draft = new Draft(data)
   const targetKey = tileKey(source[cellIndex(size, gridX, gridY)])
@@ -200,7 +221,7 @@ export function bucketFill(
       { x: x + 1, y },
     ]
     for (const n of neighbours) {
-      if (!inBounds(size, n.x, n.y)) continue
+      if (!inFill(size, n.x, n.y)) continue
       const nIdx = cellIndex(size, n.x, n.y)
       if (!visited.has(nIdx) && tileKey(source[nIdx]) === targetKey) queue.push(n)
     }
@@ -221,10 +242,12 @@ export function rectangleFill(
   mode: PaintMode
 ): TileMap | null {
   const draft = new Draft(data)
-  const minX = Math.max(0, Math.min(start.x, end.x))
-  const minY = Math.max(0, Math.min(start.y, end.y))
-  const maxX = Math.min(size.width - 1, Math.max(start.x, end.x))
-  const maxY = Math.min(size.height - 1, Math.max(start.y, end.y))
+  // offset cells have no edge; map cells are clamped to the map
+  const free = !!size.cellAnchor
+  const minX = free ? Math.min(start.x, end.x) : Math.max(0, Math.min(start.x, end.x))
+  const minY = free ? Math.min(start.y, end.y) : Math.max(0, Math.min(start.y, end.y))
+  const maxX = free ? Math.max(start.x, end.x) : Math.min(size.width - 1, Math.max(start.x, end.x))
+  const maxY = free ? Math.max(start.y, end.y) : Math.min(size.height - 1, Math.max(start.y, end.y))
 
   for (let y = minY; y <= maxY; y++) {
     for (let x = minX; x <= maxX; x++) {
@@ -239,7 +262,7 @@ export function rectangleFill(
  * Lets a multi-layer bucket fill decide the region on one layer and apply it to all of them.
  */
 export function floodRegion(data: TileMap | undefined, size: GridSize, gridX: number, gridY: number): Pos[] | null {
-  if (!inBounds(size, gridX, gridY)) return null
+  if (!inFill(size, gridX, gridY)) return null
   const source = data || {}
   const targetKey = tileKey(source[cellIndex(size, gridX, gridY)])
   const queue: Pos[] = [{ x: gridX, y: gridY }]
@@ -253,7 +276,7 @@ export function floodRegion(data: TileMap | undefined, size: GridSize, gridX: nu
     visited.add(idx)
     region.push({ x, y })
     for (const n of [{ x, y: y - 1 }, { x, y: y + 1 }, { x: x - 1, y }, { x: x + 1, y }]) {
-      if (!inBounds(size, n.x, n.y)) continue
+      if (!inFill(size, n.x, n.y)) continue
       const nIdx = cellIndex(size, n.x, n.y)
       if (!visited.has(nIdx) && tileKey(source[nIdx]) === targetKey) queue.push(n)
     }

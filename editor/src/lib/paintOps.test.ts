@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { CopiedTile, TileSelection } from '@/types/editor'
-import { anchoredTile, brushPaint, bucketFill, erase, fillCells, floodRegion, rectangleFill, type TileMap } from './paintOps'
+import { anchoredTile, brushPaint, bucketFill, erase, fillCells, floodRegion, layerGrid, rectangleFill, type TileMap } from './paintOps'
 
 const size = { width: 5, height: 4 }
 const idx = (x: number, y: number) => y * size.width + x
@@ -312,9 +312,22 @@ describe('offset cells (a layer with a cellAnchor)', () => {
     expect(rectangleFill({}, grid, { x: 0, y: 0 }, { x: 1, y: 0 }, single(t(3)), 'discontinuous')).toEqual({ '0,0': t(3), '1,0': t(3) })
   })
 
-  it('keys a cell relative to the anchor tile, and still stays inside the map', () => {
+  it('keys a cell relative to the anchor tile, and paints past the map (the canvas has no edge)', () => {
     expect(brushPaint({}, moved, 3, 1, single(t(1)), 'discontinuous', null)).toEqual({ '1,1': t(1) })
-    expect(brushPaint({}, moved, size.width, 0, single(t(1)), 'discontinuous', null)).toBeNull()
+    expect(brushPaint({}, moved, size.width, 0, single(t(1)), 'discontinuous', null)).toEqual({ [`${size.width - 2},0`]: t(1) })
+    expect(brushPaint({}, grid, -3, -1, single(t(1)), 'discontinuous', null)).toEqual({ '-3,-1': t(1) })
+    expect(rectangleFill({}, grid, { x: -1, y: 0 }, { x: 0, y: 0 }, single(t(3)), 'discontinuous')).toEqual({ '-1,0': t(3), '0,0': t(3) })
+  })
+
+  it('a fill on offset cells spreads over the map and what is painted already, never into endless space', () => {
+    const area = layerGrid(size, { cellAnchor: { x: 16, y: 32 }, data: { '-2,0': t(9) } })
+    expect(area.fillArea).toEqual({ col0: -2, row0: 0, col1: size.width - 1, row1: size.height - 1 })
+    const filled = bucketFill({ '-2,0': t(9) }, area, 0, 0, single(t(4)), 'discontinuous', null)!
+    // every empty cell of the area: the map and the column strip to its left, not the painted cell
+    expect(Object.keys(filled)).toHaveLength((size.width + 2) * size.height)
+    expect(filled['-2,0']).toEqual(t(9))
+    expect(filled['-1,0']).toEqual(t(4))
+    expect(bucketFill({}, area, size.width + 5, 0, single(t(4)), 'discontinuous', null)).toBeNull()
   })
 
   it('a region found on an offset layer fills a map-cell layer at the same tiles', () => {

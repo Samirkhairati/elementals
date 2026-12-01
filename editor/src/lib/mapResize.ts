@@ -1,6 +1,6 @@
 import type { MapData } from '@/types/editor'
 import { cellKey, cellPos } from '../../../shared/cellKeys'
-import { isDataLayer, mapTree, type DataLayerNode, type EntityNode, type SceneNode } from '../../../shared/sceneTree'
+import { isDataLayer, type DataLayerNode, type EntityNode, type SceneNode } from '../../../shared/sceneTree'
 import { sceneIndex } from './sceneIndex'
 import { TILE_SIZE } from '../../../shared/engine/constants'
 import { mapPixelSize } from '../../../shared/mapSize'
@@ -113,8 +113,18 @@ export function occupiedCells(map: ResizableMap): Uint8Array {
   return cells
 }
 
+/** How `applyResize` treats painted cells that end up off the new size. */
+export interface ResizeOptions {
+  /**
+   * Keep them (the bounds handles of the infinite canvas, docs/scenes-and-maps-plan.md phase 3): offset cells may lie past the
+   * map's edge, kept and drawn but not exported. Default: crop them (the Resize dialog). Map cells (terrain, plugin layers)
+   * are always cropped, they cannot lie off the map.
+   */
+  keepCells?: boolean
+}
+
 /** One node moved by the resize: painted cells to their new place (cropped off the grid), pixel positions by (left, top). */
-function shiftNode(node: SceneNode, map: ResizableMap, e: ResizeEdges, newW: number, newH: number): SceneNode {
+function shiftNode(node: SceneNode, map: ResizableMap, e: ResizeEdges, newW: number, newH: number, opts: ResizeOptions): SceneNode {
   const dc = tileShift(e.left)
   const dr = tileShift(e.top)
   if (isDataLayer(node)) {
@@ -122,6 +132,8 @@ function shiftNode(node: SceneNode, map: ResizableMap, e: ResizeEdges, newW: num
     const anchor = 'cellAnchor' in node && node.cellAnchor ? { x: node.cellAnchor.x + dc * TILE_SIZE, y: node.cellAnchor.y + dr * TILE_SIZE } : undefined
     const moved = anchor ? ({ ...node, cellAnchor: anchor } as DataLayerNode) : node
     if (!node.data) return moved
+    // kept: the offsets stay as they are, the moved anchor carries them
+    if (anchor && opts.keepCells) return moved
     const data: NonNullable<DataLayerNode['data']> = {}
     for (const [key, tile] of Object.entries(node.data)) {
       const at = cellPos(node, key, map.width)
@@ -131,7 +143,9 @@ function shiftNode(node: SceneNode, map: ResizableMap, e: ResizeEdges, newW: num
     }
     return { ...moved, data } as DataLayerNode
   }
-  if (node.type === 'picture') return { ...node, x: node.x + e.left, y: node.y + e.top }
+  if (node.type === 'picture' || node.type === 'pluginNode') return { ...node, x: node.x + e.left, y: node.y + e.top }
+  // a Node or an instance with an anchor carries it (one without has none to move)
+  if ((node.type === 'group' || node.type === 'instance') && (node.x !== undefined || node.y !== undefined)) return { ...node, x: (node.x ?? 0) + e.left, y: (node.y ?? 0) + e.top }
   if (node.type === 'collisionShape') return { ...node, points: translatePoints(node.points, e.left, e.top) }
   if (node.type === 'entity') return shiftEntity(node, e)
   return node
@@ -141,13 +155,18 @@ function shiftEntity(ent: EntityNode, e: ResizeEdges): EntityNode {
   const next: EntityNode = { ...ent, x: ent.x + e.left, y: ent.y + e.top }
   const transform = ent.components?.Transform
   if (transform && typeof transform.x === 'number' && typeof transform.y === 'number') {
-    next.components = { ...ent.components, Transform: { ...transform, x: transform.x + e.left, y: transform.y + e.top } }
+    next.components = { ...next.components, Transform: { ...transform, x: transform.x + e.left, y: transform.y + e.top } }
+  }
+  // A Camera kept inside a box of tiles: the box goes with the map's content.
+  const camera = ent.components?.Camera as Record<string, unknown> | undefined
+  if (camera && camera.limit === 'box' && typeof camera.limitX === 'number' && typeof camera.limitY === 'number') {
+    next.components = { ...next.components, Camera: { ...camera, limitX: camera.limitX + tileShift(e.left), limitY: camera.limitY + tileShift(e.top) } }
   }
   return next
 }
 
 /** The map after the resize. Returns `map` itself when nothing changes. */
-export function applyResize<T extends ResizableMap>(map: T, e: ResizeEdges): T {
+export function applyResize<T extends ResizableMap>(map: T, e: ResizeEdges, opts: ResizeOptions = {}): T {
   const problem = resizeProblem(map, e)
   if (problem) throw new Error(problem)
   if (isNoResize(e)) return map
@@ -155,11 +174,23 @@ export function applyResize<T extends ResizableMap>(map: T, e: ResizeEdges): T {
   const size = resizedSize(map, e)
   const width = tilesFor(size.width)
   const height = tilesFor(size.height)
-  const nodes = mapTree(map.nodes, (n) => shiftNode(n, map, e, width, height))
+  const nodes = shiftTree(map.nodes, (n) => shiftNode(n, map, e, width, height, opts))
   const { pixelWidth: _w, pixelHeight: _h, ...rest } = map
   const wholeTiles = size.width === width * TILE_SIZE && size.height === height * TILE_SIZE
   const result = { ...rest, width, height, nodes, ...(wholeTiles ? {} : { pixelWidth: size.width, pixelHeight: size.height }) } as T
   return result
+}
+
+/** `mapTree`, but a shape inside an entity's StaticBody or Area is left alone: it is relative to the entity, which moves. */
+function shiftTree(nodes: SceneNode[], fn: (n: SceneNode) => SceneNode, inBody = false): SceneNode[] {
+  return nodes.map((n) => {
+    const out = inBody && n.type === 'collisionShape' ? n : fn(n)
+    if ('children' in out && Array.isArray(out.children)) {
+      const kids = shiftTree(out.children as SceneNode[], fn, inBody || out.type === 'body' || out.type === 'area')
+      return kids.some((c, i) => c !== (out.children as SceneNode[])[i]) ? ({ ...out, children: kids } as SceneNode) : out
+    }
+    return out
+  })
 }
 
 /** "214 painted tiles" for the warning box. */

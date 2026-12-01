@@ -3,8 +3,8 @@ import React from 'react'
 import { Shape, Group } from 'react-konva'
 import type Konva from 'konva'
 import type { MapData, ImageItem } from '@/types/editor'
-import { isDataLayer, ownLook, shownCollisionCells, type DataLayerNode } from '../../../../../../shared/sceneTree'
-import { layerCells } from '../../../../../../shared/sceneCells'
+import { isDataLayer, ownLook, shownCollisionCells } from '../../../../../../shared/sceneTree'
+import { layerTileGrid, type TileGrid } from '@/lib/canvasExtent'
 import type { LookSet } from '../../../../../../shared/look/types'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
 import { drawResolvedSprite, useSpriteImagesVersion } from '@/lib/spriteImages'
@@ -76,12 +76,17 @@ export function drawImageItem(ctx: CanvasRenderingContext2D, item: ImageItem, sp
   })
 }
 
-/** The tiles of a tile layer between two tile columns / rows (inclusive). */
-function drawTiles(ctx: CanvasRenderingContext2D, data: NonNullable<DataLayerNode['data']>, images: Record<string, HTMLImageElement>, mapWidth: number, x0: number, y0: number, x1: number, y1: number) {
-  for (let ty = y0; ty <= y1; ty++) {
-    const rowOffset = ty * mapWidth
+/** The tiles of a layer's grid between two map columns / rows (inclusive; clipped to the grid). */
+function drawTiles(ctx: CanvasRenderingContext2D, grid: TileGrid, images: Record<string, HTMLImageElement>, x0: number, y0: number, x1: number, y1: number) {
+  const { data, cols } = grid
+  const c0 = Math.max(x0, grid.col0)
+  const r0 = Math.max(y0, grid.row0)
+  const c1 = Math.min(x1, grid.col0 + grid.cols - 1)
+  const r1 = Math.min(y1, grid.row0 + grid.rows - 1)
+  for (let ty = r0; ty <= r1; ty++) {
+    const rowOffset = (ty - grid.row0) * cols - grid.col0
     const y = ty * 32
-    for (let tx = x0; tx <= x1; tx++) {
+    for (let tx = c0; tx <= c1; tx++) {
       const tile = data[rowOffset + tx]
       if (!tile) continue
       const x = tx * 32
@@ -176,10 +181,11 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             if (!isDataLayer(layer)) return
             const mapWidth = activeMap.width
             const mapHeight = activeMap.height
-            // TileMaps and StaticBodies key their cells as offsets from their anchor's tile (shared/sceneCells.ts): drawn as map cells.
+            // The canvas has no edge: the layer's cells wherever they are (offsets from their anchor, or map cells), as a grid.
             const own = layer.type === 'collision' ? shownCollisionCells(layer) : layer.data
-            const data = 'cellAnchor' in layer && layer.cellAnchor ? layerCells({ data: own, cellAnchor: layer.cellAnchor }, mapWidth, mapHeight) : own
-            if (!data) return
+            const grid = layerTileGrid({ data: own, cellAnchor: 'cellAnchor' in layer ? layer.cellAnchor : undefined }, mapWidth, mapHeight)
+            if (Object.keys(grid.data).length === 0) return
+            const last = { x: grid.col0 + grid.cols - 1, y: grid.row0 + grid.rows - 1 }
 
             // A StaticBody or TileMap inside a Node being dragged: its painted tiles go along by the whole tiles the Node has
             // moved (drawn plainly, without its look, until the drop).
@@ -187,31 +193,38 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             if (along?.ids.includes(layer.id)) {
               ctx.save()
               ctx.translate(Math.round(along.dx / 32) * 32, Math.round(along.dy / 32) * 32)
-              drawTiles(ctx, data, images, mapWidth, 0, 0, mapWidth - 1, mapHeight - 1)
+              drawTiles(ctx, grid, images, grid.col0, grid.row0, last.x, last.y)
               ctx.restore()
               return
             }
 
-            // Calculate visible tile bounds to cull offscreen draw calls
+            // The visible tiles only
             const stage = shape.getStage()
             const rect = stageViewRect(stage)
             setCanvasViewRect(rect)
-            let minTileX = 0
-            let maxTileX = mapWidth - 1
-            let minTileY = 0
-            let maxTileY = mapHeight - 1
-
+            let minTileX = grid.col0
+            let maxTileX = last.x
+            let minTileY = grid.row0
+            let maxTileY = last.y
             if (rect) {
-              minTileX = Math.max(0, Math.floor(rect.x / 32) - 1)
-              minTileY = Math.max(0, Math.floor(rect.y / 32) - 1)
-              maxTileX = Math.min(mapWidth - 1, Math.ceil((rect.x + rect.w) / 32) + 1)
-              maxTileY = Math.min(mapHeight - 1, Math.ceil((rect.y + rect.h) / 32) + 1)
+              minTileX = Math.max(minTileX, Math.floor(rect.x / 32) - 1)
+              minTileY = Math.max(minTileY, Math.floor(rect.y / 32) - 1)
+              maxTileX = Math.min(maxTileX, Math.ceil((rect.x + rect.w) / 32) + 1)
+              maxTileY = Math.min(maxTileY, Math.ceil((rect.y + rect.h) / 32) + 1)
             }
             if (maxTileX < minTileX || maxTileY < minTileY) return
 
-            // Its drop shadow first, under the tiles.
+            // Its drop shadow first, under the tiles (worked out on the grid, drawn where the grid is).
             const shadow = view.enabled && layer.type === 'tile' ? shadowFor([look], view.profile) : null
-            if (shadow) drawLayerShadow(ctx, shadow, { layerId: layer.id, data, tilesets: images, mapW: mapWidth, mapH: mapHeight, view: rect ?? { x: 0, y: 0, w: mapSize.w, h: mapSize.h } })
+            if (shadow) {
+              const gx = grid.col0 * 32
+              const gy = grid.row0 * 32
+              const frame = rect ?? { x: 0, y: 0, w: mapSize.w, h: mapSize.h }
+              ctx.save()
+              ctx.translate(gx, gy)
+              drawLayerShadow(ctx, shadow, { layerId: layer.id, data: grid.data, tilesets: images, mapW: grid.cols, mapH: grid.rows, view: { ...frame, x: frame.x - gx, y: frame.y - gy } })
+              ctx.restore()
+            }
 
             // A layer with a look: the visible tiles are drawn offscreen, graded with the game's shader, drawn back.
             if (view.enabled && layer.type === 'tile' && look) {
@@ -221,11 +234,11 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               const frame = rect ?? { x: 0, y: 0, w: mapSize.w, h: mapSize.h }
               // cached per layer while its tiles (and the tilesets loaded so far) are the same
               const loaded = Object.values(images).filter((i) => i.complete && i.naturalWidth > 0).length
-              const cacheAs = { data, version: `${mapWidth}x${mapHeight}|${loaded}|${Object.keys(images).length}` }
-              if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, (c) => drawTiles(c, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY), cacheAs)) return
+              const cacheAs = { data: grid.data, version: `${grid.col0},${grid.row0},${grid.cols}x${grid.rows}|${loaded}|${Object.keys(images).length}` }
+              if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, (c) => drawTiles(c, grid, images, minTileX, minTileY, maxTileX, maxTileY), cacheAs)) return
             }
 
-            drawTiles(ctx, data, images, mapWidth, minTileX, minTileY, maxTileX, maxTileY)
+            drawTiles(ctx, grid, images, minTileX, minTileY, maxTileX, maxTileY)
           }}
         />
       ))}

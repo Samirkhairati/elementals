@@ -7,7 +7,7 @@ import { TILE_SIZE } from '../../../../../shared/engine/constants'
 import {
   MAX_CANVAS_ZOOM,
   MIN_CANVAS_ZOOM,
-  fitView,
+  fitRect,
   minimapLayout,
   sameView,
   visibleWorldRect,
@@ -15,9 +15,13 @@ import {
   type Size,
 } from '@/hooks/editor/canvas/viewMath'
 import { drawMapScenery } from '@/lib/mapScenery'
+import type { PixelRect } from '@/lib/canvasExtent'
 import type { SpriteAssetInfo } from '../../../../../shared/engine/types'
 
 const MINIMAP_GROUND = '#222'
+/** Past the map's bounds (the canvas around the map). */
+const MINIMAP_OUTSIDE = '#161616'
+const MINIMAP_BOUNDS = 'rgba(255, 255, 255, 0.45)'
 const MINIMAP_ENTITY = '#fbbf24'
 
 const MINIMAP_MAX_W = 160
@@ -39,6 +43,8 @@ interface Props {
   dimensions: Size
   mapWidth: number
   mapHeight: number
+  /** Everything the map holds, in map pixels (it may reach past the map's bounds): what reset fits and the minimap shows. */
+  content: PixelRect
   nodes: readonly SceneNode[]
   images: Record<string, HTMLImageElement>
   /** Sprites and pictures (by image pick key), so the minimap shows them too. */
@@ -59,6 +65,7 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
   dimensions,
   mapWidth,
   mapHeight,
+  content,
   nodes,
   images,
   assets,
@@ -83,7 +90,7 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
         onMouseDown={(e) => e.stopPropagation()}
         onContextMenu={(e) => e.stopPropagation()}
       >
-        <ZoomBar viewport={viewport} dimensions={dimensions} mapWidth={mapWidth} mapHeight={mapHeight} />
+        <ZoomBar viewport={viewport} dimensions={dimensions} content={content} />
       </div>
       <div
         data-testid="canvas-navigator"
@@ -97,6 +104,7 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
             dimensions={dimensions}
             mapWidth={mapWidth}
             mapHeight={mapHeight}
+            content={content}
             nodes={nodes}
             images={images}
             assets={assets}
@@ -120,9 +128,9 @@ export const CanvasNavigator = React.memo(function CanvasNavigator({
 })
 
 /** The zoom bar: re-renders when the zoom or "fitted" changes, not on every pan step (the view store's snapshot does). */
-function ZoomBar({ viewport, dimensions, mapWidth, mapHeight }: { viewport: ViewportHandle; dimensions: Size; mapWidth: number; mapHeight: number }) {
+function ZoomBar({ viewport, dimensions, content }: { viewport: ViewportHandle; dimensions: Size; content: PixelRect }) {
   const { subscribe, getSnapshot } = viewport.viewStore
-  const fit = useMemo(() => fitView(dimensions, mapWidth, mapHeight), [dimensions, mapWidth, mapHeight])
+  const fit = useMemo(() => fitRect(dimensions, content), [dimensions, content])
   const scale = useSyncExternalStore(subscribe, () => getSnapshot().scale)
   const fitted = useSyncExternalStore(subscribe, () => sameView(getSnapshot(), fit))
   return (
@@ -152,15 +160,17 @@ interface MinimapProps {
   dimensions: Size
   mapWidth: number
   mapHeight: number
+  content: PixelRect
   nodes: readonly SceneNode[]
   images: Record<string, HTMLImageElement>
   assets?: Record<string, SpriteAssetInfo>
   onCenter: (wx: number, wy: number) => void
 }
 
-function Minimap({ view, dimensions, mapWidth, mapHeight, nodes, images, assets, onCenter }: MinimapProps) {
+function Minimap({ view, dimensions, mapWidth, mapHeight, content, nodes, images, assets, onCenter }: MinimapProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const layout = useMemo(() => minimapLayout(mapWidth, mapHeight, MINIMAP_MAX_W, MINIMAP_MAX_H), [mapWidth, mapHeight])
+  // Everything the map holds (the canvas has no edge), the map's bounds outlined in it.
+  const layout = useMemo(() => minimapLayout(content.width / TILE_SIZE, content.height / TILE_SIZE, MINIMAP_MAX_W, MINIMAP_MAX_H), [content])
 
   // The map as the canvas shows it (tiles and sprites, through drawMapScenery) at the minimap's size, entities as amber
   // dots, redrawn shortly after the map changes (painting would otherwise redraw it on every stroke) and again while
@@ -175,13 +185,15 @@ function Minimap({ view, dimensions, mapWidth, mapHeight, nodes, images, assets,
       const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
       canvas.width = Math.max(1, Math.round(layout.width * dpr))
       canvas.height = Math.max(1, Math.round(layout.height * dpr))
-      const k = canvas.width / (mapWidth * TILE_SIZE)
+      const k = canvas.width / Math.max(1, content.width)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
-      ctx.fillStyle = MINIMAP_GROUND
+      ctx.fillStyle = MINIMAP_OUTSIDE
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.setTransform(k, 0, 0, k, 0, 0)
+      ctx.setTransform(k, 0, 0, k, -content.x * k, -content.y * k)
+      ctx.fillStyle = MINIMAP_GROUND
+      ctx.fillRect(0, 0, mapWidth * TILE_SIZE, mapHeight * TILE_SIZE)
       ctx.imageSmoothingEnabled = true
-      const unresolved = drawMapScenery(ctx, { width: mapWidth, nodes: nodes as SceneNode[] }, { tileImages: { get: (id) => images[id] }, assets, bleed: 1 / k, smooth: true })
+      const unresolved = drawMapScenery(ctx, { width: mapWidth, height: mapHeight, nodes: nodes as SceneNode[] }, { tileImages: { get: (id) => images[id] }, assets, bleed: 1 / k, smooth: true })
       ctx.fillStyle = MINIMAP_ENTITY
       const r = Math.max(1.5 * dpr, TILE_SIZE * k * 0.3) / k
       for (const e of drawPlan(sceneIndex(nodes)).entities) {
@@ -189,27 +201,33 @@ function Minimap({ view, dimensions, mapWidth, mapHeight, nodes, images, assets,
         ctx.arc(e.x, e.y - TILE_SIZE / 2, r, 0, Math.PI * 2)
         ctx.fill()
       }
+      // the map's bounds, when something lies past them
+      if (content.x < 0 || content.y < 0 || content.width > mapWidth * TILE_SIZE || content.height > mapHeight * TILE_SIZE) {
+        ctx.strokeStyle = MINIMAP_BOUNDS
+        ctx.lineWidth = 1.5 / k
+        ctx.strokeRect(0, 0, mapWidth * TILE_SIZE, mapHeight * TILE_SIZE)
+      }
       if (unresolved.length > 0 && retry < 10) setRetry((n) => n + 1)
     }, retry === 0 ? 80 : 500)
     return () => clearTimeout(timer)
-  }, [mapWidth, mapHeight, nodes, images, assets, loaded, layout, retry])
+  }, [mapWidth, mapHeight, content, nodes, images, assets, loaded, layout, retry])
   // A new map or a change starts the picture retries again.
   useEffect(() => setRetry(0), [nodes, assets])
 
   const centerAt = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       const rect = e.currentTarget.getBoundingClientRect()
-      const tx = ((e.clientX - rect.left) / rect.width) * mapWidth
-      const ty = ((e.clientY - rect.top) / rect.height) * mapHeight
-      onCenter(Math.min(Math.max(tx, 0), mapWidth) * TILE_SIZE, Math.min(Math.max(ty, 0), mapHeight) * TILE_SIZE)
+      const fx = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1)
+      const fy = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1)
+      onCenter(content.x + fx * content.width, content.y + fy * content.height)
     },
-    [mapWidth, mapHeight, onCenter]
+    [content, onCenter]
   )
 
   // The visible part of the map, in minimap pixels.
   const vis = visibleWorldRect(view, dimensions)
   const k = layout.scale / TILE_SIZE
-  const frame = { left: vis.x * k, top: vis.y * k, width: vis.width * k, height: vis.height * k }
+  const frame = { left: (vis.x - content.x) * k, top: (vis.y - content.y) * k, width: vis.width * k, height: vis.height * k }
 
   return (
     <div

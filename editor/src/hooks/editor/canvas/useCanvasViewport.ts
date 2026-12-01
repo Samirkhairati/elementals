@@ -5,17 +5,21 @@ import {
   MAX_CANVAS_ZOOM,
   MIN_CANVAS_ZOOM,
   centerOnWorld,
-  fitView,
+  fitRect,
   zoomAbout,
   type CanvasView,
 } from './viewMath'
+import { contentRect } from '@/lib/canvasExtent'
 
 export interface TileCoords {
   x: number
   y: number
   rawX: number
   rawY: number
+  /** Always true now (the canvas has no edge); kept for the callers. */
   isInside: boolean
+  /** The tile is inside the map's bounds. */
+  onMap: boolean
 }
 
 interface UseCanvasViewportOptions {
@@ -84,11 +88,11 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
   }, [])
 
   // ── Auto-center Map Calculations ─────────────────────────────────────────
-  /** Reset: the whole map, centred. */
+  /** Reset: everything the map holds (its bounds and whatever is painted or placed past them), centred. */
   const centerMap = useCallback(() => {
     const map = activeMapRef.current
     if (!stageRef.current || !map || dimensions.width <= 0 || dimensions.height <= 0) return
-    applyView(fitView(dimensions, map.width, map.height))
+    applyView(fitRect(dimensions, contentRect(map)))
   }, [dimensions, applyView])
 
   /** Zoom to an absolute scale around the middle of the viewport. */
@@ -102,6 +106,12 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
   }, [zoomTo, currentView])
 
   /** Scroll so that world point (wx, wy) is in the middle of the viewport. */
+  /** Moves the view by a world distance (the content moved under it, e.g. the map grew on the left): what was on screen stays there. */
+  const shiftBy = useCallback((dx: number, dy: number) => {
+    const view = currentView()
+    applyView({ ...view, x: view.x - dx * view.scale, y: view.y - dy * view.scale })
+  }, [applyView, currentView])
+
   const panToWorld = useCallback((wx: number, wy: number) => {
     if (dimensions.width <= 0) return
     applyView(centerOnWorld(currentView(), dimensions, wx, wy))
@@ -225,13 +235,13 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
     const localX = (pointer.x - stage.x()) / scaleX
     const localY = (pointer.y - stage.y()) / scaleY
 
+    // The canvas has no edge (docs/scenes-and-maps-plan.md phase 3): every tile is one the tools may work on; what a layer
+    // cannot hold (map cells past the map) the paint operations leave alone.
     const rawX = Math.floor(localX / 32)
     const rawY = Math.floor(localY / 32)
-    const clampedX = Math.max(0, Math.min(map.width - 1, rawX))
-    const clampedY = Math.max(0, Math.min(map.height - 1, rawY))
-    const isInside = rawX >= 0 && rawX < map.width && rawY >= 0 && rawY < map.height
+    const onMap = rawX >= 0 && rawX < map.width && rawY >= 0 && rawY < map.height
 
-    return { x: clampedX, y: clampedY, rawX, rawY, isInside }
+    return { x: rawX, y: rawY, rawX, rawY, isInside: true, onMap }
   }, [])
 
   return {
@@ -250,5 +260,6 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
     zoomTo,
     zoomBy,
     panToWorld,
+    shiftBy,
   }
 }

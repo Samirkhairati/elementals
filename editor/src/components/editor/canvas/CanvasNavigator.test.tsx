@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { CanvasNavigator, type ViewportHandle } from './CanvasNavigator'
 import type { CanvasView } from '@/hooks/editor/canvas/viewMath'
 
-function setup(view: CanvasView = { scale: 0.5, x: 0, y: 0 }) {
+function setup(view: CanvasView = { scale: 0.5, x: 0, y: 0 }, content = { x: 0, y: 0, width: 40 * 32, height: 30 * 32 }) {
   const viewport: ViewportHandle = {
     viewStore: { subscribe: () => () => {}, getSnapshot: () => view },
     zoomTo: vi.fn(),
@@ -17,6 +17,7 @@ function setup(view: CanvasView = { scale: 0.5, x: 0, y: 0 }) {
       dimensions={{ width: 800, height: 600 }}
       mapWidth={40}
       mapHeight={30}
+      content={content}
       nodes={[]}
       images={{}}
     />,

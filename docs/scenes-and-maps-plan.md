@@ -1,8 +1,8 @@
-# Scenes and maps: one library, one canvas (plan; phases 1 and 2 implemented)
+# Scenes and maps: one library, one canvas (plan; phases 1, 2 and 3 implemented)
 
 The request: stop keeping scenes and maps apart. Maps become a `maps` folder inside Scenes; every scene and map is edited on
 an infinite canvas; opening one is selecting it (a click highlights and shows it); and the gap between the two closes
-completely. Phases 1 and 2 are built (see each phase). Read the **Decisions** first: each has a recommendation.
+completely. Phases 1, 2 and 3 are built (see each phase). Read the **Decisions** first: each has a recommendation.
 
 ## Where it stands
 
@@ -60,9 +60,9 @@ SCENES                                    +
 4. **Tabs.**
    *Recommended: preview tabs* as above. The alternative, one tab per click, is what the user found noisy.
 5. **Negative space.**
-   *Recommended: allowed.* Cells and nodes may sit left of or above the origin. The export shifts everything by the level's
-   bounds so the Tiled map starts at (0, 0), and writes the shift as map properties `originX` / `originY` so the game can map
-   positions back for scripts that log them.
+   *Decided in phase 3: allowed in the editor, and the bounds always start at (0, 0).* Cells may sit left of or above the map.
+   Instead of an origin field and a shift in the export, growing the bounds on the left or the top moves the content (as Resize
+   always did), so a map's positions are the game's positions, the export is unchanged and no `originX` / `originY` is needed.
 
 ## Phases
 
@@ -85,13 +85,23 @@ Each phase ends with `npm run verify`, a look in the harness, and its own commit
    * **No dimensions** (decided: Godot's TileMapLayer has none). Instead the **TileMap card**: Column / Row (its position), Painted
      (the used rect), and a TileMap **Opacity** that the export and the game apply. "Enabled" is the eye, which already exports.
    * Snap grid size and offset already existed (right-click the magnet); the magnet now has a small arrow that opens them.
-   * Left for phase 3: the drawing readers (canvas, minimap) still bake to the map's size, so tiles off the map are kept but not
-     shown; Terrain and plugin layers keep map cells. Tile size stays 32 px.
-3. **The infinite canvas.**
-   * No stage size from the map: the grid, the background and hit testing cover the visible area; zoom **reset** fits the
-     content (or the level bounds); the minimap shows the content box.
-   * The level **bounds** frame on the canvas, with handles; the camera preview (`drawCameraView`) clamps to it.
-   * Export: bounds -> Tiled size and the origin shift; `maps:check` stays IN SYNC for unchanged maps.
+   * Left for phase 3 (done there): the drawing readers (canvas, minimap) baked to the map's size, so tiles off the map were kept
+     but not shown. Terrain and plugin layers keep map cells. Tile size stays 32 px.
+3. **The infinite canvas.** *Implemented:*
+   * The map's `width` x `height` is its **bounds**: what the game gets. Painted cells of a TileMap or the map's StaticBody may lie
+     anywhere around them (offset cells); the editor draws and keeps them, the export leaves them out (`bakeCells`). Terrain and
+     plugin layers keep map cells and stay inside.
+   * Drawing: a layer draws the box of its cells wherever it is (`layerTileGrid`, `editor/src/lib/canvasExtent.ts`); the grid
+     covers the visible area (fainter outside the bounds); zoom **reset** fits everything the map holds (`contentRect`, `fitRect`);
+     the minimap shows the content box with the bounds outlined.
+   * Painting: brush, eraser and rectangle reach anywhere on offset layers; fills stay inside the bounds and the layer's used box
+     (`GridSize.fillArea`, `lib/paintOps.ts`), so a fill outside cannot run forever.
+   * The **bounds frame** (`canvas/konva/KonvaBoundsHandles.tsx`): always drawn; with the map's top row selected and Move, corner and
+     edge handles move each side by whole tiles. Letting go is one undo step, `applyResize(..., { keepCells: true })`: nothing
+     painted is cropped, growing or shrinking on the left / top moves the content (decision 5) and the view follows (`shiftBy`).
+     The Resize dialog still crops what falls off.
+   * No export or game change: unchanged maps stay IN SYNC. The camera preview already clamps to the bounds (the map size).
+   * Demo: the **Canvas Lab** (`demo-canvas`, `npm run demo:canvas`): an island and a pond past the bounds, a path over the edge.
 4. **Levels are scenes.**
    * `level` on the scene file (reading `map` too), the Level card in Properties.
    * The **Convert maps to scenes** command (decision 1), with a dry run listing what it writes.

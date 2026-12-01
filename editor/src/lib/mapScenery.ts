@@ -9,7 +9,7 @@ import type { SpriteAssetInfo } from '../../../shared/engine/types'
 import { TILE_SIZE } from '../../../shared/engine/constants'
 import type { LayerType, MapData } from '@/types/editor'
 import { isDataLayer, type DataLayerNode } from '../../../shared/sceneTree'
-import { layerCells } from '../../../shared/sceneCells'
+import { layerTileGrid } from './canvasExtent'
 import { runDrawOrder, sceneLayers } from '../../../shared/sceneLayers'
 import { resolveImageItem } from './imageItems'
 import { drawResolvedSprite } from './spriteImages'
@@ -25,7 +25,7 @@ export const LAYER_SCENERY: Record<LayerType, 'tiles' | 'none'> = {
 }
 
 /** The part of a map the preview needs. */
-export type SceneryMap = Pick<MapData, 'width' | 'nodes'>
+export type SceneryMap = Pick<MapData, 'width' | 'nodes'> & { height?: number }
 
 export interface SceneryOptions {
   /** Loaded tileset images by tileset id (a missing or unfinished one is skipped; draw again when it arrives). */
@@ -74,14 +74,14 @@ export function drawMapScenery(ctx: CanvasRenderingContext2D, map: SceneryMap, o
     }
     const layer = entry.node
     if (LAYER_SCENERY[layer.type] === 'tiles' && isDataLayer(layer)) {
-      // An instance's TileMap keys its cells from the instance's tile (shared/sceneCells.ts).
-      const cells = 'cellAnchor' in layer && layer.cellAnchor ? layerCells(layer, map.width, Number.MAX_SAFE_INTEGER) : layer.data
-      for (const [key, tile] of Object.entries(cells ?? {})) {
+      // Offset cells (an instance's, or any of an open map's) are drawn wherever they are: the canvas has no edge.
+      const grid = layerTileGrid(layer, map.width, map.height ?? Number.MAX_SAFE_INTEGER)
+      for (const [key, tile] of Object.entries(grid.data)) {
         if (tile.tilesetId === '__collision__') continue
         const img = opts.tileImages.get(tile.tilesetId)
         if (!img || !img.complete || img.naturalWidth === 0) continue
         const idx = Number(key)
-        ctx.drawImage(img, tile.x * TILE_SIZE, tile.y * TILE_SIZE, TILE_SIZE, TILE_SIZE, (idx % map.width) * TILE_SIZE, Math.floor(idx / map.width) * TILE_SIZE, TILE_SIZE + bleed, TILE_SIZE + bleed)
+        ctx.drawImage(img, tile.x * TILE_SIZE, tile.y * TILE_SIZE, TILE_SIZE, TILE_SIZE, (grid.col0 + (idx % grid.cols)) * TILE_SIZE, (grid.row0 + Math.floor(idx / grid.cols)) * TILE_SIZE, TILE_SIZE + bleed, TILE_SIZE + bleed)
       }
     }
   }

@@ -28,6 +28,7 @@
     "demo:camera": "node scripts/demos/camera.mjs",
     "demo:data": "node scripts/demos/data.mjs",
     "demo:plugins": "node scripts/demos/plugins.mjs",
+    "demo:canvas": "node scripts/demos/canvas.mjs",
     "scripts:check": "node scripts/scripts-check.mjs",
     "scripts:docs": "node scripts/script-docs.mjs",
     "docs:nodes": "node scripts/node-docs.mjs",

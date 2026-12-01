@@ -3,6 +3,7 @@ import { Group, Rect, Shape } from 'react-konva'
 import { ActiveTool, TileSelection, Pos, MapData } from '@/types/editor'
 import { getBoundingBox } from '../canvasUtils'
 import { isDefaultGrid } from '@/lib/grid'
+import { stageViewRect } from './KonvaTilemapLayer'
 import { useGridStore } from '@/store/gridStore'
 import { useValueStore, type ValueStore } from '@/lib/valueStore'
 
@@ -49,43 +50,35 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
           perfectDrawEnabled={false}
           shadowForStrokeEnabled={false}
         sceneFunc={(context, shape) => {
+          // The canvas has no edge (docs/scenes-and-maps-plan.md phase 3): the grid covers what is in view, faint outside the
+          // map's bounds and darker over them; too dense to read when zoomed far out, so it is left out then.
           const ctx = context._context as CanvasRenderingContext2D
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)'
+          const view = stageViewRect(shape.getStage())
+          if (!view) return
+          const scale = view.w > 0 ? (shape.getStage()?.width() ?? 0) / view.w : 1
+          if (scale * 32 < 4) return
+          const lines = (x0: number, y0: number, x1: number, y1: number) => {
+            ctx.beginPath()
+            for (let x = Math.ceil(x0 / 32) * 32; x <= x1; x += 32) {
+              ctx.moveTo(x + 0.5, y0)
+              ctx.lineTo(x + 0.5, y1)
+            }
+            for (let y = Math.ceil(y0 / 32) * 32; y <= y1; y += 32) {
+              ctx.moveTo(x0, y + 0.5)
+              ctx.lineTo(x1, y + 0.5)
+            }
+            ctx.stroke()
+          }
           ctx.lineWidth = 1
-          ctx.beginPath()
-
-          const stage = shape.getStage()
-          let startX = 0
-          let endX = mapWidthPx
-          let startY = 0
-          let endY = mapHeightPx
-
-          if (stage) {
-            const scale = stage.scaleX() || 1
-            const stageX = stage.x()
-            const stageY = stage.y()
-            const viewW = stage.width()
-            const viewH = stage.height()
-
-            startX = Math.max(0, Math.floor((-stageX / scale) / 32) * 32)
-            endX = Math.min(mapWidthPx, Math.ceil(((-stageX + viewW) / scale) / 32) * 32)
-            startY = Math.max(0, Math.floor((-stageY / scale) / 32) * 32)
-            endY = Math.min(mapHeightPx, Math.ceil(((-stageY + viewH) / scale) / 32) * 32)
-          }
-
-          // Vertical grid lines
-          for (let x = startX; x <= endX; x += 32) {
-            ctx.moveTo(x + 0.5, startY)
-            ctx.lineTo(x + 0.5, endY)
-          }
-
-          // Horizontal grid lines
-          for (let y = startY; y <= endY; y += 32) {
-            ctx.moveTo(startX, y + 0.5)
-            ctx.lineTo(endX, y + 0.5)
-          }
-
-          ctx.stroke()
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)'
+          lines(Math.floor(view.x / 32) * 32, Math.floor(view.y / 32) * 32, view.x + view.w, view.y + view.h)
+          const x0 = Math.max(0, view.x)
+          const y0 = Math.max(0, view.y)
+          const x1 = Math.min(mapWidthPx, view.x + view.w)
+          const y1 = Math.min(mapHeightPx, view.y + view.h)
+          if (x1 <= x0 || y1 <= y0) return
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)'
+          lines(x0, y0, x1, y1)
         }}
       />
       )}
@@ -103,18 +96,14 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
             ctx.setLineDash([4, 3])
             ctx.beginPath()
             const stage = shape.getStage()
-            let left = 0
-            let right = mapWidthPx
-            let top = 0
-            let bottom = mapHeightPx
-            if (stage) {
-              const scale = stage.scaleX() || 1
-              left = Math.max(0, -stage.x() / scale)
-              right = Math.min(mapWidthPx, (-stage.x() + stage.width()) / scale)
-              top = Math.max(0, -stage.y() / scale)
-              bottom = Math.min(mapHeightPx, (-stage.y() + stage.height()) / scale)
-            }
+            const view = stageViewRect(stage)
+            if (!view) return
+            const left = view.x
+            const right = view.x + view.w
+            const top = view.y
+            const bottom = view.y + view.h
             const { sizeX, sizeY, offsetX, offsetY } = pictureGrid
+            if ((stage?.scaleX() || 1) * Math.min(sizeX, sizeY) < 4) return
             for (let x = Math.ceil((left - offsetX) / sizeX) * sizeX + offsetX; x <= right; x += sizeX) {
               ctx.moveTo(x + 0.5, top)
               ctx.lineTo(x + 0.5, bottom)

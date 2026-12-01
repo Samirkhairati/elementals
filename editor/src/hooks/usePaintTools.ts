@@ -138,10 +138,7 @@ export function usePaintTools({
       const activeType = getIndex().byId.get(activeLayerId)?.node.type
       const activeIsCollision = activeType === 'collision' || activeType === 'area'
       if (activeTool === 'brush' && !tileSelection && !activeIsCollision) { setDebugInfo({ action: 'paint', error: 'No tile selected', time }); return }
-      if (gridX < 0 || gridX >= mapWidth || gridY < 0 || gridY >= mapHeight) {
-        setDebugInfo({ action: 'paint', error: 'Out of bounds', x: gridX, y: gridY, time })
-        return
-      }
+      // No map-edge check: offset cells paint anywhere (the infinite canvas), map cells stay on the map (lib/paintOps.ts).
 
       const cells = from ? cellsOnLine(from.x, from.y, gridX, gridY).slice(1) : [{ x: gridX, y: gridY }]
       // Each cell of the stroke applied to the data in turn; null when nothing changed.

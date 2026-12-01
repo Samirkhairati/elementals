@@ -110,7 +110,6 @@ describe('usePaintTools (StrictMode)', () => {
     const cases: Array<[Opts, string, [number, number]]> = [
       [{ activeLayerId: null }, 'No active layer', [0, 0]],
       [{ selection: null }, 'No tile selected', [0, 0]],
-      [{}, 'Out of bounds', [4, 0]],
       [{ activeLayerId: 'missing' }, 'Layer not found', [0, 0]],
       [{ layer: { locked: true } }, 'Layer locked/hidden', [0, 0]],
       [{ layer: { visible: false } }, 'Layer locked/hidden', [0, 0]],
@@ -122,6 +121,15 @@ describe('usePaintTools (StrictMode)', () => {
       expect(setDebugInfo.mock.calls[0][0].error).toBe(message)
       expect(result.current.layer.data).toBeUndefined()
     }
+  })
+
+  it('paints offset cells past the map (the canvas has no edge); map cells stay on the map', () => {
+    const offsets = setup({ layer: { cellAnchor: { x: 16, y: 32 } } })
+    act(() => offsets.result.current.tools.handlePaint(-2, 7))
+    expect(offsets.result.current.layer.data).toEqual({ '-2,7': expect.objectContaining({ tilesetId: expect.any(String) }) })
+    const cells = setup()
+    act(() => cells.result.current.tools.handlePaint(4, 0))
+    expect(cells.result.current.layer.data).toBeUndefined()
   })
 
   it('eraser removes a tile', () => {

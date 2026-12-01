@@ -156,3 +156,41 @@ describe('occupiedCells', () => {
     expect([...cells].flatMap((v, i) => (v ? [i] : []))).toEqual([0, 3, 5, 11])
   })
 })
+
+describe('applyResize: the bounds handles of the infinite canvas (keepCells) and what moves', () => {
+  const offsetMap = (): ResizableMap => ({
+    width: 4,
+    height: 3,
+    nodes: [
+      { id: 'g', name: 'ground', type: 'tile', cellAnchor: { x: 16, y: 32 }, data: { '0,0': tile(1), '3,2': tile(2), '-2,0': tile(3) }, children: [] } as TileLayerNode,
+      { id: 'n', name: 'room', type: 'group', x: 48, y: 64, children: [{ id: 'pic', type: 'picture', name: 'p', graphicId: 'a.png', x: 50, y: 60, children: [] }] } as GroupNode,
+      {
+        id: 'cam', type: 'entity', name: 'Cam', x: 80, y: 64,
+        components: { Transform: { x: 80, y: 64, depth: 0 }, Camera: { limit: 'box', limitX: 1, limitY: 0, limitW: 3, limitH: 2 } },
+        children: [{ id: 'b', type: 'body', name: 'StaticBody', children: [{ id: 's', type: 'collisionShape', name: 'shape', points: [{ x: -8, y: -8 }, { x: 8, y: -8 }, { x: 8, y: 0 }], children: [] }] }],
+      } as unknown as EntityNode,
+    ],
+  })
+
+  it('keeps offset cells that end up past the edge, moving them with the content', () => {
+    const out = applyResize(offsetMap(), edges({ left: -1, right: -2 }), { keepCells: true })
+    const g = layerOf(out, 'g') as TileLayerNode
+    expect(out.width).toBe(1)
+    expect(g.data).toEqual({ '0,0': tile(1), '3,2': tile(2), '-2,0': tile(3) })
+    expect(g.cellAnchor).toEqual({ x: 16 - 32, y: 32 })
+    // the Resize dialog still crops
+    expect(Object.keys((layerOf(applyResize(offsetMap(), edges({ left: -1, right: -2 })), 'g') as TileLayerNode).data!)).toEqual([])
+  })
+
+  it('moves Node anchors and Camera boxes with the content, not the shapes inside an entity', () => {
+    const out = applyResize(offsetMap(), edges({ left: 2, top: 1 }), { keepCells: true })
+    const room = findNode(out.nodes, 'n') as GroupNode
+    expect([room.x, room.y]).toEqual([48 + 64, 64 + 32])
+    expect([(room.children[0] as PictureNode).x, (room.children[0] as PictureNode).y]).toEqual([50 + 64, 60 + 32])
+    const cam = findNode(out.nodes, 'cam') as EntityNode
+    expect(cam.components.Camera).toMatchObject({ limitX: 3, limitY: 1, limitW: 3, limitH: 2 })
+    expect(cam.components.Transform).toMatchObject({ x: 80 + 64, y: 64 + 32 })
+    const shape = findNode(out.nodes, 's') as SceneNode & { points: { x: number; y: number }[] }
+    expect(shape.points[0]).toEqual({ x: -8, y: -8 })
+  })
+})
