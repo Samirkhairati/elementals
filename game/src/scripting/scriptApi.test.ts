@@ -6,6 +6,7 @@ import { gameState } from "@/core/GameState";
 import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
 import { EventBus, Events } from "@/utils/EventBus";
 import { heldKeys, keyName } from "@/input/keys";
+import { settingsStore } from "@/core/SettingsStore";
 
 let rig: ScriptRig;
 afterEach(() => rig?.dispose());
@@ -215,6 +216,43 @@ describe("game.input", () => {
     heldKeys.press(keyName(" "));
     expect(input.held("action")).toBe(true);
     expect(input.held("SPACE")).toBe(true);
+  });
+});
+
+describe("game.input and the Input Map", () => {
+  const before = settingsStore.controls.actions;
+  afterEach(() => {
+    heldKeys.clear();
+    settingsStore.applyControls({ actions: before });
+  });
+
+  it("on / held name a custom action (any of its keys) and follow rebound directions", async () => {
+    settingsStore.applyControls({ actions: [{ name: "jump", keys: ["J", "K"] }, { name: "up", keys: ["W"] }] });
+    let jumps = 0;
+    rig = makeScriptRig({
+      scripts: {
+        "t/jump": defineScript({
+          ready() {
+            api = { game: this.game, node: this.node };
+            this.game.input.on("jump", () => jumps++);
+          },
+        }),
+      },
+    });
+    rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/jump" } });
+    await rig.frames(1);
+    EventBus.emit(Events.INPUT_KEY, "J");
+    EventBus.emit(Events.INPUT_KEY, "K");
+    EventBus.emit(Events.INPUT_KEY, "SPACE");
+    expect(jumps).toBe(2);
+    const input = api!.game.input;
+    expect(input.held("jump")).toBe(false);
+    heldKeys.press("K");
+    expect(input.held("jump")).toBe(true);
+    heldKeys.press("UP"); // no longer a key of up
+    expect(input.direction).toBe(null);
+    heldKeys.press("W");
+    expect(input.direction).toBe("up");
   });
 });
 

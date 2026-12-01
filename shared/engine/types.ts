@@ -436,6 +436,7 @@ export type FieldKind =
   | 'group' // a group name (groups of nodes on the map, or a new one)
   | 'terrain' // a terrain kind name (the kinds the map's Terrain node names, or a new one)
   | 'lookProfile' // a look profile of project/looks.json (time of day, ...)
+  | 'inputAction' // an action of the Input Map (Game Settings › Controls), by name
   | 'stageValue' // a value of the stage chosen in the param named by `stageKey`
   | 'target' // CommandTarget picker
   | 'position' // map position picker — params use {x,y}: a tile (column, row), or pixels when the field's `freeKey` param is true
@@ -656,6 +657,8 @@ export interface ValidationContext {
   ownerId?: string;
   /** The component kinds of the player (the player node of Game Settings › Player scene); undefined = not checked. */
   playerComponents?: readonly string[];
+  /** The actions of the Input Map (Game Settings › Controls): On Input naming another is reported; undefined = not checked. */
+  inputActions?: readonly string[];
   /** Size in tiles of each map id, so a warp to a tile outside the map can be reported. */
   mapSizes?: Record<string, { width: number; height: number }>;
   spriteIds?: string[];

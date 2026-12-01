@@ -15,5 +15,61 @@
   },
   "player": {
     "scene": "player"
+  },
+  "controls": {
+    "actions": [
+      {
+        "name": "up",
+        "keys": [
+          "UP"
+        ]
+      },
+      {
+        "name": "down",
+        "keys": [
+          "DOWN"
+        ]
+      },
+      {
+        "name": "left",
+        "keys": [
+          "LEFT"
+        ]
+      },
+      {
+        "name": "right",
+        "keys": [
+          "RIGHT"
+        ]
+      },
+      {
+        "name": "action",
+        "keys": [
+          "C",
+          "SPACE",
+          "E",
+          "Z"
+        ]
+      },
+      {
+        "name": "cancel",
+        "keys": [
+          "ESCAPE",
+          "BACKSPACE"
+        ]
+      },
+      {
+        "name": "menu",
+        "keys": [
+          "ENTER"
+        ]
+      },
+      {
+        "name": "run",
+        "keys": [
+          "X"
+        ]
+      }
+    ]
   }
 }

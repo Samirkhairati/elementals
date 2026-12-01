@@ -270,7 +270,9 @@ The colour grading profile every look follows (`game.look`; project/looks.json, 
 
 ### `KeyName`
 
-A key by name: `action`, `cancel`, `menu`, `run`, a direction, or a key of the keyboard (`'Q'`, `'1'`, `'SPACE'`, `'SHIFT'`).
+An action of the Input Map (Game Settings › Controls): the built-in `action`, `cancel`, `menu`, `run` and the directions, or one
+the project added (`'jump'`), pressed by any of its keys; or, when the map has no action of that name, a key of the keyboard
+(`'Q'`, `'1'`, `'SPACE'`, `'SHIFT'`).
 
 ```ts
 export type KeyName = 'action' | 'cancel' | 'menu' | 'run' | Facing | (string & {});
@@ -361,7 +363,7 @@ How `game.run` runs a command.
 | `group(name: string): NodeRef[]` | Every node of the map in the group. |
 | `readonly vars: VarsApi` | The game's variables by name (switches, numbers, stages, texts). |
 | `readonly map: { readonly id: string; readonly vars: VarsApi; /** Goes to another map (or moves the player on this one). */ change(id: string, tile?: TileRef, facing?: Facing): Promise<void>; }` |  |
-| `readonly input: { /** Runs 'fn' when the player presses the key (not while input is locked). Returns the way to stop. */ on(key: KeyName, fn: () => void): () => void; /** Whether the key is held down now. */ held(key: KeyName): boolean; /** The direction the player holds (the last one pressed), or null. */ readonly direction: Facing \| null; readonly locked: boolean; }` |  |
+| `readonly input: { /** Runs 'fn' when the player presses the action (any of its keys) or the key (not while input is locked). Returns the way to stop. */ on(key: KeyName, fn: () => void): () => void; /** Whether a key of the action, or the key, is held down now. */ held(key: KeyName): boolean; /** The direction the player holds (the up / down / left / right action pressed last), or null. */ readonly direction: Facing \| null; readonly locked: boolean; }` |  |
 | `readonly camera: CameraApi` |  |
 | `readonly look: LookApi` |  |
 | `readonly random: RandomApi` |  |
@@ -781,7 +783,7 @@ A world a test drives. Made by `scriptTest`; ended after each test by itself.
 | `wait(ms: number): Promise<void>` | Runs frames for `ms` of game time. |
 | `until(test: () => boolean, maxFrames?: number): Promise<boolean>` | Runs frames until `test()` holds; false when it did not within `maxFrames` (default 600, 10 s). |
 | `call(target: string \| { autoload: string }, method: string, ...args: unknown[]): Promise<unknown>` | Calls a method of the script on a node (or of an autoload) and runs frames until it settles; gives its result. |
-| `press(key: string): Promise<void>` | Presses a key for one frame: `'action'`, `'cancel'`, a direction or any key name (`'Q'`, `'SPACE'`). |
+| `press(key: string): Promise<void>` | Presses a key for one frame: an action of the Input Map (`'action'`, `'cancel'`, a direction, `'jump'`: its first key) or any key name (`'Q'`, `'SPACE'`). |
 | `hold(key: string, frames: number): Promise<void>` | Holds a key down for `frames` frames (a direction walks the player). |
 | `interact(id: string): Promise<void>` | Puts the player beside the node, facing it, and presses action (its On Interact, the `interacted` signal). |
 | `choose(...answers: number[]): void` | The answers the next choice menus get (Show Choices, `node.ask`), in order; without one a menu is cancelled. |

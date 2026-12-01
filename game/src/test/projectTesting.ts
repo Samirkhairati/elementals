@@ -16,7 +16,8 @@ import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { InputSystem } from "@/ecs/systems/InputSystem";
 import { EventBus, Events } from "@/utils/EventBus";
-import { heldKeys, keyName } from "@/input/keys";
+import { actionsOf, heldKeys, keyName, keysOf } from "@/input/keys";
+import { settingsStore } from "@/core/SettingsStore";
 import { definitionsOf, scriptIdOfPath } from "@/scripting/registry";
 import { isPackDef, packMetadata, type PackMeta } from "@shared/script/index.ts";
 import { autoloadsWithPacks, cleanPacksFile, gamePacks, packIdOfScript } from "@shared/script/packs.ts";
@@ -31,6 +32,7 @@ const projectModules = import.meta.glob(["../../../project/scripts/**/*.ts", "!.
 const autoloadFiles = import.meta.glob("../../../project/autoloads.json", { eager: true, import: "default" });
 const packFiles = import.meta.glob("../../../project/packs.json", { eager: true, import: "default" });
 const resourceFiles = import.meta.glob("../../../project/resources/*.json", { eager: true, import: "default" });
+const settingsFiles = import.meta.glob("../../../project/game-settings.json", { eager: true, import: "default" });
 // The scenes `game.spawn` and Spawn Scene reach: what the game spawns, data/scenes/<id>.json (written by `npm run assets:sync`).
 const sceneFiles = import.meta.glob("../../public/data/scenes/**/*.json", { eager: true, import: "default" });
 
@@ -73,6 +75,9 @@ const varType = (v: unknown): "bool" | "number" | "text" => (typeof v === "boole
 
 export async function scriptTest(options: Testing.ScriptTestOptions = {}): Promise<Testing.ScriptTestWorld> {
   const { scripts: projectScripts, resources: resourceDefs, packs: declaredPacks } = projectDefinitions();
+  // The project's Input Map (Game Settings › Controls): `press('jump')` presses a key of its action.
+  const settings = Object.values(settingsFiles)[0] as { controls?: unknown } | undefined;
+  settingsStore.applyControls(settings?.controls);
   const scripts: Record<string, ScriptDef> = { ...Object.fromEntries(projectScripts), ...(options.scripts ?? {}) };
   const resources = new Map<string, ReturnType<typeof readResourceRecords>>();
   for (const [file, raw] of Object.entries(resourceFiles)) {
@@ -156,11 +161,15 @@ export async function scriptTest(options: Testing.ScriptTestOptions = {}): Promi
     if (!outcome.ok) throw outcome.error;
     return outcome.value;
   };
+  // An action of the Input Map is pressed by its first key; anything else is a key by name. What the InputManager sends follows.
+  const keyFor = (key: string): string => keysOf(key)[0] ?? keyName(key);
   const pressOnce = (key: string) => {
     const k = key.toLowerCase();
-    if (k === "action") EventBus.emit(Events.INPUT_ACTION);
-    else if (k === "cancel") EventBus.emit(Events.INPUT_CANCEL);
-    else EventBus.emit(Events.INPUT_KEY, keyName(key));
+    const name = keyFor(key);
+    EventBus.emit(Events.INPUT_KEY, name);
+    const actions = actionsOf(name);
+    if (k === "action" || actions.includes("action")) EventBus.emit(Events.INPUT_ACTION);
+    if (k === "cancel" || actions.includes("cancel")) EventBus.emit(Events.INPUT_CANCEL);
   };
 
   const world: Testing.ScriptTestWorld = {
@@ -185,7 +194,7 @@ export async function scriptTest(options: Testing.ScriptTestOptions = {}): Promi
       return settle(call);
     },
     async press(key) {
-      const name = keyName(key);
+      const name = keyFor(key);
       heldKeys.press(name);
       pressOnce(key);
       await frames(1);
@@ -193,7 +202,7 @@ export async function scriptTest(options: Testing.ScriptTestOptions = {}): Promi
     },
     async hold(key, n) {
       const k = key.toLowerCase();
-      const name = keyName(key);
+      const name = keyFor(key);
       heldKeys.press(name);
       pressOnce(key);
       for (let i = 0; i < n; i++) {

@@ -5,6 +5,7 @@
 // Pure: no DOM or Node imports.
 
 import { isRecord } from './engine/util.ts'
+import { defaultInputMap, normalizeInputMap, type InputAction } from './inputMap.ts'
 
 export interface DisplaySettings {
   /** How many tiles fit across the screen; the height follows at 16:9. */
@@ -36,11 +37,17 @@ export interface PlayerSettings {
   scene: string
 }
 
+export interface ControlsSettings {
+  /** The Input Map: named actions and their keys (shared/inputMap.ts). */
+  actions: InputAction[]
+}
+
 export interface GameSettings {
   display: DisplaySettings
   camera: CameraSettings
   movement: MovementSettings
   player: PlayerSettings
+  controls: ControlsSettings
 }
 
 export type SettingCategoryId = keyof GameSettings
@@ -85,11 +92,22 @@ export type SettingField = NumberSetting | ToggleSetting | PickSetting
 /** A setting's value as stored. */
 export type SettingValue = number | boolean | string
 
+/** The Input Map (Game Settings only, plugins cannot declare one): the actions and their keys, cleaned by `normalizeInputMap`. */
+export interface InputMapSetting extends FieldBase {
+  kind: 'inputMap'
+}
+
+/** A row of the game settings: a plain setting or the Input Map. */
+export type GameSettingField = SettingField | InputMapSetting
+
+/** A game setting's value as stored. */
+export type GameSettingValue = SettingValue | InputAction[]
+
 export interface SettingCategory {
   id: SettingCategoryId
   label: string
   description: string
-  fields: SettingField[]
+  fields: GameSettingField[]
 }
 
 /** The view is always this shape: tiles across x this ratio = tiles down. */
@@ -209,6 +227,19 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
       },
     ],
   },
+  {
+    id: 'controls',
+    label: 'Controls',
+    description: 'The Input Map: named actions and the keys that press them, as in Godot. The game walks with up / down / left / right, talks with action, closes with cancel, opens the menu with menu and runs while run is held. Add actions of your own (jump, inventory) for scripts (game.input.on(\'jump\')) and the On Input event node.',
+    fields: [
+      {
+        key: 'actions',
+        kind: 'inputMap',
+        label: 'Input map',
+        info: 'Each action is pressed by any of its keys; a key may press several actions. The built-in actions cannot be renamed or removed, only rebound. Click + on a row and press the key to add (any key, Escape too; a click anywhere stops); the x on a key removes it. Custom action names are lower case: letters, digits and _.',
+      },
+    ],
+  },
 ]
 
 type Bag = Record<string, unknown>
@@ -218,7 +249,7 @@ export function defaultGameSettings(): GameSettings {
   const out: Record<string, Bag> = {}
   for (const cat of GAME_SETTINGS_SCHEMA) {
     out[cat.id] = {}
-    for (const f of cat.fields) out[cat.id][f.key] = f.default
+    for (const f of cat.fields) out[cat.id][f.key] = f.kind === 'inputMap' ? defaultInputMap() : f.default
   }
   return out as unknown as GameSettings
 }
@@ -251,12 +282,19 @@ function cleanNumber(value: unknown, f: NumberSetting): number {
 export function normalizeGameSettings(raw: unknown): GameSettings {
   const src = isRecord(raw) ? raw : {}
   const out: Record<string, Bag> = {}
-  for (const cat of GAME_SETTINGS_SCHEMA) out[cat.id] = cleanSettingsBag(cat.fields, src[cat.id])
+  for (const cat of GAME_SETTINGS_SCHEMA) {
+    const bag = isRecord(src[cat.id]) ? (src[cat.id] as Bag) : {}
+    out[cat.id] = {}
+    for (const f of cat.fields) {
+      // The Input Map reads the whole category: before it, `controls` held one key for action, menu and run.
+      out[cat.id][f.key] = f.kind === 'inputMap' ? normalizeInputMap(bag) : cleanSettingValue(bag[f.key], f)
+    }
+  }
   return out as unknown as GameSettings
 }
 
 /** The settings with one value replaced (and cleaned). */
-export function withSetting(settings: GameSettings, category: SettingCategoryId, key: string, value: SettingValue): GameSettings {
+export function withSetting(settings: GameSettings, category: SettingCategoryId, key: string, value: GameSettingValue): GameSettings {
   return normalizeGameSettings({ ...settings, [category]: { ...settings[category], [key]: value } })
 }
 

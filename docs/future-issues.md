@@ -219,3 +219,9 @@ Left for later:
 - **The dialogue box measures a long word by setting its text** (`breakLongWords`, `DialogueHUD.layout`): one measure per word, and a
   word wider than the box costs a measure per character. Fine for dialogue; a long text (a book page) would want the font's glyph
   widths read once.
+- **The plugin store refuses text settings** (`editor/electron/ipc/pluginStore.ts` `validatePluginProject`): a plugin setting must be a
+  number or true/false, so a `pick` setting (the Ambience plugin's Day look / Night look, a script with a hook) cannot be saved from the
+  Plugins page. The game settings store had the same check (Player scene could not be saved) until the Input Map; allow strings there too.
+- **Key names come from `KeyboardEvent.key`** (`shared/inputMap.ts` `keyName`): with Shift held a digit is its sign (`1` -> `!`) and
+  the names follow the keyboard layout. An Input Map bound to Shift (run) plus a digit misses; physical keys (`KeyboardEvent.code`,
+  as Godot's physical keycodes) would not, but scripts that name keys today would need their names mapped.

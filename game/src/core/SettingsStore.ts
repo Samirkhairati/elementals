@@ -1,17 +1,18 @@
-import { DEFAULT_CONTROLS, GAME_CONSTANTS } from "@/constants/game";
+import { GAME_CONSTANTS } from "@/constants/game";
 import { EventBus, Events } from "@/utils/EventBus";
 import {
   defaultGameSettings,
   normalizeGameSettings,
   viewSizeForTiles,
   type CameraSettings,
+  type ControlsSettings,
   type DisplaySettings,
   type GameSettings,
   type MovementSettings,
   type PlayerSettings,
 } from "@shared/gameSettings.ts";
 
-export type { CameraSettings, DisplaySettings, MovementSettings, PlayerSettings };
+export type { CameraSettings, ControlsSettings, DisplaySettings, MovementSettings, PlayerSettings };
 
 export interface DebugSettings {
   enabled: boolean;
@@ -23,12 +24,6 @@ export interface DebugSettings {
   showScriptTimes: boolean;
 }
 
-export interface ControlSettings {
-  run: string;
-  action: string;
-  menu: string;
-}
-
 export interface GameSettingsState {
   tileBasedMovement: boolean;
   renderScale: number;
@@ -38,7 +33,8 @@ export interface GameSettingsState {
   camera: CameraSettings;
   movement: MovementSettings;
   player: PlayerSettings;
-  controls: ControlSettings;
+  /** The Input Map (Game Settings › Controls). */
+  controls: ControlsSettings;
 }
 
 type Listener = (state: Readonly<GameSettingsState>) => void;
@@ -61,11 +57,7 @@ export class SettingsStore {
     camera: defaultGameSettings().camera,
     movement: defaultGameSettings().movement,
     player: defaultGameSettings().player,
-    controls: {
-      run: DEFAULT_CONTROLS.RUN,
-      action: DEFAULT_CONTROLS.ACTION,
-      menu: DEFAULT_CONTROLS.MENU,
-    },
+    controls: defaultGameSettings().controls,
   };
 
   private listeners: Set<Listener> = new Set();
@@ -150,13 +142,21 @@ export class SettingsStore {
     this._state.camera = settings.camera;
     this._state.movement = settings.movement;
     this._state.player = settings.player;
+    this._state.controls = settings.controls;
     this._state.tileBasedMovement = settings.movement.tileBased;
     this.notify();
     return settings;
   }
 
-  public get controls(): Readonly<ControlSettings> {
+  /** The Input Map: the actions and their keys (input/keys.ts reads it). */
+  public get controls(): Readonly<ControlsSettings> {
     return this._state.controls;
+  }
+
+  /** Takes only the Input Map of the project's settings (the scripts' test worlds: the rest stays as the rig wants it). */
+  public applyControls(raw: unknown): void {
+    this._state.controls = normalizeGameSettings({ controls: raw }).controls;
+    this.notify();
   }
 
   public subscribe(listener: Listener): () => void {

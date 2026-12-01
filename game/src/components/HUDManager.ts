@@ -115,8 +115,9 @@ export class HUDManager {
         if (id !== null) EventBus.emit(Events.CHOICE_SELECTED, id, index);
     }
 
-    private onInputUIDirection(key: string) {
-        const delta = key === 'ARROWUP' ? -1 : key === 'ARROWDOWN' ? 1 : 0;
+    /** A key of the Input Map's up / down / left / right was pressed (the action's name). */
+    private onInputUIDirection(direction: string) {
+        const delta = direction === 'up' ? -1 : direction === 'down' ? 1 : 0;
         if (delta === 0) return;
         if (this.choiceMenuHUD.isVisible) return this.choiceMenuHUD.moveSelection(delta);
         if (this.mapSwitcherHUD.isVisible) this.mapSwitcherHUD.moveSelection(delta);

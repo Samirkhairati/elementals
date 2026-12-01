@@ -118,7 +118,8 @@ BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UISc
     player); once per approach.
   * On Bump: a body tried to step into the entity's solid body and was stopped; once per push.
   * On Timer: after `interval` seconds of the state being active, again with `repeat`; the count restarts when the state changes.
-  * On Input: the action / cancel key pressed while the player can move (`InputManager` -> `INPUT_ACTION` / `INPUT_CANCEL`).
+  * On Input: a key of its action of the Input Map (`input`, below; default `action`) pressed while the player can move: action / cancel
+    come as `INPUT_ACTION` / `INPUT_CANCEL` (taps and the HUD send them too), every other action from the key's `INPUT_KEY` (`actionsOf`).
   * On Animation: the sprite finished `clip` or showed `frame` (marks left on the `AnimatorComponent` by the RenderBridgeSystem).
   * On Game State: its conditions became true (false -> true, checked every frame; a blocked one waits while they still hold).
   * On Activated: once when the state becomes active (again whenever it ends while `repeat`, the old autorun / parallel; a run of a
@@ -248,11 +249,11 @@ export default defineScript({
   script ends), `runEvent(stateName?)` (starts that state's first event node, the active state without a name), `call(method, ...args)`, `walkOn(kinds)`, `canSee(other)` (its Sight
   sees it now: `TriggerSystem.sees`) and `wait(ms)`. Operations on a node that is gone do nothing.
 * **GameApi** (`this.game`): `player`, `find(nameOrId)`, `group(name)`, `vars` (switches, numbers, stages by id, texts by name), `map { id, vars, change(id, tile?, facing?) }`
-  (`runtime.maps.warp`), `input.on('action' | 'cancel', fn)` (the EventBus keys, not while input is locked), `resources(id)`, `autoload(name)`, `terrainAt(col, row)`
+  (`runtime.maps.warp`), `input.on(name, fn)` (an action of the Input Map or a key, not while input is locked), `resources(id)`, `autoload(name)`, `terrainAt(col, row)`
   (the map's Terrain kinds), `wait(ms)`, `refreshStates()`, `fire(event, { entity?, other? })`, `save(slot?)` / `load(slot?)` / `hasSave(slot?)` (saved games, below),
-  `camera` (the Game scene's `CameraController`, docs/engine-design.md "Camera"), `input.on(key)` for any key by name / `held(key)` /
-  `direction` (`input/keys.ts`: the InputManager notes held keys and sends `INPUT_KEY`; `action`, `cancel`, `menu`, `run` and the
-  directions are names too), `random` (one seedable mulberry32 sequence, `scripting/random.ts`), `ui.toast(text, ms?)` / `ui.text(id, text | null,
+  `camera` (the Game scene's `CameraController`, docs/engine-design.md "Camera"), `input.on(name)` / `held(name)` / `direction` (an action
+  of the Input Map, built-in or the project's own like `jump`, pressed by any of its keys, else a key by name: `input/keys.ts` `keysOf`;
+  the InputManager notes held keys and sends `INPUT_KEY`; `direction` is the up / down / left / right action pressed last), `random` (one seedable mulberry32 sequence, `scripting/random.ts`), `ui.toast(text, ms?)` / `ui.text(id, text | null,
   { x, y, align, color, size })` (the HUD's `ScreenTextHUD` through `UI_TOAST` / `UI_TEXT`; a script's texts go with it), `findPath(node, tile)`
   (`WorldEntityOps.stepsToTile`), `log(...values)`, and `run(type, params?, { self?, other?, blocking? })`: any command of `COMMAND_CATALOG` (core, an enabled plugin's, a script's)
   built with `createCommand` (missing params take its defaults) and run as a one-command graph by `EventRuntime.runGraph` (Self = the script's node
@@ -388,3 +389,15 @@ Every sprite has a character (`SpriteRegistry` holds v2 `CharacterDef`s; the v1 
 * **Small maps** are centred: `MapSystem.updateWorldBounds` widens the camera bounds on an axis where the map is smaller than the view.
 * **Smooth motion.** Grid steps carry the distance walked past a tile edge into the next step (`MovementSystem`), so a held key walks at an even pace. The camera follows the player's body with `followLag` (seconds): `Game.updateCameraLag` sets the per-frame lerp with `followLerp` (`world/cameraFollow.ts`): `1 - exp(-dt / lag)`, so 60 and 144 Hz behave alike, with a small minimum speed and a landing once under half a screen pixel, so the camera stops in about 0.2 s instead of creeping by sub-pixels (which made tiles and sprites shimmer as it stopped); 0 pins it. `display.pixelSnapping` (default off) is Phaser's camera `roundPixels`, which floors positions in *world* pixels (blocky when zoomed); leave it off unless thin lines show between tiles.
 * **Settings** come from `data/settings.json` (see CLAUDE.md, Game settings): `settingsStore.applyGameSettings` runs in the Preloader before any entity is created, so default speeds and the turn delay (`GridMovementComponent.moveThreshold`) read them at creation.
+* **The Input Map** (Game Settings › Controls, `shared/inputMap.ts`, stored as `controls.actions`): named actions, each pressed by any of its
+  keys, as in Godot. The built-in ones are `up`, `down`, `left`, `right` (walking; up / down also move through menus and choices,
+  `INPUT_UI_DIRECTION` with the action's name), `action` (talk, interact, confirm: `INPUT_ACTION`), `cancel` (`INPUT_CANCEL`), `menu`
+  (`MENU_TOGGLED`) and `run` (held); defaults: the arrows, C / Space / E / Z, Escape / Backspace, Enter, X. The author adds their own
+  (`jump`), which scripts (`game.input.on('jump')`) and On Input name. A key may be in several actions: a press sends each. A key's name
+  is `KeyboardEvent.key` upper-cased with ' ' = `SPACE` and the arrows `UP` / `DOWN` / `LEFT` / `RIGHT` (`keyName`). `normalizeInputMap`
+  keeps the built-in actions first and never missing, cleans names and keys, and turns the old `controls` (`{ action, menu, run }`, one key
+  each, the action key with Space / Enter / E / Z beside it) into the map. The `InputManager` reads it on every key: `INPUT_KEY` with the
+  key's name, then the events of its actions; every frame `readMoveInput` (`input/moveInput.ts`, pure) makes the movement snapshot from the
+  held keys of up / down / left / right (the one pressed last is the direction, the hold time the turn delay compares) and run. T switches
+  tile / free movement unless the map gives T an action; F2 (debug) draws the colliders. Script tests (`elementals/testing`) read the
+  project's map: `press('jump')` presses its first key.

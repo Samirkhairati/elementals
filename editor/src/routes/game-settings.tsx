@@ -5,7 +5,9 @@ import { useSceneLibrary } from '@/lib/sceneLibrary'
 import { pickSettingOptions } from '@/lib/pickSettingOptions'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { useScriptProject } from '@/scripts/scriptProject'
-import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
+import { InputMapEditor } from '@/components/settings/InputMapEditor'
+import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type GameSettingValue, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
+import type { InputAction } from '../../../shared/inputMap'
 
 /** The game's own settings (view size, camera, movement), grouped by category; the schema in shared/gameSettings.ts drives the form. */
 export function GameSettingsPage() {
@@ -40,14 +42,14 @@ export function GameSettingsPage() {
           {GAME_SETTINGS_SCHEMA.map((category) => (
             <Section key={category.id} openKey={`gameSettings.${category.id}`} title={category.label} info={category.description}>
               <div className="space-y-1">
-                {category.fields.map((field) => (
-                  <SettingRow
-                    key={field.key}
-                    field={field}
-                    value={(settings[category.id] as unknown as Record<string, SettingValue>)[field.key]}
-                    onChange={(value) => set(category.id, field.key, value)}
-                  />
-                ))}
+                {category.fields.map((field) => {
+                  const value = (settings[category.id] as unknown as Record<string, GameSettingValue>)[field.key]
+                  return field.kind === 'inputMap' ? (
+                    <InputMapEditor key={field.key} info={field.info} actions={value as InputAction[]} onChange={(next) => set(category.id, field.key, next)} />
+                  ) : (
+                    <SettingRow key={field.key} field={field} value={value as SettingValue} onChange={(next) => set(category.id, field.key, next)} />
+                  )
+                })}
                 {category.id === 'display' && view ? (
                   <p className="pt-1 text-muted-foreground" data-testid="view-size">
                     Shows {settings.display.visibleTilesX} × {Math.round((view.height / 32) * 10) / 10} tiles ({view.width} × {view.height} px)

@@ -19,7 +19,7 @@ import type { VarDecl } from '../../../../../shared/engine/variables'
 import { walk } from '../../../../../shared/sceneTree'
 import { mapSceneMapId } from '../../../../../shared/mapScene'
 import { sceneAsMap } from '@/lib/sceneDocument'
-import { useGamePlayerScene } from '@/lib/gameView'
+import { useGameInputMap, useGamePlayerScene } from '@/lib/gameView'
 import { playerComponentsOf } from '../../../../../shared/playerScene'
 
 export interface EventEnv {
@@ -45,6 +45,8 @@ export interface EventEnv {
   entities: { id: string; name: string; components?: readonly string[]; at?: string }[]
   /** The component kinds of the player (from Game Settings › Player scene); undefined = not known, the player is always offered. */
   playerComponents?: readonly string[]
+  /** The actions of the Input Map (Game Settings › Controls), for On Input; undefined = not known, nothing is flagged. */
+  inputActions?: readonly string[]
   /** Variables declared on the nodes of the active map, by entity id (Node scope). */
   nodeVars?: Record<string, VarDecl[]>
   /** The project's scenes (Spawn Scene); undefined = not known (nothing is flagged missing). */
@@ -170,6 +172,8 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
   const scripts = useScriptProject()
   const sceneLibrary = useSceneLibrary()
   const playerSceneId = useGamePlayerScene()
+  const inputMap = useGameInputMap()
+  const inputActions = useMemo(() => inputMap?.map((a) => a.name), [inputMap])
   // What the player is made of (a scene of the library; '' = the built-in player, which has no Camera).
   const playerComponents = useMemo(
     () => (playerSceneId === '' ? [] : sceneLibrary.loaded ? playerComponentsOf(sceneLibrary.entries.find((e) => e.id === playerSceneId)?.file) : undefined),
@@ -218,6 +222,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       sprites: c.spriteList.map((s) => ({ id: s.id, name: s.meta.name || s.id, kind: s.meta.kind })),
       entities: c.entities.map((e) => ({ id: e.id, name: e.name, components: Object.keys(e.components), at: tileText(e.x, e.y) })),
       ...(playerComponents ? { playerComponents } : {}),
+      ...(inputActions ? { inputActions } : {}),
       signalAreas: c.entities.flatMap((e) => signalAreasOf(e.components).map((a) => ({ ...a, entityId: e.id }))),
       signals: [...new Set([...knownSignals(c.entities), ...scriptSignalNames])],
       areas: owner ? signalAreasOf(owner.components) : [],
@@ -257,6 +262,6 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       scriptCalls,
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes, playerComponents])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes, playerComponents, inputActions])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

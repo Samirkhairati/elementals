@@ -276,6 +276,28 @@ describe('On Input and On Animation', () => {
     expect(sw('s1')).toBe(true);
   });
 
+  it('On Input fires on a custom action of the Input Map, pressed by any of its keys', async () => {
+    const was = settingsStore.controls;
+    settingsStore.applyControls({ actions: [{ name: 'jump', keys: ['J', 'SPACE'] }] });
+    try {
+      rig.addPlayer(1, 1);
+      rig.add({ id: 'jumper', sprite: false, collider: false, states: [nodes(when('onInput', { input: 'jump', blocks: false }, [cmd('setVariable', { id: 'v1', op: 'add', operand: 'const', value: 1 })]))] });
+      triggers.attach();
+      EventBus.emit(Events.INPUT_KEY, 'K');
+      await step();
+      expect(rig.runtime.flags.getVariable('v1')).toBe(0); // not a key of jump
+      EventBus.emit(Events.INPUT_KEY, 'J');
+      await step();
+      EventBus.emit(Events.INPUT_KEY, 'SPACE');
+      await step();
+      expect(rig.runtime.flags.getVariable('v1')).toBe(2);
+      // the built-in actions are there too: its default keys press the plain On Input
+      expect(settingsStore.controls.actions.map((a) => a.name)).toContain('action');
+    } finally {
+      settingsStore.applyControls({ actions: was.actions });
+    }
+  });
+
   it('On Animation fires when its clip finishes, or shows its frame', async () => {
     rig.addPlayer(1, 1);
     const door = rig.add({

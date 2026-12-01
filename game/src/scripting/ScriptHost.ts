@@ -39,6 +39,8 @@ import { CameraComponent } from "@/ecs/components/CameraComponent";
 import { DEFAULT_CAMERA, cameraLook } from "@shared/engine/camera.ts";
 import { TILE_SIZE } from "@shared/engine/constants.ts";
 import { heldKeys, keysOf } from "@/input/keys";
+import { heldDirection } from "@/input/moveInput";
+import { settingsStore } from "@/core/SettingsStore";
 import { lookState } from "@/look/lookState";
 import { seededRandom } from "./random";
 import { platformCovers } from "@/ecs/systems/PlatformSystem";
@@ -764,11 +766,12 @@ export class ScriptHost {
         on: (key, fn) => {
           const name = String(key);
           const locked = () => gameState.isInputLocked || runtime.isBlocking;
-          // action / cancel are the game's own events (the HUD uses the same); any other key comes by name.
-          const named = name === "action" || name === "cancel" ? null : keysOf(name);
-          const event = named ? Events.INPUT_KEY : name === "action" ? Events.INPUT_ACTION : Events.INPUT_CANCEL;
+          // action / cancel are the game's own events (the HUD and taps send them too); any other action of the Input Map,
+          // or a key, comes by the name of the key pressed.
+          const own = name.toLowerCase() === "action" || name.toLowerCase() === "cancel";
+          const event = !own ? Events.INPUT_KEY : name.toLowerCase() === "action" ? Events.INPUT_ACTION : Events.INPUT_CANCEL;
           const handler = (pressed?: unknown) => {
-            if (locked() || (named && !named.includes(String(pressed)))) return;
+            if (locked() || (!own && !keysOf(name).includes(String(pressed)))) return;
             env.safe(`input ${name}`, fn);
           };
           EventBus.on(event, handler);
@@ -778,8 +781,7 @@ export class ScriptHost {
         },
         held: (key) => keysOf(String(key)).some((k) => heldKeys.has(k)),
         get direction() {
-          const k = heldKeys.latest(["UP", "DOWN", "LEFT", "RIGHT"]);
-          return k ? (k.toLowerCase() as Facing) : null;
+          return (heldDirection(heldKeys, settingsStore.controls.actions)?.direction ?? null) as Facing | null;
         },
         get locked() {
           return gameState.isInputLocked || runtime.isBlocking;

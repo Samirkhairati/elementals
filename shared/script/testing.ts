@@ -73,7 +73,7 @@ export interface ScriptTestWorld {
   until(test: () => boolean, maxFrames?: number): Promise<boolean>
   /** Calls a method of the script on a node (or of an autoload) and runs frames until it settles; gives its result. */
   call(target: string | { autoload: string }, method: string, ...args: unknown[]): Promise<unknown>
-  /** Presses a key for one frame: `'action'`, `'cancel'`, a direction or any key name (`'Q'`, `'SPACE'`). */
+  /** Presses a key for one frame: an action of the Input Map (`'action'`, `'cancel'`, a direction, `'jump'`: its first key) or any key name (`'Q'`, `'SPACE'`). */
   press(key: string): Promise<void>
   /** Holds a key down for `frames` frames (a direction walks the player). */
   hold(key: string, frames: number): Promise<void>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { defaultGameSettings, normalizeGameSettings, withSetting, type GameSettings, type SettingCategoryId, type SettingValue } from '../../../shared/gameSettings'
+import { defaultGameSettings, normalizeGameSettings, withSetting, type GameSettings, type GameSettingValue, type SettingCategoryId } from '../../../shared/gameSettings'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS, type SaveQueue } from '@/lib/saveQueue'
 import { runIpc } from '@/lib/opResult'
 import { noteGameSettings } from '@/lib/gameView'
@@ -21,7 +21,7 @@ export interface UseGameSettings {
   dirty: boolean
   /** Why the game's copy was not written after the last save (project copy, packaged editor, project errors); null when it was. */
   syncNote: string | null
-  set: (category: SettingCategoryId, key: string, value: SettingValue) => void
+  set: (category: SettingCategoryId, key: string, value: GameSettingValue) => void
   reset: () => void
   flush: () => Promise<void>
 }
@@ -101,7 +101,7 @@ export function useGameSettings(options: UseGameSettingsOptions = {}): UseGameSe
   )
 
   const set = useCallback(
-    (category: SettingCategoryId, key: string, value: SettingValue) => {
+    (category: SettingCategoryId, key: string, value: GameSettingValue) => {
       const current = ref.current
       if (!current) return
       const next = withSetting(current, category, key, value)

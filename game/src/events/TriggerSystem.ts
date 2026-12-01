@@ -7,6 +7,7 @@ import {
   entryArea,
   entryBlocks,
   entryGroup,
+  entryInput,
   entryInterval,
   entryPriority,
   entryRange,
@@ -20,6 +21,7 @@ import {
   type TriggerAreaDef,
 } from "@shared/engine/index.ts";
 import { System } from "@/ecs/System";
+import { actionsOf } from "@/input/keys";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
@@ -59,7 +61,6 @@ const REPEAT_WARN_AFTER = 300;
 /** Background runs of these event nodes stop when their state is no longer the active one. */
 const STOPS_WITH_STATE = new Set(["onActivated", "onTimer", "whileInside"]);
 
-type InputKey = "action" | "cancel";
 
 /** How far apart (px) the points are that a Sight checks along the line to a target. */
 const SIGHT_SAMPLE_PX = 4;
@@ -149,7 +150,8 @@ export class TriggerSystem extends System {
   private readonly runtime: EventRuntime;
   private readonly tileSize: number;
   private actionQueued = false;
-  private inputs: InputKey[] = [];
+  /** Actions of the Input Map pressed since the last update (On Input). */
+  private inputs: string[] = [];
   /** The tile each body stands on, as far as enter / exit have been handled. */
   private readonly bodyTiles = new Map<Entity, Tile>();
   /** The platform carrying each body, kept until the tile change of its ride has been looked at: a rider never steps into
@@ -192,6 +194,10 @@ export class TriggerSystem extends System {
     this.queueInput("action");
   };
   private readonly onCancel = () => this.queueInput("cancel");
+  /** A key: the other actions of the Input Map it presses (action and cancel come as their own events, taps send them too). */
+  private readonly onKey = (key: unknown) => {
+    for (const action of actionsOf(String(key))) if (action !== "action" && action !== "cancel") this.queueInput(action);
+  };
   private attached = false;
 
   constructor(runtime: EventRuntime, tileSize: number = GAME_CONSTANTS.TILE_SIZE) {
@@ -200,12 +206,13 @@ export class TriggerSystem extends System {
     this.tileSize = tileSize;
   }
 
-  /** Listens for the action and cancel keys. Taps call `tryActionAt` / `requestAction` themselves. */
+  /** Listens for the action and cancel keys and the other actions of the Input Map. Taps call `tryActionAt` / `requestAction` themselves. */
   public attach(): void {
     if (this.attached) return;
     this.attached = true;
     EventBus.on(Events.INPUT_ACTION, this.onAction);
     EventBus.on(Events.INPUT_CANCEL, this.onCancel);
+    EventBus.on(Events.INPUT_KEY, this.onKey);
   }
 
   public detach(): void {
@@ -213,6 +220,7 @@ export class TriggerSystem extends System {
     this.attached = false;
     EventBus.off(Events.INPUT_ACTION, this.onAction);
     EventBus.off(Events.INPUT_CANCEL, this.onCancel);
+    EventBus.off(Events.INPUT_KEY, this.onKey);
   }
 
   public destroy(): void {
@@ -241,7 +249,7 @@ export class TriggerSystem extends System {
   }
 
   /** Queues a key press for On Input (handled at the next update). */
-  public queueInput(input: InputKey): void {
+  public queueInput(input: string): void {
     if (gameState.isInputLocked || this.runtime.isBlocking) return;
     if (!this.inputs.includes(input)) this.inputs.push(input);
   }
@@ -1077,7 +1085,7 @@ export class TriggerSystem extends System {
     const inputs = this.inputs;
     this.inputs = [];
     for (const input of inputs) {
-      const found = this.entries(world, "onInput").filter((m) => (m.node.params.input === "cancel" ? "cancel" : "action") === input && !this.running(m));
+      const found = this.entries(world, "onInput").filter((m) => entryInput(m.node) === input && !this.running(m));
       this.startAll(found.map((m) => ({ ...m, other: player })));
     }
   }

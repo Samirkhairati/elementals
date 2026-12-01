@@ -1,15 +1,18 @@
-import { Scene, Input, type Types } from 'phaser';
+import { Scene } from 'phaser';
 import { EventBus, Events } from '@/utils/EventBus';
 import { settingsStore } from '@/core/SettingsStore';
-import { Direction } from '@/utils/Direction';
 import type { InputSnapshot } from '@/input/InputSnapshot';
-import { heldKeys, keyName } from '@/input/keys';
+import { actionsOf, heldKeys, keyName } from '@/input/keys';
 import { COLLIDERS_KEY, debugView } from '@/core/debugView';
+import { readMoveInput } from '@/input/moveInput';
 
+/**
+ * The keyboard, read through the Input Map (Game Settings › Controls): a key press sends `INPUT_KEY` (the key's name) and the
+ * game's events of the actions it belongs to (action, cancel, menu, a direction for menus); `update` turns the held keys of
+ * up / down / left / right and run into the player's movement snapshot.
+ */
 export class InputManager {
     private scene: Scene;
-    private cursors: Types.Input.Keyboard.CursorKeys;
-    private runKey: Input.Keyboard.Key;
     private currentSnapshot: InputSnapshot = {
         direction: null,
         vector: { x: 0, y: 0 },
@@ -19,87 +22,42 @@ export class InputManager {
 
     constructor(scene: Scene) {
         this.scene = scene;
-        this.cursors = scene.input.keyboard!.createCursorKeys();
-        this.runKey = scene.input.keyboard!.addKey(settingsStore.controls.run);
-
+        // The page must not scroll on these keys while the game has them.
+        scene.input.keyboard?.addCapture('UP,DOWN,LEFT,RIGHT,SPACE,SHIFT');
         this.setupGlobalListeners();
     }
 
     private setupGlobalListeners() {
-        // Keys by name for scripts (game.input): which are down, and each one pressed.
         this.scene.input.keyboard?.on('keyup', (event: KeyboardEvent) => heldKeys.release(keyName(event.key)));
         this.scene.game.events.on('blur', () => heldKeys.clear());
         this.scene.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
-            const key = event.key.toUpperCase();
-            heldKeys.press(keyName(event.key));
-            if (!event.repeat) EventBus.emit(Events.INPUT_KEY, keyName(event.key));
-            
-            if (key === settingsStore.controls.menu) {
-                if (event.repeat) return;
-                EventBus.emit(Events.MENU_TOGGLED);
-            } else if (
-                key === settingsStore.controls.action ||
-                key === ' ' ||
-                key === 'SPACE' ||
-                key === 'SPACEBAR' ||
-                key === 'ENTER' ||
-                key === 'RETURN' ||
-                key === 'E' ||
-                key === 'Z'
-            ) {
-                if (event.repeat) return;
-                EventBus.emit(Events.INPUT_ACTION);
-            } else if (key === 'ESCAPE' || key === 'BACKSPACE') {
-                if (event.repeat) return;
-                EventBus.emit(Events.INPUT_CANCEL);
-            } else if (['ARROWUP', 'ARROWDOWN', 'ARROWLEFT', 'ARROWRIGHT'].includes(key)) {
-                // Let the HUD Manager know for navigation
-                EventBus.emit(Events.INPUT_UI_DIRECTION, key);
-            } else if (key === COLLIDERS_KEY && settingsStore.debug.enabled) {
+            const key = keyName(event.key);
+            heldKeys.press(key);
+            if (event.repeat) return;
+            EventBus.emit(Events.INPUT_KEY, key);
+
+            const actions = actionsOf(key);
+            for (const action of actions) {
+                if (action === 'menu') EventBus.emit(Events.MENU_TOGGLED);
+                else if (action === 'action') EventBus.emit(Events.INPUT_ACTION);
+                else if (action === 'cancel') EventBus.emit(Events.INPUT_CANCEL);
+                else if (action === 'up' || action === 'down' || action === 'left' || action === 'right') EventBus.emit(Events.INPUT_UI_DIRECTION, action);
+            }
+            if (key === COLLIDERS_KEY && settingsStore.debug.enabled) {
                 event.preventDefault();
-                if (event.repeat) return;
                 debugView.colliders = !debugView.colliders;
-            } else if (key === 'T') {
-                if (event.repeat) return;
+            } else if (key === 'T' && actions.length === 0) {
+                // T switches tile / free movement while playing, unless the Input Map gives it an action.
                 settingsStore.toggleTileBasedMovement();
             }
         });
     }
 
     public update() {
-        const activeMapping = this.getKeyboardMapping();
-        const { left, right, up, down } = this.cursors;
-        const vector = {
-            x: (right.isDown ? 1 : 0) - (left.isDown ? 1 : 0),
-            y: (down.isDown ? 1 : 0) - (up.isDown ? 1 : 0),
-        };
-
-        this.currentSnapshot = {
-            direction: activeMapping ? activeMapping.direction : null,
-            vector,
-            isRunning: this.runKey.isDown,
-            holdDuration: activeMapping ? activeMapping.key.getDuration() : 0,
-        };
+        this.currentSnapshot = readMoveInput(heldKeys, settingsStore.controls.actions, performance.now());
     }
 
     public getSnapshot(): InputSnapshot {
         return this.currentSnapshot;
-    }
-
-    private getKeyboardMapping() {
-        const { left, right, up, down } = this.cursors;
-        const keys = [
-            { direction: Direction.LEFT, key: left },
-            { direction: Direction.RIGHT, key: right },
-            { direction: Direction.UP, key: up },
-            { direction: Direction.DOWN, key: down },
-        ];
-
-        // Filter for pressed keys and find the most recently pressed one
-        return (
-            keys
-                .filter((k) => k.key.isDown)
-                .sort((a, b) => b.key.timeDown - a.key.timeDown)[0] || null
-        );
     }
 }

@@ -13,9 +13,3 @@ export const GAME_CONSTANTS = {
   PLAYER_DEPTH: 20,
   DEFAULT_BG_COLOR: "#000000",
 } as const;
-
-export const DEFAULT_CONTROLS = {
-  RUN: "X",
-  ACTION: "C",
-  MENU: "ENTER",
-} as const;

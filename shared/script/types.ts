@@ -211,7 +211,11 @@ export interface LookApi {
   setProfile(profile: string | null, ms?: number): Promise<void>;
 }
 
-/** A key by name: `action`, `cancel`, `menu`, `run`, a direction, or a key of the keyboard (`'Q'`, `'1'`, `'SPACE'`, `'SHIFT'`). */
+/**
+ * An action of the Input Map (Game Settings › Controls): the built-in `action`, `cancel`, `menu`, `run` and the directions, or one
+ * the project added (`'jump'`), pressed by any of its keys; or, when the map has no action of that name, a key of the keyboard
+ * (`'Q'`, `'1'`, `'SPACE'`, `'SHIFT'`).
+ */
 export type KeyName = 'action' | 'cancel' | 'menu' | 'run' | Facing | (string & {});
 
 /** Random numbers (`game.random`): one sequence for the scripts, seedable so a run can be repeated. */
@@ -297,11 +301,11 @@ export interface GameApi {
     change(id: string, tile?: TileRef, facing?: Facing): Promise<void>;
   };
   readonly input: {
-    /** Runs `fn` when the player presses the key (not while input is locked). Returns the way to stop. */
+    /** Runs `fn` when the player presses the action (any of its keys) or the key (not while input is locked). Returns the way to stop. */
     on(key: KeyName, fn: () => void): () => void;
-    /** Whether the key is held down now. */
+    /** Whether a key of the action, or the key, is held down now. */
     held(key: KeyName): boolean;
-    /** The direction the player holds (the last one pressed), or null. */
+    /** The direction the player holds (the up / down / left / right action pressed last), or null. */
     readonly direction: Facing | null;
     readonly locked: boolean;
   };

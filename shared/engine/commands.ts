@@ -1403,6 +1403,10 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
     case 'lookProfile':
       if (typeof v !== 'string') bad('must be a profile id');
       return;
+    case 'inputAction':
+      if (typeof v !== 'string') bad('must be an action name');
+      else if (ctx.inputActions && !ctx.inputActions.includes(v.trim().toLowerCase())) report('warning', 'unknown-input-action', `${field.label}: the Input Map has no action "${v}" (Game Settings › Controls)`);
+      return;
     case 'stageValue': {
       if (typeof v !== 'string') return bad('must be an id');
       const stageId = params[field.stageKey ?? 'id'];

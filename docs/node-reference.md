@@ -212,9 +212,9 @@ Every few seconds while the state is active, or once after that time. The count 
 
 ### On Input (`onInput`)
 
-The player presses a key while the state is active, wherever they stand.
+The player presses a key of an action of the Input Map while the state is active, wherever they stand.
 
-  - **Key** (`input`): Which of the game's keys. Pressed while the player can move (not during a cutscene or a dialogue).
+  - **Action** (`input`): An action of the Input Map (Game Settings › Controls): action, cancel, a direction... or one you added there (jump). Pressed while the player can move (not during a cutscene or a dialogue).
   - **Lock the player** (`blocks`): On: a cutscene: the player cannot move while it runs, and only one such run happens at a time. Off: it runs in the background, beside everything else.
 
 ### On Animation (`onAnimation`)

@@ -24,6 +24,8 @@ import { useEventEnv } from './eventEnv'
 import { ScriptMethodPicker, useCalledMethod } from './ScriptMethodPicker'
 import { SourceControl, SourceMenu, sourceModeOf } from './ParamSource'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
+import { useGameInputMap } from '@/lib/gameView'
+import { actionLabel, defaultInputMap, keyLabel } from '../../../../../shared/inputMap'
 import { RecordListPicker, RecordPicker } from '@/plugins/RecordPicker'
 import { ListEditor } from '@/plugins/SchemaFields'
 
@@ -32,6 +34,14 @@ export function LookProfilePicker({ id, value, onChange }: { id?: string; value:
   const { file } = useLookLibrary()
   const options = file.profiles.map((p) => ({ value: p.id, label: p.name }))
   if (!options.some((o) => o.value === value)) options.unshift({ value, label: value === '' ? '(none)' : `(missing) ${value}` })
+  return <Select id={id} value={value} options={options} onChange={onChange} />
+}
+
+/** An action of the Input Map (Game Settings › Controls), with its keys; one the map does not have stays shown as missing. */
+export function InputActionPicker({ id, value, onChange }: { id?: string; value: string; onChange: (name: string) => void }) {
+  const map = useGameInputMap() ?? defaultInputMap()
+  const options = map.map((a) => ({ value: a.name, label: `${actionLabel(a.name)}${a.keys.length ? ` (${a.keys.map(keyLabel).join(' / ')})` : ' (no keys)'}` }))
+  if (!options.some((o) => o.value === value)) options.unshift({ value, label: `(missing) ${value}` })
   return <Select id={id} value={value} options={options} onChange={onChange} />
 }
 
@@ -218,6 +228,8 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
     }
     case 'lookProfile':
       return <LookProfilePicker id={id} value={asString(raw)} onChange={set} />
+    case 'inputAction':
+      return <InputActionPicker id={id} value={asString(raw, 'action')} onChange={set} />
     case 'color': {
       const value = asString(raw)
       return (

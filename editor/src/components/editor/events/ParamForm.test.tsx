@@ -19,7 +19,7 @@ describe('ParamForm: every FieldKind has a real control', () => {
   it('covers every kind used by the catalog', () => {
     const kinds = new Set<FieldKind>()
     for (const def of Object.values(COMMAND_CATALOG)) for (const f of def.params) kinds.add(f.kind)
-    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene', 'anyValue', 'listValue', 'functionArgs', 'flags']
+    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene', 'anyValue', 'listValue', 'functionArgs', 'flags', 'inputAction']
     expect([...kinds].filter((k) => !covered.includes(k))).toEqual([])
     // and no command renders raw JSON or crashes with its defaults
     for (const def of Object.values(COMMAND_CATALOG)) {
@@ -598,6 +598,23 @@ describe('ParamForm: lookProfile', () => {
     chooseOption(trigger, 'night')
     expect(onPatch).toHaveBeenCalledWith({ profile: 'night' })
     resetLookLibrary()
+  })
+})
+
+describe('ParamForm: inputAction (On Input)', () => {
+  it('lists the actions of the Input Map with their keys, custom ones too, and keeps a missing one visible', async () => {
+    const { noteGameSettings } = await import('@/lib/gameView')
+    const { defaultGameSettings, normalizeGameSettings } = await import('../../../../../shared/gameSettings')
+    noteGameSettings(normalizeGameSettings({ controls: { actions: [{ name: 'jump', keys: ['J', ' '] }] } }))
+    const { onPatch } = setup(cmd('i', 'onInput', { input: 'dash', blocks: true }))
+    const trigger = within(field('Action')).getByRole('combobox')
+    expect(trigger).toHaveTextContent('(missing) dash')
+    fireEvent.click(trigger)
+    expect(within(document.body).getByRole('listbox')).toHaveTextContent('Jump (J / Space)')
+    fireEvent.click(trigger)
+    chooseOption(trigger, 'jump')
+    expect(onPatch).toHaveBeenCalledWith({ input: 'jump' })
+    noteGameSettings(defaultGameSettings())
   })
 })
 

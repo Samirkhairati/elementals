@@ -13,12 +13,13 @@ import type { CommandDef, EventTrigger, FieldDef, GraphNode } from './types.ts';
 import { DEFAULT_INTERACT_RANGE, DEFAULT_NEAR_RANGE, DEFAULT_TIMER_SECONDS, MAX_TRIGGER_RANGE, TRIGGER_BLOCKS_BY_DEFAULT } from './constants.ts';
 import { deterministicId } from './ids.ts';
 import { cloneJson, isRecord } from './util.ts';
+import { actionLabel } from '../inputMap.ts';
 
 /** Who an event node about a place reacts to. */
 export type EventWho = 'player' | 'character' | 'any' | 'group';
 
-/** Keys a player can press for On Input (the game's input actions). */
-export type EventInput = 'action' | 'cancel';
+/** What On Input listens to: an action of the Input Map (Game Settings › Controls; the built-in ones or the author's own). */
+export type EventInput = string;
 
 // ── fields ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -224,14 +225,14 @@ export const EVENT_NODE_DEFS: Record<string, CommandDef> = {
   onInput: entry({
     type: 'onInput',
     label: 'On Input',
-    description: 'The player presses a key while the state is active, wherever they stand.',
+    description: 'The player presses a key of an action of the Input Map while the state is active, wherever they stand.',
     icon: 'keyboard',
     params: [
-      { key: 'input', label: 'Key', kind: 'select', options: opts(['action', 'Action (Space / E / Z)'], ['cancel', 'Cancel (Escape / Backspace)']), help: 'Which of the game\'s keys. Pressed while the player can move (not during a cutscene or a dialogue).' },
+      { key: 'input', label: 'Action', kind: 'inputAction', help: 'An action of the Input Map (Game Settings › Controls): action, cancel, a direction... or one you added there (jump). Pressed while the player can move (not during a cutscene or a dialogue).' },
       BLOCKS_FIELD,
     ],
     defaultParams: { input: 'action', blocks: true },
-    summarize: (p) => `Player presses ${str(p.input) === 'cancel' ? 'Cancel' : 'Action'}`,
+    summarize: (p) => `Player presses ${actionLabel(entryInput({ type: 'onInput', params: p }))}`,
   }),
   onAnimation: entry({
     type: 'onAnimation',
@@ -413,6 +414,11 @@ export function entryWho(node: NodeLike): EventWho {
 /** The Area node id an event node is about ('' = any of the node's Areas). */
 export function entryArea(node: NodeLike): string {
   return str(params(node).area);
+}
+
+/** The action of the Input Map an On Input node listens to (lower case; missing = action). */
+export function entryInput(node: NodeLike): EventInput {
+  return str(params(node).input).trim().toLowerCase() || 'action';
 }
 
 export function entryGroup(node: NodeLike): string {
