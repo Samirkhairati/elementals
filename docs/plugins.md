@@ -196,7 +196,9 @@ rule** setting picks the script). The **Plugin hooks** script template answers t
   `PLUGIN_SCRIPTS`; the game part also lists them as `GamePlugin.scripts`). Their ids are `<pluginId>:<name>`. While the plugin is
   on the game puts them into the script registry, so the Script component, Call Script and the graph nodes a script registers
   (`script.<id>.<name>`) use them like the project's; the editor lists them in the Script component's picker (metadata from
-  `moduleMetadata`, no child Node needed) and their graph nodes in the palette. A Script naming one of an off plugin is flagged
+  `moduleMetadata`, no child Node needed), their graph nodes in the palette's plugin section, and the Scripts page shows them
+  below the project's, read-only (`scripts/PluginScripts.tsx`: the plugin's `scripts.ts`, read as text with `import.meta.glob`,
+  scrolled to the script, and what it declares). A Script naming one of an off plugin is flagged
   `plugin-off` and does not run. They reach their plugin through `this.game.plugin('<id>')`.
 * **Autoloads**: `autoloads: [{ name, script, description? }]` in the manifest (`script` is one of its own); the game starts them
   with the project's autoloads while the plugin is on, as `game.autoload('<pluginId>.<name>')` (Call Script's autoload too). The

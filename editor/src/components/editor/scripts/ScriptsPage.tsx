@@ -1,6 +1,6 @@
 // The Scripts page: the project's TypeScript scripts (project/scripts) as a folder tree, a code editor with Save, what the
 // selected script declares (properties, signals, methods, graph nodes, resource tables) or why it does not load, and its
-// Autoload switch. Saving writes the file and the sync carries it into the game, which reloads it while it runs.
+// Autoload switch. Below the tree, the scripts the installed plugins ship, shown read-only (PluginScripts.tsx). Saving writes the file and the sync carries it into the game, which reloads it while it runs.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
@@ -43,6 +43,7 @@ import { InlineConfirm } from '../ui/InlineConfirm'
 import { NameDialog } from './NameDialog'
 import { AutoloadSection, ErrorView, MetaView, PackSection } from './ScriptMetaPanel'
 import { ScriptTree, readOpenFolders, writeOpenFolders } from './ScriptTree'
+import { PluginScriptList, PluginScriptView, isPluginScriptId } from './PluginScripts'
 
 export interface ScriptsSearch {
   id?: string
@@ -284,6 +285,7 @@ export function ScriptsPage() {
             onRename={(node) => setPrompt({ kind: 'rename', node })}
             onDelete={setConfirmDelete}
           />
+          <PluginScriptList selected={selected} query={query} onSelect={pick} />
         </div>
       </div>
 
@@ -364,6 +366,8 @@ export function ScriptsPage() {
               </div>
             </div>
           </div>
+        ) : isPluginScriptId(selected) ? (
+          <PluginScriptView id={selected} />
         ) : (
           <EmptyDetail>{selected ? `There is no script "${selected}".` : 'Pick a script on the left, or make a new one.'}</EmptyDetail>
         )}

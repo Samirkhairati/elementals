@@ -3,6 +3,7 @@ import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, crea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetScriptProjectForTests } from '@/scripts/scriptProject'
 import { ScriptsPage } from './ScriptsPage'
+import { definitionLine } from './PluginScripts'
 import { scriptTemplate } from '../../../../../shared/script/templates'
 
 const META = { script: true, props: [{ name: 'speed', kind: 'number', default: 2 }], signals: ['arrived'], methods: [{ name: 'goTo', params: ['floor'] }], commands: [], conditions: [], events: [], resources: [], processAlways: false }
@@ -89,6 +90,20 @@ describe('ScriptsPage', () => {
     fireEvent.click(within(screen.getByRole('treeitem', { name: 'demo' })).getAllByRole('button')[0])
     expect(screen.getByRole('treeitem', { name: 'elevator' })).toBeInTheDocument()
     expect(JSON.parse(window.localStorage.getItem('elementals.scripts.openFolders') ?? '[]')).toEqual(['demo'])
+  })
+
+  it('lists the plugins\' scripts below the project\'s and shows one read-only: its plugin file at its definition, what it declares', async () => {
+    await setup()
+    const list = screen.getByRole('region', { name: 'Plugin scripts' })
+    expect(within(list).getByText('Ambience')).toBeInTheDocument()
+    fireEvent.click(within(list).getByRole('button', { name: /daycycle/ }))
+    const view = await screen.findByTestId('plugin-script-view')
+    expect(view).toHaveTextContent('read-only')
+    const source = within(view).getByRole('list', { name: /shared\/plugins\/ambience\/scripts\.ts/ })
+    expect(source).toHaveTextContent('export const daycycle = defineScript')
+    expect(within(view).getByTestId('script-meta')).toHaveTextContent('untilChange')
+    expect(screen.queryByRole('button', { name: /Save/ })).toBeNull()
+    expect(definitionLine('a\nexport const lantern = 1', 'lantern')).toBe(1)
   })
 
   it('shows the metadata of the picked script, and the error of one that does not load', async () => {
