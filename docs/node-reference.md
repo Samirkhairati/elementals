@@ -145,7 +145,7 @@ The player presses the action key at one of its Areas: standing on it, next to i
   - **Area** (`area`): Which of this node's Areas it is about. Any = all of them. Without an Area the node cannot be stepped on or talked to: add an Area node (Add Child Node › Area).
   - **Reach** (`range`): How far away the player can be, straight ahead, and still use it. 1 = right next to it.
   - **Only when facing it** (`mustFace`): Off: the player can also use it from a side tile without facing it. On: only by facing it.
-  - **From side** (`side`): Only from one side, like a sign you can read only from the front.
+  - **From sides** (`sides`): Only when the player stands on one of these sides of it, facing it (straight ahead, not from a side tile), like a sign you can read only from the front. None picked = any side.
   - **Turn to the player** (`face`): A solid node (an NPC) turns to face the player before the run starts.
   - **Lock the player** (`blocks`): On: a cutscene: the player cannot move while it runs, and only one such run happens at a time. Off: it runs in the background, beside everything else.
   - **Priority** (`priority`): When several event nodes could start from the same thing (one key press, one step), the highest priority wins, then the nearest.
@@ -157,6 +157,7 @@ Someone steps into one of its Areas. For trigger zones, tall grass, teleport til
   - **Area** (`area`): Which of this node's Areas it is about. Any = all of them. Without an Area the node cannot be stepped on or talked to: add an Area node (Add Child Node › Area).
   - **Who** (`who`): Whose steps count. A character is anything that walks (an NPC, a pushed boulder), but never this node itself.
   - **Group** (`group`): Only nodes in this group count (Properties › Groups of a node).
+  - **Coming from** (`sides`): Only when they step in from these sides (from below = walking up into it). None picked = from anywhere.
   - **Lock the player** (`blocks`): On: a cutscene: the player cannot move while it runs, and only one such run happens at a time. Off: it runs in the background, beside everything else.
   - **Priority** (`priority`): When several event nodes could start from the same thing (one key press, one step), the highest priority wins, then the nearest.
 
@@ -167,6 +168,7 @@ Someone steps out of one of its Areas. For a door that closes behind the player,
   - **Area** (`area`): Which of this node's Areas it is about. Any = all of them. Without an Area the node cannot be stepped on or talked to: add an Area node (Add Child Node › Area).
   - **Who** (`who`): Whose steps count. A character is anything that walks (an NPC, a pushed boulder), but never this node itself.
   - **Group** (`group`): Only nodes in this group count (Properties › Groups of a node).
+  - **Leaving by** (`sides`): Only when they step out through these sides (by the bottom = walking down out of it). None picked = any way out.
   - **Lock the player** (`blocks`): On: a cutscene: the player cannot move while it runs, and only one such run happens at a time. Off: it runs in the background, beside everything else.
   - **Priority** (`priority`): When several event nodes could start from the same thing (one key press, one step), the highest priority wins, then the nearest.
 
@@ -196,6 +198,7 @@ Someone walks into its body (its StaticBody) and is stopped by it. For a door yo
 
   - **Who** (`who`): Whose steps count. A character is anything that walks (an NPC, a pushed boulder), but never this node itself.
   - **Group** (`group`): Only nodes in this group count (Properties › Groups of a node).
+  - **From sides** (`sides`): Only when they walk into it from these sides (from below = walking up into it). None picked = any side.
   - **Lock the player** (`blocks`): On: a cutscene: the player cannot move while it runs, and only one such run happens at a time. Off: it runs in the background, beside everything else.
   - **Priority** (`priority`): When several event nodes could start from the same thing (one key press, one step), the highest priority wins, then the nearest.
 

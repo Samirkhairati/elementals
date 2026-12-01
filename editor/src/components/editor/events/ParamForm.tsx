@@ -12,6 +12,7 @@ import { cleanSignalName } from '../../../../../shared/engine/signals'
 import { isRecord } from '../../../../../shared/engine/util'
 import { defaultVarValue, normalizeVarRef, parseVarItem, setOpsOfType, varValueText, type SetVarOp, type VarRef } from '../../../../../shared/engine/variables'
 import { fieldOfParam } from '../../../../../shared/engine/common'
+import { eventSides } from '../../../../../shared/engine/eventNodes'
 import { ListValueInput, VarRefPicker, VarValueInput } from './VariablePickers'
 import { ConditionsEditor } from './ConditionsEditor'
 import { ChoicesEditor, RouteEditor } from './RouteChoicesEditors'
@@ -195,6 +196,24 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
       )
       return (
         <Select id={id} value={value} options={[...(options.some((o) => o.value === value) ? [] : [{ value, label: value === '' ? '(none)' : `${value} (invalid)` }]), ...options.map((o) => ({ value: o.value, label: o.label }))]} onChange={set} />
+      )
+    }
+    case 'flags': {
+      // Several of the options at once (a row of toggles), stored in the options' order; none = the field's "any".
+      const chosen = field.key === 'sides' ? eventSides(params) : Array.isArray(raw) ? raw.map(String) : []
+      const toggle = (v: string) => {
+        const next = (field.options ?? []).map((o) => o.value).filter((o) => (o === v ? !chosen.includes(o) : chosen.includes(o)))
+        // On Interact's old one `side` gives way to `sides`
+        onPatch(field.key === 'sides' && 'side' in params ? { sides: next, side: undefined } : { [field.key]: next })
+      }
+      return (
+        <div className="ed-seg" role="group" aria-label={field.label}>
+          {(field.options ?? []).map((o) => (
+            <button key={o.value} type="button" aria-pressed={chosen.includes(o.value)} data-active={chosen.includes(o.value) ? 'true' : undefined} onClick={() => toggle(o.value)}>
+              {o.label}
+            </button>
+          ))}
+        </div>
       )
     }
     case 'lookProfile':

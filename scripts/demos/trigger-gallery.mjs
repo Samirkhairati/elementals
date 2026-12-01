@@ -83,7 +83,7 @@ function gallery() {
   const walkerGroup = 'walker'
 
   // ── row A: talking, sight, bumping, a timer, an animation ──
-  e.push(sign('interact', 2, 4, 'On Interact', ['Talk to the man on the right: stand next to him, face him and press Action (Space, E or Z).', 'His Area is his tile. Reach, From side and Turn to the player are settings of the On Interact node.']))
+  e.push(sign('interact', 2, 4, 'On Interact', ['Talk to the man on the right: stand next to him, face him and press Action (Space, E or Z).', 'His Area is his tile. Reach, From sides and Turn to the player are settings of the On Interact node.']))
   e.push(entity('interact', 'Talker', 4, 4, {
     Sprite: sprite('characters/npc-blue'), Collider: solidBox, Area: padArea(),
     Event: { states: [state('interact', 'Talk', [['onInteract', { face: true }, say('On Interact: you pressed Action while facing me, so I turned to you first.', 'Talker')]])] },

@@ -161,10 +161,10 @@ conditions all hold. A state has: conditions, optional appearance override, and 
 * **Event nodes** (schema 10, `shared/engine/eventNodes.ts`, the "When" category of the palette, `entry: true` in the catalog) start
   the graph: each one starts its own run along its wires, so one state can react to several things (talk to it, and every 3 s, and
   when a switch turns on). Runs are keyed per (entity, event node): the same node does not start twice at once, two different ones
-  can. The fourteen: **On Interact** (Action at one of its Areas: `range` = reach, `mustFace`, `side`, `face` = turn to the player),
+  can. The fourteen: **On Interact** (Action at one of its Areas: `range` = reach, `mustFace`, `sides` = only from those sides of it (the old one `side` is still read), `face` = turn to the player),
   **On Enter** / **On Exit** / **While Inside** (someone steps into / out of one of its Areas, or stays in it every `interval` s;
-  `who` = player / character / any / a `group`, `area` = one Area or all), **On Near** (the player comes within `range` tiles of its
-  Areas, once per approach, optionally with a `lineOfSight`), **On Bump** (someone walks into its body), **On Timer** (after
+  `who` = player / character / any / a `group`, `area` = one Area or all; On Enter's `sides` = Coming from, On Exit's = Leaving by, by the way the step went), **On Near** (the player comes within `range` tiles of its
+  Areas, once per approach, optionally with a `lineOfSight`), **On Bump** (someone walks into its body; `sides` = only from those sides, by the way the walker faces), **On Timer** (after
   `interval` s, `repeat`), **On Input** (Action or Cancel pressed anywhere while the player can move), **On Animation** (its sprite
   finishes `clip`, or shows `frame`), **On Game State** (`conditions` become true, on the false → true edge), **On Activated** (the
   state becomes active; `repeat` = the old autorun / parallel), **On Map Enter**, **On Map Leave** (the warp waits for it) and

@@ -109,7 +109,7 @@ BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UISc
   entity's Areas only (all of them, or the one the node's `area` names), never at its StaticBody. A *body* is anything that walks (grid
   or free movement): the player and the characters; `who` filters them (player / character / any / a group, `GroupsComponent`).
   * On Interact: the queued action key / tap looks at the player's tile, the tiles in front up to the node's reach, then (unless
-    `mustFace` or a `side`) the other three neighbours, against each entity's live Areas (a wandering NPC keeps its dialogue); `face`
+    `mustFace` or `sides`; with `sides` only straight ahead, facing it from one of them, `eventSides` / `sideAllows` in shared/engine/eventNodes.ts) the other three neighbours, against each entity's live Areas (a wandering NPC keeps its dialogue); `face`
     turns a solid NPC to the player first. Presses made while input is locked are dropped.
   * On Enter / On Exit: a body's step ends on / has left a tile of the Areas (also when chaining into the next step); the spawn / warp
     tile never fires; a blocking exit run holds the enter runs of the new tile back until it ends.

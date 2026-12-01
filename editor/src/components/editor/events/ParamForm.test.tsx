@@ -19,7 +19,7 @@ describe('ParamForm: every FieldKind has a real control', () => {
   it('covers every kind used by the catalog', () => {
     const kinds = new Set<FieldKind>()
     for (const def of Object.values(COMMAND_CATALOG)) for (const f of def.params) kinds.add(f.kind)
-    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene', 'anyValue', 'listValue', 'functionArgs']
+    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene', 'anyValue', 'listValue', 'functionArgs', 'flags']
     expect([...kinds].filter((k) => !covered.includes(k))).toEqual([])
     // and no command renders raw JSON or crashes with its defaults
     for (const def of Object.values(COMMAND_CATALOG)) {
@@ -27,6 +27,22 @@ describe('ParamForm: every FieldKind has a real control', () => {
       expect(document.body.textContent).not.toMatch(/\[object Object\]/)
       unmount()
     }
+  })
+
+  it('flags: a row of toggles (On Interact From sides), reading and replacing the old one `side`', () => {
+    const { onPatch } = setup(cmd('i', 'onInteract', { sides: ['down'] }))
+    const row = within(field('From sides')).getByRole('group', { name: 'From sides' })
+    expect(within(row).getByRole('button', { name: 'Below' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(within(row).getByRole('button', { name: 'Left' }))
+    expect(onPatch).toHaveBeenLastCalledWith({ sides: ['down', 'left'] })
+    cleanup()
+    const before = cmd('i', 'onInteract', { side: 'up' })
+    delete before.params.sides // a node saved before `sides`
+    const old = setup(before)
+    const row2 = within(field('From sides')).getByRole('group', { name: 'From sides' })
+    expect(within(row2).getByRole('button', { name: 'Above' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(within(row2).getByRole('button', { name: 'Above' }))
+    expect(old.onPatch).toHaveBeenLastCalledWith({ sides: [], side: undefined })
   })
 
   it('number: commits on blur, ignores garbage, shows the unit', () => {

@@ -54,7 +54,7 @@ Scene (a saved node tree: a map, a prefab, a UI)
 | While inside | poison zone | **While Inside** an Area, every N seconds (1) |
 | Area overlap | spell hits enemy | **On Area Entered**: another node's Area touches this one (2, needs moving Areas) |
 | Proximity interaction | talk to NPC | **On Interact**: action key at an Area, with a reach (1) |
-| Directional interaction | read a sign | **On Interact** with *Only when facing it* and *From side* (only from below, ...) (1) |
+| Directional interaction | read a sign | **On Interact** with *Only when facing it* and *From sides* (only from below, ...) (1) |
 | Physical collision | projectile hits enemy | **On Bump**: someone walks into this body (1); moving bodies hitting each other (2) |
 | Timer | bomb explodes | **On Timer** (repeat or once) (1); a Timer node with start / stop (4) |
 | Input | press switch | **On Input**: a key action while the state is active (1) |

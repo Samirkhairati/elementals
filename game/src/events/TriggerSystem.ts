@@ -43,6 +43,7 @@ import { evaluateConditions } from "./conditions";
 import { isUsableShape, pointInShape, translatePoints, type ShapePoint } from "@shared/collisionShapes.ts";
 import { sightBounds, sightCovers, sightEye, sightPolygons } from "@shared/engine/sight.ts";
 import { areaCovers, coversTile, footprint, tileOfAnchor, type Tile, type TileRange } from "./footprint";
+import { eventSides, exitSideAllows, sideAllows, stepDirection } from "@shared/engine/eventNodes.ts";
 
 const OFFSETS: Record<Facing, { dc: number; dr: number }> = {
   left: { dc: -1, dr: 0 },
@@ -51,8 +52,6 @@ const OFFSETS: Record<Facing, { dc: number; dr: number }> = {
   down: { dc: 0, dr: 1 },
 };
 const FACINGS: Facing[] = ["down", "left", "right", "up"];
-/** On Interact's "From side": the side the player stands on, and so the way the player must face. */
-const FACING_FROM_SIDE: Record<string, Facing> = { down: "up", up: "down", left: "right", right: "left" };
 
 /** Consecutive instant restarts of one blocking, repeating event node before we warn that it never switches itself off. */
 const REPEAT_WARN_AFTER = 300;
@@ -446,8 +445,7 @@ export class TriggerSystem extends System {
         const k = nodeKey(m.entity, m.node);
         if (seen.has(k) || m.entity === player || dist > entryRange(m.node)) continue;
         if (!inFront && m.node.params.mustFace === true) continue;
-        const side = str(m.node.params.side);
-        if (side && (!inFront || dist === 0 || facing !== FACING_FROM_SIDE[side])) continue;
+        if (eventSides(m.node.params).length > 0 && (!inFront || dist === 0 || !sideAllows(m.node.params, facing))) continue;
         if (this.running(m) || !this.covers(world, m, tile)) continue;
         seen.add(k);
         matches.push({ ...m, dist, other: player });
@@ -694,8 +692,11 @@ export class TriggerSystem extends System {
   /** On Enter (`to` inside, `from` not) or On Exit (the other way round) nodes that `body` sets off by its step. */
   private crossing(world: World, type: "onEnter" | "onExit", body: Entity, from: Tile, to: Tile, carrier?: Entity): Match[] {
     const [inside, outside] = type === "onEnter" ? [to, from] : [from, to];
+    // "Coming from" / "Leaving by": the way the step went (walking up enters from below and leaves by the top)
+    const way = stepDirection(from, to);
+    const sideOk = (m: Match) => (type === "onEnter" ? way !== null && sideAllows(m.node.params, way) : exitSideAllows(m.node.params, way));
     return this.entries(world, type)
-      .filter((m) => m.entity !== carrier && this.counts(world, m.node, body, m.entity) && !this.running(m) && this.covers(world, m, inside) && !this.covers(world, m, outside))
+      .filter((m) => m.entity !== carrier && this.counts(world, m.node, body, m.entity) && !this.running(m) && this.covers(world, m, inside) && !this.covers(world, m, outside) && sideOk(m))
       .map((m) => ({ ...m, other: body }));
   }
 
@@ -746,7 +747,9 @@ export class TriggerSystem extends System {
       const tile = !nodes.some(hit(bumped)) && nodes.some(hit(beside)) ? beside : bumped;
       const k = `${tile.col},${tile.row}`;
       if (this.bumps.get(body) === k) continue;
-      const found = nodes.filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.bodyCovers(world, m.entity, tile));
+      // "From sides": the way the walker faces as it pushes (walking up into it = from below)
+      const facing = this.facingOf(world, body);
+      const found = nodes.filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.bodyCovers(world, m.entity, tile) && sideAllows(m.node.params, facing));
       // Both ways: a character that walked into another character starts its own On Bump, with Other = that one.
       const into = found.length === 0 ? this.characterOn(world, bumped, body) : undefined;
       const mine = into === undefined ? [] : nodes.filter((m) => m.entity === body && this.counts(world, m.node, into, body) && !this.running(m));

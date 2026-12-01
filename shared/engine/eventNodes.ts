@@ -65,6 +65,57 @@ const PRIORITY_FIELD: FieldDef = {
 };
 const INTERVAL_FIELD: FieldDef = { key: 'interval', label: 'Every', kind: 'number', min: 0.1, step: 0.5, unit: 's' };
 
+// ── sides ───────────────────────────────────────────────────────────────────────────────────────
+
+/** A side of a node: where someone stands, comes from or leaves by (`down` = below it). */
+export type EventSide = 'up' | 'down' | 'left' | 'right';
+const SIDE_NAMES: Record<EventSide, [string, string]> = { up: ['above', 'the top'], down: ['below', 'the bottom'], left: ['the left', 'the left'], right: ['the right', 'the right'] };
+const isSide = (v: unknown): v is EventSide => v === 'up' || v === 'down' || v === 'left' || v === 'right';
+
+/** "From sides" of On Interact / On Bump, "Coming from" of On Enter, "Leaving by" of On Exit: none picked = any. */
+function sidesField(label: string, help: string): FieldDef {
+  return { key: 'sides', label, kind: 'flags', options: opts(['up', 'Above'], ['down', 'Below'], ['left', 'Left'], ['right', 'Right']), help };
+}
+
+/** The sides an event node is limited to ([] = any): its `sides`, or the one `side` On Interact had before. */
+export function eventSides(params: Readonly<Record<string, unknown>>): EventSide[] {
+  if (Array.isArray(params.sides)) return params.sides.filter(isSide);
+  return isSide(params.side) ? [params.side] : [];
+}
+
+/** The way someone on `side` of a node faces when they look at it, walk into it or step in from there (below it = up). */
+export const FACING_FROM_SIDE: Record<EventSide, 'up' | 'down' | 'left' | 'right'> = { down: 'up', up: 'down', left: 'right', right: 'left' };
+
+/** Whether an event node limited to some sides lets someone facing / moving `toward` it set it off ([] = any side). */
+export function sideAllows(params: Readonly<Record<string, unknown>>, toward: string): boolean {
+  const sides = eventSides(params);
+  return sides.length === 0 || sides.some((s) => FACING_FROM_SIDE[s] === toward);
+}
+
+/** The way a step from `from` to `to` went (the larger move of the two), or null when it did not move. */
+export function stepDirection(from: { col: number; row: number }, to: { col: number; row: number }): 'up' | 'down' | 'left' | 'right' | null {
+  const dc = to.col - from.col;
+  const dr = to.row - from.row;
+  if (dc === 0 && dr === 0) return null;
+  if (Math.abs(dr) >= Math.abs(dc)) return dr < 0 ? 'up' : 'down';
+  return dc < 0 ? 'left' : 'right';
+}
+
+/** Whether On Exit limited to some sides lets a step going `way` out of it set it off (walking down = out by the bottom). */
+export function exitSideAllows(params: Readonly<Record<string, unknown>>, way: string | null): boolean {
+  const sides = eventSides(params);
+  return sides.length === 0 || (way !== null && (sides as string[]).includes(way));
+}
+
+const sidesText = (p: Record<string, unknown>, word: 'from' | 'by'): string => {
+  const sides = eventSides(p);
+  return sides.length === 0 ? '' : `${word} ${sides.map((s) => SIDE_NAMES[s][word === 'by' ? 1 : 0]).join(' / ')}`;
+};
+const sidesSuffix = (p: Record<string, unknown>, word: 'from' | 'by'): string => {
+  const t = sidesText(p, word);
+  return t ? ` ${t}` : '';
+};
+
 function entry(d: Omit<CommandDef, 'category' | 'entry' | 'status'>): CommandDef {
   return { ...d, category: 'when', entry: true, status: 'implemented' };
 }
@@ -96,20 +147,14 @@ export const EVENT_NODE_DEFS: Record<string, CommandDef> = {
       AREA_FIELD,
       { key: 'range', label: 'Reach', kind: 'number', min: 1, max: MAX_TRIGGER_RANGE, step: 1, unit: 'tiles', help: 'How far away the player can be, straight ahead, and still use it. 1 = right next to it.' },
       { key: 'mustFace', label: 'Only when facing it', kind: 'boolean', help: 'Off: the player can also use it from a side tile without facing it. On: only by facing it.' },
-      {
-        key: 'side',
-        label: 'From side',
-        kind: 'select',
-        options: opts(['', 'Any side'], ['down', 'Below it (facing up)'], ['up', 'Above it (facing down)'], ['left', 'Its left (facing right)'], ['right', 'Its right (facing left)']),
-        help: 'Only from one side, like a sign you can read only from the front.',
-      },
+      sidesField('From sides', 'Only when the player stands on one of these sides of it, facing it (straight ahead, not from a side tile), like a sign you can read only from the front. None picked = any side.'),
       { key: 'face', label: 'Turn to the player', kind: 'boolean', help: 'A solid node (an NPC) turns to face the player before the run starts.' },
       BLOCKS_FIELD,
       PRIORITY_FIELD,
     ],
-    defaultParams: { area: '', range: DEFAULT_INTERACT_RANGE, mustFace: false, side: '', face: true, blocks: true, priority: 0 },
+    defaultParams: { area: '', range: DEFAULT_INTERACT_RANGE, mustFace: false, sides: [], face: true, blocks: true, priority: 0 },
     summarize: (p) => {
-      const bits = [num(p.range, 1) > 1 ? `reach ${num(p.range, 1)}` : '', p.mustFace === true ? 'facing it' : '', str(p.side) ? `from ${str(p.side) === 'down' ? 'below' : str(p.side) === 'up' ? 'above' : `the ${str(p.side)}`}` : ''].filter(Boolean);
+      const bits = [num(p.range, 1) > 1 ? `reach ${num(p.range, 1)}` : '', p.mustFace === true ? 'facing it' : '', sidesText(p, 'from')].filter(Boolean);
       return `Player interacts${areaText(p)}${bits.length ? ` (${bits.join(', ')})` : ''}`;
     },
   }),
@@ -118,18 +163,18 @@ export const EVENT_NODE_DEFS: Record<string, CommandDef> = {
     label: 'On Enter',
     description: 'Someone steps into one of its Areas. For trigger zones, tall grass, teleport tiles and doors you walk through.',
     icon: 'log-in',
-    params: [AREA_FIELD, WHO_FIELD, GROUP_FIELD, BLOCKS_FIELD, PRIORITY_FIELD],
-    defaultParams: { area: '', who: 'player', group: '', blocks: true, priority: 0 },
-    summarize: (p) => `${whoText(p)} steps in${areaText(p)}`,
+    params: [AREA_FIELD, WHO_FIELD, GROUP_FIELD, sidesField('Coming from', 'Only when they step in from these sides (from below = walking up into it). None picked = from anywhere.'), BLOCKS_FIELD, PRIORITY_FIELD],
+    defaultParams: { area: '', who: 'player', group: '', sides: [], blocks: true, priority: 0 },
+    summarize: (p) => `${whoText(p)} steps in${areaText(p)}${sidesSuffix(p, 'from')}`,
   }),
   onExit: entry({
     type: 'onExit',
     label: 'On Exit',
     description: 'Someone steps out of one of its Areas. For a door that closes behind the player, or leaving a region.',
     icon: 'log-out',
-    params: [AREA_FIELD, WHO_FIELD, GROUP_FIELD, BLOCKS_FIELD, PRIORITY_FIELD],
-    defaultParams: { area: '', who: 'player', group: '', blocks: true, priority: 0 },
-    summarize: (p) => `${whoText(p)} steps out${areaText(p)}`,
+    params: [AREA_FIELD, WHO_FIELD, GROUP_FIELD, sidesField('Leaving by', 'Only when they step out through these sides (by the bottom = walking down out of it). None picked = any way out.'), BLOCKS_FIELD, PRIORITY_FIELD],
+    defaultParams: { area: '', who: 'player', group: '', sides: [], blocks: true, priority: 0 },
+    summarize: (p) => `${whoText(p)} steps out${areaText(p)}${sidesSuffix(p, 'by')}`,
   }),
   whileInside: entry({
     type: 'whileInside',
@@ -159,9 +204,9 @@ export const EVENT_NODE_DEFS: Record<string, CommandDef> = {
     label: 'On Bump',
     description: 'Someone walks into its body (its StaticBody) and is stopped by it. For a door you walk into, or a boulder you push against.',
     icon: 'brick-wall',
-    params: [WHO_FIELD, GROUP_FIELD, BLOCKS_FIELD, PRIORITY_FIELD],
-    defaultParams: { who: 'player', group: '', blocks: true, priority: 0 },
-    summarize: (p) => `${whoText(p)} walks into it`,
+    params: [WHO_FIELD, GROUP_FIELD, sidesField('From sides', 'Only when they walk into it from these sides (from below = walking up into it). None picked = any side.'), BLOCKS_FIELD, PRIORITY_FIELD],
+    defaultParams: { who: 'player', group: '', sides: [], blocks: true, priority: 0 },
+    summarize: (p) => `${whoText(p)} walks into it${sidesSuffix(p, 'from')}`,
   }),
   onTimer: entry({
     type: 'onTimer',
@@ -408,7 +453,7 @@ function eventNodeParams(state: Record<string, unknown>, trigger: EventTrigger):
   const priority = num(state.priority, 0);
   switch (trigger) {
     case 'interact':
-      return { area: '', range: tiles(state.range, DEFAULT_INTERACT_RANGE), mustFace: state.mustFace === true, side: '', face: state.faceOnInteract !== false, blocks, priority };
+      return { area: '', range: tiles(state.range, DEFAULT_INTERACT_RANGE), mustFace: state.mustFace === true, sides: [], face: state.faceOnInteract !== false, blocks, priority };
     case 'playerEnter':
     case 'playerLeave':
       return { area: '', who: 'player', group: '', blocks, priority };

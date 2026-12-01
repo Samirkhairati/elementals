@@ -326,3 +326,68 @@ describe('On Signal and the plugin API', () => {
     expect(sw('b')).toBe(true);
   });
 });
+
+describe('only from some sides', () => {
+  it('On Interact with From sides = Below starts only when the player stands below it, facing up', async () => {
+    const player = rig.addPlayer(5, 6, 'up');
+    rig.add({ id: 'sign', col: 5, row: 5, sprite: false, area: AREA, states: [nodes(when('onInteract', { sides: ['down'] }, [set('s1')]))] });
+    triggers.resetTouchState(rig.world);
+    place(player, 5, 4); // above it, facing down
+    rig.world.getComponent(player, GridMovementComponent)!.direction = 'down';
+    triggers.requestAction();
+    await step();
+    expect(sw('s1')).toBe(false);
+    place(player, 5, 6);
+    rig.world.getComponent(player, GridMovementComponent)!.direction = 'up';
+    triggers.requestAction();
+    await step();
+    expect(sw('s1')).toBe(true);
+  });
+
+  it('On Interact reads the old one `side` too', async () => {
+    rig.addPlayer(4, 5, 'right');
+    rig.add({ id: 'sign', col: 5, row: 5, sprite: false, area: AREA, states: [nodes(when('onInteract', { sides: undefined, side: 'down' }, [set('s1')]))] });
+    triggers.resetTouchState(rig.world);
+    triggers.requestAction();
+    await step();
+    expect(sw('s1')).toBe(false);
+  });
+
+  it('On Enter "Coming from" Left fires for a step in from the left only; On Exit "Leaving by" Right for a step out to the right', async () => {
+    const player = rig.addPlayer(5, 6);
+    // two nodes on one tile (the ids of two graphs built apart would clash in one state)
+    rig.add({ id: 'gateIn', col: 5, row: 5, sprite: false, area: AREA, states: [nodes(when('onEnter', { sides: ['left'], blocks: false }, [set('in')]))] });
+    rig.add({ id: 'gateOut', col: 5, row: 5, sprite: false, area: AREA, states: [nodes(when('onExit', { sides: ['right'], blocks: false }, [set('out')]))] });
+    triggers.resetTouchState(rig.world);
+    await step();
+    place(player, 5, 5); // in from below
+    await step();
+    place(player, 4, 5); // out to the left
+    await step();
+    expect([sw('in'), sw('out')]).toEqual([false, false]);
+    place(player, 5, 5); // in from the left
+    await step();
+    expect(sw('in')).toBe(true);
+    place(player, 6, 5); // out to the right
+    await step();
+    expect(sw('out')).toBe(true);
+  });
+
+  it('On Bump From sides = Below fires when walked into going up, not going left', async () => {
+    settingsStore.tileBasedMovement = false;
+    const player = rig.addPlayer(5, 5, 'up');
+    rig.add({ id: 'door', col: 5, row: 4, sprite: false, states: [nodes(when('onBump', { sides: ['down'], blocks: false }, [cmd('setVariable', { id: 'v1', op: 'add', operand: 'const', value: 1 })]))] });
+    triggers.resetTouchState(rig.world);
+    const free = rig.world.getComponent(player, FreeMovementComponent)!;
+    free.direction = 'left';
+    free.bumped = { col: 5, row: 4 };
+    await step();
+    expect(rig.runtime.flags.getVariable('v1')).toBe(0);
+    free.bumped = null;
+    await step();
+    free.direction = 'up';
+    free.bumped = { col: 5, row: 4 };
+    await step();
+    expect(rig.runtime.flags.getVariable('v1')).toBe(1);
+  });
+});
