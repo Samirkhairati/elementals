@@ -6,13 +6,17 @@ import { resolveInside } from './pathSafety.js';
 /**
  * Electron-free storage for `project/game-settings.json` (the game's view, camera and movement settings).
  * The meaning of the values (names, ranges, defaults) lives in shared/gameSettings.ts, which the main process cannot
- * import; this only keeps the file well-formed (an object of categories, each a flat bag of numbers and switches) and the
- * renderer and the asset sync clean the values themselves.
+ * import; this only keeps the file well-formed (an object of categories, each a flat bag of numbers, switches, names and
+ * the Input Map's list of actions) and the renderer and the asset sync clean the values themselves.
  */
 
 export const GAME_SETTINGS_FILE = 'game-settings.json';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** An action of the Input Map (controls.actions): a name and its key names. */
+const isInputAction = (v: unknown): boolean =>
+  isObject(v) && typeof v.name === 'string' && Array.isArray(v.keys) && v.keys.every((k) => typeof k === 'string');
 
 /** Problems with a settings value (empty list = storable). */
 export function validateGameSettings(settings: unknown): string[] {
@@ -24,8 +28,12 @@ export function validateGameSettings(settings: unknown): string[] {
       continue;
     }
     for (const [key, value] of Object.entries(bag)) {
-      const ok = typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value));
-      if (!ok) errors.push(`${category}.${key} must be a number or true/false`);
+      if (Array.isArray(value)) {
+        if (!value.every(isInputAction)) errors.push(`${category}.${key} must be a list of actions ({ name, keys })`);
+        continue;
+      }
+      const ok = typeof value === 'boolean' || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
+      if (!ok) errors.push(`${category}.${key} must be a number, true/false or a name`);
     }
   }
   return errors;

@@ -24,11 +24,13 @@ describe('gameSettingsStore', () => {
     expect(getGameSettings(dir)).toEqual({ settings });
   });
 
-  it('refuses anything that is not categories of numbers and switches', () => {
-    expect(validateGameSettings({ a: { b: 1, c: true } })).toEqual([]);
+  it('refuses anything that is not categories of numbers, switches, names and the Input Map', () => {
+    expect(validateGameSettings({ a: { b: 1, c: true, d: 'player' } })).toEqual([]);
+    expect(validateGameSettings({ controls: { actions: [{ name: 'jump', keys: ['J', 'SPACE'] }] } })).toEqual([]);
+    expect(validateGameSettings({ controls: { actions: [{ name: 'jump', keys: [1] }, 'up'] } })).toHaveLength(1);
     expect(validateGameSettings(null)).toHaveLength(1);
     expect(validateGameSettings({ a: 1 })).toHaveLength(1);
-    expect(validateGameSettings({ a: { b: 'x', c: Number.NaN } })).toHaveLength(2);
+    expect(validateGameSettings({ a: { b: null, c: Number.NaN } })).toHaveLength(2);
     expect(() => saveGameSettings(dir, { a: { b: {} } })).toThrow(/Invalid game settings/);
     expect(fs.existsSync(path.join(dir, 'game-settings.json'))).toBe(false);
   });
