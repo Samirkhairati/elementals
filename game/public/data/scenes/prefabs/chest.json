@@ -57,7 +57,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -128,7 +128,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0

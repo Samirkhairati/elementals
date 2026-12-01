@@ -49,7 +49,8 @@ export function loadLookLibrary(force = false): Promise<void> {
     set({
       loaded: true,
       file: cleanLooksFile(looks.ok ? looks.looks : null),
-      shaders: shaders.ok ? shaders.shaders.map((s) => parseShader(s.id, s.source)) : [],
+      // an answer without a list (an older host, a stub) is no shaders
+      shaders: shaders.ok && Array.isArray(shaders.shaders) ? shaders.shaders.map((s) => parseShader(s.id, s.source)) : [],
       error: !looks.ok ? looks.error : !shaders.ok ? shaders.error : null,
     })
   })()

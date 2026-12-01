@@ -216,7 +216,10 @@
       "version": "0.1.0",
       "settings": {
         "dayLength": 40,
-        "startAtNight": false
+        "startAtNight": false,
+        "dayLook": "",
+        "nightLook": "",
+        "lookFade": 3000
       },
       "collections": {
         "moods": [
