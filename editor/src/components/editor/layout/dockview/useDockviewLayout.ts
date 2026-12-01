@@ -46,6 +46,12 @@ interface UseDockviewLayoutOptions {
   imageFocus?: boolean;
   /** A collision layer is active (and no entity selected): the collision panel (its items) replaces them. */
   collisionFocus?: boolean;
+  /** A painted layer (a TileMap...) is selected: the tileset panels. Nothing of these = the properties panel alone. */
+  tileFocus?: boolean;
+  /** The event editor panel's title while it is open (lib/eventPanel.ts); null = closed. */
+  eventsTitle?: string | null;
+  /** The event editor panel was closed from its tab. */
+  onEventsClosed?: () => void;
 }
 
 /** What the right sidebar shows under the properties panel (`inspector`, always shown): `inspector` = nothing else. */
@@ -57,18 +63,22 @@ const FOCUS_PANELS = ['images', 'collision'];
  * the Look column are the right sidebar's properties panel now.
  */
 const RETIRED_PANELS = ['entities', 'properties', 'look'];
+/** The event editor panel: opened under the canvas for the selected entity, never restored from a saved layout. */
+const EVENTS_PANEL = 'events';
+/** Its height when it was closed last, so it comes back the size you left it. */
+let eventsHeight: number | null = null;
 /** Panels whose title changed: a saved layout keeps the old one. */
 const RENAMED_PANELS: Record<string, string> = { maps: 'SCENES', layers: 'SCENE', inspector: 'PROPERTIES', images: 'GRAPHICS' };
 
 export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
-  const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false } = options;
+  const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false, tileFocus = false, eventsTitle = null, onEventsClosed } = options;
   const shownRef = useViewActiveRef();
 
-  const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : 'tiles';
-  const optionsRef = useRef({ maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus });
+  const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : tileFocus ? 'tiles' : 'inspector';
+  const optionsRef = useRef({ maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, onEventsClosed });
   useEffect(() => {
-    optionsRef.current = { maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus };
-  }, [maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus]);
+    optionsRef.current = { maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, onEventsClosed };
+  }, [maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, onEventsClosed]);
 
   const apiRef = useRef<DockviewApi | null>(null);
   // What the right column showed last, and the heights of the tileset panels before they were hidden, so coming back
@@ -421,7 +431,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     }
     if (restored) {
       if (!api.panels.some((p) => isMapPanelId(p.id) || p.id === 'empty_canvas')) ensureEmptyCanvasRef.current?.(api);
-      for (const id of RETIRED_PANELS) api.getPanel(id)?.api.close();
+      for (const id of [...RETIRED_PANELS, EVENTS_PANEL]) api.getPanel(id)?.api.close();
       // A layout saved before the properties panel moved to the right column gets it there.
       const right = api.getPanel('images') ?? api.getPanel('collision') ?? api.getPanel('tilesets');
       if (!api.getPanel('inspector') && right) api.addPanel({ id: 'inspector', component: 'inspector', title: 'PROPERTIES', position: { referencePanel: right, direction: 'above' } });
@@ -481,6 +491,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
 
     api.onDidRemovePanel((panel) => {
       previewTab.closed(panel.id);
+      if (panel.id === EVENTS_PANEL) optionsRef.current.onEventsClosed?.();
       updateOpenPanels();
       if (!isMapPanelId(panel.id)) return;
       const parsed = parseMapPanelId(panel.id);
@@ -557,11 +568,42 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     }
   }, [maps, openPanels]);
 
-  // Entity selected: the inspector replaces the right sidebar (tileset browser, tileset, active selection); on an image
-  // layer the images panel does; otherwise the tileset panels are back. Also re-applied after a layout reset.
+  // The right sidebar follows the selection: the tileset panels only for a painted layer, the Graphics panel for a sprite,
+  // the Collision panel for a StaticBody or an Area; anything else (or nothing) shows the properties panel alone. Also re-applied after a layout reset.
   useEffect(() => {
     if (apiRef.current) applyRightFocus(apiRef.current, rightFocus);
   }, [rightFocus, openPanels, applyRightFocus]);
+
+  // The event editor: a panel under the map (the tab in front), opened while an entity's event is being edited.
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api) return;
+    const panel = api.getPanel(EVENTS_PANEL);
+    if (!eventsTitle) {
+      if (panel) {
+        const h = panel.group.api.height;
+        if (h > 0) eventsHeight = h;
+        panel.api.close();
+      }
+      return;
+    }
+    if (panel) {
+      panel.api.setTitle(eventsTitle);
+      return;
+    }
+    const isCanvas = (p: IDockviewPanel) => isMapPanelId(p.id) || p.id === 'empty_canvas';
+    const reference = api.panels.find((p) => isCanvas(p) && p.api.isVisible) ?? api.panels.find(isCanvas);
+    const added = api.addPanel({
+      id: EVENTS_PANEL,
+      component: EVENTS_PANEL,
+      title: eventsTitle,
+      ...(reference ? { position: { referencePanel: reference, direction: 'below' as const } } : {}),
+    });
+    const height = eventsHeight ?? Math.round(api.height * 0.5);
+    added.api.setSize({ height });
+    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => added.api.setSize({ height }));
+    updateOpenPanels();
+  }, [eventsTitle, updateOpenPanels]);
 
   const openPanel = useCallback((id: PanelId | string) => {
     if (!apiRef.current) return;

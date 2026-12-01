@@ -39,7 +39,6 @@ import { DebugBar } from './DebugBar'
 import { gameDebugStore, useGameDebug, viewForGraph } from '@/lib/graphDebug'
 import { GraphWireProvider, type GraphWireInfo } from './ParamSource'
 import { ProblemsList } from './ProblemsList'
-import { EventDock } from './EventDock'
 import { ScriptQuickView } from './ScriptQuickView'
 import { useScriptProject } from '@/scripts/scriptProject'
 import { CommandIcon, PlannedBadge, iconFor } from './commandStyle'
@@ -52,8 +51,6 @@ export interface EventEditorProps {
   className?: string
   /** Editing a common event: one graph, no state tabs and no state settings. */
   common?: boolean
-  /** Lay the panes out as dockview panels (the dialogs); off = fixed columns (tests, small hosts). */
-  docked?: boolean
   /** A common event's parameters (the pins of its On Called node). */
   functionParams?: readonly FunctionParam[]
 }
@@ -64,7 +61,7 @@ const STRUCTURAL_INFO: Record<string, { label: string; description: string }> = 
   [GRAPH_JUNCTION]: { label: 'Reroute', description: 'A point to bend a wire around. Wire a later node back to one to make a loop (the loop must wait somewhere).' },
 }
 
-export function EventEditor({ states: statesProp, onChange, className, common = false, docked = false, functionParams }: EventEditorProps) {
+export function EventEditor({ states: statesProp, onChange, className, common = false, functionParams }: EventEditorProps) {
   const env = useEventEnv()
   const states = useMemo(() => (statesProp.length > 0 ? statesProp : [createDefaultEventState()]), [statesProp])
   const statesRef = useRef(states)
@@ -283,7 +280,6 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
     </>
   )
 
-  // Docked, the dialog's header shows them (EventUndoRedo).
   const undoRedo = (
     <span className="ml-auto flex items-center gap-0.5 pr-1.5">
       <IconButton title="Undo" disabled={!env.undo || env.canUndo === false} onClick={() => env.undo?.()}>
@@ -366,34 +362,6 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
 
   const problemsPane = <ProblemsList problems={problems} states={states} onJump={jumpToProblem} />
 
-  if (docked) {
-    const issues = counts.errors + counts.warnings
-    return (
-      <div className={cn('relative flex min-h-0 flex-1 text-foreground', className)} data-testid="event-editor">
-        <EventDock
-          common={common}
-          inspector={rightTab}
-          onInspector={setRightTab}
-          problemsTitle={issues > 0 ? `Problems (${issues})` : 'Problems'}
-          panes={{
-            states: common ? null : <div className="min-h-0 flex-1 overflow-y-auto bg-muted/20">{statesPane}</div>,
-            graph: (
-              <section className="relative flex min-h-0 min-w-0 flex-1 flex-col" aria-label={`State ${stateIndex + 1}`}>
-                {graphPane}
-              </section>
-            ),
-            node: (
-              <div className="min-h-0 flex-1 overflow-y-auto bg-muted/10" ref={formRef}>
-                {nodePane}
-              </div>
-            ),
-            problems: <div className="min-h-0 flex-1 overflow-y-auto bg-muted/10">{problemsPane}</div>,
-          }}
-        />
-      </div>
-    )
-  }
-
   return (
     <div className={cn('flex min-h-0 flex-1 text-foreground', className)} data-testid="event-editor">
       {/* states */}
@@ -444,21 +412,5 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
         </div>
       </aside>
     </div>
-  )
-}
-
-/** Undo / Redo of the editor's history, for a host's header (the docked event editor). */
-export function EventUndoRedo() {
-  const env = useEventEnv()
-  if (!env.undo && !env.redo) return null
-  return (
-    <span className="flex items-center gap-0.5">
-      <IconButton title="Undo" disabled={!env.undo || env.canUndo === false} onClick={() => env.undo?.()}>
-        <Undo2 className="h-3.5 w-3.5" />
-      </IconButton>
-      <IconButton title="Redo" disabled={!env.redo || env.canRedo === false} onClick={() => env.redo?.()}>
-        <Redo2 className="h-3.5 w-3.5" />
-      </IconButton>
-    </span>
   )
 }

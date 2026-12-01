@@ -1,6 +1,6 @@
 // Inspector card for the Event component: a compact summary and a button that opens the full editor.
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { AlertCircle, AlertTriangle, CheckCircle2, ExternalLink } from 'lucide-react'
 import type { EventState } from '../../../../../shared/engine/types'
 import { createDefaultEventState } from '../../../../../shared/engine/components'
@@ -8,7 +8,8 @@ import { getCommandDef, summarizeCommand } from '../../../../../shared/engine/co
 import { commandNodes, describeEntries } from '../../../../../shared/engine/graph'
 import type { CustomEditorProps } from '../inspector/customEditors'
 import { EditorEventEnvProvider, useEventEnv } from './eventEnv'
-import { EventEditorDialog } from './EventEditorDialog'
+import { EventEditorPanel } from './EventEditorPanel'
+import { eventPanel } from '@/lib/eventPanel'
 import { buildSummaryContext, buildValidationContext, collectProblems, countBySeverity, defaultActiveStateIndex, stateLabel } from './eventModel'
 import { CommandIcon, PlannedBadge } from './commandStyle'
 import { SmallButton } from './primitives'
@@ -94,25 +95,33 @@ export function EventSummary({ states, onOpen }: { states: EventState[]; onOpen:
 }
 
 function EventCardBody({ entityId, value, onChange }: CustomEditorProps) {
-  const [open, setOpen] = useState(false)
+  const env = useEventEnv()
   const states = useMemo<EventState[]>(() => {
     const list = Array.isArray(value?.states) ? (value.states as EventState[]) : []
     return list.length > 0 ? list : [createDefaultEventState()]
   }, [value])
+  const title = `EVENT${env.entityName ? ` · ${env.entityName}` : ''}`
+  const open = () => eventPanel.open(entityId, title)
 
   // Lets the canvas / entity list open the editor for an entity without importing this file.
   useEffect(() => {
     const handler = (e: Event) => {
-      if ((e as CustomEvent<string>).detail === entityId) setOpen(true)
+      if ((e as CustomEvent<string>).detail === entityId) eventPanel.open(entityId, title)
     }
     window.addEventListener(OPEN_EVENT_EDITOR_EVENT, handler)
     return () => window.removeEventListener(OPEN_EVENT_EDITOR_EVENT, handler)
-  }, [entityId])
+  }, [entityId, title])
+
+  // A renamed entity renames the panel's tab; deselecting it (this card goes away) closes the panel.
+  useEffect(() => {
+    if (eventPanel.get().owner === entityId) eventPanel.open(entityId, title)
+  }, [entityId, title])
+  useEffect(() => () => eventPanel.close(entityId), [entityId])
 
   return (
     <>
-      <EventSummary states={states} onOpen={() => setOpen(true)} />
-      {open && <EventEditorDialog open={open} onOpenChange={setOpen} states={states} onChange={(next) => onChange('states', next)} />}
+      <EventSummary states={states} onOpen={open} />
+      <EventEditorPanel entityId={entityId} states={states} onChange={(next) => onChange('states', next)} />
     </>
   )
 }

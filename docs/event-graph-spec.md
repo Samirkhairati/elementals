@@ -647,7 +647,8 @@ dependency (own layout, §9.3).
 ### 10.4 Things that stay
 
 Templates (`applyTemplate`) now insert a small subgraph. The Problems list, `EventComponentEditor` (entity
-inspector summary), and the dialog host `EventEditorDialog` stay; they just switch types.
+inspector summary), and the host stay; they just switch types. (The host is now the map editor's `events` dock panel under the
+canvas, `EventEditorPanel` + `lib/eventPanel.ts`, which closes when the entity is deselected.)
 
 ---
 

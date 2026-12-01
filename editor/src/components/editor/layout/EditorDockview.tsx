@@ -15,10 +15,12 @@ import { Package } from 'lucide-react';
 import { previewTab, useIsPreviewTab } from '@/lib/previewTab';
 import { cn } from '@/lib/utils';
 import { sceneIndex } from '@/lib/sceneIndex';
+import { isCellLayer } from '../../../../../shared/sceneTree';
 import { useLookView } from '@/lib/look/lookView';
 import { EditorTopToolbar } from './EditorTopToolbar';
 import { usePicturePickerOpen } from '@/lib/picturePickerEvent';
 import { useShortcuts } from '@/hooks/useShortcuts';
+import { eventPanel, useEventPanel } from '@/lib/eventPanel';
 
 /** True while a scene tab has edits waiting to be written (they are, shortly after each change). */
 function useUnsaved(key: string | null): boolean {
@@ -73,12 +75,16 @@ const selectDockInputs = (c: EditorContextValue) => {
     imageFocus: primary?.type === 'picture' || !!c.pendingImage,
     // The Collision panel: a StaticBody or an entity's Area is the active layer.
     collisionFocus: c.activeLayerType === 'collision' || c.activeLayerType === 'area' || c.activeLayerType === 'body',
+    // The tileset panels (browser, tileset, active selection): only while a painted layer (a TileMap, the terrain...) is selected.
+    tileFocus: c.toolContext === 'tiles' && !!primary && isCellLayer(primary),
   };
 };
 
 export function EditorDockview() {
   const parentCtx = useEditorSelector(selectDockInputs);
   const pickerOpen = usePicturePickerOpen();
+  const events = useEventPanel();
+  const closeEvents = useCallback(() => eventPanel.close(), []);
   // The map's look is open (its Look row in the Scene panel) while no node is selected.
   const mapLookOpen = useLookView().pinned?.kind === 'map' && parentCtx.nothingSelected;
   const {
@@ -100,6 +106,9 @@ export function EditorDockview() {
     entityFocus: parentCtx.entityFocus || mapLookOpen,
     imageFocus: parentCtx.imageFocus || pickerOpen,
     collisionFocus: parentCtx.collisionFocus,
+    tileFocus: parentCtx.tileFocus,
+    eventsTitle: events.owner ? events.title : null,
+    onEventsClosed: closeEvents,
   });
 
   // Ctrl / Cmd+W closes the map (or scene) tab being edited, like a code editor's tab.

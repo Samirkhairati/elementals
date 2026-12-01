@@ -8,6 +8,7 @@ import { CUSTOM_EDITORS } from '../inspector/customEditors'
 import { EditorProvider, type EditorBaseContextValue } from '../layout/EditorContext'
 import { cmd, state, renderWithEnv, sequentialIds } from './eventTestUtils'
 import { openByDefaultInTests } from '@/lib/openState'
+import { eventPanel } from '@/lib/eventPanel'
 
 // Cards, folders and groups start closed; these tests look inside them.
 beforeEach(() => openByDefaultInTests())
@@ -103,57 +104,98 @@ describe('EventComponentEditor card', () => {
   })
 })
 
-describe('opening the editor dialog', () => {
-  it('opens a large dialog, edits go through onChange("states", ...) once each', () => {
+/** The dock's `events` panel body (lib/eventPanel.ts): the card renders the editor into it. */
+function PanelHost() {
+  return <div data-testid="events-host" ref={(el) => eventPanel.setHost(el)} />
+}
+afterEach(() => {
+  act(() => {
+    eventPanel.close()
+    eventPanel.setHost(null)
+  })
+})
+
+describe('opening the event editor panel', () => {
+  it('opens in the events panel, edits go through onChange("states", ...) once each', () => {
     const onChange = vi.fn()
-    renderWithEnv(<Card states={[state('p1', [cmd('1', 'showText', { text: 'Hello' })])]} onChange={onChange} />)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    renderWithEnv(
+      <>
+        <Card states={[state('p1', [cmd('1', 'showText', { text: 'Hello' })])]} onChange={onChange} />
+        <PanelHost />
+      </>,
+    )
+    expect(screen.queryByTestId('event-editor-panel')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Open event editor/ }))
-    const dialog = screen.getByRole('dialog', { name: /Event editor · Old man/ })
-    expect(dialog.className).toContain('w-[90vw]')
-    expect(dialog.className).toContain('h-[85vh]')
-    chooseOption(within(dialog).getByRole('combobox', { name: 'Add event node' }), 'onEnter')
+    expect(eventPanel.get()).toMatchObject({ owner: 'self-1', title: 'EVENT · Old man' })
+    const panel = screen.getByTestId('event-editor-panel')
+    expect(screen.getByTestId('events-host')).toContainElement(panel)
+    chooseOption(within(panel).getByRole('combobox', { name: 'Add event node' }), 'onEnter')
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onChange.mock.calls[0][0]).toBe('states')
     expect((onChange.mock.calls[0][1] as EventState[])[0].graph.nodes.some((n) => n.type === 'onEnter')).toBe(true)
-    // the card behind the dialog follows
+    // the card follows
     expect(screen.getAllByText('On Interact + On Enter').length).toBeGreaterThan(0)
   })
 
-  it('closes with Escape', () => {
-    renderWithEnv(<Card states={[state('p1')]} />)
+  it('closes with its close button, and when the entity is deselected (its card goes away)', () => {
+    const { rerender } = renderWithEnv(
+      <>
+        <Card states={[state('p1')]} />
+        <PanelHost />
+      </>,
+    )
     fireEvent.click(screen.getByRole('button', { name: /Open event editor/ }))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
-    expect(screen.queryByRole('dialog', { name: /Event editor/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close the event editor' }))
+    expect(eventPanel.get().owner).toBeNull()
+    expect(screen.queryByTestId('event-editor-panel')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Open event editor/ }))
+    expect(screen.getByTestId('event-editor-panel')).toBeInTheDocument()
+    rerender(<PanelHost />)
+    expect(eventPanel.get().owner).toBeNull()
+    expect(screen.queryByTestId('event-editor-panel')).not.toBeInTheDocument()
   })
 
-  it('Escape closes an open popover first and leaves the dialog open', () => {
-    renderWithEnv(<Card states={[state('p1')]} />)
+  it('Escape closes an open popover and leaves the editor open', () => {
+    renderWithEnv(
+      <>
+        <Card states={[state('p1')]} />
+        <PanelHost />
+      </>,
+    )
     fireEvent.click(screen.getByRole('button', { name: /Open event editor/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Add node' }))
     expect(screen.getByRole('dialog', { name: 'Add a node' })).toBeInTheDocument()
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'Search nodes' }), { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: 'Add a node' })).not.toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: /Event editor/ })).toBeInTheDocument()
+    expect(screen.getByTestId('event-editor-panel')).toBeInTheDocument()
   })
 
   it('opens when another part of the editor asks for it (window event, matching entity only)', () => {
-    renderWithEnv(<Card states={[state('p1')]} />)
+    renderWithEnv(
+      <>
+        <Card states={[state('p1')]} />
+        <PanelHost />
+      </>,
+    )
     act(() => {
       window.dispatchEvent(new CustomEvent(OPEN_EVENT_EDITOR_EVENT, { detail: 'someone-else' }))
     })
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('event-editor-panel')).not.toBeInTheDocument()
     act(() => {
       window.dispatchEvent(new CustomEvent(OPEN_EVENT_EDITOR_EVENT, { detail: 'self-1' }))
     })
-    expect(screen.getByRole('dialog', { name: /Event editor/ })).toBeInTheDocument()
+    expect(screen.getByTestId('event-editor-panel')).toBeInTheDocument()
   })
 
-  it('keeps editor-wide single-key shortcuts (like Delete = delete entity) away while typing in the dialog', () => {
+  it('keeps editor-wide single-key shortcuts (like Delete = delete entity) away while typing in the editor', () => {
     const globalKey = vi.fn()
     window.addEventListener('keydown', globalKey)
-    renderWithEnv(<Card states={[state('p1', [cmd('1', 'wait')])]} />)
+    renderWithEnv(
+      <>
+        <Card states={[state('p1', [cmd('1', 'wait')])]} />
+        <PanelHost />
+      </>,
+    )
     fireEvent.click(screen.getByRole('button', { name: /Open event editor/ }))
     fireEvent.keyDown(screen.getByTestId('graph-canvas'), { key: 'e' })
     fireEvent.keyDown(screen.getByTestId('graph-canvas'), { key: 'Delete' })
@@ -164,7 +206,12 @@ describe('opening the editor dialog', () => {
   it('lets Ctrl/Cmd+Z reach the editor-wide undo shortcut', () => {
     const globalKey = vi.fn()
     window.addEventListener('keydown', globalKey)
-    renderWithEnv(<Card states={[state('p1', [cmd('1', 'wait')])]} />)
+    renderWithEnv(
+      <>
+        <Card states={[state('p1', [cmd('1', 'wait')])]} />
+        <PanelHost />
+      </>,
+    )
     fireEvent.click(screen.getByRole('button', { name: /Open event editor/ }))
     fireEvent.keyDown(screen.getByTestId('graph-canvas'), { key: 'z', ctrlKey: true })
     window.removeEventListener('keydown', globalKey)
@@ -213,6 +260,7 @@ describe('with the real editor context', () => {
       <StrictMode>
         <EditorProvider value={value}>
           <Card states={[state('p1', [cmd('1', 'warp', { map: 'town', x: 0, y: 0 }), cmd('2', 'setSwitch', { id: 'met' })])]} />
+          <PanelHost />
         </EditorProvider>
       </StrictMode>,
     )
@@ -221,7 +269,8 @@ describe('with the real editor context', () => {
     // it has an Area, so its On Interact can fire
     expect(screen.getByTestId('event-validation')).toHaveTextContent('OK')
     fireEvent.click(screen.getByRole('button', { name: /Open event editor/ }))
-    expect(screen.getByRole('dialog', { name: /Event editor · Old man/ })).toBeInTheDocument()
+    expect(screen.getByTestId('event-editor-panel')).toBeInTheDocument()
+    expect(eventPanel.get().title).toBe('EVENT · Old man')
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect((value as unknown as { handleUndo: ReturnType<typeof vi.fn> }).handleUndo).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: 'Redo' })).not.toBeDisabled()

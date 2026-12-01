@@ -52,9 +52,10 @@ function createFakeApi() {
   return { api: api as unknown as DockviewApi, addPanel, panels }
 }
 
-function mountLayout(options: { entityFocus?: boolean; imageFocus?: boolean } = {}) {
+type Focus = { entityFocus?: boolean; imageFocus?: boolean; tileFocus?: boolean }
+function mountLayout(options: Focus = {}) {
   const fake = createFakeApi()
-  const hook = renderHook((props: { entityFocus?: boolean; imageFocus?: boolean }) => useDockviewLayout(props), { initialProps: options })
+  const hook = renderHook((props: Focus) => useDockviewLayout(props), { initialProps: options })
   act(() => {
     hook.result.current.onReady({ api: fake.api } as unknown as DockviewReadyEvent)
   })
@@ -118,16 +119,44 @@ describe('entity focus', () => {
   const visible = (panels: Map<string, FakePanel>, id: string) => panels.get(id)!.group.api.setVisible.mock.calls.at(-1)?.[0]
 
   it('always shows the properties (inspector); it takes the whole sidebar while an entity is selected, and back again', () => {
-    const { hook, panels } = mountLayout({ entityFocus: false })
+    const { hook, panels } = mountLayout({ tileFocus: true })
     expect(visible(panels, 'inspector')).toBe(true)
     expect(visible(panels, 'tilesets')).toBe(true)
-    hook.rerender({ entityFocus: true })
+    hook.rerender({ entityFocus: true, tileFocus: true })
     expect(visible(panels, 'inspector')).toBe(true)
     for (const id of ['tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(false)
     expect(visible(panels, 'maps')).toBeUndefined() // the left sidebar is untouched
-    hook.rerender({ entityFocus: false })
+    hook.rerender({ tileFocus: true })
     expect(visible(panels, 'inspector')).toBe(true)
     expect(visible(panels, 'tilesets')).toBe(true)
+  })
+
+  it('shows the tileset panels only while a painted layer is selected: nothing selected = the properties alone', () => {
+    const { hook, panels } = mountLayout({})
+    expect(visible(panels, 'inspector')).toBe(true)
+    for (const id of ['tilesets', 'preview', 'activeSelection', 'images', 'collision']) expect(visible(panels, id)).toBe(false)
+    hook.rerender({ tileFocus: true })
+    for (const id of ['tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(true)
+    hook.rerender({})
+    for (const id of ['tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(false)
+  })
+})
+
+describe('the event editor panel', () => {
+  it('opens under the map while an event is edited, takes the new title, and closes when it is done', () => {
+    const fake = createFakeApi()
+    const hook = renderHook((props: { eventsTitle?: string | null }) => useDockviewLayout(props), { initialProps: { eventsTitle: null as string | null } })
+    act(() => hook.result.current.onReady({ api: fake.api } as unknown as DockviewReadyEvent))
+    expect(fake.panels.has('events')).toBe(false)
+    hook.rerender({ eventsTitle: 'EVENT · Old man' })
+    const call = fake.addPanel.mock.calls.find((c) => (c[0] as { id: string }).id === 'events')![0] as unknown as { title: string; position: { referencePanel: FakePanel; direction: string } }
+    expect(call.title).toBe('EVENT · Old man')
+    expect(call.position.direction).toBe('below')
+    expect(call.position.referencePanel.id).toBe('empty_canvas')
+    hook.rerender({ eventsTitle: 'EVENT · Guard' })
+    expect(fake.panels.get('events')!.api.setTitle).toHaveBeenCalledWith('EVENT · Guard')
+    hook.rerender({ eventsTitle: null })
+    expect(fake.panels.has('events')).toBe(false)
   })
 })
 
@@ -135,13 +164,13 @@ describe('image layer focus', () => {
   const visible = (panels: Map<string, FakePanel>, id: string) => panels.get(id)!.group.api.setVisible.mock.calls.at(-1)?.[0]
 
   it('shows the images panel instead of the tileset panels on an image layer, and back again', () => {
-    const { hook, panels } = mountLayout({ imageFocus: false })
+    const { hook, panels } = mountLayout({ tileFocus: true })
     expect(visible(panels, 'images')).toBe(false)
     hook.rerender({ imageFocus: true })
     expect(visible(panels, 'images')).toBe(true)
     expect(visible(panels, 'inspector')).toBe(true) // the properties stay above it
     for (const id of ['tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(false)
-    hook.rerender({ imageFocus: false })
+    hook.rerender({ tileFocus: true })
     expect(visible(panels, 'images')).toBe(false)
     expect(visible(panels, 'tilesets')).toBe(true)
   })
@@ -312,13 +341,13 @@ describe('useDockviewLayout with the new panels', () => {
     })
 
     it('only resizes the tileset column when coming back to it, to the heights it had', () => {
-      const { panels, hook } = mountLayout()
+      const { panels, hook } = mountLayout({ tileFocus: true })
       const tilesets = panels.get('tilesets')!
       ;(tilesets.group.api as unknown as { height: number }).height = 123
       tilesets.api.setSize.mockClear()
       hook.rerender({ imageFocus: true })
       expect(tilesets.api.setSize).not.toHaveBeenCalled()
-      hook.rerender({ imageFocus: false })
+      hook.rerender({ tileFocus: true })
       expect(tilesets.api.setSize).toHaveBeenCalledWith({ height: 123 })
       tilesets.api.setSize.mockClear()
       act(() => hook.result.current.openPanel('database'))

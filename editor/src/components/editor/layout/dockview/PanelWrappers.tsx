@@ -7,6 +7,7 @@ import type { MapData } from '@/types/editor';
 
 import { MapsPanel } from '@/components/editor/panels/MapsPanel';
 import { previewTab } from '@/lib/previewTab';
+import { eventPanel } from '@/lib/eventPanel';
 import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
 import { getMapPanelId } from './types';
 import { SceneTree } from '@/components/editor/panels/SceneTree';
@@ -123,6 +124,12 @@ export function InspectorWrapper(_props: IDockviewPanelProps) {
       <PropertiesPanel />
     </div>
   );
+}
+
+/** The event editor (under the canvas): the selected entity's Event card renders it in here (lib/eventPanel.ts). */
+export function EventsWrapper(_props: IDockviewPanelProps) {
+  const setHost = React.useCallback((el: HTMLDivElement | null) => eventPanel.setHost(el), []);
+  return <div ref={setHost} className="flex h-full min-h-0 flex-col overflow-hidden" data-testid="events-panel" />;
 }
 
 /** The right sidebar while a collision layer is active (see useDockviewLayout). */
@@ -487,5 +494,6 @@ export const dockviewComponents = {
   preview: PreviewWrapper,
   activeSelection: ActiveSelectionWrapper,
   database: DatabaseWrapper,
+  events: EventsWrapper,
   look: RetiredPanel,
 };

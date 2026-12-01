@@ -110,7 +110,7 @@ function CommonEventBody({ event, onGraphChange, onSignatureChange }: { event: C
           </header>
           {onSignatureChange && <FunctionSignature event={event} onChange={(params, returns) => onSignatureChange(event.id, params, returns)} />}
           <PortalContainerProvider value={content}>
-            <EventEditor common docked functionParams={event.params ?? []} states={states} onChange={onChange} />
+            <EventEditor common functionParams={event.params ?? []} states={states} onChange={onChange} />
           </PortalContainerProvider>
         </div>
       </DialogContent>
