@@ -479,6 +479,8 @@ export interface FieldDef {
   refKey?: string;
   /** `clip` fields: the param holding the character whose clips are offered (default: the character of the command's `target`). */
   characterKey?: string;
+  /** `target` fields: only the nodes with this component are offered (and the player, the special targets that may have it). */
+  withComponent?: ComponentType;
   /** `record` fields: the collection the id belongs to, `<pluginId>.<collectionId>` (see shared/plugins). */
   collection?: string;
   /** `list` fields: the fields of one entry. */
@@ -642,6 +644,12 @@ export interface ValidationContext {
   /** Value ids of each stage, for `stageValue` fields. */
   stageValues?: Record<string, string[]>;
   mapIds?: string[];
+  /**
+   * The component kinds of each entity of the map, and the event's own entity: a `target` field with `withComponent` warns
+   * (`missing-component`) about a node without it. Without them nothing is checked.
+   */
+  entityComponents?: Record<string, readonly string[]>;
+  ownerId?: string;
   /** Size in tiles of each map id, so a warp to a tile outside the map can be reported. */
   mapSizes?: Record<string, { width: number; height: number }>;
   spriteIds?: string[];

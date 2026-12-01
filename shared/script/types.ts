@@ -193,6 +193,11 @@ export interface CameraApi {
   offset(offset: Point | null): void;
   /** Back to the map's Camera (or the player) with its own zoom and offset. */
   reset(ms?: number): Promise<void>;
+  /**
+   * Makes the node's Camera the current one (Camera Reset comes back to it) and glides there over `ms`; null = no map Camera
+   * is current, the player is followed. False when the node has no Camera (nothing changes).
+   */
+  makeCurrent(node: NodeRef | null, ms?: number): Promise<boolean>;
   shake(power?: number, ms?: number): Promise<void>;
   fade(mode: 'in' | 'out', ms?: number): Promise<void>;
 }

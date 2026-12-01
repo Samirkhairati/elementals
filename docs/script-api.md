@@ -255,6 +255,7 @@ The game's camera (`game.camera`; the Camera component, docs/engine-design.md "C
 | `zoomTo(zoom: number, ms?: number): Promise<void>` | Zooms (1 = the game's view) over `ms`. |
 | `offset(offset: Point \| null): void` | Where it looks, in pixels from the followed node's anchor (null = its Camera's own offset). |
 | `reset(ms?: number): Promise<void>` | Back to the map's Camera (or the player) with its own zoom and offset. |
+| `makeCurrent(node: NodeRef \| null, ms?: number): Promise<boolean>` | Makes the node's Camera the current one (Camera Reset comes back to it) and glides there over `ms`; null = no map Camera is current, the player is followed. False when the node has no Camera (nothing changes). |
 | `shake(power?: number, ms?: number): Promise<void>` |  |
 | `fade(mode: 'in' \| 'out', ms?: number): Promise<void>` |  |
 

@@ -251,7 +251,7 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
     case 'stageValue':
       return <StageValuePicker id={id} stageId={asString(params[field.stageKey ?? 'id'])} value={asString(raw)} onChange={set} />
     case 'target':
-      return <TargetPicker id={id} value={raw as CommandTarget | undefined} onChange={set} />
+      return <TargetPicker id={id} value={raw as CommandTarget | undefined} onChange={set} withComponent={field.withComponent} />
     case 'position': {
       const [kx, ky] = field.keys ?? ['x', 'y']
       const px = asNumber(params[kx] ?? defaults[kx])

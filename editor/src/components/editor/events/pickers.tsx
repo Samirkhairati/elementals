@@ -1,7 +1,7 @@
 // Searchable pickers for things that live elsewhere in the project: switches, variables, maps, sprites,
 // targets and facings. They show names (never raw ids alone) and can create switches/variables inline.
 
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsUpDown, Plus, Search, X } from 'lucide-react'
 import type { CommandTarget, Facing } from '../../../../../shared/engine/types'
 import { previewFrame } from '../../../../../shared/engine/sprites'
@@ -665,21 +665,27 @@ function encodeTarget(t: CommandTarget | undefined): string {
   return 'self'
 }
 
-export function TargetPicker({ value, onChange, id }: { value: CommandTarget | undefined; onChange: (t: CommandTarget) => void; id?: string }) {
+export function TargetPicker({ value, onChange, id, withComponent }: { value: CommandTarget | undefined; onChange: (t: CommandTarget) => void; id?: string; withComponent?: string }) {
   const env = useEventEnv()
+  // Only the nodes with a component (Set Current Camera: Cameras). The player always stays; This event when it has one.
+  const has = useCallback((e: { components?: readonly string[] } | undefined) => !withComponent || !!e?.components?.includes(withComponent), [withComponent])
+  const selfHas = !withComponent || has(env.entities.find((e) => e.id === env.entityId))
   const items = useMemo<PickerItem[]>(
     () => [
-      { id: 'self', label: 'This event', description: 'The entity that owns this event.', group: 'special' },
+      ...(selfHas ? [{ id: 'self', label: 'This event', description: 'The entity that owns this event.', group: 'special' }] : []),
       { id: 'player', label: 'Player', description: 'The player character.', group: 'special' },
-      { id: 'other', label: 'Other (who started it)', description: 'Whoever caused this run: the one who stepped in, bumped into it, came near or sent the signal. The player when nobody else did.', group: 'special' },
+      ...(withComponent ? [] : [{ id: 'other', label: 'Other (who started it)', description: 'Whoever caused this run: the one who stepped in, bumped into it, came near or sent the signal. The player when nobody else did.', group: 'special' }]),
       ...env.entities
-        .filter((e) => e.id !== env.entityId)
+        .filter((e) => e.id !== env.entityId && has(e))
         .map((e) => ({ id: `entity:${e.id}`, label: e.name || e.id, sub: 'on this map', group: 'entities' })),
     ],
-    [env.entities, env.entityId],
+    [env.entities, env.entityId, has, selfHas, withComponent],
   )
   const encoded = encodeTarget(value)
   const missing = encoded.startsWith('entity:') && !env.entities.some((e) => `entity:${e.id}` === encoded)
+  const target = encoded === 'self' ? env.entities.find((e) => e.id === env.entityId) : encoded.startsWith('entity:') ? env.entities.find((e) => `entity:${e.id}` === encoded) : undefined
+  // A node chosen before it lost the component (or This event without one).
+  const lacking = !!withComponent && !missing && (encoded === 'self' || encoded.startsWith('entity:')) && !!target && !has(target)
   const display =
     encoded === 'self' ? 'This event' : encoded === 'player' ? 'Player' : encoded === 'other' ? 'Other (who started it)' : missing ? `Missing: ${encoded.slice(7)}` : env.entities.find((e) => `entity:${e.id}` === encoded)?.name || encoded.slice(7)
   return (
@@ -692,12 +698,12 @@ export function TargetPicker({ value, onChange, id }: { value: CommandTarget | u
       placeholder="Choose target…"
       groups={[
         { id: 'special', label: 'Special' },
-        { id: 'entities', label: 'Entities on this map' },
+        { id: 'entities', label: withComponent ? `Nodes with a ${withComponent}` : 'Entities on this map' },
         { id: 'areas', label: 'Areas' },
       ]}
       display={display}
-      invalid={missing}
-      title={missing ? 'That entity is no longer on this map' : undefined}
+      invalid={missing || lacking}
+      title={missing ? 'That entity is no longer on this map' : lacking ? `It has no ${withComponent} component` : undefined}
     />
   )
 }

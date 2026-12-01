@@ -82,6 +82,20 @@ registerCommandHandler("cameraZoom", async (cmd, rt) => {
   if (camera) await settle(rt, cmd.params, camera.zoomTo(num(cmd.params, "zoom", 1), msOf(cmd.params)));
 });
 
+registerCommandHandler("cameraMakeCurrent", async (cmd, rt) => {
+  const camera = cameraOf(rt, "cameraMakeCurrent");
+  if (!camera) return;
+  const t = target(cmd.params, "target");
+  // The player = no map Camera is current: the camera follows the player (with its own Camera if it has one).
+  const entity = t === null ? undefined : rt.ctx.ops.resolve(t, rt.ctx.entity, rt.ctx.other);
+  if (entity === undefined) return rt.ctx.warnOnce(`target:cameraMakeCurrent:${JSON.stringify(t)}`, "[Event] cameraMakeCurrent: target not found; skipped");
+  const player = t === "player";
+  let made = camera.makeCurrent(entity, msOf(cmd.params));
+  if (!made.ok && player) made = camera.makeCurrent(null, msOf(cmd.params));
+  if (!made.ok) return rt.ctx.warnOnce(`nocamera:cameraMakeCurrent:${JSON.stringify(t)}`, "[Event] Set Current Camera: that node has no Camera; skipped");
+  await settle(rt, cmd.params, made.done);
+});
+
 registerCommandHandler("cameraReset", async (cmd, rt) => {
   const camera = cameraOf(rt, "cameraReset");
   if (camera) await settle(rt, cmd.params, camera.reset(msOf(cmd.params)));

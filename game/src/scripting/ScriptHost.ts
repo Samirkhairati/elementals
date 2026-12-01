@@ -873,6 +873,10 @@ export class ScriptHost {
       zoomTo: (zoom, ms = 0) => camera()?.zoomTo(zoom, ms) ?? done(),
       offset: (offset) => camera()?.setOffset(offset),
       reset: (ms = 0) => camera()?.reset(ms) ?? done(),
+      makeCurrent: (node, ms = 0) => {
+        const made = camera()?.makeCurrent(entityOf(node), ms);
+        return made ? made.done.then(() => made.ok) : Promise.resolve(false);
+      },
       shake: (power = 3, ms = 500) => run("shakeScreen", { power, ms }).then(() => undefined),
       fade: (mode, ms = 400) => run("fadeScreen", { mode, ms }).then(() => undefined),
     };

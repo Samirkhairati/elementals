@@ -18,6 +18,11 @@ export interface CameraWorld {
   defaultTarget(): Entity | null;
   /** The entity's Camera (null: it has none, so the player's default camera is used for it). */
   cameraOf(entity: Entity): CameraProps | null;
+  /**
+   * Makes the entity's Camera the current one (every other Camera stops being current); null = none is, so the player is
+   * followed. False (nothing changed) when the entity has no Camera.
+   */
+  setCurrent(entity: Entity | null): boolean;
 }
 
 /** The world as the camera reads it: anchors from Transforms, the first current Camera, else `player()`. */
@@ -32,6 +37,11 @@ export function cameraWorldOf(world: World, player: () => Entity | null | undefi
       return player() ?? null;
     },
     cameraOf: (e) => world.getComponent(e, CameraComponent)?.props ?? null,
+    setCurrent: (entity) => {
+      if (entity !== null && !(world.isAlive(entity) && world.getComponent(entity, CameraComponent))) return false;
+      for (const [e, camera] of world.view(CameraComponent) as [Entity, CameraComponent][]) camera.current = e === entity;
+      return true;
+    },
   };
 }
 
@@ -137,6 +147,15 @@ export class CameraController implements CameraService {
       if (!this.zoomTween && this.zoomOverride === to) this.zoomOverride = null;
     });
     return Promise.all([moved, zoomed]).then(() => undefined);
+  }
+
+  /**
+   * Makes the node's Camera the current one (Godot's `make_current`) and goes to it like `reset`: its zoom, offset and
+   * limits, gliding over `ms`. null = no Camera is current: back to the player. False when the node has no Camera.
+   */
+  public makeCurrent(entity: Entity | null, ms = 0): { ok: boolean; done: Promise<void> } {
+    if (!this.world.setCurrent(entity)) return { ok: false, done: Promise.resolve() };
+    return { ok: true, done: this.reset(ms) };
   }
 
   /** A new map: the map's own camera, nothing running (pending pans and zooms resolve now). */

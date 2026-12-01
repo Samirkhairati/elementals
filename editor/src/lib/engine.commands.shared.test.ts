@@ -24,7 +24,7 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   conditional: 'implemented', branchStage: 'implemented', loop: 'implemented', breakLoop: 'implemented', exitEvent: 'implemented', wait: 'implemented', comment: 'implemented', callCommonEvent: 'implemented', emitSignal: 'implemented',
   setVar: 'implemented', setSwitch: 'implemented', setVariable: 'implemented', setStage: 'implemented', setSelfSwitch: 'implemented', saveGame: 'implemented', loadGame: 'implemented',
   setFacing: 'implemented', moveRoute: 'implemented', setVisible: 'implemented', changeSprite: 'implemented', playAnimation: 'implemented', stopAnimation: 'implemented', setAnimationSpeed: 'implemented', setMoveSpeed: 'implemented', setMovementMode: 'implemented', faceTowards: 'implemented', approach: 'implemented', emote: 'implemented',
-  warp: 'implemented', fadeScreen: 'implemented', shakeScreen: 'implemented', cameraFollow: 'implemented', cameraPan: 'implemented', cameraZoom: 'implemented', cameraReset: 'implemented', setLookProfile: 'implemented', spawnScene: 'implemented', destroyNode: 'implemented', tintScreen: 'planned', setWeather: 'planned',
+  warp: 'implemented', fadeScreen: 'implemented', shakeScreen: 'implemented', cameraFollow: 'implemented', cameraMakeCurrent: 'implemented', cameraPan: 'implemented', cameraZoom: 'implemented', cameraReset: 'implemented', setLookProfile: 'implemented', spawnScene: 'implemented', destroyNode: 'implemented', tintScreen: 'planned', setWeather: 'planned',
   playSound: 'planned', playMusic: 'planned', stopMusic: 'planned',
   giveItem: 'implemented', removeItem: 'implemented', openShop: 'planned', startQuest: 'planned', completeQuest: 'planned',
   emit: 'implemented', runScript: 'planned', callScript: 'implemented',
@@ -40,7 +40,7 @@ const DOC_CATEGORY: Record<string, string> = {
   showText: 'dialogue', showChoices: 'dialogue', conditional: 'flow', branchStage: 'flow', loop: 'flow', breakLoop: 'flow', exitEvent: 'flow', wait: 'flow', comment: 'flow', callCommonEvent: 'flow', emitSignal: 'flow',
   setVar: 'state', setSwitch: 'state', setVariable: 'state', setStage: 'state', setSelfSwitch: 'state', saveGame: 'state', loadGame: 'state',
   setFacing: 'character', moveRoute: 'character', setVisible: 'character', changeSprite: 'character', playAnimation: 'character', stopAnimation: 'character', setAnimationSpeed: 'character', setMoveSpeed: 'character', setMovementMode: 'character', faceTowards: 'character', approach: 'character', emote: 'character',
-  warp: 'map', fadeScreen: 'map', shakeScreen: 'map', cameraFollow: 'map', cameraPan: 'map', cameraZoom: 'map', cameraReset: 'map', setLookProfile: 'map', spawnScene: 'map', destroyNode: 'map', tintScreen: 'map', setWeather: 'map',
+  warp: 'map', fadeScreen: 'map', shakeScreen: 'map', cameraFollow: 'map', cameraMakeCurrent: 'map', cameraPan: 'map', cameraZoom: 'map', cameraReset: 'map', setLookProfile: 'map', spawnScene: 'map', destroyNode: 'map', tintScreen: 'map', setWeather: 'map',
   playSound: 'audio', playMusic: 'audio', stopMusic: 'audio',
   giveItem: 'rpg', removeItem: 'rpg', openShop: 'rpg', startQuest: 'rpg', completeQuest: 'rpg',
   emit: 'advanced', runScript: 'advanced', callScript: 'script',
@@ -248,6 +248,17 @@ describe('validateCommands', () => {
     expect(all.every((i) => i.severity === 'error')).toBe(true)
     expect(all[0].message).toMatch(/gone/)
     expect(validateCommands([mk('setSwitch', { id: 'a' })], { switchIds: ['a'] })).toEqual([])
+  })
+
+  it('Set Current Camera warns about a node without a Camera (the player is always fine)', () => {
+    const ctx = { entityIds: ['room', 'rock'], ownerId: 'rock', entityComponents: { room: ['Camera'], rock: ['Transform'] } }
+    const of = (target: unknown) => validateCommands([mk('cameraMakeCurrent', { target })], ctx).map((i) => `${i.severity} ${i.code}`)
+    expect(of({ entity: 'room' })).toEqual([])
+    expect(of('player')).toEqual([])
+    expect(of({ entity: 'rock' })).toEqual(['warning missing-component'])
+    expect(of('self')).toEqual(['warning missing-component'])
+    // without the components nothing is checked
+    expect(validateCommands([mk('cameraMakeCurrent', { target: { entity: 'rock' } })], { entityIds: ['rock'] })).toEqual([])
   })
 
   it('checks references inside conditions', () => {

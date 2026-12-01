@@ -243,7 +243,7 @@ that node:
 | Limits | the whole map, or a box of tiles it never looks past |
 
 Selected in the editor, a node with a Camera shows the view it would give and its box. Graphs move the camera with **Camera Follow**
-(another node, gliding there), **Camera Pan** (a tile), **Camera Zoom** and **Camera Reset** (back to the map's camera or the player);
+(another node, gliding there), **Camera Pan** (a tile), **Camera Zoom**, **Camera Reset** (back to the map's camera or the player) and **Set Current Camera** (makes a node's Camera the current one);
 scripts with `game.camera`.
 
 Ideas: a Camera on a fixed node is a room camera; on a Patrol or Platform node an auto-scroller; on the player scene the player's own zoom and

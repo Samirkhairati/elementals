@@ -289,7 +289,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
           { label: 'The whole map', value: 'map' },
           { label: 'A box of tiles', value: 'box' },
         ],
-        help: 'What it may show: the map, or a box (a room): it stops scrolling at its edges.',
+        help: 'What it may show: the map, or a box (a room): it stops scrolling at its edges. With the node selected, drag the handles of the box on the map (the round one moves it); dragging one while it shows the whole map makes it a box.',
       },
       { key: 'limitX', label: 'Box column', kind: 'number', unit: 'tiles', min: -1000, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },
       { key: 'limitY', label: 'Box row', kind: 'number', unit: 'tiles', min: -1000, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },

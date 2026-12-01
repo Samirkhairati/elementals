@@ -174,6 +174,25 @@ describe('ParamForm: every FieldKind has a real control', () => {
     expect(onPatch).toHaveBeenCalledWith({ map: 'cave' })
   })
 
+  it('target with a component (Set Current Camera): only the nodes with a Camera and the player; one without is flagged', () => {
+    const env = makeEnv({
+      entities: [
+        { id: 'self-1', name: 'Old man', components: ['Transform'] },
+        { id: 'room', name: 'Room camera', components: ['Transform', 'Camera'] },
+        { id: 'e2', name: 'Guard', components: ['Transform', 'Movement'] },
+      ],
+    })
+    const { onPatch } = setup(cmd('c', 'cameraMakeCurrent', { target: 'self' }), env)
+    expect(within(field('Camera')).getByRole('button', { name: /This event/ })).toHaveAttribute('title', 'It has no Camera component')
+    fireEvent.click(within(field('Camera')).getByRole('button', { name: /This event/ }))
+    const options = screen.getAllByRole('option').map((o) => o.textContent ?? '')
+    expect(options.some((o) => o.includes('Room camera'))).toBe(true)
+    expect(options.some((o) => o.includes('Player'))).toBe(true)
+    expect(options.some((o) => o.includes('Guard') || o.includes('This event') || o.includes('Other'))).toBe(false)
+    fireEvent.click(screen.getByRole('option', { name: /Room camera/ }))
+    expect(onPatch).toHaveBeenCalledWith({ target: { entity: 'room' } })
+  })
+
   it('map: an unknown map id is flagged', () => {
     setup(cmd('w', 'warp', { map: 'atlantis' }))
     expect(within(field('Map')).getByRole('button', { name: /Missing: atlantis/ })).toBeInTheDocument()

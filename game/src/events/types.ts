@@ -132,6 +132,8 @@ export interface CameraService {
   setOffset(offset: { x: number; y: number } | null): void;
   /** Back to the map's Camera (or the player), its zoom and offset, over `ms`. */
   reset(ms?: number): Promise<void>;
+  /** Makes the node's Camera current and goes to it over `ms` (null = the player); `ok` false when it has no Camera. */
+  makeCurrent(entity: Entity | null, ms?: number): { ok: boolean; done: Promise<void> };
   /** What the last frame showed. */
   readonly frame: { readonly look: { x: number; y: number } | null; readonly zoom: number; readonly following: Entity | null };
 }

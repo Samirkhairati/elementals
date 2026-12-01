@@ -279,6 +279,9 @@ export function buildValidationContext(env: ValidationEnv, states: readonly Even
     mapSizes: Object.fromEntries(env.maps.filter((m) => m.width && m.height).map((m) => [m.id, { width: m.width as number, height: m.height as number }])),
     spriteIds: env.sprites.map((s) => s.id),
     entityIds: env.entities.map((e) => e.id),
+    ...(env.entities.some((e) => e.components)
+      ? { entityComponents: Object.fromEntries(env.entities.map((e) => [e.id, e.components ?? []])), ...(env.entityId ? { ownerId: env.entityId } : {}) }
+      : {}),
     // Without them (tests, hosts that have none) Areas are not checked.
     ...(env.areas ? { areaIds: env.areas.map((a) => a.id) } : {}),
     ...(env.hasArea !== undefined ? { hasArea: env.hasArea } : {}),

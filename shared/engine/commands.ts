@@ -814,6 +814,23 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     status: 'implemented',
     summarize: (p, ctx) => `Camera follows ${describeTarget(p.target, ctx)}${num(p.ms) > 0 ? ` (${num(p.ms)} ms)` : ''}`,
   }),
+  cameraMakeCurrent: def({
+    type: 'cameraMakeCurrent',
+    label: 'Set Current Camera',
+    category: 'map',
+    description:
+      "Makes a node's Camera the current one (like Godot's make_current): the camera glides there with its offset, zoom and limits, and Camera Reset comes back to it. Player = no map Camera is current, the camera follows the player.",
+    icon: 'video',
+    params: [
+      { ...TARGET_FIELD, label: 'Camera', withComponent: 'Camera', help: 'A node with a Camera component, or the player (the camera follows the player again).' },
+      { key: 'ms', label: 'Glide', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 50, help: '0 = it jumps there.' },
+      { key: 'wait', label: 'Wait until there', kind: 'boolean' },
+    ],
+    defaultParams: { target: 'self', ms: 500, wait: true },
+    yields: (p) => p.wait !== false,
+    status: 'implemented',
+    summarize: (p, ctx) => `Current camera: ${describeTarget(p.target, ctx)}${num(p.ms) > 0 ? ` (${num(p.ms)} ms)` : ''}`,
+  }),
   cameraPan: def({
     type: 'cameraPan',
     label: 'Camera Pan',
@@ -1415,9 +1432,16 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
       if (typeof v !== 'string') return bad('must be an Area id');
       if (ctx.areaIds && !ctx.areaIds.includes(v)) report('error', 'dangling-area', `${field.label}: this node has no such Area any more`);
       return;
-    case 'target':
+    case 'target': {
       validateTarget(v, field.label, ctx, report);
+      // Set Current Camera: a node that has no Camera (the player is always fine).
+      const id = v === 'self' ? ctx.ownerId : isRecord(v) && typeof v.entity === 'string' ? v.entity : undefined;
+      const kinds = id !== undefined ? ctx.entityComponents?.[id] : undefined;
+      if (field.withComponent && kinds && !kinds.includes(field.withComponent)) {
+        report('warning', 'missing-component', `${field.label}: ${v === 'self' ? 'this node' : `"${id}"`} has no ${field.withComponent} component`);
+      }
       return;
+    }
     case 'route':
       if (!Array.isArray(v)) return bad('must be a list of steps');
       v.forEach((s, i) => {

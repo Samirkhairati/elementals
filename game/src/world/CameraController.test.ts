@@ -19,6 +19,11 @@ function fakeWorld() {
     anchorOf: (e) => anchors.get(e) ?? null,
     defaultTarget: () => current ?? (anchors.has(PLAYER) ? PLAYER : null),
     cameraOf: (e) => cameras.get(e) ?? null,
+    setCurrent: (e) => {
+      if (e !== null && !cameras.has(e)) return false;
+      current = e;
+      return true;
+    },
   };
   return { world, anchors, cameras, setCurrent: (e: number | null) => (current = e) };
 }

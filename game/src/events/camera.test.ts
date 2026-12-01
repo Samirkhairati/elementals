@@ -46,6 +46,29 @@ describe("camera commands", () => {
     expect(rig.camera.frame.following).toBe(player);
   });
 
+  it("Set Current Camera makes a node's Camera current (Camera Reset comes back to it); Player = none, the player again", async () => {
+    const rig = makeRig();
+    const player = rig.addPlayer(5, 5);
+    const room = rig.add({ id: "room", col: 20, row: 10, sprite: false, collider: false, camera: { current: false, offsetY: 0, zoom: 2 } });
+    rig.add({ id: "npc", col: 15, row: 5, sprite: false, collider: false });
+    await rig.advance(16);
+    expect(rig.camera.frame.following).toBe(player);
+    await rig.runCommands([createCommand("cameraMakeCurrent", { target: { entity: "room" }, ms: 0 })])!.done;
+    await rig.advance(16);
+    expect(rig.camera.frame).toMatchObject({ following: room, zoom: 2 });
+    await rig.runCommands([createCommand("cameraFollow", { target: { entity: "npc" }, ms: 0 })])!.done;
+    await rig.runCommands([createCommand("cameraReset", { ms: 0 })])!.done;
+    await rig.advance(16);
+    expect(rig.camera.frame.following).toBe(room);
+    // a node without a Camera: nothing changes
+    await rig.runCommands([createCommand("cameraMakeCurrent", { target: { entity: "npc" }, ms: 0 })])!.done;
+    await rig.advance(16);
+    expect(rig.camera.frame.following).toBe(room);
+    await rig.runCommands([createCommand("cameraMakeCurrent", { target: "player", ms: 0 })])!.done;
+    await rig.advance(16);
+    expect(rig.camera.frame).toMatchObject({ following: player, zoom: 1 });
+  });
+
   it("Camera Pan looks at a tile's middle (or a pixel) and stays; Camera Zoom zooms; wait off goes on at once", async () => {
     const rig = makeRig();
     rig.addPlayer(5, 5);

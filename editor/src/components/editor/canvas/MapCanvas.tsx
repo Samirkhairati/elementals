@@ -27,6 +27,7 @@ import { KonvaEntities, type Visuals } from './konva/KonvaEntities'
 import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaSightHandles } from './konva/KonvaSightHandles'
+import { KonvaCameraLimitHandles } from './konva/KonvaCameraLimitHandles'
 import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
 import { KonvaBodyAnchor } from './konva/KonvaBodyAnchor'
 import { KonvaPluginNodes } from './konva/KonvaPluginNodes'
@@ -45,7 +46,7 @@ import { useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
 import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
-import type { SightProps } from '../../../../../shared/engine/types'
+import type { CameraProps, SightProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { useEditorSelector, type EditorContextValue } from '@/components/editor/layout/EditorContext'
 import { useDropShadow } from '@/components/editor/look/DropShadowMenuItem'
@@ -380,6 +381,16 @@ export function MapCanvas({
     (entityId: string, patch: Partial<SightProps>) => updateComponentProps?.(entityId, 'Sight', patch as unknown as PropBag),
     [updateComponentProps]
   )
+  // Likewise its Camera's limits: a box of tiles moved and resized by handles (KonvaCameraLimitHandles).
+  const cameraEntity = useMemo(() => {
+    if (placingAnything || (activeTool !== 'move' && activeTool !== 'anchor') || !selectedEntityId || lockedNode(index, selectedEntityId)) return null
+    const entity = entities.find((e) => e.id === selectedEntityId)
+    return entity?.components.Camera ? entity : null
+  }, [placingAnything, activeTool, entities, selectedEntityId, index])
+  const handleCameraChange = useCallback(
+    (entityId: string, patch: Partial<CameraProps>) => updateComponentProps?.(entityId, 'Camera', patch as unknown as PropBag),
+    [updateComponentProps]
+  )
 
   // The map's real size: pixels when it is not a whole number of tiles (the tile grid covers it).
   const mapPx = activeMap ? mapPixelSize(activeMap) : { width: 0, height: 0 }
@@ -545,6 +556,9 @@ export function MapCanvas({
 
               {/* The selected Sight's handles: range, spread, width and the eye (above everything else that can be grabbed) */}
               <KonvaSightHandles entity={sightEntity} snapToGrid={snapToGrid} onChange={handleSightChange} />
+
+              {/* The selected Camera's limits: a box of tiles with corner, edge and move handles */}
+              <KonvaCameraLimitHandles entity={cameraEntity} mapPx={mapPx} onChange={handleCameraChange} />
 
               {/* Entity areas, selection, badges and labels stay on top of every layer so they remain readable */}
               <KonvaEntities

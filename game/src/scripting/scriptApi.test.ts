@@ -143,6 +143,27 @@ describe("game.camera", () => {
     expect(player).toBeGreaterThanOrEqual(0);
   });
 
+  it("makeCurrent makes a node's Camera current (false for a node without one); null = the player again", async () => {
+    rig = makeScriptRig({ scripts: { "t/g": grab } });
+    rig.addPlayer(2, 2);
+    rig.add({ id: "room", col: 10, row: 4, sprite: false, collider: false, camera: { current: false, offsetY: 0, zoom: 2 }, script: { script: "t/g" } });
+    rig.add({ id: "rock", col: 12, row: 4, sprite: false, collider: false });
+    await rig.frames(2);
+    const cam = api!.game.camera;
+    expect(cam.following?.id).toBe("player");
+    expect(await cam.makeCurrent(api!.node)).toBe(true);
+    await rig.frames(1);
+    expect(cam.following?.id).toBe("room");
+    expect(cam.zoom).toBe(2);
+    expect(await cam.makeCurrent(api!.game.find("rock"))).toBe(false);
+    await cam.reset();
+    await rig.frames(1);
+    expect(cam.following?.id).toBe("room");
+    expect(await cam.makeCurrent(null)).toBe(true);
+    await rig.frames(1);
+    expect(cam.following?.id).toBe("player");
+  });
+
   it("shake and fade are the screen commands", async () => {
     rig = makeScriptRig({ scripts: { "t/g": grab } });
     rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/g" } });

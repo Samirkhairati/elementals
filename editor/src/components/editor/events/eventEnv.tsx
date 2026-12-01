@@ -36,11 +36,14 @@ export interface EventEnv {
   /** Signal names known on the active map (built-in, sent and heard); without it the pickers offer the built-in ones. */
   signals?: string[]
   /** Entities of the active map (the owner included; pickers leave it out). */
-  entities: { id: string; name: string }[]
+  /** The map's entities; `components` = the kinds of components each has (a target picker may want only Cameras). */
+  entities: { id: string; name: string; components?: readonly string[] }[]
   /** Variables declared on the nodes of the active map, by entity id (Node scope). */
   nodeVars?: Record<string, VarDecl[]>
   /** The project's scenes (Spawn Scene); undefined = not known (nothing is flagged missing). */
   scenes?: { id: string; name: string }[]
+  /** Declares a variable on a node of the map (a self switch named in the event editor shows in its Variables card). */
+  declareNodeVar?: (nodeId: string, decl: VarDecl) => void
   /** Variables the active map declares (Map scope). */
   mapVars?: VarDecl[]
   /** Areas that send their own body signals (a Node's several Areas, or one of tiles / shapes), by node id. */
@@ -115,6 +118,7 @@ const selectEnvInputs = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
   mapVars: c.activeMap?.vars,
   addAreaOf: c.addAreaOf,
+  editNode: c.editNode,
   commonEvents: c.commonEvents,
   spriteList: c.spriteList,
   getSpriteAsset: c.getSpriteAsset,
@@ -184,7 +188,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
         spriteAssets: c.spriteAssets,
       },
       sprites: c.spriteList.map((s) => ({ id: s.id, name: s.meta.name || s.id, kind: s.meta.kind })),
-      entities: c.entities.map((e) => ({ id: e.id, name: e.name })),
+      entities: c.entities.map((e) => ({ id: e.id, name: e.name, components: Object.keys(e.components) })),
       signalAreas: c.entities.flatMap((e) => signalAreasOf(e.components).map((a) => ({ ...a, entityId: e.id }))),
       signals: [...new Set([...knownSignals(c.entities), ...scriptSignalNames])],
       areas: owner ? signalAreasOf(owner.components) : [],
@@ -198,6 +202,11 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
         scripts.info,
       ),
       mapVars: c.mapVars,
+      declareNodeVar: (nodeId, decl) => {
+        const node = walk(c.nodes ?? []).find(({ node }) => node.id === nodeId)?.node
+        if (!node || node.type !== 'entity' || node.vars?.some((d) => d.name === decl.name)) return
+        c.editNode(nodeId, { vars: [...(node.vars ?? []), decl] })
+      },
       addArea: () => c.addAreaOf(entityId),
       commonEvents: (c.commonEvents ?? []).map((e) => ({ id: e.id, name: e.name, ...(e.params ? { params: e.params } : {}), ...(e.returns ? { returns: e.returns } : {}) })),
       scenes: sceneList,

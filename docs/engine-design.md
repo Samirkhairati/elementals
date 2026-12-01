@@ -229,7 +229,7 @@ logs and skips it until the system exists)
   ● `setMoveSpeed` {target, speed}; ● `setMovementMode` {target, mode}; ● `faceTowards` {target, other}.
 
 **Map / screen**
-* ● `warp` {map, x, y, free?, facing?, fade}; ● `fadeScreen` {mode: in|out, ms}; ● `shakeScreen` {power, ms}; ● `cameraFollow` {target, ms, wait}; ● `cameraPan` {x, y, free?, ms, wait}; ● `cameraZoom` {zoom, ms, wait}; ● `cameraReset` {ms, wait} (the Camera, below); ● `setLookProfile` {profile, ms, wait?} (looks, see docs/looks.md);
+* ● `warp` {map, x, y, free?, facing?, fade}; ● `fadeScreen` {mode: in|out, ms}; ● `shakeScreen` {power, ms}; ● `cameraFollow` {target, ms, wait}; ● `cameraPan` {x, y, free?, ms, wait}; ● `cameraZoom` {zoom, ms, wait}; ● `cameraReset` {ms, wait}; ● `cameraMakeCurrent` {target, ms, wait} (Set Current Camera; the Camera, below); ● `setLookProfile` {profile, ms, wait?} (looks, see docs/looks.md);
 * ● `spawnScene` {scene, at: position|target, x, y, free?, target, store?} (a copy of a saved scene's entities; `store` = a Node
   variable that gets its root); ● `destroyNode` {target} (the node and what sits in it; see docs/game-runtime.md "Spawning scenes");
 * ○ `tintScreen`, ○ `setWeather`.
@@ -342,7 +342,15 @@ followed node that is gone hands it back. A glide (follow / pan / reset with `ms
 one's (`CameraFrame.pan`), and goes from the view as it was to the new target kept inside the new limits (bounds are off on the way, so a
 box limit never pulls the view to a clamped spot first); while following, the eased position follows the target itself and only what is
 shown is kept inside the limits, so a zoom near the edge moves the view with the limits instead of catching up after. In the editor a selected node with a Camera shows the view it would give (the game's view size from
-Game Settings over its zoom, kept inside its limits) and its box (`drawCameraView`, `lib/gameView.ts`).
+Game Settings over its zoom, kept inside its limits) and its box (`drawCameraView`, `lib/gameView.ts`); with Move its limits have handles
+(`konva/KonvaCameraLimitHandles.tsx`, maths in `lib/cameraLimitHandles.ts`: corners and edges resize the box of tiles, the round one
+moves it; on a Camera that shows the whole map they sit on the map's edges and a drag makes it a box).
+
+**Set Current Camera** (`cameraMakeCurrent`, Godot's `make_current`) and `game.camera.makeCurrent(node | null)` switch which Camera is
+current at run time: the node's Camera becomes the only current one (`CameraWorld.setCurrent`) and the camera goes to it like Camera Reset
+(its zoom, offset and limits, gliding over `ms`), so a later Camera Reset comes back to it. The player (or null) = no map Camera is
+current: the player is followed. A node without a Camera changes nothing (a warning; the editor's picker offers only nodes with a Camera,
+`FieldDef.withComponent`, and the problems list warns `missing-component`).
 
 Demo: the **Camera & Player** map (`demo-camera`, `npm run demo:camera`, a pad in the Pokécentre): a Camera that is not current
 followed from a step (Camera Follow / Reset on On Enter / On Exit), a patrolling ranger whose Camera has a box limit (a monitor follows it),

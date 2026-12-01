@@ -126,7 +126,7 @@ The game's camera follows this node: where it looks, how close, how fast it catc
   - **Zoom** (`zoom`): 1 = the game's view; 2 shows half as much, twice as big.
   - **Own follow lag** (`ownLag`): Off: it catches up as the game settings say (Camera > Follow lag). On: as fast as the lag below.
   - **Follow lag** (`lag`): Seconds it takes to catch up; 0 = locked to the node.
-  - **Shows** (`limit`): What it may show: the map, or a box (a room): it stops scrolling at its edges.
+  - **Shows** (`limit`): What it may show: the map, or a box (a room): it stops scrolling at its edges. With the node selected, drag the handles of the box on the map (the round one moves it); dragging one while it shows the whole map makes it a box.
   - **Box column** (`limitX`)
   - **Box row** (`limitY`)
   - **Box width** (`limitW`)
