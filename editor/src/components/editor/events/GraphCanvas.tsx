@@ -1,6 +1,7 @@
 // The node canvas of one event state (React Flow). A pure view of an EventGraph: every edit calls
 // `onChange(newGraph)` once; dragging a node updates only local state until the drop, so a drag is one
-// undo step. Shortcuts: Tab / right-click on empty canvas add a node, right-click on a node, frame or wire opens its menu, Delete removes, Ctrl+C/X/V/D copy, cut, paste and
+// undo step. A drag on empty canvas selects a box of nodes, the middle button or Space + drag pans.
+// Shortcuts: Tab / right-click on empty canvas add a node, right-click on a node, frame or wire opens its menu, Delete removes, Ctrl+C/X/V/D copy, cut, paste and
 // duplicate, Ctrl+G groups the selection in a frame, F fits the view, F9 sets or clears a breakpoint on the selected nodes. Data wires
 // (docs/phase5-plan.md B4) run from a value output (`o:<pin>`) to a param (`p:<path>`), are dashed in the value's colour, and are
 // stored in the param (`{ $pin }`); removing one puts the param back to its default.
@@ -12,6 +13,7 @@ import {
   MarkerType,
   MiniMap,
   ReactFlow,
+  SelectionMode,
   ReactFlowProvider,
   useReactFlow,
   type Connection,
@@ -596,6 +598,11 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
         }}
         deleteKeyCode={null}
         multiSelectionKeyCode={['Shift', 'Meta', 'Control']}
+        // A drag on empty canvas draws a selection box (every node it touches); the middle button or Space + drag pans and the
+        // wheel zooms. Shift / Ctrl / Cmd + drag adds the box to the selection.
+        selectionOnDrag
+        selectionMode={SelectionMode.Partial}
+        panOnDrag={[1]}
         fitView
         fitViewOptions={{ maxZoom: 1, padding: 0.3 }}
         minZoom={0.2}

@@ -352,6 +352,10 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
             <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">Tab</kbd> or right-click adds a node.
           </li>
           <li className="rounded border border-border/60 bg-card/30 px-2.5 py-1.5">
+            Drag on empty canvas to select a box of nodes (<kbd className="mx-0.5 rounded border border-border bg-background px-1 text-[10px]">Shift</kbd> adds to it). Middle-drag or
+            <kbd className="mx-1 rounded border border-border bg-background px-1 text-[10px]">Space</kbd>+drag pans.
+          </li>
+          <li className="rounded border border-border/60 bg-card/30 px-2.5 py-1.5">
             <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">Ctrl</kbd>
             <kbd className="mr-1 rounded border border-border bg-background px-1 text-[10px]">C</kbd>/<kbd className="mx-1 rounded border border-border bg-background px-1 text-[10px]">V</kbd> copy and paste nodes and groups.
           </li>
