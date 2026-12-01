@@ -4,7 +4,7 @@
   "name": "city",
   "width": 62,
   "height": 26,
-  "schemaVersion": 10,
+  "schemaVersion": 12,
   "pixelWidth": 1972,
   "pixelHeight": 813,
   "nodes": [
@@ -2912,14 +2912,10 @@
           "x": 85,
           "y": 784,
           "children": []
-        },
-        {
-          "id": "8cace5b9-20fc-40db-8e33-bef448ab38a8:ysort",
-          "type": "ySort",
-          "name": "YSort"
         }
       ],
-      "collapsed": true
+      "collapsed": true,
+      "ySort": true
     },
     {
       "id": "830dcf41-293f-4140-957f-860b3be5f116",
@@ -3105,15 +3101,11 @@
             }
           ],
           "collapsed": true
-        },
-        {
-          "id": "830dcf41-293f-4140-957f-860b3be5f116:ysort",
-          "type": "ySort",
-          "name": "YSort"
         }
       ],
       "visible": false,
-      "collapsed": true
+      "collapsed": true,
+      "ySort": true
     },
     {
       "id": "82823e9a-58d8-44a4-9c7d-baa7b9f5565a",
@@ -3168,15 +3160,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "cca5f75b-02eb-468f-95a9-d5f86b1f4ff3",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-h",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "c4ed4986-b95a-43b4-af44-9beec2b10319",
@@ -3201,14 +3189,10 @@
               "x": 1039,
               "y": 597,
               "children": []
-            },
-            {
-              "id": "3a5eedf4-42c3-4857-8a7c-d0be8f9685ec",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "8b2f61bb-5431-4021-8b14-4ea6ef764e91",
@@ -3260,11 +3244,6 @@
               ]
             },
             {
-              "id": "1c7c9ee1-ca9b-45c5-b2f5-7d5c86f93887",
-              "type": "ySort",
-              "name": "YSort"
-            },
-            {
               "id": "a3ffecc8-d8cd-4679-bad7-dafa3554c31c",
               "type": "look",
               "name": "Look",
@@ -3272,7 +3251,8 @@
             }
           ],
           "prefab": "building-h",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "67e63066-2427-4846-9e76-0f3d05fa9d9a",
@@ -3322,15 +3302,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "fa0f2637-a67a-479d-b67b-8abbb29ce55f",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-g",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "cfa866c4-4958-447a-b72e-013fd99ae2c2",
@@ -3370,11 +3346,6 @@
               ]
             },
             {
-              "id": "dd315f0e-3652-4eb6-ade1-6a18d77cd177",
-              "type": "ySort",
-              "name": "YSort"
-            },
-            {
               "id": "dba74106-fa5f-43c7-a878-919268a79319",
               "type": "picture",
               "name": "oldbrown-side",
@@ -3397,7 +3368,8 @@
           "y": 269,
           "z": 25,
           "prefab": "berry-mart",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "4f32c503-5b97-4140-bff9-f0b43ef108e2",
@@ -3443,11 +3415,6 @@
                   "closed": true
                 }
               ]
-            },
-            {
-              "id": "0008ef4c-44b9-4abd-b9f8-a5df4fdfa441",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "z": 25,
@@ -3465,7 +3432,8 @@
           },
           "groups": [
             "warp"
-          ]
+          ],
+          "ySort": true
         },
         {
           "id": "e875d756-3e2d-4c99-9f5f-e678b60c8163",
@@ -3515,15 +3483,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "3ecd05e5-adea-449a-a9ca-7d0614c75439",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-a",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "6a095e35-225d-458b-bbfa-2c79a54e0700",
@@ -3573,14 +3537,10 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "a0d958f3-41fa-4bc2-b9a3-303d493eff94",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
-          "prefab": "day-care"
+          "prefab": "day-care",
+          "ySort": true
         },
         {
           "id": "164846ac-07d1-46c9-9fb5-d807515274d9",
@@ -3642,11 +3602,6 @@
               ]
             },
             {
-              "id": "383c38e5-1190-46c9-9b5b-dd67d06b96e3",
-              "type": "ySort",
-              "name": "YSort 2"
-            },
-            {
               "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525",
               "type": "entity",
               "name": "Centre Door",
@@ -3657,6 +3612,84 @@
                   "x": 1456,
                   "y": 640,
                   "depth": 20
+                },
+                "Event": {
+                  "states": [
+                    {
+                      "id": "5398c4cb-994b-47a1-ae10-e44249974dfc",
+                      "name": "State 1",
+                      "conditions": [],
+                      "graph": {
+                        "nodes": [
+                          {
+                            "id": "46a0d8fe-b5a2-4fac-beb1-6d8d78ad0b5b",
+                            "type": "onEnter",
+                            "params": {
+                              "area": "",
+                              "who": "player",
+                              "group": "",
+                              "blocks": true,
+                              "priority": 0
+                            },
+                            "out": {
+                              "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
+                            },
+                            "x": 0,
+                            "y": 0
+                          },
+                          {
+                            "id": "f199e2a2-cc98-4402-8de5-ce3634830d36",
+                            "type": "onBump",
+                            "params": {
+                              "who": "player",
+                              "group": "",
+                              "blocks": true,
+                              "priority": 0
+                            },
+                            "out": {
+                              "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
+                            },
+                            "x": 0,
+                            "y": 140
+                          },
+                          {
+                            "id": "fbb71f3a-4ca4-45f6-8967-f2df576575f6",
+                            "type": "playAnimation",
+                            "params": {
+                              "target": "self",
+                              "animation": "open",
+                              "speed": 3,
+                              "wait": true,
+                              "then": "hold"
+                            },
+                            "out": {
+                              "next": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e"
+                            },
+                            "x": 256,
+                            "y": 0
+                          },
+                          {
+                            "id": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e",
+                            "type": "warp",
+                            "params": {
+                              "map": "pokecentre",
+                              "x": 5,
+                              "y": 8,
+                              "free": false,
+                              "facing": "up",
+                              "fade": true
+                            },
+                            "out": {},
+                            "x": 512,
+                            "y": 0
+                          }
+                        ],
+                        "frames": []
+                      },
+                      "solid": null,
+                      "appearance": {}
+                    }
+                  ]
                 }
               },
               "children": [
@@ -3696,90 +3729,8 @@
                         "offsetY": 0
                       }
                     }
-                  ]
-                },
-                {
-                  "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525:event",
-                  "type": "event",
-                  "name": "Event",
-                  "props": {
-                    "states": [
-                      {
-                        "id": "5398c4cb-994b-47a1-ae10-e44249974dfc",
-                        "name": "State 1",
-                        "conditions": [],
-                        "graph": {
-                          "nodes": [
-                            {
-                              "id": "46a0d8fe-b5a2-4fac-beb1-6d8d78ad0b5b",
-                              "type": "onEnter",
-                              "params": {
-                                "area": "",
-                                "who": "player",
-                                "group": "",
-                                "blocks": true,
-                                "priority": 0
-                              },
-                              "out": {
-                                "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
-                              },
-                              "x": 0,
-                              "y": 0
-                            },
-                            {
-                              "id": "f199e2a2-cc98-4402-8de5-ce3634830d36",
-                              "type": "onBump",
-                              "params": {
-                                "who": "player",
-                                "group": "",
-                                "blocks": true,
-                                "priority": 0
-                              },
-                              "out": {
-                                "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
-                              },
-                              "x": 0,
-                              "y": 140
-                            },
-                            {
-                              "id": "fbb71f3a-4ca4-45f6-8967-f2df576575f6",
-                              "type": "playAnimation",
-                              "params": {
-                                "target": "self",
-                                "animation": "open",
-                                "speed": 3,
-                                "wait": true,
-                                "then": "hold"
-                              },
-                              "out": {
-                                "next": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e"
-                              },
-                              "x": 256,
-                              "y": 0
-                            },
-                            {
-                              "id": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e",
-                              "type": "warp",
-                              "params": {
-                                "map": "pokecentre",
-                                "x": 5,
-                                "y": 8,
-                                "free": false,
-                                "facing": "up",
-                                "fade": true
-                              },
-                              "out": {},
-                              "x": 512,
-                              "y": 0
-                            }
-                          ],
-                          "frames": []
-                        },
-                        "solid": null,
-                        "appearance": {}
-                      }
-                    ]
-                  }
+                  ],
+                  "visible": false
                 },
                 {
                   "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525:area",
@@ -3799,7 +3750,8 @@
                         "offsetY": 0
                       }
                     }
-                  ]
+                  ],
+                  "visible": false
                 }
               ],
               "groups": [
@@ -3810,7 +3762,8 @@
           "x": 1453,
           "y": 532,
           "z": 25,
-          "prefab": "poke-centre"
+          "prefab": "poke-centre",
+          "ySort": true
         },
         {
           "id": "97286fca-1dff-42af-a962-d6c55b8137e7",
@@ -3860,15 +3813,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "1e043cbd-5ebd-4ad0-9f48-a7b01258fa99",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "lab",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "d014dbaf-f736-425c-8f01-65bd3cfa0c0b",
@@ -3919,18 +3868,14 @@
                   "closed": true
                 }
               ]
-            },
-            {
-              "id": "3288f62b-d773-45f3-ad55-15c9f2710f25",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "x": 1303,
           "y": 273,
           "z": 25,
           "prefab": "poke-mart",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "7251f57c-4e73-4ec5-9867-29af50039ea6",
@@ -3980,15 +3925,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "1daedd07-d473-4c8b-b2ff-4ac9405bb230",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-e",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "dc3d7387-45c2-462f-b721-3cc66e52a57e",
@@ -4038,15 +3979,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "342ffc97-b090-4369-a06e-2cb0ce53ac6f",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-j",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "afe7f3a0-9f08-4dc9-bb81-c26a497d312c",
@@ -4096,15 +4033,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "d89fe4af-53b6-4519-9ad0-bfcb6c3b442e",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-c",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "1ddad39e-1c52-4156-9cb5-24c5de8b7196",
@@ -4154,15 +4087,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "001c6099-d15f-4eb1-bf53-7d6750bf7dad",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-a",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "84f86b69-b190-4c63-a307-23709d0698fe",
@@ -4212,15 +4141,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "53965b9b-90e0-495b-82b1-e34092dd6b3a",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-b",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "269e37a4-6295-4873-843e-a3804ac1ec38",
@@ -4270,15 +4195,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "0c2738eb-3c51-4410-a6c3-8c65d4347c88",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-d",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "aeee1dfa-30f6-4894-b3bd-848aae06b4d8",
@@ -4328,15 +4249,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "69c64788-51e2-441c-9296-38f333eba64d",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-e",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "fe164cb1-a698-42d1-bf52-33836b88ed09",
@@ -4386,15 +4303,11 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "f3140629-8d38-4821-9394-5dc8c5330343",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-i",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         },
         {
           "id": "6b878597-89f7-4224-878d-40739491d4bc",
@@ -4444,19 +4357,16 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "eb1ec40a-2f5e-499e-b073-0813bf6ad6c7",
-              "type": "ySort",
-              "name": "YSort"
             }
           ],
           "prefab": "building-f",
-          "collapsed": true
+          "collapsed": true,
+          "ySort": true
         }
       ],
       "x": 16,
-      "y": 32
+      "y": 32,
+      "collapsed": true
     },
     {
       "id": "c19342eb-5031-4181-bbbe-addfc1c1623b",
@@ -4591,15 +4501,11 @@
               "children": []
             }
           ]
-        },
-        {
-          "id": "c19342eb-5031-4181-bbbe-addfc1c1623b:ysort",
-          "type": "ySort",
-          "name": "YSort"
         }
       ],
       "collapsed": true,
-      "z": 30
+      "z": 30,
+      "ySort": true
     },
     {
       "id": "e9aecfac-a308-4f1a-96d7-fbc4e0fb4fae",
@@ -4620,13 +4526,9 @@
               "x": 1014,
               "y": 815,
               "children": []
-            },
-            {
-              "id": "64861bcc-3590-42c9-83fb-66395fcb7f43",
-              "type": "ySort",
-              "name": "YSort"
             }
-          ]
+          ],
+          "ySort": true
         }
       ],
       "z": 31,

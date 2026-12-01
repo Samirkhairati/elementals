@@ -2,14 +2,15 @@
   "display": {
     "visibleTilesX": 25,
     "integerScaling": false,
-    "pixelSnapping": false
+    "pixelSnapping": false,
+    "maxFps": 144
   },
   "camera": {
     "followLag": 0.08
   },
   "movement": {
     "tileBased": false,
-    "playerSpeed": 200,
+    "playerSpeed": 150,
     "turnDelayMs": 50
   }
 }

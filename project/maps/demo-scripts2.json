@@ -3014,7 +3014,8 @@
               "x": 6,
               "y": 1
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "a8326a56-d79c-4a93-a1de-7fbef7c6d22d",
@@ -4001,7 +4002,8 @@
               "x": 6,
               "y": 0
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "c9b4884f-e398-43e3-be7b-8ea3bb5d1912",
@@ -4018,7 +4020,8 @@
               "x": 7,
               "y": 0
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "e23c6cec-973a-4555-a2c3-f94fd634fbda",
@@ -4505,7 +4508,8 @@
               "x": 0,
               "y": 1
             }
-          }
+          },
+          "children": []
         }
       ]
     },
@@ -4741,10 +4745,6 @@
               "y": 288,
               "depth": 20
             },
-            "Script": {
-              "script": "demo2/bell",
-              "props": {}
-            },
             "Event": {
               "states": [
                 {
@@ -4794,6 +4794,10 @@
                   "appearance": {}
                 }
               ]
+            },
+            "Script": {
+              "script": "demo2/bell",
+              "props": {}
             }
           },
           "children": [
@@ -7530,5 +7534,7 @@
         }
       ]
     }
-  ]
+  ],
+  "fileName": "demo-scripts2.json",
+  "folderPath": null
 }

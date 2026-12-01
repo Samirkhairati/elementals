@@ -4694,7 +4694,8 @@
               "x": 6,
               "y": 1
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "17c39fde-ef97-4ba6-bc7f-74f897ef414e",
@@ -5601,7 +5602,8 @@
               "x": 6,
               "y": 0
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "e9e94309-764c-403d-ade8-a8d69e6d28f0",
@@ -5748,7 +5750,8 @@
               "x": 6,
               "y": 2
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "819ef5bd-bf6f-4375-90b9-6828991ce1fd",
@@ -5795,7 +5798,8 @@
               "x": 7,
               "y": 2
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "c338200b-fe3e-4650-ad0a-5f5702b68f2a",
@@ -5807,7 +5811,8 @@
               "x": 7,
               "y": 0
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "8eeec634-916b-4b14-9ffa-868967c0b901",
@@ -6984,7 +6989,8 @@
               "x": 0,
               "y": 1
             }
-          }
+          },
+          "children": []
         }
       ]
     },
@@ -9685,9 +9691,15 @@
                       },
                       {
                         "id": "c6f58718-40ac-47af-b349-8c85a09bfac4",
-                        "type": "setSelfSwitch",
+                        "type": "setVar",
                         "params": {
-                          "key": "A",
+                          "ref": {
+                            "scope": "node",
+                            "type": "bool",
+                            "name": "A"
+                          },
+                          "op": "set",
+                          "operand": "const",
                           "value": true
                         },
                         "out": {},
@@ -9734,8 +9746,13 @@
                   "name": "Open",
                   "conditions": [
                     {
-                      "kind": "selfSwitch",
-                      "key": "A",
+                      "kind": "var",
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "==",
                       "value": true
                     }
                   ],
@@ -9758,9 +9775,15 @@
                       },
                       {
                         "id": "427c9bd3-0cb7-4dff-bd56-1393b3bc5194",
-                        "type": "setSelfSwitch",
+                        "type": "setVar",
                         "params": {
-                          "key": "A",
+                          "ref": {
+                            "scope": "node",
+                            "type": "bool",
+                            "name": "A"
+                          },
+                          "op": "set",
+                          "operand": "const",
                           "value": false
                         },
                         "out": {},
@@ -11608,7 +11631,10 @@
           "type": "collisionTiles",
           "name": "Tiles"
         }
-      ]
+      ],
+      "visible": false
     }
-  ]
+  ],
+  "fileName": "demo-scripts.json",
+  "folderPath": null
 }

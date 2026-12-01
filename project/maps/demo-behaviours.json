@@ -2,7 +2,7 @@
   "name": "Behaviour Park",
   "width": 34,
   "height": 22,
-  "schemaVersion": 10,
+  "schemaVersion": 12,
   "nodes": [
     {
       "id": "5eb15065-c805-41ae-9a1e-1f2508ad2bc0",
@@ -3754,7 +3754,8 @@
               "x": 6,
               "y": 1
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "cad72d29-933f-4c2e-879a-d8666996c027",
@@ -4041,7 +4042,8 @@
               "x": 6,
               "y": 0
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "5189967c-d50c-42c1-b5d8-44fc6e2f0920",
@@ -4268,7 +4270,8 @@
               "x": 6,
               "y": 2
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "21ae99f9-61f5-4237-9f0b-17a4066518c9",
@@ -4305,7 +4308,8 @@
               "x": 7,
               "y": 2
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "1ff5909c-a013-4dfc-92d8-e2e53455a1b3",
@@ -4317,7 +4321,8 @@
               "x": 7,
               "y": 0
             }
-          }
+          },
+          "children": []
         },
         {
           "id": "50ba0d2e-0040-43a6-91bd-d4ad78d1f6e2",
@@ -4924,7 +4929,8 @@
               "x": 0,
               "y": 1
             }
-          }
+          },
+          "children": []
         }
       ]
     },
@@ -5517,9 +5523,15 @@
                       },
                       {
                         "id": "6d912ca8-a5b3-4741-818c-910fcf81920f",
-                        "type": "setSelfSwitch",
+                        "type": "setVar",
                         "params": {
-                          "key": "A",
+                          "ref": {
+                            "scope": "node",
+                            "type": "bool",
+                            "name": "A"
+                          },
+                          "op": "set",
+                          "operand": "const",
                           "value": true
                         },
                         "out": {},
@@ -5572,9 +5584,15 @@
                       },
                       {
                         "id": "bff78984-22e1-42e6-8163-a28830b76cbf",
-                        "type": "setSelfSwitch",
+                        "type": "setVar",
                         "params": {
-                          "key": "A",
+                          "ref": {
+                            "scope": "node",
+                            "type": "bool",
+                            "name": "A"
+                          },
+                          "op": "set",
+                          "operand": "const",
                           "value": true
                         },
                         "out": {},
@@ -5592,8 +5610,13 @@
                   "name": "Beaten",
                   "conditions": [
                     {
-                      "kind": "selfSwitch",
-                      "key": "A",
+                      "kind": "var",
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "==",
                       "value": true
                     }
                   ],
@@ -5811,9 +5834,15 @@
                       },
                       {
                         "id": "303d7826-ddda-452f-8dd2-d3a68bc54228",
-                        "type": "setSelfSwitch",
+                        "type": "setVar",
                         "params": {
-                          "key": "A",
+                          "ref": {
+                            "scope": "node",
+                            "type": "bool",
+                            "name": "A"
+                          },
+                          "op": "set",
+                          "operand": "const",
                           "value": true
                         },
                         "out": {},
@@ -5866,9 +5895,15 @@
                       },
                       {
                         "id": "bc456c6f-a914-4a5b-ac96-5454e2a8d157",
-                        "type": "setSelfSwitch",
+                        "type": "setVar",
                         "params": {
-                          "key": "A",
+                          "ref": {
+                            "scope": "node",
+                            "type": "bool",
+                            "name": "A"
+                          },
+                          "op": "set",
+                          "operand": "const",
                           "value": true
                         },
                         "out": {},
@@ -5886,8 +5921,13 @@
                   "name": "Beaten",
                   "conditions": [
                     {
-                      "kind": "selfSwitch",
-                      "key": "A",
+                      "kind": "var",
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "==",
                       "value": true
                     }
                   ],
@@ -8284,9 +8324,15 @@
                       },
                       {
                         "id": "170d70f0-5d9f-40ef-ab06-ddc31c6fb681",
-                        "type": "setSelfSwitch",
+                        "type": "setVar",
                         "params": {
-                          "key": "A",
+                          "ref": {
+                            "scope": "node",
+                            "type": "bool",
+                            "name": "A"
+                          },
+                          "op": "set",
+                          "operand": "const",
                           "value": true
                         },
                         "out": {},
@@ -8304,8 +8350,13 @@
                   "name": "At the top",
                   "conditions": [
                     {
-                      "kind": "selfSwitch",
-                      "key": "A",
+                      "kind": "var",
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "A"
+                      },
+                      "op": "==",
                       "value": true
                     }
                   ],
@@ -8371,9 +8422,15 @@
                       },
                       {
                         "id": "ee1fc7ff-48b0-44e1-a961-e2c5c88d514a",
-                        "type": "setSelfSwitch",
+                        "type": "setVar",
                         "params": {
-                          "key": "A",
+                          "ref": {
+                            "scope": "node",
+                            "type": "bool",
+                            "name": "A"
+                          },
+                          "op": "set",
+                          "operand": "const",
                           "value": false
                         },
                         "out": {},
@@ -9549,5 +9606,7 @@
         }
       ]
     }
-  ]
+  ],
+  "fileName": "demo-behaviours.json",
+  "folderPath": null
 }
