@@ -1,5 +1,5 @@
-// The choices of a `pick` setting (shared/gameSettings.ts PickSetting): the project's scenes, or its scripts (only those
-// implementing the setting's hook when it names one), after "None". A value that is not among them any more stays
+// The choices of a `pick` setting (shared/gameSettings.ts PickSetting): the project's scenes, its scripts (only those
+// implementing the setting's hook when it names one) or its look profiles, after "None". A value that is not among them any more stays
 // listed, marked missing, so the field never shows something it does not hold. Pure.
 
 import type { PickSetting } from '../../../shared/gameSettings'
@@ -16,12 +16,16 @@ export interface PickSources {
   scenes: readonly { id: string; name: string }[]
   /** Script ids with their metadata (null = not read yet or broken). */
   scripts: Readonly<Record<string, { meta: ScriptMeta | null }>>
+  /** The look profiles (project/looks.json). */
+  lookProfiles?: readonly { id: string; name: string }[]
 }
 
 export function pickSettingOptions(field: PickSetting, value: string, sources: PickSources): PickOption[] {
   const out: PickOption[] = [{ value: '', label: field.none ?? 'None' }]
   if (field.pick === 'scene') {
     for (const s of [...sources.scenes].sort((a, b) => a.id.localeCompare(b.id))) out.push({ value: s.id, label: s.id === s.name ? s.id : `${s.name} (${s.id})` })
+  } else if (field.pick === 'lookProfile') {
+    for (const p of sources.lookProfiles ?? []) out.push({ value: p.id, label: p.name || p.id })
   } else {
     for (const [id, info] of Object.entries(sources.scripts).sort(([a], [b]) => a.localeCompare(b))) {
       if (!info.meta?.script) continue

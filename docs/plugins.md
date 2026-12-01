@@ -260,7 +260,8 @@ Not there yet: catching, experience and evolution, prize money, creature sprites
 
 `shared/plugins/ambience/`, `game/src/plugins/ambience/`: a small plugin that uses the extension points Creatures does not need.
 
-* settings: Day length (seconds of a whole day), Start at night;
+* settings: Day length (seconds of a whole day), Start at night, Day look / Night look (a look profile, `pick: 'lookProfile'`: every
+  look fades to it as the time turns, at once at the start and after a load; none = the looks are left alone) and Look fade (ms);
 * collection: Moods (`ambience.moods`: when, what it says, a colour), read by the day cycle as a resource;
 * scripts: `ambience:daycycle` (run as the autoload `ambience.daycycle`: switches day and night every half day, toasts the next
   mood; methods `untilChange()`, `skip()`) and `ambience:lantern` (a node script: pulses at night; props period and low);
@@ -268,8 +269,6 @@ Not there yet: catching, experience and evolution, prize money, creature sprites
 * controller: **Skittish** (runs a few tiles away from the player, then rests; props range, distance, rest);
 * node type: **Fireflies** (a swarm drifting in its box above the map; count, colour, speed, only at night);
 * game: `ctx.provide('time', ...)` for other plugins, `scriptApi` `{ isNight, setNight, dayLength }`, night saved with the game.
-
-There is no night tint of the map yet (a Look profile per time of day would be the way).
 
 The **Plugin Grove** demo (`demo-plugins`, `npm run demo:plugins`, the Pokécentre pad at (0, 8)) has a station per piece of both
 plugins; `docs/node-reference.md` (`npm run docs:nodes`) lists what every installed plugin adds.

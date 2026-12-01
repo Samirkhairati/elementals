@@ -24,6 +24,25 @@ export const ambienceManifest = definePlugin({
   settings: [
     { key: 'dayLength', kind: 'number', label: 'Day length', info: 'Seconds of a whole day: half of it is day, half night. The Day cycle autoload switches between them.', default: 40, min: 4, max: 3600, step: 1, unit: 's' },
     { key: 'startAtNight', kind: 'toggle', label: 'Start at night', info: 'The game starts in the night half of the day.', default: false },
+    {
+      key: 'dayLook',
+      kind: 'pick',
+      pick: 'lookProfile',
+      label: 'Day look',
+      none: 'Leave the looks alone',
+      info: 'The colour profile (Look panel, project/looks.json) every look fades to when day breaks. None = day and night do not change the looks.',
+      default: '',
+    },
+    {
+      key: 'nightLook',
+      kind: 'pick',
+      pick: 'lookProfile',
+      label: 'Night look',
+      none: 'Leave the looks alone',
+      info: 'The colour profile every look fades to when night falls (and at the start, when the game starts at night).',
+      default: '',
+    },
+    { key: 'lookFade', kind: 'number', label: 'Look fade', info: 'How long the looks take to fade from day to night and back.', default: 3000, min: 0, max: 60000, step: 100, unit: 'ms' },
   ],
 
   collections: [

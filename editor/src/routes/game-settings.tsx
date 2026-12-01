@@ -3,6 +3,7 @@ import { EdButton, Field, NumberField, Section, Toggle } from '@/components/edit
 import { Select } from '@/components/editor/ui/fields'
 import { useSceneLibrary } from '@/lib/sceneLibrary'
 import { pickSettingOptions } from '@/lib/pickSettingOptions'
+import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { useScriptProject } from '@/scripts/scriptProject'
 import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
 
@@ -90,10 +91,11 @@ export function SettingRow({ field, value, onChange }: { field: SettingField; va
   )
 }
 
-/** A scene or a script of the project (scripts with the field's hook only), or None. */
+/** A scene, a script (with the field's hook only) or a look profile of the project, or None. */
 function PickSettingSelect({ id, field, value, onChange }: { id: string; field: PickSetting; value: string; onChange: (value: string) => void }) {
   const scenes = useSceneLibrary()
   const scripts = useScriptProject()
-  const options = pickSettingOptions(field, value, { scenes: scenes.entries, scripts: scripts.info })
+  const looks = useLookLibrary()
+  const options = pickSettingOptions(field, value, { scenes: scenes.entries, scripts: scripts.info, lookProfiles: looks.file.profiles })
   return <Select id={id} aria-label={field.label} value={value} options={options} onChange={onChange} />
 }

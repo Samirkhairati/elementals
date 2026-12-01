@@ -103,6 +103,23 @@ describe("day and night", () => {
     expect(rig.world.getComponent(sign, EventComponent)!.activeState).toBe(0);
   });
 
+  it("Day look / Night look fade every look to their colour profile as the time turns; none leaves the looks alone", async () => {
+    const { lookState } = await import("@/look/lookState");
+    lookState.reset("sunset");
+    rig = makeScriptRig({ plugins: ambience({ startAtNight: true, nightLook: "night", dayLook: "day", lookFade: 500 }) });
+    await rig.frames(1);
+    expect(lookState.profile).toBe("night"); // at once at the start
+    time().setNight(false);
+    expect(lookState.profile).toBe("day");
+    expect(lookState.transitioning).toBe(true);
+    rig.dispose();
+    lookState.reset("sunset");
+    rig = makeScriptRig({ plugins: ambience({}) });
+    await rig.frames(1);
+    time().setNight(true);
+    expect(lookState.profile).toBe("sunset");
+  });
+
   it("keeps day or night in a saved game", () => {
     rig = makeScriptRig({ plugins: ambience() });
     time().setNight(true);
