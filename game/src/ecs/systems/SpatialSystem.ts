@@ -30,11 +30,10 @@ export interface Box {
 }
 
 /**
- * A character is an entity that walks (it has grid movement: the player, NPCs, anything with a Movement node). A
- * character's body is a whole tile, as in the GBA games: it stops exactly a tile away from another character, and from
- * the box of any other solid body (an NPC that stands still, a sign, a chest), on every side, and never overlaps them.
- * Only the map's own walls (collision tiles and shapes) and polygon bodies stop it by its feet, so it can walk behind
- * what is drawn in perspective (the top of a tree, a roof).
+ * A character is an entity that walks (it has grid movement: the player, NPCs, anything with a Movement node). It collides
+ * by its own body, as in Godot: the box of its StaticBody's CollisionShape (its Collider), against the map's walls, other
+ * characters and the box of any other solid body (an NPC that stands still, a sign, a chest). A character without a box
+ * (none, or a polygon) is a whole tile against bodies and a small feet box against walls.
  */
 export function isCharacter(world: World, entity: Entity | undefined): boolean {
   return entity !== undefined && world.hasComponent(entity, GridMovementComponent);
@@ -47,19 +46,40 @@ export function colliderBox(transform: Pick<TransformComponent, "x" | "y">, coll
   return { left: cx - collider.width / 2, right: cx + collider.width / 2, top: by - collider.height, bottom: by };
 }
 
-/** A character's body against other characters: its Collider box, at least a tile each way, bottom-centred on (x, y). */
-export function characterBox(collider: Pick<ColliderComponent, "width" | "height" | "offsetX" | "offsetY"> | undefined, x: number, y: number): Box {
+/** Whether a Collider is a box with a size (what a character's body is; a polygon or an empty box is not). */
+export const hasBodyBox = (collider: Pick<ColliderComponent, "shape" | "width" | "height"> | undefined): boolean =>
+  !!collider && collider.shape !== "polygon" && collider.width > 0 && collider.height > 0;
+
+/** A character's body against other bodies, bottom-centred on (x, y): its Collider box; without one, a whole tile. */
+export function characterBox(collider: Pick<ColliderComponent, "shape" | "width" | "height" | "offsetX" | "offsetY"> | undefined, x: number, y: number): Box {
+  if (collider && hasBodyBox(collider)) return colliderBox({ x, y }, collider);
   const tile = GAME_CONSTANTS.TILE_SIZE;
-  const w = Math.max(tile, collider?.width ?? 0);
-  const h = Math.max(tile, collider?.height ?? 0);
-  const cx = x + (collider && collider.width >= tile ? collider.offsetX : 0);
-  const by = y + (collider && collider.height >= tile ? collider.offsetY : 0);
-  return { left: cx - w / 2, right: cx + w / 2, top: by - h, bottom: by };
+  return { left: x - tile / 2, right: x + tile / 2, top: y - tile, bottom: y };
 }
 
-/** The feet box a mover is tested with against the map and solid bodies (`canMoveTo`'s corners): half width 8, 4 high. */
+/** The feet box a mover without a body box is tested with against walls (`canMoveTo`'s corners): half width 8, 4 high. */
 export const FEET_HALF_WIDTH = 8;
 export const FEET_HEIGHT = 4;
+
+/** The box a mover is tested with against walls: half its width, its height and where it sits from the anchor. */
+export interface MoverBox {
+  halfW: number;
+  height: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+/** A mover's box against walls: its Collider box, else the feet box. */
+export function moverBox(collider: Pick<ColliderComponent, "shape" | "width" | "height" | "offsetX" | "offsetY"> | undefined): MoverBox {
+  if (collider && hasBodyBox(collider)) return { halfW: collider.width / 2, height: collider.height, offsetX: collider.offsetX, offsetY: collider.offsetY };
+  return { halfW: FEET_HALF_WIDTH, height: FEET_HEIGHT, offsetX: 0, offsetY: 0 };
+}
+
+/** Points along 0..length at most `step` apart, both ends included (a box wider than a tile is tested along its edges). */
+function spread(from: number, length: number, step = 16): number[] {
+  const n = Math.max(1, Math.ceil(length / step));
+  return Array.from({ length: n + 1 }, (_, i) => from + (length * i) / n);
+}
 
 const overlaps = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 /** How far apart two boxes' middles are (to let a character that already overlaps another walk away from it). */
@@ -170,12 +190,30 @@ export class SpatialSystem extends System {
     ignoreEntityId?: Entity,
     worldOverride?: World
   ): boolean {
+    // The box's corners and the middle of its bottom, and points along its edges when it is bigger than half a tile.
+    if (!this.isWalkable(targetX, targetY, ignoreEntityId, worldOverride)) return false;
+    for (const y of spread(targetY - feetH, feetH)) {
+      const edge = y === targetY || y === targetY - feetH;
+      for (const x of edge ? spread(targetX - halfW, halfW * 2) : [targetX - halfW, targetX + halfW]) {
+        if (!this.isWalkable(x, y, ignoreEntityId, worldOverride)) return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * `canMove` for `mover` by its own box (moverBox: its StaticBody's box, else the feet box): walls and bodies are tested
+   * where its box is, other characters with its body.
+   */
+  public canMoveBody(mover: Entity, fromX: number, fromY: number, toX: number, toY: number, worldOverride?: World): boolean {
+    const world = worldOverride ?? this.currentWorld;
+    const box = moverBox(world?.getComponent(mover, ColliderComponent));
+    const ox = box.offsetX;
+    const oy = box.offsetY;
     return (
-      this.isWalkable(targetX, targetY, ignoreEntityId, worldOverride) &&
-      this.isWalkable(targetX - halfW, targetY, ignoreEntityId, worldOverride) &&
-      this.isWalkable(targetX + halfW, targetY, ignoreEntityId, worldOverride) &&
-      this.isWalkable(targetX - halfW, targetY - feetH, ignoreEntityId, worldOverride) &&
-      this.isWalkable(targetX + halfW, targetY - feetH, ignoreEntityId, worldOverride)
+      this.canMoveTo(toX + ox, toY + oy, box.halfW, box.height, mover, worldOverride) &&
+      !this.stepBlocked(fromX + ox, fromY + oy, toX + ox, toY + oy, mover, worldOverride, box.halfW, box.height) &&
+      !this.characterBlocks(mover, toX, toY, worldOverride, fromX, fromY)
     );
   }
 
@@ -223,8 +261,8 @@ export class SpatialSystem extends System {
   }
 
   /**
-   * Does another solid character stop the character `mover` going to (toX, toY)? Bodies are whole tiles (see
-   * `isCharacter`), so it stops exactly a tile away on every side. A character already overlapping another (placed on
+   * Does another solid character stop the character `mover` going to (toX, toY)? Bodies are their Collider boxes (see
+   * `isCharacter`), so it stops right against the other's box. A character already overlapping another (placed on
    * it) may still walk away from it. Not a character, or no world: never.
    */
   public characterBlocks(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number, objects = true): boolean {

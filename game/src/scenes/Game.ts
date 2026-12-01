@@ -701,8 +701,8 @@ export class Game extends Scene {
 
   /**
    * The collider view (debug mode, F2 or `__game.debug.colliders`): the map's walls (collision tiles and shapes) red, its
-   * edge grey, bodies orange and filled (the player's too; a non-solid one dashed), the character box of walking characters
-   * (what stops other characters) dashed pink, their feet box yellow, Areas blue. Drawn in
+   * edge grey, bodies orange and filled (the player's too; a non-solid one dashed; what a walking character collides by), for
+   * a walking character without a body box its tile dashed pink and its feet box yellow, Areas blue. Drawn in
    * map pixels above the map, every frame (movers, tweens, platforms); nothing is made or drawn while it is off.
    */
   private drawColliders() {

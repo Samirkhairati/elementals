@@ -7,12 +7,12 @@ import type { World } from "@/ecs/World";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
-import { characterBox, colliderBox, FEET_HALF_WIDTH, FEET_HEIGHT, isCharacter, worldShape, type Box } from "@/ecs/systems/SpatialSystem";
+import { characterBox, colliderBox, FEET_HALF_WIDTH, FEET_HEIGHT, hasBodyBox, isCharacter, worldShape, type Box } from "@/ecs/systems/SpatialSystem";
 
 /**
  * What a piece is: the map's walls (collision tiles and shapes), its edge, an entity's body (its Collider / StaticBody,
- * the player's included), the box a walking character takes up against other characters (at least a tile), the feet box
- * a walking character is tested with against walls, an Area (where events trigger).
+ * the player's included: what a walking character collides by), for a walking character without a body box the tile it
+ * takes up against bodies and the feet box it is tested with against walls, an Area (where events trigger).
  */
 export type ColliderKind = "wall" | "edge" | "body" | "character" | "feet" | "area";
 
@@ -74,14 +74,11 @@ export function mapColliderView(map: MapCollision): ColliderView {
   return { rects, lines };
 }
 
-const sameBox = (a: Box, b: Box) => a.left === b.left && a.right === b.right && a.top === b.top && b.bottom === a.bottom;
-
 /**
  * Every entity's body, character box, feet box and Areas where they are now (call it each frame: movers, tweens and
  * platforms move). A body is the entity's own Collider box or polygon (the player's comes from its scene's StaticBody,
- * or the built-in player's 16 x 8); what blocks a mover that is not a character. A walking character (the player, NPCs)
- * also has its character box (what stops other characters: the Collider box grown to at least a tile, drawn when it
- * differs) and its feet box (what the map's walls and solid bodies stop). An Area is its box, or its painted tiles and
+ * or the built-in player's 16 x 8): what blocks others, and what a walking character (the player, NPCs) collides by. A
+ * walking character without a body box has its character box (a tile, against bodies) and its feet box (against walls). An Area is its box, or its painted tiles and
  * shapes when it lists Area nodes.
  */
 export function entityColliderView(world: World, tileSize = 32): ColliderView {
@@ -97,9 +94,9 @@ export function entityColliderView(world: World, tileSize = 32): ColliderView {
     } else if (collider) {
       rects.push(rectOf("body", colliderBox(t, collider), collider.isSolid));
     }
-    if (!character) continue;
-    const body = characterBox(collider, t.x, t.y);
-    if (!collider || collider.shape === "polygon" || !sameBox(body, colliderBox(t, collider))) rects.push(rectOf("character", body, collider?.isSolid ?? true));
+    // A character with a body box collides by it (drawn above); one without has a tile against bodies and feet against walls.
+    if (!character || hasBodyBox(collider)) continue;
+    rects.push(rectOf("character", characterBox(collider, t.x, t.y), collider?.isSolid ?? true));
     rects.push(rectOf("feet", { left: t.x - FEET_HALF_WIDTH, right: t.x + FEET_HALF_WIDTH, top: t.y - FEET_HEIGHT, bottom: t.y }));
   }
   for (const [, area, t] of world.view(AreaComponent, TransformComponent)) {

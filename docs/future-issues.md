@@ -46,7 +46,7 @@ Things that work today but will need attention later. Add an entry whenever you 
 
 ## A mover's own polygon collider
 
-- **What:** a polygon collider blocks other movers, but the entity's own movement still uses the fixed 16 × 4 feet box, and so does the player.
+- **What:** a polygon collider blocks other movers, but an entity with one still moves by the fixed 16 × 4 feet box (a box collider moves by its box).
 - **Idea:** sweep the mover's own collider (box or polygon) against shapes, if non-box movers ever matter.
 
 ## Warps: the debug handle and a walkable check

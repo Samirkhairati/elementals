@@ -66,16 +66,17 @@ shaped component node or, in the Properties panel, Movement, Sight or an Event; 
   (`shape: 'polygon'`, `points` relative to the anchor, `closed`: a solid area, or an open line that cannot be crossed); the box fields
   then hold its bounding box. Inspector › Collider › Shape: Polygon, edited on the map (same editor as collision shape layers, docs/maps.md).
   `normalizeProps` keeps the polygon only with enough finite points. In the game a solid polygon collider blocks other movers like a
-  collision shape (`SpatialSystem.canMove` / `stepBlocked`); an entity's own movement still uses its 16 × 4 feet box.
-* **Characters keep a tile apart** (as in the GBA games): between two *characters* (entities that walk: grid movement, so
-  the player and every entity with a Movement node) the bodies are whole tiles (the Collider box, at least 32 × 32,
-  `SpatialSystem.characterBlocks`), so one stops exactly a tile away from the other on every side, in tile and continuous
-  movement, and they never overlap. A character mid-step holds the tile it steps from and the one it steps to. The box of
-  any other solid body (an NPC without a Movement node, a sign, a chest: its own Collider box) stops a character's whole
-  tile the same way, so nothing is walked into from the front or the sides. Only the map's walls (collision tiles and
-  shapes) and polygon colliders stop a character by its feet, so it can walk behind what is drawn in perspective.
-  Continuous movement goes up to what is in the way (no frame's step short of it), and a body in the way is bumped on its
-  own tile (On Bump fires even off-axis).
+  collision shape (`SpatialSystem.canMove` / `stepBlocked`); an entity with a polygon collider moves by the 16 × 4 feet box.
+* **Characters collide by their bodies** (as in Godot): a *character* (an entity that walks: grid movement, so the player
+  and every entity with a Movement node) is its StaticBody's box (its Collider: the player's from the player scene, 16 × 8
+  at the feet in the shipped one) against the map's walls (`SpatialSystem.canMoveBody`, `moverBox`: corners and points
+  along the edges), against other characters and against the box of any other solid body (an NPC without a Movement node,
+  a sign, a chest; `characterBlocks`), in tile and continuous movement, and it never overlaps them: it stops with its box
+  right against theirs (a 16 × 8 player walks up to 8 px below a one-tile sign, and up to its top edge from above). A
+  character mid-step holds the box at the tile it steps from and the one it steps to. A character without a box (none,
+  or a polygon) is a whole tile against bodies and its 16 × 4 feet box against walls. Continuous movement goes up to what
+  is in the way (no frame's step short of it), and a body in the way is bumped on its own tile (On Bump fires even
+  off-axis).
 * **Footprints** (`game/src/events/footprint.ts`: the tiles a box blocks for bumps and triggers for Areas): a box must
   reach more than a quarter tile into a tile for it to count, so a box drawn off the grid (a door to the pixel) does not
   bump or trigger from the tile beside it; a box smaller than that covers the tile of its middle.

@@ -381,9 +381,9 @@ describe('MovementSystem polyline walls', () => {
   });
 });
 
-describe('characters keep exactly one tile apart (GBA style)', () => {
-  // The player as spawned (a 16x8 feet collider, grid + free movement) and an NPC with a one-tile StaticBody; `walks`
-  // false = it has no Movement node (an NPC standing still, a sign): its body stops the player's whole body all the same.
+describe('characters collide by their bodies (their StaticBody boxes)', () => {
+  // The player as spawned (a 16x8 StaticBody at its feet, grid + free movement) and an NPC with a one-tile StaticBody;
+  // `walks` false = it has no Movement node (an NPC standing still, a sign): its box stops the player's box all the same.
   function scene(walks = true) {
     const { world, spatial } = makeSystems();
     const npc = addGridEntity(world, 10, 10);
@@ -397,16 +397,17 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
     world.addComponent(player, new ColliderComponent({ width: 16, height: 8 }));
     return { world, spatial, npc, player, t, grid, free };
   }
+  // `gap`: anchors apart when the boxes touch (16x8 against 32x32): 8 below (its top on the NPC's feet), 32 above, 24 beside.
   const SIDES = [
-    { name: 'from the front (below)', start: [0, 3], v: [0, -1], dir: Direction.UP },
-    { name: 'from behind (above)', start: [0, -3], v: [0, 1], dir: Direction.DOWN },
-    { name: 'from the left', start: [-3, 0], v: [1, 0], dir: Direction.RIGHT },
-    { name: 'from the right', start: [3, 0], v: [-1, 0], dir: Direction.LEFT },
+    { name: 'from the front (below)', start: [0, 3], v: [0, -1], dir: Direction.UP, gap: 8 },
+    { name: 'from behind (above)', start: [0, -3], v: [0, 1], dir: Direction.DOWN, gap: 32 },
+    { name: 'from the left', start: [-3, 0], v: [1, 0], dir: Direction.RIGHT, gap: 24 },
+    { name: 'from the right', start: [3, 0], v: [-1, 0], dir: Direction.LEFT, gap: 24 },
   ] as const;
 
   for (const [walks, what] of [[true, 'an NPC that walks'], [false, 'a body that does not walk']] as const) {
     for (const side of SIDES) {
-      it(`continuous movement stops a tile away from ${what} ${side.name}, and bumps its tile`, () => {
+      it(`continuous movement stops with its box against ${what} ${side.name}, and bumps its tile`, () => {
         const { world, t, free } = scene(walks);
         settingsStore.tileBasedMovement = false;
         t.x = px(10 + side.start[0]);
@@ -415,9 +416,9 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
         free.vy = side.v[1];
         free.direction = side.dir;
         for (let i = 0; i < 200; i++) world.update(16);
-        // Exactly one tile between the anchors on the axis it walked, never overlapping.
-        expect(Math.abs(t.x - px(10)) + Math.abs(t.y - py(10))).toBeCloseTo(TS, 0);
-        expect(Math.abs(t.x - px(10)) >= TS - 0.01 || Math.abs(t.y - py(10)) >= TS - 0.01).toBe(true);
+        // Its box right against the other's box on the axis it walked, never overlapping it.
+        expect(Math.abs(t.x - px(10)) + Math.abs(t.y - py(10))).toBeCloseTo(side.gap, 0);
+        expect(Math.abs(t.x - px(10)) >= side.gap - 0.01 || Math.abs(t.y - py(10)) >= side.gap - 0.01).toBe(true);
         expect(free.bumped).toEqual({ col: 10, row: 10 });
       });
 
@@ -458,12 +459,24 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
     const { world, t, free } = scene(false);
     settingsStore.tileBasedMovement = false;
     t.x = px(13);
+    t.y = py(10) - 10;
+    free.vx = -1;
+    free.direction = Direction.LEFT;
+    for (let i = 0; i < 200; i++) world.update(16);
+    expect(t.x).toBeCloseTo(px(10) + 24, 0);
+    expect(t.y).toBe(py(10) - 10);
+  });
+
+  it('a body passes a body its box does not touch, however close the anchors are', () => {
+    const { world, t, free } = scene(false);
+    settingsStore.tileBasedMovement = false;
+    // Its 8 px tall box walks along just below the NPC's 32 px box: nothing in the way.
+    t.x = px(13);
     t.y = py(10) + 10;
     free.vx = -1;
     free.direction = Direction.LEFT;
     for (let i = 0; i < 200; i++) world.update(16);
-    expect(t.x).toBeCloseTo(px(11), 0);
-    expect(t.y).toBe(py(10) + 10);
+    expect(t.x).toBeLessThan(px(8));
   });
 
   it('a character off to one side still stops the player and is the one bumped', () => {
@@ -474,7 +487,7 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
     free.vy = -1;
     free.direction = Direction.UP;
     for (let i = 0; i < 200; i++) world.update(16);
-    expect(t.y).toBeCloseTo(py(11), 0);
+    expect(t.y).toBeCloseTo(py(10) + 8, 0);
     expect(free.bumped).toEqual({ col: 10, row: 10 });
   });
 
@@ -495,11 +508,12 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
     expect(grid.isMoving).toBe(false);
   });
 
-  for (const [name, start, v, dir, axis] of [
-    ['walking away to the right', [-2, 0], [1, 0], Direction.RIGHT, 'x'],
-    ['walking up, away from the player below it', [0, 2], [0, -1], Direction.UP, 'y'],
+  // `touch`: anchors apart with the boxes touching (24 beside, 8 below).
+  for (const [name, start, v, dir, axis, touch] of [
+    ['walking away to the right', [-1, 0], [1, 0], Direction.RIGHT, 'x', 24],
+    ['walking up, away from the player below it', [0, 1], [0, -1], Direction.UP, 'y', 8],
   ] as const) {
-    it(`walking freely right behind an NPC ${name}: the player keeps up smoothly, a tile behind its body`, () => {
+    it(`walking freely right behind an NPC ${name}: the player keeps up smoothly, right behind its body`, () => {
       const { world, npc, t, free } = scene();
       settingsStore.tileBasedMovement = false;
       npc.grid.speed = 64; // slower than the player
@@ -518,11 +532,11 @@ describe('characters keep exactly one tile apart (GBA style)', () => {
         npc.grid.holdDuration = 1000;
         world.update(16);
         const gap = Math.abs(npcAt() - at());
-        expect(gap).toBeGreaterThanOrEqual(TS - 0.01); // never into its body
+        expect(gap).toBeGreaterThanOrEqual(touch - 0.01); // never into its body
         if (i > 60) {
           still = Math.abs(at() - last) < 0.01 ? still + 1 : 0;
           longestStill = Math.max(longestStill, still);
-          expect(gap).toBeLessThan(TS + 2); // right behind it, not a tile further back
+          expect(gap).toBeLessThan(touch + 2); // right behind it, not a tile further back
         }
         last = at();
       }

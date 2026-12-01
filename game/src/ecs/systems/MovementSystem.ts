@@ -228,14 +228,14 @@ export class MovementSystem extends System {
     // Sliding collision, one axis at a time: a blocked axis goes as far as it can (up to the wall or the other
     // character), so it stops right against what is in the way, not up to a frame's step short of it.
     if (normX !== 0) {
-      const x = this.furthest(transform.x, targetX, (to) => this.spatialSystem.canMove(transform.x, transform.y, to, transform.y, 8, 4, entity, world));
+      const x = this.furthest(transform.x, targetX, (to) => this.spatialSystem.canMoveBody(entity, transform.x, transform.y, to, transform.y, world));
       if (x !== transform.x) {
         transform.x = x;
         moved = true;
       }
     }
     if (normY !== 0) {
-      const y = this.furthest(transform.y, targetY, (to) => this.spatialSystem.canMove(transform.x, transform.y, transform.x, to, 8, 4, entity, world));
+      const y = this.furthest(transform.y, targetY, (to) => this.spatialSystem.canMoveBody(entity, transform.x, transform.y, transform.x, to, world));
       if (y !== transform.y) {
         transform.y = y;
         moved = true;
@@ -243,8 +243,8 @@ export class MovementSystem extends System {
     }
 
     // Corner assist: walking straight into a body or wall while a few pixels off the lane beside it, slide into the lane
-    // (the tile-aligned row or column) when the way on is free there. Characters are whole tiles against bodies, so a
-    // one-tile gap between two of them only lets a mover through exactly on the grid line.
+    // (the tile-aligned row or column) when the way on is free there: a gap just as wide as the body only lets a mover
+    // through exactly on the grid line.
     if (!moved && (normX === 0) !== (normY === 0)) {
       moved = this.assistIntoLane(entity, transform, normX, normY, dist, world);
     }
@@ -253,8 +253,8 @@ export class MovementSystem extends System {
       this.syncPlayerGameState(transform.x, transform.y, free.direction);
     }
     if (!moved) {
-      // What it walks against: a character in the way (bodies are whole tiles: it is a tile ahead) is bumped on its own
-      // tile; anything else just past its feet (8 px wide, 4 px tall) in the way it faces.
+      // What it walks against: a character or a solid body in the way is bumped on its own tile; anything else (a wall)
+      // just past its feet in the way it faces.
       const { dx, dy } = MOVE_OFFSETS[free.direction];
       const other = this.spatialSystem.characterBlocker(entity, transform.x + dx, transform.y + dy, world, transform.x, transform.y);
       const at = other !== undefined ? world.getComponent(other, TransformComponent) : undefined;
@@ -280,11 +280,11 @@ export class MovementSystem extends System {
     const fromX = alongX ? transform.x : lane;
     const fromY = alongX ? lane : transform.y;
     // The way on must be free in the lane, and the slide into it too.
-    if (!this.spatialSystem.canMove(fromX, fromY, laneX, laneY, 8, 4, entity, world)) return false;
+    if (!this.spatialSystem.canMoveBody(entity, fromX, fromY, laneX, laneY, world)) return false;
     const step = Math.sign(off) * Math.min(Math.abs(off), dist);
     const toX = alongX ? transform.x : transform.x + step;
     const toY = alongX ? transform.y + step : transform.y;
-    if (!this.spatialSystem.canMove(transform.x, transform.y, toX, toY, 8, 4, entity, world)) return false;
+    if (!this.spatialSystem.canMoveBody(entity, transform.x, transform.y, toX, toY, world)) return false;
     transform.x = toX;
     transform.y = toY;
     return true;

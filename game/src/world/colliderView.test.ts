@@ -64,19 +64,15 @@ describe("entityColliderView", () => {
     expect(spatial.isWalkable(sign.left + sign.width + 1, sign.top + sign.height, undefined, world)).toBe(true);
   });
 
-  it("a walking character has its own body, its character box (at least a tile: what stops other characters) and its feet box", () => {
+  it("a walking character collides by its own body; one without a body box has a tile against bodies and feet against walls", () => {
     const world = new World();
     add(world, 48, 64, { collider: { width: 16, height: 16 }, walks: true });
     add(world, 112, 64, { collider: { width: 32, height: 32 }, walks: true });
     add(world, 176, 64, { walks: true });
     expect(entityColliderView(world).rects).toEqual([
       { kind: "body", left: 40, top: 48, width: 16, height: 16, solid: true },
-      { kind: "character", left: 32, top: 32, width: 32, height: 32, solid: true },
-      { kind: "feet", left: 40, top: 60, width: 16, height: 4, solid: true },
-      // a tile-sized body is its own character box: drawn once
       { kind: "body", left: 96, top: 32, width: 32, height: 32, solid: true },
-      { kind: "feet", left: 104, top: 60, width: 16, height: 4, solid: true },
-      // a character with no Collider still stops other characters with a tile
+      // a character with no Collider stops other characters with a tile, and walls with its feet
       { kind: "character", left: 160, top: 32, width: 32, height: 32, solid: true },
       { kind: "feet", left: 168, top: 60, width: 16, height: 4, solid: true },
     ]);
@@ -93,8 +89,6 @@ describe("entityColliderView", () => {
     const boxes = () => entityColliderView(world).rects.filter((r) => r.kind !== "area");
     expect(boxes()).toEqual([
       { kind: "body", left: 104, top: 152, width: 16, height: 8, solid: true },
-      { kind: "character", left: 96, top: 128, width: 32, height: 32, solid: true },
-      { kind: "feet", left: 104, top: 156, width: 16, height: 4, solid: true },
     ]);
     // walking freely, a few pixels off the grid: the boxes are where the player is now
     t.x += 5;
