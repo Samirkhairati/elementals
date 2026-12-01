@@ -36,7 +36,7 @@ const OLD_KINDS: typeof CONDITION_KINDS = [
 
 /** The quick picks of the Add menu that are a ready-made Variable condition (the Self switch preset). */
 const PRESETS: { id: string; label: string; description: string; make: () => Condition; after: ConditionKind }[] = [
-  { id: 'selfSwitch', label: 'Self switch', description: 'This node\'s own on/off A (a bool variable of the node)', make: () => ({ kind: 'var', ref: selfSwitchRef('A'), op: '==', value: true }), after: 'var' },
+  { id: 'selfSwitch', label: 'Self switch', description: 'One of this node\'s own on/off variables: pick one or type a new name', make: () => ({ kind: 'var', ref: selfSwitchRef(''), op: '==', value: true }), after: 'var' },
 ]
 
 /** Every condition kind that can be added: the engine's, then those of the plugins that are on (all installed ones when `enabled` is not known). */

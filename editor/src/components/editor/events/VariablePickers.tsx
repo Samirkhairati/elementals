@@ -8,7 +8,6 @@ import { DraftNumber, DraftText } from './primitives'
 import { PickerField, StagePicker, StageValuePicker, SwitchPicker, VariablePicker, type PickerItem } from './pickers'
 import { useEventEnv } from './eventEnv'
 import {
-  SELF_SWITCH_NAMES,
   VAR_SCOPES,
   VAR_SCOPE_LABELS,
   VAR_TYPE_LABELS,
@@ -35,41 +34,42 @@ function declaredFor(ref: VarRef, env: ReturnType<typeof useEventEnv>): VarDecl[
   return []
 }
 
-/** The name of a node or map variable: the declared ones of the type (self switch names for a bool), or a new name. */
+/** The name of a node or map variable: the declared ones of the type, or a new name (declared on the node when it is a node's). */
 function LocalNamePicker({ value, onChange, id }: { value: VarRef; onChange: (name: string) => void; id?: string }) {
   const env = useEventEnv()
   const declared = declaredFor(value, env)
   const items = useMemo<PickerItem[]>(() => {
-    const own = declared.filter((d) => d.type === value.type).map((d) => ({ id: d.name, label: d.name, sub: `starts ${String(d.initial)}`, group: 'declared' }))
-    const presets =
-      value.type === 'bool' && value.scope === 'node'
-        ? SELF_SWITCH_NAMES.filter((n) => !own.some((o) => o.id === n)).map((n) => ({ id: n, label: n, sub: 'self switch', group: 'presets' }))
-        : []
-    return [...own, ...presets]
-  }, [declared, value.type, value.scope])
+    return declared.filter((d) => d.type === value.type).map((d) => ({ id: d.name, label: d.name, sub: `starts ${String(d.initial)}`, group: 'declared' }))
+  }, [declared, value.type])
+  // A new name of a node's variable is declared on that node (on demand), so its Variables card lists it.
+  const pickName = (name: string) => {
+    onChange(name)
+    const nodeId = value.node || env.entityId
+    if (value.scope === 'node' && nodeId && !declared.some((d) => d.name === name)) env.declareNodeVar?.(nodeId, { name, type: value.type, initial: defaultVarValue(value.type) })
+  }
   return (
     <PickerField
       id={id}
       label="Choose a variable"
       items={items}
-      groups={[{ id: 'declared', label: 'Declared' }, { id: 'presets', label: 'Self switches' }]}
+      groups={[{ id: 'declared', label: 'Declared' }]}
       value={value.name}
       onSelect={onChange}
       placeholder="Name…"
-      emptyText="None declared yet. Type a name below."
+      emptyText={value.scope === 'node' && value.type === 'bool' ? 'No self switches yet. Type a name to make one.' : 'None declared yet. Type a name below.'}
       display={value.name || undefined}
       footer={({ query, close }) =>
         query.trim() && !items.some((i) => i.id === query.trim()) ? (
           <button
             type="button"
             onClick={() => {
-              onChange(query.trim())
+              pickName(query.trim())
               close()
             }}
             className="flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-xs text-primary hover:bg-accent"
           >
             <Plus className="h-3 w-3" aria-hidden />
-            Use “{query.trim()}”
+            {value.scope === 'node' ? `New “${query.trim()}”` : `Use “${query.trim()}”`}
           </button>
         ) : null
       }

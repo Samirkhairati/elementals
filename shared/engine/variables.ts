@@ -54,8 +54,6 @@ export function typesOfScope(scope: VarScope): readonly VarType[] {
   return scope === 'game' ? ['bool', 'number', 'text', 'stage'] : ['bool', 'number', 'text', 'node', 'position', 'list'];
 }
 
-/** The classic self switch names: the quick picks of the Self switch preset. */
-export const SELF_SWITCH_NAMES = ['A', 'B', 'C', 'D'] as const;
 
 /** The value a variable of `type` has before anything sets it. */
 export function defaultVarValue(type: VarType): VarValue {

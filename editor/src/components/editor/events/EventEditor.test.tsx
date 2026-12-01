@@ -212,7 +212,7 @@ describe('EventEditor: state header', () => {
     expect(screen.getByText(/this state is always eligible/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Add condition' }))
     fireEvent.click(screen.getByRole('menuitem', { name: /^Self switch/ }))
-    expect(last()[0].conditions).toEqual([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true }])
+    expect(last()[0].conditions).toEqual([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: '' }, op: '==', value: true }])
     fireEvent.click(screen.getByRole('button', { name: 'About Conditions' }))
     expect(screen.getByRole('tooltip')).toHaveTextContent(/If a later state also qualifies, the later state wins/)
   })

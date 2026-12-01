@@ -6,7 +6,7 @@ import { Plus, Trash2, Variable } from 'lucide-react'
 import { Card, EdButton, IconButton, InfoTip, NumberField, TextField } from '../../ui/controls'
 import { Select } from '../../ui/fields'
 import { ListValueInput, PositionValueInput } from '../../events/VariablePickers'
-import { SELF_SWITCH_NAMES, VAR_TYPE_LABELS, coerceVarValue, defaultVarValue, typesOfScope, type VarDecl, type VarType, type VarValue } from '../../../../../../shared/engine/variables'
+import { VAR_TYPE_LABELS, coerceVarValue, defaultVarValue, typesOfScope, type VarDecl, type VarType, type VarValue } from '../../../../../../shared/engine/variables'
 
 /** A name not used yet: `base`, else base2, base3... */
 function freeName(base: string, taken: readonly string[]): string {
@@ -59,7 +59,6 @@ export function VariablesCard({ vars, onChange, scope, entities, disabled, openK
   const write = (next: VarDecl[]) => onChange(next.length > 0 ? next : undefined)
   const patch = (i: number, p: Partial<VarDecl>) => write(list.map((d, j) => (j === i ? { ...d, ...p } : d)))
   const add = (decl: VarDecl) => write([...list, decl])
-  const nextSelfSwitch = SELF_SWITCH_NAMES.find((n) => !names.includes(n))
   return (
     <Card
       collapsible={!!openKey}
@@ -72,7 +71,7 @@ export function VariablesCard({ vars, onChange, scope, entities, disabled, openK
       actions={
         <InfoTip label="About variables">
           {scope === 'node'
-            ? 'Variables of this node, like Godot\'s exported vars: its events read them with the Variable condition and change them with Set Variable (Node › Self), other nodes reach them by picking this node. A self switch is an on/off variable named A-D. Values are kept per map in the save.'
+            ? 'Variables of this node, like Godot\'s exported vars: its events read them with the Variable condition and change them with Set Variable (Node › Self), other nodes reach them by picking this node. A self switch is an on/off variable: add as many as you need and name them what they mean (opened, talked), or type a new name where an event picks one. Values are kept per map in the save.'
             : 'Variables of this map: every event on it reads and writes them (Variable › Map). They start at their initial value and are kept in the save.'}
         </InfoTip>
       }
@@ -113,9 +112,9 @@ export function VariablesCard({ vars, onChange, scope, entities, disabled, openK
         <EdButton disabled={disabled} onClick={() => add({ name: freeName('value', names), type: 'number', initial: defaultVarValue('number') })}>
           <Plus /> Variable
         </EdButton>
-        {scope === 'node' && nextSelfSwitch && (
-          <EdButton disabled={disabled} onClick={() => add({ name: nextSelfSwitch, type: 'bool', initial: false })} title="An on/off variable of this node (a classic self switch)">
-            <Plus /> Self switch {nextSelfSwitch}
+        {scope === 'node' && (
+          <EdButton disabled={disabled} onClick={() => add({ name: freeName('switch', names), type: 'bool', initial: false })} title="A new on/off variable of this node (a self switch); rename it to what it means">
+            <Plus /> Self switch
           </EdButton>
         )}
       </div>

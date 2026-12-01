@@ -197,7 +197,9 @@ conditions all hold. A state has: conditions, optional appearance override, and 
   stage over several switches that must be set in order). Entries have stable ids, editable names and an optional
   `folder` path (`"Quests/Lost cat"`) that groups them in the Database panel and the pickers. Version 1 files load
   as version 2 with no stages. **Local flags** (the old self switches) belong to one event; their name is any
-  non-empty text (`A`–`D` are the quick picks), stored per `mapId/entityId/name`.
+  non-empty text, stored per `mapId/entityId/name`. They are on/off **node variables**: a node has none until you make one (Properties ›
+  Variables › + Self switch, or type a new name where an event picks one, which declares it on the node; `EventEnv.declareNodeVar`).
+  Old data keeps its `A`–`D` names; there are no ready-made ones any more.
 * The Database panel shows where every flag is used and whether it is read or changed there, and flags the two
   usual mistakes: **never set** (something reads it, nothing changes it) and **never read**.
 

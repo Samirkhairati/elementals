@@ -22,7 +22,7 @@ describe('ConditionsEditor', () => {
     const { onChange } = setup([])
     const kinds: [string, Condition][] = [
       ['Variable', { kind: 'var', ref: { scope: 'game', type: 'bool', name: '' }, op: '==', value: true }],
-      ['Self switch', { kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: true }],
+      ['Self switch', { kind: 'var', ref: { scope: 'node', type: 'bool', name: '' }, op: '==', value: true }],
       ['Has item', { kind: 'hasItem', item: '', qty: 1 }],
     ]
     for (const [label, expected] of kinds) {
@@ -170,13 +170,23 @@ describe('ConditionsEditor', () => {
     expect(onChange).toHaveBeenLastCalledWith([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'A' }, op: '==', value: false }])
   })
 
-  it('variable row: the self switch names are offered for a node bool, and a new name can be typed', () => {
-    const { onChange } = setup([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: '' }, op: '==', value: true }])
+  it('variable row: a node bool offers the self switches the node has (no ready-made A-D); a new name is made on the node', () => {
+    const declareNodeVar = vi.fn()
+    const env = makeEnv({ declareNodeVar, nodeVars: { 'self-1': [{ name: 'talked', type: 'bool', initial: false }, { name: 'coins', type: 'number', initial: 0 }] } })
+    const { onChange } = setup([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: '' }, op: '==', value: true }], env)
     fireEvent.click(screen.getByRole('button', { name: /Choose a variable|Name…/ }))
-    expect(screen.getAllByRole('option').map((o) => o.textContent?.slice(0, 1))).toEqual(['A', 'B', 'C', 'D'])
+    expect(screen.getAllByRole('option').map((o) => o.textContent?.split('starts')[0])).toEqual(['talked'])
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'opened' } })
-    fireEvent.click(screen.getByRole('button', { name: /Use “opened”/ }))
+    fireEvent.click(screen.getByRole('button', { name: /New “opened”/ }))
     expect(onChange).toHaveBeenLastCalledWith([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: 'opened' }, op: '==', value: true }])
+    expect(declareNodeVar).toHaveBeenCalledWith('self-1', { name: 'opened', type: 'bool', initial: false })
+  })
+
+  it('variable row: a node without self switches says how to make one', () => {
+    setup([{ kind: 'var', ref: { scope: 'node', type: 'bool', name: '' }, op: '==', value: true }])
+    fireEvent.click(screen.getByRole('button', { name: /Choose a variable|Name…/ }))
+    expect(screen.queryAllByRole('option')).toHaveLength(0)
+    expect(screen.getByText('No self switches yet. Type a name to make one.')).toBeInTheDocument()
   })
 
   it('explains AND semantics when there are several conditions', () => {
