@@ -650,6 +650,8 @@ export interface ValidationContext {
    */
   entityComponents?: Record<string, readonly string[]>;
   ownerId?: string;
+  /** The component kinds of the player (the player node of Game Settings › Player scene); undefined = not checked. */
+  playerComponents?: readonly string[];
   /** Size in tiles of each map id, so a warp to a tile outside the map can be reported. */
   mapSizes?: Record<string, { width: number; height: number }>;
   spriteIds?: string[];

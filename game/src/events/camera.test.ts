@@ -69,6 +69,21 @@ describe("camera commands", () => {
     expect(rig.camera.frame).toMatchObject({ following: player, zoom: 1 });
   });
 
+  it("Set Current Camera › Player makes the player's own Camera (from its scene) current, with its zoom", async () => {
+    const rig = makeRig();
+    const player = rig.addPlayer(5, 5, "down", { current: false, zoom: 1.5 });
+    const room = rig.add({ id: "room", col: 20, row: 10, sprite: false, collider: false, camera: { offsetY: 0, zoom: 2 } });
+    await rig.advance(16);
+    // a map's current Camera wins over the player's, which is not current
+    expect(rig.camera.frame).toMatchObject({ following: room, zoom: 2 });
+    await rig.runCommands([createCommand("cameraMakeCurrent", { target: "player", ms: 0 })])!.done;
+    await rig.advance(16);
+    expect(rig.camera.frame).toMatchObject({ following: player, zoom: 1.5 });
+    await rig.runCommands([createCommand("cameraReset", { ms: 0 })])!.done;
+    await rig.advance(16);
+    expect(rig.camera.frame.following).toBe(player);
+  });
+
   it("Camera Pan looks at a tile's middle (or a pixel) and stays; Camera Zoom zooms; wait off goes on at once", async () => {
     const rig = makeRig();
     rig.addPlayer(5, 5);

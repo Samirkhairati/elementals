@@ -250,13 +250,18 @@ describe('validateCommands', () => {
     expect(validateCommands([mk('setSwitch', { id: 'a' })], { switchIds: ['a'] })).toEqual([])
   })
 
-  it('Set Current Camera warns about a node without a Camera (the player is always fine)', () => {
+  it('Set Current Camera warns about a node without a Camera (the player when its scene is not known is fine)', () => {
     const ctx = { entityIds: ['room', 'rock'], ownerId: 'rock', entityComponents: { room: ['Camera'], rock: ['Transform'] } }
     const of = (target: unknown) => validateCommands([mk('cameraMakeCurrent', { target })], ctx).map((i) => `${i.severity} ${i.code}`)
     expect(of({ entity: 'room' })).toEqual([])
     expect(of('player')).toEqual([])
     expect(of({ entity: 'rock' })).toEqual(['warning missing-component'])
     expect(of('self')).toEqual(['warning missing-component'])
+    // the player: from its scene's components when they are known
+    expect(validateCommands([mk('cameraMakeCurrent', { target: 'player' })], { ...ctx, playerComponents: ['Camera'] })).toEqual([])
+    expect(validateCommands([mk('cameraMakeCurrent', { target: 'player' })], { ...ctx, playerComponents: ['Transform'] }).map((i) => i.message)).toEqual([
+      'Camera: the player (its scene) has no Camera component',
+    ])
     // without the components nothing is checked
     expect(validateCommands([mk('cameraMakeCurrent', { target: { entity: 'rock' } })], { entityIds: ['rock'] })).toEqual([])
   })

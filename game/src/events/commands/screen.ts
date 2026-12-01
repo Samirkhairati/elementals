@@ -86,7 +86,7 @@ registerCommandHandler("cameraMakeCurrent", async (cmd, rt) => {
   const camera = cameraOf(rt, "cameraMakeCurrent");
   if (!camera) return;
   const t = target(cmd.params, "target");
-  // The player = no map Camera is current: the camera follows the player (with its own Camera if it has one).
+  // The player's Camera comes from its scene; a player without one (the built-in player) = no Camera is current, the player is followed.
   const entity = t === null ? undefined : rt.ctx.ops.resolve(t, rt.ctx.entity, rt.ctx.other);
   if (entity === undefined) return rt.ctx.warnOnce(`target:cameraMakeCurrent:${JSON.stringify(t)}`, "[Event] cameraMakeCurrent: target not found; skipped");
   const player = t === "player";

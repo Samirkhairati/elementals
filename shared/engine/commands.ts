@@ -819,10 +819,10 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     label: 'Set Current Camera',
     category: 'map',
     description:
-      "Makes a node's Camera the current one (like Godot's make_current): the camera glides there with its offset, zoom and limits, and Camera Reset comes back to it. Player = no map Camera is current, the camera follows the player.",
+      "Makes a node's Camera the current one (like Godot's make_current): the camera glides there with its offset, zoom and limits, and Camera Reset comes back to it. The player is offered when the player scene gives it a Camera (the shipped one does).",
     icon: 'video',
     params: [
-      { ...TARGET_FIELD, label: 'Camera', withComponent: 'Camera', help: 'A node with a Camera component, or the player (the camera follows the player again).' },
+      { ...TARGET_FIELD, label: 'Camera', withComponent: 'Camera', help: 'A node with a Camera component: one on this map, or the player when its scene (Game Settings › Player scene) has one.' },
       { key: 'ms', label: 'Glide', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 50, help: '0 = it jumps there.' },
       { key: 'wait', label: 'Wait until there', kind: 'boolean' },
     ],
@@ -1434,11 +1434,12 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
       return;
     case 'target': {
       validateTarget(v, field.label, ctx, report);
-      // Set Current Camera: a node that has no Camera (the player is always fine).
+      // Set Current Camera: a node (or the player, from its scene) that has no Camera.
       const id = v === 'self' ? ctx.ownerId : isRecord(v) && typeof v.entity === 'string' ? v.entity : undefined;
-      const kinds = id !== undefined ? ctx.entityComponents?.[id] : undefined;
+      const kinds = v === 'player' ? ctx.playerComponents : id !== undefined ? ctx.entityComponents?.[id] : undefined;
       if (field.withComponent && kinds && !kinds.includes(field.withComponent)) {
-        report('warning', 'missing-component', `${field.label}: ${v === 'self' ? 'this node' : `"${id}"`} has no ${field.withComponent} component`);
+        const who = v === 'player' ? 'the player (its scene)' : v === 'self' ? 'this node' : `"${id}"`;
+        report('warning', 'missing-component', `${field.label}: ${who} has no ${field.withComponent} component`);
       }
       return;
     }

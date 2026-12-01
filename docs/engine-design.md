@@ -350,9 +350,12 @@ moves it; on a Camera that shows the whole map they sit on the map's edges and a
 
 **Set Current Camera** (`cameraMakeCurrent`, Godot's `make_current`) and `game.camera.makeCurrent(node | null)` switch which Camera is
 current at run time: the node's Camera becomes the only current one (`CameraWorld.setCurrent`) and the camera goes to it like Camera Reset
-(its zoom, offset and limits, gliding over `ms`), so a later Camera Reset comes back to it. The player (or null) = no map Camera is
-current: the player is followed. A node without a Camera changes nothing (a warning; the editor's picker offers only nodes with a Camera,
-`FieldDef.withComponent`, and the problems list warns `missing-component`).
+(its zoom, offset and limits, gliding over `ms`), so a later Camera Reset comes back to it. The player is a node like any other: the shipped player scene gives it a Camera
+(`current` off, so a map's current Camera wins when a map starts; the player is followed when none is current, with its Camera's offset,
+zoom and limits), and the picker offers **Player** only when the player scene (Game Settings › Player scene, `playerComponentsOf` in
+`shared/playerScene.ts`) has one. A player without a Camera (the built-in player) or null = no Camera is current: the player is followed
+with the default camera. A node without a Camera changes nothing (a warning; the editor's picker offers only nodes with a Camera,
+`FieldDef.withComponent`, and the problems list warns `missing-component`, for the player too through `ValidationContext.playerComponents`).
 
 Demo: the **Camera & Player** map (`demo-camera`, `npm run demo:camera`, a pad in the Pokécentre): a Camera that is not current
 followed from a step (Camera Follow / Reset on On Enter / On Exit), a patrolling ranger whose Camera has a box limit (a monitor follows it),

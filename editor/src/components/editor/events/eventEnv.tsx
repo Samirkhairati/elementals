@@ -19,6 +19,8 @@ import type { VarDecl } from '../../../../../shared/engine/variables'
 import { walk } from '../../../../../shared/sceneTree'
 import { mapSceneMapId } from '../../../../../shared/mapScene'
 import { sceneAsMap } from '@/lib/sceneDocument'
+import { useGamePlayerScene } from '@/lib/gameView'
+import { playerComponentsOf } from '../../../../../shared/playerScene'
 
 export interface EventEnv {
   /** Editor id of the entity that owns the event ("this event"). */
@@ -38,6 +40,8 @@ export interface EventEnv {
   /** Entities of the active map (the owner included; pickers leave it out). */
   /** The map's entities; `components` = the kinds of components each has (a target picker may want only Cameras). */
   entities: { id: string; name: string; components?: readonly string[] }[]
+  /** The component kinds of the player (from Game Settings › Player scene); undefined = not known, the player is always offered. */
+  playerComponents?: readonly string[]
   /** Variables declared on the nodes of the active map, by entity id (Node scope). */
   nodeVars?: Record<string, VarDecl[]>
   /** The project's scenes (Spawn Scene); undefined = not known (nothing is flagged missing). */
@@ -147,6 +151,12 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
   const { project, records } = usePluginProject()
   const scripts = useScriptProject()
   const sceneLibrary = useSceneLibrary()
+  const playerSceneId = useGamePlayerScene()
+  // What the player is made of (a scene of the library; '' = the built-in player, which has no Camera).
+  const playerComponents = useMemo(
+    () => (playerSceneId === '' ? [] : sceneLibrary.loaded ? playerComponentsOf(sceneLibrary.entries.find((e) => e.id === playerSceneId)?.file) : undefined),
+    [playerSceneId, sceneLibrary.loaded, sceneLibrary.entries],
+  )
   const sceneList = useMemo(() => (sceneLibrary.loaded ? sceneLibrary.entries.map((e) => ({ id: e.id, name: e.name })) : undefined), [sceneLibrary.loaded, sceneLibrary.entries])
   // Map scenes are game maps too (shared/mapScene.ts): a warp can go to one.
   const mapScenes = useMemo(
@@ -189,6 +199,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       },
       sprites: c.spriteList.map((s) => ({ id: s.id, name: s.meta.name || s.id, kind: s.meta.kind })),
       entities: c.entities.map((e) => ({ id: e.id, name: e.name, components: Object.keys(e.components) })),
+      ...(playerComponents ? { playerComponents } : {}),
       signalAreas: c.entities.flatMap((e) => signalAreasOf(e.components).map((a) => ({ ...a, entityId: e.id }))),
       signals: [...new Set([...knownSignals(c.entities), ...scriptSignalNames])],
       areas: owner ? signalAreasOf(owner.components) : [],
@@ -228,6 +239,6 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       scriptCalls,
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes, playerComponents])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

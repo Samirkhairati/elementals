@@ -193,6 +193,21 @@ describe('ParamForm: every FieldKind has a real control', () => {
     expect(onPatch).toHaveBeenCalledWith({ target: { entity: 'room' } })
   })
 
+  it('target with a component: the player only when its scene gives it one', () => {
+    const entities = [{ id: 'room', name: 'Room camera', components: ['Transform', 'Camera'] }]
+    const options = (playerComponents: string[]) => {
+      setup(cmd('c', 'cameraMakeCurrent', { target: 'player' }), makeEnv({ entities, playerComponents }))
+      const button = within(field('Camera')).getByRole('button', { name: /Player/ })
+      const title = button.getAttribute('title')
+      fireEvent.click(button)
+      const list = screen.getAllByRole('option').map((o) => o.textContent ?? '')
+      cleanup()
+      return { title, player: list.some((o) => o.includes('Player')) }
+    }
+    expect(options(['Transform', 'Camera'])).toEqual({ title: null, player: true })
+    expect(options(['Transform'])).toEqual({ title: 'The player scene has no Camera component', player: false })
+  })
+
   it('map: an unknown map id is flagged', () => {
     setup(cmd('w', 'warp', { map: 'atlantis' }))
     expect(within(field('Map')).getByRole('button', { name: /Missing: atlantis/ })).toBeInTheDocument()

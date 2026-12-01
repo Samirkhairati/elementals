@@ -57,8 +57,9 @@ Legacy Tiled `interactables` object layers become entities with an `Interactable
 The player is a scene: **Game Settings › Player › Player scene** (`settingsStore.player.scene`, default `player`) names a scene of
 `project/scenes`, and on every map `spawnPlayer` (`ecs/spawner.ts`) makes the player from what it spawns (`data/scenes/<id>.json`,
 read through `world/playerScene.ts`). The project ships `project/scenes/player.json` (`shared/playerScene.ts`
-`builtInPlayerScene`: the `characters/player` sprite and a 16x8 body at the feet, like the built-in player); edit it like any scene
-(Scenes list in the Maps panel): another sprite, a Camera component, a Script, an Event, nodes it carries.
+`builtInPlayerScene`: the `characters/player` sprite and a 16x8 body at the feet, like the built-in player, and a Camera that is not
+current: the player's camera, which Set Current Camera › Player makes current, docs/engine-design.md "Camera"); edit it like any scene
+(Scenes list in the Maps panel): another sprite, the Camera's offset, zoom or limits, a Script, an Event, nodes it carries.
 
 * The player is the scene's node with the `player` controller, else its root. It lands on the spawn spot (the rest of the scene keeps
   its offset from it), gets the id `player` (the others `player/<id>`, `parent` following, so they travel with it), the `player`

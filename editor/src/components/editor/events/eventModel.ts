@@ -250,7 +250,7 @@ export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables'
 }
 
 type ValidationEnv = Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> &
-  Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea' | 'hasSight' | 'scriptIds' | 'scriptCalls' | 'entityScripts'>>
+  Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea' | 'hasSight' | 'scriptIds' | 'scriptCalls' | 'entityScripts' | 'playerComponents'>>
 
 /** `states`: the states of the event being checked; their appearances are sprites `self` can show. */
 export function buildValidationContext(env: ValidationEnv, states: readonly EventState[] = []): ValidationContext {
@@ -282,6 +282,7 @@ export function buildValidationContext(env: ValidationEnv, states: readonly Even
     ...(env.entities.some((e) => e.components)
       ? { entityComponents: Object.fromEntries(env.entities.map((e) => [e.id, e.components ?? []])), ...(env.entityId ? { ownerId: env.entityId } : {}) }
       : {}),
+    ...(env.playerComponents ? { playerComponents: env.playerComponents } : {}),
     // Without them (tests, hosts that have none) Areas are not checked.
     ...(env.areas ? { areaIds: env.areas.map((a) => a.id) } : {}),
     ...(env.hasArea !== undefined ? { hasArea: env.hasArea } : {}),

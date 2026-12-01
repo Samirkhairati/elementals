@@ -35,6 +35,19 @@
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
+        },
+        "Camera": {
+          "current": false,
+          "offsetX": 0,
+          "offsetY": -24,
+          "zoom": 1,
+          "ownLag": false,
+          "lag": 0.08,
+          "limit": "map",
+          "limitX": 0,
+          "limitY": 0,
+          "limitW": 0,
+          "limitH": 0
         }
       },
       "groups": [

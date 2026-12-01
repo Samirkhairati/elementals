@@ -261,8 +261,9 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
       runtime.states.refresh(entities[0]);
       return entities[0];
     },
-    addPlayer(col = 5, row = 5, facing: Facing = "down"): Entity {
+    addPlayer(col = 5, row = 5, facing: Facing = "down", camera?: Record<string, unknown>): Entity {
       const def = makeEntityDef({
+        ...(camera ? { camera } : {}),
         id: "player",
         col,
         row,

@@ -667,25 +667,27 @@ function encodeTarget(t: CommandTarget | undefined): string {
 
 export function TargetPicker({ value, onChange, id, withComponent }: { value: CommandTarget | undefined; onChange: (t: CommandTarget) => void; id?: string; withComponent?: string }) {
   const env = useEventEnv()
-  // Only the nodes with a component (Set Current Camera: Cameras). The player always stays; This event when it has one.
+  // Only the nodes with a component (Set Current Camera: Cameras): This event and the player too only when they have one (the
+  // player's come from its scene; not known = offered).
   const has = useCallback((e: { components?: readonly string[] } | undefined) => !withComponent || !!e?.components?.includes(withComponent), [withComponent])
   const selfHas = !withComponent || has(env.entities.find((e) => e.id === env.entityId))
+  const playerHas = !withComponent || !env.playerComponents || env.playerComponents.includes(withComponent)
   const items = useMemo<PickerItem[]>(
     () => [
       ...(selfHas ? [{ id: 'self', label: 'This event', description: 'The entity that owns this event.', group: 'special' }] : []),
-      { id: 'player', label: 'Player', description: 'The player character.', group: 'special' },
+      ...(playerHas ? [{ id: 'player', label: 'Player', description: withComponent ? `The player's ${withComponent} (from its scene).` : 'The player character.', group: 'special' }] : []),
       ...(withComponent ? [] : [{ id: 'other', label: 'Other (who started it)', description: 'Whoever caused this run: the one who stepped in, bumped into it, came near or sent the signal. The player when nobody else did.', group: 'special' }]),
       ...env.entities
         .filter((e) => e.id !== env.entityId && has(e))
         .map((e) => ({ id: `entity:${e.id}`, label: e.name || e.id, sub: 'on this map', group: 'entities' })),
     ],
-    [env.entities, env.entityId, has, selfHas, withComponent],
+    [env.entities, env.entityId, has, selfHas, playerHas, withComponent],
   )
   const encoded = encodeTarget(value)
   const missing = encoded.startsWith('entity:') && !env.entities.some((e) => `entity:${e.id}` === encoded)
   const target = encoded === 'self' ? env.entities.find((e) => e.id === env.entityId) : encoded.startsWith('entity:') ? env.entities.find((e) => `entity:${e.id}` === encoded) : undefined
   // A node chosen before it lost the component (or This event without one).
-  const lacking = !!withComponent && !missing && (encoded === 'self' || encoded.startsWith('entity:')) && !!target && !has(target)
+  const lacking = !!withComponent && !missing && (encoded === 'player' ? !playerHas : (encoded === 'self' || encoded.startsWith('entity:')) && !!target && !has(target))
   const display =
     encoded === 'self' ? 'This event' : encoded === 'player' ? 'Player' : encoded === 'other' ? 'Other (who started it)' : missing ? `Missing: ${encoded.slice(7)}` : env.entities.find((e) => `entity:${e.id}` === encoded)?.name || encoded.slice(7)
   return (
@@ -703,7 +705,7 @@ export function TargetPicker({ value, onChange, id, withComponent }: { value: Co
       ]}
       display={display}
       invalid={missing || lacking}
-      title={missing ? 'That entity is no longer on this map' : lacking ? `It has no ${withComponent} component` : undefined}
+      title={missing ? 'That entity is no longer on this map' : lacking ? (encoded === 'player' ? `The player scene has no ${withComponent} component` : `It has no ${withComponent} component`) : undefined}
     />
   )
 }
