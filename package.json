@@ -20,6 +20,7 @@
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "maps:export": "node scripts/export-maps.mjs --write",
     "maps:check": "node scripts/export-maps.mjs --check",
+    "maps:convert": "node scripts/convert-maps.mjs",
     "demo:gallery": "node scripts/demos/trigger-gallery.mjs",
     "demo:behaviours": "node scripts/demos/behaviours.mjs",
     "demo:scripts": "node scripts/demos/scripts.mjs",

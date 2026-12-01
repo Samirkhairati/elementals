@@ -37,6 +37,7 @@ import { SignalsCard } from './entity/SignalsCard'
 import { VariablesCard } from './entity/VariablesCard'
 import { TerrainKindsCard } from './TerrainKindsCard'
 import { TileMapCard } from './TileMapCard'
+import { LevelCard } from './LevelCard'
 import { MAP_CELL_ANCHOR } from '../../../../../shared/sceneCells'
 import { isRootedSceneDoc, SCENE_DOC_ORIGIN } from '@/lib/sceneDocument'
 import { Badge, Card, EdButton, EyeButton, Field, IconButton, InfoTip, NumberField, TextField, Toggle } from '../ui/controls'
@@ -295,7 +296,12 @@ export function PropertiesPanel() {
 
   if (!entry) {
     if (lookView.pinned?.kind === 'map') return <LookPanel subject={{ kind: 'map' }} />
-    return <div className="ed-empty select-none">Select a node in the Scene panel or on the map to see its properties</div>
+    return (
+      <div className="flex flex-col gap-2">
+        <LevelCard />
+        <div className="ed-empty select-none">Select a node in the Scene panel or on the map to see its properties</div>
+      </div>
+    )
   }
 
   if (entry.node.type === 'look') {

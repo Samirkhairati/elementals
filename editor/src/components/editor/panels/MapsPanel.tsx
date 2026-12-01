@@ -8,7 +8,7 @@ import {
   Download,
   Gamepad2,
   Package,
-  Scaling, Settings2 } from 'lucide-react'
+  Scaling, Settings2, Shapes } from 'lucide-react'
 import { MapData } from '@/types/editor'
 import { newMapScene } from '@/lib/sceneDocument'
 import { getSceneLibrary, loadSceneLibrary, saveSceneFile } from '@/lib/sceneLibrary'
@@ -29,9 +29,12 @@ import {
 function RootContextMenuContent({
   onOpenCreateMap,
   onOpenCreateFolder,
+  onConvertMaps,
 }: {
   onOpenCreateMap: () => void
   onOpenCreateFolder: () => void
+  /** Convert maps to scenes… (only while project/maps holds maps). */
+  onConvertMaps?: () => void
 }) {
   return (
     <ContextMenuContent>
@@ -43,6 +46,15 @@ function RootContextMenuContent({
         <FolderPlus />
         New Folder
       </ContextMenuItem>
+      {onConvertMaps && (
+        <>
+          <ContextMenuSeparator />
+          <ContextMenuItem onClick={() => setTimeout(onConvertMaps, 0)}>
+            <Shapes />
+            Convert maps to scenes…
+          </ContextMenuItem>
+        </>
+      )}
     </ContextMenuContent>
   )
 }
@@ -64,6 +76,8 @@ interface MapsPanelProps {
   handleExportMap: (m: MapData) => void
   handleExportMapToGame: (m: MapData) => void
   handleResizeMap: (m: MapData) => void
+  /** Convert maps to scenes… (the maps folder's menu): every map of project/maps becomes a level scene. */
+  handleConvertMaps?: (only?: MapData) => void
   /** Right-click › Settings…: the map's settings for the game (player z-index, size). */
   handleMapSettings?: (m: MapData) => void
   handleMapDrop: (e: React.DragEvent, targetFolder: string | null) => void
@@ -91,6 +105,7 @@ export function MapsPanel({
   handleExportMap,
   handleExportMapToGame,
   handleResizeMap,
+  handleConvertMaps,
   handleMapSettings,
   handleMapDrop,
   onSelectMap,
@@ -390,7 +405,7 @@ export function MapsPanel({
             <TreeCount count={mapCount} title="Maps in the project" />
           </div>
         </ContextMenuTrigger>
-        <RootContextMenuContent onOpenCreateMap={() => openCreateMap(null)} onOpenCreateFolder={() => openCreateFolder(null)} />
+        <RootContextMenuContent onOpenCreateMap={() => openCreateMap(null)} onOpenCreateFolder={() => openCreateFolder(null)} onConvertMaps={maps.length > 0 && handleConvertMaps ? () => handleConvertMaps() : undefined} />
       </ContextMenu>
       {mapsOpen && (
         <div className="ed-tree-children mt-0.5">

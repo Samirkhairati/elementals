@@ -26,8 +26,11 @@ export interface SceneFile {
   description?: string
   /** lucide icon name (kebab-case). */
   icon?: string
-  /** Set on a **map scene** (shared/mapScene.ts): the scene is a whole map of this size, with these map-level fields. */
-  map?: SceneMapInfo
+  /**
+   * Set on a **level** (a map scene, shared/mapScene.ts): the scene is a whole map of this size, with these map-level fields.
+   * Written as `level`; files saved before it was renamed say `map`, read the same (docs/scenes-and-maps-plan.md phase 4).
+   */
+  level?: SceneMapInfo
 }
 
 /** What makes a scene a map: the map's size (tiles) and the fields a map has besides its nodes. */
@@ -69,14 +72,14 @@ export function cleanSceneFile(raw: unknown): SceneFile | null {
   const version = typeof raw.schemaVersion === 'number' ? raw.schemaVersion : undefined
   // Saved before schema 10 or 12: its entities get event nodes, Areas and groups, its component nodes become fields, as a map's do.
   const root = migrateEntityNodes(typedNodes([raw.root], version))[0]
-  const map = cleanMapInfo(raw.map)
+  const level = cleanMapInfo(raw.level ?? raw.map)
   return {
     schemaVersion: SCHEMA_VERSION,
     kind: 'node',
     root,
     ...(typeof raw.description === 'string' && raw.description ? { description: raw.description } : {}),
     ...(typeof raw.icon === 'string' && raw.icon ? { icon: raw.icon } : {}),
-    ...(map ? { map } : {}),
+    ...(level ? { level } : {}),
   }
 }
 

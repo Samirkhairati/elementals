@@ -40,7 +40,7 @@ describe('a map as a scene and back', () => {
     const file = sceneOfMap(cave())
     expect(isMapScene(file)).toBe(true)
     expect(file.root).toMatchObject({ type: 'group', name: 'Cave', x: 0, y: 0 })
-    expect(file.map).toEqual({ width: 4, height: 3, settings: { playerZ: 30 }, vars: [{ name: 'lit', type: 'bool', initial: false }], look: { default: { exposure: 0.5 } } })
+    expect(file.level).toEqual({ width: 4, height: 3, settings: { playerZ: 30 }, vars: [{ name: 'lit', type: 'bool', initial: false }], look: { default: { exposure: 0.5 } } })
     const floor = nodeOf([file.root], 'floor')
     expect(floor.data).toEqual({ '0,0': tile(1), '3,2': tile(2) })
     expect(nodeOf([file.root], 'walls').data).toEqual({ '3,0': wall })
@@ -67,8 +67,11 @@ describe('a map as a scene and back', () => {
 
   it('a scene file keeps its map info when read; a broken one is a plain scene', () => {
     const file = cleanSceneFile(JSON.parse(JSON.stringify(sceneOfMap(cave()))))!
-    expect(file.map).toMatchObject({ width: 4, height: 3 })
-    expect(cleanSceneFile({ kind: 'node', root: { id: 'r', type: 'group', name: 'R', children: [] }, map: { width: 0, height: 3 } })!.map).toBeUndefined()
+    expect(file.level).toMatchObject({ width: 4, height: 3 })
+    expect(cleanSceneFile({ kind: 'node', root: { id: 'r', type: 'group', name: 'R', children: [] }, map: { width: 0, height: 3 } })!.level).toBeUndefined()
+    // a file saved before `level` says `map`: read the same
+    expect(cleanSceneFile({ kind: 'node', root: { id: 'r', type: 'group', name: 'R', children: [] }, map: { width: 2, height: 3 } })!.level).toEqual({ width: 2, height: 3 })
+    expect(cleanSceneFile({ kind: 'node', root: { id: 'r', type: 'group', name: 'R', children: [] }, level: { width: 5, height: 1 } })!.level).toEqual({ width: 5, height: 1 })
     expect(cleanMapInfo({ width: 2.5, height: 3 })).toBeUndefined()
     expect(cleanMapInfo({ width: 2, height: 3, pixelWidth: 70, look: 'x' })).toEqual({ width: 2, height: 3, pixelWidth: 70 })
   })
@@ -142,7 +145,25 @@ describe('in the editor', () => {
   it('Save as Map Scene names it under maps/, free among the scenes', () => {
     const { id, file } = newMapScene(cave(), ['maps/cave'])
     expect(id).toBe('maps/cave-2')
-    expect(file.map?.width).toBe(4)
+    expect(file.level?.width).toBe(4)
     expect(file.icon).toBe('map')
+  })
+})
+
+describe('a level keeps the tiles past its bounds (the infinite canvas)', () => {
+  it('opens with them as offsets and gives the file back as it was', () => {
+    const map = {
+      name: 'Lab',
+      width: 2,
+      height: 2,
+      nodes: [{ id: 'f', type: 'tile', name: 'floor', cellAnchor: { x: 16, y: 32 }, data: { '0,0': { tilesetId: 'a.png', x: 0, y: 0 }, '-3,-1': { tilesetId: 'a.png', x: 1, y: 0 } }, children: [] }],
+    } as unknown as Parameters<typeof sceneOfMap>[0]
+    const file = sceneOfMap(map)
+    const opened = mapOfScene('maps/lab', file)!
+    expect(opened.nodes[0]).toMatchObject({ cellAnchor: { x: 16, y: 32 }, data: { '0,0': expect.anything(), '-3,-1': expect.anything() } })
+    // a layer inside the bounds is written in map cells, as a map file writes it
+    const inside = mapOfScene('maps/lab', sceneOfMap({ ...map, nodes: [{ ...map.nodes[0], data: { '1,1': { tilesetId: 'a.png', x: 0, y: 0 } } } as never] }))!
+    expect(inside.nodes[0]).toMatchObject({ data: { '3': expect.anything() } })
+    expect('cellAnchor' in inside.nodes[0]).toBe(false)
   })
 })

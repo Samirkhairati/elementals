@@ -5,6 +5,7 @@ import { validateEditorMap, validateTiledMap } from '../../../shared/mapSchema'
 import { currentSceneResolver } from '@/lib/sceneIndex'
 import { getPluginProjectState } from '@/plugins/pluginProject'
 import type { EditorMap, TilesetInfo } from '../../../shared/mapTypes'
+import { mapSceneMapId } from '../../../shared/mapScene'
 
 function loadImageSize(dataUrl: string): Promise<{ w: number; h: number }> {
   return new Promise(resolve => {
@@ -85,6 +86,12 @@ export async function exportMap(
 
 export type GameExportOutcome = { ok: true; id: string; changed: boolean; assetsWritten: number; assetsNote?: string } | { ok: false; error: string }
 
+/**
+ * The name the game map is written under: a map's file name; a level scene's id made a game id (`maps/Town Hall` -> `town-hall`,
+ * shared/mapScene.ts `mapSceneMapId`), the id `maps:export` gives it too.
+ */
+export const gameFileNameOf = (m: Pick<MapData, 'fileName' | 'scene'>): string => (m.scene ? `${mapSceneMapId(m.scene.id)}.json` : m.fileName)
+
 /** "Export to game": writes the converted map to game/public/data/maps/<id>.json, no dialog. */
 export async function exportMapToGame(
   mapToExportRaw: MapData,
@@ -100,7 +107,7 @@ export async function exportMapToGame(
     const built = await buildGameMapJson(mapToExportRaw, tilesets, activeMap)
     if (!built.ok) return built
 
-    const res = await window.electronAPI.exportMapToGame(mapToExportRaw.fileName, built.json)
+    const res = await window.electronAPI.exportMapToGame(gameFileNameOf(mapToExportRaw), built.json)
     if (!res.success) return { ok: false, error: res.error }
     return { ok: true, id: res.id, changed: res.changed, assetsWritten: res.assets?.written ?? 0, assetsNote: res.assets?.skipped }
   } catch (e) {

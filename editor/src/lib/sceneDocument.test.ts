@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cellPos } from '../../../shared/cellKeys'
-import { makeGroup, makeLayer, makeMap, makePicture } from '@/test/helpers'
+import { makeEntity, makeGroup, makeLayer, makeMap, makePicture } from '@/test/helpers'
 import { nodeAnchor, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
 import { inheritedScene, instanceOf, sceneFromNode, type SceneFile } from '../../../shared/scenes'
 import {
@@ -14,6 +14,11 @@ import {
   placementProblem,
   sceneAsMap,
   withoutMapOnly,
+  addLevelProblem,
+  levelSizeOf,
+  removeLevelProblem,
+  withLevel,
+  withoutLevel,
 } from './sceneDocument'
 
 const lamp = (): SceneFile => sceneFromNode(makeGroup('lamp', [makeGroup('bulb', [], { x: 4, y: -20 }), makePicture('post', { x: 0, y: 0 })], { x: 0, y: 0 }), 'Lamp')
@@ -167,5 +172,39 @@ describe('deleting a scene', () => {
       { id: 'lamp', file: sceneFromNode(makeGroup('l'), 'Lamp') },
     ]
     expect(countSceneInstances('lamp', maps, scenes)).toEqual({ inMaps: 3, inScenes: 1 })
+  })
+})
+
+describe('Add / Remove level (the Level card)', () => {
+  const room = (): SceneFile => sceneFromNode(makeGroup('room', [makeLayer('floor', { data: { '-1,0': { tilesetId: 't.png', x: 0, y: 0 }, '4,2': { tilesetId: 't.png', x: 0, y: 0 } }, cellAnchor: { x: 16, y: 32 } } as never), makePicture('lamp', { x: 200, y: 40 })], { x: 0, y: 0 }), 'Room')
+
+  it('a scene rooted at a Node becomes a level as big as what lies right of and below its origin', () => {
+    const file = room()
+    expect(addLevelProblem(file)).toBeNull()
+    // the origin moves to the first tile's anchor (16, 32), the floor's own anchor with it to tile (1, 1): its cells reach row 3
+    // (and column 0); the lamp, x 200 + 16 and its half tile, 232 px: 8 tiles wide, 4 high
+    expect(levelSizeOf('rooms/room', file)).toEqual({ width: 8, height: 4 })
+    const level = withLevel(file, { width: 8, height: 4 })
+    expect(level.level).toEqual({ width: 8, height: 4 })
+    expect(level.root).toBe(file.root)
+    const doc = sceneAsMap('rooms/room', level)
+    expect(doc.scene?.map).toBeTruthy()
+    expect([doc.width, doc.height]).toEqual([8, 4])
+  })
+
+  it('a scene rooted at an entity or an instance cannot be a level; a level cannot be added twice', () => {
+    expect(addLevelProblem(sceneFromNode(makeEntity('e') as never, 'Elder'))).toMatch(/root is a Node/)
+    expect(addLevelProblem(withLevel(room(), { width: 1, height: 1 }))).toMatch(/level already/)
+  })
+
+  it('Remove level keeps the tree and drops the level; refused while it holds what only a map can', () => {
+    const level = withLevel(room(), { width: 8, height: 4 })
+    expect(removeLevelProblem(level)).toBeNull()
+    const plain = withoutLevel(level)
+    expect(plain.level).toBeUndefined()
+    expect(plain.root).toBe(level.root)
+    expect(removeLevelProblem(plain)).toMatch(/not a level/)
+    const withTerrain = { ...level, root: { ...level.root, children: [{ id: 'terr', type: 'terrain', name: 'Terrain', data: {}, children: [] }] } } as unknown as SceneFile
+    expect(removeLevelProblem(withTerrain)).toMatch(/only a map can \(Terrain\)/)
   })
 })

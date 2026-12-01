@@ -75,7 +75,7 @@ export function reachableMaps(projectDir, start) {
   const maps = projectMaps(projectDir)
   const scenes = projectScenes(projectDir)
   const mapScenes = new Map()
-  for (const [id, file] of scenes) if (isRecord(readJson(file)?.map)) mapScenes.set(mapSceneMapId(id), file)
+  for (const [id, file] of scenes) if (isRecord(readJson(file)?.level ?? readJson(file)?.map)) mapScenes.set(mapSceneMapId(id), file)
   const sceneTargets = (id, seen = new Set()) => {
     if (seen.has(id)) return new Set()
     seen.add(id)

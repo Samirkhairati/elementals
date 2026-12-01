@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useViewActive } from '@/lib/viewActive'
-import { flushSceneLibrary, loadSceneLibrary, renameSceneEntry, resolveScene, subscribeSceneLibrary, getSceneLibrary } from '@/lib/sceneLibrary'
-import { SCENE_DOC_FOLDER, sceneAsMap } from '@/lib/sceneDocument'
+import { flushSceneLibrary, loadSceneLibrary, renameSceneEntry, resolveScene, saveSceneFile, subscribeSceneLibrary, getSceneLibrary } from '@/lib/sceneLibrary'
+import { SCENE_DOC_FOLDER, addLevelProblem, levelSizeOf, removeLevelProblem, sceneAsMap, withLevel, withoutLevel } from '@/lib/sceneDocument'
 import { PrefabDialogs } from '@/components/editor/dialogs/PrefabDialogs'
 import { onInstanceRemovalRefused, refusedRemovalText } from '@/lib/instanceEdits'
 import { graphicAssets } from '@/lib/graphicAssets'
@@ -35,6 +35,9 @@ import { exportMap, exportMapToGame } from '@/hooks/useExportMap'
 import { gameUrl, type PlayTarget } from '@/lib/playGame'
 import { applyResize, isNoResize, mapPixelSize, resizeProblem, tileEdges, type ResizeEdges } from '@/lib/mapResize'
 import { ResizeMapDialog } from '@/components/editor/dialogs/ResizeMapDialog'
+import { ConvertMapsDialog } from '@/components/editor/dialogs/ConvertMapsDialog'
+import { mapSceneMapId } from '../../../shared/mapScene'
+import { planLevelConversion, type LevelConversion } from '../../../shared/levelConvert'
 import { MapSettingsDialog } from '@/components/editor/dialogs/MapSettingsDialog'
 import type { VarDecl } from '../../../shared/engine/variables'
 import type { MapSettings } from '@/types/editor'
@@ -530,6 +533,84 @@ export function EditorPage() {
     setNotice({ kind: 'info', text: `The bounds of "${active.name}" are ${resized.width} × ${resized.height} tiles.` })
   })
 
+  // ── Convert maps to scenes (docs/scenes-and-maps-plan.md phase 4) ─────────────────
+  // The maps folder's menu: the dry run first (the maps as saved on disk, every pending save written), then, when confirmed, each
+  // level scene is written and only then its map removed. Tabs of the removed maps close by themselves (useDockviewLayout).
+  const [convertPlan, setConvertPlan] = useState<LevelConversion[] | null>(null)
+  const handleConvertMaps = useStableCallback(async (only?: MapData) => {
+    await mapSaveQueue.flushAll()
+    const res = await window.electronAPI?.getMaps()
+    if (!res?.success) return setNotice({ kind: 'error', text: `Convert maps to scenes: the maps could not be read. ${res?.error ?? ''}` })
+    await loadSceneLibrary(true)
+    const maps = (res.maps ?? [])
+      .filter((m) => !only || (m.fileName === only.fileName && (m.folderPath || null) === (only.folderPath || null)))
+      .map((m) => ({ path: [m.folderPath, m.fileName].filter(Boolean).join('/'), map: m }))
+    if (maps.length === 0) return setNotice({ kind: 'info', text: 'There are no maps in project/maps to convert.' })
+    setConvertPlan(planLevelConversion(maps, getSceneLibrary().entries.map((e) => e.id)))
+  })
+  const confirmConvertMaps = useStableCallback(async (plan: LevelConversion[]) => {
+    setConvertPlan(null)
+    const api = window.electronAPI
+    if (!api) return
+    await mapSaveQueue.flushAll()
+    const active = mapManager.getActiveMap()
+    let done = 0
+    const failed: string[] = []
+    for (const item of plan) {
+      if (!item.file) continue
+      const at = item.from.lastIndexOf('/')
+      const folderPath = at < 0 ? null : item.from.slice(0, at)
+      const fileName = item.from.slice(at + 1)
+      const saved = await api.saveScene(item.sceneId, item.file)
+      if (!saved.success) {
+        failed.push(`${item.from} (${saved.error})`)
+        continue
+      }
+      if (active && !active.scene && active.fileName === fileName && (active.folderPath || null) === folderPath) {
+        mapManager.setActiveMap(null)
+        clearEditorState()
+      }
+      const removed = await api.deleteMap(folderPath, fileName)
+      if (!removed.success) failed.push(`${item.from}: the level scene was written but the map could not be removed (${removed.error})`)
+      else done++
+    }
+    await loadSceneLibrary(true)
+    await mapManager.loadMaps()
+    setNotice(
+      failed.length
+        ? { kind: 'error', text: `Converted ${done} ${done === 1 ? 'map' : 'maps'}; not: ${failed.join('; ')}` }
+        : { kind: 'info', text: `Converted ${done} ${done === 1 ? 'map' : 'maps'} to level scenes in scenes/maps. The game ids stay; run Export to Game as before.` }
+    )
+  })
+
+  /**
+   * The Level card's Add level / Remove level on the open scene: the file gets (or loses) its `level` and the tab shows it as what
+   * it is now (a map, or a scene on its stage). A step of its own: the undo history starts again from it.
+   */
+  const setSceneLevel = useStableCallback(async (on: boolean) => {
+    const m = mapManager.getActiveMap()
+    if (!m?.scene) return
+    const id = m.scene.id
+    await mapSaveQueue.flush(mapKey(m))
+    await flushSceneLibrary()
+    const file = resolveScene(id)
+    if (!file) return setNotice({ kind: 'error', text: `The scene "${id}" does not exist.` })
+    const problem = on ? addLevelProblem(file) : removeLevelProblem(file)
+    if (problem) return setNotice({ kind: 'error', text: problem })
+    const next = on ? withLevel(file, levelSizeOf(id, file)) : withoutLevel(file)
+    saveSceneFile(id, next)
+    const doc = sceneAsMap(id, next)
+    mapManager.setActiveMap(doc)
+    tree.setSelection(NO_SELECTION)
+    historyState.resetHistory({ nodes: doc.nodes, size: { width: doc.width, height: doc.height }, look: doc.look ?? null })
+    setNotice({
+      kind: 'info',
+      text: on
+        ? `"${id}" is a level of ${doc.width} × ${doc.height} tiles: the game map "${mapSceneMapId(id)}" after Export to Game.`
+        : `"${id}" is a plain scene again; its game map goes at the next export.`,
+    })
+  })
+
   // ── Context Value for all panels ─────────────────────────────────────────
   // Kept the same object while every field is unchanged (useShallowStable), so the context only re-propagates to the
   // Dockview panels when something actually changed. There is no dependency list: a new field is just added below.
@@ -556,6 +637,8 @@ export function EditorPage() {
     handleExportMap,
     handleExportMapToGame,
     handleResizeMap,
+    handleConvertMaps,
+    setSceneLevel,
     setMapBounds,
     handleMapSettings,
     playActive,
@@ -760,6 +843,7 @@ export function EditorPage() {
           onClose={() => setResizeTarget(null)}
           onConfirm={handleConfirmResize}
         />
+        <ConvertMapsDialog plan={convertPlan} onClose={() => setConvertPlan(null)} onConfirm={(plan) => void confirmConvertMaps(plan)} />
         <MapSettingsDialog
           map={settingsTarget}
           onClose={() => setSettingsTarget(null)}

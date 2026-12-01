@@ -8,7 +8,8 @@ import type { MapData } from '@/types/editor';
 import { MapsPanel } from '@/components/editor/panels/MapsPanel';
 import { previewTab } from '@/lib/previewTab';
 import { eventPanel } from '@/lib/eventPanel';
-import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
+import { SCENE_DOC_FOLDER, sceneAsMap } from '@/lib/sceneDocument';
+import { resolveScene } from '@/lib/sceneLibrary';
 import { getMapPanelId } from './types';
 import { SceneTree } from '@/components/editor/panels/SceneTree';
 import { CollisionPanel } from '@/components/editor/panels/CollisionPanel';
@@ -51,6 +52,7 @@ const selectMaps = (c: EditorContextValue) => ({
   handleExportMap: c.handleExportMap,
   handleExportMapToGame: c.handleExportMapToGame,
   handleResizeMap: c.handleResizeMap,
+  handleConvertMaps: c.handleConvertMaps,
   handleMapSettings: c.handleMapSettings,
   handleMapDrop: c.handleMapDrop,
   onSelectMap: c.onSelectMap,
@@ -81,6 +83,7 @@ export function MapsWrapper(_props: IDockviewPanelProps) {
         handleExportMap={ctx.handleExportMap}
         handleExportMapToGame={ctx.handleExportMapToGame}
         handleResizeMap={ctx.handleResizeMap}
+        handleConvertMaps={ctx.handleConvertMaps}
         handleMapSettings={ctx.handleMapSettings}
         handleMapDrop={ctx.handleMapDrop}
         onSelectMap={ctx.onSelectMap}
@@ -93,6 +96,13 @@ export function MapsWrapper(_props: IDockviewPanelProps) {
           activeId: ctx.activeMap?.scene?.id,
           renameScene: ctx.renameScene,
           setConfirmDialog: ctx.setConfirmDialog,
+          exportLevel: (id) => {
+            // the open tab (with its latest edits) when there is one, else the file
+            const open = ctx.documents.find((d) => d.scene?.id === id)
+            const file = open ? null : resolveScene(id)
+            const doc = open ?? (file ? sceneAsMap(id, file) : null)
+            if (doc) ctx.handleExportMapToGame(doc)
+          },
         }}
       />
     </div>

@@ -50,6 +50,7 @@ import type { CameraProps, SightProps } from '../../../../../shared/engine/types
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { contentRect } from '@/lib/canvasExtent'
 import { KonvaBoundsHandles } from './konva/KonvaBoundsHandles'
+import { isRootedSceneDoc } from '@/lib/sceneDocument'
 import { useEditorSelector, type EditorContextValue } from '@/components/editor/layout/EditorContext'
 import { useDropShadow } from '@/components/editor/look/DropShadowMenuItem'
 import { hasShadow } from '@/lib/look/lookEdit'
@@ -566,11 +567,12 @@ export function MapCanvas({
               {/* The selected Camera's limits: a box of tiles with corner, edge and move handles */}
               <KonvaCameraLimitHandles entity={cameraEntity} mapPx={mapPx} onChange={handleCameraChange} />
 
-              {/* The map's bounds (what the game gets) on the infinite canvas; handles while the map itself is selected */}
+              {/* The map's bounds (what the game gets) on the infinite canvas; handles while the map itself is selected (a plain
+                  scene's stage has no bounds to move: it is not a level) */}
               <KonvaBoundsHandles
                 width={activeMap.width}
                 height={activeMap.height}
-                editable={!placingAnything && !activeLayerId && !selectedEntityId && (activeTool === 'move' || activeTool === 'anchor')}
+                editable={!placingAnything && !activeLayerId && !selectedEntityId && !isRootedSceneDoc(activeMap) && (activeTool === 'move' || activeTool === 'anchor')}
                 onChange={setMapBounds}
                 onShift={shiftBy}
               />

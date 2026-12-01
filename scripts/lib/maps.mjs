@@ -208,7 +208,7 @@ export function checkMaps({ mapsDir, tilesetsDir, gameDir, scenesDir, prefabsFil
   const sources = [
     ...listFiles(mapsDir, '.json').map((file) => ({ source: path.relative(mapsDir, file).split(path.sep).join('/'), slug: slugify(file), read: () => JSON.parse(fs.readFileSync(file, 'utf8')) })),
     ...sceneEntries
-      .filter((e) => e.source === 'file' && e.file.map)
+      .filter((e) => e.source === 'file' && e.file.level)
       .map((e) => ({ source: `scenes/${e.id}.json`, slug: mapSceneMapId(e.id), read: () => mapOfScene(e.id, e.file), scene: true })),
   ]
   const results = []

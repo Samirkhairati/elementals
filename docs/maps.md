@@ -377,10 +377,12 @@ An **Instance** node:
   first tile, or a scene's origin; changing it moves every painted tile, like a Godot TileMapLayer's position) and **Painted**,
   the area its tiles cover (`usedCells`, Godot's `get_used_rect()`). A TileMap's **Opacity** (Drawing card) multiplies with its
   Nodes' (`effectiveOpacity`), is drawn by the canvas and exported as the Tiled layer's `opacity`, which the game applies.
-* **Map scenes** (`shared/mapScene.ts`): a scene file with `map` (`width`, `height` and the map-level fields: pixel size,
-  `settings`, `look`, `vars`) is a whole map. Its root is a Node standing on the map's first tile (the anchor (16, 32) moved to
+* **Map scenes, or levels** (`shared/mapScene.ts`): a scene file with `level` (`map` in files saved before phase 4, read the same;
+  `width`, `height` and the map-level fields: pixel size, `settings`, `look`, `vars`) is a whole map. Its root is a Node standing on the map's first tile (the anchor (16, 32) moved to
   (0, 0)) holding the map's top-level nodes; TileMaps and StaticBodies key their cells as offsets from that tile like any scene's;
-  Terrain and plugin layers keep their map cells. `sceneOfMap(map)` and `mapOfScene(id, file)` are the one way between the two.
+  Terrain and plugin layers keep their map cells. `sceneOfMap(map)` and `mapOfScene(id, file)` are the one way between the two
+  (`mapOfScene` writes map cells where a layer fits the bounds and keeps the offsets of one that reaches past them, as a map file
+  does; entities keep their `Transform.free` flag, so a map and its level export the same).
   The map's right-click menu has **Save as Map Scene** (a copy under `scenes/maps/`, `newMapScene`); opened in a tab it is edited
   as the map it is (full size, any number of top-level nodes, terrain allowed: `scene.map` on the document keeps the root's id and
   name, `keepSceneRoot` is skipped); `maps:check` / `maps:export` write it as the game map `mapSceneMapId(id)` (the last part of the
@@ -388,6 +390,18 @@ An **Instance** node:
   tiles, collision, entities and pictures to the tile the instance stands on and leaves what only a map has behind (`withoutMapOnly`
   in the expansion). The asset sync copies the pictures every scene file places, not only the maps'. Demo: the **Camera & Player** map
   (`demo-camera`, `npm run demo:camera`): huts from the tile scene `demo/hut`, the map scene `demo/flower-garden` as a room and as its own map.
+* **The Level card** (Properties, `panels/LevelCard.tsx`, while the map's top row is selected): the file, the game id, the bounds
+  (width / height move the right / bottom edge without cropping), player z, Settings…, Resize…, Export to Game (a level scene's game
+  map is named by `mapSceneMapId`, `gameFileNameOf` in `hooks/useExportMap.ts`), and **Convert to scene…** on a map file or **Remove
+  level** on a level scene; a plain scene shows **Add level** (`setSceneLevel` in `routes/editor.tsx`, the pure parts
+  `addLevelProblem` / `levelSizeOf` / `withLevel` / `withoutLevel` in `lib/sceneDocument.ts`: only a scene rooted at a Node can be a
+  level; its bounds reach from the first tile, where its origin stands, to the right and bottom of what it holds; Remove level is
+  refused while it holds terrain or plugin layers). A level scene row's menu has Export to Game too.
+* **Convert maps to scenes** (docs/scenes-and-maps-plan.md phase 4, decision 1): the `maps` folder's menu (all maps) or the Level card
+  (one map) shows the dry run (`ConvertMapsDialog`), then writes each map as the level scene `scenes/maps/<path>` and removes the map
+  file; the game id stays (`planLevelConversion`, `shared/levelConvert.ts`; a map whose scene exists is left alone). From the command
+  line: `npm run maps:convert` (a dry run) and `npm run maps:convert -- --write` (`--only <game id>`, `--project <dir>`). Every
+  project map exports the same after it (`levelConvert.shared.test.ts`); never run on load.
 * **Export**: `convertEditorMapToTiled(map, tilesets, scenes)` expands instances first, so a map with an instance exports exactly like the
   same map with the instance replaced by its expansion (golden test `mapExport.instances.shared.test.ts`). `scripts/export-maps.mjs` and
   `maps:check` load `project/scenes/**.json`, then `prefabs.json` (built-ins when absent); the editor's Export passes its library.

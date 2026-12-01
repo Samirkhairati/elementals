@@ -154,6 +154,10 @@ export interface EditorBaseContextValue
   handleExportMapToGame: (map: MapData) => void
   /** Opens the resize dialog for the map (opening the map first). */
   handleResizeMap: (map: MapData) => void
+  /** The maps folder › Convert maps to scenes…: the dry run in a dialog, then the level scenes written and the maps removed. */
+  handleConvertMaps: (only?: MapData) => void
+  /** The Level card: makes the open scene a level (true) or a plain scene again (false). */
+  setSceneLevel: (on: boolean) => void
   /** Moves the open map's bounds by whole tiles per edge, keeping every painted cell (the canvas's bounds handles). */
   setMapBounds: (edges: { left: number; top: number; right: number; bottom: number }) => void
   handleMapSettings: (map: MapData) => void

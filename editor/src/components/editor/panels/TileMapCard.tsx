@@ -42,7 +42,7 @@ export function TileMapCard({
       openKey="props.card.TileMap"
       title="TileMap"
       summary={used ? `${used.count} tile${used.count === 1 ? '' : 's'}` : 'empty'}
-      info="Where the TileMap's grid starts, in tiles from the map's top-left tile (from the origin in a scene). Changing it moves every tile painted on it; moving a Node above it carries it too, like a Godot TileMapLayer's position. Painted shows the area its tiles cover, like Godot's get_used_rect(). Tiles moved past the map's edge are kept, but not drawn or exported."
+      info="Where the TileMap's grid starts, in tiles from the map's top-left tile (from the origin in a scene). Changing it moves every tile painted on it; moving a Node above it carries it too, like a Godot TileMapLayer's position. Painted shows the area its tiles cover, like Godot's get_used_rect(). Tiles past the map's bounds are kept and drawn (the infinite canvas), but not exported."
       data-testid="tilemap-card"
     >
       <FieldRow>

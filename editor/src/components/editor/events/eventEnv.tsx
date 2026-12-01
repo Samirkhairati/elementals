@@ -182,7 +182,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
   const sceneList = useMemo(() => (sceneLibrary.loaded ? sceneLibrary.entries.map((e) => ({ id: e.id, name: e.name })) : undefined), [sceneLibrary.loaded, sceneLibrary.entries])
   // Map scenes are game maps too (shared/mapScene.ts): a warp can go to one.
   const mapScenes = useMemo(
-    () => sceneLibrary.entries.flatMap((e) => (e.source === 'file' && e.file.map ? [{ id: mapSceneMapId(e.id), name: e.name, sceneId: e.id, file: e.file }] : [])),
+    () => sceneLibrary.entries.flatMap((e) => (e.source === 'file' && e.file.level ? [{ id: mapSceneMapId(e.id), name: e.name, sceneId: e.id, file: e.file }] : [])),
     [sceneLibrary.entries],
   )
   const scriptIds = useMemo(() => (scripts.metaLoaded ? allScriptIds(scripts) : undefined), [scripts])
@@ -207,7 +207,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       stages: c.stages,
       maps: [
         ...c.maps.map((m) => ({ id: mapIdOf(m.fileName), name: m.name || mapIdOf(m.fileName), width: m.width, height: m.height })),
-        ...mapScenes.filter((s) => !c.maps.some((m) => mapIdOf(m.fileName) === s.id)).map((s) => ({ id: s.id, name: `${s.name} (map scene)`, width: s.file.map?.width, height: s.file.map?.height })),
+        ...mapScenes.filter((s) => !c.maps.some((m) => mapIdOf(m.fileName) === s.id)).map((s) => ({ id: s.id, name: `${s.name} (map scene)`, width: s.file.level?.width, height: s.file.level?.height })),
       ],
       mapPreview: {
         getMap: (id) => {

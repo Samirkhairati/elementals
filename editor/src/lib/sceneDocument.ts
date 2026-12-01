@@ -7,12 +7,14 @@
 // makes them relative to the root's anchor again.
 
 import type { MapData } from '@/types/editor'
-import { canPlace, childrenOf, isContainer, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
+import { canPlace, childrenOf, isContainer, isMapOnlyType, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
 import { newSceneId, sceneFromNode, splitSceneId, type SceneFile } from '../../../shared/scenes'
 import { cellsAsOffsets, withOffsetCells } from '../../../shared/sceneCells'
 import { mapOfScene, SCENE_STAGE, SCENE_STAGE_ORIGIN, sceneOfMap, withoutMapOnly } from '../../../shared/mapScene'
 import type { SceneResolver } from '../../../shared/sceneInstance'
+import { TILE_SIZE } from '../../../shared/engine/constants'
+import { contentRect } from './canvasExtent'
 
 /** The `folderPath` of a scene document: it never names a folder of project/maps. */
 export const SCENE_DOC_FOLDER = '::scenes'
@@ -153,4 +155,43 @@ export function newInstanceProblem(host: string, prev: readonly SceneNode[], nex
     if (problem) return problem
   }
   return null
+}
+
+// ── Add / Remove level (docs/scenes-and-maps-plan.md phase 4: the Level card) ──────────────────────────────────────
+
+/** Why a scene cannot become a level (null = it can): a level's root is the map's own Node, so the scene's root must be a Node. */
+export function addLevelProblem(file: SceneFile): string | null {
+  if (file.level) return 'This scene is a level already.'
+  if (file.root.type !== 'group') return 'Only a scene whose root is a Node can be a level (this one is rooted at a ' + (file.root.type === 'instance' ? 'scene instance' : file.root.type) + ').'
+  return null
+}
+
+/** Why a level cannot become a plain scene (null = it can): what only a map holds would be lost. */
+export function removeLevelProblem(file: SceneFile): string | null {
+  if (!file.level) return 'This scene is not a level.'
+  const mapOnly = walk([file.root]).filter((e) => isMapOnlyType(e.node.type))
+  if (mapOnly.length) return `It holds what only a map can (${[...new Set(mapOnly.map((e) => e.node.name || e.node.type))].join(', ')}): remove that first.`
+  return null
+}
+
+/**
+ * The size a scene gets as a level: its origin stands on the map's first tile, so the bounds reach from there to the right and
+ * bottom of what it holds (at least one tile). What lies left of or above the origin is kept past the bounds (the infinite canvas).
+ */
+export function levelSizeOf(id: string, file: SceneFile): { width: number; height: number } {
+  const asMap = mapOfScene(id, { ...file, level: { width: 1, height: 1 } })
+  if (!asMap) return { width: 1, height: 1 }
+  const box = contentRect(asMap)
+  return { width: Math.max(1, Math.ceil((box.x + box.width) / TILE_SIZE)), height: Math.max(1, Math.ceil((box.y + box.height) / TILE_SIZE)) }
+}
+
+/** Add level: the scene as a level of `size` tiles (its tree as it is). */
+export function withLevel(file: SceneFile, size: { width: number; height: number }): SceneFile {
+  return { ...file, level: { width: size.width, height: size.height } }
+}
+
+/** Remove level: the level as a plain scene (its size, settings, look and variables go; its tree stays). */
+export function withoutLevel(file: SceneFile): SceneFile {
+  const { level: _level, ...rest } = file
+  return rest
 }

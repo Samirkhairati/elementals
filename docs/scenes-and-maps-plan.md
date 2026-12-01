@@ -1,8 +1,8 @@
-# Scenes and maps: one library, one canvas (plan; phases 1, 2 and 3 implemented)
+# Scenes and maps: one library, one canvas (plan; phases 1 to 4 implemented)
 
 The request: stop keeping scenes and maps apart. Maps become a `maps` folder inside Scenes; every scene and map is edited on
 an infinite canvas; opening one is selecting it (a click highlights and shows it); and the gap between the two closes
-completely. Phases 1, 2 and 3 are built (see each phase). Read the **Decisions** first: each has a recommendation.
+completely. Phases 1 to 4 are built (see each phase); phase 5 waits for the project's maps to be converted. Read the **Decisions** first: each has a recommendation.
 
 ## Where it stands
 
@@ -102,11 +102,18 @@ Each phase ends with `npm run verify`, a look in the harness, and its own commit
      The Resize dialog still crops what falls off.
    * No export or game change: unchanged maps stay IN SYNC. The camera preview already clamps to the bounds (the map size).
    * Demo: the **Canvas Lab** (`demo-canvas`, `npm run demo:canvas`): an island and a pond past the bounds, a path over the edge.
-4. **Levels are scenes.**
-   * `level` on the scene file (reading `map` too), the Level card in Properties.
-   * The **Convert maps to scenes** command (decision 1), with a dry run listing what it writes.
-   * `assets:sync` / `maps:export` read levels from both places during the change; the game is not touched (it loads
-     `data/maps/<id>.json` as now).
+4. **Levels are scenes.** *Implemented:*
+   * `level` on the scene file (`SceneFile.level`; `cleanSceneFile` reads `map` too, new saves write `level`).
+   * The **Level card** in Properties (`panels/LevelCard.tsx`) while the map's top row is selected: file, game id, bounds, player z,
+     Settings…, Resize…, Export to Game, Convert to scene… (a map) / Remove level (a level scene); **Add level** on a plain scene
+     rooted at a Node (decision 2: a field, Add / Remove like a component).
+   * **Convert maps to scenes** (decision 1): the `maps` folder's menu or the Level card shows the dry run, then writes
+     `scenes/maps/<path>.json` level scenes and removes the map files; `npm run maps:convert` (dry run) / `-- --write` from the
+     command line. Game ids stay (decision 3); every project map exports the same converted (tested), so `maps:check` keeps each
+     status. Never run on load; the project's own maps are not converted yet (the author's call, one revertable commit).
+   * `assets:sync` / `maps:export` already read levels from both places (`maps:check` reports two levels with one game id); the game
+     is not touched. A level scene's Export to Game names the game map by its game id. Found on the way: opening a level dropped its
+     tiles past the bounds (`mapOfScene` baked them), and the converted map's entities gained `free: false`; both fixed.
 5. **Cleanup.** Once the project has no `project/maps` files: remove the Maps-only paths in the editor (`MapsPanel`, the map
    index keys), update CLAUDE.md, `docs/maps.md`, the demos' builders (`scripts/demos/kit.mjs` writes level scenes).
 

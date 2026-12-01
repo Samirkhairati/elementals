@@ -1,5 +1,5 @@
 // Map scenes (docs/scripting-v2-plan.md S4, docs/maps.md "Map scenes"). Godot has no maps, only scenes, and any scene can be the
-// level; here a scene file with `map` (the map's size and its map-level fields) is a map: its root is a Node standing on the map's
+// level; here a scene file with `level` (`map` in older files: the map's size and its map-level fields) is a map: its root is a Node standing on the map's
 // first tile, holding the map's top-level nodes, and its TileMaps and StaticBodies key their cells as offsets from that tile like
 // any scene's (sceneCells.ts). So it opens in the editor as a map, exports as a game map, and can be instanced into another map
 // (a room, a chunk of a level), where what only a map can have (terrain, plugin layers, legacy objects) stays behind.
@@ -11,7 +11,7 @@ import { childrenOf, nodeAnchor, translateSubtree, walk } from './sceneTree.ts'
 import { syncTransforms } from './sceneInstance.ts'
 import { SCHEMA_VERSION } from './engine/types.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
-import { bakeCells, cellsAsOffsets } from './sceneCells.ts'
+import { bakeCells, cellsAsOffsets, withMapCells } from './sceneCells.ts'
 import type { SceneFile, SceneMapInfo } from './scenes.ts'
 
 const TILE = 32
@@ -23,7 +23,7 @@ export const MAP_SCENE_ORIGIN = { x: TILE / 2, y: TILE } as const
 export { MAP_ONLY_TYPES, isMapOnlyType, withoutMapOnly } from './sceneTree.ts'
 
 /** Whether a scene file is a whole map. */
-export const isMapScene = (file: Pick<SceneFile, 'map'> | null | undefined): boolean => !!file?.map
+export const isMapScene = (file: Pick<SceneFile, 'level'> | null | undefined): boolean => !!file?.level
 
 /** A map scene's map info read from disk; undefined when it is not usable (no whole-tile size): the file is then a plain scene. */
 export function cleanMapInfo(raw: unknown): SceneMapInfo | undefined {
@@ -42,7 +42,7 @@ export function cleanMapInfo(raw: unknown): SceneMapInfo | undefined {
   return out
 }
 
-/** The map-level part of a map: what a map scene keeps in `map`. */
+/** The map-level part of a map: what a map scene keeps in `level`. */
 function mapInfoOf(map: Pick<EditorMap, 'width' | 'height' | 'pixelWidth' | 'pixelHeight' | 'settings' | 'look' | 'vars'>): SceneMapInfo {
   const info: SceneMapInfo = { width: map.width, height: map.height }
   if (map.pixelWidth !== undefined) info.pixelWidth = map.pixelWidth
@@ -73,21 +73,40 @@ export function sceneOfMap(
   const nodes = cellsAsOffsets(cloneJson(map.nodes), MAP_SCENE_ORIGIN, map.width)
   const used = rootId !== undefined && walk(nodes).some((e) => e.node.id === rootId)
   const root = { id: rootId !== undefined && rootId !== '' && !used ? rootId : freeId(nodes, 'map'), type: 'group', name: map.name || 'Map', x: MAP_SCENE_ORIGIN.x, y: MAP_SCENE_ORIGIN.y, children: nodes } as SceneNode
-  const moved = syncTransforms(translateSubtree(root, -MAP_SCENE_ORIGIN.x, -MAP_SCENE_ORIGIN.y))
-  return { schemaVersion: SCHEMA_VERSION, kind: 'node', root: moved, map: mapInfoOf(map), ...extra }
+  const moved = moveTransforms(translateSubtree(root, -MAP_SCENE_ORIGIN.x, -MAP_SCENE_ORIGIN.y))
+  return { schemaVersion: SCHEMA_VERSION, kind: 'node', root: moved, level: mapInfoOf(map), ...extra }
+}
+
+/**
+ * `syncTransforms` without deriving `Transform.free`: a level's entities keep the flag they have on the map. A level is always read
+ * back onto the map's grid (`mapOfScene`), where the flag means what it meant, so a map and the level it becomes export the same.
+ */
+function moveTransforms(node: SceneNode): SceneNode {
+  let out: SceneNode = node
+  if (node.type === 'entity') {
+    const t = isRecord(node.components?.Transform) ? node.components.Transform : undefined
+    if (t && (t.x !== node.x || t.y !== node.y)) out = { ...node, components: { ...node.components, Transform: { ...t, x: node.x, y: node.y } } }
+  }
+  const kids = childrenOf(out) as SceneNode[]
+  if (kids.length === 0) return out
+  const next = kids.map(moveTransforms)
+  return next.some((c, i) => c !== kids[i]) ? ({ ...out, children: next } as SceneNode) : out
 }
 
 /**
  * A map scene as the map it is (what the exporter converts and the editor opens): the root's children back on the map's grid, their
- * cells as map cells; an inherited map scene (its root an Instance) is that instance on the first tile. Null for a plain scene.
+ * cells as map cells where they fit the bounds (offsets kept where they reach past them, as a map file keeps them); an inherited
+ * map scene (its root an Instance) is that instance on the first tile. Null for a plain scene.
  */
 export function mapOfScene(id: string, file: SceneFile): (EditorMap & { nodes: SceneNode[] }) | null {
-  const info = file.map
+  const info = file.level
   if (!info) return null
   const at = nodeAnchor(file.root) ?? { x: 0, y: 0 }
   const placed = syncTransforms(translateSubtree(cloneJson(file.root), MAP_SCENE_ORIGIN.x - at.x, MAP_SCENE_ORIGIN.y - at.y))
   const top = placed.type === 'group' ? (childrenOf(placed) as SceneNode[]) : [placed]
-  const nodes = bakeCells(top, info.width, info.height)
+  // Like a map file (sceneCells.ts `withMapCells`): map cells where a layer fits the bounds, its offsets where it reaches past them
+  // (the infinite canvas keeps those; the export bakes them away).
+  const nodes = withMapCells(top, info.width, info.height)
   const name = file.root.name || id.slice(id.lastIndexOf('/') + 1)
   return { name, ...cloneJson(info), nodes, schemaVersion: SCHEMA_VERSION }
 }

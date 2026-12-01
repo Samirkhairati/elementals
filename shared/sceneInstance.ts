@@ -216,7 +216,7 @@ function expandList(list: readonly SceneNode[], ctx: Ctx, stack: readonly string
 // map has (its terrain, plugin layers) behind (shared/mapScene.ts).
 function sceneLocalTree(sceneId: string, file: SceneFile, ctx: Ctx, stack: readonly string[]): SceneNode {
   const nextStack = [...stack, sceneId]
-  return expandList(file.map ? withoutMapOnly([file.root]) : [file.root], ctx, nextStack, '')[0]
+  return expandList(file.level ? withoutMapOnly([file.root]) : [file.root], ctx, nextStack, '')[0]
 }
 
 function expandOne(instance: InstanceNode, ctx: Ctx, stack: readonly string[], idPrefix: string): SceneNode {

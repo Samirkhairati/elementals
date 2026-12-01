@@ -6,7 +6,7 @@
 // Right-click: Open, New Scene…, New Inherited Scene…, Rename…, Delete… (asks first, counting the instances it would orphan).
 
 import { useMemo, useState, type ReactNode } from 'react'
-import { ExternalLink, FolderPlus, Map as MapIcon, Package, Pencil, Plus, Split, Trash2 } from 'lucide-react'
+import { ExternalLink, FolderPlus, Gamepad2, Map as MapIcon, Package, Pencil, Plus, Split, Trash2 } from 'lucide-react'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { prefabTree, type PrefabFolder } from '../../../../../shared/prefabs'
 import type { SceneEntry } from '../../../../../shared/scenes'
@@ -33,6 +33,8 @@ export interface ScenesSectionProps {
   keepScene?: (id: string) => void
   renameScene: (id: string, name: string) => void
   setConfirmDialog: (v: { open: boolean; title: string; description: string; action: () => void }) => void
+  /** Export to Game of a level scene (a scene with `level`): its game map, `data/maps/<game id>.json`. */
+  exportLevel?: (id: string) => void
 }
 
 const READ_ONLY = 'Listed from prefabs.json (or built in): open it and edit it, and saving it makes a scene file.'
@@ -46,7 +48,7 @@ export interface ScenesListMaps {
   onNewFolder: () => void
 }
 
-export function ScenesSection({ openScene, keepScene, documents, openIds, activeId, renameScene, setConfirmDialog, maps }: ScenesSectionProps & { maps?: ScenesListMaps }) {
+export function ScenesSection({ openScene, keepScene, documents, openIds, activeId, renameScene, setConfirmDialog, exportLevel, maps }: ScenesSectionProps & { maps?: ScenesListMaps }) {
   const lib = useSceneLibrary()
   const folders = useRememberedPaths('tree.panel.scenes')
   const [renaming, setRenaming] = useState<string | null>(null)
@@ -101,6 +103,12 @@ export function ScenesSection({ openScene, keepScene, documents, openIds, active
             <Split />
             New Inherited Scene…
           </ContextMenuItem>
+          {fileScene && entry.file.level && exportLevel && (
+            <ContextMenuItem onClick={() => exportLevel(entry.id)}>
+              <Gamepad2 />
+              Export to Game
+            </ContextMenuItem>
+          )}
           <ContextMenuSeparator />
           <ContextMenuItem disabled={!fileScene} title={fileScene ? undefined : READ_ONLY} onClick={() => setTimeout(() => setRenaming(entry.id), 60)}>
             <Pencil />
