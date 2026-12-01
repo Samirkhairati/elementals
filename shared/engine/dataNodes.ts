@@ -21,7 +21,7 @@ export interface DataEnv {
   input(name: string): unknown;
 }
 
-const PIN_OF_VAR: Record<VarType, PinType> = { bool: 'bool', number: 'number', text: 'text', stage: 'text', node: 'node', position: 'position', list: 'list' };
+const PIN_OF_VAR: Record<VarType, PinType> = { bool: 'bool', number: 'number', text: 'text', stage: 'text', enum: 'text', node: 'node', position: 'position', list: 'list' };
 
 /** The pin type of a variable type. */
 export const pinTypeOfVar = (type: VarType): PinType => PIN_OF_VAR[type];

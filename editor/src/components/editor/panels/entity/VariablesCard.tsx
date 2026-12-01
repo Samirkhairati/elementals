@@ -6,7 +6,7 @@ import { Plus, Trash2, Variable } from 'lucide-react'
 import { Card, EdButton, IconButton, InfoTip, NumberField, TextField } from '../../ui/controls'
 import { Select } from '../../ui/fields'
 import { ListValueInput, PositionValueInput } from '../../events/VariablePickers'
-import { VAR_TYPE_LABELS, coerceVarValue, defaultVarValue, typesOfScope, type VarDecl, type VarType, type VarValue } from '../../../../../../shared/engine/variables'
+import { VAR_TYPE_LABELS, cleanEnumOptions, coerceVarValue, defaultVarValue, normalizeVarDecls, typesOfScope, type VarDecl, type VarType, type VarValue } from '../../../../../../shared/engine/variables'
 
 /** A name not used yet: `base`, else base2, base3... */
 function freeName(base: string, taken: readonly string[]): string {
@@ -25,6 +25,19 @@ function InitialInput({ decl, onChange, disabled, entities }: { decl: VarDecl; o
       return <PositionValueInput label={label} disabled={disabled} value={decl.initial} onChange={onChange} />
     case 'list':
       return <ListValueInput label={label} disabled={disabled} value={decl.initial} onChange={onChange} />
+    case 'enum': {
+      const options = decl.options ?? []
+      return (
+        <Select
+          aria-label={label}
+          disabled={disabled || options.length === 0}
+          value={typeof decl.initial === 'string' ? decl.initial : ''}
+          options={options.length > 0 ? options.map((o) => ({ value: o, label: o })) : [{ value: '', label: '(no values yet)' }]}
+          onChange={onChange}
+          className="min-w-0 flex-1"
+        />
+      )
+    }
     case 'node':
       return (
         <Select
@@ -39,6 +52,18 @@ function InitialInput({ decl, onChange, disabled, entities }: { decl: VarDecl; o
     default:
       return <TextField aria-label={label} disabled={disabled} value={typeof decl.initial === 'string' ? decl.initial : ''} onCommit={onChange} className="min-w-0 flex-1" />
   }
+}
+
+/** A declaration turned into another type: its initial value made to fit (an enum starts with no values). */
+function typed(d: VarDecl, type: VarType): Partial<VarDecl> {
+  if (type === 'enum') return { type, options: d.options ?? [], initial: d.options?.[0] ?? '' }
+  return { type, options: undefined, initial: coerceVarValue(type, d.initial) }
+}
+
+/** An enum given new values: cleaned, and its initial value kept when it is still one of them (else the first). */
+function withEnumValues(d: VarDecl, values: readonly string[]): Partial<VarDecl> {
+  const options = cleanEnumOptions(values)
+  return { options, initial: normalizeVarDecls([{ ...d, options }])[0]?.initial ?? options[0] ?? '' }
 }
 
 export interface VariablesCardProps {
@@ -81,29 +106,47 @@ export function VariablesCard({ vars, onChange, scope, entities, disabled, openK
       ) : (
         <ul className="flex flex-col gap-1">
           {list.map((d, i) => (
-            <li key={`${i}-${d.name}`} className="flex items-center gap-1" data-testid="variable-row">
-              <TextField
-                aria-label={`Variable ${i + 1} name`}
-                disabled={disabled}
-                value={d.name}
-                onCommit={(name) => {
-                  const n = name.trim()
-                  if (n && n !== d.name && !names.includes(n)) patch(i, { name: n })
-                }}
-                className="w-24 shrink-0"
-              />
-              <Select
-                aria-label={`${d.name} type`}
-                disabled={disabled}
-                value={d.type}
-                options={typesOfScope(scope).map((t) => ({ value: t, label: VAR_TYPE_LABELS[t] }))}
-                onChange={(t) => patch(i, { type: t as VarType, initial: coerceVarValue(t as VarType, d.initial) })}
-                className="w-24 shrink-0"
-              />
-              <InitialInput decl={d} disabled={disabled} entities={entities} onChange={(initial) => patch(i, { initial: coerceVarValue(d.type, initial) })} />
-              <IconButton aria-label={`Remove ${d.name}`} disabled={disabled} onClick={() => write(list.filter((_, j) => j !== i))}>
-                <Trash2 />
-              </IconButton>
+            <li key={`${i}-${d.name}`} className="flex flex-col gap-1" data-testid="variable-row">
+              <div className="flex items-center gap-1">
+                <TextField
+                  aria-label={`Variable ${i + 1} name`}
+                  disabled={disabled}
+                  value={d.name}
+                  onCommit={(name) => {
+                    const n = name.trim()
+                    if (n && n !== d.name && !names.includes(n)) patch(i, { name: n })
+                  }}
+                  className="w-24 shrink-0"
+                />
+                <Select
+                  aria-label={`${d.name} type`}
+                  disabled={disabled}
+                  value={d.type}
+                  options={typesOfScope(scope).map((t) => ({ value: t, label: VAR_TYPE_LABELS[t] }))}
+                  onChange={(t) => patch(i, typed(d, t as VarType))}
+                  className="w-24 shrink-0"
+                />
+                <InitialInput decl={d} disabled={disabled} entities={entities} onChange={(initial) => patch(i, { initial: d.type === 'enum' ? String(initial) : coerceVarValue(d.type, initial) })} />
+                <IconButton aria-label={`Remove ${d.name}`} disabled={disabled} onClick={() => write(list.filter((_, j) => j !== i))}>
+                  <Trash2 />
+                </IconButton>
+              </div>
+              {d.type === 'enum' && (
+                <div className="flex items-center gap-1 pl-[6.25rem]">
+                  <TextField
+                    aria-label={`${d.name} values`}
+                    disabled={disabled}
+                    placeholder="Its values: idle, walking, asleep"
+                    value={(d.options ?? []).join(', ')}
+                    onCommit={(text) => patch(i, withEnumValues(d, text.split(',')))}
+                    className="min-w-0 flex-1"
+                  />
+                  <InfoTip label="About enum values">
+                    The values this variable can hold, comma-separated, like a Godot enum (a game-wide one is a Stage in the database).
+                    Set Variable picks one of them or moves to the next (after the last: the first); the Variable condition compares with one.
+                  </InfoTip>
+                </div>
+              )}
             </li>
           ))}
         </ul>

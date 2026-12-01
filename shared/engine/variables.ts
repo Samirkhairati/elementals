@@ -8,7 +8,7 @@
 import type { ComparisonOp } from './types.ts';
 import { isRecord } from './util.ts';
 
-export const VAR_TYPES = ['bool', 'number', 'text', 'stage', 'node', 'position', 'list'] as const;
+export const VAR_TYPES = ['bool', 'number', 'text', 'enum', 'stage', 'node', 'position', 'list'] as const;
 export type VarType = (typeof VAR_TYPES)[number];
 
 export const VAR_SCOPES = ['node', 'map', 'game'] as const;
@@ -38,20 +38,45 @@ export interface VarRef {
   node?: string;
 }
 
-/** A variable declared on a node or a map (Godot's `@export var`): it starts at `initial`. */
+/**
+ * A variable declared on a node or a map (Godot's `@export var`): it starts at `initial`. An `enum` lists the values it
+ * may hold (`options`, like a Godot enum or a game Stage); its value is one of them.
+ */
 export interface VarDecl {
   name: string;
   type: VarType;
   initial: VarValue;
+  options?: string[];
 }
 
 /** Labels for the editor. */
-export const VAR_TYPE_LABELS: Record<VarType, string> = { bool: 'On / off', number: 'Number', text: 'Text', stage: 'Stage', node: 'Node', position: 'Position', list: 'List' };
+export const VAR_TYPE_LABELS: Record<VarType, string> = { bool: 'On / off', number: 'Number', text: 'Text', enum: 'Enum', stage: 'Stage', node: 'Node', position: 'Position', list: 'List' };
 export const VAR_SCOPE_LABELS: Record<VarScope, string> = { node: 'Node', map: 'Map', game: 'Game' };
 
-/** Which scopes each type may live in: stages are the game's (their values are listed in the database). */
+/**
+ * Which scopes each type may live in: stages are the game's enums (their values are listed in the database), an `enum` is a
+ * node's or a map's (its values are listed in its declaration).
+ */
 export function typesOfScope(scope: VarScope): readonly VarType[] {
-  return scope === 'game' ? ['bool', 'number', 'text', 'stage'] : ['bool', 'number', 'text', 'node', 'position', 'list'];
+  return scope === 'game' ? ['bool', 'number', 'text', 'stage'] : ['bool', 'number', 'text', 'enum', 'node', 'position', 'list'];
+}
+
+/** An enum's values, cleaned: trimmed, no empty or repeated ones. */
+export function cleanEnumOptions(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const o of raw) {
+    const t = typeof o === 'string' ? o.trim() : typeof o === 'number' ? String(o) : '';
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out;
+}
+
+/** The value after `value` in an enum's list (Set Variable › Next value), back to the first after the last. */
+export function nextEnumValue(options: readonly string[], value: unknown): string {
+  if (options.length === 0) return typeof value === 'string' ? value : '';
+  const at = options.indexOf(typeof value === 'string' ? value : '');
+  return options[(at + 1) % options.length];
 }
 
 
@@ -149,6 +174,13 @@ export function normalizeVarDecls(raw: unknown): VarDecl[] {
     if (!isRecord(d) || typeof d.name !== 'string' || !d.name.trim() || !isVarType(d.type) || seen.has(d.name.trim())) continue;
     const name = d.name.trim();
     seen.add(name);
+    if (d.type === 'enum') {
+      // an enum holds one of its values: the first one unless it names another
+      const options = cleanEnumOptions(d.options);
+      const initial = typeof d.initial === 'string' && options.includes(d.initial.trim()) ? d.initial.trim() : (options[0] ?? '');
+      out.push({ name, type: 'enum', initial, options });
+      continue;
+    }
     out.push({ name, type: d.type, initial: coerceVarValue(d.type, d.initial) });
   }
   return out;
@@ -169,6 +201,7 @@ export function setOpsOfType(type: VarType): readonly SetVarOp[] {
     case 'text':
       return ['set', 'append'];
     case 'stage':
+    case 'enum':
       return ['set', 'advance'];
     case 'position':
       return ['set', 'add'];

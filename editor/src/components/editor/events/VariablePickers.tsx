@@ -117,7 +117,7 @@ export function VarRefPicker({ value, onChange, label = 'Variable' }: { value: V
   )
 }
 
-/** A value of the type of `ref`: on/off, a number, a text, a stage value or a node. */
+/** A value of the type of `ref`: on/off, a number, a text, a stage or enum value or a node. */
 export function VarValueInput({ varRef, value, onChange, label = 'Value' }: { varRef: VarRef | null | undefined; value: unknown; onChange: (v: VarValue) => void; label?: string }) {
   const env = useEventEnv()
   const type = varRef?.type ?? 'bool'
@@ -137,6 +137,26 @@ export function VarValueInput({ varRef, value, onChange, label = 'Value' }: { va
       return <PositionValueInput label={label} value={v} onChange={onChange} />
     case 'list':
       return <ListValueInput label={label} value={v} onChange={onChange} />
+    case 'enum': {
+      // one of the values its declaration lists (one nothing declares yet takes any text)
+      const options = varRef ? declaredFor(varRef, env).find((d) => d.name === varRef.name && d.type === 'enum')?.options : undefined
+      const current = typeof v === 'string' ? v : ''
+      if (!options || options.length === 0)
+        return (
+          <div className="min-w-[7rem] flex-1">
+            <DraftText aria-label={label} value={current} placeholder="a value (declare its values on the node)" onCommit={onChange} />
+          </div>
+        )
+      return (
+        <Select
+          aria-label={label}
+          value={current}
+          options={[...(options.includes(current) ? [] : [{ value: current, label: current === '' ? '(pick one)' : `${current} (not a value)` }]), ...options.map((o) => ({ value: o, label: o }))]}
+          onChange={onChange}
+          className="min-w-[7rem] flex-1"
+        />
+      )
+    }
     case 'node':
       return (
         <Select

@@ -36,7 +36,7 @@ import { canBindField, isParamSource, paramSourceOf, paramSourcesSummary, varTyp
 import type { VarType, VarValue } from './variables.ts';
 
 /** What a value of each variable type is called in a problem ("Value: must be a number"). */
-const VAR_VALUE_WORDS: Record<VarType, string> = { bool: 'on or off', number: 'a number', text: 'text', stage: 'a value of the stage', node: 'a node', position: 'a position', list: 'a list' };
+const VAR_VALUE_WORDS: Record<VarType, string> = { bool: 'on or off', number: 'a number', text: 'text', stage: 'a value of the stage', enum: 'one of its values', node: 'a node', position: 'a position', list: 'a list' };
 
 // ── summary helpers ─────────────────────────────────────────────────────────────────────────────
 
@@ -1390,6 +1390,9 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
       return;
     case 'select':
       if (typeof v !== 'string' || (field.options && !field.options.some((o) => o.value === v))) bad(`"${String(v)}" is not a valid choice`);
+      return;
+    case 'flags':
+      if (!Array.isArray(v) || v.some((x) => !field.options?.some((o) => o.value === x))) bad('must be a list of the listed choices');
       return;
     case 'facing':
       if (!isFacing(v)) bad(`"${String(v)}" is not a direction`);

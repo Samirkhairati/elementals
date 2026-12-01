@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { coerceVarValue, defaultVarValue, parseVarList, sameVarValue, setOpsOfType, typesOfScope, varValueText } from '@shared/engine/index.ts';
+import { coerceVarValue, defaultVarValue, nextEnumValue, normalizeVarDecls, parseVarList, sameVarValue, setOpsOfType, typesOfScope, varValueText } from '@shared/engine/index.ts';
 
 describe('position and list variable types (shared/engine/variables.ts)', () => {
   it('live on nodes and maps, not in the game database', () => {
@@ -22,5 +22,24 @@ describe('position and list variable types (shared/engine/variables.ts)', () => 
     expect(parseVarList('1, true, (2, 3.5), ruby , ')).toEqual([1, true, { x: 2, y: 3.5 }, 'ruby']);
     expect(varValueText([1, { x: 2, y: 3 }, 'a'])).toBe('1, (2, 3), a');
     expect(varValueText(1 / 3)).toBe('0.333');
+  });
+});
+
+describe('enum variables', () => {
+  it('live on nodes and maps (a game-wide one is a Stage); their declaration lists their values', () => {
+    expect(typesOfScope('node')).toContain('enum');
+    expect(typesOfScope('game')).not.toContain('enum');
+    expect(normalizeVarDecls([{ name: 'mood', type: 'enum', options: [' calm ', 'angry', '', 'calm', 3], initial: 'nope' }])).toEqual([
+      { name: 'mood', type: 'enum', options: ['calm', 'angry', '3'], initial: 'calm' },
+    ]);
+    expect(normalizeVarDecls([{ name: 'mood', type: 'enum', options: ['calm', 'angry'], initial: 'angry' }])[0].initial).toBe('angry');
+    expect(setOpsOfType('enum')).toEqual(['set', 'advance']);
+  });
+
+  it('the next value wraps to the first', () => {
+    expect(nextEnumValue(['a', 'b'], 'a')).toBe('b');
+    expect(nextEnumValue(['a', 'b'], 'b')).toBe('a');
+    expect(nextEnumValue(['a', 'b'], 'zzz')).toBe('a');
+    expect(nextEnumValue([], 'x')).toBe('x');
   });
 });

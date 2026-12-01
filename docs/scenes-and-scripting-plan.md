@@ -94,7 +94,8 @@ and condition, and an event's local flags only ever on / off. Godot has one idea
 and write them all the same way. The model:
 
 * **A variable** has a name, a **type** (`bool`, `number`, `text`, `stage` = one of an ordered list of named values,
-  `node` = a reference to an entity) and an initial value. It lives in one of three **scopes**:
+  `enum` = one of the values its node or map declaration lists in `options` (a Godot enum; node and map scope, the game's are
+  stages), `node` = a reference to an entity, and since phase 5 `position` and `list`) and an initial value. It lives in one of three **scopes**:
   * **node**: declared on an entity node (`vars` on the node, the Properties panel's *Variables* card, like Godot's
     exported variables); every placed entity has its own values, kept per map and entity for the whole game (as self
     switches were). A node may also use a name it did not declare: it starts at the type's default (off, 0, '').
@@ -105,7 +106,8 @@ and write them all the same way. The model:
   else an entity id: a node can read and write another node's variables). The condition **Variable** compares any of
   them (`==`, `!=`, and `<`... for numbers and stages, by order), and the command **Set Variable** writes any of them
   (bool: set / toggle; number: set, add, subtract, multiply, divide, modulo, from a constant, another variable or a
-  random number; text: set / append; stage: set / advance; node: set). No scripts needed.
+  random number; text: set / append; stage: set / advance; enum: set to one of its values / advance to the next,
+  wrapping (`nextEnumValue`; a value it does not list is refused with a warning); node: set). No scripts needed.
 * **Self switch is a preset**: one click adds the condition or command for a `bool` named A (B, C, D) on this node; the
   Variables card's *+ Self switch* declares one. Nothing else about self switches is special any more.
 * **The type travels with the reference**, so the game never guesses: a `bool` game variable reads the switches,

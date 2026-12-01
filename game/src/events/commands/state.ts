@@ -1,11 +1,11 @@
-import { SELF_SWITCH_KEYS, coerceVarValue, isVarPosition, normalizeVarRef, sameVarValue, varItemOf, varRefLabel, varValueText, type SelfSwitchKey, type VarValue } from "@shared/engine/index.ts";
+import { SELF_SWITCH_KEYS, coerceVarValue, isVarPosition, nextEnumValue, normalizeVarRef, sameVarValue, varItemOf, varRefLabel, varValueText, type SelfSwitchKey, type VarValue } from "@shared/engine/index.ts";
 import { registerCommandHandler } from "./registry";
 import { bool, num, str } from "./params";
 
 /**
  * setVar (Set Variable): writes a node, map or game variable. Bools `set` / `toggle`; numbers do maths with a value,
  * another variable or a random integer (inclusive `min`..`max`; `div` truncates, `div`/`mod` by zero is ignored with a
- * warning); texts `set` / `append`; stages `set` (a value id) / `advance`. The value is made to fit the variable's type.
+ * warning); texts `set` / `append`; stages `set` (a value id) / `advance`; enums `set` (one of their values) / `advance` (the next, wrapping). The value is made to fit the variable's type.
  */
 registerCommandHandler("setVar", (cmd, rt) => {
   const { ctx } = rt;
@@ -29,6 +29,12 @@ registerCommandHandler("setVar", (cmd, rt) => {
   if (ref.type === "stage" && op === "advance") {
     if (ref.scope === "game") ctx.flags.advanceStage(ref.name);
     return;
+  }
+  // An enum moves to its next value (after the last: the first), or takes one of its values.
+  const options = ref.type === "enum" ? ctx.flags.enumOptions(ref, mapId, ctx.entityId) : undefined;
+  if (ref.type === "enum" && op === "advance") {
+    if (!options || options.length === 0) return ctx.warnOnce(`enum:${label}`, `[Event] Set Variable ${label}: no values declared to move through; skipped`);
+    return set(nextEnumValue(options, current));
   }
 
   let operand: VarValue;
@@ -56,6 +62,11 @@ registerCommandHandler("setVar", (cmd, rt) => {
     return set(coerceVarValue("position", operand));
   }
   if (ref.type === "text" && op === "append") return set(varValueText(current) + varValueText(operand));
+  if (ref.type === "enum") {
+    const value = varValueText(operand);
+    if (options && !options.includes(value)) return ctx.warn(`[Event] Set Variable ${label}: "${value}" is not one of its values (${options.join(", ")}); skipped`);
+    return set(value);
+  }
   if (ref.type !== "number" || op === "set") return set(ref.type === "text" ? varValueText(operand) : operand);
   const a = current as number;
   const b = typeof operand === "number" ? operand : Number(operand) || 0;

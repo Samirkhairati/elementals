@@ -3,7 +3,7 @@ import { makeRig, cmd, state, TEST_DB, type Rig } from '@/test/rig';
 import { GameFlags } from './GameFlags';
 import { evaluateCondition } from './conditions';
 import { Inventory } from './Inventory';
-import type { VarRef } from '@shared/engine/index.ts';
+import { normalizeVarDecls, type VarRef } from '@shared/engine/index.ts';
 import { EventComponent } from '@/ecs/components/EventComponent';
 
 const self = (name: string, type: VarRef['type'] = 'bool'): VarRef => ({ scope: 'node', type, name });
@@ -105,6 +105,26 @@ describe('Set Variable', () => {
     expect(rig.runtime.flags.getVar(n, rig.runtime.mapId, run.entityId)).toBe(7);
     expect(rig.runtime.flags.getVariable('v1')).toBe(4);
     expect(rig.warnings.some((w) => w.includes('modulo by zero'))).toBe(true);
+  });
+
+  it('enums: Next value walks their values and wraps; a value they do not list is refused', async () => {
+    const mood = mapVar('mood', 'enum');
+    rig.runtime.flags.declare(rig.runtime.mapId, null, normalizeVarDecls([{ name: 'mood', type: 'enum', options: ['calm', 'angry', 'asleep'], initial: 'angry' }]));
+    const read = (entityId: string) => rig.runtime.flags.getVar(mood, rig.runtime.mapId, entityId);
+    let run = rig.runCommands([cmd('setVar', { ref: mood, op: 'advance' })])!;
+    await run.done;
+    expect(read(run.entityId)).toBe('asleep');
+    run = rig.runCommands([cmd('setVar', { ref: mood, op: 'advance' })])!;
+    await run.done;
+    expect(read(run.entityId)).toBe('calm');
+    run = rig.runCommands([cmd('setVar', { ref: mood, op: 'set', operand: 'const', value: 'happy' })])!;
+    await run.done;
+    expect(read(run.entityId)).toBe('calm');
+    expect(rig.warnings.some((w) => w.includes('"happy" is not one of its values'))).toBe(true);
+    run = rig.runCommands([cmd('setVar', { ref: mood, op: 'set', operand: 'const', value: 'angry' })])!;
+    await run.done;
+    const ctx = { flags: rig.runtime.flags, inventory: new Inventory(), mapId: rig.runtime.mapId, entityId: run.entityId };
+    expect(evaluateCondition({ kind: 'var', ref: mood, op: '==', value: 'angry' }, ctx)).toBe(true);
   });
 
   it('positions: set and moved by another position; compared by their content', async () => {

@@ -57,6 +57,8 @@ export class GameFlags {
   private texts = new Map<string, string>();
   /** Declared initial values of node and map variables (`declare`), by key; they are not saved. */
   private initials = new Map<string, VarValue>();
+  /** The values a declared enum variable may hold, by the same key. */
+  private enums = new Map<string, readonly string[]>();
   private listeners = new Set<Listener>();
   private database: FlagsDatabase = { switches: [], variables: [], stages: [] };
 
@@ -186,7 +188,18 @@ export class GameFlags {
       // `keep`: a declaration that does not replace one already made (a script's vars under the node's own).
       if (options.keep && this.initials.has(key)) continue;
       this.initials.set(key, coerceVarValue(d.type, d.initial));
+      if (d.type === "enum") this.enums.set(key, d.options ?? []);
+      else this.enums.delete(key);
     }
+  }
+
+  /**
+   * The values an enum variable may hold, from its declaration (undefined when it was not declared as an enum: an event may
+   * use a name nothing declares).
+   */
+  public enumOptions(ref: VarRef, mapId: string, entityId: string): readonly string[] | undefined {
+    if (ref.scope === "game") return undefined;
+    return this.enums.get(ref.scope === "map" ? `${mapId}/${ref.name}` : selfSwitchKey(mapId, ref.node || entityId, ref.name));
   }
 
   /** The value of a variable; `mapId` / `entityId` say whose "self" and "map" it is. Unknown ones have their type's default. */
