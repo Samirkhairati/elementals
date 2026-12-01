@@ -37,4 +37,27 @@ describe('NodePalette categories', () => {
     expect(shown.length).toBeLessThan(paletteEntries().length)
     expect(shown).toContain(paletteEntries().find((e) => e.type === 'setVar')!.group)
   })
+
+  it('the plugins come last, below a Plugins divider, each in one section of its own with its event nodes first', () => {
+    const entries = paletteEntries()
+    const firstPlugin = entries.findIndex((e) => e.plugin)
+    expect(firstPlugin).toBeGreaterThan(0)
+    expect(entries.slice(firstPlugin).every((e) => e.plugin)).toBe(true)
+    const ambience = entries.filter((e) => e.plugin === 'ambience')
+    expect(new Set(ambience.map((e) => e.group))).toEqual(new Set(['Ambience']))
+    expect(ambience.map((e) => e.type).slice(0, 2)).toEqual(['ambience.onNightfall', 'ambience.onDaybreak'])
+    expect(ambience.map((e) => e.type)).toContain('ambience.setNight')
+    // all of a plugin's entries stand together
+    const groups = entries.map((e) => e.group)
+    for (const g of new Set(groups)) expect(groups.lastIndexOf(g) - groups.indexOf(g) + 1).toBe(groups.filter((x) => x === g).length)
+    const { nav } = setup()
+    expect(within(nav).getByRole('separator', { name: 'Plugins' })).toBeInTheDocument()
+  })
+
+  it('offers no duplicates or commands planned for a plugin (they still run where used)', () => {
+    const types = paletteEntries().map((e) => e.type)
+    for (const t of ['emit', 'runScript', 'tintScreen', 'setWeather', 'openShop', 'startQuest', 'completeQuest', 'loop', 'exitEvent']) expect(types).not.toContain(t)
+    expect(new Set(types).size).toBe(types.length)
+    expect(types).toEqual(expect.arrayContaining(['emitSignal', 'callScript', 'setLookProfile', 'end', 'junction']))
+  })
 })

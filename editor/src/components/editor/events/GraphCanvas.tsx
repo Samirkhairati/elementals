@@ -41,7 +41,7 @@ import {
   PIN_COLORS,
   type FrameNodeData,
 } from './GraphNodeView'
-import { NodePalette } from './NodePalette'
+import { NodePalette, PALETTE_HEIGHT, PALETTE_WIDTH } from './NodePalette'
 import {
   addCommandNode,
   addFrameAround,
@@ -363,8 +363,8 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
       const box = wrapRef.current?.getBoundingClientRect()
       const at = rf.screenToFlowPosition({ x: clientX, y: clientY })
       setPalette({
-        x: Math.max(8, Math.min(clientX - (box?.left ?? 0), (box?.width ?? 600) - 310)),
-        y: Math.max(8, Math.min(clientY - (box?.top ?? 0), (box?.height ?? 400) - 330)),
+        x: Math.max(8, Math.min(clientX - (box?.left ?? 0), (box?.width ?? 600) - PALETTE_WIDTH - 8)),
+        y: Math.max(8, Math.min(clientY - (box?.top ?? 0), (box?.height ?? 400) - PALETTE_HEIGHT - 8)),
         at,
         title: 'Add a node',
         ...extra,
@@ -744,7 +744,7 @@ function Canvas({ graph, onChange, selectedId, onSelect, issues, summaryContext,
       )}
 
       {palette && (
-        <NodePalette x={palette.x} y={palette.y} title={palette.title} eventNodes={!isCommon && !palette.from && !palette.wireTo} dataOnly={!!palette.wireTo} onPick={pick} onClose={() => setPalette(null)} />
+        <NodePalette x={palette.x} y={palette.y} maxHeight={(wrapRef.current?.clientHeight ?? 0) - palette.y - 8} title={palette.title} eventNodes={!isCommon && !palette.from && !palette.wireTo} dataOnly={!!palette.wireTo} onPick={pick} onClose={() => setPalette(null)} />
       )}
     </div>
   )

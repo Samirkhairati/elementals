@@ -571,7 +571,11 @@ export interface CommandDef {
    * (until the matching system exists). The editor shows a badge for planned commands.
    */
   status: 'implemented' | 'planned';
-  /** Kept so old data still runs, but no longer offered in the palette (schema 11 replaced it). */
+  /**
+   * Kept so old data still runs, but no longer offered in the palette: replaced (schema 11), the same as another command
+   * (Emit Event = Emit Signal, Run Script = Call Script, Tint Screen = Set Look Profile) or planned for a plugin (shops, quests,
+   * weather).
+   */
   hidden?: boolean;
   /** Set on the commands a plugin adds (its id): the command only runs, and is only offered, while that plugin is enabled. */
   plugin?: string;

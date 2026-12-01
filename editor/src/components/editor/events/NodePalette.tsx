@@ -1,14 +1,15 @@
-// "Add a node" search: the event nodes ("When ..."), every catalog command grouped by category, plus End and Reroute. Opened with Tab,
-// the right-click menu or the toolbar button, and by dropping a wire on empty canvas. The categories stand in a column on the left:
-// a click scrolls the one list on the right to that section, and the section in view is highlighted.
+// "Add a node" search: the event nodes ("When ..."), every catalog command in small sections by what it does, plus End and Reroute,
+// then each plugin's nodes in a section of its own below a Plugins divider (paletteSections.ts). Opened with Tab, the right-click
+// menu or the toolbar button, and by dropping a wire on empty canvas. The sections stand in a column on the left (it scrolls): a
+// click scrolls the one list on the right to that section, and the section in view is highlighted.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
-import { COMMAND_CATALOG, COMMAND_CATEGORIES } from '../../../../../shared/engine/commands'
-import { TREE_ONLY_TYPES } from '../../../../../shared/engine/graph'
+import { COMMAND_CATALOG } from '../../../../../shared/engine/commands'
 import { cn } from '@/lib/utils'
 import { CommandIcon, PlannedBadge } from './commandStyle'
 import { STRUCTURAL_PALETTE } from './graphModel'
+import { offered, paletteSections } from './paletteSections'
 import { usePluginProject } from '@/plugins/pluginProject'
 
 export interface PaletteEntry {
@@ -17,26 +18,34 @@ export interface PaletteEntry {
   description: string
   icon?: string
   category?: string
+  /** The section it is listed in (paletteSections.ts). */
   group: string
+  /** Set on what a plugin adds: its section comes after the engine's, below the Plugins divider. */
+  plugin?: string
   planned: boolean
 }
 
 /**
- * Everything the palette can add, in display order (categories as in the catalog, then flow helpers). Commands of a
- * plugin are offered only while it is in `enabledPlugins` (all of them when that is not given).
+ * Everything the palette can add, in display order: the engine's sections, then one per plugin (paletteSections.ts). What a
+ * plugin adds is offered only while it is in `enabledPlugins` (all of them when that is not given).
  */
 export function paletteEntries(enabledPlugins?: readonly string[], eventNodes = true, dataOnly = false): PaletteEntry[] {
+  const structural = new Map<string, (typeof STRUCTURAL_PALETTE)[number]>(STRUCTURAL_PALETTE.map((s) => [s.type, s]))
+  const defs = Object.values(COMMAND_CATALOG).filter(
+    (d) => offered(d) && (!dataOnly || d.data) && (eventNodes || !d.entry) && (!d.plugin || !enabledPlugins || enabledPlugins.includes(d.plugin)),
+  )
   const out: PaletteEntry[] = []
-  for (const cat of COMMAND_CATEGORIES) {
-    for (const d of Object.values(COMMAND_CATALOG)) {
-      if (d.category !== cat.id || TREE_ONLY_TYPES.includes(d.type) || d.hidden) continue
-      if (dataOnly && !d.data) continue
-      if (d.entry && !eventNodes) continue
-      if (d.plugin && enabledPlugins && !enabledPlugins.includes(d.plugin)) continue
-      out.push({ type: d.type, label: d.label, description: d.description, icon: d.icon, category: d.category, group: cat.label, planned: d.status === 'planned' })
+  for (const section of paletteSections(defs)) {
+    for (const type of section.types) {
+      const s = structural.get(type)
+      if (s) {
+        if (!dataOnly) out.push({ type: s.type, label: s.label, description: s.description, group: section.label, planned: false })
+        continue
+      }
+      const d = COMMAND_CATALOG[type]
+      out.push({ type, label: d.label, description: d.description, icon: d.icon, category: d.category, group: section.label, plugin: section.plugin, planned: d.status === 'planned' })
     }
   }
-  if (!dataOnly) for (const s of STRUCTURAL_PALETTE) out.push({ type: s.type, label: s.label, description: s.description, group: 'Flow', planned: false })
   return out
 }
 
@@ -44,6 +53,12 @@ function matches(entry: PaletteEntry, q: string): boolean {
   const hay = `${entry.label} ${entry.type} ${entry.group} ${entry.description}`.toLowerCase()
   return q.split(/\s+/).every((word) => hay.includes(word))
 }
+
+/** The palette's size on screen (px): where it opens is kept inside the canvas by these. */
+export const PALETTE_WIDTH = 480
+export const PALETTE_HEIGHT = 420
+/** The section column and the list are as tall as this, less when the canvas has no room. */
+const LIST_HEIGHT = 384
 
 export interface NodePaletteProps {
   /** Where the panel appears, in pixels inside the canvas. */
@@ -57,9 +72,12 @@ export interface NodePaletteProps {
   eventNodes?: boolean
   /** Only the data nodes (a value wire dropped from a param). */
   dataOnly?: boolean
+  /** The room below `y` (px): a short canvas gets a shorter list. */
+  maxHeight?: number
 }
 
-export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', eventNodes = true, dataOnly = false }: NodePaletteProps) {
+export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', eventNodes = true, dataOnly = false, maxHeight }: NodePaletteProps) {
+  const listHeight = Math.max(160, Math.min(LIST_HEIGHT, (maxHeight || Infinity) - (PALETTE_HEIGHT - LIST_HEIGHT)))
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const { project } = usePluginProject()
@@ -71,6 +89,8 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
 
   // The categories of what is shown, in list order.
   const groups = useMemo(() => [...new Set(shown.map((e) => e.group))], [shown])
+  // The plugins' sections follow the engine's, below a divider.
+  const firstPluginGroup = shown.find((e) => e.plugin)?.group
   const [inView, setInView] = useState<string | undefined>(undefined)
   // The category last clicked: a short section at the end never reaches the top, so it stays highlighted while the list is at its end.
   const jumped = useRef<string | undefined>(undefined)
@@ -116,8 +136,8 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
       role="dialog"
       aria-label={title}
       data-ev-popover=""
-      className="absolute z-50 w-[440px] rounded-md border border-border bg-popover text-popover-foreground shadow-lg"
-      style={{ left: x, top: y }}
+      className="absolute z-50 rounded-md border border-border bg-popover text-popover-foreground shadow-lg"
+      style={{ left: x, top: y, width: PALETTE_WIDTH }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.stopPropagation()
@@ -146,24 +166,32 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
         />
       </div>
       <div className="flex">
-        <nav aria-label="Categories" className="flex max-h-80 w-[124px] shrink-0 flex-col gap-px overflow-y-auto border-r border-border p-1">
+        <nav aria-label="Categories" style={{ height: listHeight }} className="flex w-[152px] shrink-0 flex-col gap-px overflow-y-scroll border-r border-border p-1 [scrollbar-gutter:stable]">
           {groups.map((group) => (
-            <button
-              key={group}
-              type="button"
-              tabIndex={-1}
-              aria-current={group === inView ? 'true' : undefined}
-              onClick={() => jumpTo(group)}
-              className={cn('truncate rounded px-2 py-1 text-left text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground', group === inView && 'bg-accent font-medium text-foreground')}
-            >
-              {group}
-            </button>
+            <React.Fragment key={group}>
+              {group === firstPluginGroup && <PluginsDivider />}
+              <button
+                type="button"
+                tabIndex={-1}
+                title={group}
+                aria-current={group === inView ? 'true' : undefined}
+                onClick={() => jumpTo(group)}
+                className={cn('shrink-0 truncate rounded px-2 py-1 text-left text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground', group === inView && 'bg-accent font-medium text-foreground')}
+              >
+                {group}
+              </button>
+            </React.Fragment>
           ))}
         </nav>
-        <ul ref={listRef} role="listbox" aria-label="Nodes" onScroll={updateInView} className="relative max-h-80 min-w-0 flex-1 overflow-y-auto py-1">
+        <ul ref={listRef} role="listbox" aria-label="Nodes" onScroll={updateInView} style={{ height: listHeight }} className="relative min-w-0 flex-1 overflow-y-auto py-1">
           {shown.length === 0 && <li className="px-3 py-2 text-xs text-muted-foreground">Nothing matches “{query}”.</li>}
           {shown.map((entry, i) => (
             <React.Fragment key={entry.type}>
+              {entry.group === firstPluginGroup && (i === 0 || shown[i - 1].group !== entry.group) && (
+                <li role="presentation" className="mx-3 mt-2 flex items-center gap-2 border-t border-border pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-lime-400">
+                  Plugins
+                </li>
+              )}
               {(i === 0 || shown[i - 1].group !== entry.group) && (
                 <li role="presentation" data-group-header={entry.group} className="px-3 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {entry.group}
@@ -189,6 +217,16 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
           ))}
         </ul>
       </div>
+    </div>
+  )
+}
+
+/** The line between the engine's sections and the plugins' in the section column. */
+function PluginsDivider() {
+  return (
+    <div role="separator" aria-label="Plugins" className="mt-1.5 flex shrink-0 items-center gap-1.5 px-2 pb-0.5 pt-1 text-[9px] font-semibold uppercase tracking-wider text-lime-400">
+      Plugins
+      <span className="h-px flex-1 bg-border" />
     </div>
   )
 }

@@ -907,6 +907,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     ],
     defaultParams: { color: '#000000', opacity: 0.5, ms: 500 },
     status: 'planned',
+    hidden: true,
     summarize: (p) => `Tint screen ${str(p.color, '#000000')} (${num(p.opacity, 0.5)})`,
   }),
   setWeather: def({
@@ -921,6 +922,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     ],
     defaultParams: { weather: 'rain', intensity: 0.5 },
     status: 'planned',
+    hidden: true,
     summarize: (p) => `Weather: ${str(p.weather, 'none')}`,
   }),
 
@@ -1003,6 +1005,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     params: [{ key: 'items', label: 'Items for sale', kind: 'item', multiple: true, required: true }],
     defaultParams: { items: [] },
     status: 'planned',
+    hidden: true,
     summarize: (p) => `Open shop (${Array.isArray(p.items) ? p.items.length : 0} items)`,
   }),
   startQuest: def({
@@ -1014,6 +1017,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     params: [{ key: 'id', label: 'Quest', kind: 'text', required: true, placeholder: 'quest id' }],
     defaultParams: { id: '' },
     status: 'planned',
+    hidden: true,
     summarize: (p) => `Start quest ${str(p.id) || '(none)'}`,
   }),
   completeQuest: def({
@@ -1025,6 +1029,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     params: [{ key: 'id', label: 'Quest', kind: 'text', required: true, placeholder: 'quest id' }],
     defaultParams: { id: '' },
     status: 'planned',
+    hidden: true,
     summarize: (p) => `Complete quest ${str(p.id) || '(none)'}`,
   }),
 
@@ -1128,6 +1133,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     ],
     defaultParams: { event: '', payload: '' },
     status: 'implemented',
+    hidden: true,
     summarize: (p) => `Emit "${str(p.event) || '(none)'}"`,
   }),
   runScript: def({
@@ -1139,6 +1145,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     params: [{ key: 'code', label: 'Code', kind: 'textarea', required: true }],
     defaultParams: { code: '' },
     status: 'planned',
+    hidden: true,
     summarize: (p) => `Script: ${trunc(str(p.code), 40) || '(empty)'}`,
   }),
 };
