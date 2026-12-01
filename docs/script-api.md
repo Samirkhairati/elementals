@@ -259,6 +259,15 @@ The game's camera (`game.camera`; the Camera component, docs/engine-design.md "C
 | `shake(power?: number, ms?: number): Promise<void>` |  |
 | `fade(mode: 'in' \| 'out', ms?: number): Promise<void>` |  |
 
+### `LookApi`
+
+The colour grading profile every look follows (`game.look`; project/looks.json, docs/looks.md): time of day, weather...
+
+| Member | |
+|---|---|
+| `readonly profile: string \| null` | The profile shown, or being faded in (null = the default looks). |
+| `setProfile(profile: string \| null, ms?: number): Promise<void>` | Fades every look to another profile (null = the default looks) over `ms` (default 1000); resolves when the fade ends. |
+
 ### `KeyName`
 
 A key by name: `action`, `cancel`, `menu`, `run`, a direction, or a key of the keyboard (`'Q'`, `'1'`, `'SPACE'`, `'SHIFT'`).
@@ -354,6 +363,7 @@ How `game.run` runs a command.
 | `readonly map: { readonly id: string; readonly vars: VarsApi; /** Goes to another map (or moves the player on this one). */ change(id: string, tile?: TileRef, facing?: Facing): Promise<void>; }` |  |
 | `readonly input: { /** Runs 'fn' when the player presses the key (not while input is locked). Returns the way to stop. */ on(key: KeyName, fn: () => void): () => void; /** Whether the key is held down now. */ held(key: KeyName): boolean; /** The direction the player holds (the last one pressed), or null. */ readonly direction: Facing \| null; readonly locked: boolean; }` |  |
 | `readonly camera: CameraApi` |  |
+| `readonly look: LookApi` |  |
 | `readonly random: RandomApi` |  |
 | `readonly ui: UiApi` |  |
 | `spawn(scene: string, at: TileRef \| Point): Promise<NodeRef \| null>` | Puts a copy of a scene (`project/scenes/<id>.json`, e.g. `'demo/villager'`) on the map with its origin at a tile (its anchor) or at map pixels, and resolves with its root node (null: no such scene, or one with no entities: sprites and tiles of a scene are not spawned). The copy lives until it is destroyed or the map is left; its ids are `<scene>#<n>/<id>`. |

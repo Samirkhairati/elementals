@@ -294,3 +294,22 @@ describe("game.random, game.ui, game.findPath, node.canSee", () => {
     expect(g.find("ahead")!.canSee(api!.node)).toBe(false);
   });
 });
+
+describe("game.look", () => {
+  it("reads the colour profile and fades to another one, like Set Look Profile", async () => {
+    const { lookState } = await import("@/look/lookState");
+    lookState.reset(null);
+    rig = makeScriptRig({ scripts: { "t/g": grab } });
+    rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/g" } });
+    await rig.frames(1);
+    expect(api!.game.look.profile).toBeNull();
+    let done = false;
+    void api!.game.look.setProfile("night", 100).then(() => (done = true));
+    expect(api!.game.look.profile).toBe("night");
+    lookState.update(100);
+    await Promise.resolve();
+    expect(done).toBe(true);
+    await api!.game.look.setProfile(null, 0);
+    expect(lookState.profile).toBeNull();
+  });
+});

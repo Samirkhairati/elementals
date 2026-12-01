@@ -56,7 +56,7 @@ camera (`game/src/look/pipelines.ts`).
 (`readLooks.ts`). Pictures and tile layers are graded inline by `LookGradePipeline` (a SinglePipeline: no extra
 framebuffer); the map's look is one camera PostFX pass (`LookPassPipeline`), so it covers characters too; each user
 shader is its own PostFX pipeline. `lookState` holds the active profile and blends between profiles (`mixCompiled`).
-Event command **Set Look Profile** `{profile, ms, wait}`; `?look=<profileId>` starts in a profile, `?look=off` turns looks
+Event command **Set Look Profile** `{profile, ms, wait}` (the palette's Screen & look section) and the scripts' `game.look` (`profile`, `setProfile(id | null, ms)`); `?look=<profileId>` starts in a profile, `?look=off` turns looks
 off. The UI scene is never graded.
 
 **Editor** (`editor/src/lib/look/`): one WebGL1 canvas (`lookGL.ts`) runs the same `LOOK_PASS_FRAG` and user shaders.

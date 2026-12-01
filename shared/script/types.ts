@@ -203,6 +203,14 @@ export interface CameraApi {
   fade(mode: 'in' | 'out', ms?: number): Promise<void>;
 }
 
+/** The colour grading profile every look follows (`game.look`; project/looks.json, docs/looks.md): time of day, weather... */
+export interface LookApi {
+  /** The profile shown, or being faded in (null = the default looks). */
+  readonly profile: string | null;
+  /** Fades every look to another profile (null = the default looks) over `ms` (default 1000); resolves when the fade ends. */
+  setProfile(profile: string | null, ms?: number): Promise<void>;
+}
+
 /** A key by name: `action`, `cancel`, `menu`, `run`, a direction, or a key of the keyboard (`'Q'`, `'1'`, `'SPACE'`, `'SHIFT'`). */
 export type KeyName = 'action' | 'cancel' | 'menu' | 'run' | Facing | (string & {});
 
@@ -298,6 +306,7 @@ export interface GameApi {
     readonly locked: boolean;
   };
   readonly camera: CameraApi;
+  readonly look: LookApi;
   readonly random: RandomApi;
   readonly ui: UiApi;
   /**

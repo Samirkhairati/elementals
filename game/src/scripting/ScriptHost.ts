@@ -39,6 +39,7 @@ import { CameraComponent } from "@/ecs/components/CameraComponent";
 import { DEFAULT_CAMERA, cameraLook } from "@shared/engine/camera.ts";
 import { TILE_SIZE } from "@shared/engine/constants.ts";
 import { heldKeys, keysOf } from "@/input/keys";
+import { lookState } from "@/look/lookState";
 import { seededRandom } from "./random";
 import { platformCovers } from "@/ecs/systems/PlatformSystem";
 import { tileOfAnchor } from "@/ecs/systems/AIPathSystem";
@@ -785,6 +786,12 @@ export class ScriptHost {
         },
       },
       camera: this.cameraApi(ref, run),
+      look: {
+        get profile() {
+          return lookState.profile;
+        },
+        setProfile: (profile, ms = 1000) => lookState.setProfile(profile === null ? null : String(profile), Math.max(0, Number(ms) || 0)),
+      },
       random: this.random,
       ui: {
         toast: (text, ms = 2000) => EventBus.emit(Events.UI_TOAST, { text: String(text), ms: Math.max(0, Number(ms) || 0) }),
