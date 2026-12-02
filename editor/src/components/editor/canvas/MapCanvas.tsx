@@ -420,6 +420,8 @@ export function MapCanvas({
         {activeMap ? (
           <Stage
             ref={stageRef}
+            // its own container div: inherits the tool's cursor from the wrapper (index.css), where a hovered handle sets its own
+            className="ed-stage"
             width={dimensions.width || 1}
             height={dimensions.height || 1}
             onWheel={handleWheel}

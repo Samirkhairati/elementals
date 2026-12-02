@@ -7,6 +7,8 @@ import {
   minimapLayout,
   sameView,
   visibleWorldRect,
+  wheelZoomDelta,
+  MAX_ZOOM_DELTA,
   zoomAbout,
 } from './viewMath'
 
@@ -59,5 +61,12 @@ describe('minimapLayout / sameView', () => {
   it('compares views with a small tolerance', () => {
     expect(sameView({ scale: 1, x: 10, y: 10 }, { scale: 1, x: 10.2, y: 9.9 })).toBe(true)
     expect(sameView({ scale: 1, x: 10, y: 10 }, { scale: 1.1, x: 10, y: 10 })).toBe(false)
+  })
+
+  it('zooms by the pinch delta and caps a wheel notch to one step', () => {
+    expect(wheelZoomDelta({ deltaY: 4.5, deltaMode: 0 })).toBe(4.5)
+    expect(wheelZoomDelta({ deltaY: -120, deltaMode: 0 })).toBe(-MAX_ZOOM_DELTA)
+    expect(wheelZoomDelta({ deltaY: 1, deltaMode: 1 })).toBe(16)
+    expect(wheelZoomDelta({ deltaY: 1, deltaMode: 2 })).toBe(MAX_ZOOM_DELTA)
   })
 })

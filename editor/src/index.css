@@ -122,7 +122,10 @@
 }
 
 /* Konva makes these at runtime, so Tailwind would drop the rule from a layer (it keeps only classes it finds in the
-   source): outside any layer it stays, and the map tools' cursors set on the stage reach the canvas. */
+   source): outside any layer it stays, and the map tools' cursors set on the canvas wrapper reach the canvas through
+   react-konva's container div (.ed-stage; without it the base `* { cursor: default }` stopped them there). A handle sets
+   its own cursor on that div (setStageCursor) and clearing it falls back to the tool's. */
+.ed-stage,
 .konvajs-content,
 .konvajs-content canvas {
   cursor: inherit;

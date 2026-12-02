@@ -2,11 +2,11 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import Konva from 'konva'
 import { MapData } from '@/types/editor'
 import {
-  MAX_CANVAS_ZOOM,
-  MIN_CANVAS_ZOOM,
+  PINCH_ZOOM_SPEED,
   centerOnWorld,
   fitRect,
   zoomAbout,
+  wheelZoomDelta,
   type CanvasView,
 } from './viewMath'
 import { contentRect } from '@/lib/canvasExtent'
@@ -61,15 +61,25 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
     listenersRef.current.forEach(l => l())
   }, [])
 
+  // A pan or zoom changes x, y and the scale several times per wheel event, and a trackpad sends several events a frame:
+  // the zoom bar and the minimap hear about it once per frame.
   const hasStage = !!activeMap
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
+    let frame = 0
+    const later = () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0
+        syncView()
+      })
+    }
     const events = 'xChange.viewStore yChange.viewStore scaleXChange.viewStore scaleYChange.viewStore'
-    stage.on(events, syncView)
+    stage.on(events, later)
     syncView()
     return () => {
       stage.off(events)
+      cancelAnimationFrame(frame)
     }
   }, [hasStage, syncView])
 
@@ -169,20 +179,14 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
       const pointer = stage.getPointerPosition()
       if (!pointer) return
 
-      const clampedDelta = Math.max(-120, Math.min(120, e.evt.deltaY))
-      const sensitivity = 0.003
-      const factor = Math.exp(-clampedDelta * sensitivity)
-      const newScale = Math.min(Math.max(MIN_CANVAS_ZOOM, oldScale * factor), MAX_CANVAS_ZOOM)
-
-      const mousePointToX = (pointer.x - stage.x()) / oldScale
-      const mousePointToY = (pointer.y - stage.y()) / oldScale
-
-      const newPosX = pointer.x - mousePointToX * newScale
-      const newPosY = pointer.y - mousePointToY * newScale
+      // A pinch sends small deltas many times a second and follows the fingers (about as fast as the event editor's
+      // zoom); a wheel notch (100+) is capped to one even step.
+      const factor = Math.exp(-wheelZoomDelta(e.evt) * PINCH_ZOOM_SPEED)
+      const next = zoomAbout({ scale: oldScale, x: stage.x(), y: stage.y() }, oldScale * factor, pointer.x, pointer.y)
 
       isZoomingRef.current = true
-      stage.scale({ x: newScale, y: newScale })
-      stage.position({ x: newPosX, y: newPosY })
+      stage.scale({ x: next.scale, y: next.scale })
+      stage.position({ x: next.x, y: next.y })
       stage.batchDraw()
 
       if (zoomTimeoutRef.current) clearTimeout(zoomTimeoutRef.current)

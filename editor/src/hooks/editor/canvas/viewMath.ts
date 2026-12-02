@@ -18,6 +18,17 @@ export interface Size {
   height: number
 }
 
+/** How fast Ctrl/Cmd + wheel and a pinch zoom: the scale changes by e^(-delta x this). */
+export const PINCH_ZOOM_SPEED = 0.01
+/** The biggest wheel delta one event zooms by (a mouse wheel notch is 100 or more): about 35% per notch. */
+export const MAX_ZOOM_DELTA = 30
+
+/** The zoom delta of a Ctrl/Cmd + wheel or pinch event, in pixels (line and page deltas converted), capped to one notch. */
+export function wheelZoomDelta(e: { deltaY: number; deltaMode: number }): number {
+  const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY
+  return Math.max(-MAX_ZOOM_DELTA, Math.min(MAX_ZOOM_DELTA, px))
+}
+
 export const clampCanvasZoom = (z: number): number => Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, z))
 
 export function sameView(a: CanvasView, b: CanvasView, eps = 1e-6): boolean {

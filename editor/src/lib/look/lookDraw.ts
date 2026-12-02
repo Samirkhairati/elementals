@@ -1,5 +1,5 @@
 // Drawing with looks on the editor canvas: graded pictures (cached per look and placement), graded tile layers
-// (the visible part, at map-pixel resolution), and the placement maths the game uses too (shared/look/shader.ts).
+// (the visible part and a margin, at map-pixel resolution), and the placement maths the game uses too (shared/look/shader.ts).
 
 import { pictureSubject, WORLD_SUBJECT, type LookPlacement } from '../../../../shared/look/shader'
 import type { CompiledLook, LookLayer } from '../../../../shared/look/compile'
@@ -178,15 +178,16 @@ let tileCanvas: HTMLCanvasElement | null = null
 const MAX_SIDE = 4096
 
 /**
- * The last graded result of each tile layer: every redraw of the canvas (an edit anywhere, a selection) graded every
- * layer with a look again on the GPU. Reused while the layer's tiles, the area, the view frame and the look are the
- * same and nothing in it moves with time.
+ * The last graded result of each tile layer: every redraw of the canvas (an edit anywhere, a selection, every frame of
+ * a pan or zoom) graded every layer with a look again on the GPU. A grade covers a margin around what is visible and is
+ * reused while it still covers the visible part at enough resolution and the layer's tiles and look are the same and
+ * nothing in it moves with time (the view frame matters only to a vignette).
  */
-const areaCache = new Map<string, { data: unknown; key: string; canvas: HTMLCanvasElement }>()
+const areaCache = new Map<string, { data: unknown; key: string; canvas: HTMLCanvasElement; area: Box; k: number }>()
 let areaPixels = 0
 const AREA_CACHE_PIXELS = 24_000_000
 
-function rememberArea(id: string, data: unknown, key: string, source: HTMLCanvasElement, w: number, h: number) {
+function rememberArea(id: string, data: unknown, key: string, source: HTMLCanvasElement, w: number, h: number, area: Box, k: number) {
   const old = areaCache.get(id)
   let canvas: HTMLCanvasElement
   if (old && old.canvas.width === w && old.canvas.height === h) {
@@ -206,7 +207,7 @@ function rememberArea(id: string, data: unknown, key: string, source: HTMLCanvas
   if (!c) return
   c.globalCompositeOperation = 'copy'
   c.drawImage(source, 0, 0, w, h, 0, 0, w, h)
-  areaCache.set(id, { data, key, canvas })
+  areaCache.set(id, { data, key, canvas, area, k })
   while (areaPixels > AREA_CACHE_PIXELS && areaCache.size > 1) {
     const [k, e] = areaCache.entries().next().value!
     areaPixels -= e.canvas.width * e.canvas.height
@@ -214,15 +215,52 @@ function rememberArea(id: string, data: unknown, key: string, source: HTMLCanvas
   }
 }
 
+/** Canvas pixels per map pixel of a graded area: one (masks are evaluated per map pixel, like the game), less when it is very big. */
+const areaScale = (a: Box): number => Math.min(1, MAX_SIDE / Math.max(a.w, a.h))
+
+const covers = (outer: Box, inner: Box): boolean =>
+  inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h
+
+/**
+ * The area to grade so that small pans and zooms reuse it: `area` grown by half its size on each side (whole tiles),
+ * kept inside `bounds` (the layer's tiles) and never so big that its resolution drops below `res` canvas pixels per map
+ * pixel (what the screen shows) or below what `area` alone would get.
+ */
+export function paddedArea(area: Box, bounds: Box | undefined, res: number): Box {
+  const side = Math.max(area.w, area.h)
+  const need = Math.min(res, areaScale(area))
+  // the biggest side that still has `need` canvas pixels per map pixel
+  const room = need > 0 ? MAX_SIDE / need : side
+  const margin = Math.max(0, Math.min(side / 2, (room - side) / 2))
+  const m = Math.floor(margin / 32) * 32
+  if (m <= 0) return area
+  let x0 = area.x - m
+  let y0 = area.y - m
+  let x1 = area.x + area.w + m
+  let y1 = area.y + area.h + m
+  if (bounds) {
+    x0 = Math.max(x0, Math.min(area.x, bounds.x))
+    y0 = Math.max(y0, Math.min(area.y, bounds.y))
+    x1 = Math.min(x1, Math.max(area.x + area.w, bounds.x + bounds.w))
+    y1 = Math.min(y1, Math.max(area.y + area.h, bounds.y + bounds.h))
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
+
 /** What identifies a tile layer's graded result: the layer (subject), its tiles (by identity) and anything else that changes how it draws. */
 export interface AreaCacheKey {
   data: unknown
   version: string
+  /** The most worth grading: the box of the layer's tiles (map pixels). */
+  bounds?: Box
+  /** Canvas pixels per map pixel the screen shows (stage scale x pixel ratio): a reused grade must have at least this many. */
+  res?: number
 }
 
 /**
- * Draws a tile layer with its look: `paint` draws the tiles (map pixels) into an offscreen canvas covering `area`
- * (the visible part of the map), which is graded and drawn back. False = nothing to grade.
+ * Draws a tile layer with its look: `paint` draws the tiles of a box (map pixels) into an offscreen canvas covering it,
+ * which is graded and drawn back. `area` is the visible part of the map; a cached grade (`cacheAs`) covers a margin
+ * around it. False = nothing to grade.
  */
 export function drawGradedArea(
   ctx: CanvasRenderingContext2D,
@@ -231,7 +269,7 @@ export function drawGradedArea(
   subject: string,
   mapSize: { w: number; h: number },
   view: Box,
-  paint: (c: CanvasRenderingContext2D) => void,
+  paint: (c: CanvasRenderingContext2D, box: Box) => void,
   cacheAs?: AreaCacheKey
 ): boolean {
   const lv = getLookView()
@@ -241,22 +279,26 @@ export function drawGradedArea(
   const compiled = compileCached(stack, { subjectSize: mapSize, mapSize })
   if (compiled.neutral && compiled.shaders.length === 0) return false
   const moves = movesWithTime(compiled, lv)
-  // one canvas pixel per map pixel (masks are evaluated per map pixel, like the game), less when zoomed far out
-  const k = Math.min(1, MAX_SIDE / Math.max(area.w, area.h))
-  const w = Math.max(1, Math.ceil(area.w * k))
-  const h = Math.max(1, Math.ceil(area.h * k))
   const preview = previewFor(subject, compiled, lv)
+  // only a vignette is placed by the view frame; everything else is graded in map space
+  const framed = compiled.vignette[0] !== 0
   const key = cacheAs && !moves
-    ? `${compiled.key}|${area.x},${area.y},${w},${h}|${view.x.toFixed(2)},${view.y.toFixed(2)},${view.w.toFixed(2)},${view.h.toFixed(2)}|${preview ? `${preview.mask}${preview.mode}` : ''}|${libVersion(getLookLibrary().shaders)}|${cacheAs.version}`
+    ? `${compiled.key}|${framed ? `${view.x.toFixed(2)},${view.y.toFixed(2)},${view.w.toFixed(2)},${view.h.toFixed(2)}` : ''}|${preview ? `${preview.mask}${preview.mode}` : ''}|${libVersion(getLookLibrary().shaders)}|${cacheAs.version}`
     : null
+  const res = Math.min(1, cacheAs?.res ?? 1)
   const hit = key ? areaCache.get(subject) : undefined
-  if (hit && hit.key === key && hit.data === cacheAs!.data) {
+  if (hit && hit.key === key && hit.data === cacheAs!.data && covers(hit.area, area) && hit.k >= Math.min(res, areaScale(area)) - 1e-6) {
     ctx.save()
     ctx.imageSmoothingEnabled = false
-    ctx.drawImage(hit.canvas, area.x, area.y, w / k, h / k)
+    ctx.drawImage(hit.canvas, hit.area.x, hit.area.y, hit.canvas.width / hit.k, hit.canvas.height / hit.k)
     ctx.restore()
     return true
   }
+  // a grade kept for later covers a margin around the view, so the next frames of a pan or zoom reuse it
+  const box = key ? paddedArea(area, cacheAs!.bounds, res) : area
+  const k = areaScale(box)
+  const w = Math.max(1, Math.ceil(box.w * k))
+  const h = Math.max(1, Math.ceil(box.h * k))
   tileCanvas ??= document.createElement('canvas')
   if (tileCanvas.width !== w) tileCanvas.width = w
   if (tileCanvas.height !== h) tileCanvas.height = h
@@ -264,9 +306,9 @@ export function drawGradedArea(
   tctx.setTransform(1, 0, 0, 1, 0, 0)
   tctx.clearRect(0, 0, w, h)
   tctx.imageSmoothingEnabled = false
-  tctx.setTransform(k, 0, 0, k, -area.x * k, -area.y * k)
-  paint(tctx)
-  const uvToWorld: [number, number, number, number] = [area.x, area.y, w / k, h / k]
+  tctx.setTransform(k, 0, 0, k, -box.x * k, -box.y * k)
+  paint(tctx, box)
+  const uvToWorld: [number, number, number, number] = [box.x, box.y, w / k, h / k]
   const time = lookTime(lv)
   const ok = gl.render(
     tileCanvas,
@@ -276,10 +318,10 @@ export function drawGradedArea(
     shaderPasses(compiled.shaders, uvToWorld, time)
   )
   if (!ok) return false
-  if (key) rememberArea(subject, cacheAs!.data, key, gl.canvas, w, h)
+  if (key) rememberArea(subject, cacheAs!.data, key, gl.canvas, w, h, box, k)
   ctx.save()
   ctx.imageSmoothingEnabled = false
-  ctx.drawImage(gl.canvas, area.x, area.y, w / k, h / k)
+  ctx.drawImage(gl.canvas, box.x, box.y, w / k, h / k)
   ctx.restore()
   return true
 }

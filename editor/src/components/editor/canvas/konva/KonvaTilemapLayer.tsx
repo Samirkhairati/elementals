@@ -226,7 +226,8 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               ctx.restore()
             }
 
-            // A layer with a look: the visible tiles are drawn offscreen, graded with the game's shader, drawn back.
+            // A layer with a look: the visible tiles (and a margin, so a pan or zoom reuses the result) are drawn offscreen,
+            // graded with the game's shader, drawn back.
             if (view.enabled && layer.type === 'tile' && look) {
               const stack = worldStack(look, view.profile)
               const area = { x: minTileX * 32, y: minTileY * 32, w: (maxTileX - minTileX + 1) * 32, h: (maxTileY - minTileY + 1) * 32 }
@@ -234,8 +235,15 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               const frame = rect ?? { x: 0, y: 0, w: mapSize.w, h: mapSize.h }
               // cached per layer while its tiles (and the tilesets loaded so far) are the same
               const loaded = Object.values(images).filter((i) => i.complete && i.naturalWidth > 0).length
-              const cacheAs = { data: grid.data, version: `${grid.col0},${grid.row0},${grid.cols}x${grid.rows}|${loaded}|${Object.keys(images).length}` }
-              if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, (c) => drawTiles(c, grid, images, minTileX, minTileY, maxTileX, maxTileY), cacheAs)) return
+              const cacheAs = {
+                data: grid.data,
+                version: `${grid.col0},${grid.row0},${grid.cols}x${grid.rows}|${loaded}|${Object.keys(images).length}`,
+                bounds: { x: grid.col0 * 32, y: grid.row0 * 32, w: grid.cols * 32, h: grid.rows * 32 },
+                res: (stage?.scaleX() || 1) * context.getCanvas().getPixelRatio(),
+              }
+              const paintBox = (c: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }) =>
+                drawTiles(c, grid, images, Math.floor(b.x / 32), Math.floor(b.y / 32), Math.ceil((b.x + b.w) / 32) - 1, Math.ceil((b.y + b.h) / 32) - 1)
+              if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, paintBox, cacheAs)) return
             }
 
             drawTiles(ctx, grid, images, minTileX, minTileY, maxTileX, maxTileY)
