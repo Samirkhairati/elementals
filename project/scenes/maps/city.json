@@ -1,0 +1,4902 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "map",
+    "type": "group",
+    "name": "city",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "6527677c-8ca5-45e9-a2bb-0f7f8e7051be",
+        "type": "group",
+        "name": "ground",
+        "children": [
+          {
+            "id": "6cede2e8-64ef-462c-adb0-63193a54c304",
+            "type": "group",
+            "name": "pavement",
+            "children": [
+              {
+                "id": "90a50133-d62e-40da-bff9-28fb996eee3a",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/level-1-pavement.png",
+                "x": 991,
+                "y": 707,
+                "children": [],
+                "visible": false
+              },
+              {
+                "id": "398db595-589c-44ae-9d5f-853f369a49a2",
+                "type": "tile",
+                "name": "Layer 1",
+                "children": [
+                  {
+                    "id": "dcca5402-6bb5-42aa-a54f-57df1e77283e",
+                    "type": "look",
+                    "name": "Look 2",
+                    "look": {
+                      "default": {
+                        "adjust": {
+                          "temperature": -100,
+                          "saturation": -9,
+                          "vibrance": -37,
+                          "exposure": -0.02
+                        }
+                      }
+                    }
+                  }
+                ],
+                "data": {
+                  "21,9": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "22,9": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "21,10": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "22,10": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "21,11": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "22,11": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "21,12": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "24,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "25,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "26,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "27,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "28,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "38,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "39,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "40,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "41,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "42,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "43,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "44,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "45,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "46,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "47,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "48,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "49,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "50,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "51,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "55,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "56,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "57,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "58,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "59,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "60,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "61,13": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "23,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "24,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "25,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "26,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "27,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "28,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "38,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "39,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "40,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "41,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "42,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "43,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "44,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "45,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "46,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "47,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "48,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "49,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "50,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "51,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "52,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "53,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "54,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "55,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "56,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "57,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "58,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "59,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "60,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "61,14": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "22,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "23,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "24,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "25,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "26,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "27,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "28,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "29,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "30,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "31,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "32,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "33,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "38,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "39,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "40,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "41,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "42,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "43,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "44,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "45,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "46,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "47,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "48,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "49,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "50,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "51,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "52,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "53,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "54,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "55,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "56,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "57,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "58,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "59,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "60,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "61,15": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "21,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "22,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "23,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "24,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "25,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "26,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "27,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "28,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "29,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "30,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "31,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "32,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "33,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "34,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "35,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "36,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "37,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "38,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "39,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "40,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "41,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "42,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "43,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "44,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "45,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "46,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "47,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "48,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "49,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "50,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "51,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "52,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "53,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "54,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "55,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "56,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "57,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "58,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "59,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "60,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "61,16": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "19,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "20,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "21,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "22,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "23,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "24,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "25,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "26,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "27,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "28,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "29,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "30,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "31,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "32,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "33,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "34,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "35,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "36,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "37,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "38,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "39,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "40,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "41,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "42,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "43,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "44,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "45,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "46,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "47,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "48,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "49,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "50,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "51,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "52,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "53,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "54,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "55,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "56,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "57,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "58,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "59,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "60,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "61,17": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "19,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "20,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "21,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "22,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "23,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "24,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "25,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "26,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "27,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "28,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "29,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "30,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "31,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "32,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "33,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "34,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "35,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "36,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "37,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "38,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "39,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "40,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "41,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "42,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "43,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "44,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "45,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "46,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "47,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "48,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "49,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "50,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "51,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "52,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "53,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "54,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "55,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "56,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "57,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "58,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "59,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "60,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "61,18": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "3,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "4,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "5,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "6,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "7,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "8,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "9,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "10,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "11,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "12,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "13,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "14,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "15,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "16,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "17,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "18,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "19,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "20,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "21,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "22,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "23,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "24,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "25,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "26,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "27,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "28,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "29,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "30,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "31,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "32,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "33,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "34,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "35,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "36,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "37,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "38,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "39,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "40,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "41,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "42,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "43,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "44,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "45,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "46,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "47,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "48,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "49,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "50,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "51,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "52,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "53,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "54,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "55,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "56,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "57,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "58,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "59,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "60,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "61,19": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "3,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "4,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "5,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "6,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "7,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "8,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "9,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "10,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "11,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "12,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "13,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "14,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "15,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "16,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "17,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "18,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "19,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "20,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "21,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "22,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "23,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "24,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "25,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "26,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "27,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "28,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "29,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "30,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "31,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "32,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "33,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "34,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "35,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "36,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "37,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "38,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "39,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "40,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "41,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "42,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "43,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "44,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "45,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "46,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "47,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "48,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "49,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "50,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "51,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "52,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "53,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "54,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "55,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "56,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "57,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "58,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "59,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "60,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "61,20": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "3,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "4,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "5,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "6,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "7,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "8,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "9,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "10,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "11,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "12,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "13,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "14,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "15,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "16,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "17,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "18,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "19,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "20,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "21,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "22,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "23,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "24,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "25,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "26,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "27,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "28,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "29,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "30,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "31,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "32,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "33,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "34,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "35,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "36,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "37,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "38,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "39,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "40,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "41,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "42,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "43,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "44,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "45,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "46,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "47,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "48,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "49,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "50,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "51,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "52,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "53,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "54,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "55,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "56,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "57,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "58,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "59,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "60,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "61,21": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "3,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "4,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "5,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "6,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "7,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "8,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "9,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "10,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "11,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "12,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "13,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "14,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "15,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "16,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "17,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "18,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "19,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "20,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "21,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "22,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "23,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "24,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "25,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "26,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "27,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "28,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "29,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "30,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "31,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "32,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "33,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "34,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "35,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "36,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "37,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "38,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "39,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "40,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "41,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "42,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 4
+                  },
+                  "43,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "44,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "45,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "46,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "47,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 1
+                  },
+                  "48,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "49,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "50,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "51,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "52,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "53,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "54,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "55,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "56,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "57,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "58,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "59,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "60,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "61,22": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "3,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "4,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "5,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "6,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "7,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "8,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "9,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "10,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "11,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "12,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "13,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "14,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "15,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "16,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 4
+                  },
+                  "17,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "18,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "19,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 1
+                  },
+                  "20,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "21,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "29,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "30,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "31,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "32,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "33,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 4
+                  },
+                  "34,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "35,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "36,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "37,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 0
+                  },
+                  "38,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "39,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 3
+                  },
+                  "54,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 3
+                  },
+                  "55,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "56,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 0
+                  },
+                  "57,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "58,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "59,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "60,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "61,23": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 1
+                  },
+                  "55,24": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "56,24": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "57,24": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 1
+                  },
+                  "58,24": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "59,24": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "60,24": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 0
+                  },
+                  "61,24": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "56,25": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 4
+                  },
+                  "57,25": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 0,
+                    "y": 3
+                  },
+                  "58,25": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  },
+                  "59,25": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 3,
+                    "y": 2
+                  },
+                  "60,25": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 2,
+                    "y": 3
+                  },
+                  "61,25": {
+                    "tilesetId": "city-pavement.png",
+                    "x": 1,
+                    "y": 2
+                  }
+                },
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "x": -16,
+            "y": -32
+          },
+          {
+            "id": "6e3a24af-bb92-447f-9071-1630f8f9fceb",
+            "type": "group",
+            "name": "grass",
+            "z": 1,
+            "children": [
+              {
+                "id": "4b85cce5-08bf-4bfe-a809-adbcea924c02",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/grass-overlay.png",
+                "x": 1009,
+                "y": 702,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          },
+          {
+            "id": "937d0218-8f15-4c6f-a6a5-5dd4fe696586",
+            "type": "group",
+            "name": "dirt",
+            "z": 2,
+            "children": [
+              {
+                "id": "806714ec-7472-4254-b815-a7c92458b186",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/dirt/1.png",
+                "x": 1817,
+                "y": 672,
+                "children": []
+              },
+              {
+                "id": "225acf4e-04ca-4fe0-8d8d-b5cf6a08f58b",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/dirt/2.png",
+                "x": 743,
+                "y": 590,
+                "children": []
+              },
+              {
+                "id": "61f61227-4732-438e-b95d-ccfa1ea48224",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/dirt/3.png",
+                "x": 1520,
+                "y": 674,
+                "children": []
+              },
+              {
+                "id": "1796f039-48de-43bd-b221-0e574a501f04",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/dirt/4.png",
+                "x": 798,
+                "y": 653,
+                "children": []
+              },
+              {
+                "id": "a3638ac2-fc56-44ce-b2e4-4a428ca88afe",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/dirt/5.png",
+                "x": 1277,
+                "y": 618,
+                "children": []
+              },
+              {
+                "id": "b010738d-586b-45d8-97cc-5778ef4792eb",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/dirt/5.png",
+                "x": 1337,
+                "y": 622,
+                "children": []
+              },
+              {
+                "id": "6893618b-839d-44f3-abba-9883b156a0b4",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/dirt/5.png",
+                "x": 1659,
+                "y": 582,
+                "children": []
+              },
+              {
+                "id": "2405e7ef-a931-47d8-9079-e343591b42de",
+                "type": "picture",
+                "name": "1 2",
+                "graphicId": "images/city-exports/decorations/dirt/1.png",
+                "x": 1694,
+                "y": 685,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          }
+        ],
+        "collapsed": true,
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "4b8c1efd-7b3c-41d9-93f2-3874752ec2a6",
+        "type": "group",
+        "name": "fall",
+        "children": [
+          {
+            "type": "entity",
+            "id": "ef579837-d137-4616-8396-a93c3c2b0711",
+            "name": "New Entity",
+            "x": 291,
+            "y": 536,
+            "visible": true,
+            "components": {
+              "Transform": {
+                "x": 291,
+                "y": 536,
+                "depth": 0,
+                "free": true
+              }
+            },
+            "children": [
+              {
+                "id": "ef579837-d137-4616-8396-a93c3c2b0711:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "animated/waterfall",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 34,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              }
+            ]
+          }
+        ],
+        "collapsed": true,
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "4db9a865-c3ee-4338-872b-c7bc957b08db",
+        "type": "group",
+        "name": "background",
+        "collapsed": true,
+        "children": [
+          {
+            "id": "0384f305-5f3f-4eb6-a3ba-38d00c3d05c5",
+            "type": "group",
+            "name": "background",
+            "z": 2,
+            "children": [
+              {
+                "id": "30eead17-9601-432b-a19f-7ba6d19c09af",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/right-background/distant-building.png",
+                "x": 1691,
+                "y": 418,
+                "children": []
+              },
+              {
+                "id": "59d57323-3985-48ea-9b3b-eb8472d1a935",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/right-background/distant-building-overlay.png",
+                "crop": {
+                  "x": 56,
+                  "y": 115,
+                  "w": 117,
+                  "h": 169
+                },
+                "x": 1673,
+                "y": 413,
+                "scale": 2,
+                "children": []
+              },
+              {
+                "id": "cbe54379-046b-4154-9565-f5d284bdecaa",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/right-background/alley-darkness.png",
+                "x": 1675,
+                "y": 429,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "b2d45497-c988-4196-b2ce-6e5fff1943e3",
+        "type": "group",
+        "name": "walls",
+        "children": [
+          {
+            "id": "83ca873c-9f8b-4018-8ced-1ad6a4e07e18",
+            "type": "group",
+            "name": "wall structure",
+            "z": 3,
+            "children": [
+              {
+                "id": "08ebfdba-6ebb-4847-837c-e6cd296adb4d",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/walls.png",
+                "x": 891,
+                "y": 651,
+                "children": []
+              }
+            ],
+            "collapsed": true,
+            "x": -16,
+            "y": -32
+          }
+        ],
+        "collapsed": true,
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "722b29f9-2787-4182-9bf4-f189de94fdd7",
+        "type": "group",
+        "name": "stairs",
+        "children": [
+          {
+            "id": "cd7d5719-9517-44ff-9808-f5d548a63e1e",
+            "type": "group",
+            "name": "bottom",
+            "z": 5,
+            "children": [
+              {
+                "id": "6e1020de-692a-4c64-a29b-3960b2248c7a",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/stairs-down.png",
+                "x": 1217,
+                "y": 831,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          },
+          {
+            "id": "fb805f7c-60e6-45a2-981e-f6cd52633e44",
+            "type": "group",
+            "name": "middle",
+            "z": 5,
+            "children": [
+              {
+                "id": "35922b97-776a-4716-896c-525ab48d9bf6",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/stairs-middle.png",
+                "x": 1200,
+                "y": 589,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          },
+          {
+            "id": "96da9c83-62e9-4266-a6b3-f5cf81545f0f",
+            "type": "group",
+            "name": "top",
+            "z": 5,
+            "children": [
+              {
+                "id": "8c3aa485-9371-437d-9471-a6e8bd35c636",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/top-stairs.png",
+                "x": 1141,
+                "y": 317,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          }
+        ],
+        "collapsed": true,
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "8cace5b9-20fc-40db-8e33-bef448ab38a8",
+        "type": "group",
+        "name": "leftmost",
+        "z": 25,
+        "children": [
+          {
+            "id": "01c11482-b9ab-4f17-a811-4b7ffe67ed95",
+            "type": "picture",
+            "name": "",
+            "graphicId": "images/city-exports/buildings/left/leftmost-building.png",
+            "x": 69,
+            "y": 752,
+            "children": []
+          }
+        ],
+        "collapsed": true,
+        "ySort": true,
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "830dcf41-293f-4140-957f-860b3be5f116",
+        "type": "group",
+        "name": "buildings",
+        "children": [
+          {
+            "id": "981cd06b-2783-45fd-a65e-e9bc1f16ad55",
+            "type": "group",
+            "name": "left",
+            "z": 25,
+            "children": [
+              {
+                "id": "c4752a37-5b69-47ee-948e-89d79704b106",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/left/left-background.png",
+                "crop": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 600,
+                  "h": 323
+                },
+                "x": 668,
+                "y": 346,
+                "children": []
+              },
+              {
+                "id": "1f75fd77-0a4d-40e8-bbae-fea0d27488be",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/left/oldbrown-side.png",
+                "x": 887,
+                "y": 345,
+                "children": []
+              },
+              {
+                "id": "8d5fcfe7-70eb-4473-9214-834710ff391a",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/left/movie.png",
+                "crop": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 154,
+                  "h": 439
+                },
+                "x": 627,
+                "y": 505,
+                "children": []
+              },
+              {
+                "id": "3a195837-bd6a-47be-ad9e-1da83b22e27d",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/left/ramen.png",
+                "x": 362,
+                "y": 502,
+                "children": []
+              },
+              {
+                "id": "08e3af34-d93a-4c70-a54d-d6576939b7a7",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/left/coffee.png",
+                "x": 467,
+                "y": 502,
+                "children": []
+              },
+              {
+                "id": "6cff1d70-84ae-46ee-9165-5b6209527ae6",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/left/oldbrown.png",
+                "x": 790,
+                "y": 350,
+                "children": []
+              },
+              {
+                "id": "11fec32a-4cb4-47ff-9f38-fc2d049e55d5",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/left/princess.png",
+                "x": 1021,
+                "y": 337,
+                "children": []
+              },
+              {
+                "id": "da032503-dbce-45ec-9d29-e52bca856801",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/left/right-background.png",
+                "x": 1436,
+                "y": 335,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          },
+          {
+            "id": "ff9e542c-19ae-4dd3-b083-899e67de0de7",
+            "type": "group",
+            "name": "right",
+            "z": 26,
+            "children": [
+              {
+                "id": "c3f0471e-3b9c-4ec7-8e2c-8f417db725fa",
+                "type": "group",
+                "name": "tops",
+                "children": [
+                  {
+                    "id": "1a1276fd-c61f-4d7f-ad06-0124307d147e",
+                    "type": "picture",
+                    "name": "",
+                    "graphicId": "images/city-exports/buildings/buildings-right/top-up.png",
+                    "x": 1821,
+                    "y": 211,
+                    "children": []
+                  },
+                  {
+                    "id": "243e282d-2a3b-4e27-af63-37a59b1b40f7",
+                    "type": "picture",
+                    "name": "",
+                    "graphicId": "images/city-exports/buildings/buildings-right/top-left.png",
+                    "x": 1781,
+                    "y": 356,
+                    "children": []
+                  },
+                  {
+                    "id": "4093b496-01a5-41be-a3b5-7a19e14087ef",
+                    "type": "picture",
+                    "name": "",
+                    "graphicId": "images/city-exports/buildings/buildings-right/top-right.png",
+                    "x": 1900,
+                    "y": 305,
+                    "children": []
+                  }
+                ],
+                "x": -16,
+                "y": -32
+              },
+              {
+                "id": "899425c1-2590-48f1-86b2-8b5bc757f119",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/buildings-right/rightmost.png",
+                "x": 1896,
+                "y": 585,
+                "children": []
+              },
+              {
+                "id": "2d0a450b-778d-4340-904e-04ae618efb85",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/buildings-right/tata.png",
+                "x": 1779,
+                "y": 636,
+                "children": []
+              },
+              {
+                "id": "80f1ed70-2df9-41cc-a140-ffc2cd249fa0",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/buildings-right/fridge.png",
+                "x": 1582,
+                "y": 595,
+                "children": []
+              },
+              {
+                "id": "7c47b4bb-763f-4932-a861-3f0610760e41",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/buildings-right/bluehut.png",
+                "x": 1329,
+                "y": 589,
+                "children": []
+              },
+              {
+                "id": "d7d04734-a89f-41bc-8766-c97f6b334b6c",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/buildings-right/chicken.png",
+                "x": 1451,
+                "y": 634,
+                "children": []
+              }
+            ],
+            "collapsed": true,
+            "x": -16,
+            "y": -32
+          }
+        ],
+        "visible": false,
+        "collapsed": true,
+        "ySort": true,
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "82823e9a-58d8-44a4-9c7d-baa7b9f5565a",
+        "type": "group",
+        "name": "buildings2",
+        "children": [
+          {
+            "id": "43b00e0f-18b7-4f91-b59b-cb0889b54e33",
+            "type": "group",
+            "name": "building h",
+            "x": 921,
+            "y": 273,
+            "z": 25,
+            "children": [
+              {
+                "id": "6ac558fa-51b3-4c2b-9bee-4724c0895d12",
+                "type": "picture",
+                "name": "h",
+                "graphicId": "images/city-exports/new-buildings/other/h.png",
+                "x": 921,
+                "y": 273,
+                "children": []
+              },
+              {
+                "id": "bee2646e-6301-460a-b2d7-e0b3a9c1df9e",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "f108edd9-9dac-4464-b3cf-556f235388cf",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 849,
+                        "y": 272
+                      },
+                      {
+                        "x": 993,
+                        "y": 272
+                      },
+                      {
+                        "x": 993,
+                        "y": 204
+                      },
+                      {
+                        "x": 849,
+                        "y": 204
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-h",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "c4ed4986-b95a-43b4-af44-9beec2b10319",
+            "type": "group",
+            "name": "pit",
+            "z": 25,
+            "children": [
+              {
+                "id": "31bdab5c-c1c0-4781-9971-2acfb05cabe8",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/pit/pit-back.png",
+                "x": 1003,
+                "y": 525,
+                "children": []
+              },
+              {
+                "id": "a0fb6c39-defd-47ec-882b-cf149feed917",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/buildings/pit/orange-fence.png",
+                "x": 1023,
+                "y": 565,
+                "children": []
+              }
+            ],
+            "collapsed": true,
+            "ySort": true,
+            "x": -16,
+            "y": -32
+          },
+          {
+            "id": "8b2f61bb-5431-4021-8b14-4ea6ef764e91",
+            "type": "group",
+            "name": "building h",
+            "x": 432,
+            "y": 345,
+            "z": 25,
+            "children": [
+              {
+                "id": "aae61e7b-c9f0-4295-b90e-1e7142058019",
+                "type": "picture",
+                "name": "h",
+                "graphicId": "images/city-exports/new-buildings/other/h.png",
+                "x": 432,
+                "y": 345,
+                "children": []
+              },
+              {
+                "id": "adbadc84-f69e-46be-b473-8f5860aa6413",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "3f92d301-bd71-417d-974d-2818b2012e18",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 360,
+                        "y": 344
+                      },
+                      {
+                        "x": 504,
+                        "y": 344
+                      },
+                      {
+                        "x": 504,
+                        "y": 276
+                      },
+                      {
+                        "x": 360,
+                        "y": 276
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              {
+                "id": "a3ffecc8-d8cd-4679-bad7-dafa3554c31c",
+                "type": "look",
+                "name": "Look",
+                "look": {}
+              }
+            ],
+            "prefab": "building-h",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "67e63066-2427-4846-9e76-0f3d05fa9d9a",
+            "type": "group",
+            "name": "building g",
+            "x": 689,
+            "y": 286,
+            "z": 25,
+            "children": [
+              {
+                "id": "869f1205-3910-4fe5-ad4c-6a7badbde712",
+                "type": "picture",
+                "name": "g",
+                "graphicId": "images/city-exports/new-buildings/other/g.png",
+                "x": 689,
+                "y": 286,
+                "children": []
+              },
+              {
+                "id": "ebc2861e-0dad-47bd-b7d1-8d5eebd7b7c6",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "fdf6cab1-4ea1-47f3-8e35-c369ba1b4cae",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 618,
+                        "y": 285
+                      },
+                      {
+                        "x": 757,
+                        "y": 285
+                      },
+                      {
+                        "x": 757,
+                        "y": 217
+                      },
+                      {
+                        "x": 618,
+                        "y": 217
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-g",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "cfa866c4-4958-447a-b72e-013fd99ae2c2",
+            "type": "group",
+            "name": "berry mart",
+            "children": [
+              {
+                "id": "b3fd1035-9366-4aba-874b-b8c4bd204cad",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "909bcce2-0772-48b7-b750-c292a7f2bf0a",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [
+                      {
+                        "x": 742,
+                        "y": 345
+                      },
+                      {
+                        "x": 874,
+                        "y": 345
+                      },
+                      {
+                        "x": 874,
+                        "y": 277
+                      },
+                      {
+                        "x": 742,
+                        "y": 277
+                      }
+                    ],
+                    "closed": true
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              {
+                "id": "dba74106-fa5f-43c7-a878-919268a79319",
+                "type": "picture",
+                "name": "oldbrown-side",
+                "graphicId": "images/city-exports/buildings/left/oldbrown-side.png",
+                "x": 922,
+                "y": 352,
+                "children": []
+              },
+              {
+                "graphicId": "images/city-exports/new-buildings/poke/berry.png",
+                "x": 806,
+                "y": 346,
+                "id": "8c992b20-2ed2-4cfa-8d35-beb786087f7a",
+                "type": "picture",
+                "name": "berry",
+                "children": []
+              }
+            ],
+            "x": 806,
+            "y": 237,
+            "z": 25,
+            "prefab": "berry-mart",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "4f32c503-5b97-4140-bff9-f0b43ef108e2",
+            "name": "gym",
+            "children": [
+              {
+                "graphicId": "images/city-exports/new-buildings/poke/gym.png",
+                "x": 844,
+                "y": 562,
+                "id": "a0e64da4-3fc7-495e-aa7f-81fd051f5673",
+                "type": "picture",
+                "name": "gym",
+                "children": []
+              },
+              {
+                "id": "8390d4a9-d333-4783-8c7f-e8613d489ae0",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "4ee40271-dc9e-464d-8d43-5d2a71577f79",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [
+                      {
+                        "x": 764,
+                        "y": 561
+                      },
+                      {
+                        "x": 929,
+                        "y": 561
+                      },
+                      {
+                        "x": 929,
+                        "y": 493
+                      },
+                      {
+                        "x": 764,
+                        "y": 493
+                      }
+                    ],
+                    "closed": true
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "z": 25,
+            "prefab": "gym",
+            "type": "entity",
+            "x": 838,
+            "y": 446,
+            "components": {
+              "Transform": {
+                "x": 838,
+                "y": 446,
+                "depth": 20,
+                "free": true
+              }
+            },
+            "groups": [
+              "warp"
+            ],
+            "ySort": true
+          },
+          {
+            "id": "e875d756-3e2d-4c99-9f5f-e678b60c8163",
+            "type": "group",
+            "name": "building a",
+            "x": 1324,
+            "y": 586,
+            "z": 25,
+            "children": [
+              {
+                "id": "cda5961b-a5df-44cb-9b70-a3cd4089e984",
+                "type": "picture",
+                "name": "a",
+                "graphicId": "images/city-exports/new-buildings/other/a.png",
+                "x": 1324,
+                "y": 586,
+                "children": []
+              },
+              {
+                "id": "630ed6b6-0241-4e36-b37c-59e73f6689a4",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "8b373f8d-c278-481f-b55d-8de21d5d41a5",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 1266,
+                        "y": 585
+                      },
+                      {
+                        "x": 1388,
+                        "y": 585
+                      },
+                      {
+                        "x": 1388,
+                        "y": 517
+                      },
+                      {
+                        "x": 1266,
+                        "y": 517
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-a",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "6a095e35-225d-458b-bbfa-2c79a54e0700",
+            "type": "group",
+            "name": "day care",
+            "x": 1580,
+            "y": 586,
+            "z": 25,
+            "children": [
+              {
+                "id": "00e823ea-d6f6-4800-af9c-f387fa041ab8",
+                "type": "picture",
+                "name": "care",
+                "graphicId": "images/city-exports/new-buildings/poke/care.png",
+                "x": 1580,
+                "y": 586,
+                "children": []
+              },
+              {
+                "id": "95b20977-0a1c-406f-a6ad-9ec207698b2b",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "c3c399f3-b20e-43bd-8ac5-17d6d4573775",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 1497,
+                        "y": 585
+                      },
+                      {
+                        "x": 1664,
+                        "y": 585
+                      },
+                      {
+                        "x": 1664,
+                        "y": 517
+                      },
+                      {
+                        "x": 1497,
+                        "y": 517
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "day-care",
+            "ySort": true
+          },
+          {
+            "id": "164846ac-07d1-46c9-9fb5-d807515274d9",
+            "type": "group",
+            "name": "poke centre",
+            "children": [
+              {
+                "graphicId": "images/city-exports/new-buildings/poke/centre.png",
+                "x": 1435,
+                "y": 607,
+                "id": "03a31ade-c45f-431d-9970-96a85730855e",
+                "type": "picture",
+                "name": "centre",
+                "children": [],
+                "originY": 0.9669421487603306
+              },
+              {
+                "id": "ea50b3dc-6d9f-4ddc-8e15-dc3882d9f9bd",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "3642efe2-f546-4dec-93c3-e30a34b8c6b3",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [
+                      {
+                        "x": 1499,
+                        "y": 612
+                      },
+                      {
+                        "x": 1499,
+                        "y": 546
+                      },
+                      {
+                        "x": 1380,
+                        "y": 546
+                      },
+                      {
+                        "x": 1380,
+                        "y": 570
+                      },
+                      {
+                        "x": 1372,
+                        "y": 570
+                      },
+                      {
+                        "x": 1372,
+                        "y": 614
+                      },
+                      {
+                        "x": 1499,
+                        "y": 614
+                      }
+                    ],
+                    "closed": true
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              {
+                "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525",
+                "type": "entity",
+                "name": "Centre Door",
+                "x": 1440,
+                "y": 608,
+                "components": {
+                  "Transform": {
+                    "x": 1440,
+                    "y": 608,
+                    "depth": 20
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "5398c4cb-994b-47a1-ae10-e44249974dfc",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "46a0d8fe-b5a2-4fac-beb1-6d8d78ad0b5b",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "f199e2a2-cc98-4402-8de5-ce3634830d36",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "fbb71f3a-4ca4-45f6-8967-f2df576575f6",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/centre-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": -2,
+                      "offsetY": -8,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "3fc4a28d-29d5-439b-a94b-ec3eeab9e525:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
+              }
+            ],
+            "x": 1437,
+            "y": 500,
+            "z": 25,
+            "prefab": "poke-centre",
+            "ySort": true
+          },
+          {
+            "id": "97286fca-1dff-42af-a962-d6c55b8137e7",
+            "type": "group",
+            "name": "lab",
+            "x": 1426,
+            "y": 342,
+            "z": 25,
+            "children": [
+              {
+                "id": "8e0ed81f-8780-4d06-bb69-08ce897f7cf3",
+                "type": "picture",
+                "name": "lab",
+                "graphicId": "images/city-exports/new-buildings/poke/lab.png",
+                "x": 1426,
+                "y": 342,
+                "children": []
+              },
+              {
+                "id": "90d5681b-6dad-4821-9300-bf728749be4c",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "3eac3a74-f642-4710-95b7-b79729597dc9",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 1352,
+                        "y": 341
+                      },
+                      {
+                        "x": 1500,
+                        "y": 341
+                      },
+                      {
+                        "x": 1500,
+                        "y": 273
+                      },
+                      {
+                        "x": 1352,
+                        "y": 273
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "lab",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "d014dbaf-f736-425c-8f01-65bd3cfa0c0b",
+            "type": "group",
+            "name": "poke mart",
+            "children": [
+              {
+                "graphicId": "images/city-exports/new-buildings/poke/mart.png",
+                "x": 1281,
+                "y": 338,
+                "id": "24d49445-0fa6-48a6-8061-c013b8c541d7",
+                "type": "picture",
+                "name": "mart",
+                "children": []
+              },
+              {
+                "id": "7aba6c85-c5d4-47a3-b3b1-11350f3b0da6",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "d737a9db-4570-47e2-9c9f-f6703be4d8b2",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [
+                      {
+                        "x": 1202,
+                        "y": 337
+                      },
+                      {
+                        "x": 1359,
+                        "y": 337
+                      },
+                      {
+                        "x": 1359,
+                        "y": 277
+                      },
+                      {
+                        "x": 1359,
+                        "y": 269
+                      },
+                      {
+                        "x": 1202,
+                        "y": 269
+                      }
+                    ],
+                    "closed": true
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "x": 1287,
+            "y": 241,
+            "z": 25,
+            "prefab": "poke-mart",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "7251f57c-4e73-4ec5-9867-29af50039ea6",
+            "type": "group",
+            "name": "building e",
+            "x": 359,
+            "y": 487,
+            "z": 25,
+            "children": [
+              {
+                "id": "1c1aa32e-6b4a-42bf-82b8-d8e632f9308b",
+                "type": "picture",
+                "name": "e",
+                "graphicId": "images/city-exports/new-buildings/other/e.png",
+                "x": 359,
+                "y": 487,
+                "children": []
+              },
+              {
+                "id": "f021d997-66d2-443a-9ded-9d5e96c1d4e9",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "da15104e-92b2-4afc-8537-363ff3923993",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 297,
+                        "y": 486
+                      },
+                      {
+                        "x": 422,
+                        "y": 486
+                      },
+                      {
+                        "x": 422,
+                        "y": 418
+                      },
+                      {
+                        "x": 297,
+                        "y": 418
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-e",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "dc3d7387-45c2-462f-b721-3cc66e52a57e",
+            "type": "group",
+            "name": "building j",
+            "x": 1779,
+            "y": 442,
+            "z": 25,
+            "children": [
+              {
+                "id": "33f3f98d-8805-48a2-8446-92828f3a6543",
+                "type": "picture",
+                "name": "j",
+                "graphicId": "images/city-exports/new-buildings/other/j.png",
+                "x": 1779,
+                "y": 442,
+                "children": []
+              },
+              {
+                "id": "6dd1b387-b3bb-41e0-808a-cd20b2361acc",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "0b51665a-3004-4642-a853-e1f0b7f3651e",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 1721,
+                        "y": 441
+                      },
+                      {
+                        "x": 1843,
+                        "y": 441
+                      },
+                      {
+                        "x": 1843,
+                        "y": 373
+                      },
+                      {
+                        "x": 1721,
+                        "y": 373
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-j",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "afe7f3a0-9f08-4dc9-bb81-c26a497d312c",
+            "type": "group",
+            "name": "building c",
+            "x": 561,
+            "y": 346,
+            "z": 25,
+            "children": [
+              {
+                "id": "22383c14-3033-4e6f-adaf-82fe1ddd0841",
+                "type": "picture",
+                "name": "c",
+                "graphicId": "images/city-exports/new-buildings/other/c.png",
+                "x": 561,
+                "y": 346,
+                "children": []
+              },
+              {
+                "id": "efa6828f-37d4-46c8-9bc0-6c2e45333390",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "ece47103-3370-462c-bd9e-6bb2e16ce012",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 497,
+                        "y": 345
+                      },
+                      {
+                        "x": 625,
+                        "y": 345
+                      },
+                      {
+                        "x": 625,
+                        "y": 277
+                      },
+                      {
+                        "x": 497,
+                        "y": 277
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-c",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "1ddad39e-1c52-4156-9cb5-24c5de8b7196",
+            "type": "group",
+            "name": "building a",
+            "x": 618,
+            "y": 499,
+            "z": 25,
+            "children": [
+              {
+                "id": "f1edb7ed-3948-4414-b1f8-039196c2ede3",
+                "type": "picture",
+                "name": "a",
+                "graphicId": "images/city-exports/new-buildings/other/a.png",
+                "x": 618,
+                "y": 499,
+                "children": []
+              },
+              {
+                "id": "90f2a959-a7f8-4919-bf2d-2981e2c08159",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "5c5f3d90-71e0-4a9c-be21-ac14acdac8ce",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 560,
+                        "y": 498
+                      },
+                      {
+                        "x": 682,
+                        "y": 498
+                      },
+                      {
+                        "x": 682,
+                        "y": 430
+                      },
+                      {
+                        "x": 560,
+                        "y": 430
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-a",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "84f86b69-b190-4c63-a307-23709d0698fe",
+            "type": "group",
+            "name": "building b",
+            "x": 456,
+            "y": 493,
+            "z": 25,
+            "children": [
+              {
+                "id": "95c6afe8-3b20-4e98-8720-dafa8bd311f8",
+                "type": "picture",
+                "name": "b",
+                "graphicId": "images/city-exports/new-buildings/other/b.png",
+                "x": 456,
+                "y": 493,
+                "children": []
+              },
+              {
+                "id": "f1f067bf-347d-402e-915b-77f052c4964f",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "fb3aee49-e398-4424-ab0b-67c3a9c38e15",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 391,
+                        "y": 492
+                      },
+                      {
+                        "x": 519,
+                        "y": 492
+                      },
+                      {
+                        "x": 519,
+                        "y": 424
+                      },
+                      {
+                        "x": 391,
+                        "y": 424
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-b",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "269e37a4-6295-4873-843e-a3804ac1ec38",
+            "type": "group",
+            "name": "building d",
+            "x": 1892,
+            "y": 535,
+            "z": 25,
+            "children": [
+              {
+                "id": "dcabf03d-2677-49d8-b818-46a8b98f7431",
+                "type": "picture",
+                "name": "d",
+                "graphicId": "images/city-exports/new-buildings/other/d.png",
+                "x": 1892,
+                "y": 535,
+                "children": []
+              },
+              {
+                "id": "36d4f8dc-5ada-4f06-a080-9dfc96152449",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "9d37b434-bc4b-421a-9c8b-5c7c197ef90e",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 1828,
+                        "y": 534
+                      },
+                      {
+                        "x": 1959,
+                        "y": 534
+                      },
+                      {
+                        "x": 1959,
+                        "y": 466
+                      },
+                      {
+                        "x": 1828,
+                        "y": 466
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-d",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "aeee1dfa-30f6-4894-b3bd-848aae06b4d8",
+            "type": "group",
+            "name": "building e",
+            "x": 1788,
+            "y": 597,
+            "z": 25,
+            "children": [
+              {
+                "id": "8ef3f8a2-d7d3-41ff-959b-d191967d6bb3",
+                "type": "picture",
+                "name": "e",
+                "graphicId": "images/city-exports/new-buildings/other/e.png",
+                "x": 1788,
+                "y": 597,
+                "children": []
+              },
+              {
+                "id": "80401489-d19b-47a4-8d18-366126bd40c1",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "0c6290ac-fe1d-4ada-a693-b0e9458034c6",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 1726,
+                        "y": 596
+                      },
+                      {
+                        "x": 1851,
+                        "y": 596
+                      },
+                      {
+                        "x": 1851,
+                        "y": 528
+                      },
+                      {
+                        "x": 1726,
+                        "y": 528
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-e",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "fe164cb1-a698-42d1-bf52-33836b88ed09",
+            "type": "group",
+            "name": "building i",
+            "x": 1037,
+            "y": 344,
+            "z": 25,
+            "children": [
+              {
+                "id": "07b9543b-fa51-4b57-96e9-67b453764fae",
+                "type": "picture",
+                "name": "i",
+                "graphicId": "images/city-exports/new-buildings/other/i.png",
+                "x": 1037,
+                "y": 344,
+                "children": []
+              },
+              {
+                "id": "255a4d09-c55e-4763-9b91-45ad40e6a820",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "6f01c897-cc80-4c72-8394-13492ca85730",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 973,
+                        "y": 343
+                      },
+                      {
+                        "x": 1100,
+                        "y": 343
+                      },
+                      {
+                        "x": 1100,
+                        "y": 275
+                      },
+                      {
+                        "x": 973,
+                        "y": 275
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-i",
+            "collapsed": true,
+            "ySort": true
+          },
+          {
+            "id": "6b878597-89f7-4224-878d-40739491d4bc",
+            "type": "group",
+            "name": "building f",
+            "x": 1559,
+            "y": 342,
+            "z": 25,
+            "children": [
+              {
+                "id": "918a7799-69ea-4c29-938d-7c89d1f060a6",
+                "type": "picture",
+                "name": "f",
+                "graphicId": "images/city-exports/new-buildings/other/f.png",
+                "x": 1559,
+                "y": 342,
+                "children": []
+              },
+              {
+                "id": "510b4caf-5bdd-4ce8-971b-f916bd062589",
+                "type": "collision",
+                "name": "Collision",
+                "data": {},
+                "children": [
+                  {
+                    "id": "ba67046c-0de3-4eab-a74a-4e0d10bd735c",
+                    "type": "collisionShape",
+                    "name": "",
+                    "closed": true,
+                    "points": [
+                      {
+                        "x": 1499,
+                        "y": 341
+                      },
+                      {
+                        "x": 1620,
+                        "y": 341
+                      },
+                      {
+                        "x": 1620,
+                        "y": 273
+                      },
+                      {
+                        "x": 1499,
+                        "y": 273
+                      }
+                    ]
+                  }
+                ],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ],
+            "prefab": "building-f",
+            "collapsed": true,
+            "ySort": true
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "collapsed": true
+      },
+      {
+        "id": "c19342eb-5031-4181-bbbe-addfc1c1623b",
+        "type": "group",
+        "name": "decorations",
+        "children": [
+          {
+            "id": "dec5ca88-e8b6-49e5-8989-e1ebf9e39508",
+            "type": "group",
+            "name": "tall grass",
+            "z": 0,
+            "children": [
+              {
+                "id": "957b694d-e243-4cb2-a184-ad0fe8fa0b7c",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/tall-grass/stairs-grass.png",
+                "x": 526,
+                "y": 709,
+                "children": []
+              },
+              {
+                "id": "a98754d0-64d1-4563-b6ca-a2bf14cec43c",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/tall-grass/back-grass.png",
+                "x": 799,
+                "y": 694,
+                "children": []
+              },
+              {
+                "id": "04fff745-3470-4c19-8e79-15413ad31049",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/decorations/tall-grass/front-grass.png",
+                "x": 898,
+                "y": 705,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          },
+          {
+            "id": "462473a1-f45a-43dd-854c-b9a046865111",
+            "type": "group",
+            "name": "props",
+            "z": 1,
+            "children": [
+              {
+                "id": "462473a1-f45a-43dd-854c-b9a046865111:look",
+                "type": "look",
+                "name": "Look",
+                "look": {
+                  "profiles": {
+                    "p_tfecy1gf": {
+                      "adjust": {
+                        "exposure": 0.37
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "b291f382-647d-41c8-b494-145e1d821249",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/props/middle-pole.png",
+                "x": 1137,
+                "y": 569,
+                "children": []
+              },
+              {
+                "id": "91060525-700c-4d8d-91aa-d7cbfbe6e7ed",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/props/cycle.png",
+                "x": 1101,
+                "y": 571,
+                "children": []
+              },
+              {
+                "id": "95899807-c7f7-4712-9864-6b7e8ebebcec",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/props/pump.png",
+                "x": 1124,
+                "y": 589,
+                "children": []
+              },
+              {
+                "id": "0f3e77ca-4eac-4789-b158-2b23ed260079",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/props/postbox.png",
+                "x": 924,
+                "y": 573,
+                "children": []
+              },
+              {
+                "id": "2d7c248a-b2a7-477a-beb9-b8afb655e94e",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/props/crate.png",
+                "x": 1018,
+                "y": 578,
+                "children": []
+              },
+              {
+                "id": "6455f37e-ad41-4062-b0dc-a2f8f94fc4ec",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/props/left-pole.png",
+                "x": 387,
+                "y": 663,
+                "children": []
+              },
+              {
+                "id": "30eef3f2-4f77-4c12-8d59-200e3ac8ec32",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/props/left-fence.png",
+                "x": 492,
+                "y": 703,
+                "children": []
+              },
+              {
+                "id": "3e4a16e5-5763-4068-827a-e21f38a213ce",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/props/down-fence.png",
+                "x": 1008,
+                "y": 703,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          }
+        ],
+        "collapsed": true,
+        "z": 30,
+        "ySort": true,
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "e9aecfac-a308-4f1a-96d7-fbc4e0fb4fae",
+        "type": "group",
+        "name": "dam",
+        "children": [
+          {
+            "id": "1062724b-3c6d-4b05-8968-1c869d55a93f",
+            "type": "group",
+            "name": "wall",
+            "z": 0,
+            "children": [
+              {
+                "id": "a4e89817-9548-4eee-bdbf-fb2faefa4adf",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/dam-wall.png",
+                "x": 998,
+                "y": 783,
+                "children": []
+              }
+            ],
+            "ySort": true,
+            "x": -16,
+            "y": -32
+          }
+        ],
+        "z": 31,
+        "collapsed": true,
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "cf9f0ba6-767b-45c9-903d-c8ac883baf8e",
+        "type": "group",
+        "name": "foreground",
+        "children": [
+          {
+            "id": "2c586405-f81b-4eea-a2d6-7e5b58498f16",
+            "type": "group",
+            "name": "silhouettes",
+            "z": 8,
+            "children": [
+              {
+                "id": "0978e0dd-ebbd-4ca0-ae14-84581d13641a",
+                "type": "picture",
+                "name": "",
+                "graphicId": "images/city-exports/foreground.png",
+                "x": 982,
+                "y": 1022,
+                "children": []
+              }
+            ],
+            "x": -16,
+            "y": -32
+          }
+        ],
+        "collapsed": true,
+        "z": 32,
+        "x": -16,
+        "y": -32
+      }
+    ]
+  },
+  "level": {
+    "width": 62,
+    "height": 26,
+    "pixelWidth": 1972,
+    "pixelHeight": 813,
+    "look": {
+      "profiles": {
+        "p_benedxrd": {
+          "preset": "golden-hour",
+          "adjust": {
+            "exposure": 0.05,
+            "contrast": 8,
+            "temperature": 38,
+            "tint": 6,
+            "vibrance": 15,
+            "highlights": -15,
+            "grading": {
+              "highlights": {
+                "hue": 40,
+                "sat": 35
+              },
+              "shadows": {
+                "hue": 25,
+                "sat": 10
+              }
+            },
+            "overlay": {
+              "color": "#ffb35c",
+              "amount": 18,
+              "mode": "softlight"
+            }
+          },
+          "vignette": {
+            "amount": -15,
+            "feather": 70
+          }
+        },
+        "p_tfecy1gf": {
+          "preset": "morning",
+          "masks": [
+            {
+              "id": "m_3mpn28el",
+              "name": "Mask 1",
+              "components": [
+                {
+                  "id": "c_n6y1xe51",
+                  "mode": "add",
+                  "type": "brush",
+                  "strokes": []
+                },
+                {
+                  "id": "c_a0trqbpb",
+                  "mode": "add",
+                  "type": "brush",
+                  "strokes": []
+                },
+                {
+                  "id": "c_e2132zj2",
+                  "mode": "add",
+                  "type": "linear",
+                  "x1": 0.5,
+                  "y1": 0,
+                  "x2": 0.5,
+                  "y2": 0.5
+                },
+                {
+                  "id": "c_lbkd9jjt",
+                  "mode": "add",
+                  "type": "color",
+                  "color": "#595236",
+                  "range": 6,
+                  "softness": 50
+                },
+                {
+                  "id": "c_ry6y3qli",
+                  "mode": "add",
+                  "type": "radial",
+                  "cx": 0.5,
+                  "cy": 0.5,
+                  "rx": 0.3,
+                  "ry": 0.3,
+                  "feather": 0.5
+                }
+              ],
+              "adjust": {}
+            }
+          ],
+          "shaders": [
+            {
+              "id": "s_cvaopchu",
+              "shader": "samples/bloom",
+              "params": {
+                "intensity": 1.6,
+                "threshold": 0.75
+              }
+            }
+          ],
+          "adjust": {
+            "exposure": 0.1,
+            "contrast": 5,
+            "temperature": 8,
+            "vibrance": 12,
+            "highlights": -10,
+            "shadows": 10,
+            "grading": {
+              "highlights": {
+                "hue": 50,
+                "sat": 12
+              }
+            },
+            "dehaze": -67
+          }
+        },
+        "sunset": {
+          "preset": "sunset",
+          "adjust": {
+            "exposure": -0.35,
+            "contrast": 12,
+            "temperature": 45,
+            "tint": 18,
+            "saturation": 8,
+            "highlights": -10,
+            "shadows": -10,
+            "grading": {
+              "shadows": {
+                "hue": 265,
+                "sat": 30
+              },
+              "midtones": {
+                "hue": 20,
+                "sat": 25
+              },
+              "highlights": {
+                "hue": 35,
+                "sat": 40
+              }
+            },
+            "overlay": {
+              "color": "#ff7a45",
+              "amount": 22,
+              "mode": "softlight"
+            }
+          },
+          "vignette": {
+            "amount": -25,
+            "feather": 65
+          }
+        }
+      },
+      "default": {
+        "preset": "day",
+        "masks": [
+          {
+            "id": "m_3mpn28el",
+            "name": "Mask 1",
+            "components": [
+              {
+                "id": "c_n6y1xe51",
+                "mode": "add",
+                "type": "brush",
+                "strokes": []
+              },
+              {
+                "id": "c_a0trqbpb",
+                "mode": "add",
+                "type": "brush",
+                "strokes": []
+              },
+              {
+                "id": "c_e2132zj2",
+                "mode": "add",
+                "type": "linear",
+                "x1": 0.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 0.5
+              },
+              {
+                "id": "c_lbkd9jjt",
+                "mode": "add",
+                "type": "color",
+                "color": "#595236",
+                "range": 6,
+                "softness": 50
+              },
+              {
+                "id": "c_ry6y3qli",
+                "mode": "add",
+                "type": "radial",
+                "cx": 0.5,
+                "cy": 0.5,
+                "rx": 0.3,
+                "ry": 0.3,
+                "feather": 0.5
+              }
+            ],
+            "adjust": {}
+          }
+        ],
+        "adjust": {
+          "contrast": 6,
+          "vibrance": 10
+        }
+      }
+    }
+  },
+  "icon": "map"
+}

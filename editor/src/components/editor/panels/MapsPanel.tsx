@@ -28,11 +28,9 @@ import {
 
 function RootContextMenuContent({
   onOpenCreateMap,
-  onOpenCreateFolder,
   onConvertMaps,
 }: {
   onOpenCreateMap: () => void
-  onOpenCreateFolder: () => void
   /** Convert maps to scenes… (only while project/maps holds maps). */
   onConvertMaps?: () => void
 }) {
@@ -41,10 +39,6 @@ function RootContextMenuContent({
       <ContextMenuItem onClick={onOpenCreateMap}>
         <Plus />
         New Map
-      </ContextMenuItem>
-      <ContextMenuItem onClick={onOpenCreateFolder}>
-        <FolderPlus />
-        New Folder
       </ContextMenuItem>
       {onConvertMaps && (
         <>
@@ -375,7 +369,7 @@ export function MapsPanel({
   }
 
   const mapCount = maps.filter((m) => !m.scene).length
-  const mapsFolder = (extra: React.ReactNode[] = []) => (
+  const mapsFolder = (extra: React.ReactNode[] = [], levels = 0) => (
     <div className="group/folder" data-testid="maps-folder">
       <ContextMenu>
         <ContextMenuTrigger>
@@ -383,7 +377,7 @@ export function MapsPanel({
             className="ed-row gap-1.5"
             data-drop={dragOverFolder === ROOT_DROP ? 'true' : undefined}
             data-testid="maps-folder-row"
-            title="project/maps: the levels the game loads"
+            title="The levels the game loads: the level scenes of scenes/maps (and the map files of project/maps until they are converted)"
             onDragOver={(e) => {
               e.preventDefault()
               setDragOverFolder(ROOT_DROP)
@@ -402,10 +396,10 @@ export function MapsPanel({
             <TreeChevron open={mapsOpen} />
             <TreeFolderIcon open={mapsOpen} />
             <span className="ed-row-label flex-initial">maps</span>
-            <TreeCount count={mapCount} title="Maps in the project" />
+            <TreeCount count={mapCount + levels} title="Maps in the project" />
           </div>
         </ContextMenuTrigger>
-        <RootContextMenuContent onOpenCreateMap={() => openCreateMap(null)} onOpenCreateFolder={() => openCreateFolder(null)} onConvertMaps={maps.length > 0 && handleConvertMaps ? () => handleConvertMaps() : undefined} />
+        <RootContextMenuContent onOpenCreateMap={() => openCreateMap(null)} onConvertMaps={maps.length > 0 && handleConvertMaps ? () => handleConvertMaps() : undefined} />
       </ContextMenu>
       {mapsOpen && (
         <div className="ed-tree-children mt-0.5">
@@ -420,7 +414,7 @@ export function MapsPanel({
   return (
     <ScenesSection
       {...scenes}
-      maps={{ folder: mapsFolder, count: mapCount, onNewMap: () => openCreateMap(null), onNewFolder: () => openCreateFolder(null) }}
+      maps={{ folder: mapsFolder, count: mapCount, onNewMap: (folder) => openCreateMap(folder ?? null) }}
     />
   )
 }

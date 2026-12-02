@@ -1,6 +1,3 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { MapData } from '@/types/editor'
 import { migrateMap } from '../../../shared/engine/migrate'
@@ -9,10 +6,8 @@ import { cellAt, cellKey, cellPos } from '../../../shared/cellKeys'
 import { usedCells } from '../../../shared/sceneCells'
 import { walk, type SceneNode, type TileLayerNode } from '../../../shared/sceneTree'
 import { toDiskMap, toEditorMap } from './mapCells'
+import { projectMaps } from './projectMaps.testing'
 
-const mapsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../project/maps')
-const mapFiles = (dir: string): string[] =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? mapFiles(path.join(dir, e.name)) : e.name.endsWith('.json') ? [path.join(dir, e.name)] : []))
 
 const tile = (x: number) => ({ tilesetId: 'ts', x, y: 0 })
 const layer = (data: Record<string, ReturnType<typeof tile>> | undefined): TileLayerNode => ({ id: 'L', type: 'tile', name: 'Ground', children: [], ...(data ? { data } : {}) })
@@ -60,13 +55,12 @@ describe('offset cells in the editor, map cells on disk', () => {
     expect(usedCells(offsets, 4)).toEqual({ minCol: 2, minRow: 1, maxCol: 2, maxRow: 1, count: 1 })
   })
 
-  const files = mapFiles(mapsDir)
-  it('finds the project maps', () => expect(files.length).toBeGreaterThan(3))
+  const maps = projectMaps()
+  it('finds the project maps', () => expect(maps.length).toBeGreaterThan(3))
 
-  for (const file of files) {
-    const name = path.relative(mapsDir, file)
-    it(`round-trips ${name} unchanged and it still validates`, () => {
-      const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as MapData
+  for (const { label, map } of maps) {
+    it(`round-trips ${label} unchanged and it still validates`, () => {
+      const raw = structuredClone(map) as MapData
       const migrated = migrateMap(raw).value as MapData
       const open = toEditorMap(migrated)
       expect(JSON.stringify(toDiskMap(open))).toBe(JSON.stringify(migrated))

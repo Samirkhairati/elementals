@@ -6,7 +6,8 @@ How a map gets from the editor into the game, and how to keep the two in sync.
 
 | Format | Where | Written by | Read by |
 | --- | --- | --- | --- |
-| **Editor map** (own JSON: a tree of `nodes` since schema 6; before that `layers[].data` keyed by tile index and `entities`) | `project/maps/**/*.json` (folders allowed) | the editor (Electron) | the editor, `scripts/export-maps.mjs` |
+| **Level** (a scene file with `level`: the map's node tree under one root, its size, settings, look and variables; see "Scenes and instances") | `project/scenes/maps/**/*.json` (folders allowed) | the editor (New Map, Convert maps to scenes), the demo builders | the editor, `scripts/export-maps.mjs`, `assets:sync` |
+| **Editor map** (own JSON: a tree of `nodes` since schema 6; before that `layers[].data` keyed by tile index and `entities`): the older form of a level, read until it is converted | `project/maps/**/*.json` (folders allowed) | the editor (Electron) | the editor, `scripts/export-maps.mjs` |
 | **Tiled map** (Tiled 1.10 JSON with a non-standard top-level `entities` array) | `game/public/data/maps/<name>.json` | right-click a map > **Export to Game** (writes it straight there), or `npm run maps:export` | the game (`MapParser`) |
 | **Tilesets** (`*.png`, optional sibling `*.json` with a display `name`) | `project/tilesets/**` | the editor | the editor and the script (image size comes from the PNG header) |
 
@@ -240,10 +241,11 @@ npm run maps:export    # = node scripts/export-maps.mjs --write
 Recommended flow: edit in the editor -> `npm run maps:check` -> `npm run maps:export` (new maps) or
 `node scripts/export-maps.mjs --write --only <name> --force` (overwrite a drifted game map after looking at the diff) -> commit.
 
-`--check` converts every map in `project/maps/**` in memory, validates the source and the result, and compares the result
+`--check` converts every level of `project/scenes/maps/**` (and any map file of `project/maps/**`) in memory, validates the source and the result, and compares the result
 (key order and whitespace ignored) with `game/public/data/maps/<name>.json`.
 **Name mapping:** `<name>` is the source *file* name without `.json`, lower-cased, runs of non `a-z0-9` replaced by `-`
-(`Old Town.json` -> `old-town`), folders ignored. Two sources mapping to the same name are INVALID.
+(`Old Town.json` -> `old-town`), folders ignored; a level's is the last part of its scene id made file-safe the same way
+(`maps/caves/Deep Cave` -> `deep-cave`). Two sources mapping to the same name are INVALID.
 Note that **Export as File…** names its file after the map's internal `name` field, which can differ from the file name; the script reports that.
 
 | Status | Meaning | Exit code |
@@ -321,7 +323,8 @@ it, docs/engine-design.md "Entities inside entities"). Sprites in plain Nodes ha
 
 A **scene** is a saved node tree: `project/scenes/<id>.json`, `{ schemaVersion, kind: 'node', root, description?, icon? }`, its id
 the path below `project/scenes/` without `.json` (`npcs/villager`). The root is one Node (or entity) with its anchor at (0, 0),
-or an Instance of another scene (an **inherited scene**, Godot's New Inherited Scene). Maps stay in `project/maps/`.
+or an Instance of another scene (an **inherited scene**, Godot's New Inherited Scene). The maps are scenes too: the **levels** of
+`project/scenes/maps/` (see the Level card and Convert maps to scenes below).
 `shared/scenes.ts` (pure) has the file type, `cleanSceneFile` (migrates like a map tree), ids and `collectScenes`;
 `editor/electron/ipc/sceneStore.ts` stores them (`list-scenes`, `save-scene`, `delete-scene`, `rename-scene`; the browser harness
 serves the same channels).
@@ -401,7 +404,11 @@ An **Instance** node:
   (one map) shows the dry run (`ConvertMapsDialog`), then writes each map as the level scene `scenes/maps/<path>` and removes the map
   file; the game id stays (`planLevelConversion`, `shared/levelConvert.ts`; a map whose scene exists is left alone). From the command
   line: `npm run maps:convert` (a dry run) and `npm run maps:convert -- --write` (`--only <game id>`, `--project <dir>`). Every
-  project map exports the same after it (`levelConvert.shared.test.ts`); never run on load.
+  project map exports the same after it (`levelConvert.shared.test.ts`); never run on load. The project's maps are converted
+  (docs/scenes-and-maps-plan.md phase 5).
+* **New Map** (the Scenes list's +, the maps folder's menu, a level folder's menu) makes a level scene, `newLevel`
+  (`shared/levelConvert.ts`): the empty layers a new map gets, in `scenes/maps/<folder>/<name>`; folders typed before the name
+  (`caves/Deep Cave`) are made with it. A level has no play map: Play exports it and opens `?map=<game id>`.
 * **Export**: `convertEditorMapToTiled(map, tilesets, scenes)` expands instances first, so a map with an instance exports exactly like the
   same map with the instance replaced by its expansion (golden test `mapExport.instances.shared.test.ts`). `scripts/export-maps.mjs` and
   `maps:check` load `project/scenes/**.json`, then `prefabs.json` (built-ins when absent); the editor's Export passes its library.

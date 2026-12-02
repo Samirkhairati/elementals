@@ -26,7 +26,7 @@ interface CreateMapDialogProps {
   onConfirm: () => void
 }
 
-/** New map: a name and a size, given in tiles or as a resolution in pixels (the tile grid then covers it). */
+/** New map (a level scene, `newLevel`): a name and a size, given in tiles or as a resolution in pixels (the tile grid then covers it). */
 export function CreateMapDialog({
   open, name, width, height, unit = 'tiles', pixelWidth = width * TILE, pixelHeight = height * TILE,
   setName, setWidth, setHeight, setUnit, setPixelWidth, setPixelHeight, onClose, onConfirm,
@@ -44,7 +44,13 @@ export function CreateMapDialog({
           </DialogHeader>
           <div className="flex flex-col gap-3 py-3">
             <div className="flex flex-col gap-1">
-              <label className="ed-label">Map Name</label>
+              <label className="ed-label flex items-center gap-1.5">
+                Map Name
+                <InfoTip>
+                  The map is a level scene in the maps folder (scenes/maps): its game id is the name made file-safe. Folders typed before the
+                  name (caves/Deep Cave) put it in a folder.
+                </InfoTip>
+              </label>
               <Input value={name} onChange={e => setName(e.target.value)} autoFocus />
             </div>
             {setUnit && (

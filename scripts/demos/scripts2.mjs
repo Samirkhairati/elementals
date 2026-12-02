@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds Script Lab 2 (project/maps/demo-scripts2.json): one station per piece of scripting v2 (docs/scripting-v2-plan.md), each with
+// Builds Script Lab 2 (the level scene project/scenes/maps/demo-scripts2.json): one station per piece of scripting v2 (docs/scripting-v2-plan.md), each with
 // a sign that says how it is made. The scripts are project/scripts/demo2/*.
 //
 //   1. Bell and lamp: the bell's script sends `rang` with data; the lamp's On Signal takes its Set Variable value, its Show Text
@@ -22,7 +22,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { demoKit, MAPS, PROJECT, T, SOLID_BOX, callScript, emote, json, nodeVar, outline, padArea, rect, say, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
+import { demoKit, levelOutput, pokecentreOutput, PROJECT, T, SOLID_BOX, callScript, emote, json, nodeVar, outline, padArea, rect, say, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
 
 const MAP_ID = 'demo-scripts2'
 const W = 30
@@ -282,9 +282,8 @@ function withSproutle(raw) {
 
 // ── write ───────────────────────────────────────────────────────────────────────────────────────
 
-const outputs = [[path.join(MAPS, `${MAP_ID}.json`), json(labMap())]]
-const pokecentreFile = path.join(MAPS, 'pokecentre.json')
-outputs.push([pokecentreFile, json(withPokecentrePad(JSON.parse(fs.readFileSync(pokecentreFile, 'utf8')), kit, { name: 'To Script Lab 2', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } }))])
+const outputs = [levelOutput(MAP_ID, labMap())]
+outputs.push(pokecentreOutput((map) => withPokecentrePad(map, kit, { name: 'To Script Lab 2', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } })))
 const speciesFile = path.join(PROJECT, 'plugins', 'creatures', 'species.json')
 const species = withSproutle(fs.existsSync(speciesFile) ? JSON.parse(fs.readFileSync(speciesFile, 'utf8')) : null)
 if (species) outputs.push([speciesFile, json(species)])

@@ -1,0 +1,1970 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "map",
+    "type": "group",
+    "name": "pokecentre",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "6bc219c2-d37d-49e0-a493-099a0c0eea7d",
+        "type": "group",
+        "name": "room",
+        "children": [
+          {
+            "id": "6e7278d8-0a7c-47cc-aead-46cbbc88f2d7",
+            "type": "tile",
+            "name": "floor",
+            "data": {
+              "0,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "1,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "2,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "3,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "4,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "5,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "6,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "7,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "8,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "9,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "10,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "11,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "0,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "1,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "2,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "3,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "4,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "5,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "6,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "7,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "8,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "9,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "10,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "11,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "0,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "1,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "2,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "3,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "4,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "5,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "6,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "7,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "8,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "9,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "10,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "11,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "0,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "1,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "2,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "3,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "4,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "5,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "6,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "7,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "8,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "9,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "10,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "11,5": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "0,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "1,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "2,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "3,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "4,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "5,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "6,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "7,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "8,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "9,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "10,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "11,6": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "0,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "1,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "2,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "3,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "4,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "5,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "6,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "7,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "8,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "9,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "10,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "11,7": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "0,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "1,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "2,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "3,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "4,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "5,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "6,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "7,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "8,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "9,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "10,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "11,8": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "0,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "1,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "2,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "3,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "4,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "5,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "6,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "7,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "8,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "9,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "10,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              },
+              "11,9": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 9
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": -7,
+              "y": 15
+            }
+          },
+          {
+            "id": "be32b775-badc-4995-8c67-1e96f7cc3a33",
+            "type": "tile",
+            "name": "walls",
+            "data": {
+              "0,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "1,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "2,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "3,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "4,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "5,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "6,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "7,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "8,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "9,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "10,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "11,0": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 7
+              },
+              "0,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "1,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "2,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "3,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "4,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "5,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "6,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "7,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "8,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "9,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "10,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              },
+              "11,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 8
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": -7,
+              "y": 15
+            }
+          },
+          {
+            "id": "46ccec8e-b8d4-449e-9b40-604853ce15a6",
+            "type": "tile",
+            "name": "furniture",
+            "data": {
+              "0,0": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,0": {
+                "tilesetId": "interior.png",
+                "x": 1,
+                "y": 1
+              },
+              "2,0": {
+                "tilesetId": "interior.png",
+                "x": 2,
+                "y": 1
+              },
+              "9,0": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 1
+              },
+              "10,0": {
+                "tilesetId": "interior.png",
+                "x": 4,
+                "y": 1
+              },
+              "0,1": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 2
+              },
+              "1,1": {
+                "tilesetId": "interior.png",
+                "x": 1,
+                "y": 2
+              },
+              "2,1": {
+                "tilesetId": "interior.png",
+                "x": 2,
+                "y": 2
+              },
+              "4,1": {
+                "tilesetId": "interior.png",
+                "x": 4,
+                "y": 7
+              },
+              "7,1": {
+                "tilesetId": "interior.png",
+                "x": 4,
+                "y": 7
+              },
+              "9,1": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 2
+              },
+              "10,1": {
+                "tilesetId": "interior.png",
+                "x": 4,
+                "y": 2
+              },
+              "11,1": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 3
+              },
+              "0,2": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 3
+              },
+              "1,2": {
+                "tilesetId": "interior.png",
+                "x": 1,
+                "y": 3
+              },
+              "2,2": {
+                "tilesetId": "interior.png",
+                "x": 2,
+                "y": 3
+              },
+              "5,2": {
+                "tilesetId": "interior.png",
+                "x": 5,
+                "y": 3
+              },
+              "6,2": {
+                "tilesetId": "interior.png",
+                "x": 6,
+                "y": 3
+              },
+              "11,2": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 4
+              },
+              "0,3": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 4
+              },
+              "1,3": {
+                "tilesetId": "interior.png",
+                "x": 1,
+                "y": 4
+              },
+              "2,3": {
+                "tilesetId": "interior.png",
+                "x": 2,
+                "y": 4
+              },
+              "5,3": {
+                "tilesetId": "interior.png",
+                "x": 5,
+                "y": 4
+              },
+              "6,3": {
+                "tilesetId": "interior.png",
+                "x": 6,
+                "y": 4
+              },
+              "11,3": {
+                "tilesetId": "interior.png",
+                "x": 7,
+                "y": 5
+              },
+              "0,4": {
+                "tilesetId": "interior.png",
+                "x": 0,
+                "y": 5
+              },
+              "1,4": {
+                "tilesetId": "interior.png",
+                "x": 1,
+                "y": 5
+              },
+              "2,4": {
+                "tilesetId": "interior.png",
+                "x": 2,
+                "y": 5
+              },
+              "3,4": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 3
+              },
+              "5,4": {
+                "tilesetId": "interior.png",
+                "x": 5,
+                "y": 5
+              },
+              "6,4": {
+                "tilesetId": "interior.png",
+                "x": 6,
+                "y": 5
+              },
+              "3,5": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 4
+              },
+              "8,5": {
+                "tilesetId": "interior.png",
+                "x": 9,
+                "y": 7
+              },
+              "9,5": {
+                "tilesetId": "interior.png",
+                "x": 10,
+                "y": 7
+              },
+              "10,5": {
+                "tilesetId": "interior.png",
+                "x": 11,
+                "y": 7
+              },
+              "1,6": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "3,6": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 5
+              },
+              "8,6": {
+                "tilesetId": "interior.png",
+                "x": 9,
+                "y": 8
+              },
+              "9,6": {
+                "tilesetId": "interior.png",
+                "x": 10,
+                "y": 8
+              },
+              "10,6": {
+                "tilesetId": "interior.png",
+                "x": 11,
+                "y": 8
+              },
+              "11,6": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "8,7": {
+                "tilesetId": "interior.png",
+                "x": 9,
+                "y": 9
+              },
+              "9,7": {
+                "tilesetId": "interior.png",
+                "x": 10,
+                "y": 9
+              },
+              "10,7": {
+                "tilesetId": "interior.png",
+                "x": 11,
+                "y": 9
+              },
+              "0,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "1,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "3,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "6,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "8,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "10,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "5,9": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "6,9": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": -7,
+              "y": 15
+            }
+          }
+        ],
+        "x": -23,
+        "y": -17
+      },
+      {
+        "id": "5306f3fd-c2dc-40fe-90bf-dba219bed92f",
+        "type": "group",
+        "name": "Entities",
+        "children": [
+          {
+            "id": "1be88511-c669-48b4-bb95-f9505e89ac89",
+            "type": "entity",
+            "name": "Exit",
+            "x": 160,
+            "y": 288,
+            "components": {
+              "Transform": {
+                "x": 160,
+                "y": 288,
+                "depth": 10
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "3f73254a-3bb9-4321-af12-34ab1739c2f1",
+                    "name": "State 1",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "581e1410-0713-4ba7-8115-13d3ff4c5c92",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "d6b76f1d-1d05-45ec-8a8a-3024e261b29a"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "d6b76f1d-1d05-45ec-8a8a-3024e261b29a",
+                          "type": "warp",
+                          "params": {
+                            "map": "city",
+                            "x": 45,
+                            "y": 20,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 256,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "1be88511-c669-48b4-bb95-f9505e89ac89:area",
+                "type": "area",
+                "name": "Area",
+                "cells": {
+                  "0,0": {
+                    "group": "5602bfba-6c32-4650-a668-6d7f184b9d60"
+                  },
+                  "1,0": {
+                    "group": "5602bfba-6c32-4650-a668-6d7f184b9d60"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "5602bfba-6c32-4650-a668-6d7f184b9d60",
+                    "type": "collisionTiles",
+                    "name": "Tiles"
+                  }
+                ]
+              }
+            ],
+            "groups": [
+              "warp"
+            ]
+          },
+          {
+            "id": "4b3a1ead-4773-4561-8dde-f90d4a96962d",
+            "type": "entity",
+            "name": "To the Trigger Gallery",
+            "x": 320,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 320,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "e7ef72e5-4d6f-4727-a0b2-d28c8526ba1b",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "963aad49-c5f5-4d6a-bd6d-aaa7876ae152",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "b6c92698-6502-4258-b225-08f9d16c7978"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "b6c92698-6502-4258-b225-08f9d16c7978",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-triggers",
+                            "x": 14,
+                            "y": 15,
+                            "free": false,
+                            "facing": "up",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "4b3a1ead-4773-4561-8dde-f90d4a96962d:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "4b3a1ead-4773-4561-8dde-f90d4a96962d:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3",
+            "type": "entity",
+            "name": "To the Behaviour Park",
+            "x": 256,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 256,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "b2eab844-febd-49f9-90c4-6f91b8e0f3ed",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "9b42e396-452d-4106-830e-8b1018619f1f",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-behaviours",
+                            "x": 17,
+                            "y": 9,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a3f6a42d-c355-4e68-a092-ae37dcbd7691",
+            "type": "entity",
+            "name": "To the Script Lab",
+            "x": 192,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 192,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "f4c62d2a-eb66-4b0d-a321-491f6848919a",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "bc2b425f-6808-4d81-b749-ee328212ca19",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "1ac7350e-e0de-4eb8-a599-b0ee41984399"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "1ac7350e-e0de-4eb8-a599-b0ee41984399",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-scripts",
+                            "x": 17,
+                            "y": 16,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "a3f6a42d-c355-4e68-a092-ae37dcbd7691:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "a3f6a42d-c355-4e68-a092-ae37dcbd7691:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c63f1195-225c-4340-9847-70f333032012",
+            "type": "entity",
+            "name": "To the Scene Workshop",
+            "x": 96,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 96,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "c53d57d6-94c9-46b1-a716-a6ee1ed87b02",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "e4c6027c-e3a5-425d-b026-13eee5622d91",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "ae960d6c-42b9-498d-861b-34096d32b867"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "ae960d6c-42b9-498d-861b-34096d32b867",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-scenes",
+                            "x": 13,
+                            "y": 12,
+                            "free": false,
+                            "facing": "up",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "c63f1195-225c-4340-9847-70f333032012:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "c63f1195-225c-4340-9847-70f333032012:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a0f80875-7aea-4cd4-9e9b-8c33d5daf315",
+            "type": "entity",
+            "name": "To Script Lab 2",
+            "x": 32,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 32,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "9ca39ac0-86f2-4483-9b25-ee1cf391a53b",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "7ea0dbed-ffe7-4ad4-923a-06a89f0a4153",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "24ffe3c3-64c4-492b-bbae-b99755999079"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "24ffe3c3-64c4-492b-bbae-b99755999079",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-scripts2",
+                            "x": 15,
+                            "y": 13,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "a0f80875-7aea-4cd4-9e9b-8c33d5daf315:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "a0f80875-7aea-4cd4-9e9b-8c33d5daf315:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59",
+            "type": "entity",
+            "name": "To the Camera & Player demo",
+            "x": 32,
+            "y": 192,
+            "components": {
+              "Transform": {
+                "x": 32,
+                "y": 192,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "7f64bba4-9019-46ee-a7df-7cf9a4a7d937",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "a551806c-e905-4bde-9582-07649100206e",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "4f040b36-7851-410c-8717-4c5659c01eb0"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "4f040b36-7851-410c-8717-4c5659c01eb0",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-camera",
+                            "x": 18,
+                            "y": 17,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "01dbd775-4de4-4704-b69b-798d7d8deadb",
+            "type": "entity",
+            "name": "To the Data Lab",
+            "x": 352,
+            "y": 192,
+            "components": {
+              "Transform": {
+                "x": 352,
+                "y": 192,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "2ac9f843-e5ac-40ed-ba59-2cde6e886f28",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "c7586d55-be5f-4c58-900a-26632e7ca3f9",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "69706712-ecc2-401f-bc68-1ed34661bd67"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "69706712-ecc2-401f-bc68-1ed34661bd67",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-data",
+                            "x": 15,
+                            "y": 10,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "01dbd775-4de4-4704-b69b-798d7d8deadb:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "01dbd775-4de4-4704-b69b-798d7d8deadb:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4",
+            "type": "entity",
+            "name": "To the Plugin Grove",
+            "x": 0,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 0,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "b3b4ae48-e5af-47dd-bdf0-7c8f546929ce",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "040fce42-b719-4f9c-af2e-2abbcab79b06",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "3d260c71-0a53-43f5-85cc-a05cd8075fb4"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "3d260c71-0a53-43f5-85cc-a05cd8075fb4",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-plugins",
+                            "x": 15,
+                            "y": 13,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "2344fb67-5baf-4530-8b44-059788d1a0ae",
+        "type": "collision",
+        "name": "collision",
+        "data": {
+          "0,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "1,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "2,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "3,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "4,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "5,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "6,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "7,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "8,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "9,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "10,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "11,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "0,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "1,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "2,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "3,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "4,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "5,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "6,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "7,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "8,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "9,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "10,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "11,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "0,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "1,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "2,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "5,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "6,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "11,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "0,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "1,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "2,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "5,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "6,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "11,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "0,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "1,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "2,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "3,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "5,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "6,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "3,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "3,6": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "0,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "1,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "2,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "3,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "4,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "7,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "8,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "9,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "10,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          },
+          "11,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0
+          }
+        },
+        "children": [
+          {
+            "id": "d8cd09b4-50b2-4e49-b48c-1783d7331ea9",
+            "type": "collisionTiles",
+            "name": "Tiles"
+          }
+        ],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "level": {
+    "width": 12,
+    "height": 10
+  },
+  "icon": "map"
+}

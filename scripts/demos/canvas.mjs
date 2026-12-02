@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Canvas Lab (project/maps/demo-canvas.json): the infinite canvas of the editor (docs/scenes-and-maps-plan.md phase 3).
+// Builds the Canvas Lab (the level scene project/scenes/maps/demo-canvas.json): the infinite canvas of the editor (docs/scenes-and-maps-plan.md phase 3).
 // The map's width x height is only its bounds, the part the game gets; painted tiles may lie anywhere around it.
 //
 //   1. Sketches: a TileMap whose cells are all past the bounds (an island on the left, a pond above). The editor draws and keeps
@@ -16,7 +16,7 @@
 // `npm run assets:sync` copy it to the game (`?map=demo-canvas`). Its way out leads to the Pokécentre.
 
 import path from 'node:path'
-import { MAPS, T, demoKit, json, outline, padArea, rect, writeOutputs } from './kit.mjs'
+import { T, levelOutput, demoKit, json, outline, padArea, rect, writeOutputs } from './kit.mjs'
 
 const MAP_ID = 'demo-canvas'
 const W = 20
@@ -91,4 +91,4 @@ function canvasMap() {
 
 const minusCells = (cells, gone) => cells.filter(([c, r]) => !gone.some(([gc, gr]) => gc === c && gr === r))
 
-writeOutputs([[path.join(MAPS, `${MAP_ID}.json`), json(canvasMap())]])
+writeOutputs([levelOutput(MAP_ID, canvasMap())])

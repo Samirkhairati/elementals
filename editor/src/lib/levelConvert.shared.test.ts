@@ -2,15 +2,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { describeConversion, mapFileGameId, planLevelConversion } from '../../../shared/levelConvert'
+import { describeConversion, mapFileGameId, newLevel, planLevelConversion } from '../../../shared/levelConvert'
 import { cleanSceneFile } from '../../../shared/scenes'
 import { mapOfScene, mapSceneMapId } from '../../../shared/mapScene'
 import { collectUsedTilesetIds, convertEditorMapToTiled } from '../../../shared/mapExport'
 import type { EditorMap, TilesetInfo } from '../../../shared/mapTypes'
 
-const mapsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../project/maps')
-const mapFiles = (dir: string): string[] =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? mapFiles(path.join(dir, e.name)) : e.name.endsWith('.json') ? [path.join(dir, e.name)] : []))
+const levelsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../project/scenes/maps')
+const levelFiles = (dir: string): string[] =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? levelFiles(path.join(dir, e.name)) : e.name.endsWith('.json') ? [path.join(dir, e.name)] : []))
 
 const small = { name: 'Cave', width: 2, height: 2, schemaVersion: 12, nodes: [{ id: 't', type: 'tile', name: 'floor', data: { '0': { tilesetId: 'a.png', x: 0, y: 0 } }, children: [] }] }
 
@@ -69,19 +69,46 @@ describe('planLevelConversion', () => {
     expect(plan.filter((p) => p.problem)).toHaveLength(1)
   })
 
-  // The promise of the command: the game gets the same maps. Every project map, converted, written, read back and exported,
-  // gives the Tiled map the map itself gives.
-  it('exports every project map the same after converting it', () => {
-    const files = mapFiles(mapsDir)
-    const maps = files.map((f) => ({ path: path.relative(mapsDir, f).split(path.sep).join('/'), map: JSON.parse(fs.readFileSync(f, 'utf8')) as EditorMap }))
-    const plan = planLevelConversion(maps, [])
-    expect(plan.every((p) => p.file)).toBe(true)
-    for (const p of plan) {
-      const original = maps.find((m) => m.path === p.from)!.map
-      const tilesets: TilesetInfo[] = collectUsedTilesetIds(original).map((id) => ({ id, name: id, imagePath: `../tilesets/${id}`, imageWidth: 512, imageHeight: 512, columns: 16, tileCount: 256 }) as unknown as TilesetInfo)
-      const read = cleanSceneFile(JSON.parse(JSON.stringify(p.file)))!
-      const level = mapOfScene(p.sceneId, read)!
-      expect(convertEditorMapToTiled(level as EditorMap, tilesets), p.from).toEqual(convertEditorMapToTiled(original, tilesets))
+  // The promise of the command: the game gets the same maps. The project's levels were converted with it; each one, read as the
+  // map it is and converted again, gives the same file back (opening and saving a level changes nothing) and the same Tiled map.
+  it('gives every project level back the same, and the game the same map', () => {
+    const files = fs.existsSync(levelsDir) ? levelFiles(levelsDir) : []
+    for (const f of files) {
+      const rel = path.relative(levelsDir, f).split(path.sep).join('/')
+      const sceneId = `maps/${rel.replace(/\.json$/, '')}`
+      const saved = JSON.parse(fs.readFileSync(f, 'utf8'))
+      const map = mapOfScene(sceneId, cleanSceneFile(saved)!)! as EditorMap
+      const [p] = planLevelConversion([{ path: rel, map }], [])
+      expect(p.sceneId, rel).toBe(sceneId)
+      expect(JSON.parse(JSON.stringify(p.file)), rel).toEqual(saved)
+      const tilesets: TilesetInfo[] = collectUsedTilesetIds(map).map((id) => ({ id, name: id, imagePath: `../tilesets/${id}`, imageWidth: 512, imageHeight: 512, columns: 16, tileCount: 256 }) as unknown as TilesetInfo)
+      const level = mapOfScene(p.sceneId, cleanSceneFile(JSON.parse(JSON.stringify(p.file)))!)!
+      expect(convertEditorMapToTiled(level as EditorMap, tilesets), rel).toEqual(convertEditorMapToTiled(map, tilesets))
     }
+  })
+})
+
+describe('newLevel', () => {
+  it('is an empty level of the given size under maps/, with the layers and the Entities Node a new map gets', () => {
+    const { id, file } = newLevel({ name: 'Deep Cave', width: 20, height: 15 }, ['maps/deep-cave'])
+    expect(id).toBe('maps/deep-cave-2')
+    expect(file.level).toEqual({ width: 20, height: 15 })
+    expect(file.icon).toBe('map')
+    expect(file.root.name).toBe('Deep Cave')
+    const map = mapOfScene(id, cleanSceneFile(JSON.parse(JSON.stringify(file)))!)!
+    expect(map.nodes.map((n) => [n.type, n.name])).toEqual([
+      ['tile', 'ground'],
+      ['tile', 'building'],
+      ['tile', 'decorations'],
+      ['terrain', 'terrain'],
+      ['collision', 'collisions'],
+      ['group', 'Entities'],
+    ])
+  })
+
+  it('puts it in the folder it was made in and the folders typed before the name; keeps a resolution', () => {
+    expect(newLevel({ name: 'caves/Deep Cave', width: 2, height: 2 }, [], 'world').id).toBe('maps/world/caves/deep-cave')
+    const { file } = newLevel({ name: 'Title', width: 40, height: 23, pixelWidth: 1280, pixelHeight: 720 }, [])
+    expect(file.level).toMatchObject({ width: 40, height: 23, pixelWidth: 1280, pixelHeight: 720 })
   })
 })

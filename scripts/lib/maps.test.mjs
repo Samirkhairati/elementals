@@ -347,7 +347,7 @@ describe('writeMaps / atomicWriteFile', () => {
 })
 
 describe('real repository data', () => {
-  test('every map in project/maps validates and converts to a valid Tiled map', () => {
+  test('every map of the project (its levels in scenes/maps and any map files) validates and converts to a valid Tiled map', () => {
     const { results } = checkMaps(defaultPaths())
     assert.ok(results.length > 0)
     for (const r of results) {

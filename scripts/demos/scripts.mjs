@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Script Lab demo map (project/maps/demo-scripts.json): one station per demo script of phase 4 of the scenes plan
+// Builds the Script Lab demo map (the level scene project/scenes/maps/demo-scripts.json): one station per demo script of phase 4 of the scenes plan
 // (docs/scenes-and-scripting-plan.md, project/scripts/demo/*): an elevator with floors (a Platform driven by `demo/elevator`, floor
 // panels and call buttons using Call Script, `arrived` makes it show "!"), a surf station (a pond: terrain kind "water", the action key
 // at the shore asks to surf, `demo/surf`), a boulder puzzle (boulders that slide when bumped, `demo/boulder`; plates and
@@ -26,10 +26,10 @@ import { createDefaultComponent } from '../../shared/engine/components.ts'
 import { deterministicId } from '../../shared/engine/ids.ts'
 import { migrateMap } from '../../shared/engine/migrate.ts'
 import { atomicWriteFile } from '../lib/atomicWrite.mjs'
+import { levelOutput, pokecentreOutput } from './kit.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const PROJECT = path.join(ROOT, 'project')
-const MAPS = path.join(PROJECT, 'maps')
 const MAP_ID = 'demo-scripts'
 const W = 36
 const H = 26
@@ -400,9 +400,8 @@ const characterDef = (name, image) => ({
 const json = (v) => JSON.stringify(v, null, 2)
 const check = process.argv.includes('--check')
 const outputs = []
-outputs.push([path.join(MAPS, `${MAP_ID}.json`), json(labMap())])
-const pokecentreFile = path.join(MAPS, 'pokecentre.json')
-outputs.push([pokecentreFile, json(withLabPad(JSON.parse(fs.readFileSync(pokecentreFile, 'utf8'))))])
+outputs.push(levelOutput(MAP_ID, labMap()))
+outputs.push(pokecentreOutput((map) => withLabPad(map)))
 for (const [id, name, paint] of [['boulder', 'Boulder', boulderPixel], ['plate', 'Pressure plate', platePixel]]) {
   const picture = path.join(PROJECT, 'graphics', 'sprites', 'objects', id, 'sheet.png')
   const def = path.join(PROJECT, 'database', 'characters', 'objects', `${id}.json`)

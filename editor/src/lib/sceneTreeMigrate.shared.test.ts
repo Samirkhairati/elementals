@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- loose JSON fixtures */
 import { describe, it, expect } from 'vitest'
+import { projectMaps } from './projectMaps.testing'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,11 +24,10 @@ import { allEntities, allPictures, canHold, findNode, sortsBelow, walk, type Col
 import { validateEditorMap } from '../../../shared/mapSchema'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const projectMaps = path.resolve(here, '../../../project/maps')
 const fixtures = path.resolve(here, '../../../shared/fixtures/golden-export')
 
 const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'))
-const real: [string, any][] = fs.readdirSync(projectMaps).filter((f) => f.endsWith('.json')).map((f) => [`project/maps/${f}`, readJson(path.join(projectMaps, f))])
+const real: [string, any][] = projectMaps().map(({ label, map }) => [label, map])
 const synthetic: [string, any][] = fs.readdirSync(fixtures).filter((f) => f.endsWith('.map.json')).map((f) => [`fixtures/${f}`, readJson(path.join(fixtures, f))])
 
 // ── builders ────────────────────────────────────────────────────────────────

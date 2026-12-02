@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "id": "maps/city",
+  "name": "city",
+  "entities": [
+    {
+      "id": "scene/ef579837-d137-4616-8396-a93c3c2b0711",
+      "name": "New Entity",
+      "x": 291,
+      "y": 536,
+      "visible": true,
+      "components": {
+        "Transform": {
+          "x": 291,
+          "y": 536,
+          "depth": 0,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "animated/waterfall",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 34,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "scene/4f32c503-5b97-4140-bff9-f0b43ef108e2",
+      "name": "gym",
+      "x": 838,
+      "y": 446,
+      "components": {
+        "Transform": {
+          "x": 838,
+          "y": 446,
+          "depth": 20,
+          "free": true
+        }
+      },
+      "groups": [
+        "warp"
+      ]
+    },
+    {
+      "id": "scene/3fc4a28d-29d5-439b-a94b-ec3eeab9e525",
+      "name": "Centre Door",
+      "x": 1440,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 1440,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/centre-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": -2,
+          "offsetY": -8,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5398c4cb-994b-47a1-ae10-e44249974dfc",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "46a0d8fe-b5a2-4fac-beb1-6d8d78ad0b5b",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "f199e2a2-cc98-4402-8de5-ce3634830d36",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fbb71f3a-4ca4-45f6-8967-f2df576575f6"
+                    },
+                    "x": 0,
+                    "y": 140
+                  },
+                  {
+                    "id": "fbb71f3a-4ca4-45f6-8967-f2df576575f6",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e"
+                    },
+                    "x": 256,
+                    "y": 0
+                  },
+                  {
+                    "id": "b10c2fdd-950e-4d5b-9b2d-559b66a0408e",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 512,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    }
+  ]
+}

@@ -225,6 +225,6 @@ Left for later:
 - **Key names come from `KeyboardEvent.key`** (`shared/inputMap.ts` `keyName`): with Shift held a digit is its sign (`1` -> `!`) and
   the names follow the keyboard layout. An Input Map bound to Shift (run) plus a digit misses; physical keys (`KeyboardEvent.code`,
   as Godot's physical keycodes) would not, but scripts that name keys today would need their names mapped.
-- **A level scene gets a play map too** (`data/scene-maps/<id>.json`, the asset sync writes one for every scene), the same map as its
-  game map `data/maps/<game id>.json`. Once the project's maps are converted (docs/scenes-and-maps-plan.md phase 4) that is a second
-  copy of every level in `game/public`; Play could open `?map=<game id>` for a level and the sync skip its play map.
+- **The map-file paths stay for unconverted projects** (docs/scenes-and-maps-plan.md phase 5): `MapsPanel`'s map rows and folder
+  menus, `useMapManager`'s map files, the electron map store (`create-map`, now unused by the editor) and map index keys in the file
+  format. The project has no map files; once no other project needs Convert maps to scenes, these can go.

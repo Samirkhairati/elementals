@@ -338,14 +338,16 @@ describe('sync', () => {
     assert.equal(fs.existsSync(path.join(sb.publicDir, 'data/scene-maps/demo/camp.json')), false)
   })
 
-  test('a map scene is played on itself: its own size, no start tile (the map\'s centre)', () => {
+  test('a level (a scene with `level`, or `map` in an older file) gets no play map: it is a game map already, played with ?map=', () => {
     const sb = sandbox()
     writeJson(path.join(sb.projectDir, 'prefabs.json'), { version: 1, prefabs: [] })
-    writeJson(path.join(sb.projectDir, 'scenes', 'cave.json'), { schemaVersion: 12, kind: 'node', root: { id: 'map', type: 'group', name: 'Cave', children: [] }, map: { width: 6, height: 4 } })
+    writeJson(path.join(sb.projectDir, 'scenes', 'cave.json'), { schemaVersion: 12, kind: 'node', root: { id: 'map', type: 'group', name: 'Cave', children: [] }, level: { width: 6, height: 4 } })
+    writeJson(path.join(sb.projectDir, 'scenes', 'old.json'), { schemaVersion: 12, kind: 'node', root: { id: 'map', type: 'group', name: 'Old', children: [] }, map: { width: 6, height: 4 } })
     sb.sync()
-    const play = sb.json('data/scene-maps/cave.json')
-    assert.deepEqual([play.width, play.height], [6, 4])
-    assert.equal((play.properties ?? []).some((p) => p.name === 'playStart'), false)
+    assert.equal(fs.existsSync(path.join(sb.publicDir, 'data/scene-maps/cave.json')), false)
+    assert.equal(fs.existsSync(path.join(sb.publicDir, 'data/scene-maps/old.json')), false)
+    // what it spawns is still there (a level placed as a room, game.spawn)
+    assert.ok(fs.existsSync(path.join(sb.publicDir, 'data/scenes/cave.json')))
   })
 
   test('a game-settings.json that is not JSON is an error and nothing is written', () => {

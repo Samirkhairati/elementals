@@ -613,9 +613,11 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
     if (!expected.has(rel)) actions.push({ rel, kind: 'scene', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, SCENES_OUT) })
   }
 
-  // play maps: the map each scene is played on (the game's ?scene=<id>, the editor's Play button; shared/mapScene.ts)
+  // play maps: the map each scene is played on (the game's ?scene=<id>, the editor's Play button; shared/mapScene.ts). A level is
+  // a game map already (data/maps/<game id>.json, maps:export): it gets none, and Play opens it with ?map=<game id>.
   const tilesetInfos = loadTilesets(path.join(projectDir, 'tilesets'))
   for (const entry of sceneEntries) {
+    if (entry.source === 'file' && entry.file.level) continue
     try {
       const { map, start } = playMapOfScene(entry.id, entry.file)
       const tiled = convertEditorMapToTiled(map, tilesetInfos, resolveScene, { enabledPlugins: pluginProject.enabled })

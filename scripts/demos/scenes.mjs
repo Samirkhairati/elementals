@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Scene Workshop demo (project/maps/demo-scenes.json and the scenes it places, project/scenes/demo/*): phase 3 of the
+// Builds the Scene Workshop demo (the level scene project/scenes/maps/demo-scenes.json and the scenes it places, project/scenes/demo/*): phase 3 of the
 // scenes plan (docs/scenes-and-scripting-plan.md, docs/maps.md "Scenes and instances"). One station per scene feature:
 //   * many copies: instances of the scene demo/villager, one of them with overrides (its name, picture and line);
 //   * an inherited scene: demo/guard, whose root is an Instance of demo/villager that changes its look, movement, Sight and event;
@@ -27,10 +27,10 @@ import { deterministicId } from '../../shared/engine/ids.ts'
 import { migrateMap } from '../../shared/engine/migrate.ts'
 import { walk } from '../../shared/sceneTree.ts'
 import { atomicWriteFile } from '../lib/atomicWrite.mjs'
+import { levelOutput, pokecentreOutput } from './kit.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const PROJECT = path.join(ROOT, 'project')
-const MAPS = path.join(PROJECT, 'maps')
 const SCENES = path.join(PROJECT, 'scenes')
 const MAP_ID = 'demo-scenes'
 const W = 26
@@ -308,10 +308,9 @@ function withWorkshopPad(pokecentre) {
 const json = (v) => JSON.stringify(v, null, 2)
 const check = process.argv.includes('--check')
 const outputs = []
-outputs.push([path.join(MAPS, `${MAP_ID}.json`), json(workshopMap())])
+outputs.push(levelOutput(MAP_ID, workshopMap()))
 for (const [id, file] of Object.entries(SCENE_FILES)) outputs.push([path.join(SCENES, `${id}.json`), json(file)])
-const pokecentreFile = path.join(MAPS, 'pokecentre.json')
-outputs.push([pokecentreFile, json(withWorkshopPad(JSON.parse(fs.readFileSync(pokecentreFile, 'utf8'))))])
+outputs.push(pokecentreOutput((map) => withWorkshopPad(map)))
 
 let stale = 0
 for (const [file, content] of outputs) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Data Lab (project/maps/demo-data.json): one station per piece of phase 5 (docs/phase5-plan.md), visual scripting
+// Builds the Data Lab (the level scene project/scenes/maps/demo-data.json): one station per piece of phase 5 (docs/phase5-plan.md), visual scripting
 // data, each with a sign that says how it is made. Open the map in the editor to see the graphs: dashed wires carry values.
 //
 //   1. Calculator: Number Value, Math, Round and Format Text wired into Show Text.
@@ -24,7 +24,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createGraphNode } from '../../shared/engine/graph.ts'
-import { demoKit, MAPS, PROJECT, T, SOLID_BOX, json, nodeVar, outline, padArea, rect, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
+import { demoKit, levelOutput, pokecentreOutput, PROJECT, T, SOLID_BOX, json, nodeVar, outline, padArea, rect, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
 
 const MAP_ID = 'demo-data'
 const W = 30
@@ -457,9 +457,8 @@ function labMap() {
 // ── write ───────────────────────────────────────────────────────────────────────────────────────
 
 const outputs = [
-  [path.join(MAPS, `${MAP_ID}.json`), json(labMap())],
+  levelOutput(MAP_ID, labMap()),
   [path.join(PROJECT, 'common', `${TIP}.json`), json(tipFunction())],
 ]
-const pokecentreFile = path.join(MAPS, 'pokecentre.json')
-outputs.push([pokecentreFile, json(withPokecentrePad(JSON.parse(fs.readFileSync(pokecentreFile, 'utf8')), kit, { name: 'To the Data Lab', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } }))])
+outputs.push(pokecentreOutput((map) => withPokecentrePad(map, kit, { name: 'To the Data Lab', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } })))
 writeOutputs(outputs)

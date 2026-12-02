@@ -1,0 +1,630 @@
+{
+  "version": 1,
+  "id": "maps/pokecentre",
+  "name": "pokecentre",
+  "entities": [
+    {
+      "id": "scene/1be88511-c669-48b4-bb95-f9505e89ac89",
+      "name": "Exit",
+      "x": 160,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 160,
+          "y": 288,
+          "depth": 10,
+          "free": true
+        },
+        "Area": {
+          "width": 64,
+          "height": 32,
+          "offsetX": 32,
+          "offsetY": 0,
+          "areas": [
+            {
+              "id": "scene/1be88511-c669-48b4-bb95-f9505e89ac89:area",
+              "name": "Area",
+              "cells": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "shapes": []
+            }
+          ]
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "3f73254a-3bb9-4321-af12-34ab1739c2f1",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "581e1410-0713-4ba7-8115-13d3ff4c5c92",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d6b76f1d-1d05-45ec-8a8a-3024e261b29a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "d6b76f1d-1d05-45ec-8a8a-3024e261b29a",
+                    "type": "warp",
+                    "params": {
+                      "map": "city",
+                      "x": 45,
+                      "y": 20,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 256,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "warp"
+      ]
+    },
+    {
+      "id": "scene/4b3a1ead-4773-4561-8dde-f90d4a96962d",
+      "name": "To the Trigger Gallery",
+      "x": 320,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 320,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e7ef72e5-4d6f-4727-a0b2-d28c8526ba1b",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "963aad49-c5f5-4d6a-bd6d-aaa7876ae152",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "b6c92698-6502-4258-b225-08f9d16c7978"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "b6c92698-6502-4258-b225-08f9d16c7978",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-triggers",
+                      "x": 14,
+                      "y": 15,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/e52a4f27-4c86-4e46-b46d-90ab555e3de3",
+      "name": "To the Behaviour Park",
+      "x": 256,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 256,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b2eab844-febd-49f9-90c4-6f91b8e0f3ed",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "9b42e396-452d-4106-830e-8b1018619f1f",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-behaviours",
+                      "x": 17,
+                      "y": 9,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/a3f6a42d-c355-4e68-a092-ae37dcbd7691",
+      "name": "To the Script Lab",
+      "x": 192,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 192,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "f4c62d2a-eb66-4b0d-a321-491f6848919a",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "bc2b425f-6808-4d81-b749-ee328212ca19",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1ac7350e-e0de-4eb8-a599-b0ee41984399"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1ac7350e-e0de-4eb8-a599-b0ee41984399",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-scripts",
+                      "x": 17,
+                      "y": 16,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/c63f1195-225c-4340-9847-70f333032012",
+      "name": "To the Scene Workshop",
+      "x": 96,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 96,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "c53d57d6-94c9-46b1-a716-a6ee1ed87b02",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e4c6027c-e3a5-425d-b026-13eee5622d91",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ae960d6c-42b9-498d-861b-34096d32b867"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ae960d6c-42b9-498d-861b-34096d32b867",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-scenes",
+                      "x": 13,
+                      "y": 12,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/a0f80875-7aea-4cd4-9e9b-8c33d5daf315",
+      "name": "To Script Lab 2",
+      "x": 32,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 32,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "9ca39ac0-86f2-4483-9b25-ee1cf391a53b",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "7ea0dbed-ffe7-4ad4-923a-06a89f0a4153",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "24ffe3c3-64c4-492b-bbae-b99755999079"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "24ffe3c3-64c4-492b-bbae-b99755999079",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-scripts2",
+                      "x": 15,
+                      "y": 13,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/d8f08186-d3c8-4518-83f7-4a90e367ef59",
+      "name": "To the Camera & Player demo",
+      "x": 32,
+      "y": 192,
+      "components": {
+        "Transform": {
+          "x": 32,
+          "y": 192,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "7f64bba4-9019-46ee-a7df-7cf9a4a7d937",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "a551806c-e905-4bde-9582-07649100206e",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "4f040b36-7851-410c-8717-4c5659c01eb0"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "4f040b36-7851-410c-8717-4c5659c01eb0",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-camera",
+                      "x": 18,
+                      "y": 17,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/01dbd775-4de4-4704-b69b-798d7d8deadb",
+      "name": "To the Data Lab",
+      "x": 352,
+      "y": 192,
+      "components": {
+        "Transform": {
+          "x": 352,
+          "y": 192,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "2ac9f843-e5ac-40ed-ba59-2cde6e886f28",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "c7586d55-be5f-4c58-900a-26632e7ca3f9",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "69706712-ecc2-401f-bc68-1ed34661bd67"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "69706712-ecc2-401f-bc68-1ed34661bd67",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-data",
+                      "x": 15,
+                      "y": 10,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/91ca0219-fcc8-4933-bd07-48c5d9f195a4",
+      "name": "To the Plugin Grove",
+      "x": 0,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b3b4ae48-e5af-47dd-bdf0-7c8f546929ce",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "040fce42-b719-4f9c-af2e-2abbcab79b06",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "3d260c71-0a53-43f5-85cc-a05cd8075fb4"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "3d260c71-0a53-43f5-85cc-a05cd8075fb4",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-plugins",
+                      "x": 15,
+                      "y": 13,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

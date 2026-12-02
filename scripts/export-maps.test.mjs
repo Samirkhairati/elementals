@@ -177,11 +177,12 @@ describe('real repository', () => {
   test('--check on the real maps exits 0, prints no warnings on stderr and modifies nothing', () => {
     const gameDir = path.join(REPO, 'game', 'public', 'data', 'maps')
     const mapsDir = path.join(REPO, 'project', 'maps')
-    const before = [snapshot(gameDir), snapshot(mapsDir)]
+    const levelsDir = path.join(REPO, 'project', 'scenes', 'maps')
+    const before = [snapshot(gameDir), snapshot(mapsDir), snapshot(levelsDir)]
     const r = run(['--check'])
     assert.equal(r.code, 0, r.out + r.err)
     assert.equal(r.err, '')
     assert.match(r.out, /STATUS\s+MAP\s+SOURCE\s+GAME FILE/)
-    assert.deepEqual([snapshot(gameDir), snapshot(mapsDir)], before)
+    assert.deepEqual([snapshot(gameDir), snapshot(mapsDir), snapshot(levelsDir)], before)
   })
 })

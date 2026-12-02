@@ -1,0 +1,562 @@
+{
+  "version": 1,
+  "id": "maps/neo",
+  "name": "neo",
+  "entities": [
+    {
+      "id": "scene/81c5b7d7-b290-4b9d-8bed-957e8041a523",
+      "name": "Noodle fan",
+      "x": 160,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 160,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-red",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d98728c0-630b-4059-95e8-450b5c0274db",
+              "name": "Talk",
+              "conditions": [],
+              "solid": null,
+              "appearance": {},
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "d3afb714-6fca-4d30-929a-0a58ac1f0e34",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "c52e8fb8-ac0d-444d-b703-84a145623f49"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "c52e8fb8-ac0d-444d-b703-84a145623f49",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "Best ramen in Neo."
+                    },
+                    "out": {
+                      "next": "466ccd81-08fa-440e-9bf5-68dbe289d1b8"
+                    },
+                    "x": 260,
+                    "y": 0
+                  },
+                  {
+                    "id": "466ccd81-08fa-440e-9bf5-68dbe289d1b8",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "Don't tell the café, they think it's them."
+                    },
+                    "out": {},
+                    "x": 520,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/8b6ec8c5-4065-44ce-85c6-036ea5fa5623",
+      "name": "Plaza kid",
+      "x": 736,
+      "y": 384,
+      "components": {
+        "Transform": {
+          "x": 736,
+          "y": 384,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-green",
+          "facing": "left",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "ae36fc26-588f-400a-abbe-67387cea90db",
+              "name": "Talk",
+              "conditions": [],
+              "solid": null,
+              "appearance": {},
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "c1d381f6-5dd1-496a-ba85-8cf19c87b785",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "dc26c84e-d4cb-4ff2-9224-9d33a9898c1f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "dc26c84e-d4cb-4ff2-9224-9d33a9898c1f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "That maple turned red overnight."
+                    },
+                    "out": {
+                      "next": "b96fbe9c-cb05-4208-ad9f-d50f2487bed6"
+                    },
+                    "x": 260,
+                    "y": 0
+                  },
+                  {
+                    "id": "b96fbe9c-cb05-4208-ad9f-d50f2487bed6",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "Nobody knows why. I like it though."
+                    },
+                    "out": {},
+                    "x": 520,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/6680d981-5187-4ff3-a539-2dc3d0e02a1e",
+      "name": "Shopper",
+      "x": 992,
+      "y": 480,
+      "components": {
+        "Transform": {
+          "x": 992,
+          "y": 480,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-red",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "wander",
+          "speed": 60,
+          "canRun": false,
+          "wanderRadius": 2,
+          "wanderInterval": 3500
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d926dc32-eb9b-4904-989a-ed87e01c136c",
+              "name": "Talk",
+              "conditions": [],
+              "solid": null,
+              "appearance": {},
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "57289ab2-2ff8-49d1-bdeb-2106d94b32f5",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a0ba1a71-96be-4806-9135-b040b1f1b880"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a0ba1a71-96be-4806-9135-b040b1f1b880",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "The chicken shop never closes. Ever."
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/a71e8961-3630-4715-b312-90daf76f7012",
+      "name": "Lookout",
+      "x": 1376,
+      "y": 128,
+      "components": {
+        "Transform": {
+          "x": 1376,
+          "y": 128,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-blue",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5f2a2346-2171-4c50-963c-2c20faed5fe2",
+              "name": "Talk",
+              "conditions": [],
+              "solid": null,
+              "appearance": {},
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "5bceafcd-0f65-4650-b69d-b61b6b59a891",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "c4a113cd-c3de-4788-b3fe-2330b8876dab"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "c4a113cd-c3de-4788-b3fe-2330b8876dab",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "You can see half the district from up here."
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/02b88614-4bef-4b76-ab80-fb226374bdd8",
+      "name": "Canal worker",
+      "x": 1056,
+      "y": 832,
+      "components": {
+        "Transform": {
+          "x": 1056,
+          "y": 832,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-green",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "wander",
+          "speed": 60,
+          "canRun": false,
+          "wanderRadius": 2,
+          "wanderInterval": 3500
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "53e44aed-68be-4d44-ba4c-64e80d24aca1",
+              "name": "Talk",
+              "conditions": [],
+              "solid": null,
+              "appearance": {},
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "ff049804-42ce-4341-be53-397899fef1c6",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "7b2bc0bf-857c-475f-8372-1bc8a103131d"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "7b2bc0bf-857c-475f-8372-1bc8a103131d",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "Careful down here."
+                    },
+                    "out": {
+                      "next": "0a0bf891-8f4e-4d49-89be-608de1311698"
+                    },
+                    "x": 260,
+                    "y": 0
+                  },
+                  {
+                    "id": "0a0bf891-8f4e-4d49-89be-608de1311698",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "The machines still run at night."
+                    },
+                    "out": {},
+                    "x": 520,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/2028aec0-4ee4-43b5-a01d-eec49c4f3ef4",
+      "name": "Subway door",
+      "x": 544,
+      "y": 864,
+      "components": {
+        "Transform": {
+          "x": 544,
+          "y": 864,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "07fbf6e8-67bf-4ef1-a2bc-f8f03b3ccf58",
+              "name": "Talk",
+              "conditions": [],
+              "solid": null,
+              "appearance": {},
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "efa025aa-96cd-45ce-8a7e-1e07fda816ed",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1e47a1c3-02d2-48d0-80b9-ebf3bc46b20b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1e47a1c3-02d2-48d0-80b9-ebf3bc46b20b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "The shutter is down. A note says: closed for repairs."
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 import { useState, useCallback } from 'react'
-import { MapData } from '@/types/editor'
 import { mapSaveQueue } from '@/lib/saveQueue'
+import type { NewLevel } from '../../../../shared/levelConvert'
 
 interface UseEditorDialogsOptions {
   mapFolders: string[]
   setExpandedMapFolders: React.Dispatch<React.SetStateAction<Set<string>>>
   loadData: () => Promise<void>
-  onMapCreated?: (map: MapData) => void
+  /** New Map: makes the level scene (`folder` is the maps folder it was asked for in, below scenes/maps) and opens it. */
+  onCreateLevel: (level: NewLevel, folder: string | null) => void | Promise<void>
   onRenameLayer?: (id: string, newName: string) => void
 }
 
@@ -15,7 +16,7 @@ export function useEditorDialogs(options: UseEditorDialogsOptions) {
     mapFolders,
     setExpandedMapFolders,
     loadData,
-    onMapCreated,
+    onCreateLevel,
     onRenameLayer,
   } = options
 
@@ -124,26 +125,11 @@ export function useEditorDialogs(options: UseEditorDialogsOptions) {
       alert('Invalid map data')
       return
     }
-    if (!window.electronAPI) return
-    const res = await window.electronAPI.createMap(
-      cleanName,
-      width,
-      height,
-      createMapDialog.parentPath || null,
-      byPixels ? { width: createMapData.pixelWidth, height: createMapData.pixelHeight } : null
-    )
-    if (res.success) {
-      if (createMapDialog.parentPath) {
-        setExpandedMapFolders(prev => new Set(prev).add(createMapDialog.parentPath!))
-      }
-      setCreateMapDialog({ open: false })
-      document.body.style.pointerEvents = ''
-      loadData()
-      if (res.map) onMapCreated?.(res.map)
-    } else {
-      alert(res.error)
-    }
-  }, [createMapData, createMapDialog, setExpandedMapFolders, loadData, onMapCreated])
+    // A new map is a level scene (docs/scenes-and-maps-plan.md phase 5), not a file of project/maps.
+    setCreateMapDialog({ open: false })
+    document.body.style.pointerEvents = ''
+    await onCreateLevel({ name: cleanName, width, height, ...(byPixels ? { pixelWidth: createMapData.pixelWidth, pixelHeight: createMapData.pixelHeight } : {}) }, createMapDialog.parentPath || null)
+  }, [createMapData, createMapDialog, onCreateLevel])
 
   return {
     renameDialog,

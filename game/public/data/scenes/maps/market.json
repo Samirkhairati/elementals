@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "id": "maps/market",
+  "name": "market",
+  "entities": [
+    {
+      "id": "scene/e41e2972-0204-45d2-885a-866dc195464a",
+      "name": "Sign / Inspectable",
+      "x": 288,
+      "y": 96,
+      "components": {
+        "Transform": {
+          "x": 288,
+          "y": 96,
+          "depth": 0,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5d1d60ed-c7fa-45b4-beed-1f77300d5540",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "0daf4c1b-1b27-43fb-82f6-1e9814490fdd",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "270c6bff-d4a6-42e9-8fdc-455263a3d20a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "270c6bff-d4a6-42e9-8fdc-455263a3d20a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "The ancient sign is faded..."
+                    },
+                    "out": {
+                      "next": "d7bb1443-9e66-4f61-bcfe-c4900a13068f"
+                    },
+                    "x": 260,
+                    "y": 0
+                  },
+                  {
+                    "id": "d7bb1443-9e66-4f61-bcfe-c4900a13068f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "The ancient sign is faded..."
+                    },
+                    "out": {},
+                    "x": 520,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "sign"
+      ]
+    },
+    {
+      "id": "scene/43e2c100-7f19-4f02-a3b6-44e8027937d2",
+      "name": "New Entity",
+      "x": 192,
+      "y": 160,
+      "visible": true,
+      "components": {
+        "Transform": {
+          "x": 192,
+          "y": 160,
+          "depth": 10,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-red",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "wander",
+          "speed": 100,
+          "canRun": true,
+          "wanderRadius": 3,
+          "wanderInterval": 4000
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e3af8826-dc4a-4fdb-ba2c-49a8baf17762",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "320bc422-176e-4914-a328-0e992c1b1493",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "0a5af086-3e07-423b-93a1-93be6119d07d"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "0a5af086-3e07-423b-93a1-93be6119d07d",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "you are going to be transported"
+                    },
+                    "out": {
+                      "next": "cd7ef3e4-2bcf-4a6a-a228-3e5d3d27f52d"
+                    },
+                    "x": 256,
+                    "y": 0
+                  },
+                  {
+                    "id": "cd7ef3e4-2bcf-4a6a-a228-3e5d3d27f52d",
+                    "type": "conditional",
+                    "params": {
+                      "conditions": [
+                        {
+                          "kind": "var",
+                          "ref": {
+                            "scope": "game",
+                            "type": "bool",
+                            "name": "intro_done"
+                          },
+                          "op": "==",
+                          "value": true
+                        }
+                      ]
+                    },
+                    "out": {
+                      "then": "84f622a5-f623-48a4-8428-b6e9e894abae",
+                      "else": "d4b8336a-c8b4-41b6-895b-d0f7341ab24e"
+                    },
+                    "x": 512,
+                    "y": 0
+                  },
+                  {
+                    "id": "84f622a5-f623-48a4-8428-b6e9e894abae",
+                    "type": "warp",
+                    "params": {
+                      "map": "city",
+                      "x": 22,
+                      "y": 9,
+                      "facing": "",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 853,
+                    "y": 149
+                  },
+                  {
+                    "id": "d4b8336a-c8b4-41b6-895b-d0f7341ab24e",
+                    "type": "faceTowards",
+                    "params": {
+                      "target": "self",
+                      "other": "player"
+                    },
+                    "out": {},
+                    "x": 186,
+                    "y": 187
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

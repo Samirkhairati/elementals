@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Behaviour Park demo map (project/maps/demo-behaviours.json): one station per behaviour of phase 2 of the
+// Builds the Behaviour Park demo map (the level scene project/scenes/maps/demo-behaviours.json): one station per behaviour of phase 2 of the
 // scenes plan (docs/scenes-and-scripting-plan.md): trainers with a Sight (line and cone) that spot the player, "!" and walk
 // up, a guard who patrols a garden, a kid who follows a teacher, an Area that touches another Area, a jogger who bumps
 // into you, terrain kinds (tall grass, ice you slide on), a raft that ferries you over a river and an elevator.
@@ -23,9 +23,9 @@ import { createDefaultComponent } from '../../shared/engine/components.ts'
 import { deterministicId } from '../../shared/engine/ids.ts'
 import { migrateMap } from '../../shared/engine/migrate.ts'
 import { atomicWriteFile } from '../lib/atomicWrite.mjs'
+import { levelOutput, pokecentreOutput } from './kit.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const MAPS = path.join(ROOT, 'project/maps')
 const MAP_ID = 'demo-behaviours'
 const W = 34
 const H = 22
@@ -297,9 +297,8 @@ function withParkPad(pokecentre) {
 const json = (v) => JSON.stringify(v, null, 2)
 const check = process.argv.includes('--check')
 const outputs = []
-outputs.push([path.join(MAPS, `${MAP_ID}.json`), json(parkMap())])
-const pokecentreFile = path.join(MAPS, 'pokecentre.json')
-outputs.push([pokecentreFile, json(withParkPad(JSON.parse(fs.readFileSync(pokecentreFile, 'utf8'))))])
+outputs.push(levelOutput(MAP_ID, parkMap()))
+outputs.push(pokecentreOutput((map) => withParkPad(map)))
 
 let stale = 0
 for (const [file, text] of outputs) {

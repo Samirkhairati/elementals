@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "id": "maps/demo-canvas",
+  "name": "Canvas Lab",
+  "entities": [
+    {
+      "id": "scene/b545519a-f350-4608-be96-cf05cb4383d6",
+      "name": "Sign: Canvas Lab",
+      "x": 288,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 288,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "746a8fe0-7dde-4224-9349-5d3ee87e649f",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "2f58c977-86cb-47b9-bb18-462fc94dc3a3",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "8736eb14-e0fb-400d-aa4b-d485bc62fc0c"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "8736eb14-e0fb-400d-aa4b-d485bc62fc0c",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Canvas Lab",
+                      "text": "In the editor this map is a frame on an endless canvas. Its width and height are only its bounds: what the game gets."
+                    },
+                    "out": {
+                      "next": "0684f5f8-968c-45a6-843f-d4ca78c0fa1a"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "0684f5f8-968c-45a6-843f-d4ca78c0fa1a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Canvas Lab",
+                      "text": "Tiles may be painted anywhere around the frame. The editor keeps and draws them; Export to Game leaves out what is outside."
+                    },
+                    "out": {
+                      "next": "f861a3bb-5905-43d5-be04-e7a0fe597c85"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "f861a3bb-5905-43d5-be04-e7a0fe597c85",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Canvas Lab",
+                      "text": "Pick the map's top row in the Scene panel and take Move: the frame gets handles. Drag one to grow or shrink that side by whole tiles."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/6ddb336e-ca1f-4a59-9a7c-f94c6a460bfd",
+      "name": "Sign: Off the map",
+      "x": 32,
+      "y": 160,
+      "components": {
+        "Transform": {
+          "x": 32,
+          "y": 160,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "c05ba5a1-eb34-4af0-a6a1-e812aedef21e",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "144e6a16-63cc-4972-be94-bcb8c542a486",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "48447276-a158-4a3b-a074-be6f3cd80a84"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "48447276-a158-4a3b-a074-be6f3cd80a84",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Off the map",
+                      "text": "Left of here, past the edge, the editor shows an island; above the map, a pond. You do not see them: they are outside the bounds."
+                    },
+                    "out": {
+                      "next": "4324c1d9-8837-49f5-a6dc-4c8eab9cf5cb"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "4324c1d9-8837-49f5-a6dc-4c8eab9cf5cb",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Off the map",
+                      "text": "Grow the bounds over them with the left or top handle and export again, and they are in the game. The rest of the map moves with it."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/80d05574-0f0d-4c2a-89aa-f47df07fa48e",
+      "name": "Sign: Half out",
+      "x": 544,
+      "y": 160,
+      "components": {
+        "Transform": {
+          "x": 544,
+          "y": 160,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "a0813b22-657e-44f2-a6ba-c54bc04451ce",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "f168789e-885c-4dc6-a361-a73b24da1144",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a8bd915d-2f8e-48ce-a7e6-bf3f8bb99460"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a8bd915d-2f8e-48ce-a7e6-bf3f8bb99460",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Half out",
+                      "text": "This path runs on past the right edge in the editor. The game gets the part inside the frame and stops at the edge."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/336bce3e-175f-41e3-a71a-f650d0416ccf",
+      "name": "Sign: Seeing it all",
+      "x": 128,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 128,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "f706846f-bbb4-44e0-a491-68c80a89ed77",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "653c46a5-decc-4e0f-8c79-dbcd8aaddb54",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "aa5d0a67-9ada-477e-9a7d-9a688cc541ed"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "aa5d0a67-9ada-477e-9a7d-9a688cc541ed",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Seeing it all",
+                      "text": "The zoom bar's reset fits everything the map holds, the tiles outside the frame too, and the minimap shows them around it."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/99c35424-b12b-4889-8b59-90f91584265c",
+      "name": "Way out",
+      "x": 288,
+      "y": 320,
+      "components": {
+        "Transform": {
+          "x": 288,
+          "y": 320,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "4f3f8d32-676e-4376-9065-677c3a650fda",
+              "name": "Leave",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "354bf96c-359a-4338-8a1e-58a0bdef9bd7",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "4f300355-dc3d-4d84-9c3d-58df66b03889"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "4f300355-dc3d-4d84-9c3d-58df66b03889",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

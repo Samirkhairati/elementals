@@ -1,8 +1,8 @@
-# Scenes and maps: one library, one canvas (plan; phases 1 to 4 implemented)
+# Scenes and maps: one library, one canvas (plan; phases 1 to 5 implemented)
 
 The request: stop keeping scenes and maps apart. Maps become a `maps` folder inside Scenes; every scene and map is edited on
 an infinite canvas; opening one is selecting it (a click highlights and shows it); and the gap between the two closes
-completely. Phases 1 to 4 are built (see each phase); phase 5 waits for the project's maps to be converted. Read the **Decisions** first: each has a recommendation.
+completely. Phases 1 to 5 are built (see each phase); the project's maps are level scenes now. Read the **Decisions** first: each has a recommendation.
 
 ## Where it stands
 
@@ -110,12 +110,24 @@ Each phase ends with `npm run verify`, a look in the harness, and its own commit
    * **Convert maps to scenes** (decision 1): the `maps` folder's menu or the Level card shows the dry run, then writes
      `scenes/maps/<path>.json` level scenes and removes the map files; `npm run maps:convert` (dry run) / `-- --write` from the
      command line. Game ids stay (decision 3); every project map exports the same converted (tested), so `maps:check` keeps each
-     status. Never run on load; the project's own maps are not converted yet (the author's call, one revertable commit).
+     status. Never run on load; the project's own maps were converted in phase 5.
    * `assets:sync` / `maps:export` already read levels from both places (`maps:check` reports two levels with one game id); the game
      is not touched. A level scene's Export to Game names the game map by its game id. Found on the way: opening a level dropped its
      tiles past the bounds (`mapOfScene` baked them), and the converted map's entities gained `free: false`; both fixed.
-5. **Cleanup.** Once the project has no `project/maps` files: remove the Maps-only paths in the editor (`MapsPanel`, the map
-   index keys), update CLAUDE.md, `docs/maps.md`, the demos' builders (`scripts/demos/kit.mjs` writes level scenes).
+5. **Cleanup.** *Implemented:*
+   * The project's 14 maps are level scenes in `project/scenes/maps/` (`npm run maps:convert -- --write`); `project/maps` is empty,
+     every game id and `maps:check` status stayed.
+   * **New Map** makes a level scene (`newLevel`, `shared/levelConvert.ts`: the layers a new map always got) in `scenes/maps`, in
+     the folder it was asked on (a level folder's menu has New Map…) and the folders typed before the name (`caves/Deep Cave`);
+     map folders of `project/maps` are not made any more (New Map Folder is gone; a level folder exists while it holds a level).
+     The maps folder counts its levels, level rows are green like maps.
+   * A level gets no play map (`data/scene-maps`): Play on a level exports it and opens `?map=<game id>`, so `game/public` keeps one
+     copy of each level.
+   * The demos' builders write level scenes (`scripts/demos/kit.mjs` `levelOutput`, `readLevel`, `pokecentreOutput`; every builder,
+     the older ones too). The tests over the project's maps read the levels (`editor/src/lib/projectMaps.testing.ts`).
+   * Kept on purpose: the map-file paths (`MapsPanel`'s map rows, `useMapManager`'s map files, the electron map store and the map
+     index keys of the file format) read a project that has not converted yet, and Convert maps to scenes needs them; they go
+     when no project needs them (docs/future-issues.md).
 
 ## Risks
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Trigger Gallery demo map (project/maps/demo-triggers.json): one station per event node of schema 10, each
+// Builds the Trigger Gallery demo map (the level scene project/scenes/maps/demo-triggers.json): one station per event node of schema 10, each
 // with a sign that says what to try, and a teleport pad in the Pokécentre that leads there and back.
 //
 //   node scripts/demos/trigger-gallery.mjs          writes the two maps (and the gallery's switch in database.json)
@@ -21,9 +21,9 @@ import { createDefaultComponent } from '../../shared/engine/components.ts'
 import { deterministicId } from '../../shared/engine/ids.ts'
 import { migrateMap } from '../../shared/engine/migrate.ts'
 import { atomicWriteFile } from '../lib/atomicWrite.mjs'
+import { levelOutput, pokecentreOutput } from './kit.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const MAPS = path.join(ROOT, 'project/maps')
 const DATABASE = path.join(ROOT, 'project/database.json')
 const MAP_ID = 'demo-triggers'
 const W = 30
@@ -271,9 +271,8 @@ function withGalleryPad(pokecentre) {
 const json = (v) => JSON.stringify(v, null, 2)
 const check = process.argv.includes('--check')
 const outputs = []
-outputs.push([path.join(MAPS, `${MAP_ID}.json`), json(galleryMap())])
-const pokecentreFile = path.join(MAPS, 'pokecentre.json')
-outputs.push([pokecentreFile, json(withGalleryPad(JSON.parse(fs.readFileSync(pokecentreFile, 'utf8'))))])
+outputs.push(levelOutput(MAP_ID, galleryMap()))
+outputs.push(pokecentreOutput((map) => withGalleryPad(map)))
 const db = JSON.parse(fs.readFileSync(DATABASE, 'utf8'))
 if (!db.switches.some((s) => s.id === SWITCH.id)) outputs.push([DATABASE, json({ ...db, switches: [...db.switches, SWITCH] })])
 

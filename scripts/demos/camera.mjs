@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Camera & Player demo (project/maps/demo-camera.json and the scenes it places, project/scenes/demo/{hut,flower-garden}):
+// Builds the Camera & Player demo (the level scene project/scenes/maps/demo-camera.json and the scenes it places, project/scenes/demo/{hut,flower-garden}):
 // the bridge between maps and scenes and the Camera component (docs/scripting-v2-plan.md S1-S5). One station per piece:
 //
 //   1. Lookout: a rock with a Camera (zoom 0.5, not current); its step's On Enter is Camera Follow on the rock, On Exit Camera Reset.
@@ -22,7 +22,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { sceneOfMap } from '../../shared/mapScene.ts'
-import { demoKit, MAPS, PROJECT, T, SOLID_BOX, emote, json, movement, outline, padArea, rect, say, sprite, wait, withPokecentrePad, writeOutputs } from './kit.mjs'
+import { demoKit, levelOutput, pokecentreOutput, PROJECT, T, SOLID_BOX, emote, json, movement, outline, padArea, rect, say, sprite, wait, withPokecentrePad, writeOutputs } from './kit.mjs'
 
 const MAP_ID = 'demo-camera'
 const W = 36
@@ -384,10 +384,9 @@ function cameraMap(playerScene) {
 const playerFile = path.join(SCENES, `${PLAYER_SCENE}.json`)
 const playerScene = fs.existsSync(playerFile) ? JSON.parse(fs.readFileSync(playerFile, 'utf8')) : null
 const outputs = [
-  [path.join(MAPS, `${MAP_ID}.json`), json(cameraMap(playerScene))],
+  levelOutput(MAP_ID, cameraMap(playerScene)),
   [path.join(SCENES, `${HUT}.json`), json(hutScene())],
   [path.join(SCENES, `${GARDEN}.json`), json(gardenScene())],
 ]
-const pokecentreFile = path.join(MAPS, 'pokecentre.json')
-outputs.push([pokecentreFile, json(withPokecentrePad(JSON.parse(fs.readFileSync(pokecentreFile, 'utf8')), kit, { name: 'To the Camera & Player demo', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } }))])
+outputs.push(pokecentreOutput((map) => withPokecentrePad(map, kit, { name: 'To the Camera & Player demo', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } })))
 writeOutputs(outputs)

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- loose fixtures on purpose */
 import { describe, it, expect } from 'vitest'
+import { projectMaps } from './projectMaps.testing'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -208,19 +209,7 @@ function realTilesets(): TilesetInfo[] {
   return out
 }
 
-function realMaps(): { file: string; map: EditorMap }[] {
-  const dir = path.join(REPO, 'project/maps')
-  const out: { file: string; map: EditorMap }[] = []
-  const walk = (d: string) => {
-    for (const item of fs.readdirSync(d).sort()) {
-      const full = path.join(d, item)
-      if (fs.statSync(full).isDirectory()) walk(full)
-      else if (item.endsWith('.json')) out.push({ file: path.relative(dir, full), map: JSON.parse(fs.readFileSync(full, 'utf8')) })
-    }
-  }
-  walk(dir)
-  return out
-}
+const realMaps = (): { file: string; map: EditorMap }[] => projectMaps().map(({ label, map }) => ({ file: label, map }))
 
 // ── Tests ───────────────────────────────────────────────────────────────────
 describe('convertEditorMapToTiled: golden equivalence with the legacy export hook', () => {
@@ -231,7 +220,7 @@ describe('convertEditorMapToTiled: golden equivalence with the legacy export hoo
     })
   }
 
-  it('matches byte for byte for every real map in project/maps', () => {
+  it('matches byte for byte for every real map of the project', () => {
     const tilesets = realTilesets()
     const maps = realMaps()
     expect(maps.length).toBeGreaterThan(0)

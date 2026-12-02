@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "maps/test",
+  "name": "test",
+  "entities": [
+    {
+      "id": "scene/7d0c2856-b933-4516-a790-b2b3bf78f4d6",
+      "name": "building c",
+      "x": 319,
+      "y": 389,
+      "components": {
+        "Transform": {
+          "x": 319,
+          "y": 389,
+          "depth": 20,
+          "free": true
+        }
+      }
+    }
+  ]
+}

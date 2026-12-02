@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Plugin Grove (project/maps/demo-plugins.json): one station per thing a plugin can add (docs/phase6-plan.md,
+// Builds the Plugin Grove (the level scene project/scenes/maps/demo-plugins.json): one station per thing a plugin can add (docs/phase6-plan.md,
 // docs/plugins.md), with the two installed plugins, each with a sign that says how it is made.
 //
 //   1. Night post: the Ambience plugin's command Set Night, and its day cycle (a script autoload the plugin ships) skipped by
@@ -23,7 +23,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { demoKit, MAPS, PROJECT, T, SOLID_BOX, callScript, emote, json, movement, outline, padArea, rect, say, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
+import { demoKit, levelOutput, pokecentreOutput, PROJECT, T, SOLID_BOX, callScript, emote, json, movement, outline, padArea, rect, say, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
 import { PREFAB_KIT } from '../../shared/prefabs.ts'
 import { creaturesManifest } from '../../shared/plugins/creatures/manifest.ts'
 
@@ -327,9 +327,8 @@ function withAmbience(raw) {
 // ── write ───────────────────────────────────────────────────────────────────────────────────────
 
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null)
-const outputs = [[path.join(MAPS, `${MAP_ID}.json`), json(groveMap())]]
-const pokecentreFile = path.join(MAPS, 'pokecentre.json')
-outputs.push([pokecentreFile, json(withPokecentrePad(readJson(pokecentreFile), kit, { name: 'To the Plugin Grove', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } }))])
+const outputs = [levelOutput(MAP_ID, groveMap())]
+outputs.push(pokecentreOutput((map) => withPokecentrePad(map, kit, { name: 'To the Plugin Grove', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } })))
 for (const [where, records] of Object.entries(RECORDS)) {
   const file = path.join(PROJECT, 'plugins', `${where}.json`)
   const next = withRecords(readJson(file), records)

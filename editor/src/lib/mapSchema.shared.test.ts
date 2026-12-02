@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- loose fixtures on purpose */
 import { describe, it, expect } from 'vitest'
+import { projectMaps } from './projectMaps.testing'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -166,7 +167,7 @@ describe('validateTiledMap', () => {
   })
 })
 
-describe('real maps in project/maps', () => {
+describe('real maps of the project', () => {
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
   const tilesets: { name: string; fileName: string; width: number; height: number }[] = []
   const walk = (dir: string, visit: (full: string, item: string) => void) => {
@@ -182,13 +183,11 @@ describe('real maps in project/maps', () => {
     tilesets.push({ name: path.parse(item).name, fileName: item, width, height })
   })
 
-  walk(path.join(repo, 'project/maps'), (full, item) => {
-    if (!item.endsWith('.json')) return
-    it(`${item} validates and converts to a valid Tiled map`, () => {
-      const map = JSON.parse(fs.readFileSync(full, 'utf8'))
+  for (const { label, map } of projectMaps()) {
+    it(`${label} validates and converts to a valid Tiled map`, () => {
       const res = validateEditorMap(map, { tilesets })
       expect(res.errors).toEqual([])
       expect(validateTiledMap(convertEditorMapToTiled(map, tilesets)).errors).toEqual([])
     })
-  })
+  }
 })

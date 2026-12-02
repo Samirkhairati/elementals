@@ -37,7 +37,7 @@ import { applyResize, isNoResize, mapPixelSize, resizeProblem, tileEdges, type R
 import { ResizeMapDialog } from '@/components/editor/dialogs/ResizeMapDialog'
 import { ConvertMapsDialog } from '@/components/editor/dialogs/ConvertMapsDialog'
 import { mapSceneMapId } from '../../../shared/mapScene'
-import { planLevelConversion, type LevelConversion } from '../../../shared/levelConvert'
+import { newLevel, planLevelConversion, type LevelConversion } from '../../../shared/levelConvert'
 import { MapSettingsDialog } from '@/components/editor/dialogs/MapSettingsDialog'
 import type { VarDecl } from '../../../shared/engine/variables'
 import type { MapSettings } from '@/types/editor'
@@ -262,8 +262,11 @@ export function EditorPage() {
     mapFolders: mapManager.mapFolders,
     setExpandedMapFolders: mapManager.setExpandedMapFolders,
     loadData,
-    onMapCreated: (map) => {
-      mapManager.onSelectMap(map)
+    onCreateLevel: async (level, folder) => {
+      await loadSceneLibrary()
+      const { id, file } = newLevel(level, getSceneLibrary().entries.map((e) => e.id), folder)
+      saveSceneFile(id, file)
+      await openScene(id)
     },
     onRenameLayer: layerManager.renameNode,
   })
@@ -452,7 +455,7 @@ export function EditorPage() {
     const m = mapManager.getActiveMap()
     if (!m) return
     let target: PlayTarget
-    if (m.scene) {
+    if (m.scene && !m.scene.map) {
       // the scene file written (the debounced autosave, then the library's write), then the sync (its play map, data/scene-maps)
       await mapSaveQueue.flush(mapKey(m))
       await flushSceneLibrary()

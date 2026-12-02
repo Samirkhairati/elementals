@@ -1,6 +1,7 @@
 // What the demo map builders share (scripts/demos/*.mjs): ids, event graphs from short lists, entities from component bags, tile
-// and collision layers, the Pokécentre's pads and writing the outputs (or checking them with --check). The older builders keep
-// their own copies of these; new ones use this.
+// and collision layers, the Pokécentre's pads, the levels (a demo map is written as its level scene, project/scenes/maps/<id>.json)
+// and writing the outputs (or checking them with --check). The older builders keep their own copies of the graph and entity
+// helpers; every builder writes its map through `levelOutput`.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -10,11 +11,16 @@ import { createGraphNode } from '../../shared/engine/graph.ts'
 import { createDefaultComponent } from '../../shared/engine/components.ts'
 import { deterministicId } from '../../shared/engine/ids.ts'
 import { migrateMap } from '../../shared/engine/migrate.ts'
+import { cellKey } from '../../shared/cellKeys.ts'
+import { mapOfScene, sceneOfMap } from '../../shared/mapScene.ts'
+import { LEVELS_FOLDER } from '../../shared/levelConvert.ts'
+import { cleanSceneFile } from '../../shared/scenes.ts'
 import { atomicWriteFile } from '../lib/atomicWrite.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const PROJECT = path.join(ROOT, 'project')
-export const MAPS = path.join(PROJECT, 'maps')
+/** Where the levels are: a map is the level scene `maps/<id>` (docs/scenes-and-maps-plan.md phase 5), its game id the file name. */
+export const LEVELS = path.join(PROJECT, 'scenes', LEVELS_FOLDER)
 
 const TILE = 32
 /** The anchor of a tile: the bottom-centre, where an entity's feet stand. */
@@ -143,11 +149,35 @@ export function withPokecentrePad(pokecentre, kit, { name, col, row, warp }) {
   const nodes = map.nodes.map((n) => {
     if (n.type === 'group' && n.name === 'Entities') return { ...n, children: withPad(n.children ?? []) }
     if (n.type === 'group' && n.name === 'room') {
-      return { ...n, children: (n.children ?? []).map((c) => (c.type === 'tile' && c.name === 'furniture' ? { ...c, data: { ...c.data, [String(row * map.width + col)]: { tilesetId: 'interior.png', x: 3, y: 9 } } } : c)) }
+      const carpet = (c) => ({ ...c, data: { ...c.data, [cellKey(c, col, row, map.width) ?? String(row * map.width + col)]: { tilesetId: 'interior.png', x: 3, y: 9 } } })
+      return { ...n, children: (n.children ?? []).map((c) => (c.type === 'tile' && c.name === 'furniture' ? carpet(c) : c)) }
     }
     return n
   })
   return { ...map, nodes }
+}
+
+// ── levels ──────────────────────────────────────────────────────────────────────────────────────
+
+/** The level scene file of the game map `mapId`. */
+export const levelFile = (mapId) => path.join(LEVELS, `${mapId}.json`)
+
+/** The level `mapId` as the map it is (what the builders change), or null when there is none. */
+export function readLevel(mapId) {
+  const file = levelFile(mapId)
+  if (!fs.existsSync(file)) return null
+  const scene = cleanSceneFile(JSON.parse(fs.readFileSync(file, 'utf8')))
+  return scene ? mapOfScene(`${LEVELS_FOLDER}/${mapId}`, scene) : null
+}
+
+/** A built map as an output: its level scene, the way Convert maps to scenes writes it (the game id is `mapId`, the file name). */
+export const levelOutput = (mapId, map) => [levelFile(mapId), json(sceneOfMap(migrateMap(map).value, { icon: 'map' }))]
+
+/** The Pokécentre changed by `change` (a map in, a map out), as an output. */
+export function pokecentreOutput(change) {
+  const pokecentre = readLevel('pokecentre')
+  if (!pokecentre) throw new Error(`no Pokécentre level at ${path.relative(ROOT, levelFile('pokecentre'))}`)
+  return levelOutput('pokecentre', change(pokecentre))
 }
 
 // ── writing ─────────────────────────────────────────────────────────────────────────────────────
