@@ -3204,6 +3204,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "ca16d238-be8c-4c95-8d71-6e663257d85e",
+                "type": "entity",
+                "name": "Building H Door",
+                "x": 922,
+                "y": 275,
+                "components": {
+                  "Transform": {
+                    "x": 922,
+                    "y": 275,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "866d7a73-50aa-48c9-b072-3c545e0289bd",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "c5098dbe-153f-45ac-adb7-3e75c6c94e43",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "3a2f41f7-8556-4cd1-991c-6c6729ee12d8"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "d163f4f5-2474-449b-8fe2-6e424e0a13b7",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "3a2f41f7-8556-4cd1-991c-6c6729ee12d8"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "3a2f41f7-8556-4cd1-991c-6c6729ee12d8",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "732e024f-deaf-4aad-8694-02b4fea915de"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "732e024f-deaf-4aad-8694-02b4fea915de",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "ca16d238-be8c-4c95-8d71-6e663257d85e:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-h-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -5,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "ca16d238-be8c-4c95-8d71-6e663257d85e:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "ca16d238-be8c-4c95-8d71-6e663257d85e:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 64,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ca16d238-be8c-4c95-8d71-6e663257d85e:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "ca16d238-be8c-4c95-8d71-6e663257d85e:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 64,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-h",
@@ -3298,6 +3454,162 @@
                 "type": "look",
                 "name": "Look",
                 "look": {}
+              },
+              {
+                "id": "fc9c4116-e836-4b32-b393-ce24c46d02c5",
+                "type": "entity",
+                "name": "Building H Door",
+                "x": 433,
+                "y": 347,
+                "components": {
+                  "Transform": {
+                    "x": 433,
+                    "y": 347,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "9b21f170-1bd2-4f9f-ba86-031087c51238",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "ae359431-0af4-47ac-981b-95cf71f161f7",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "b74877cb-6258-479f-8df0-95b72dd99fca"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "bb9f0a73-0cc9-46af-a52f-2bd8e0fabeb8",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "b74877cb-6258-479f-8df0-95b72dd99fca"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "b74877cb-6258-479f-8df0-95b72dd99fca",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "581ff4f9-48bc-4a69-a6a4-3162653279d5"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "581ff4f9-48bc-4a69-a6a4-3162653279d5",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "fc9c4116-e836-4b32-b393-ce24c46d02c5:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-h-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -5,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "fc9c4116-e836-4b32-b393-ce24c46d02c5:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "fc9c4116-e836-4b32-b393-ce24c46d02c5:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 64,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "fc9c4116-e836-4b32-b393-ce24c46d02c5:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "fc9c4116-e836-4b32-b393-ce24c46d02c5:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 64,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-h",
@@ -3356,6 +3668,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "98a63486-333f-4cc4-a78c-3c8eefb67e68",
+                "type": "entity",
+                "name": "Building G Door",
+                "x": 653,
+                "y": 288,
+                "components": {
+                  "Transform": {
+                    "x": 653,
+                    "y": 288,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "d74971a6-741c-46f9-b809-f3760471d3c8",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "fe8be809-212b-4d61-af79-b255a617e628",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "823652fa-7921-45fe-ae70-1a273833f71f"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "560ca3ad-c43f-48d4-9275-5a009eee2ba9",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "823652fa-7921-45fe-ae70-1a273833f71f"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "823652fa-7921-45fe-ae70-1a273833f71f",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "beecebd3-6fb5-48f7-b131-40cbd2bbc921"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "beecebd3-6fb5-48f7-b131-40cbd2bbc921",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "98a63486-333f-4cc4-a78c-3c8eefb67e68:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-g-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -8,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "98a63486-333f-4cc4-a78c-3c8eefb67e68:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "98a63486-333f-4cc4-a78c-3c8eefb67e68:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "98a63486-333f-4cc4-a78c-3c8eefb67e68:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "98a63486-333f-4cc4-a78c-3c8eefb67e68:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-g",
@@ -3420,6 +3888,162 @@
                 "type": "picture",
                 "name": "berry",
                 "children": []
+              },
+              {
+                "id": "6e54c07c-7a0e-434e-949b-cb0c8ceff471",
+                "type": "entity",
+                "name": "Berry Mart Door",
+                "x": 817,
+                "y": 348,
+                "components": {
+                  "Transform": {
+                    "x": 817,
+                    "y": 348,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "43a947ce-273d-44f2-aaff-1572fb3adf3c",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "942a0344-9d5c-4656-8bee-311392c0fbda",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "d13c0296-a452-4be2-8b41-52ecf34b41d2"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "b32b6fe9-a749-475d-96e6-2a71a40bdf61",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "d13c0296-a452-4be2-8b41-52ecf34b41d2"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "d13c0296-a452-4be2-8b41-52ecf34b41d2",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "0fcd636f-b9ed-4291-90d6-ae9aea8b4f7e"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "0fcd636f-b9ed-4291-90d6-ae9aea8b4f7e",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "6e54c07c-7a0e-434e-949b-cb0c8ceff471:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/berry-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -23,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "6e54c07c-7a0e-434e-949b-cb0c8ceff471:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "6e54c07c-7a0e-434e-949b-cb0c8ceff471:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "6e54c07c-7a0e-434e-949b-cb0c8ceff471:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "6e54c07c-7a0e-434e-949b-cb0c8ceff471:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "x": 806,
@@ -3477,6 +4101,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "9fa05fef-634c-49e7-b0ce-fff02aa66ea0",
+                "type": "entity",
+                "name": "Gym Door",
+                "x": 854,
+                "y": 564,
+                "components": {
+                  "Transform": {
+                    "x": 854,
+                    "y": 564,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "337892f5-b545-4bcd-bc71-4a6e02c1cf8a",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "9a601760-fc81-4edf-822c-d6cc8e5dd66a",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "ddf953a7-2900-4abe-b45a-d576e4faa6db"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "b4d0bf7c-5c5c-411b-8925-3efc50644034",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "ddf953a7-2900-4abe-b45a-d576e4faa6db"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "ddf953a7-2900-4abe-b45a-d576e4faa6db",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "de3673bc-017c-4dd5-b36a-893787d587e8"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "de3673bc-017c-4dd5-b36a-893787d587e8",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "9fa05fef-634c-49e7-b0ce-fff02aa66ea0:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/gym-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -34,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "9fa05fef-634c-49e7-b0ce-fff02aa66ea0:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "9fa05fef-634c-49e7-b0ce-fff02aa66ea0:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 35,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "9fa05fef-634c-49e7-b0ce-fff02aa66ea0:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "9fa05fef-634c-49e7-b0ce-fff02aa66ea0:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 35,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "z": 25,
@@ -3549,6 +4329,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "bb042148-2a14-4139-a7da-756d85d5277b",
+                "type": "entity",
+                "name": "Building A Door",
+                "x": 1335,
+                "y": 588,
+                "components": {
+                  "Transform": {
+                    "x": 1335,
+                    "y": 588,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "ec8a61f9-14d7-4f96-8603-ad841eb3529c",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "3ac527ca-3cd3-45e0-a560-8259d6c8e95f",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "b4811460-d355-4b36-9c08-45bd492f5037"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "4fd8715c-b022-4e1c-acb9-49daf2b9db4a",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "b4811460-d355-4b36-9c08-45bd492f5037"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "b4811460-d355-4b36-9c08-45bd492f5037",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "0e27e7d2-d478-4280-bc77-b909cdff9b8e"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "0e27e7d2-d478-4280-bc77-b909cdff9b8e",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "bb042148-2a14-4139-a7da-756d85d5277b:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-a-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -10,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "bb042148-2a14-4139-a7da-756d85d5277b:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "bb042148-2a14-4139-a7da-756d85d5277b:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 41,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bb042148-2a14-4139-a7da-756d85d5277b:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "bb042148-2a14-4139-a7da-756d85d5277b:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 41,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-a",
@@ -3607,6 +4543,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "e525771a-ac70-40a5-b3bc-4ead673f8885",
+                "type": "entity",
+                "name": "Day Care Door",
+                "x": 1590,
+                "y": 588,
+                "components": {
+                  "Transform": {
+                    "x": 1590,
+                    "y": 588,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "25d76978-154f-4966-b062-4e10efb36115",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "b5e0fd9e-a286-4d04-87d8-be4433ee6ede",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "2075195f-4e99-4fdd-a94e-63b4231b4781"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "cbafb788-4540-4f23-885e-5b1beb3f84e1",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "2075195f-4e99-4fdd-a94e-63b4231b4781"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "2075195f-4e99-4fdd-a94e-63b4231b4781",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "b78356bf-7ffc-454b-bb7e-7088e69777e3"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "b78356bf-7ffc-454b-bb7e-7088e69777e3",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "e525771a-ac70-40a5-b3bc-4ead673f8885:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/care-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -27,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "e525771a-ac70-40a5-b3bc-4ead673f8885:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "e525771a-ac70-40a5-b3bc-4ead673f8885:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "e525771a-ac70-40a5-b3bc-4ead673f8885:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "e525771a-ac70-40a5-b3bc-4ead673f8885:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "day-care",
@@ -3889,6 +4981,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "2ac5d242-ec37-4f63-845b-1834097428e9",
+                "type": "entity",
+                "name": "Lab Door",
+                "x": 1422,
+                "y": 344,
+                "components": {
+                  "Transform": {
+                    "x": 1422,
+                    "y": 344,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "8b1c0cba-bee6-435f-95bf-3cb32aaeeb76",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "df850ab6-5335-40b0-aecb-5e870930cb6c",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "069a3bdd-b447-42d0-9ced-342a2998e816"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "f982bda2-ae79-422a-945c-8d51894e9d75",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "069a3bdd-b447-42d0-9ced-342a2998e816"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "069a3bdd-b447-42d0-9ced-342a2998e816",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "d9fa098b-af2d-47be-9439-70d7ca623b0b"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "d9fa098b-af2d-47be-9439-70d7ca623b0b",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "2ac5d242-ec37-4f63-845b-1834097428e9:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/lab-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -16,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "2ac5d242-ec37-4f63-845b-1834097428e9:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "2ac5d242-ec37-4f63-845b-1834097428e9:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "2ac5d242-ec37-4f63-845b-1834097428e9:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "2ac5d242-ec37-4f63-845b-1834097428e9:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "lab",
@@ -3948,6 +5196,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "0adfbae6-1540-4d9e-a00d-317f43c9d4b3",
+                "type": "entity",
+                "name": "Poke Mart Door",
+                "x": 1282,
+                "y": 340,
+                "components": {
+                  "Transform": {
+                    "x": 1282,
+                    "y": 340,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "85794d6b-3f2d-4d2b-a873-22c030ad5bc9",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "07231f49-e092-4e25-869b-75b48dccef36",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "eeab296a-f679-4b3d-92a6-074d83a78abc"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "64144922-5eed-453c-8abc-304d52895a9a",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "eeab296a-f679-4b3d-92a6-074d83a78abc"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "eeab296a-f679-4b3d-92a6-074d83a78abc",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "7b8acfd0-5b62-4e5b-9c79-786615e7e948"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "7b8acfd0-5b62-4e5b-9c79-786615e7e948",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "0adfbae6-1540-4d9e-a00d-317f43c9d4b3:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/mart-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -14,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "0adfbae6-1540-4d9e-a00d-317f43c9d4b3:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "0adfbae6-1540-4d9e-a00d-317f43c9d4b3:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "0adfbae6-1540-4d9e-a00d-317f43c9d4b3:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "0adfbae6-1540-4d9e-a00d-317f43c9d4b3:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "x": 1287,
@@ -4009,6 +5413,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "a26b7850-71c7-43d1-924a-de4555ce093c",
+                "type": "entity",
+                "name": "Building E Door",
+                "x": 358,
+                "y": 489,
+                "components": {
+                  "Transform": {
+                    "x": 358,
+                    "y": 489,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "7af7b3b6-166b-4d96-879c-f34e435bd199",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "51878308-e81c-4043-94c7-bae8a534edfa",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "f552030c-bd05-4f66-86ac-10ebb174e7c7"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "6a5dc0a0-2e7d-426e-abc6-57cfdd870210",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "f552030c-bd05-4f66-86ac-10ebb174e7c7"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "f552030c-bd05-4f66-86ac-10ebb174e7c7",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "20a0f6f5-517a-4f46-bf46-bc66f06ea404"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "20a0f6f5-517a-4f46-bf46-bc66f06ea404",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "a26b7850-71c7-43d1-924a-de4555ce093c:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-e-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -10,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "a26b7850-71c7-43d1-924a-de4555ce093c:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "a26b7850-71c7-43d1-924a-de4555ce093c:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 41,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "a26b7850-71c7-43d1-924a-de4555ce093c:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "a26b7850-71c7-43d1-924a-de4555ce093c:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 41,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-e",
@@ -4067,6 +5627,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "b0c6f467-4c41-4111-8357-dbba241e6dc2",
+                "type": "entity",
+                "name": "Building J Door",
+                "x": 1760,
+                "y": 444,
+                "components": {
+                  "Transform": {
+                    "x": 1760,
+                    "y": 444,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "e875d096-b1ce-4b9e-9745-2311f24a0b26",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "4378d2f0-4b47-4f7e-85e8-0b0a930252b6",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "82e78702-80dd-4932-9f67-11945aa67f62"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "ef9ef75e-c098-463e-ad01-068b998556e0",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "82e78702-80dd-4932-9f67-11945aa67f62"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "82e78702-80dd-4932-9f67-11945aa67f62",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "afbf48bb-b920-43db-9047-76727f84f5ad"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "afbf48bb-b920-43db-9047-76727f84f5ad",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "b0c6f467-4c41-4111-8357-dbba241e6dc2:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-j-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -12,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "b0c6f467-4c41-4111-8357-dbba241e6dc2:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "b0c6f467-4c41-4111-8357-dbba241e6dc2:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 45,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "b0c6f467-4c41-4111-8357-dbba241e6dc2:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "b0c6f467-4c41-4111-8357-dbba241e6dc2:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 45,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-j",
@@ -4125,6 +5841,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "4c2e7a42-90b0-47b4-9ad6-1dc59e386e16",
+                "type": "entity",
+                "name": "Building C Door",
+                "x": 534,
+                "y": 348,
+                "components": {
+                  "Transform": {
+                    "x": 534,
+                    "y": 348,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "435cb660-076a-40ce-9456-3c12557fb399",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "374b94d8-6148-48ee-a4ec-ae768a3408b4",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "76c1670d-a3c9-45b6-afc4-8c89fc7167fc"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "efd6ce4e-091e-4a29-afa8-23b6829bb844",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "76c1670d-a3c9-45b6-afc4-8c89fc7167fc"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "76c1670d-a3c9-45b6-afc4-8c89fc7167fc",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "9b46cb66-ba6f-44fe-b1a2-e20b6b877635"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "9b46cb66-ba6f-44fe-b1a2-e20b6b877635",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "4c2e7a42-90b0-47b4-9ad6-1dc59e386e16:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-c-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -11,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "4c2e7a42-90b0-47b4-9ad6-1dc59e386e16:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "4c2e7a42-90b0-47b4-9ad6-1dc59e386e16:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "4c2e7a42-90b0-47b4-9ad6-1dc59e386e16:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "4c2e7a42-90b0-47b4-9ad6-1dc59e386e16:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-c",
@@ -4183,6 +6055,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "ebdaf119-00ab-4e86-b125-d385e8f33c3a",
+                "type": "entity",
+                "name": "Building A Door",
+                "x": 629,
+                "y": 501,
+                "components": {
+                  "Transform": {
+                    "x": 629,
+                    "y": 501,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "362e7169-c993-40c9-87c6-f9041780e467",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "fc18ed54-1014-40db-b10b-dface8587724",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "20dfee7c-2306-434d-b2e2-d67df385413e"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "aff9848e-5dcd-42d4-a136-98591c41d337",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "20dfee7c-2306-434d-b2e2-d67df385413e"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "20dfee7c-2306-434d-b2e2-d67df385413e",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "29300947-07d5-4f3f-9646-0521879d8f9b"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "29300947-07d5-4f3f-9646-0521879d8f9b",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "ebdaf119-00ab-4e86-b125-d385e8f33c3a:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-a-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -10,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "ebdaf119-00ab-4e86-b125-d385e8f33c3a:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "ebdaf119-00ab-4e86-b125-d385e8f33c3a:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 41,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ebdaf119-00ab-4e86-b125-d385e8f33c3a:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "ebdaf119-00ab-4e86-b125-d385e8f33c3a:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 41,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-a",
@@ -4241,6 +6269,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "f6c784c9-9f7a-43b4-a2f8-81c197af48b8",
+                "type": "entity",
+                "name": "Building B Door",
+                "x": 459,
+                "y": 495,
+                "components": {
+                  "Transform": {
+                    "x": 459,
+                    "y": 495,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "be0ce776-b89f-4b4e-a00b-9c8bd93505ad",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "9e565ff2-9c70-430c-8be6-99b61adea25e",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "d94acadd-bcdd-4dfd-87d0-0334aacd272f"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "d51d3ca6-90d6-4a18-ad08-f63549eb5989",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "d94acadd-bcdd-4dfd-87d0-0334aacd272f"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "d94acadd-bcdd-4dfd-87d0-0334aacd272f",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "827f9f84-bf2c-40ec-bada-7b5366974033"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "827f9f84-bf2c-40ec-bada-7b5366974033",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "f6c784c9-9f7a-43b4-a2f8-81c197af48b8:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-b-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -10,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "f6c784c9-9f7a-43b4-a2f8-81c197af48b8:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "f6c784c9-9f7a-43b4-a2f8-81c197af48b8:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "f6c784c9-9f7a-43b4-a2f8-81c197af48b8:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "f6c784c9-9f7a-43b4-a2f8-81c197af48b8:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-b",
@@ -4299,6 +6483,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "ff1042f7-8bd2-4694-8a38-16682afe20a4",
+                "type": "entity",
+                "name": "Building D Door",
+                "x": 1908,
+                "y": 537,
+                "components": {
+                  "Transform": {
+                    "x": 1908,
+                    "y": 537,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "0eab11f8-7b12-474d-8f68-63ff4ecdf054",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "600ae89a-f6a3-4016-99af-af31c954fba2",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "1c272f95-818c-4c19-a4a9-ab26a1b0567f"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "0844cb77-f78a-4fbf-9764-e2bf01fcf7d6",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "1c272f95-818c-4c19-a4a9-ab26a1b0567f"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "1c272f95-818c-4c19-a4a9-ab26a1b0567f",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "00b8f549-030a-47c0-9624-fc82c19dc413"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "00b8f549-030a-47c0-9624-fc82c19dc413",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "ff1042f7-8bd2-4694-8a38-16682afe20a4:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-d-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -9,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "ff1042f7-8bd2-4694-8a38-16682afe20a4:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "ff1042f7-8bd2-4694-8a38-16682afe20a4:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ff1042f7-8bd2-4694-8a38-16682afe20a4:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "ff1042f7-8bd2-4694-8a38-16682afe20a4:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-d",
@@ -4357,6 +6697,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "8d77211b-a642-4ad8-b70d-95786c31591a",
+                "type": "entity",
+                "name": "Building E Door",
+                "x": 1787,
+                "y": 599,
+                "components": {
+                  "Transform": {
+                    "x": 1787,
+                    "y": 599,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "0fedc8a5-cbe2-422f-8b30-3565a3b3065d",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "df19cfe7-8fd8-41a1-8724-3eac2aa9de7f",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "a5066410-1a34-403a-9587-724cfaa60767"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "91bb97e3-2f24-4905-bc45-e275ee16314a",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "a5066410-1a34-403a-9587-724cfaa60767"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "a5066410-1a34-403a-9587-724cfaa60767",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "7c70fa26-534a-4bbb-ab64-3df7b3d9131a"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "7c70fa26-534a-4bbb-ab64-3df7b3d9131a",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "8d77211b-a642-4ad8-b70d-95786c31591a:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-e-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -10,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "8d77211b-a642-4ad8-b70d-95786c31591a:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "8d77211b-a642-4ad8-b70d-95786c31591a:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 41,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "8d77211b-a642-4ad8-b70d-95786c31591a:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "8d77211b-a642-4ad8-b70d-95786c31591a:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 41,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-e",
@@ -4415,6 +6911,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "a0ec0148-a0e8-4cb4-a18c-ef90da34bb31",
+                "type": "entity",
+                "name": "Building I Door",
+                "x": 1017,
+                "y": 346,
+                "components": {
+                  "Transform": {
+                    "x": 1017,
+                    "y": 346,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "beb3e584-e6d3-476c-a1a2-1a62706ec8c9",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "dd2d4df9-41d9-4968-9cde-2eca2a994756",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "53de6b0f-c0a2-4545-ba67-c2da6886b28c"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "478ea65b-7da3-4b47-8144-db66f76b2eb3",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "53de6b0f-c0a2-4545-ba67-c2da6886b28c"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "53de6b0f-c0a2-4545-ba67-c2da6886b28c",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "49ef27c1-1ed9-4f05-b728-44b39b25165e"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "49ef27c1-1ed9-4f05-b728-44b39b25165e",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "a0ec0148-a0e8-4cb4-a18c-ef90da34bb31:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-i-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -12,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "a0ec0148-a0e8-4cb4-a18c-ef90da34bb31:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "a0ec0148-a0e8-4cb4-a18c-ef90da34bb31:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "a0ec0148-a0e8-4cb4-a18c-ef90da34bb31:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "a0ec0148-a0e8-4cb4-a18c-ef90da34bb31:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 32,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-i",
@@ -4473,6 +7125,162 @@
                   "x": 0,
                   "y": 0
                 }
+              },
+              {
+                "id": "8f102ad5-0d1d-441f-9888-76c6c9322ec1",
+                "type": "entity",
+                "name": "Building F Door",
+                "x": 1577,
+                "y": 344,
+                "components": {
+                  "Transform": {
+                    "x": 1577,
+                    "y": 344,
+                    "depth": 20,
+                    "free": true
+                  },
+                  "Event": {
+                    "states": [
+                      {
+                        "id": "00992b39-f87e-4ca7-9067-06f7ed88109e",
+                        "name": "State 1",
+                        "conditions": [],
+                        "graph": {
+                          "nodes": [
+                            {
+                              "id": "ae1b0cf4-8102-4975-bd48-1c808ffd9148",
+                              "type": "onEnter",
+                              "params": {
+                                "area": "",
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "412edc3f-f95a-4132-acad-9905b9a31d72"
+                              },
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "a99e2a4f-0120-4830-8943-7003cca2b11e",
+                              "type": "onBump",
+                              "params": {
+                                "who": "player",
+                                "group": "",
+                                "blocks": true,
+                                "priority": 0
+                              },
+                              "out": {
+                                "next": "412edc3f-f95a-4132-acad-9905b9a31d72"
+                              },
+                              "x": 0,
+                              "y": 140
+                            },
+                            {
+                              "id": "412edc3f-f95a-4132-acad-9905b9a31d72",
+                              "type": "playAnimation",
+                              "params": {
+                                "target": "self",
+                                "animation": "open",
+                                "speed": 3,
+                                "wait": true,
+                                "then": "hold"
+                              },
+                              "out": {
+                                "next": "7a8b119e-ba7d-452e-aafd-4eda812dc801"
+                              },
+                              "x": 256,
+                              "y": 0
+                            },
+                            {
+                              "id": "7a8b119e-ba7d-452e-aafd-4eda812dc801",
+                              "type": "warp",
+                              "params": {
+                                "map": "pokecentre",
+                                "x": 5,
+                                "y": 8,
+                                "free": false,
+                                "facing": "up",
+                                "fade": true
+                              },
+                              "out": {},
+                              "x": 512,
+                              "y": 0
+                            }
+                          ],
+                          "frames": []
+                        },
+                        "solid": null,
+                        "appearance": {}
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "8f102ad5-0d1d-441f-9888-76c6c9322ec1:sprite",
+                    "type": "animatedSprite",
+                    "name": "AnimatedSprite",
+                    "props": {
+                      "asset": "objects/building-f-door",
+                      "facing": "down",
+                      "animation": "",
+                      "animSpeed": 1,
+                      "frame": 0,
+                      "offsetX": 0,
+                      "offsetY": -5,
+                      "scale": 1,
+                      "flipX": false,
+                      "tint": "",
+                      "opacity": 1
+                    }
+                  },
+                  {
+                    "id": "8f102ad5-0d1d-441f-9888-76c6c9322ec1:body",
+                    "type": "body",
+                    "name": "StaticBody",
+                    "children": [
+                      {
+                        "id": "8f102ad5-0d1d-441f-9888-76c6c9322ec1:body-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 58,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "8f102ad5-0d1d-441f-9888-76c6c9322ec1:area",
+                    "type": "area",
+                    "name": "Area",
+                    "children": [
+                      {
+                        "id": "8f102ad5-0d1d-441f-9888-76c6c9322ec1:area-shape",
+                        "type": "collisionShape",
+                        "name": "",
+                        "points": [],
+                        "closed": true,
+                        "box": {
+                          "width": 58,
+                          "height": 32,
+                          "offsetX": 0,
+                          "offsetY": 0
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "groups": [
+                  "door"
+                ]
               }
             ],
             "prefab": "building-f",
@@ -4689,6 +7497,486 @@
         "z": 32,
         "x": -16,
         "y": -32
+      },
+      {
+        "id": "d3e19568-a8ee-449b-ae31-9aa7a168b75b",
+        "type": "collision",
+        "name": "Walls & Stairs",
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {},
+        "children": [
+          {
+            "id": "466fd0f3-7b01-40de-9020-04854ebceca0",
+            "type": "collisionShape",
+            "name": "Top stairs",
+            "points": [
+              {
+                "x": 1099,
+                "y": 275
+              },
+              {
+                "x": 1099,
+                "y": 110
+              },
+              {
+                "x": 1211,
+                "y": 110
+              },
+              {
+                "x": 1211,
+                "y": 269
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "4ccc45df-e3a5-4c8d-9809-377af75fba7a",
+            "type": "collisionShape",
+            "name": "Alley fence (building h)",
+            "points": [
+              {
+                "x": 872,
+                "y": 338
+              },
+              {
+                "x": 975,
+                "y": 338
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "deacdf16-8a81-4dc1-b564-8d9e756d2152",
+            "type": "collisionShape",
+            "name": "Upper street end",
+            "points": [
+              {
+                "x": 1620,
+                "y": 330
+              },
+              {
+                "x": 1670,
+                "y": 330
+              },
+              {
+                "x": 1670,
+                "y": 388
+              },
+              {
+                "x": 1648,
+                "y": 388
+              },
+              {
+                "x": 1648,
+                "y": 366
+              },
+              {
+                "x": 1538,
+                "y": 366
+              },
+              {
+                "x": 1538,
+                "y": 383
+              },
+              {
+                "x": 1382,
+                "y": 383
+              },
+              {
+                "x": 1382,
+                "y": 356
+              },
+              {
+                "x": 1270,
+                "y": 356
+              },
+              {
+                "x": 1270,
+                "y": 517
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "51664131-19b7-4dc8-8d59-4324641375f1",
+            "type": "collisionShape",
+            "name": "Upper street front, gym and pit",
+            "points": [
+              {
+                "x": 765,
+                "y": 493
+              },
+              {
+                "x": 765,
+                "y": 343
+              },
+              {
+                "x": 922,
+                "y": 343
+              },
+              {
+                "x": 922,
+                "y": 383
+              },
+              {
+                "x": 1150,
+                "y": 383
+              },
+              {
+                "x": 1150,
+                "y": 590
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "6601dc4f-3d49-40ae-9048-90e46b73b647",
+            "type": "collisionShape",
+            "name": "Upper street west, left stairs and terrace east",
+            "points": [
+              {
+                "x": 672,
+                "y": 285
+              },
+              {
+                "x": 672,
+                "y": 386
+              },
+              {
+                "x": 680,
+                "y": 392
+              },
+              {
+                "x": 680,
+                "y": 615
+              },
+              {
+                "x": 576,
+                "y": 615
+              },
+              {
+                "x": 508,
+                "y": 572
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "901da7aa-a7de-4964-a5f1-6a01531a64f6",
+            "type": "collisionShape",
+            "name": "Terrace front",
+            "points": [
+              {
+                "x": 680,
+                "y": 520
+              },
+              {
+                "x": 316,
+                "y": 520
+              },
+              {
+                "x": 300,
+                "y": 572
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "9d99e7b0-8463-4fcd-b018-819643968c4b",
+            "type": "collisionShape",
+            "name": "Terrace stairs west and walkway back",
+            "points": [
+              {
+                "x": 297,
+                "y": 486
+              },
+              {
+                "x": 265,
+                "y": 548
+              },
+              {
+                "x": 265,
+                "y": 572
+              },
+              {
+                "x": 150,
+                "y": 572
+              },
+              {
+                "x": 150,
+                "y": 606
+              },
+              {
+                "x": 508,
+                "y": 606
+              },
+              {
+                "x": 548,
+                "y": 636
+              },
+              {
+                "x": 375,
+                "y": 640
+              },
+              {
+                "x": 375,
+                "y": 690
+              },
+              {
+                "x": 700,
+                "y": 690
+              },
+              {
+                "x": 700,
+                "y": 668
+              },
+              {
+                "x": 833,
+                "y": 668
+              },
+              {
+                "x": 833,
+                "y": 690
+              },
+              {
+                "x": 1158,
+                "y": 690
+              },
+              {
+                "x": 1158,
+                "y": 624
+              },
+              {
+                "x": 1180,
+                "y": 624
+              },
+              {
+                "x": 1180,
+                "y": 832
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "c02de88e-1e45-4c65-8a22-8928e399ab41",
+            "type": "collisionShape",
+            "name": "Walkway back east",
+            "points": [
+              {
+                "x": 300,
+                "y": 572
+              },
+              {
+                "x": 508,
+                "y": 572
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "c8c3550a-5d95-4281-a33a-5298000dde38",
+            "type": "collisionShape",
+            "name": "Alley to building c",
+            "points": [
+              {
+                "x": 517,
+                "y": 430
+              },
+              {
+                "x": 517,
+                "y": 345
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "49cbcc52-4647-451f-b673-67145e188b86",
+            "type": "collisionShape",
+            "name": "Alley to building c east",
+            "points": [
+              {
+                "x": 557,
+                "y": 345
+              },
+              {
+                "x": 557,
+                "y": 436
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "96d98136-33c5-49cd-946a-37a63104500c",
+            "type": "collisionShape",
+            "name": "Dam railing east",
+            "points": [
+              {
+                "x": 1288,
+                "y": 832
+              },
+              {
+                "x": 1288,
+                "y": 624
+              },
+              {
+                "x": 1308,
+                "y": 624
+              },
+              {
+                "x": 1308,
+                "y": 690
+              },
+              {
+                "x": 1984,
+                "y": 690
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "d8bf22fa-d6d1-4995-a2b7-12ea3acd50f0",
+            "type": "collisionShape",
+            "name": "Floor east edge",
+            "points": [
+              {
+                "x": 1664,
+                "y": 517
+              },
+              {
+                "x": 1666,
+                "y": 440
+              },
+              {
+                "x": 1721,
+                "y": 440
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "4b045fb1-de63-445e-95eb-2416b507601a",
+            "type": "collisionShape",
+            "name": "Between j and d",
+            "points": [
+              {
+                "x": 1843,
+                "y": 441
+              },
+              {
+                "x": 1843,
+                "y": 466
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "c78ba994-a368-4552-835b-7495ffc01a4c",
+            "type": "collisionShape",
+            "name": "Right of d",
+            "points": [
+              {
+                "x": 1959,
+                "y": 530
+              },
+              {
+                "x": 1984,
+                "y": 530
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "91d57fe7-f018-4304-ad26-281b1ede6e58",
+            "type": "collisionShape",
+            "name": "Pit fence",
+            "points": [
+              {
+                "x": 925,
+                "y": 548
+              },
+              {
+                "x": 1150,
+                "y": 548
+              }
+            ],
+            "closed": false
+          },
+          {
+            "id": "c3dee033-bcd1-47e4-9887-9c362ee53506",
+            "type": "collisionShape",
+            "name": "Postbox",
+            "points": [
+              {
+                "x": 917,
+                "y": 563
+              },
+              {
+                "x": 931,
+                "y": 563
+              },
+              {
+                "x": 931,
+                "y": 574
+              },
+              {
+                "x": 917,
+                "y": 574
+              }
+            ],
+            "closed": true
+          },
+          {
+            "id": "5df2213d-821a-4ce5-b831-027781e08e03",
+            "type": "collisionShape",
+            "name": "Crate",
+            "points": [
+              {
+                "x": 1003,
+                "y": 566
+              },
+              {
+                "x": 1033,
+                "y": 566
+              },
+              {
+                "x": 1033,
+                "y": 578
+              },
+              {
+                "x": 1003,
+                "y": 578
+              }
+            ],
+            "closed": true
+          },
+          {
+            "id": "4d6460f9-3e1c-4614-9446-ac294b84bc33",
+            "type": "collisionShape",
+            "name": "Bicycle and pump",
+            "points": [
+              {
+                "x": 1080,
+                "y": 560
+              },
+              {
+                "x": 1142,
+                "y": 560
+              },
+              {
+                "x": 1142,
+                "y": 589
+              },
+              {
+                "x": 1080,
+                "y": 589
+              }
+            ],
+            "closed": true
+          }
+        ]
       }
     ]
   },
