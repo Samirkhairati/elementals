@@ -7,6 +7,7 @@ import type { CollisionShape, ShapePoint } from './collisionShapes.ts'
 import type { LookSet } from './look/types.ts'
 import type { CollisionTileGroup } from './collisionLayers.ts'
 import type { SceneNode } from './sceneTree.ts'
+import type { MapGroupRef } from './mapGroups.ts'
 import type { ExportedPluginNode } from './plugins/pluginNodes.ts'
 
 /** `polygons` is the old shapes-only collision layer: loading or exporting a map turns it into a `collision` layer. */
@@ -121,6 +122,8 @@ export interface EditorMap {
   look?: LookSet
   /** The map's variables (Map scope, docs/scenes-and-scripting-plan.md "Variables"): name, type, initial value. */
   vars?: VarDecl[]
+  /** The map group it is in and its tile position there (shared/mapGroups.ts); not exported with the map. */
+  group?: MapGroupRef
   /**
    * Schema 6: the map's tree of nodes (the children of the map root, in draw order), see shared/sceneTree.ts. It replaces
    * `layers`, `entities`, `entityFolders` and `entitiesIndex`; `migrateMap` turns older maps into it.

@@ -261,6 +261,7 @@ describe('sync', () => {
         'data/common.json',
         'data/database.json',
         'data/looks.json',
+        'data/map-groups.json',
         'data/packs.json',
         'data/plugins.json',
         'data/resources.json',
@@ -610,6 +611,42 @@ describe('common events', () => {
     assert.match(text, /common\/x\.json: id "y" does not match/)
     assert.match(text, /common\/p\.json: .*loop/)
     assert.match(text, /common\/q\.json: .*loop/)
+  })
+})
+
+describe('map groups', () => {
+  const level = (name, width, height, group) => ({
+    schemaVersion: 12,
+    kind: 'node',
+    root: { id: 'map', type: 'group', name, x: 0, y: 0, children: [] },
+    level: { width, height, ...(group ? { group } : {}) },
+  })
+
+  test('each grouped level by game id with its box; names from map-groups.json; no file = no groups', () => {
+    const sb = sandbox()
+    sb.sync()
+    assert.deepEqual(sb.json('data/map-groups.json'), { version: 1, groups: [] })
+    writeJson(path.join(sb.projectDir, 'map-groups.json'), { version: 1, groups: [{ id: 'world', name: 'Overworld' }] })
+    writeJson(path.join(sb.projectDir, 'scenes', 'maps', 'Pallet Town.json'), level('Town', 20, 15, { id: 'world', x: 0, y: 0 }))
+    writeJson(path.join(sb.projectDir, 'scenes', 'maps', 'routes', 'Route 1.json'), level('Route', 10, 30, { id: 'world', x: 20, y: 5 }))
+    writeJson(path.join(sb.projectDir, 'scenes', 'maps', 'lone.json'), level('Lone', 5, 5))
+    const r = sb.sync()
+    assert.equal(r.ok, true)
+    assert.deepEqual(sb.json('data/map-groups.json'), {
+      version: 1,
+      groups: [{ id: 'world', name: 'Overworld', maps: [{ id: 'pallet-town', x: 0, y: 0, width: 20, height: 15 }, { id: 'route-1', x: 20, y: 5, width: 10, height: 30 }] }],
+    })
+  })
+
+  test('warns about an unknown group and overlapping maps', () => {
+    const sb = sandbox()
+    writeJson(path.join(sb.projectDir, 'scenes', 'maps', 'a.json'), level('A', 10, 10, { id: 'ghost', x: 0, y: 0 }))
+    writeJson(path.join(sb.projectDir, 'scenes', 'maps', 'b.json'), level('B', 10, 10, { id: 'ghost', x: 5, y: 0 }))
+    const r = sb.sync()
+    const text = r.plan.warnings.join('\n')
+    assert.match(text, /scenes\/maps\/a\.json: its group "ghost" is not in map-groups\.json/)
+    assert.match(text, /the maps "a" and "b" overlap/)
+    assert.deepEqual(sb.json('data/map-groups.json').groups[0].maps.map((m) => m.id), ['a', 'b'])
   })
 })
 

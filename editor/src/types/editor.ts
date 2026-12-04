@@ -1,6 +1,6 @@
 import type { ComponentSchema, ComponentType as EngineComponentType, FieldKind } from '../../../shared/engine/types'
 import type { LookSet } from '../../../shared/look/types'
-import type { EditorImageCrop } from '../../../shared/mapTypes'
+import type { EditorImageCrop, EditorMap } from '../../../shared/mapTypes'
 import type { EntityNode, LayerNode, PictureNode, SceneNode } from '../../../shared/sceneTree'
 import type { VarDecl } from '../../../shared/engine/variables'
 export type { CollisionShape, ShapePoint } from '../../../shared/collisionShapes'
@@ -99,6 +99,8 @@ export interface MapData {
   look?: LookSet
   /** The map's variables (Map scope): name, type, initial value. */
   vars?: VarDecl[]
+  /** The map group it is in and where (docs/map-connections-plan.md); a level keeps it in `level.group`. */
+  group?: EditorMap['group']
   /** The scene tree: the children of the map root, in draw order (the first one draws first). Schema 6. */
   nodes: SceneNode[]
   /** 6 = one tree of nodes. Set when the map is loaded/migrated. */

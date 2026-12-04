@@ -16,6 +16,7 @@
 //   data/shaders.json + shaders/<id>.frag  the user shaders of looks (project/shaders/**/*.frag)
 //   data/plugins.json                   the enabled plugins with their settings and records (project/plugins.json +
 //                                       project/plugins/<pluginId>/<collectionId>.json, cleaned; see docs/plugins.md)
+//   data/map-groups.json                the map groups (project/map-groups.json) with each grouped map's box by game id
 //   data/autoloads.json                 the scripts that live for the whole game (project/autoloads.json, cleaned, then the
 //                                       autoloads of the enabled script packs)
 //   data/packs.json                     the script packs (folders with a pack.ts) with their settings (project/packs.json)
@@ -57,9 +58,10 @@ import {
 } from './assets-validate.mjs'
 import { atomicWriteFile } from './atomicWrite.mjs'
 import { listScriptFiles, readScriptMetadataSync, resourceDefsOf, scriptIdOf } from './script-meta.mjs'
-import { loadSceneEntries, loadTilesets } from './maps.mjs'
+import { loadSceneEntries, loadTilesets, slugify } from './maps.mjs'
 import { convertEditorMapToTiled, exportSceneEntities } from '../../shared/mapExport.ts'
-import { PLAY_START_PROPERTY, playMapOfScene } from '../../shared/mapScene.ts'
+import { PLAY_START_PROPERTY, mapSceneMapId, playMapOfScene } from '../../shared/mapScene.ts'
+import { cleanGroupRef, gameMapGroups, normalizeMapGroups, overlappingMaps } from '../../shared/mapGroups.ts'
 import { resolverOf } from '../../shared/scenes.ts'
 import { autoloadsWithPacks, cleanPacksFile, gamePacks, packIdOfScript } from '../../shared/script/packs.ts'
 
@@ -82,6 +84,7 @@ export const SHADERS_DIR = 'shaders'
 export const SCRIPTS_SRC = 'scripts'
 export const AUTOLOADS_FILE = 'autoloads.json'
 export const PACKS_FILE = 'packs.json'
+export const MAP_GROUPS_FILE = 'map-groups.json'
 export const RESOURCES_SRC = 'resources'
 export const RESOURCES_OUT = 'data/resources'
 export const SCENES_SRC = 'scenes'
@@ -632,6 +635,41 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
     if (!expected.has(rel)) actions.push({ rel, kind: 'scene', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, SCENE_MAPS_OUT) })
   }
 
+  // map groups (docs/map-connections-plan.md): each grouped map by game id with its box in tiles; the groups' names from
+  // project/map-groups.json. Levels carry their group in `level.group`, older project/maps files in `group`.
+  let groupsRaw = null
+  const groupsBytes = readIfExists(path.join(projectDir, MAP_GROUPS_FILE))
+  if (groupsBytes !== null) {
+    try {
+      groupsRaw = JSON.parse(groupsBytes.toString('utf8'))
+    } catch (e) {
+      errors.push(`${MAP_GROUPS_FILE}: not valid JSON: ${e.message}`)
+    }
+  }
+  const groupDefs = normalizeMapGroups(groupsRaw).groups
+  const grouped = []
+  const placeMap = (id, info, where) => {
+    const group = cleanGroupRef(info?.group)
+    if (!group) return
+    if (grouped.some((p) => p.map === id)) {
+      warnings.push(`${where}: another map already has the game id "${id}"; left out of its group`)
+      return
+    }
+    if (!groupDefs.some((g) => g.id === group.id)) warnings.push(`${where}: its group "${group.id}" is not in ${MAP_GROUPS_FILE}`)
+    grouped.push({ map: id, group: group.id, x: group.x, y: group.y, width: info.width, height: info.height })
+  }
+  for (const entry of sceneEntries) if (entry.source === 'file' && entry.file.level) placeMap(mapSceneMapId(entry.id), entry.file.level, `scenes/${entry.id}.json`)
+  for (const file of listFilesDeep(path.join(projectDir, 'maps'), (f) => f.endsWith('.json'))) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+      if (raw && raw.group) placeMap(slugify(file), raw, posix(path.relative(projectDir, file)))
+    } catch {
+      // an unreadable map is reported by maps:check
+    }
+  }
+  for (const [a, b] of overlappingMaps(grouped)) warnings.push(`map group: the maps "${a}" and "${b}" overlap`)
+  add('data/map-groups.json', 'manifest', toJson(gameMapGroups(grouped, groupDefs)))
+
   // manifests
   add('data/plugins.json', 'manifest', toJson(pluginBundle))
   add('data/shaders.json', 'manifest', toJson({ version: 1, shaders: shaderEntries }))
@@ -727,6 +765,7 @@ Generates what the game loads from the authored project data:
   game/public/data/looks.json               look profiles (project/looks.json)
   game/public/data/shaders.json             user shaders of looks (project/shaders/**/*.frag -> game/public/shaders/)
   game/public/data/plugins.json             enabled plugins, settings and records (project/plugins.json, project/plugins/)
+  game/public/data/map-groups.json          map groups and where each grouped map sits (project/map-groups.json, levels)
   game/public/data/autoloads.json           scripts that live for the whole game (project/autoloads.json)
   game/public/data/resources.json           the resource tables (+ data/resources/<id>.json: project/resources/<id>.json, cleaned)
   game/src/project-scripts/**               copies of project/scripts/**/*.ts (what the game bundles); a project/scripts/tsconfig.json

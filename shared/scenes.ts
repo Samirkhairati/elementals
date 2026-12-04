@@ -42,6 +42,8 @@ export interface SceneMapInfo {
   settings?: EditorMap['settings']
   look?: EditorMap['look']
   vars?: EditorMap['vars']
+  /** The map's group and where it sits in it (docs/map-connections-plan.md). */
+  group?: EditorMap['group']
 }
 
 /** The folder a scene id is in ("" at the top level) and its name (the last part). */

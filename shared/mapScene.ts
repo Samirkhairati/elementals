@@ -13,6 +13,7 @@ import { SCHEMA_VERSION } from './engine/types.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
 import { bakeCells, cellsAsOffsets, withMapCells } from './sceneCells.ts'
 import type { SceneFile, SceneMapInfo } from './scenes.ts'
+import { cleanGroupRef } from './mapGroups.ts'
 
 const TILE = 32
 
@@ -39,17 +40,20 @@ export function cleanMapInfo(raw: unknown): SceneMapInfo | undefined {
   if (isRecord(raw.settings)) out.settings = cloneJson(raw.settings) as SceneMapInfo['settings']
   if (isRecord(raw.look)) out.look = cloneJson(raw.look) as SceneMapInfo['look']
   if (Array.isArray(raw.vars)) out.vars = cloneJson(raw.vars) as SceneMapInfo['vars']
+  const group = cleanGroupRef(raw.group)
+  if (group) out.group = group
   return out
 }
 
 /** The map-level part of a map: what a map scene keeps in `level`. */
-function mapInfoOf(map: Pick<EditorMap, 'width' | 'height' | 'pixelWidth' | 'pixelHeight' | 'settings' | 'look' | 'vars'>): SceneMapInfo {
+function mapInfoOf(map: Pick<EditorMap, 'width' | 'height' | 'pixelWidth' | 'pixelHeight' | 'settings' | 'look' | 'vars' | 'group'>): SceneMapInfo {
   const info: SceneMapInfo = { width: map.width, height: map.height }
   if (map.pixelWidth !== undefined) info.pixelWidth = map.pixelWidth
   if (map.pixelHeight !== undefined) info.pixelHeight = map.pixelHeight
   if (map.settings && Object.keys(map.settings).length > 0) info.settings = cloneJson(map.settings)
   if (map.look) info.look = cloneJson(map.look)
   if (map.vars && map.vars.length > 0) info.vars = cloneJson(map.vars)
+  if (map.group) info.group = { ...map.group }
   return info
 }
 
@@ -66,7 +70,7 @@ function freeId(nodes: readonly SceneNode[], base: string): string {
  * one save to the next (what instances' overrides of it are keyed by). The map is not changed.
  */
 export function sceneOfMap(
-  map: Pick<EditorMap, 'name' | 'width' | 'height' | 'pixelWidth' | 'pixelHeight' | 'settings' | 'look' | 'vars'> & { nodes: SceneNode[] },
+  map: Pick<EditorMap, 'name' | 'width' | 'height' | 'pixelWidth' | 'pixelHeight' | 'settings' | 'look' | 'vars' | 'group'> & { nodes: SceneNode[] },
   extra: { description?: string; icon?: string } = {},
   rootId?: string
 ): SceneFile {
