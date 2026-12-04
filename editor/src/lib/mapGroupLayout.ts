@@ -130,3 +130,59 @@ export function groupBounds(placed: readonly PlacedMap[], group: string): { x: n
   const y1 = Math.max(...maps.map((m) => m.y + m.height))
   return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
 }
+
+/** The ids of a group's maps that touch or lie inside a box (tiles), for a box selection. */
+export function mapsInRect(placed: readonly PlacedMap[], group: string, r: { x: number; y: number; width: number; height: number }): string[] {
+  return placed
+    .filter((m) => m.group === group && m.x < r.x + r.width && m.x + m.width > r.x && m.y < r.y + r.height && m.y + m.height > r.y)
+    .map((m) => m.map)
+}
+
+/** The placed maps with the ones in `ids` moved by (dx, dy) tiles. */
+export function movedBy(placed: readonly PlacedMap[], ids: ReadonlySet<string>, dx: number, dy: number): PlacedMap[] {
+  if (dx === 0 && dy === 0) return placed as PlacedMap[]
+  return placed.map((m) => (ids.has(m.map) ? { ...m, x: m.x + dx, y: m.y + dy } : m))
+}
+
+/**
+ * The magnet of a drag of several maps: their box moved by (dx, dy), snapped onto the edges of the group's other maps
+ * (snapMove), as the delta to apply to each of them. One map's box is the map itself.
+ */
+export function snapSelection(placed: readonly PlacedMap[], ids: ReadonlySet<string>, dx: number, dy: number, reach = 1): { dx: number; dy: number } {
+  const moving = placed.filter((m) => ids.has(m.map))
+  if (moving.length === 0) return { dx, dy }
+  const group = moving[0].group
+  const box = groupBounds(moving, group)!
+  const others = placed.filter((m) => !ids.has(m.map))
+  const at = snapMove({ map: '\0selection', group, ...box }, box.x + dx, box.y + dy, others, reach)
+  return { dx: at.x - box.x, dy: at.y - box.y }
+}
+
+/** The maps of a group (of two or more) that connect to no other one: the player can never walk into them. */
+export function isolatedIds(placed: readonly PlacedMap[], group: string): Set<string> {
+  const maps = placed.filter((m) => m.group === group)
+  if (maps.length < 2) return new Set()
+  return new Set(maps.filter((m) => connectionsOf(maps, m.map).length === 0).map((m) => m.map))
+}
+
+/** How many separate parts a group falls into (maps joined by connections); 1 = one can walk everywhere. */
+export function groupParts(placed: readonly PlacedMap[], group: string): number {
+  const maps = placed.filter((m) => m.group === group)
+  const seen = new Set<string>()
+  let parts = 0
+  for (const start of maps) {
+    if (seen.has(start.map)) continue
+    parts++
+    const todo = [start.map]
+    seen.add(start.map)
+    while (todo.length) {
+      for (const c of connectionsOf(maps, todo.pop()!)) {
+        if (!seen.has(c.to)) {
+          seen.add(c.to)
+          todo.push(c.to)
+        }
+      }
+    }
+  }
+  return parts
+}

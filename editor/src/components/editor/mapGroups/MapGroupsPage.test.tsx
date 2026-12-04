@@ -101,4 +101,51 @@ describe('MapGroupsPage', () => {
     await flush()
     expect(calls.scenes.at(-1)?.[1].level?.group).toBeUndefined()
   })
+
+  it('picks several maps with Shift+click and moves them together as one undo step', async () => {
+    const calls = await setup()
+    fireEvent.mouseDown(screen.getByTestId('group-map-maps/town'), { button: 0 })
+    fireEvent.mouseUp(window, { button: 0 })
+    fireEvent.mouseDown(screen.getByTestId('group-map-maps/route'), { button: 0, shiftKey: true })
+    expect(screen.getByTestId('picked-maps-card')).toHaveTextContent('2 maps')
+    fireEvent.keyDown(window, { key: 'ArrowRight', shiftKey: true })
+    await flush()
+    const groupOf = (id: string) => calls.scenes.filter(([sid]) => sid === id).at(-1)?.[1].level?.group
+    expect(groupOf('maps/town')).toEqual({ id: 'world', x: 10, y: 0 })
+    expect(groupOf('maps/route')).toEqual({ id: 'world', x: 30, y: 5 })
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await flush()
+    expect(groupOf('maps/town')).toEqual({ id: 'world', x: 0, y: 0 })
+    expect(groupOf('maps/route')).toEqual({ id: 'world', x: 20, y: 5 })
+  })
+
+  it('shows the picked map\'s place and connections: typing a row moves it, a connection picks the neighbour', async () => {
+    const calls = await setup()
+    fireEvent.click(within(screen.getByRole('treeitem', { name: 'Route' })).getAllByRole('button')[0])
+    const card = within(screen.getByTestId('connections-card'))
+    expect(card.getByRole('button', { name: /Connected|Town/ })).toHaveTextContent('left 0–9')
+    const row = screen.getByRole('textbox', { name: 'Row' })
+    fireEvent.change(row, { target: { value: '2' } })
+    fireEvent.keyDown(row, { key: 'Enter' })
+    await flush()
+    expect(calls.scenes.at(-1)?.[1].level?.group).toEqual({ id: 'world', x: 20, y: 2 })
+    fireEvent.click(card.getByRole('button', { name: /Town/ }))
+    expect(screen.getByTestId('picked-map-card')).toHaveTextContent('Town')
+  })
+
+  it('filters the list by the search, and a level dropped on Not in a group leaves its group', async () => {
+    const calls = await setup()
+    fireEvent.change(screen.getByLabelText('Search maps'), { target: { value: 'hou' } })
+    expect(screen.queryByRole('treeitem', { name: 'Town' })).toBeNull()
+    expect(screen.getByRole('treeitem', { name: 'House' })).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Search maps'), { target: { value: '' } })
+    const data = new Map<string, string>()
+    const dataTransfer = { types: [] as string[], setData: (k: string, v: string) => (data.set(k, v), dataTransfer.types.push(k)), getData: (k: string) => data.get(k) ?? '', effectAllowed: '', dropEffect: '' }
+    fireEvent.dragStart(within(screen.getByRole('treeitem', { name: 'Town' })).getAllByRole('button')[0].parentElement!, { dataTransfer })
+    const none = within(screen.getByTestId('group-row-none')).getAllByRole('button')[0].parentElement!
+    fireEvent.dragOver(none, { dataTransfer })
+    fireEvent.drop(none, { dataTransfer })
+    await flush()
+    expect(calls.scenes.at(-1)).toEqual(['maps/town', expect.objectContaining({ level: { width: 20, height: 15 } })])
+  })
 })

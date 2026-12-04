@@ -324,15 +324,27 @@ Nothing else is stored: move a map and its connections follow.
   (`gameMapGroups` / `readGameMapGroups`).
 * **Sync.** `assets:sync` writes `game/public/data/map-groups.json`: each group with its maps by **game id** and box in tiles; it warns
   about a level naming a group the file does not list, and about overlaps. Exported maps do not change (`maps:check` is untouched).
-* **Map Groups view** (the sidebar, `editor/src/components/editor/mapGroups/`): the groups with their maps and the levels in none on the
-  left (+ New group, rename, delete: its maps leave it; a group only a level names shows "not listed" with a fix); the shown group's
-  layout on the right, every map drawn small (`LevelThumb`: `drawMapScenery` plus the entities' sprites). Drag a map to move it (whole
-  tiles; within a tile of a neighbour's edge it snaps onto it, `snapMove`); drag a level in from the list or use its + (it joins right of
-  the group, `freeSpot`); right-click › Open map / Remove from group; double-click opens it. Delete takes the picked map out, the
-  arrows nudge it, Ctrl/Cmd+Z / Shift+Z undo and redo. Green bars mark connections (`connectionBars`). Changes are written to the
-  levels through the scene library (`lib/mapGroupsProject.ts`, `setLevelGroups`) and the groups file is saved after them, which runs
-  the asset sync; an open level takes its new group when the Map Editor is shown again (`takeLevelGroupsWrittenElsewhere`), so its
-  autosave keeps it.
+* **Map Groups view** (the sidebar, `editor/src/components/editor/mapGroups/`): three panes.
+  * **List** (left): + New group, a search, the groups with their maps and the levels in none (rename, delete: its maps leave it; a
+    group only a level names shows "not listed" with a fix). Badges: `overlap`, `alone` (connects to no other map of its group,
+    `isolatedIds`). A level dropped on a group row joins it (right of its maps, `freeSpot`), on Not in a group leaves its group; its
+    + adds it to the shown group. A click picks it and brings it into view; double-click opens it.
+  * **Layout** (`MapGroupCanvas`): every map drawn small (`LevelThumb`: `drawMapScenery` plus the entities' sprites). Click picks,
+    Shift / Ctrl / Cmd + click adds, dragging the background picks every map in the box (`mapsInRect`), Ctrl/Cmd+A the whole group.
+    Dragging a picked map moves all picked ones (whole tiles; their box snaps onto a neighbour's edge within a tile, `snapSelection`),
+    with the connections, overlaps and lone maps they would make drawn live (`movedBy`). A level dragged in from the list shows a ghost
+    where it will land. Right-click › Open map / Play from here / Move to group / Remove from group. Green bars mark connections
+    (`connectionBars`), red frames overlaps, amber frames lone maps; a cross marks the group's origin. The zoom controls (100% = the
+    maps' own pixels), the wheel (pan; Ctrl/Cmd: zoom), Space or the middle button + drag (pan), F (fit), the tile under the pointer.
+  * **Inspector** (`MapGroupInspector`): a picked map's scene, game id, size, group (moving it to another group puts it right of that
+    group's maps), Column / Row, its connections (side and stretch; a click picks the neighbour), Play from here, Remove; several:
+    their group, Remove; nothing: the group's name, id, maps, connections, size, the parts it falls into (`groupParts`) and its lone
+    maps, Play the group (from the map nearest the origin).
+  * The arrows move the pick (Shift: ten tiles), Delete takes it out, Ctrl/Cmd+Z / Shift+Z (or the header's buttons) undo and redo.
+    **Play** exports every map of the group to the game (`exportMapToGame`) and opens the game on the map. Changes are written to the
+    levels through the scene library (`lib/mapGroupsProject.ts`, `setLevelGroups`) and the groups file is saved after them, which runs
+    the asset sync; an open level takes its new group when the Map Editor is shown again (`takeLevelGroupsWrittenElsewhere`), so its
+    autosave keeps it.
 * **Level card**: the level's **Group** (none, or a group: it joins right of the group's maps) and a button to its layout.
 * **Game**: docs/game-runtime.md "Connected maps". Demo: **Connected Routes** (`demo-town`, `demo-route-north`, `demo-route-east`,
   `npm run demo:connections`, the Pokécentre pad at (11, 4)).

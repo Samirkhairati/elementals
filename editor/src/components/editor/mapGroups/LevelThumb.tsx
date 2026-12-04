@@ -12,9 +12,9 @@ import { drawPlan, sceneIndex } from '@/lib/sceneIndex'
 import { drawResolvedSprite, resolveSprite, useSpriteImagesVersion } from '@/lib/spriteImages'
 import type { EntityData } from '@/types/editor'
 
-/** Pixels per tile of the drawing (a quarter of the map's), fewer for a map whose longest side would pass `MAX_SIDE`. */
-const TILE_PX = 8
-const MAX_SIDE = 2048
+/** Pixels per tile of the drawing (half the map's), fewer for a map whose longest side would pass `MAX_SIDE`. */
+const TILE_PX = 16
+const MAX_SIDE = 3072
 
 export const LevelThumb = memo(function LevelThumb({
   id,

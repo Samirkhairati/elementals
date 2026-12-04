@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sceneEntryOf, type SceneFile } from '../../../shared/scenes'
 import type { PlacedMap } from '../../../shared/mapGroups'
-import { connectionBars, freeSpot, groupBounds, groupsView, levelsOf, overlappingIds, placedOf, snapMove, withLevelGroup } from './mapGroupLayout'
+import { connectionBars, freeSpot, groupBounds, groupParts, groupsView, isolatedIds, levelsOf, mapsInRect, movedBy, overlappingIds, placedOf, snapMove, snapSelection, withLevelGroup } from './mapGroupLayout'
 
 const level = (name: string, width: number, height: number, group?: { id: string; x: number; y: number }): SceneFile => ({
   schemaVersion: 12,
@@ -57,5 +57,28 @@ describe('map group layout', () => {
     expect([...overlappingIds([...placed, { map: 'x', group: 'world', x: 19, y: 0, width: 2, height: 2 }], 'world')].sort()).toEqual(['maps/town', 'x'])
     expect(groupBounds(placed, 'world')).toEqual({ x: 0, y: 0, width: 30, height: 35 })
     expect(groupBounds(placed, 'none')).toBeNull()
+  })
+
+  it('picks the maps a box touches, moves several at once and snaps their box onto a neighbour', () => {
+    const placed = placedOf(levelsOf(entries))
+    expect(mapsInRect(placed, 'world', { x: 18, y: 10, width: 4, height: 2 }).sort()).toEqual(['maps/route', 'maps/town'])
+    expect(mapsInRect(placed, 'world', { x: 40, y: 0, width: 4, height: 4 })).toEqual([])
+    const moved = movedBy(placed, new Set(['maps/route']), 2, -1)
+    expect(moved.find((m) => m.map === 'maps/route')).toMatchObject({ x: 22, y: 4 })
+    expect(moved.find((m) => m.map === 'maps/town')).toMatchObject({ x: 0, y: 0 })
+    // the route dragged one tile too far right snaps back onto the town's edge
+    expect(snapSelection(placed, new Set(['maps/route']), 1, 0)).toEqual({ dx: 0, dy: 0 })
+    expect(snapSelection(placed, new Set(['maps/route']), 5, 0)).toEqual({ dx: 5, dy: 0 })
+  })
+
+  it('finds the maps that connect to nothing and how many parts a group falls into', () => {
+    const placed = placedOf(levelsOf(entries))
+    expect(isolatedIds(placed, 'world').size).toBe(0)
+    expect(groupParts(placed, 'world')).toBe(1)
+    const apart: PlacedMap[] = [...placed, { map: 'maps/far', group: 'world', x: 50, y: 50, width: 4, height: 4 }]
+    expect([...isolatedIds(apart, 'world')]).toEqual(['maps/far'])
+    expect(groupParts(apart, 'world')).toBe(2)
+    // a group of one map is not "alone"
+    expect(isolatedIds(placed, 'lost').size).toBe(0)
   })
 })
