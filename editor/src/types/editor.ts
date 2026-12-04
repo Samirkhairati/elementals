@@ -3,6 +3,7 @@ import type { LookSet } from '../../../shared/look/types'
 import type { EditorImageCrop, EditorMap } from '../../../shared/mapTypes'
 import type { EntityNode, LayerNode, PictureNode, SceneNode } from '../../../shared/sceneTree'
 import type { VarDecl } from '../../../shared/engine/variables'
+import type { AutotileSet } from '../../../shared/autotile'
 export type { CollisionShape, ShapePoint } from '../../../shared/collisionShapes'
 export type { CollisionTileGroup } from '../../../shared/collisionLayers'
 export type { EntityNode, GroupNode, LayerNode, PictureNode, SceneNode, SceneNodeType } from '../../../shared/sceneTree'
@@ -132,6 +133,8 @@ export interface TilesetData {
   /** Pixel size from the PNG header; missing or 0 when unknown. */
   width?: number
   height?: number
+  /** Its autotile sets (docs/autotiles.md), read from its metadata and cleaned. */
+  autotiles?: AutotileSet[]
 }
 
 /**

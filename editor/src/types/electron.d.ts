@@ -12,6 +12,10 @@ interface TilesetData {
   fileName: string;
   folderPath: string | null;
   dataUrl: string;
+  width?: number;
+  height?: number;
+  /** The metadata's autotile sets as stored; clean them with `cleanAutotileSets` (shared/autotile.ts). */
+  autotiles?: unknown[];
 }
 
 interface ElectronAPI {
@@ -25,6 +29,8 @@ interface ElectronAPI {
   moveTileset: (fileName: string, oldFolder: string | null, newFolder: string | null) => Promise<{ success: boolean; error?: string }>;
   deleteFolder: (folderPath: string) => Promise<{ success: boolean; error?: string }>;
   renameTilesetFile: (folderPath: string | null, fileName: string, newStem: string) => Promise<{ success: boolean; fileName?: string; error?: string }>;
+  /** Stores the tileset's autotile sets in its metadata file (docs/autotiles.md). */
+  saveTilesetAutotiles: (folderPath: string | null, fileName: string, autotiles: unknown[]) => Promise<{ success: boolean; error?: string }>;
   deleteTileset: (folderPath: string | null, fileName: string) => Promise<{ success: boolean; error?: string }>;
   moveTilesetFolder: (folderPath: string, newParent: string | null) => Promise<{ success: boolean; newFolderPath?: string; error?: string }>;
   getMaps: () => Promise<{ success: boolean; folders?: string[]; maps?: MapData[]; warnings?: { file: string; error: string }[]; error?: string }>;

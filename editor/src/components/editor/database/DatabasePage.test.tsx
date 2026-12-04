@@ -944,6 +944,27 @@ describe('Tilesets', () => {
     expect(within(await screen.findByRole('dialog')).getByTestId('delete-blocked')).toHaveTextContent('Town › layer ground')
   })
 
+  it('the Autotiles tab (deep-linked with tab=autotiles) edits the sets and saves them with the tileset', async () => {
+    const raw = [{ id: 'm', name: 'Meadow', mode: 'corners', terrains: [{ id: 'grass', name: 'Grass', color: '#4caf50' }], tiles: [{ x: 0, y: 0, bits: { nw: 'grass', ne: 'grass', se: 'grass', sw: 'grass' } }, { junk: true }] }]
+    install({
+      getTilesets: () => Promise.resolve({ success: true, folders: [], tilesets: [{ name: 'grass', fileName: 'grass.png', folderPath: 'Outside', dataUrl: PNG, width: 64, height: 64, autotiles: raw }] }),
+      saveTilesetAutotiles: (...args: unknown[]) => { calls.push(['saveTilesetAutotiles', ...args]); return Promise.resolve({ success: true }) },
+    })
+    renderAt('/database?table=tilesets&id=grass.png&tab=autotiles')
+    const tab = await screen.findByRole('radio', { name: 'Autotiles (1)' })
+    expect(tab).toHaveAttribute('aria-checked', 'true')
+    expect(await screen.findByTestId('autotile-editor')).toBeInTheDocument()
+    // the junk tile was cleaned away on load; renaming the set saves the cleaned sets
+    const name = screen.getByRole('textbox', { name: 'Set name' })
+    fireEvent.change(name, { target: { value: 'Field' } })
+    fireEvent.blur(name)
+    await waitFor(() => expect(calls.find((c) => c[0] === 'saveTilesetAutotiles')).toBeTruthy(), { timeout: 2000 })
+    const [, folder, file, sets] = calls.find((c) => c[0] === 'saveTilesetAutotiles') as [string, string, string, { name: string; tiles: unknown[] }[]]
+    expect([folder, file, sets[0].name, sets[0].tiles.length]).toEqual(['Outside', 'grass.png', 'Field', 1])
+    fireEvent.click(screen.getByRole('radio', { name: 'Picture' }))
+    expect(screen.queryByTestId('autotile-editor')).toBeNull()
+  })
+
   it('the unused one is deleted through the dialog', async () => {
     renderAt('/database?table=tilesets&id=lonely.png')
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }))

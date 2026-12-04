@@ -31,6 +31,8 @@ export interface TilesetFile {
   /** Pixel size, read from the PNG header (0 when it cannot be read). */
   width: number;
   height: number;
+  /** The `autotiles` of its metadata as stored (docs/autotiles.md); the renderer cleans them (shared/autotile.ts). */
+  autotiles?: unknown[];
 }
 
 export interface TilesetListing {
@@ -74,11 +76,13 @@ export function listTilesets(tilesetsDir: string, cache: TilesetCache): TilesetL
       if (!fileName.endsWith(PNG_EXT)) return;
 
       let name = path.parse(fileName).name;
+      let autotiles: unknown[] | undefined;
       const jsonPath = jsonSiblingOf(fullPath);
       if (pathExists(jsonPath)) {
         try {
           const meta = readMetadata(jsonPath);
           if (typeof meta.name === 'string' && meta.name) name = meta.name;
+          if (Array.isArray(meta.autotiles)) autotiles = meta.autotiles;
         } catch (error: unknown) {
           warnings.push({
             file: path.relative(tilesetsDir, jsonPath),
@@ -89,7 +93,7 @@ export function listTilesets(tilesetsDir: string, cache: TilesetCache): TilesetL
 
       const dataUrl = cache.getDataUrl(fullPath);
       live.add(fullPath);
-      tilesets.push({ name, fileName, folderPath, dataUrl, ...pngSize(fullPath) });
+      tilesets.push({ name, fileName, folderPath, dataUrl, ...pngSize(fullPath), ...(autotiles ? { autotiles } : {}) });
     },
     warnings
   );
@@ -187,6 +191,23 @@ export function renameTileset(
   const jsonPath = jsonSiblingOf(pngPath);
   const metadata = pathExists(jsonPath) ? readMetadata(jsonPath) : {};
   atomicWriteJsonSync(jsonPath, { ...metadata, name: newName });
+}
+
+/**
+ * Store the tileset's autotile sets (docs/autotiles.md) in its metadata file, keeping everything else there; an empty list
+ * takes the key out. The renderer cleans them before sending (shared/autotile.ts): here they only have to be a list.
+ */
+export function setTilesetAutotiles(tilesetsDir: string, folderPath: string | null, fileName: string, autotiles: unknown): void {
+  assertSafeFileName(fileName, PNG_EXT);
+  if (!Array.isArray(autotiles)) throw new Error('Autotiles must be a list');
+  const pngPath = resolveInside(tilesetsDir, [folderPath, fileName]);
+  if (!pathExists(pngPath)) throw new Error('Tileset does not exist.');
+  const jsonPath = jsonSiblingOf(pngPath);
+  const metadata = pathExists(jsonPath) ? readMetadata(jsonPath) : { name: path.parse(fileName).name };
+  const next: TilesetMetadata = { ...metadata };
+  if (autotiles.length > 0) next.autotiles = autotiles;
+  else delete next.autotiles;
+  atomicWriteJsonSync(jsonPath, next);
 }
 
 /** Move a tileset (PNG + metadata) to another folder. Refuses to overwrite anything. */

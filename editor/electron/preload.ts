@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   moveTileset: (file: string, oldFolder: string | null, newFolder: string | null) => ipcRenderer.invoke('move-tileset', file, oldFolder, newFolder),
   deleteFolder: (folderPath: string) => ipcRenderer.invoke('delete-folder', folderPath),
   renameTilesetFile: (folder: string | null, file: string, newStem: string) => ipcRenderer.invoke('rename-tileset-file', folder, file, newStem),
+  saveTilesetAutotiles: (folder: string | null, file: string, autotiles: unknown[]) => ipcRenderer.invoke('save-tileset-autotiles', folder, file, autotiles),
   deleteTileset: (folder: string | null, file: string) => ipcRenderer.invoke('delete-tileset', folder, file),
   moveTilesetFolder: (folderPath: string, newParent: string | null) => ipcRenderer.invoke('move-tileset-folder', folderPath, newParent),
   getMaps: () => ipcRenderer.invoke('get-maps'),

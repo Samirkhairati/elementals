@@ -5,7 +5,8 @@ import type { LibraryItem } from '@/lib/libraryTree'
 import { describeSelection, type LibrarySelection } from '@/lib/librarySelection'
 import { tilesetGrid } from '@/lib/databaseModel'
 import { TILE_SIZE } from '../../../../../shared/engine/constants'
-import { Badge, EdButton, Field } from '../ui/controls'
+import { Badge, EdButton, Field, Segmented } from '../ui/controls'
+import { AutotileEditor } from './AutotileEditor'
 import { ImageThumb } from './browse'
 import { ImageViewer } from './ImageViewer'
 import { LibraryBrowser, type DragPayload } from './LibraryBrowser'
@@ -136,8 +137,14 @@ function DeleteTilesetFolder({ folder, actions, onDone, onClose }: { folder: str
   )
 }
 
-export function TilesetDetail({ data, id, onSelect }: { data: DatabaseData; id: string; tab?: string; onSelect?: (id: string) => void }) {
+type TilesetTab = 'picture' | 'autotiles'
+const tabOf = (tab?: string): TilesetTab => (tab === 'autotiles' ? 'autotiles' : 'picture')
+
+export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData; id: string; tab?: string; onSelect?: (id: string) => void }) {
   const tileset = data.tilesets.find((t) => t.fileName === id)
+  // The map editor's "Set up autotiles" opens the Autotiles tab (`tab=autotiles`).
+  const [view, setView] = useState<TilesetTab>(tabOf(tab))
+  useEffect(() => setView(tabOf(tab)), [tab, id])
   const refs = useMemo(() => data.refs.of({ table: 'tileset', id }), [data.refs, id])
   const loaded = useImageSize(tileset?.width ? undefined : tileset?.dataUrl)
   const size = tileset?.width && tileset.height ? { w: tileset.width, h: tileset.height } : loaded
@@ -167,9 +174,26 @@ export function TilesetDetail({ data, id, onSelect }: { data: DatabaseData; id: 
       />
       <StatusLine outcome={outcome} />
 
-      <div className="flex min-h-[320px] flex-1 flex-col">
-        {size ? <ImageViewer key={id} url={tileset.dataUrl} width={size.w} height={size.h} alt={tileset.name} tileSize={TILE_SIZE} /> : <p className="ed-hint">Loading…</p>}
-      </div>
+      <Segmented<TilesetTab>
+        aria-label="Tileset view"
+        className="self-start"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'picture', label: 'Picture', title: 'The picture with its tile grid' },
+          { value: 'autotiles', label: `Autotiles${tileset.autotiles?.length ? ` (${tileset.autotiles.length})` : ''}`, title: 'Terrains the map editor paints with: which tiles join which (docs/autotiles.md)' },
+        ]}
+      />
+
+      {view === 'picture' ? (
+        <div className="flex min-h-[320px] flex-1 flex-col">
+          {size ? <ImageViewer key={id} url={tileset.dataUrl} width={size.w} height={size.h} alt={tileset.name} tileSize={TILE_SIZE} /> : <p className="ed-hint">Loading…</p>}
+        </div>
+      ) : size ? (
+        <AutotileEditor key={id} tileset={tileset} width={size.w} height={size.h} onSave={(sets) => data.saveAutotiles(tileset, sets)} />
+      ) : (
+        <p className="ed-hint">Loading…</p>
+      )}
 
       <ReferencesSection title="Used by maps" refs={refs} empty="No map paints with this tileset. It is safe to rename, move or delete." />
 

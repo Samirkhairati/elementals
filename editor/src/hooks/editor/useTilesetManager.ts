@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { usePersistedSet } from '@/lib/openState'
 import { TilesetData } from '@/types/editor'
+import { withAutotiles } from '@/lib/autotiles'
 
 export function useTilesetManager() {
   const [tilesets, setTilesets] = useState<TilesetData[]>([])
@@ -17,7 +18,7 @@ export function useTilesetManager() {
     const res = await window.electronAPI.getTilesets()
     if (res.success) {
       setFolders(res.folders || [])
-      setTilesets(res.tilesets || [])
+      setTilesets(withAutotiles(res.tilesets || []))
     }
   }, [])
 

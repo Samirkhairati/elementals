@@ -14,6 +14,7 @@ import {
   renameTilesetFile,
   renameTileset,
   renameTilesetFolder,
+  setTilesetAutotiles,
 } from './tilesetStore';
 
 const tmp = makeTempDirTracker();
@@ -299,6 +300,30 @@ describe('renameTileset', () => {
     expect(() => renameTileset(sets, null, '../a.png', 'x')).toThrow();
     expect(() => renameTileset(sets, '..', 'a.png', 'x')).toThrow();
     expect(() => renameTileset(sets, null, 'a.json', 'x')).toThrow();
+  });
+});
+
+describe('setTilesetAutotiles', () => {
+  const sets1 = [{ id: 's', name: 'Meadow', mode: 'corners', terrains: [], tiles: [] }];
+
+  it('stores the sets beside the other keys and lists them; an empty list takes the key out', () => {
+    put('town/a.png', fakePng());
+    put('town/a.json', { name: 'A', tileSize: 16 });
+    setTilesetAutotiles(sets, 'town', 'a.png', sets1);
+    expect(readJson('town', 'a.json')).toEqual({ name: 'A', tileSize: 16, autotiles: sets1 });
+    expect(listTilesets(sets, cache).tilesets[0].autotiles).toEqual(sets1);
+    setTilesetAutotiles(sets, 'town', 'a.png', []);
+    expect(readJson('town', 'a.json')).toEqual({ name: 'A', tileSize: 16 });
+    expect(listTilesets(sets, cache).tilesets[0].autotiles).toBeUndefined();
+  });
+
+  it('makes the metadata when there is none, and refuses what is not a list or not a tileset', () => {
+    put('b.png', fakePng());
+    setTilesetAutotiles(sets, null, 'b.png', sets1);
+    expect(readJson('b.json')).toEqual({ name: 'b', autotiles: sets1 });
+    expect(() => setTilesetAutotiles(sets, null, 'b.png', { nope: 1 })).toThrow(/list/);
+    expect(() => setTilesetAutotiles(sets, null, 'ghost.png', [])).toThrow(/does not exist/);
+    expect(() => setTilesetAutotiles(sets, '..', 'b.png', [])).toThrow();
   });
 });
 

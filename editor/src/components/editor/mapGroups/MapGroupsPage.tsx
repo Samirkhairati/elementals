@@ -28,6 +28,7 @@ import { graphicAssets } from '@/lib/graphicAssets'
 import { cn } from '@/lib/utils'
 import { LEVEL_DRAG_TYPE, MapGroupCanvas, setDraggedLevel, type PickMode } from './MapGroupCanvas'
 import { MapGroupInspector } from './MapGroupInspector'
+import { withAutotiles } from '@/lib/autotiles'
 
 /** One level's group before and after a change (undefined = in none). */
 interface Change {
@@ -71,7 +72,7 @@ export function MapGroupsPage() {
   useEffect(() => {
     if (!shown) return
     let live = true
-    void window.electronAPI?.getTilesets?.().then((r) => live && r?.success && setTilesets(r.tilesets ?? []))
+    void window.electronAPI?.getTilesets?.().then((r) => live && r?.success && setTilesets(withAutotiles(r.tilesets ?? [])))
     return () => {
       live = false
     }

@@ -119,6 +119,8 @@ export function createProjectChannels(
       toResult(() => tilesetStore.moveTileset(tilesetsDir, tilesetCache, fileName, oldFolder, newFolder)),
     'delete-folder': (folderPath: string) =>
       toResult(() => tilesetStore.deleteTilesetFolder(tilesetsDir, tilesetCache, folderPath)),
+    'save-tileset-autotiles': (folderPath: string | null, fileName: string, autotiles: unknown) =>
+      toResult(() => tilesetStore.setTilesetAutotiles(tilesetsDir, folderPath, fileName, autotiles)),
     'rename-tileset-file': (folderPath: string | null, fileName: string, newStem: string) =>
       toResult(() => tilesetStore.renameTilesetFile(tilesetsDir, tilesetCache, folderPath, fileName, newStem)),
     'delete-tileset': (folderPath: string | null, fileName: string) =>
