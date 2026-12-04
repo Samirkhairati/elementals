@@ -59,8 +59,9 @@ export function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: numbe
 }
 
 /**
- * A node's area (the box of its StaticBody / Area CollisionShape): a solid 1px border in the overlay tint
- * over an almost transparent fill of the same tint. `strong` is the selected entity's.
+ * A node's area (the box of its StaticBody / Area CollisionShape): a solid border in the overlay tint over an almost
+ * transparent fill of the same tint. `strong` is the selected entity's. Lines keep their width on screen at any zoom,
+ * like the shape editor's outlines of StaticBody and Area shapes.
  */
 export function drawFootprint(
   ctx: CanvasRenderingContext2D,
@@ -85,12 +86,11 @@ export function drawFootprint(
   if (!poly || poly.closed) ctx.fill()
   if (poly && !poly.closed) {
     // A line collider: a wider band so it reads at any zoom.
-    ctx.lineWidth = Math.max(strong ? 4 : 3, 3 / scale)
+    ctx.lineWidth = (strong ? 4 : 3) / scale
     ctx.strokeStyle = `rgba(${rgb},0.5)`
     ctx.stroke()
   }
-  // Border width is in map pixels, so it scales with the zoom like the entity does (never thinner than one screen pixel).
-  ctx.lineWidth = Math.max(strong ? 2 : 1.5, 1 / scale)
+  ctx.lineWidth = (strong ? 1.5 : 1) / scale
   ctx.strokeStyle = `rgba(${rgb},1)`
   ctx.stroke()
 }
