@@ -104,6 +104,16 @@ export class SpatialSystem extends System {
   }
 
   /** Tells the kind of ground of each tile, so an entity that may walk on a kind (`WalkOnComponent`) can step onto it. */
+  /**
+   * Past a connected edge of the map (docs/map-connections-plan.md): `who` (the player) may step onto a point outside the
+   * map where `walkable` says the neighbour's own collision lets it stand. Null = the map's edge stops everyone.
+   */
+  public setBeyond(beyond: { who: Entity; walkable(x: number, y: number): boolean } | null): void {
+    this.beyond = beyond;
+  }
+
+  private beyond: { who: Entity; walkable(x: number, y: number): boolean } | null = null;
+
   public setTerrain(fn: ((col: number, row: number) => string) | null): void {
     this.terrainAt = fn;
   }
@@ -128,6 +138,9 @@ export class SpatialSystem extends System {
 
   public isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean {
     const world = worldOverride ?? this.currentWorld;
+
+    // 0. Past a connected edge: the neighbour's collision decides (only for the player; nothing else of this map is there)
+    if (this.beyond && ignoreEntityId === this.beyond.who && this.collisionSystem.isOutside(x, y)) return this.beyond.walkable(x, y);
 
     // 1. Static tilemap collision (a platform standing still may open its tiles: a bridge over water)
     if (!this.collisionSystem.isWalkable(x, y) && !(world && (this.platformFloor(world, x, y) || (this.mayWalkOn(world, ignoreEntityId, x, y) && this.collisionSystem.isWalkable(x, y, true))))) {

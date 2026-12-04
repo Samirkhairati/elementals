@@ -8,6 +8,7 @@ import { GraphDebugger } from "@/events/debugger";
 import { linkDebugger, type HotChannel } from "@/events/debugLink";
 import { MapSystem } from "@/world/MapSystem";
 import { ImageLayerRenderer } from "@/world/imageLayers";
+import { ConnectedMaps, type Crossing } from "@/world/connectedMaps";
 import { AttachedImagesSystem } from "@/world/attachedImages";
 import { ParentFollowSystem } from "@/ecs/systems/ParentFollowSystem";
 import { followLerp, snapToScreenPixel } from "@/world/cameraFollow";
@@ -51,6 +52,7 @@ import { EventComponent } from "@/ecs/components/EventComponent";
 import { debugView, type DebugView } from "@/core/debugView";
 import { dashes, entityColliderView, mapColliderView, rectCorners, type ColliderKind, type ColliderView } from "@/world/colliderView";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
+import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { setEntityFacing } from "@/sprites/spriteState";
 import { EventRuntime } from "@/events/EventRuntime";
 import { TriggerSystem } from "@/events/TriggerSystem";
@@ -101,6 +103,10 @@ function spawnAt(request: WarpRequest): SpawnAt {
 export class Game extends Scene {
   private mapSystem!: MapSystem;
   private imageLayers!: ImageLayerRenderer;
+  /** The maps of the current map's group that touch it, drawn past its edges; walking onto one crosses into it. */
+  private connected!: ConnectedMaps;
+  /** A crossing into a connected map is under way (see crossInto). */
+  private crossing = false;
   private inputManager!: InputManager;
   private world!: World;
   private spatialSystem!: SpatialSystem;
@@ -153,6 +159,8 @@ export class Game extends Scene {
   create() {
     this.mapSystem = new MapSystem(this);
     this.imageLayers = new ImageLayerRenderer(this, spriteRegistry);
+    this.connected = new ConnectedMaps(this, this.mapSystem.tilesets, spriteRegistry);
+    this.connected.setGroups(this.cache.json.get(MANIFEST_KEYS.mapGroups));
     this.inputManager = new InputManager(this);
     this.cameraEffects = new CameraEffects(this);
 
@@ -364,6 +372,7 @@ export class Game extends Scene {
       this.runtime?.destroy();
       this.world?.destroy();
       this.looks?.destroy();
+      this.connected?.clear();
       const w = window as unknown as { __game?: GameDebugHandle };
       if (w.__game?.scene === this) delete w.__game;
   }
@@ -409,6 +418,7 @@ export class Game extends Scene {
       ...legacyInteractableEntities(rawMapData),
     ];
     hydrateMapEntities(this.world, entityDefs);
+    this.enterConnectedMaps(mapKey, mapProps?.playerZ);
     // The variables the map and its nodes declare start at their initial values (values already set keep theirs).
     this.runtime.flags.declare(mapKey, null, normalizeVarDecls(rawMapData?.vars));
     for (const def of [...spawned.defs, ...entityDefs]) {
@@ -429,7 +439,9 @@ export class Game extends Scene {
     this.cameraControl.clear();
     if (settingsStore.display.pixelSnapping) this.cameras.main.startFollow(this.followPoint, true, 1, 1, 0, 0);
     else this.cameras.main.stopFollow();
-    // Warps jump the camera instead of gliding across the new map
+    // Warps jump the camera instead of gliding across the new map. loadMap set the map's own bounds, so they are made again
+    // (also for the same map loaded again, with its connected maps).
+    this.appliedView.map = "";
     this.cutCamera();
 
     // Ensure player position is synced to GameState on spawn
@@ -440,6 +452,106 @@ export class Game extends Scene {
       Math.floor((spawned.y - 1) / tileSize),
       (spawn?.facing as Direction | undefined) ?? Direction.DOWN
     );
+  }
+
+  /**
+   * The current map's connected neighbours (its map group): drawn past its edges, and the player may step onto them. Their
+   * pictures need their characters: ones not loaded yet are loaded and the neighbours built again.
+   */
+  private enterConnectedMaps(mapKey: string, playerZ: number | undefined): void {
+    const exists = (key: string) => MAPS.some((m) => m.key === key);
+    // Maps near enough to come into view: the view's size (at zoom 1) in tiles, around the map.
+    const view = settingsStore.view;
+    const margin = { x: Math.ceil(view.width / GAME_CONSTANTS.TILE_SIZE), y: Math.ceil(view.height / GAME_CONSTANTS.TILE_SIZE) };
+    this.connected.enter(mapKey, exists, playerZ, margin);
+    const player = this.playerEntity;
+    const connected = this.connected;
+    this.spatialSystem.setBeyond(player !== undefined && connected.connections.length > 0 ? { who: player, walkable: (x, y) => connected.walkableBeyond(x, y, (px, py) => this.mapSystem.collisions.isWalkable(px, py)) } : null);
+    const missing = [...new Set(connected.neighbourKeys.flatMap((k) => this.charactersOf(k)))].filter((id) => !this.characters.has(id));
+    if (missing.length === 0) return;
+    void this.characters.ensure(missing).then(() => {
+      if (this.currentMapKey === mapKey && !this.crossing) connected.enter(mapKey, exists, playerZ, margin);
+    });
+  }
+
+  /** Where the player stands (the tile it is stepping from while it moves), to tell whether it is past the map's edge. */
+  private playerFooting(): { x: number; y: number } | null {
+    const player = this.playerEntity;
+    const t = player === undefined ? undefined : this.world.getComponent(player, TransformComponent);
+    if (player === undefined || !t) return null;
+    const grid = this.world.getComponent(player, GridMovementComponent);
+    return grid?.isMoving ? { x: grid.startX, y: grid.startY } : { x: t.x, y: t.y };
+  }
+
+  /** Every frame: the player stands past a connected edge = cross into that map. */
+  private checkCrossing(): void {
+    if (this.crossing || this.connected.connections.length === 0) return;
+    const at = this.playerFooting();
+    if (!at || !this.mapSystem.collisions.isOutside(at.x, at.y)) return;
+    const crossing = this.connected.crossingAt(at.x, at.y);
+    if (crossing) void this.crossInto(crossing.map);
+  }
+
+  /**
+   * Seamless crossing (docs/map-connections-plan.md): the old map's On Map Leave runs, then the neighbour becomes the live
+   * map with the player (its step under way, its facing) and the camera moved by the offset between the two maps, so
+   * nothing on screen jumps. No fade; input stays on unless a leave event locks it.
+   */
+  private async crossInto(mapKey: string): Promise<void> {
+    this.crossing = true;
+    try {
+      await this.runtime.runMapLeave();
+      await this.characters.ensure(this.charactersOf(mapKey));
+      // Read again: the player may have walked on (or back) while the leave events ran.
+      const at = this.playerFooting();
+      const crossing: Crossing | null = at ? this.connected.crossingAt(at.x, at.y) : null;
+      const player = this.playerEntity;
+      if (!at || !crossing || crossing.map !== mapKey || player === undefined) return;
+      const ox = crossing.dx * GAME_CONSTANTS.TILE_SIZE;
+      const oy = crossing.dy * GAME_CONSTANTS.TILE_SIZE;
+      const t = this.world.getComponent(player, TransformComponent);
+      const grid = this.world.getComponent(player, GridMovementComponent);
+      const step = grid ? { ...grid } : null;
+      const freeNow = this.world.getComponent(player, FreeMovementComponent);
+      const free = freeNow ? { direction: freeNow.direction, isRunning: freeNow.isRunning, movementType: freeNow.movementType } : null;
+      const pos = t ? { x: t.x, y: t.y } : at;
+      const cam = this.cameras.main;
+      const view = { scrollX: cam.scrollX, scrollY: cam.scrollY, smooth: { ...this.smoothScroll }, follow: { ...this.followPoint } };
+      const facing = (freeNow?.isMoving ? freeNow.direction : step?.direction) ?? gameState.playerPosition.direction;
+
+      this.switchMap(mapKey, { ...anchorToTile(crossing.x, crossing.y), anchor: { x: crossing.x, y: crossing.y }, facing });
+
+      // The player goes on as it was, in the new map's pixels.
+      const next = this.playerEntity;
+      const nt = next === undefined ? undefined : this.world.getComponent(next, TransformComponent);
+      if (nt) {
+        nt.x = pos.x - ox;
+        nt.y = pos.y - oy;
+      }
+      const ng = next === undefined ? undefined : this.world.getComponent(next, GridMovementComponent);
+      if (ng && step) {
+        ng.isMoving = step.isMoving;
+        ng.direction = step.direction;
+        ng.pendingDirection = step.pendingDirection;
+        ng.startX = step.startX - ox;
+        ng.startY = step.startY - oy;
+        ng.targetX = step.targetX - ox;
+        ng.targetY = step.targetY - oy;
+        ng.progress = step.progress;
+        ng.holdDuration = step.holdDuration;
+        ng.movementType = step.movementType;
+      }
+      const nf = next === undefined ? undefined : this.world.getComponent(next, FreeMovementComponent);
+      if (nf && free) Object.assign(nf, free);
+      // The camera where it was, in the new map's pixels.
+      cam.setScroll(view.scrollX - ox, view.scrollY - oy);
+      this.smoothScroll.x = view.smooth.x - ox;
+      this.smoothScroll.y = view.smooth.y - oy;
+      this.followPoint.x = view.follow.x - ox;
+      this.followPoint.y = view.follow.y - oy;
+    } finally {
+      this.crossing = false;
+    }
   }
 
   /** The looks of the map just loaded: its own, its tile layers' and its pictures'. */
@@ -557,7 +669,11 @@ export class Game extends Scene {
     const size = this.mapSystem.pixelSize();
     if (!size) return;
     const view = settingsStore.view;
-    const b = cameraBounds(cameraLimits(frame.limits, size, GAME_CONSTANTS.TILE_SIZE), { width: view.width / frame.zoom, height: view.height / frame.zoom });
+    // The map's own limits take in its connected neighbours (a Camera's box stays as it is).
+    const own = cameraLimits(frame.limits, size, GAME_CONSTANTS.TILE_SIZE);
+    const wholeMap = own.x === 0 && own.y === 0 && own.width === size.width && own.height === size.height;
+    const limits = (wholeMap && this.connected.viewBox()) || own;
+    const b = cameraBounds(limits, { width: view.width / frame.zoom, height: view.height / frame.zoom });
     cam.setBounds(b.x, b.y, b.width, b.height);
     this.appliedView = { zoom: frame.zoom, limits: frame.limits, map: this.currentMapKey };
   }
@@ -788,6 +904,7 @@ export class Game extends Scene {
       this.inputSystem?.setSnapshot(input);
     }
     this.world?.update(delta);
+    if (this.connected) this.checkCrossing();
     this.gamePlugins?.update(delta);
     this.updateCameraLag(delta);
     this.looks?.update(delta);

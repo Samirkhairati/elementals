@@ -57,6 +57,12 @@ export class CollisionSystem {
     return false;
   }
 
+  /** Whether a point (an anchor: bottom-centre) is past the map's edge, where `isWalkable` stops everything. */
+  public isOutside(x: number, y: number): boolean {
+    const b = this.bounds;
+    return !!b && (x < 0 || x > b.width || y < GAME_CONSTANTS.TILE_SIZE || y > b.height);
+  }
+
   /**
    * Checks if a world coordinate is walkable.
    * @param x World X coordinate (logical)

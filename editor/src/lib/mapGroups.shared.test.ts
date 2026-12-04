@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   cleanGroupRef,
   connectedViewBox,
+  mapsNear,
+  reachableMaps,
   connectionAt,
   connectionsOf,
   gameMapGroups,
@@ -57,8 +59,20 @@ describe('map groups', () => {
     expect(connectionAt(c, 5, 3, 20, 15)).toBeNull()
   })
 
-  it('lets the camera show the neighbours past the connected edges', () => {
-    expect(connectedViewBox(connectionsOf(all, 'town'), all, town, 32)).toEqual({ x: 0, y: -6 * 32, width: 30 * 32, height: (15 + 6) * 32 })
+  it('finds the maps reachable through connections, and the one camera box of them', () => {
+    expect(reachableMaps(all, 'route').map((m) => m.map)).toEqual(['route', 'town', 'lake'])
+    expect(reachableMaps(all, 'corner').map((m) => m.map)).toEqual(['corner'])
+    const box = { x: 0, y: -6 * 32, width: 30 * 32, height: (35 + 6) * 32 }
+    expect(connectedViewBox(reachableMaps(all, 'town'), town, 32)).toEqual(box)
+    // the same box from the lake, which does not touch the route
+    const fromLake = connectedViewBox(reachableMaps(all, 'lake'), lake, 32)
+    expect({ ...fromLake, x: fromLake.x + 4 * 32, y: fromLake.y - 6 * 32 }).toEqual(box)
+  })
+
+  it('finds the maps near enough to be on screen with one', () => {
+    const reach = reachableMaps(all, 'lake')
+    expect(mapsNear(reach, lake, { x: 0, y: 0 }).map((m) => m.map)).toEqual(['town'])
+    expect(mapsNear(reach, lake, { x: 10, y: 5 }).map((m) => m.map)).toEqual(['town', 'route'])
   })
 
   it('reports overlapping maps of a group', () => {

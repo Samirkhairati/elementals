@@ -186,11 +186,17 @@ export class ImageLayerRenderer {
    * picture, whether a character is in front of it or behind it, by comparing the character's y with that picture's
    * anchor y (see `YSortField`).
    */
-  show(raw: unknown, options: { ySortDepth?: number } = {}): void {
+  show(raw: unknown, options: { ySortDepth?: number; offset?: { x: number; y: number }; still?: boolean } = {}): void {
     this.clear();
     const ySortDepth = options.ySortDepth ?? 20;
     const sorted: { image: ImageObject; def: ImageObjectDef; box: DepthRect }[] = [];
-    for (const def of readImageObjects(raw)) {
+    const ox = options.offset?.x ?? 0;
+    const oy = options.offset?.y ?? 0;
+    for (const read of readImageObjects(raw)) {
+      // `still` (a connected map drawn as scenery): no entities, so no pictures inside one; y-sorted ones stand just
+      // behind the characters' band instead of among them.
+      if (options.still && read.parent) continue;
+      const def = ox || oy ? { ...read, x: read.x + ox, y: read.y + oy } : read;
       const image = def.graphic ? this.picture(def) : this.sprite(def);
       if (!image) continue;
       image.setDepth(def.depth);
@@ -206,7 +212,8 @@ export class ImageLayerRenderer {
         h = size.h;
       }
       // A picture inside an entity draws with it (attachedImages), not at a fixed place among the characters.
-      if (def.ySort && !def.parent) {
+      if (def.ySort && !def.parent && options.still) image.setDepth(ySortDepth - 0.5);
+      else if (def.ySort && !def.parent) {
         const left = def.x - (image.originX ?? 0.5) * w;
         const top = def.y - (image.originY ?? 1) * h;
         sorted.push({ image, def, box: { left, top, right: left + w, bottom: top + h } });

@@ -106,6 +106,8 @@ export class MapSystem {
   /** The loaded map's size in pixels and settings. */
   get props(): MapProps | null { return this.currentProps; }
   get collisions() { return this.collisionSystem; }
+  /** The tilesets known to the game (the connected maps build their tile layers with them). */
+  get tilesets(): TilesetManager { return this.tilesetManager; }
   /** The loaded map's terrain kinds (On Terrain). */
   get terrain(): TerrainGrid { return this.currentTerrain; }
 }

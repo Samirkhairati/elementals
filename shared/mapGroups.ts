@@ -143,21 +143,53 @@ export function connectionAt(connections: readonly MapConnection[], col: number,
   return null
 }
 
-/** The box (pixels, `from`'s space) the camera may show: `from` plus the neighbours along their connected stretches. */
-export function connectedViewBox(connections: readonly MapConnection[], maps: readonly PlacedMap[], from: PlacedMap, tile: number): { x: number; y: number; width: number; height: number } {
+/** The maps that can be walked to from `id` through connections, `id`'s own included (one seamless stretch of a group). */
+export function reachableMaps(maps: readonly PlacedMap[], id: string): PlacedMap[] {
+  const start = maps.find((m) => m.map === id)
+  if (!start) return []
+  const found = new Map<string, PlacedMap>([[start.map, start]])
+  const queue = [start]
+  while (queue.length > 0) {
+    const at = queue.shift()!
+    for (const c of connectionsOf(maps, at.map)) {
+      if (found.has(c.to)) continue
+      const next = maps.find((m) => m.map === c.to)
+      if (!next) continue
+      found.set(next.map, next)
+      queue.push(next)
+    }
+  }
+  return [...found.values()]
+}
+
+/**
+ * The box (pixels, `from`'s space) the camera may show: every map `from` connects to, near or far (`reachableMaps`).
+ * The same box seen from any of them, so the view never jumps when the player crosses from one into the next.
+ */
+export function connectedViewBox(reachable: readonly PlacedMap[], from: PlacedMap, tile: number): { x: number; y: number; width: number; height: number } {
   let x0 = 0
   let y0 = 0
   let x1 = from.width * tile
   let y1 = from.height * tile
-  for (const c of connections) {
-    const to = maps.find((m) => m.map === c.to)
-    if (!to) continue
-    if (c.side === 'right') x1 = Math.max(x1, (c.dx + to.width) * tile)
-    if (c.side === 'left') x0 = Math.min(x0, c.dx * tile)
-    if (c.side === 'down') y1 = Math.max(y1, (c.dy + to.height) * tile)
-    if (c.side === 'up') y0 = Math.min(y0, c.dy * tile)
+  for (const m of reachable) {
+    x0 = Math.min(x0, (m.x - from.x) * tile)
+    y0 = Math.min(y0, (m.y - from.y) * tile)
+    x1 = Math.max(x1, (m.x - from.x + m.width) * tile)
+    y1 = Math.max(y1, (m.y - from.y + m.height) * tile)
   }
   return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
+}
+
+/** The maps of `maps` other than `from` whose box touches `from`'s grown by `margin` tiles (what can be on screen with it). */
+export function mapsNear(maps: readonly PlacedMap[], from: PlacedMap, margin: { x: number; y: number }): PlacedMap[] {
+  return maps.filter(
+    (m) =>
+      m.map !== from.map &&
+      m.x <= from.x + from.width + margin.x &&
+      m.x + m.width >= from.x - margin.x &&
+      m.y <= from.y + from.height + margin.y &&
+      m.y + m.height >= from.y - margin.y,
+  )
 }
 
 /** The game's group file read defensively: the placed maps (by game id) and the group names. */
