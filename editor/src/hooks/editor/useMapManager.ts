@@ -64,6 +64,27 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
     [activeMapRef, setActiveMapOnly]
   )
 
+  /**
+   * The Map Groups view set the group of levels (scene id -> group, undefined = none): the open level documents take it,
+   * nothing else of them changes (lib/externalMapWrites).
+   */
+  const adoptLevelGroups = useCallback(
+    (groups: ReadonlyMap<string, MapData['group']>) => {
+      if (groups.size === 0) return
+      const adopt = (m: MapData): MapData => {
+        const id = m.scene?.map ? m.scene.id : undefined
+        if (id === undefined || !groups.has(id)) return m
+        const group = groups.get(id)
+        const { group: _old, ...rest } = m
+        return group ? { ...rest, group } : rest
+      }
+      setSceneDocs((list) => list.map(adopt))
+      const active = activeMapRef.current
+      if (active && adopt(active) !== active) setActiveMapOnly(adopt(active))
+    },
+    [activeMapRef, setActiveMapOnly]
+  )
+
   const loadMaps = useCallback(async () => {
     if (!window.electronAPI) return []
     const mapRes = await window.electronAPI.getMaps()
@@ -239,6 +260,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
     activeMap,
     getActiveMap,
     setActiveMap: setActiveMapAndSync,
+    adoptLevelGroups,
     expandedMapFolders,
     setExpandedMapFolders,
     loadMaps,

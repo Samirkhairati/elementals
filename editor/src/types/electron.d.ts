@@ -76,6 +76,8 @@ interface ElectronAPI {
   saveGameSettings: (settings: unknown) => Promise<({ success: true; settings: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getLooks: () => Promise<({ success: true; looks: unknown | null }) | IpcFailure>;
   saveLooks: (looks: unknown) => Promise<({ success: true; looks: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  getMapGroups: () => Promise<({ success: true; groups: unknown | null }) | IpcFailure>;
+  saveMapGroups: (groups: unknown) => Promise<({ success: true; groups: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getPluginProject: () => Promise<({ success: true; project: unknown | null }) | IpcFailure>;
   savePluginProject: (project: unknown) => Promise<({ success: true; project: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getPluginCollections: () => Promise<({ success: true; collections: Record<string, unknown>; warnings: { file: string; error: string }[] }) | IpcFailure>;

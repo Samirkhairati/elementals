@@ -3,13 +3,16 @@
 // gets), its settings and variables, Resize, Export to Game, and the way between the two forms (Convert to scene for a map file,
 // Remove level for a level scene). A plain scene can be made a level here (Add level), like adding a component.
 
-import { Gamepad2, Map as MapIcon, Minus, Plus, Scaling, Settings2, Shapes } from 'lucide-react'
+import { Gamepad2, Grid2x2, Map as MapIcon, Minus, Plus, Scaling, Settings2, Shapes } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import type { MapData } from '@/types/editor'
 import { mapSceneMapId } from '../../../../../shared/mapScene'
 import { mapFileGameId } from '../../../../../shared/levelConvert'
 import { Card, EdButton, Field, InfoTip, NumberField } from '../ui/controls'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { DEFAULT_PLAYER_Z } from '../dialogs/MapSettingsDialog'
+import { Select } from '../ui/fields'
+import { useMapGroups } from '@/lib/mapGroupsProject'
 
 const selectLevel = (c: EditorContextValue) => ({
   map: c.activeMap,
@@ -19,7 +22,39 @@ const selectLevel = (c: EditorContextValue) => ({
   handleConvertMaps: c.handleConvertMaps,
   handleExportMapToGame: c.handleExportMapToGame,
   setSceneLevel: c.setSceneLevel,
+  setLevelGroup: c.setLevelGroup,
 })
+
+/** The level's map group: pick one (it joins right of the group's maps) or none, and open the group's layout. */
+function LevelGroupField({ group, onChange }: { group: MapData['group']; onChange: (id: string | null) => void }) {
+  const { file } = useMapGroups()
+  const navigate = useNavigate()
+  const options = [
+    { value: '', label: 'None' },
+    ...file.groups.map((g) => ({ value: g.id, label: g.name })),
+    ...(group && !file.groups.some((g) => g.id === group.id) ? [{ value: group.id, label: `${group.id} (not listed)` }] : []),
+  ]
+  return (
+    <Field
+      label="Group"
+      info="The map group this level is in: maps of a group lie side by side, and the game walks from one into the next where their edges touch. Lay them out in the Map Groups view (the sidebar). A level is in one group at most."
+    >
+      <div className="flex min-w-0 items-center gap-1.5">
+        <Select aria-label="Map group" className="min-w-0 flex-1" value={group?.id ?? ''} options={options} onChange={(v) => onChange(v || null)} />
+        <EdButton
+          size="sm"
+          aria-label="Open the group's layout"
+          title={group ? `Open the group's layout in Map Groups (this map is at ${group.x}, ${group.y})` : 'Pick a group first'}
+          disabled={!group}
+          onClick={() => group && void navigate({ to: '/map-groups', search: { group: group.id } as never })}
+          data-testid="level-group-layout"
+        >
+          <Grid2x2 className="ed-icon" />
+        </EdButton>
+      </div>
+    </Field>
+  )
+}
 
 /** Where the document lives and the game map it is (a plain scene has none). */
 export function levelSource(map: Pick<MapData, 'scene' | 'fileName' | 'folderPath'>): { kind: 'map' | 'level' | 'scene'; file: string; gameId?: string } {
@@ -81,6 +116,7 @@ export function LevelCard() {
           <NumberField aria-label="Level height" value={map.height} min={1} max={500} integer unit="h" onCommit={(v) => ctx.setMapBounds({ left: 0, top: 0, right: 0, bottom: Math.max(1, Math.round(v)) - map.height })} />
         </div>
       </Field>
+      {source.kind === 'level' && <LevelGroupField group={map.group} onChange={ctx.setLevelGroup} />}
       <Field label="Player z">
         <span className="text-ed-label tabular-nums" data-testid="level-player-z">
           {map.settings?.playerZ ?? DEFAULT_PLAYER_Z}

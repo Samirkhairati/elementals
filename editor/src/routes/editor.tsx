@@ -8,7 +8,9 @@ import { graphicAssets } from '@/lib/graphicAssets'
 import type { MapData } from '@/types/editor'
 import { mapSize, type HistorySnapshot } from '@/lib/history'
 import { mapKey, mapSaveQueue } from '@/lib/saveQueue'
-import { takeMapsWrittenElsewhere } from '@/lib/externalMapWrites'
+import { takeLevelGroupsWrittenElsewhere, takeMapsWrittenElsewhere } from '@/lib/externalMapWrites'
+import { takeOpenSceneRequest } from '@/lib/openSceneRequest'
+import { freeSpot, levelsOf, placedOf } from '@/lib/mapGroupLayout'
 
 // Hooks
 import { useHistory } from '@/hooks/useHistory'
@@ -115,13 +117,17 @@ export function EditorPage() {
     mapManager.openSceneDoc(sceneAsMap(sceneId, file))
   })
 
-  // The instance rows' Open Scene (and anything else that asks) arrives as a window event.
+  // The instance rows' Open Scene (and anything else that asks: Map Groups' Open map) arrives as a window event; one made
+  // before the editor was mounted waits in lib/openSceneRequest.
   useEffect(() => {
     const onOpen = (e: Event) => {
       const id = (e as CustomEvent<{ id?: string }>).detail?.id
+      takeOpenSceneRequest()
       if (typeof id === 'string') void openScene(id)
     }
     window.addEventListener('open-scene', onOpen)
+    const waiting = takeOpenSceneRequest()
+    if (waiting) void openScene(waiting)
     return () => window.removeEventListener('open-scene', onOpen)
   }, [openScene])
 
@@ -225,6 +231,8 @@ export function EditorPage() {
     }
     // The open map was rewritten by another view (a rename in the Database): take the file's version, so the next
     // autosave cannot put the old references back. The selection stays (node ids are the same); undo starts afresh.
+    // Levels the Map Groups view moved: the open ones take their new group (and keep it at the next autosave).
+    mapManager.adoptLevelGroups(takeLevelGroupsWrittenElsewhere())
     const elsewhere = takeMapsWrittenElsewhere()
     const onDisk = active && elsewhere.has(mapKey(active)) ? loadedMaps?.find((m) => mapKey(m) === mapKey(active)) : undefined
     if (onDisk) {
@@ -614,6 +622,20 @@ export function EditorPage() {
     })
   })
 
+  /** The Level card's Group: the open level joins a map group (right of the maps it has) or leaves its group (null). */
+  const setLevelGroup = useStableCallback((groupId: string | null) => {
+    const m = mapManager.getActiveMap()
+    const sceneId = m?.scene?.map ? m.scene.id : undefined
+    if (!m || !sceneId || (m.group?.id ?? null) === groupId) return
+    if (!groupId) {
+      const { group: _old, ...rest } = m
+      mapManager.setActiveMap(rest)
+      return
+    }
+    const others = placedOf(levelsOf(getSceneLibrary().entries)).filter((p) => p.map !== sceneId)
+    mapManager.setActiveMap({ ...m, group: { id: groupId, ...freeSpot(others, groupId) } })
+  })
+
   // ── Context Value for all panels ─────────────────────────────────────────
   // Kept the same object while every field is unchanged (useShallowStable), so the context only re-propagates to the
   // Dockview panels when something actually changed. There is no dependency list: a new field is just added below.
@@ -642,6 +664,7 @@ export function EditorPage() {
     handleResizeMap,
     handleConvertMaps,
     setSceneLevel,
+    setLevelGroup,
     setMapBounds,
     handleMapSettings,
     playActive,

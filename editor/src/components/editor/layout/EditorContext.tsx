@@ -158,6 +158,8 @@ export interface EditorBaseContextValue
   handleConvertMaps: (only?: MapData) => void
   /** The Level card: makes the open scene a level (true) or a plain scene again (false). */
   setSceneLevel: (on: boolean) => void
+  /** The Level card's Group: the open level joins the map group (placed right of its maps) or leaves its group (null). */
+  setLevelGroup: (groupId: string | null) => void
   /** Moves the open map's bounds by whole tiles per edge, keeping every painted cell (the canvas's bounds handles). */
   setMapBounds: (edges: { left: number; top: number; right: number; bottom: number }) => void
   handleMapSettings: (map: MapData) => void

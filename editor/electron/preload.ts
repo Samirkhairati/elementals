@@ -57,6 +57,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveGameSettings: (settings: unknown) => ipcRenderer.invoke('save-game-settings', settings),
   getLooks: () => ipcRenderer.invoke('get-looks'),
   saveLooks: (looks: unknown) => ipcRenderer.invoke('save-looks', looks),
+  getMapGroups: () => ipcRenderer.invoke('get-map-groups'),
+  saveMapGroups: (groups: unknown) => ipcRenderer.invoke('save-map-groups', groups),
   getPluginProject: () => ipcRenderer.invoke('get-plugin-project'),
   savePluginProject: (project: unknown) => ipcRenderer.invoke('save-plugin-project', project),
   getPluginCollections: () => ipcRenderer.invoke('get-plugin-collections'),

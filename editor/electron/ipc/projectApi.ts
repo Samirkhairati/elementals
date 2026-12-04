@@ -8,6 +8,7 @@ import { TilesetCache } from './tilesetCache.js';
 import { syncGameAssets, type AssetSyncSummary } from './gameAssets.js';
 import * as gameSettingsStore from './gameSettingsStore.js';
 import * as lookStore from './lookStore.js';
+import * as mapGroupStore from './mapGroupStore.js';
 import * as pluginStore from './pluginStore.js';
 import * as prefabStore from './prefabStore.js';
 import * as scriptStore from './scriptStore.js';
@@ -195,6 +196,10 @@ export function createProjectChannels(
     'save-shader': async (id: string, source: string) => withAssetSync(toResult(() => lookStore.saveShader(root, id, source))),
     'delete-shader': async (id: string) => withAssetSync(toResult(() => lookStore.deleteShader(root, id))),
     'rename-shader': async (id: string, newId: string) => withAssetSync(toResult(() => lookStore.renameShader(root, id, newId))),
+
+    // ── map groups (project/map-groups.json; saving also refreshes data/map-groups.json, which takes the levels' places too) ──
+    'get-map-groups': () => toResult(() => mapGroupStore.getMapGroups(root)),
+    'save-map-groups': async (groups: unknown) => withAssetSync(toResult(() => mapGroupStore.saveMapGroups(root, groups))),
 
     // ── plugins (project/plugins.json and project/plugins/<pluginId>/<collectionId>.json; saving refreshes data/plugins.json) ──
     'get-plugin-project': () => toResult(() => pluginStore.getPluginProject(root)),

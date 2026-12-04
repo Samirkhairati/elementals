@@ -4,6 +4,7 @@ import { openByDefaultInTests } from '@/lib/openState'
 import { renderWithScene } from '@/test/sceneHarness'
 import { makeEntity, makeGroup, makeLayer, makeMap } from '@/test/helpers'
 import { LevelCard, levelSource } from './LevelCard'
+import { resetMapGroups } from '@/lib/mapGroupsProject'
 
 beforeEach(() => openByDefaultInTests())
 
@@ -14,6 +15,7 @@ const handlers = () => ({
   handleConvertMaps: vi.fn(),
   handleExportMapToGame: vi.fn(),
   setSceneLevel: vi.fn(),
+  setLevelGroup: vi.fn(),
 })
 
 describe('levelSource', () => {
@@ -62,5 +64,25 @@ describe('LevelCard', () => {
     unmount()
     renderWithScene(<LevelCard />, scene(makeEntity('elder') as unknown as ReturnType<typeof makeGroup>), { extra: h })
     expect(screen.getByRole('button', { name: /Add level/ })).toBeDisabled()
+  })
+
+  it('a level picks its map group (or none); a map file has no group field', () => {
+    resetMapGroups({ loaded: true, file: { version: 1, groups: [{ id: 'world', name: 'World' }, { id: 'caves', name: 'Caves' }] } })
+    const h = handlers()
+    const level = makeMap({ fileName: 'maps/town', folderPath: '::scenes', scene: { id: 'maps/town', map: { rootId: 'r', name: 'Town' } }, group: { id: 'world', x: 4, y: -2 } })
+    const { unmount } = renderWithScene(<LevelCard />, level, { extra: h })
+    const select = screen.getByRole('combobox', { name: 'Map group' })
+    expect(select).toHaveTextContent('World')
+    expect(screen.getByTestId('level-group-layout')).toHaveAttribute('title', expect.stringContaining('4, -2'))
+    fireEvent.click(select)
+    fireEvent.click(screen.getByRole('option', { name: 'Caves' }))
+    expect(h.setLevelGroup).toHaveBeenCalledWith('caves')
+    fireEvent.click(select)
+    fireEvent.click(screen.getByRole('option', { name: 'None' }))
+    expect(h.setLevelGroup).toHaveBeenLastCalledWith(null)
+    unmount()
+    renderWithScene(<LevelCard />, makeMap({ fileName: 'town.json' }), { extra: h })
+    expect(screen.queryByRole('combobox', { name: 'Map group' })).toBeNull()
+    resetMapGroups()
   })
 })

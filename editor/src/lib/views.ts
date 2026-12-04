@@ -8,6 +8,7 @@ export interface MainView {
 export const MAIN_VIEWS: MainView[] = [
   { title: 'Home', url: '/' },
   { title: 'Map Editor', url: '/editor' },
+  { title: 'Map Groups', url: '/map-groups' },
   { title: 'Database', url: '/database' },
   { title: 'Game Settings', url: '/game-settings' },
   { title: 'Plugins', url: '/plugins' },

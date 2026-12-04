@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router"
-import { Database, Gamepad2, Home, Map, Puzzle, Settings, FileCode2 } from "lucide-react"
+import { Database, Gamepad2, Grid2x2, Home, Map, Puzzle, Settings, FileCode2 } from "lucide-react"
 import { viewSearch } from "@/lib/viewMemory"
 import {
   Sidebar,
@@ -17,6 +17,7 @@ import {
 const mainItems = [
   { title: "Home", url: "/", icon: Home },
   { title: "Map Editor", url: "/editor", icon: Map },
+  { title: "Map Groups", url: "/map-groups", icon: Grid2x2 },
   { title: "Database", url: "/database", icon: Database },
   { title: "Game Settings", url: "/game-settings", icon: Gamepad2 },
   { title: "Plugins", url: "/plugins", icon: Puzzle },

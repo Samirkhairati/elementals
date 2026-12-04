@@ -27,7 +27,7 @@ describe('ViewShortcuts', () => {
   it('Ctrl+Tab and Ctrl+Shift+Tab move between the views', async () => {
     await setup('/editor')
     await press('Tab', { ctrlKey: true })
-    expect(screen.getByTestId('where').textContent).toBe('/database')
+    expect(screen.getByTestId('where').textContent).toBe('/map-groups')
     await press('Tab', { ctrlKey: true, shiftKey: true })
     expect(screen.getByTestId('where').textContent).toBe('/editor')
   })
@@ -35,6 +35,6 @@ describe('ViewShortcuts', () => {
   it('Ctrl+number jumps to that view', async () => {
     await setup('/')
     await press('3', { ctrlKey: true, code: 'Digit3' })
-    expect(screen.getByTestId('where').textContent).toBe('/database')
+    expect(screen.getByTestId('where').textContent).toBe('/map-groups')
   })
 })

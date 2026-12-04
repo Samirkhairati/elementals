@@ -10,6 +10,7 @@ import { DatabasePage } from '@/components/editor/database/DatabasePage'
 import { SettingsPage } from '@/routes/settings'
 import { GameSettingsPage } from '@/routes/game-settings'
 import { PluginsPage } from '@/routes/plugins'
+import { MapGroupsPage } from '@/components/editor/mapGroups/MapGroupsPage'
 import { ScriptsPage } from '@/components/editor/scripts/ScriptsPage'
 import { loadScriptProject } from '@/scripts/scriptProject'
 import { rememberViewSearch } from '@/lib/viewMemory'
@@ -25,6 +26,7 @@ import { ViewActiveContext } from '@/lib/viewActive'
 const KEPT_VIEWS: Record<string, ComponentType> = {
   '/': IndexPage,
   '/editor': EditorPage,
+  '/map-groups': MapGroupsPage,
   '/database': DatabasePage,
   '/game-settings': GameSettingsPage,
   '/plugins': PluginsPage,

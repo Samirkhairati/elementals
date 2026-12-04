@@ -14,6 +14,14 @@ const editorRoute = createRoute({
   component: KeptView,
 })
 
+// The Map Groups view (components/editor/mapGroups): `group` = the group shown.
+const mapGroupsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/map-groups',
+  component: KeptView,
+  validateSearch: (s: Record<string, unknown>) => ({ group: typeof s.group === 'string' ? s.group : undefined }),
+})
+
 const databaseRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/database',
@@ -62,7 +70,7 @@ const scriptsRoute = createRoute({
   },
 })
 
-const routeTree = rootRoute.addChildren([indexRoute, editorRoute, databaseRoute, gameSettingsRoute, pluginsRoute, scriptsRoute, assetsRoute, settingsRoute])
+const routeTree = rootRoute.addChildren([indexRoute, editorRoute, mapGroupsRoute, databaseRoute, gameSettingsRoute, pluginsRoute, scriptsRoute, assetsRoute, settingsRoute])
 const hashHistory = createHashHistory()
 
 export const router = createRouter({

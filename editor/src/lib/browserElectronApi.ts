@@ -179,6 +179,8 @@ export function createBrowserElectronApi(): ElectronAPI {
     saveGameSettings: (settings: unknown) => c('save-game-settings', settings),
     getLooks: () => c('get-looks'),
     saveLooks: (looks: unknown) => c('save-looks', looks),
+    getMapGroups: () => c('get-map-groups'),
+    saveMapGroups: (groups: unknown) => c('save-map-groups', groups),
     getPluginProject: () => c('get-plugin-project'),
     savePluginProject: (project: unknown) => c('save-plugin-project', project),
     getPluginCollections: () => c('get-plugin-collections'),
