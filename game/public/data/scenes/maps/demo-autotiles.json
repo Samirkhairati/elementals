@@ -1,0 +1,596 @@
+{
+  "version": 1,
+  "id": "maps/demo-autotiles",
+  "name": "Autotile Meadow",
+  "entities": [
+    {
+      "id": "scene/d86693ca-809b-4f03-8fde-1929a37cde45",
+      "name": "Sign: Autotile Meadow",
+      "x": 416,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 416,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "59600091-5d5e-4a5a-b43d-6e15ae33e1c6",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e440d72e-8a43-423d-b139-0d0511149222",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "77f2b2c7-bb18-44d5-8ec5-ee1e3d3a108f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "77f2b2c7-bb18-44d5-8ec5-ee1e3d3a108f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Autotile Meadow",
+                      "text": "Every tile of this meadow was painted with a terrain brush: Grass, Path, Water, Trail and Tall grass. Nothing was picked tile by tile."
+                    },
+                    "out": {
+                      "next": "18f871df-255c-49e6-845f-448c8066e740"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "18f871df-255c-49e6-845f-448c8066e740",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Autotile Meadow",
+                      "text": "In the editor, pick a terrain in the Tileset Preview panel (above the meadow tileset) and paint: the editor chooses each tile from its neighbours."
+                    },
+                    "out": {
+                      "next": "b1d103d4-d0dd-4341-b291-d58c36f65606"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "b1d103d4-d0dd-4341-b291-d58c36f65606",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Autotile Meadow",
+                      "text": "The terrains are set up once per tileset, in Database › Tilesets › meadow › Autotiles."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/e760054b-3cdf-496f-be56-a1bc8cb9405c",
+      "name": "Sign: Path and pond",
+      "x": 512,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 512,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "da0fe283-5a74-4df5-b1d5-78753c202851",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "994c230d-9302-4f85-92bc-9eb5fa0c84a9",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "9978ab21-c2bb-4de0-a9d7-99346b3d988b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "9978ab21-c2bb-4de0-a9d7-99346b3d988b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Path and pond",
+                      "text": "The path and the pond are one Corners set, Meadow: each tile says which ground is on its four corners, so grass blends into path and water."
+                    },
+                    "out": {
+                      "next": "f03e7f91-4100-4628-bff0-1613571185a5"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "f03e7f91-4100-4628-bff0-1613571185a5",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Path and pond",
+                      "text": "Grass is the set's first terrain, its background: painting a path on an empty layer still draws its grass edge."
+                    },
+                    "out": {
+                      "next": "f72dadc4-4d7c-47f7-be00-b42702326297"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "f72dadc4-4d7c-47f7-be00-b42702326297",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Path and pond",
+                      "text": "Several tiles can fit the same corners: the grass with tufts or flowers is picked now and then, by weight."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/04dd9145-0ef2-4883-bdfc-03ec1f16229b",
+      "name": "Sign: Trails",
+      "x": 256,
+      "y": 64,
+      "components": {
+        "Transform": {
+          "x": 256,
+          "y": 64,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "85ca43f0-49a5-445a-bac8-fb33b0b2dcba",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "38b107da-c9c1-4947-a6a0-1727d656956d",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d15ed5e0-ef43-418e-b77e-184e85792866"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "d15ed5e0-ef43-418e-b77e-184e85792866",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Trails",
+                      "text": "The trails are a Sides set: each tile joins its neighbours by its four sides, so a trail one tile wide works."
+                    },
+                    "out": {
+                      "next": "b9063816-1dc2-49ee-a510-9b47406c394c"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "b9063816-1dc2-49ee-a510-9b47406c394c",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Trails",
+                      "text": "The two trails on the left touch but stay apart: they were painted with Path, which joins cells only along the stroke."
+                    },
+                    "out": {
+                      "next": "1e302018-59c7-4387-886b-5fd0a83c6126"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "1e302018-59c7-4387-886b-5fd0a83c6126",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Trails",
+                      "text": "The cross on the right was painted with Connect: it joins everything it touches."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/8c885f79-5630-4625-b154-75e245f84861",
+      "name": "Sign: Tall grass",
+      "x": 288,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 288,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "6facc7c4-e289-4cb7-9803-d2b7151df166",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "0693fef8-c13f-40c5-aacc-e7b1fce68897",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d1b9fc9d-17e0-416c-abd4-57407869dddc"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "d1b9fc9d-17e0-416c-abd4-57407869dddc",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tall grass",
+                      "text": "The tall grass is a Corners and sides set: the 47 tiles of a patch with its edges, corners and inner corners."
+                    },
+                    "out": {
+                      "next": "a2f8ce03-7c42-4b77-9bd0-141e63368ffd"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "a2f8ce03-7c42-4b77-9bd0-141e63368ffd",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tall grass",
+                      "text": "It is drawn over the meadow on its own layer, so erasing it shows the grass below, and the eraser repairs the edges around what it clears."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/467aa471-a6f7-43e4-bb0b-31cd6323b992",
+      "name": "Sign: Scatter",
+      "x": 96,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 96,
+          "y": 288,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "dfa65241-b816-4d86-b803-3c512c20ef4f",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "ee47b5b9-394c-4b40-99ad-49b01346b58a",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "7652326b-9dc0-41eb-9dd7-8c46d0d0c11b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "7652326b-9dc0-41eb-9dd7-8c46d0d0c11b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Scatter",
+                      "text": "The flowers and rocks were scattered: pick several tiles, Random paint mode, and lower the Density in the toolbar. The brush fills only that share of the cells."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/c0aa1e20-2299-402d-83f4-9e77c3023d02",
+      "name": "Way out",
+      "x": 480,
+      "y": 576,
+      "components": {
+        "Transform": {
+          "x": 480,
+          "y": 576,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "396d12a9-8fb8-4e7e-b675-ad23e4362de5",
+              "name": "Leave",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "bfd103e6-b0e2-4aab-9d66-d8131a378f18",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "da82755d-6498-4541-946b-2d2715a9b433"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "da82755d-6498-4541-946b-2d2715a9b433",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

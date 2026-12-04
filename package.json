@@ -31,6 +31,7 @@
     "demo:plugins": "node scripts/demos/plugins.mjs",
     "demo:canvas": "node scripts/demos/canvas.mjs",
     "demo:connections": "node scripts/demos/connections.mjs",
+    "demo:autotiles": "node scripts/demos/autotiles.mjs",
     "scripts:check": "node scripts/scripts-check.mjs",
     "scripts:docs": "node scripts/script-docs.mjs",
     "docs:nodes": "node scripts/node-docs.mjs",

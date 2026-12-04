@@ -906,6 +906,11 @@
                 "tilesetId": "interior.png",
                 "x": 3,
                 "y": 9
+              },
+              "11,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
               }
             },
             "children": [],
@@ -1742,6 +1747,90 @@
                 "children": [
                   {
                     "id": "56f9bf76-f543-431f-9d6a-390fcfb67f7c:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cbf67f03-8f53-4ed5-8b44-b716577109e5",
+            "type": "entity",
+            "name": "To the Autotile Meadow",
+            "x": 352,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 352,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "2d8499e2-eca2-4bf1-ae68-ab499165183b",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "1b4eb5d7-6bdb-4530-bb78-6cf3423f7443",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "sides": [],
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "5774b78e-d54f-4a63-99b1-0181e22631c2"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "5774b78e-d54f-4a63-99b1-0181e22631c2",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-autotiles",
+                            "x": 15,
+                            "y": 16,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "cbf67f03-8f53-4ed5-8b44-b716577109e5:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "cbf67f03-8f53-4ed5-8b44-b716577109e5:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],

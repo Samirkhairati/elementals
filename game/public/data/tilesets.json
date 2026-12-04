@@ -30,6 +30,10 @@
       "file": "graphics/tilesets/interior.png"
     },
     {
+      "name": "meadow",
+      "file": "graphics/tilesets/meadow.png"
+    },
+    {
       "name": "outside",
       "file": "graphics/tilesets/outside.png"
     }

@@ -1,0 +1,1081 @@
+{
+  "name": "meadow",
+  "autotiles": [
+    {
+      "id": "meadow",
+      "name": "Meadow",
+      "mode": "corners",
+      "terrains": [
+        {
+          "id": "grass",
+          "name": "Grass",
+          "color": "#4caf50"
+        },
+        {
+          "id": "path",
+          "name": "Path",
+          "color": "#c8a165"
+        },
+        {
+          "id": "water",
+          "name": "Water",
+          "color": "#3b82f6"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "bits": {
+            "nw": "path",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "bits": {
+            "nw": "grass",
+            "ne": "path",
+            "se": "grass",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "bits": {
+            "nw": "path",
+            "ne": "path",
+            "se": "grass",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "path",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "bits": {
+            "nw": "path",
+            "ne": "grass",
+            "se": "path",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "bits": {
+            "nw": "grass",
+            "ne": "path",
+            "se": "path",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "bits": {
+            "nw": "path",
+            "ne": "path",
+            "se": "path",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "path"
+          }
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "bits": {
+            "nw": "path",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "path"
+          }
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "bits": {
+            "nw": "grass",
+            "ne": "path",
+            "se": "grass",
+            "sw": "path"
+          }
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "bits": {
+            "nw": "path",
+            "ne": "path",
+            "se": "grass",
+            "sw": "path"
+          }
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "path",
+            "sw": "path"
+          }
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "bits": {
+            "nw": "path",
+            "ne": "grass",
+            "se": "path",
+            "sw": "path"
+          }
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "bits": {
+            "nw": "grass",
+            "ne": "path",
+            "se": "path",
+            "sw": "path"
+          }
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "bits": {
+            "nw": "path",
+            "ne": "path",
+            "se": "path",
+            "sw": "path"
+          }
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "bits": {
+            "nw": "water",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "bits": {
+            "nw": "grass",
+            "ne": "water",
+            "se": "grass",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "bits": {
+            "nw": "water",
+            "ne": "water",
+            "se": "grass",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "water",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "bits": {
+            "nw": "water",
+            "ne": "grass",
+            "se": "water",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "bits": {
+            "nw": "grass",
+            "ne": "water",
+            "se": "water",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "bits": {
+            "nw": "water",
+            "ne": "water",
+            "se": "water",
+            "sw": "grass"
+          }
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "water"
+          }
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "bits": {
+            "nw": "water",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "water"
+          }
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "bits": {
+            "nw": "grass",
+            "ne": "water",
+            "se": "grass",
+            "sw": "water"
+          }
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "bits": {
+            "nw": "water",
+            "ne": "water",
+            "se": "grass",
+            "sw": "water"
+          }
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "water",
+            "sw": "water"
+          }
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "bits": {
+            "nw": "water",
+            "ne": "grass",
+            "se": "water",
+            "sw": "water"
+          }
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "bits": {
+            "nw": "grass",
+            "ne": "water",
+            "se": "water",
+            "sw": "water"
+          }
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "bits": {
+            "nw": "water",
+            "ne": "water",
+            "se": "water",
+            "sw": "water"
+          }
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "grass"
+          },
+          "weight": 0.4
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "grass"
+          },
+          "weight": 0.25
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "bits": {
+            "nw": "grass",
+            "ne": "grass",
+            "se": "grass",
+            "sw": "grass"
+          },
+          "weight": 0.25
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "bits": {
+            "nw": "path",
+            "ne": "path",
+            "se": "path",
+            "sw": "path"
+          },
+          "weight": 0.5
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "bits": {
+            "nw": "water",
+            "ne": "water",
+            "se": "water",
+            "sw": "water"
+          },
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "id": "trail",
+      "name": "Trail",
+      "mode": "sides",
+      "terrains": [
+        {
+          "id": "trail",
+          "name": "Trail",
+          "color": "#a16207"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 5,
+          "bits": {},
+          "center": "trail"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "bits": {
+            "n": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "bits": {
+            "e": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "bits": {
+            "n": "trail",
+            "e": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "bits": {
+            "s": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "bits": {
+            "n": "trail",
+            "s": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "bits": {
+            "e": "trail",
+            "s": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "bits": {
+            "n": "trail",
+            "e": "trail",
+            "s": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "bits": {
+            "w": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "bits": {
+            "n": "trail",
+            "w": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "bits": {
+            "e": "trail",
+            "w": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "bits": {
+            "n": "trail",
+            "e": "trail",
+            "w": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "bits": {
+            "s": "trail",
+            "w": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "bits": {
+            "n": "trail",
+            "s": "trail",
+            "w": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "bits": {
+            "e": "trail",
+            "s": "trail",
+            "w": "trail"
+          },
+          "center": "trail"
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "bits": {
+            "n": "trail",
+            "e": "trail",
+            "s": "trail",
+            "w": "trail"
+          },
+          "center": "trail"
+        }
+      ]
+    },
+    {
+      "id": "tall-grass",
+      "name": "Tall grass",
+      "mode": "blob",
+      "terrains": [
+        {
+          "id": "tall",
+          "name": "Tall grass",
+          "color": "#15803d"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 7,
+          "bits": {},
+          "center": "tall"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "bits": {
+            "n": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 2,
+          "y": 7,
+          "bits": {
+            "e": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "bits": {
+            "n": "tall",
+            "e": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 5,
+          "y": 7,
+          "bits": {
+            "s": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "bits": {
+            "n": "tall",
+            "s": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "bits": {
+            "e": "tall",
+            "s": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 0,
+          "y": 8,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "s": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 1,
+          "y": 8,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "s": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 2,
+          "y": 8,
+          "bits": {
+            "e": "tall",
+            "se": "tall",
+            "s": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 3,
+          "y": 8,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 4,
+          "y": 8,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 5,
+          "y": 8,
+          "bits": {
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 6,
+          "y": 8,
+          "bits": {
+            "n": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "bits": {
+            "e": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 0,
+          "y": 9,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 1,
+          "y": 9,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 2,
+          "y": 9,
+          "bits": {
+            "s": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 3,
+          "y": 9,
+          "bits": {
+            "n": "tall",
+            "s": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 4,
+          "y": 9,
+          "bits": {
+            "e": "tall",
+            "s": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 5,
+          "y": 9,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "s": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 6,
+          "y": 9,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "s": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "bits": {
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 0,
+          "y": 10,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 1,
+          "y": 10,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 2,
+          "y": 10,
+          "bits": {
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 3,
+          "y": 10,
+          "bits": {
+            "n": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 4,
+          "y": 10,
+          "bits": {
+            "e": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 5,
+          "y": 10,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 6,
+          "y": 10,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 7,
+          "y": 10,
+          "bits": {
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 0,
+          "y": 11,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 1,
+          "y": 11,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 2,
+          "y": 11,
+          "bits": {
+            "n": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 3,
+          "y": 11,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 4,
+          "y": 11,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 5,
+          "y": 11,
+          "bits": {
+            "n": "tall",
+            "s": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 6,
+          "y": 11,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "s": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 7,
+          "y": 11,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "s": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 1,
+          "y": 12,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 2,
+          "y": 12,
+          "bits": {
+            "n": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 3,
+          "y": 12,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 4,
+          "y": 12,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 5,
+          "y": 12,
+          "bits": {
+            "n": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        },
+        {
+          "x": 6,
+          "y": 12,
+          "bits": {
+            "n": "tall",
+            "ne": "tall",
+            "e": "tall",
+            "se": "tall",
+            "s": "tall",
+            "sw": "tall",
+            "w": "tall",
+            "nw": "tall"
+          },
+          "center": "tall"
+        }
+      ]
+    }
+  ]
+}

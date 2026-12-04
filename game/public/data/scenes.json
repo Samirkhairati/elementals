@@ -7,6 +7,7 @@
     "demo/hut",
     "demo/villager",
     "maps/city",
+    "maps/demo-autotiles",
     "maps/demo-behaviours",
     "maps/demo-camera",
     "maps/demo-canvas",
