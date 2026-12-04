@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Bug, Puzzle, Sparkles, type LucideIcon } from 'lucide-react'
-import { INSTALLED_PLUGINS, collectionKey, defaultPluginSettings, type PluginManifest, type PluginSettingValue } from '../../../shared/plugins'
+import { INSTALLED_PLUGINS, collectionKey, defaultPluginSettings, withPluginEnabled, type PluginManifest, type PluginSettingValue } from '../../../shared/plugins'
 import { Badge, Section, Toggle } from '@/components/editor/ui/controls'
-import { setPluginEnabled, setPluginSetting, usePluginProject } from '@/plugins/pluginProject'
+import { getPluginProjectState, setPluginEnabled, setPluginSetting, usePluginProject } from '@/plugins/pluginProject'
+import { findPluginUsage, loadUsageSources, type PluginUse } from '@/plugins/pluginUsage'
+import { InlineConfirm } from '@/components/editor/ui/InlineConfirm'
 import { SettingRow } from './game-settings'
 import { pluginContents } from '@/plugins/pluginContents'
 import { pluginScriptIds } from '@/scripts/scriptProject'
@@ -13,10 +15,42 @@ const ICONS: Record<string, LucideIcon> = { Bug, Puzzle, Sparkles }
 /**
  * The plugins built into this editor and whether this project uses them (`project/plugins.json`). A plugin brings
  * event commands, conditions, Database tables and settings; switching it off hides them (data that uses them is kept).
+ * Switching off a plugin the project uses (maps, scenes, common events...) asks first and lists what stops working.
  */
 export function PluginsPage() {
   const { loaded, project, error, syncNote } = usePluginProject()
   const [blocked, setBlocked] = useState<{ id: string; by: string[] } | null>(null)
+  // Switching a plugin off: its usage is being looked up, then the places that use it wait for a confirm.
+  const [checking, setChecking] = useState<string | null>(null)
+  const [confirm, setConfirm] = useState<{ id: string; uses: PluginUse[] } | null>(null)
+  const request = useRef(0)
+
+  const toggle = async (m: PluginManifest, next: boolean) => {
+    const ask = ++request.current
+    setConfirm(null)
+    setBlocked(null)
+    if (next) {
+      setChecking(null)
+      setPluginEnabled(m.id, true)
+      return
+    }
+    const { blockedBy } = withPluginEnabled(getPluginProjectState().project, INSTALLED_PLUGINS, m.id, false)
+    if (blockedBy?.length) {
+      setBlocked({ id: m.id, by: blockedBy })
+      return
+    }
+    setChecking(m.id)
+    const uses = findPluginUsage(m, await loadUsageSources().catch(() => []), pluginScriptIds([m.id]))
+    if (ask !== request.current) return
+    setChecking(null)
+    if (uses.length > 0) setConfirm({ id: m.id, uses })
+    else switchOff(m.id)
+  }
+  const switchOff = (id: string) => {
+    setConfirm(null)
+    const by = setPluginEnabled(id, false)
+    setBlocked(by.length > 0 ? { id, by } : null)
+  }
 
   const status = error
     ? { text: error, tone: 'text-destructive' }
@@ -41,10 +75,11 @@ export function PluginsPage() {
               on={on}
               settings={project.settings[m.id] ?? defaultPluginSettings(m)}
               blockedBy={blocked?.id === m.id ? blocked.by : null}
-              onToggle={(next) => {
-                const by = setPluginEnabled(m.id, next)
-                setBlocked(by.length > 0 ? { id: m.id, by } : null)
-              }}
+              checking={checking === m.id}
+              uses={confirm?.id === m.id ? confirm.uses : null}
+              onToggle={(next) => void toggle(m, next)}
+              onSwitchOff={() => switchOff(m.id)}
+              onKeep={() => setConfirm(null)}
             />
           )
         })}
@@ -61,7 +96,32 @@ function nameOf(id: string): string {
   return INSTALLED_PLUGINS.find((p) => p.id === id)?.name ?? id
 }
 
-function PluginCard({ manifest: m, on, settings, blockedBy, onToggle }: { manifest: PluginManifest; on: boolean; settings: Record<string, PluginSettingValue>; blockedBy: string[] | null; onToggle: (on: boolean) => void }) {
+/** The most places the warning lists; the rest are counted. */
+const MAX_PLACES = 8
+
+function PluginCard({
+  manifest: m,
+  on,
+  settings,
+  blockedBy,
+  checking,
+  uses,
+  onToggle,
+  onSwitchOff,
+  onKeep,
+}: {
+  manifest: PluginManifest
+  on: boolean
+  settings: Record<string, PluginSettingValue>
+  blockedBy: string[] | null
+  /** Looking up what uses it before switching it off. */
+  checking: boolean
+  /** The places that use it, waiting for the author to switch it off anyway or keep it. */
+  uses: PluginUse[] | null
+  onToggle: (on: boolean) => void
+  onSwitchOff: () => void
+  onKeep: () => void
+}) {
   const Icon = (m.icon && ICONS[m.icon]) || Puzzle
   return (
     <section className="rounded-lg border border-border bg-card/40 p-4" data-testid={`plugin-${m.id}`} aria-label={`${m.name} plugin`}>
@@ -81,6 +141,23 @@ function PluginCard({ manifest: m, on, settings, blockedBy, onToggle }: { manife
         <p className="mt-2 text-amber-400" role="alert">
           {blockedBy.map(nameOf).join(', ')} need{blockedBy.length === 1 ? 's' : ''} it: switch {blockedBy.length === 1 ? 'that' : 'those'} off first.
         </p>
+      ) : null}
+      {checking ? <p className="mt-2 text-muted-foreground" role="status">Checking what uses it…</p> : null}
+      {uses ? (
+        <InlineConfirm label={`Switch ${m.name} off?`} confirmLabel="Switch off anyway" onConfirm={onSwitchOff} onCancel={onKeep} className="mt-2">
+          <p className="text-amber-300">
+            Used in {uses.length} place{uses.length === 1 ? '' : 's'}. While {m.name} is off, these stop working in the game. Nothing is deleted:
+            switching it back on brings them back.
+          </p>
+          <ul className="mt-1 space-y-0.5 text-muted-foreground" aria-label={`What uses ${m.name}`}>
+            {uses.slice(0, MAX_PLACES).map((u) => (
+              <li key={u.place}>
+                <span className="text-foreground">{u.place}:</span> {u.things.join(', ')}
+              </li>
+            ))}
+            {uses.length > MAX_PLACES ? <li>and {uses.length - MAX_PLACES} more</li> : null}
+          </ul>
+        </InlineConfirm>
       ) : null}
       <ul className="mt-3 space-y-1 text-muted-foreground" aria-label="What it adds">
         {pluginContents(m, pluginScriptIds([m.id])).map((row) => (

@@ -1,6 +1,6 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { normalizePluginProject, INSTALLED_PLUGINS } from '../../../shared/plugins'
 import { installElectronAPI, uninstallElectronAPI } from '@/test/helpers'
@@ -69,11 +69,44 @@ describe('Plugins page', () => {
     const toggle = within(card).getByRole('switch', { name: 'Use the Creatures plugin' })
     expect(toggle).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(toggle)
+    // nothing in the project uses it: off without asking
+    await waitFor(() => expect(toggle).toHaveAttribute('aria-checked', 'false'))
     await act(() => flushPluginProject())
     expect(saveProject).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: [] }))
     // off: no settings, and the tables are plain text
     expect(within(card).queryByText('Settings')).toBeNull()
     expect(within(card).queryByRole('link', { name: 'Species' })).toBeNull()
+  })
+
+  it('asks before switching off a plugin the project uses, listing where; Cancel keeps it on', async () => {
+    installElectronAPI({
+      listScenes: (() =>
+        Promise.resolve({
+          success: true,
+          scenes: [
+            { id: 'maps/route-1', scene: { level: {}, root: { children: [{ type: 'pluginLayer', kind: 'creatures.encounters' }] } } },
+            { id: 'props/rock', scene: { root: { type: 'group' } } },
+          ],
+          warnings: [],
+        })) as never,
+      savePluginProject: saveProject as never,
+    })
+    renderPage(<PluginsPage />)
+    const card = await screen.findByTestId('plugin-creatures')
+    const toggle = within(card).getByRole('switch', { name: 'Use the Creatures plugin' })
+    fireEvent.click(toggle)
+    const box = await within(card).findByRole('alertdialog', { name: 'Switch Creatures off?' })
+    expect(within(box).getByText(/Used in 1 place\./)).toBeInTheDocument()
+    expect(within(box).getByRole('list', { name: 'What uses Creatures' })).toHaveTextContent('Map route-1: Encounters layer')
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(box).getByRole('button', { name: 'Cancel' }))
+    expect(within(card).queryByRole('alertdialog')).toBeNull()
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+    fireEvent.click(toggle)
+    fireEvent.click(within(await within(card).findByRole('alertdialog')).getByRole('button', { name: 'Switch off anyway' }))
+    await act(() => flushPluginProject())
+    expect(saveProject).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: [] }))
   })
 
   it('edits a plugin setting', async () => {

@@ -51,6 +51,16 @@ The asset sync (`npm run assets:sync`, and the editor whenever it saves plugin d
 a `PluginBundle`: the enabled plugins only, dependencies first, each with its cleaned settings and records. It reports
 dangling record references and unknown plugins as warnings. The game loads it in `Boot`.
 
+## Switching a plugin off
+
+Nothing a project made with a plugin is deleted when it is switched off: graphs keep its commands, entities its components,
+maps its layers and nodes, `project/plugins/<id>/` its records. The editor flags them (`plugin-off`), the export leaves the
+layers, components and nodes out and the game skips the rest (the tables below); switching it back on brings everything back.
+Before the Plugins page switches off a plugin the project uses, it looks for the plugin's ids in the scenes and levels, any
+`project/maps` file, the common events, `prefabs.json` and `autoloads.json` (`editor/src/plugins/pluginUsage.ts`: values and
+keys that equal one of its namespaced ids, so a plain word never matches) and asks first, listing each place and what of
+the plugin it uses ("Map market: Encounters layer"); nothing found switches it off at once.
+
 ## Events
 
 `COMMAND_CATALOG` is the core commands plus every installed plugin's (`plugin` set on each). So the editor and validation
