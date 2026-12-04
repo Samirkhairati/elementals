@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { TileSelection, ActiveTool, PaintMode, DebugInfo, MapData, Pos } from '@/types/editor'
-import { brushPaint, bucketFill, cellsOnLine, erase, fillCells, floodRegion, layerGrid, rectangleFill, type TileMap } from '@/lib/paintOps'
+import { autotilePaint, brushPaint, bucketFill, cellsOnLine, erase, fillCells, floodRegion, layerGrid, rectangleFill, rectCells, scatterPaint, terrainKeyOf, type TileMap } from '@/lib/paintOps'
+import type { AutotileBrush, AutotileJoin } from '@/lib/autotiles'
+import { cellsOnPath, type AutotileSet } from '../../../shared/autotile'
 import { fitSelectionToLayer, partSelection, targetLayerIndex } from '@/lib/layerSelection'
 import { paintCollision } from '@/lib/sceneOps'
 import { lockedNode, shown, type SceneIndex } from '@/lib/sceneIndex'
@@ -36,6 +38,13 @@ interface UsePaintToolsProps {
   activeTool: ActiveTool
   paintMode: PaintMode
   paintStartPos: Pos | null
+  /**
+   * A picked autotile terrain (docs/autotiles.md): the brush, rectangle and bucket paint it instead of the tile selection, and
+   * the eraser repairs the edges around what it clears. Only on tile layers (not collision); never in a pinned multi-layer paint.
+   */
+  autotile?: { brush: AutotileBrush; set: AutotileSet; join: AutotileJoin } | null
+  /** Random mode: the share of the stamp's cells the brush paints (0..1, 1 = all of them). */
+  scatterDensity?: number
   /** The latest scene tree index, read synchronously so several paint calls in one tick compose. */
   getIndex: () => SceneIndex
   /** Changes the tree: with a history step (`commit`) or without one (`commitView`, a stroke in progress). */
@@ -92,6 +101,8 @@ export function usePaintTools({
   activeTool,
   paintMode,
   paintStartPos,
+  autotile = null,
+  scatterDensity = 1,
   getIndex,
   commit,
   commitView,
@@ -102,7 +113,12 @@ export function usePaintTools({
   const hasMap = !!activeMap
   const size = { width: mapWidth, height: mapHeight }
 
-  const isMulti = pinSelection && !!tileSelection?.layers && tileSelection.layers.length > 1
+  const isMulti = !autotile && pinSelection && !!tileSelection?.layers && tileSelection.layers.length > 1
+  /** The autotile stroke for a layer: only tile-like layers take terrains (a collision layer paints its marker). */
+  const autotileFor = (layer: DataLayerNode, terrain: string | null, path?: { prev: Pos | null }) =>
+    autotile && layer.type !== 'collision'
+      ? { set: autotile.set, tilesetId: autotile.brush.tilesetId, terrain, path: !!path && autotile.join === 'path' && autotile.set.mode !== 'corners', prev: path?.prev ?? null }
+      : null
   // Several layers painted at once stay in step: per-cell randomness would give each layer a different pick.
   const multiMode: PaintMode = paintMode === 'random' ? 'discontinuous' : paintMode
 
@@ -137,7 +153,7 @@ export function usePaintTools({
       if (!activeLayerId) { setDebugInfo({ action: 'paint', error: 'No active layer', time }); return }
       const activeType = getIndex().byId.get(activeLayerId)?.node.type
       const activeIsCollision = activeType === 'collision' || activeType === 'area'
-      if (activeTool === 'brush' && !tileSelection && !activeIsCollision) { setDebugInfo({ action: 'paint', error: 'No tile selected', time }); return }
+      if (activeTool === 'brush' && !tileSelection && !autotile && !activeIsCollision) { setDebugInfo({ action: 'paint', error: 'No tile selected', time }); return }
       // No map-edge check: offset cells paint anywhere (the infinite canvas), map cells stay on the map (lib/paintOps.ts).
 
       const cells = from ? cellsOnLine(from.x, from.y, gridX, gridY).slice(1) : [{ x: gridX, y: gridY }]
@@ -176,10 +192,21 @@ export function usePaintTools({
       if (typeof layer === 'string') { setDebugInfo({ action: 'paint', error: layer, time }); return }
 
       let data: TileMap | null = null
+      // A picked terrain: the whole stroke segment in one solve (a Path stroke walks side by side, never diagonally).
+      const terrainStroke = activeTool === 'brush' || activeTool === 'eraser' ? autotileFor(layer, activeTool === 'brush' ? (autotile?.brush.terrain ?? null) : null, { prev: from ?? null }) : null
+      if (terrainStroke) {
+        const segment = from ? (terrainStroke.path ? cellsOnPath(from, { x: gridX, y: gridY }) : cellsOnLine(from.x, from.y, gridX, gridY)).slice(1) : [{ x: gridX, y: gridY }]
+        data = autotilePaint(layer.data, layerGrid(size, layer), segment, terrainStroke)
+        if (data) publish(layer.id, data, false)
+        return
+      }
       if (activeTool === 'brush') {
         const fitted = selectionFor(layer, tileSelection)
         if (!fitted) { setDebugInfo({ action: 'paint', error: 'Pick a tile for this layer', time }); return }
-        data = stroke(layer.data, (d, x, y) => brushPaint(d, layerGrid(size, layer), x, y, fitted, paintMode, paintStartPos))
+        data =
+          paintMode === 'random' && scatterDensity < 1
+            ? stroke(layer.data, (d, x, y) => scatterPaint(d, layerGrid(size, layer), x, y, fitted, scatterDensity))
+            : stroke(layer.data, (d, x, y) => brushPaint(d, layerGrid(size, layer), x, y, fitted, paintMode, paintStartPos))
       } else if (activeTool === 'eraser') {
         data = stroke(layer.data, (d, x, y) => erase(d, layerGrid(size, layer), x, y))
         if (!data) return
@@ -188,7 +215,7 @@ export function usePaintTools({
       if (data) publish(layer.id, data, false)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, activeTool, paintMode, paintStartPos, isMulti, multiMode, getIndex, publish, publishMany, setDebugInfo]
+    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, activeTool, paintMode, paintStartPos, isMulti, multiMode, autotile, scatterDensity, getIndex, publish, publishMany, setDebugInfo]
   )
 
   const handlePaintBucket = useCallback(
@@ -214,13 +241,20 @@ export function usePaintTools({
 
       const layer = locatePaintableLayer(getIndex(), activeLayerId, mapWidth)
       if (typeof layer === 'string') return
+      const terrain = autotileFor(layer, autotile?.brush.terrain ?? null)
+      if (terrain) {
+        const region = floodRegion(layer.data, layerGrid(size, layer), gridX, gridY, terrainKeyOf(terrain.set, terrain.tilesetId))
+        const data = region && autotilePaint(layer.data, layerGrid(size, layer), region, terrain)
+        if (data) publish(layer.id, data, true)
+        return
+      }
       const fitted = selectionFor(layer, tileSelection)
       if (!fitted) return
       const data = bucketFill(layer.data, layerGrid(size, layer), gridX, gridY, fitted, paintMode, paintStartPos)
       if (data) publish(layer.id, data, true)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, paintMode, paintStartPos, isMulti, multiMode, getIndex, publish, publishMany]
+    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, paintMode, paintStartPos, isMulti, multiMode, autotile, getIndex, publish, publishMany]
   )
 
   const handleRectangleFill = useCallback(
@@ -239,13 +273,19 @@ export function usePaintTools({
 
       const layer = locatePaintableLayer(getIndex(), activeLayerId, mapWidth)
       if (typeof layer === 'string') return
+      const terrain = autotileFor(layer, autotile?.brush.terrain ?? null)
+      if (terrain) {
+        const data = autotilePaint(layer.data, layerGrid(size, layer), rectCells(layerGrid(size, layer), startPos, endPos), terrain)
+        if (data) publish(layer.id, data, true)
+        return
+      }
       const fitted = selectionFor(layer, tileSelection)
       if (!fitted) return
       const data = rectangleFill(layer.data, layerGrid(size, layer), startPos, endPos, fitted, paintMode)
       if (data) publish(layer.id, data, true)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, paintMode, isMulti, multiMode, getIndex, publish, publishMany]
+    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, paintMode, isMulti, multiMode, autotile, getIndex, publish, publishMany]
   )
 
   return { handlePaint, handlePaintBucket, handleRectangleFill }

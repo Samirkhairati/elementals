@@ -4,6 +4,8 @@ import { trackWindowDrag } from '@/lib/windowDrag'
 import { getBoundingBox } from '../canvas/canvasUtils'
 import { TilesetData, TileSelection, CopiedTile, Pos } from '@/types/editor'
 import { TILE_SIZE } from '../../../../../shared/engine/constants'
+import type { AutotileBrush } from '@/lib/autotiles'
+import { TerrainPicker } from './TerrainPicker'
 
 interface TilesetPreviewProps {
   activeTileset: TilesetData | null
@@ -19,6 +21,9 @@ interface TilesetPreviewProps {
   setHoverTile: (v: Pos | null) => void
   isDisabled?: boolean
   activeLayerType?: string | null
+  /** The picked autotile terrain (the paint tools paint it instead of the selection), and how to pick one. */
+  autotileBrush?: AutotileBrush | null
+  setAutotileBrush?: (brush: AutotileBrush | null) => void
 }
 
 
@@ -36,6 +41,8 @@ export function TilesetPreview({
   setHoverTile,
   isDisabled,
   activeLayerType,
+  autotileBrush = null,
+  setAutotileBrush,
 }: TilesetPreviewProps) {
   const { zoom, isPanning, transform, onWheel, onMouseDown } = usePanZoom()
 
@@ -163,81 +170,85 @@ export function TilesetPreview({
   const box = getBoundingBox(tilesetSelectionStart, tilesetSelectionCurrent)
 
   return (
-    <div
-      className={`w-full h-full overflow-hidden flex items-center justify-center ${isPanning ? 'cursor-grabbing' : ''}`}
-      onWheel={onWheel}
-      onMouseDown={onMouseDown}
-    >
-      <div style={{ transform, transformOrigin: 'center' }}>
-        <div
-          ref={imageContainerRef}
-          className="relative inline-block border shadow-sm cursor-crosshair select-none"
-        >
+    <div className="flex h-full w-full flex-col">
+      {setAutotileBrush && <TerrainPicker tileset={activeTileset} brush={autotileBrush} onPick={setAutotileBrush} />}
+      <div
+        className={`w-full min-h-0 flex-1 overflow-hidden flex items-center justify-center p-3 ${isPanning ? 'cursor-grabbing' : ''}`}
+        onWheel={onWheel}
+        onMouseDown={onMouseDown}
+      >
+        <div style={{ transform, transformOrigin: 'center' }}>
           <div
-            className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage: 'linear-gradient(45deg, #808080 25%, transparent 25%), linear-gradient(-45deg, #808080 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #808080 75%), linear-gradient(-45deg, transparent 75%, #808080 75%)',
-              backgroundSize: '10px 10px',
-              backgroundPosition: '0 0, 0 5px, 5px -5px, -5px 0px'
-            }}
-          ></div>
-          <img
-            src={activeTileset.dataUrl}
-            onLoad={(e) => setTilesetDimensions({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
-            alt={activeTileset.name}
-            className="relative z-10 block max-w-none pointer-events-none select-none"
-            style={{ imageRendering: 'pixelated' }}
-            draggable={false}
-          />
-
-          {tilesetDimensions && (
-            <div className="absolute inset-0 z-20 pointer-events-none" style={{ backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px)', backgroundSize: `${TILE_SIZE}px ${TILE_SIZE}px` }}></div>
-          )}
-
-          {/* Interactive Selection & Hover Layer */}
-          <div
-            className="absolute inset-0 z-30 select-none cursor-crosshair"
-            onMouseDown={handleSelectionMouseDown}
-            onMouseMove={(e) => {
-              if (dragStartRef.current || tilesetSelectionStart) return
-              const coords = getClampedTileCoords(e.clientX, e.clientY)
-              setHoverTile(coords)
-            }}
-            onMouseLeave={() => {
-              if (!dragStartRef.current && !tilesetSelectionStart) {
-                setHoverTile(null)
-              }
-            }}
+            ref={imageContainerRef}
+            className="relative inline-block border shadow-sm cursor-crosshair select-none"
           >
-            {hoverTile && !tilesetSelectionStart && (
-              <div
-                className="absolute border border-yellow-400 bg-yellow-400/20 pointer-events-none"
-                style={{ left: hoverTile.x * TILE_SIZE, top: hoverTile.y * TILE_SIZE, width: TILE_SIZE, height: TILE_SIZE }}
-              />
+            <div
+              className="absolute inset-0 opacity-10"
+              style={{
+                backgroundImage: 'linear-gradient(45deg, #808080 25%, transparent 25%), linear-gradient(-45deg, #808080 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #808080 75%), linear-gradient(-45deg, transparent 75%, #808080 75%)',
+                backgroundSize: '10px 10px',
+                backgroundPosition: '0 0, 0 5px, 5px -5px, -5px 0px'
+              }}
+            ></div>
+            <img
+              src={activeTileset.dataUrl}
+              onLoad={(e) => setTilesetDimensions({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
+              alt={activeTileset.name}
+              className="relative z-10 block max-w-none pointer-events-none select-none"
+              style={{ imageRendering: 'pixelated' }}
+              draggable={false}
+            />
+
+            {tilesetDimensions && (
+              <div className="absolute inset-0 z-20 pointer-events-none" style={{ backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px)', backgroundSize: `${TILE_SIZE}px ${TILE_SIZE}px` }}></div>
             )}
-            {(() => {
-              if (box) {
-                return (
-                  <div
-                    className="absolute border-2 border-primary bg-primary/30 pointer-events-none shadow-[0_0_10px_rgba(59,130,246,0.5)]"
-                    style={{ left: box.minX * TILE_SIZE, top: box.minY * TILE_SIZE, width: box.width * TILE_SIZE, height: box.height * TILE_SIZE }}
-                  />
-                )
-              }
-              if (tileSelection) {
-                return tileSelection.tiles.map((t, i) => {
-                  if (!t || t.tilesetId !== activeTileset.fileName) return null
+
+            {/* Interactive Selection & Hover Layer */}
+            <div
+              className="absolute inset-0 z-30 select-none cursor-crosshair"
+              onMouseDown={handleSelectionMouseDown}
+              onMouseMove={(e) => {
+                if (dragStartRef.current || tilesetSelectionStart) return
+                const coords = getClampedTileCoords(e.clientX, e.clientY)
+                setHoverTile(coords)
+              }}
+              onMouseLeave={() => {
+                if (!dragStartRef.current && !tilesetSelectionStart) {
+                  setHoverTile(null)
+                }
+              }}
+            >
+              {hoverTile && !tilesetSelectionStart && (
+                <div
+                  className="absolute border border-yellow-400 bg-yellow-400/20 pointer-events-none"
+                  style={{ left: hoverTile.x * TILE_SIZE, top: hoverTile.y * TILE_SIZE, width: TILE_SIZE, height: TILE_SIZE }}
+                />
+              )}
+              {(() => {
+                if (box) {
                   return (
                     <div
-                      key={i}
-                      className="absolute border border-primary bg-primary/30 pointer-events-none"
-                      style={{ left: t.x * TILE_SIZE, top: t.y * TILE_SIZE, width: TILE_SIZE, height: TILE_SIZE }}
+                      className="absolute border-2 border-primary bg-primary/30 pointer-events-none shadow-[0_0_10px_rgba(59,130,246,0.5)]"
+                      style={{ left: box.minX * TILE_SIZE, top: box.minY * TILE_SIZE, width: box.width * TILE_SIZE, height: box.height * TILE_SIZE }}
                     />
                   )
-                })
-              }
-              return null
-            })()}
+                }
+                // A picked terrain paints instead of the selection: the selection is not shown meanwhile.
+                if (tileSelection && !autotileBrush) {
+                  return tileSelection.tiles.map((t, i) => {
+                    if (!t || t.tilesetId !== activeTileset.fileName) return null
+                    return (
+                      <div
+                        key={i}
+                        className="absolute border border-primary bg-primary/30 pointer-events-none"
+                        style={{ left: t.x * TILE_SIZE, top: t.y * TILE_SIZE, width: TILE_SIZE, height: TILE_SIZE }}
+                      />
+                    )
+                  })
+                }
+                return null
+              })()}
+            </div>
           </div>
         </div>
       </div>

@@ -60,3 +60,14 @@ describe('ActiveSelectionPanel', () => {
     expect(screen.getByTestId('selection-preview').children.length).toBeGreaterThan(0)
   })
 })
+
+describe('ActiveSelectionPanel with a terrain picked', () => {
+  it('shows the terrain the paint tools paint instead of the tiles', () => {
+    const set = { id: 'm', name: 'Meadow', mode: 'corners' as const, terrains: [{ id: 'water', name: 'Water', color: '#3b82f6' }], tiles: [] }
+    render(<ActiveSelectionPanel tileSelection={null} tilesets={tilesets} onTogglePin={vi.fn()} terrain={{ set, tilesetId: 'ts.png', id: 'water' }} />)
+    const panel = screen.getByTestId('selection-terrain')
+    expect(panel.textContent).toMatch(/Water/)
+    expect(panel.textContent).toMatch(/Meadow · Corners/)
+    expect(screen.queryByText('No tiles selected')).toBeNull()
+  })
+})

@@ -3,6 +3,8 @@ import { CopiedTile, TileSelection, TilesetData } from '@/types/editor'
 import { TILE_SIZE } from '../../../../../shared/engine/constants'
 import { IconButton } from '../ui/controls'
 import { usePanZoom } from '@/hooks/usePanZoom'
+import { TileSwatch } from '../ui/TileSwatch'
+import { AUTOTILE_MODE_LABELS, terrainSwatchTile, type AutotileSet } from '../../../../../shared/autotile'
 
 interface ActiveSelectionPanelProps {
   tileSelection: TileSelection | null
@@ -10,6 +12,8 @@ interface ActiveSelectionPanelProps {
   /** Pinned: a right-drag on the map samples every selected layer and painting writes back to all of them. */
   pinned?: boolean
   onTogglePin?: () => void
+  /** A picked autotile terrain: the paint tools paint it, so the panel shows it instead of the tiles. */
+  terrain?: { set: AutotileSet; tilesetId: string; id: string } | null
 }
 
 const PIN_TIP =
@@ -49,8 +53,9 @@ function SelectionCell({ tile, dx, dy, tilesets }: { tile: CopiedTile; dx: numbe
   )
 }
 
-export function ActiveSelectionPanel({ tileSelection, tilesets, pinned = false, onTogglePin }: ActiveSelectionPanelProps) {
+export function ActiveSelectionPanel({ tileSelection, tilesets, pinned = false, onTogglePin, terrain }: ActiveSelectionPanelProps) {
   const { isPanning, transform, onWheel, onMouseDown } = usePanZoom()
+  const picked = terrain?.set.terrains.find((t) => t.id === terrain.id)
 
   const header = (
     <div className="flex h-row shrink-0 items-center gap-1 border-b border-border/60 px-2" data-testid="selection-header">
@@ -76,6 +81,20 @@ export function ActiveSelectionPanel({ tileSelection, tilesets, pinned = false, 
       </IconButton>
     </div>
   )
+
+  if (terrain && picked) {
+    const swatch = terrainSwatchTile(terrain.set, picked.id)
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2 p-2" data-testid="selection-terrain">
+        <TileSwatch tileset={tilesets.find((t) => t.fileName === terrain.tilesetId)} x={swatch?.x} y={swatch?.y} size={64} className="border shadow-sm" />
+        <span className="flex items-center gap-1.5 text-ed-body text-foreground">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: picked.color }} />
+          {picked.name}
+        </span>
+        <span className="ed-hint">{terrain.set.name} · {AUTOTILE_MODE_LABELS[terrain.set.mode]}</span>
+      </div>
+    )
+  }
 
   if (!tileSelection) {
     return (

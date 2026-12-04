@@ -2,6 +2,7 @@ import type { CopiedTile, PaintMode, Pos, TileSelection } from '@/types/editor'
 import type { CellLayerNode } from '../../../shared/sceneTree'
 import { cellKey } from '../../../shared/sceneCells'
 import { usedTileRect } from './canvasExtent'
+import { bitsOfMode, paintAutotile, tileAt, usesCenter, type AutotileSet } from '../../../shared/autotile'
 
 /**
  * Pure tile-painting operations. They take plain layer data and return a *new*
@@ -242,29 +243,37 @@ export function rectangleFill(
   mode: PaintMode
 ): TileMap | null {
   const draft = new Draft(data)
+  for (const { x, y } of rectCells(size, start, end)) draft.set(cellIndex(size, x, y), resolveSourceTile(selection, mode, x, y, start))
+  return draft.result()
+}
+
+/** The cells of the rectangle spanned by two corners (in any order), row by row: clamped to the map for map cells. */
+export function rectCells(size: GridSize, start: Pos, end: Pos): Pos[] {
   // offset cells have no edge; map cells are clamped to the map
   const free = !!size.cellAnchor
   const minX = free ? Math.min(start.x, end.x) : Math.max(0, Math.min(start.x, end.x))
   const minY = free ? Math.min(start.y, end.y) : Math.max(0, Math.min(start.y, end.y))
   const maxX = free ? Math.max(start.x, end.x) : Math.min(size.width - 1, Math.max(start.x, end.x))
   const maxY = free ? Math.max(start.y, end.y) : Math.min(size.height - 1, Math.max(start.y, end.y))
-
-  for (let y = minY; y <= maxY; y++) {
-    for (let x = minX; x <= maxX; x++) {
-      draft.set(cellIndex(size, x, y), resolveSourceTile(selection, mode, x, y, start))
-    }
-  }
-  return draft.result()
+  const out: Pos[] = []
+  for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) out.push({ x, y })
+  return out
 }
 
 /**
  * The cells (map columns and rows) of the 4-connected region around (gridX, gridY) that holds the same tile as that cell.
  * Lets a multi-layer bucket fill decide the region on one layer and apply it to all of them.
  */
-export function floodRegion(data: TileMap | undefined, size: GridSize, gridX: number, gridY: number): Pos[] | null {
+export function floodRegion(
+  data: TileMap | undefined,
+  size: GridSize,
+  gridX: number,
+  gridY: number,
+  keyOf: (tile: CopiedTile | undefined) => string = tileKey
+): Pos[] | null {
   if (!inFill(size, gridX, gridY)) return null
   const source = data || {}
-  const targetKey = tileKey(source[cellIndex(size, gridX, gridY)])
+  const targetKey = keyOf(source[cellIndex(size, gridX, gridY)])
   const queue: Pos[] = [{ x: gridX, y: gridY }]
   const visited = new Set<string>()
   const region: Pos[] = []
@@ -278,7 +287,7 @@ export function floodRegion(data: TileMap | undefined, size: GridSize, gridX: nu
     for (const n of [{ x, y: y - 1 }, { x, y: y + 1 }, { x: x - 1, y }, { x: x + 1, y }]) {
       if (!inFill(size, n.x, n.y)) continue
       const nIdx = cellIndex(size, n.x, n.y)
-      if (!visited.has(nIdx) && tileKey(source[nIdx]) === targetKey) queue.push(n)
+      if (!visited.has(nIdx) && keyOf(source[nIdx]) === targetKey) queue.push(n)
     }
   }
   return region
@@ -296,6 +305,83 @@ export function fillCells(
   const draft = new Draft(data)
   for (const { x, y } of cells) {
     if (inBounds(size, x, y)) draft.set(cellIndex(size, x, y), resolveSourceTile(selection, mode, x, y, anchor))
+  }
+  return draft.result()
+}
+
+/** What an autotile stroke paints (docs/autotiles.md): a set's terrain, or nothing (the eraser, repairing the cells around). */
+/**
+ * How a terrain bucket sees a cell (`floodRegion`'s `keyOf`): a tile of the set that is all one terrain counts as that
+ * terrain, so its variants (grass with flowers) fill as one ground; a tile between terrains, or any other tile, is itself.
+ */
+export function terrainKeyOf(set: AutotileSet, tilesetId: string): (tile: CopiedTile | undefined) => string {
+  return (tile) => {
+    const own = tile && tile.tilesetId === tilesetId ? tileAt(set, tile.x, tile.y) : undefined
+    if (!own) return tileKey(tile)
+    const ids = new Set([...(usesCenter(set.mode) ? [own.center] : []), ...bitsOfMode(set.mode).map((b) => own.bits[b])])
+    const [only] = ids
+    return ids.size === 1 && only ? `terrain:${only}` : tileKey(tile)
+  }
+}
+
+export interface AutotileStroke {
+  set: AutotileSet
+  /** The tileset of the set (its file name). */
+  tilesetId: string
+  terrain: string | null
+  /** Join only along the stroke (`blob` / `sides` sets). */
+  path?: boolean
+  /** The cell the stroke was at before these cells. */
+  prev?: Pos | null
+  random?: () => number
+}
+
+/**
+ * Paints the cells (in stroke order) with an autotile terrain: the painted cells and the cells around them get the tiles the
+ * set's solver picks (shared/autotile.ts). Cells a map-cell layer cannot hold are left out. Null when nothing changed.
+ */
+export function autotilePaint(data: TileMap | undefined, size: GridSize, cells: Pos[], stroke: AutotileStroke): TileMap | null {
+  const source = data || {}
+  const inside = cells.filter((c) => inBounds(size, c.x, c.y))
+  if (inside.length === 0) return null
+  const writes = paintAutotile({
+    set: stroke.set,
+    tilesetId: stroke.tilesetId,
+    read: (x, y) => (inBounds(size, x, y) ? source[cellIndex(size, x, y)] : undefined),
+    cells: inside,
+    terrain: stroke.terrain,
+    path: stroke.path,
+    prev: stroke.prev,
+    random: stroke.random,
+  })
+  const draft = new Draft(data)
+  for (const w of writes) if (inBounds(size, w.x, w.y)) draft.set(cellIndex(size, w.x, w.y), w.tile)
+  return draft.result()
+}
+
+/**
+ * Random paint with a density: each cell of the stamp is painted with a random tile of the selection with chance `density`
+ * (0..1), else left as it is. Scatters flowers or rocks over a field. Empty cells of the selection are skipped, not erased.
+ */
+export function scatterPaint(
+  data: TileMap | undefined,
+  size: GridSize,
+  gridX: number,
+  gridY: number,
+  selection: TileSelection,
+  density: number,
+  random: () => number = Math.random
+): TileMap | null {
+  const tiles = selection.tiles.filter((t): t is CopiedTile => !!t)
+  if (tiles.length === 0) return null
+  const draft = new Draft(data)
+  for (let dy = 0; dy < selection.height; dy++) {
+    for (let dx = 0; dx < selection.width; dx++) {
+      const x = gridX + dx
+      const y = gridY + dy
+      if (!inBounds(size, x, y) || random() >= density) continue
+      draft.set(cellIndex(size, x, y), tiles[Math.floor(random() * tiles.length)] ?? null)
+    }
   }
   return draft.result()
 }

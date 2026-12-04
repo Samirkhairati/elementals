@@ -61,6 +61,7 @@ import {
 } from '@/components/editor/layout/EditorContext'
 import { EditorDockview } from '@/components/editor/layout/EditorDockview'
 import { EditorDialogs } from '@/components/editor/layout/EditorDialogs'
+import { brushSet } from '@/lib/autotiles'
 
 export function EditorPage() {
   // ── History Hook ─────────────────────────────────────────────────────────
@@ -377,6 +378,12 @@ export function EditorPage() {
   })
 
   // ── Paint Tools Hook ─────────────────────────────────────────────────────
+  // A picked autotile terrain paints through its set (docs/autotiles.md); a terrain whose set is gone paints nothing.
+  const autotileSet = useMemo(() => brushSet(tilesetManager.tilesets, layerManager.autotileBrush), [tilesetManager.tilesets, layerManager.autotileBrush])
+  const autotile = useMemo(
+    () => (autotileSet && layerManager.autotileBrush ? { brush: layerManager.autotileBrush, set: autotileSet, join: layerManager.autotileJoin } : null),
+    [autotileSet, layerManager.autotileBrush, layerManager.autotileJoin]
+  )
   const paintTools = usePaintTools({
     activeMap: mapManager.activeMap,
     activeLayerId: layerManager.activeLayerId,
@@ -385,6 +392,8 @@ export function EditorPage() {
     activeTool: layerManager.activeTool,
     paintMode: layerManager.paintMode,
     paintStartPos: layerManager.paintStartPos,
+    autotile,
+    scatterDensity: layerManager.scatterDensity,
     getIndex: tree.getIndex,
     commit: tree.commit,
     commitView: tree.commitView,
@@ -760,6 +769,13 @@ export function EditorPage() {
     tilesets: tilesetManager.tilesets,
     tileSelection: layerManager.tileSelection,
     setTileSelection: layerManager.setTileSelection,
+    autotileBrush: layerManager.autotileBrush,
+    setAutotileBrush: layerManager.setAutotileBrush,
+    autotileJoin: layerManager.autotileJoin,
+    setAutotileJoin: layerManager.setAutotileJoin,
+    autotileSet,
+    scatterDensity: layerManager.scatterDensity,
+    setScatterDensity: layerManager.setScatterDensity,
     isPainting: layerManager.isPainting,
     setIsPainting: layerManager.setIsPainting,
     paintStartPos: layerManager.paintStartPos,

@@ -135,6 +135,17 @@ describe('useLayerManager on the scene tree (StrictMode)', () => {
     expect(result.current.layers.tileSelection).toEqual(sel)
   })
 
+  it('picking tiles drops a picked terrain; visiting a collision layer keeps it', () => {
+    const { result } = setup([makeLayer('T'), makeLayer('C', { type: 'collision', children: [] })])
+    const brush = { tilesetId: 'meadow.png', setId: 'm', terrain: 'grass' }
+    act(() => result.current.layers.setAutotileBrush(brush))
+    act(() => result.current.layers.setActiveLayerId('C'))
+    act(() => result.current.layers.setActiveLayerId('T'))
+    expect(result.current.layers.autotileBrush).toEqual(brush)
+    act(() => result.current.layers.setTileSelection({ width: 1, height: 1, tiles: [{ tilesetId: 'ts', x: 0, y: 0 }] }))
+    expect(result.current.layers.autotileBrush).toBeNull()
+  })
+
   it('replaces the shapes of a collision layer in one step and keeps the untouched ones the same objects', () => {
     const shape = { id: 's1', type: 'collisionShape' as const, name: '', closed: true, points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 10 }] }
     const { result, onCommitHistory } = setup([makeLayer('C', { type: 'collision', children: [shape] })])

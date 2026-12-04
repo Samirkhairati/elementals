@@ -3,7 +3,7 @@ import { useBindings } from '@/store/shortcutStore';
 import React, { useMemo, useCallback } from 'react';
 import { IDockviewPanelProps } from 'dockview-react';
 import { useEditorSelector, type EditorContextValue } from '../EditorContext';
-import type { MapData } from '@/types/editor';
+import type { MapData, TileSelection } from '@/types/editor';
 
 import { MapsPanel } from '@/components/editor/panels/MapsPanel';
 import { previewTab } from '@/lib/previewTab';
@@ -167,7 +167,8 @@ const selectCanvas = (c: EditorContextValue) => ({
   activeTool: c.activeTool,
   paintMode: c.paintMode,
   tilesets: c.tilesets,
-  tileSelection: c.tileSelection,
+  // A picked autotile terrain paints one cell at a time: the canvas shows a one-cell brush.
+  tileSelection: c.autotileSet ? TERRAIN_STAMP : c.tileSelection,
   setTileSelection: c.setTileSelection,
   activeLayerId: c.activeLayerId,
   isPainting: c.isPainting,
@@ -342,6 +343,9 @@ export function EmptyCanvasWrapper(_props: IDockviewPanelProps) {
   );
 }
 
+/** What the canvas brush shows while an autotile terrain is picked: one cell. */
+const TERRAIN_STAMP: TileSelection = { width: 1, height: 1, tiles: [null] }
+
 const selectTilesets = (c: EditorContextValue) => ({
   tilesets: c.tilesets,
   folders: c.folders,
@@ -382,12 +386,14 @@ const selectPreview = (c: EditorContextValue) => ({
   hoverTile: c.hoverTile,
   setHoverTile: c.setHoverTile,
   activeLayerType: c.activeLayerType,
+  autotileBrush: c.autotileBrush,
+  setAutotileBrush: c.setAutotileBrush,
 });
 
 export function PreviewWrapper(_props: IDockviewPanelProps) {
   const ctx = useEditorSelector(selectPreview);
   return (
-    <div className="flex-1 overflow-auto p-4 relative bg-muted/10 min-h-0 h-full">
+    <div className="flex-1 overflow-hidden relative bg-muted/10 min-h-0 h-full">
       <TilesetPreview
         activeTileset={ctx.activeTileset}
         tilesetDimensions={ctx.tilesetDimensions}
@@ -401,6 +407,8 @@ export function PreviewWrapper(_props: IDockviewPanelProps) {
         hoverTile={ctx.hoverTile}
         setHoverTile={ctx.setHoverTile}
         activeLayerType={ctx.activeLayerType}
+        autotileBrush={ctx.autotileBrush}
+        setAutotileBrush={ctx.setAutotileBrush}
       />
     </div>
   );
@@ -411,6 +419,8 @@ const selectActiveSelection = (c: EditorContextValue) => ({
   tilesets: c.tilesets,
   pinSelection: c.pinSelection,
   setPinSelection: c.setPinSelection,
+  autotileSet: c.autotileSet,
+  autotileBrush: c.autotileBrush,
 });
 
 export function ActiveSelectionWrapper(_props: IDockviewPanelProps) {
@@ -422,6 +432,7 @@ export function ActiveSelectionWrapper(_props: IDockviewPanelProps) {
         tilesets={ctx.tilesets}
         pinned={ctx.pinSelection}
         onTogglePin={() => ctx.setPinSelection(!ctx.pinSelection)}
+        terrain={ctx.autotileSet && ctx.autotileBrush ? { set: ctx.autotileSet, tilesetId: ctx.autotileBrush.tilesetId, id: ctx.autotileBrush.terrain } : null}
       />
     </div>
   );

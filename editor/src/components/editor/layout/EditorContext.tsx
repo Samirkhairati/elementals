@@ -16,6 +16,7 @@ import type { SelectMode, SelectionView } from '@/lib/sceneSelection'
 import type { NewNodeType } from '@/lib/sceneOps'
 import type { LookSet } from '../../../../../shared/look/types'
 import type { LookSubjectRef } from '@/lib/look/lookView'
+import type { AutotileSet } from '../../../../../shared/autotile'
 
 // ── Value type ──────────────────────────────────────────────────────────────
 // Derived from the hooks that supply each field, so the context can never drift from them.
@@ -67,6 +68,12 @@ export interface EditorBaseContextValue
       | 'setPaintMode'
       | 'tileSelection'
       | 'setTileSelection'
+      | 'autotileBrush'
+      | 'setAutotileBrush'
+      | 'autotileJoin'
+      | 'setAutotileJoin'
+      | 'scatterDensity'
+      | 'setScatterDensity'
       | 'justCreatedLayer'
       | 'pinSelection'
       | 'setPinSelection'
@@ -210,6 +217,9 @@ export interface EditorBaseContextValue
   handleRemoveComponent: EntityManager['removeComponent']
   handleUpdateComponentProp: EntityManager['updateComponentProp']
   handleUpdateComponentProps: EntityManager['updateComponentProps']
+
+  /** The set the picked autotile terrain belongs to (null while none is picked or it is gone). */
+  autotileSet: AutotileSet | null
 
   // History
   historyIndex: number

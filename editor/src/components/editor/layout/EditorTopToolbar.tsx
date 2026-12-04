@@ -28,6 +28,8 @@ import {
   Scaling,
   Play,
   ChevronDown,
+  Blend,
+  Route,
 } from 'lucide-react'
 import type { ActiveTool } from '@/types/editor'
 import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
@@ -37,7 +39,8 @@ import { useEditorSelector, type EditorContextValue } from './EditorContext'
 import { ShortcutsDialog } from '../dialogs/ShortcutsDialog'
 import { GridSettingsPanel } from './GridSettingsPanel'
 import { toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
-import { IconButton } from '../ui/controls'
+import { IconButton, NumberField } from '../ui/controls'
+import { offersPath } from '@/lib/autotiles'
 import { LookToolbarMenu } from '../look/LookToolbarMenu'
 
 export type EditorViewMode = 'map' | 'behaviour-graph' | 'lighting' | 'dialogue'
@@ -58,6 +61,12 @@ const selectToolbar = (c: EditorContextValue) => ({
   setActiveTool: c.setActiveTool,
   paintMode: c.paintMode,
   setPaintMode: c.setPaintMode,
+  terrainName: c.autotileSet && c.autotileBrush ? c.autotileSet.terrains.find((t) => t.id === c.autotileBrush?.terrain)?.name ?? '' : '',
+  terrainPath: offersPath(c.autotileSet),
+  autotileJoin: c.autotileJoin,
+  setAutotileJoin: c.setAutotileJoin,
+  scatterDensity: c.scatterDensity,
+  setScatterDensity: c.setScatterDensity,
   showGrid: c.showGrid,
   toggleShowGrid: c.toggleShowGrid,
   snapToGrid: c.snapToGrid,
@@ -173,7 +182,9 @@ function MapToolbar() {
       </ToolButton>
     )
   }
-  const showPaintModes = ctx.toolContext === 'tiles' && usesPaintMode(ctx.activeTool)
+  // A picked autotile terrain replaces the paint modes with how the terrain joins (Path: the brush only).
+  const showTerrain = ctx.toolContext === 'tiles' && !!ctx.terrainName && (usesPaintMode(ctx.activeTool) || ctx.activeTool === 'eraser')
+  const showPaintModes = ctx.toolContext === 'tiles' && usesPaintMode(ctx.activeTool) && !showTerrain
 
   return (
     <div className="flex h-full w-full items-center justify-between gap-3 px-3">
@@ -219,6 +230,32 @@ function MapToolbar() {
           </ToolGroup>
         </div>
 
+        {showTerrain && <Divider />}
+
+        {showTerrain && (
+          <div className="flex items-center gap-1.5">
+            <span className="max-w-[120px] truncate text-ed-label uppercase tracking-wide text-muted-foreground" data-testid="terrain-name" title="The picked terrain (Tileset Preview panel)">
+              {ctx.terrainName}
+            </span>
+            <ToolGroup label="Terrain join">
+              <ToolButton title="Connect: the terrain joins everything of its kind it touches" label="Connect" disabled={!hasActiveMap} active={!ctx.terrainPath || ctx.autotileJoin === 'connect' || ctx.activeTool !== 'brush'} onClick={() => ctx.setAutotileJoin('connect')}>
+                <Blend />
+              </ToolButton>
+              {ctx.terrainPath && (
+                <ToolButton
+                  title="Path: the brush joins cells only along the stroke, so a road drawn beside another stays separate (brush only)"
+                  label="Path"
+                  disabled={!hasActiveMap || ctx.activeTool !== 'brush'}
+                  active={ctx.autotileJoin === 'path' && ctx.activeTool === 'brush'}
+                  onClick={() => ctx.setAutotileJoin('path')}
+                >
+                  <Route />
+                </ToolButton>
+              )}
+            </ToolGroup>
+          </div>
+        )}
+
         {showPaintModes && <Divider />}
 
         {showPaintModes && <ToolGroup label="Paint mode">
@@ -232,6 +269,13 @@ function MapToolbar() {
             <Shuffle />
           </ToolButton>
         </ToolGroup>}
+
+        {showPaintModes && ctx.paintMode === 'random' && ctx.activeTool === 'brush' && (
+          <label className="flex items-center gap-1 text-ed-label text-muted-foreground" title="Density: the share of the stamp's cells the brush paints; the others stay as they are (scatter flowers or rocks)">
+            Density
+            <NumberField aria-label="Scatter density" size="xs" min={1} max={100} unit="%" value={Math.round(ctx.scatterDensity * 100)} onCommit={(v) => ctx.setScatterDensity(v / 100)} />
+          </label>
+        )}
 
         <Divider />
 

@@ -49,6 +49,7 @@ import { canvasToolStore, toolContextOf, toolIn, useCanvasTools } from '@/lib/ca
 import { usePolygonEdit } from '@/lib/polygonEditStore'
 import type { SceneTreeApi } from './useSceneTree'
 import { collisionTargetOf, editCollisionTarget } from '@/lib/areaView'
+import type { AutotileBrush, AutotileJoin } from '@/lib/autotiles'
 
 const newId = () => crypto.randomUUID()
 
@@ -69,7 +70,17 @@ export function useLayerManager(tree: SceneTreeApi) {
   const [pinSelection, setPinSelection] = useState(false)
   /** The node the last "new layer / group" made (and how many were made), so the list can open its name for typing. */
   const [justCreatedLayer, setJustCreatedLayer] = useState<{ id: string; n: number } | null>(null)
-  const [tileSelection, setTileSelection] = useState<TileSelection | null>(null)
+  const [tileSelection, setTileSelectionState] = useState<TileSelection | null>(null)
+  /** A picked autotile terrain (docs/autotiles.md): the paint tools paint it instead of the tile selection. */
+  const [autotileBrush, setAutotileBrush] = useState<AutotileBrush | null>(null)
+  const [autotileJoin, setAutotileJoin] = useState<AutotileJoin>('connect')
+  /** Random mode: the share of the stamp's cells the brush paints. */
+  const [scatterDensity, setScatterDensity] = useState(1)
+  /** Picking tiles (in the tileset, with the picker or a right-drag) goes back to painting tiles. */
+  const setTileSelection = useCallback((selection: TileSelection | null) => {
+    setTileSelectionState(selection)
+    setAutotileBrush(null)
+  }, [])
   const [paintMode, setPaintMode] = useState<PaintMode>('discontinuous')
   const [isPainting, setIsPainting] = useState(false)
   const [paintStartPos, setPaintStartPos] = useState<{ x: number; y: number } | null>(null)
@@ -106,14 +117,14 @@ export function useLayerManager(tree: SceneTreeApi) {
     // A pinned (possibly multi-layer) selection is the user's; it is not swapped for the collision marker.
     if (pinSelection) return
     if (activeType === 'collision') {
-      setTileSelection((current) => {
+      setTileSelectionState((current) => {
         if (current?.tiles[0]?.tilesetId !== '__collision__') {
           prevTileSelectionRef.current = current
         }
         return { width: 1, height: 1, tiles: [{ tilesetId: '__collision__', x: 0, y: 0 }] }
       })
     } else if (activeType === 'tile') {
-      setTileSelection((current) => {
+      setTileSelectionState((current) => {
         if (current?.tiles[0]?.tilesetId === '__collision__') {
           return prevTileSelectionRef.current
         }
@@ -442,6 +453,12 @@ export function useLayerManager(tree: SceneTreeApi) {
     setPinSelection,
     tileSelection,
     setTileSelection,
+    autotileBrush,
+    setAutotileBrush,
+    autotileJoin,
+    setAutotileJoin,
+    scatterDensity,
+    setScatterDensity,
     activeTool,
     setActiveTool,
     toolContext,

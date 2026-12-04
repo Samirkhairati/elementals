@@ -174,3 +174,38 @@ describe('EditorTopToolbar', () => {
     })
   })
 })
+
+describe('EditorTopToolbar with a terrain picked', () => {
+  const set = (mode: 'sides' | 'corners') => ({ id: 's', name: 'S', mode, terrains: [{ id: 'road', name: 'Road', color: '#fff' }], tiles: [] })
+  const terrain = (over: Record<string, any> = {}) =>
+    base({ toolContext: 'tiles', autotileSet: set('sides'), autotileBrush: { tilesetId: 'ts', setId: 's', terrain: 'road' }, autotileJoin: 'connect', setAutotileJoin: vi.fn(), ...over })
+
+  it('shows the terrain and Connect / Path in place of the paint modes', () => {
+    const setAutotileJoin = vi.fn()
+    renderWithEditor(<EditorTopToolbar />, terrain({ setAutotileJoin }) as any)
+    expect(screen.getByTestId('terrain-name').textContent).toBe('Road')
+    expect(screen.queryByRole('button', { name: /Random Mode/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /^Path/ }))
+    expect(setAutotileJoin).toHaveBeenCalledWith('path')
+  })
+
+  it('offers no Path for a corners set, nor for the eraser', () => {
+    const { unmount } = renderWithEditor(<EditorTopToolbar />, terrain({ autotileSet: set('corners') }) as any)
+    expect(screen.getByRole('button', { name: /^Connect/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: /^Path/ })).toBeNull()
+    unmount()
+    renderWithEditor(<EditorTopToolbar />, terrain({ activeTool: 'eraser', autotileJoin: 'path' }) as any)
+    expect(screen.getByRole('button', { name: /^Path/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Connect/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('Random mode with no terrain has a scatter density', () => {
+    const setScatterDensity = vi.fn()
+    renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'tiles', paintMode: 'random', scatterDensity: 1, setScatterDensity }) as any)
+    const density = screen.getByRole('textbox', { name: 'Scatter density' }) as HTMLInputElement
+    expect(density.value).toBe('100')
+    fireEvent.change(density, { target: { value: '25' } })
+    fireEvent.blur(density)
+    expect(setScatterDensity).toHaveBeenCalledWith(0.25)
+  })
+})

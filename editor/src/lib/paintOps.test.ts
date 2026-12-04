@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { CopiedTile, TileSelection } from '@/types/editor'
-import { anchoredTile, brushPaint, bucketFill, erase, fillCells, floodRegion, layerGrid, rectangleFill, type TileMap } from './paintOps'
+import { anchoredTile, autotilePaint, brushPaint, bucketFill, erase, fillCells, floodRegion, layerGrid, rectCells, rectangleFill, scatterPaint, terrainKeyOf, type AutotileStroke, type TileMap } from './paintOps'
+import type { AutotileSet } from '../../../shared/autotile'
 
 const size = { width: 5, height: 4 }
 const idx = (x: number, y: number) => y * size.width + x
@@ -334,5 +335,94 @@ describe('offset cells (a layer with a cellAnchor)', () => {
     const region = floodRegion({ '0,0': t(1) }, grid, 0, 0)!
     expect(region).toEqual([{ x: 0, y: 0 }])
     expect(fillCells({}, size, region, single(t(2)), 'discontinuous', { x: 0, y: 0 })).toEqual({ [idx(0, 0)]: t(2) })
+  })
+})
+
+describe('rectCells', () => {
+  it('lists the rectangle row by row in any corner order, clamped to the map', () => {
+    expect(rectCells(size, { x: 1, y: 1 }, { x: 0, y: 0 })).toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }])
+    expect(rectCells(size, { x: 3, y: 2 }, { x: 9, y: 9 })).toHaveLength(2 * 2)
+  })
+})
+
+describe('autotile painting', () => {
+  // a Sides set: mask n=1, e=2, s=4, w=8 at (m % 4, m / 4) of tileset 'auto'
+  const SIDES = ['n', 'e', 's', 'w'] as const
+  const set: AutotileSet = {
+    id: 'road',
+    name: 'Road',
+    mode: 'sides',
+    terrains: [{ id: 'road', name: 'Road', color: '#c8a165' }],
+    tiles: Array.from({ length: 16 }, (_, m) => ({ x: m % 4, y: Math.floor(m / 4), center: 'road', bits: Object.fromEntries(SIDES.filter((_, i) => m & (1 << i)).map((b) => [b, 'road'])) })),
+  }
+  const road = (m: number): CopiedTile => ({ tilesetId: 'auto', x: m % 4, y: Math.floor(m / 4) })
+  const stroke = (terrain: string | null, extra: Partial<AutotileStroke> = {}): AutotileStroke => ({ set, tilesetId: 'auto', terrain, ...extra })
+
+  it('picks each tile from its neighbours and repairs the cells around the painted ones', () => {
+    const out = autotilePaint(undefined, size, [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }], stroke('road'))!
+    expect(out[idx(1, 1)]).toEqual(road(2))
+    expect(out[idx(2, 1)]).toEqual(road(2 | 8))
+    expect(out[idx(3, 1)]).toEqual(road(8))
+    // a cell painted below the middle one turns it into a T
+    const next = autotilePaint(out, size, [{ x: 2, y: 2 }], stroke('road'))!
+    expect(next[idx(2, 1)]).toEqual(road(2 | 4 | 8))
+    expect(next[idx(2, 2)]).toEqual(road(1))
+  })
+
+  it('clears with no terrain and mends the neighbours; leaves out cells off the map', () => {
+    const line = autotilePaint(undefined, size, [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }], stroke('road'))!
+    const cut = autotilePaint(line, size, [{ x: 1, y: 0 }], stroke(null))!
+    expect(cut[idx(1, 0)]).toBeUndefined()
+    expect(cut[idx(0, 0)]).toEqual(road(0))
+    expect(cut[idx(2, 0)]).toEqual(road(0))
+    expect(autotilePaint(line, size, [{ x: -1, y: 0 }, { x: 9, y: 9 }], stroke('road'))).toBeNull()
+  })
+
+  it('joins only along the stroke with Path', () => {
+    const top = autotilePaint(undefined, size, [{ x: 0, y: 0 }, { x: 1, y: 0 }], stroke('road', { path: true }))!
+    const both = autotilePaint(top, size, [{ x: 0, y: 1 }, { x: 1, y: 1 }], stroke('road', { path: true }))!
+    expect(both[idx(0, 0)]).toEqual(road(2))
+    expect(both[idx(0, 1)]).toEqual(road(2))
+    expect(both[idx(1, 1)]).toEqual(road(8))
+  })
+})
+
+describe('scatterPaint', () => {
+  it('paints only a share of the stamp with random tiles and skips the empty ones', () => {
+    const rolls = [0.1, 0, 0.9, 0.1, 0.99]
+    let i = 0
+    const random = () => rolls[i++ % rolls.length]
+    const sel: TileSelection = { width: 3, height: 1, tiles: [t(1), null, t(2)] }
+    const out = scatterPaint({ [idx(1, 0)]: t(9) }, size, 0, 0, sel, 0.5, random)!
+    // (0,0): roll 0.1 < 0.5, tile roll 0 -> t(1); (1,0): roll 0.9 -> kept; (2,0): roll 0.1, tile roll 0.99 -> t(2)
+    expect(out[idx(0, 0)]).toEqual(t(1))
+    expect(out[idx(1, 0)]).toEqual(t(9))
+    expect(out[idx(2, 0)]).toEqual(t(2))
+    expect(scatterPaint({}, size, 0, 0, single(null), 1)).toBeNull()
+  })
+})
+
+describe('terrainKeyOf', () => {
+  it('reads a tile of one terrain as that terrain (variants alike), a mixed or foreign tile as itself', () => {
+    const corners: AutotileSet = {
+      id: 'c',
+      name: 'C',
+      mode: 'corners',
+      terrains: [{ id: 'grass', name: 'Grass', color: '#0f0' }, { id: 'path', name: 'Path', color: '#fc0' }],
+      tiles: [
+        { x: 0, y: 0, bits: { nw: 'grass', ne: 'grass', se: 'grass', sw: 'grass' } },
+        { x: 1, y: 0, bits: { nw: 'grass', ne: 'grass', se: 'grass', sw: 'grass' }, weight: 0.2 },
+        { x: 2, y: 0, bits: { nw: 'grass', ne: 'path', se: 'path', sw: 'grass' } },
+      ],
+    }
+    const key = terrainKeyOf(corners, 'auto')
+    const at = (x: number, tilesetId = 'auto'): CopiedTile => ({ tilesetId, x, y: 0 })
+    expect(key(at(0))).toBe(key(at(1)))
+    expect(key(at(2))).not.toBe(key(at(0)))
+    expect(key(at(0, 'other'))).toBe('other_0_0')
+    expect(key(undefined)).toBe('empty')
+    // a bucket on grass fills the grass and its variants, and stops at the edge tile
+    const data: TileMap = { [idx(0, 0)]: at(0), [idx(1, 0)]: at(1), [idx(2, 0)]: at(2), [idx(3, 0)]: at(0) }
+    expect(floodRegion(data, { width: 4, height: 1 }, 0, 0, key)).toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }])
   })
 })
