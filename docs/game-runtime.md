@@ -383,6 +383,27 @@ Every sprite has a character (`SpriteRegistry` holds v2 `CharacterDef`s; the v1 
 * **Modes**: `setMovementMode` {target, mode} sets `AnimatorComponent.mode`; the animator then prefers `<mode>.<activity>` bindings
   (`swim.walk`, ...) and falls back to the plain ones. A `changeSprite` between characters with different profiles logs a warning.
 
+## Connected maps (`world/connectedMaps.ts`, docs/maps.md "Map groups and connections")
+
+The game loads `data/map-groups.json` in Boot (`MANIFEST_KEYS.mapGroups`). On entering a map of a group, `Game.enterConnectedMaps`:
+
+* **Draws the maps around it as scenery**: every map one can walk to from it (`reachableMaps`) whose box comes within a view's size of
+  it (`mapsNear`, so diagonal neighbours show too) is built at its offset: its tile layers (a Phaser tilemap of its own; the collision
+  layer stays data) and its pictures (`ImageLayerRenderer.show` with `offset` and `still`: no parented pictures). No entities, events or
+  looks of its own: its people appear when you cross. Characters its pictures need are loaded, then it is built again.
+* **Camera.** While the map's limits are the whole map (no Camera with a box), the bounds are `connectedViewBox`: every reachable map,
+  the same box seen from each of them, so the view never jumps on a crossing. The area between maps that is in no map shows the
+  background.
+* **Walking past the edge.** `SpatialSystem.setBeyond` lets the player (only) stand where the map counts as outside
+  (`CollisionSystem.isOutside`) when `ConnectedMaps.walkableBeyond` says so: past a connected stretch, the neighbour's own collision
+  decides (its tiles and shapes, in its pixels); in the first row's top band under a map connected above (the body reaching up into it)
+  this map's row decides. Everything else past the edge stays a wall.
+* **Crossing.** Every frame `checkCrossing` looks where the player stands (the tile a step started from while it moves): past a
+  connected edge, `crossInto` runs: the old map's On Map Leave (it locks input only if the map has leave events), then `switchMap` to the
+  neighbour without a fade, and the player's step (grid or free movement), facing, and the camera's scroll are carried over moved by the
+  offset between the two maps, so nothing on screen jumps. On Map Enter runs as on any arrival; touch events do not fire for the tile
+  you arrive on. Saving and loading are unchanged (the player is always on one map); a warp into a grouped map builds its neighbours.
+
 ## View, camera and smoothness
 
 * **View.** `settingsStore.view` is the world area on screen: `display.visibleTilesX` tiles across (default 32) at 16:9 (18 down), 32 px tiles. `Game.handleResize` fits it into the window with a camera viewport and zoom; any zoom works (`display.integerScaling` rounds it down to whole numbers, with black bars). The HUD scene is in screen space and ignores the view.

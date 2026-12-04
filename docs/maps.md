@@ -308,6 +308,35 @@ With the map's top row selected in the Scene panel (nothing else) and Move, the 
 on the left or the top moves its content (tiles, nodes, entities, a Camera's box) and the view follows it. Demo: the **Canvas Lab**
 (`demo-canvas`, `npm run demo:canvas`).
 
+## Map groups and connections
+
+Walk from one map into the next without a warp, like the routes and towns of the GBA games (docs/map-connections-plan.md, issue #24).
+A **map group** is a named layout: its maps sit at whole-tile positions in one shared space, and two maps of a group are
+**connected** along every stretch of edge they share (a corner touch connects nothing; overlapping maps are an error, drawn red).
+Nothing else is stored: move a map and its connections follow.
+
+* **Where it lives.** A level's group and place are its own: `level.group = { id, x, y }` (tiles, the map's top-left corner in the
+  group's space) in its scene file, so a map is in one group at most and renaming its file needs no fix-up. The groups' names are
+  `project/map-groups.json` (`{ version: 1, groups: [{ id, name }] }`; ids lower-case, `-`, `_`). An older project/maps file may carry
+  `group` too (the sync reads it); the editor offers groups for levels only.
+* **Model** (`shared/mapGroups.ts`, pure): `connectionsOf` (side, the shared stretch, the offset between two maps), `connectionAt`,
+  `reachableMaps` (every map one can walk to), `connectedViewBox`, `mapsNear`, `overlappingMaps`, `normalizeMapGroups`, the game file
+  (`gameMapGroups` / `readGameMapGroups`).
+* **Sync.** `assets:sync` writes `game/public/data/map-groups.json`: each group with its maps by **game id** and box in tiles; it warns
+  about a level naming a group the file does not list, and about overlaps. Exported maps do not change (`maps:check` is untouched).
+* **Map Groups view** (the sidebar, `editor/src/components/editor/mapGroups/`): the groups with their maps and the levels in none on the
+  left (+ New group, rename, delete: its maps leave it; a group only a level names shows "not listed" with a fix); the shown group's
+  layout on the right, every map drawn small (`LevelThumb`: `drawMapScenery` plus the entities' sprites). Drag a map to move it (whole
+  tiles; within a tile of a neighbour's edge it snaps onto it, `snapMove`); drag a level in from the list or use its + (it joins right of
+  the group, `freeSpot`); right-click › Open map / Remove from group; double-click opens it. Delete takes the picked map out, the
+  arrows nudge it, Ctrl/Cmd+Z / Shift+Z undo and redo. Green bars mark connections (`connectionBars`). Changes are written to the
+  levels through the scene library (`lib/mapGroupsProject.ts`, `setLevelGroups`) and the groups file is saved after them, which runs
+  the asset sync; an open level takes its new group when the Map Editor is shown again (`takeLevelGroupsWrittenElsewhere`), so its
+  autosave keeps it.
+* **Level card**: the level's **Group** (none, or a group: it joins right of the group's maps) and a button to its layout.
+* **Game**: docs/game-runtime.md "Connected maps". Demo: **Connected Routes** (`demo-town`, `demo-route-north`, `demo-route-east`,
+  `npm run demo:connections`, the Pokécentre pad at (11, 4)).
+
 ## Map previews
 
 The resize dialog and the warp destination picker draw a small picture of a map. Both go through `editor/src/lib/mapScenery.ts` (`drawMapScenery`): visible tile layers and the pictures of visible image layers, bottom layer first. `LAYER_SCENERY` there says, for every layer type, whether it is drawn, so a new layer type fails to compile until someone decides. Do not paint map layers in a component: a copy once missed image layers and the preview of the city map (all pictures) was blank, twice.

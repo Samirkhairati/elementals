@@ -1,6 +1,11 @@
 # Map connections and map groups: the plan
 
-Status: **proposal, awaiting a decision** (GitHub issue #24 "map connections").
+Status: **implemented** (GitHub issue #24 "map connections"), with the recommended decisions. Where it went another way than
+planned: the camera box is every map one can walk to (the same from each, so a crossing never moves the view), not the current
+map plus its neighbours; the maps drawn around the current one are all reachable maps within a view's size (diagonal ones too); the
+editor's Map Groups view lists levels only (an older project/maps file can carry `group` and is synced, but is not shown). Not done
+yet: the connected neighbours drawn faintly on the Map Editor canvas (docs/future-issues.md). How it works now: docs/maps.md "Map
+groups and connections" and docs/game-runtime.md "Connected maps".
 
 Walk from one map into the next without a fade or a loading pause, like the routes and towns of the GBA games: the next
 map is already drawn past the edge, the camera keeps going, and the game swaps which map is "the" map under the

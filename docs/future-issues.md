@@ -69,6 +69,11 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **The y-sort migration can wrap single sprites**: a y-sorted picture in an unsorted image layer became a YSort holding only it. Draws
   the same; a "Merge into YSort" action could gather neighbours.
 
+- **Connected maps** (docs/maps.md "Map groups and connections"): the maps around the current one are destroyed and built again on every
+  crossing (their offsets change); keep them and move them instead if a big group stutters. Their NPCs pop in at the crossing and the
+  map look switches at the line (the plan's "later": show them standing still, blend looks). The Map Editor canvas does not draw the
+  connected neighbours faintly past the edges yet. Only the player crosses; an NPC walking to the edge stops there.
+
 ## Editor: nodes and pictures
 
 - **Turned pictures are picked, snapped and resized by the box around them** (`rotatedBounds`): Resize handles and look masks do not
