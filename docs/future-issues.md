@@ -20,6 +20,9 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Deleting a Look profile leaves `look.profiles[id]` in every map** (ignored, never shown). Same cleanup across maps.
 - **A Pokémon name left in core**: the bitmap font key `PokemonFont` (`fonts/PokemonFont2.*`, Preloader and the HUDs). Cosmetic; rename
   it together with the font files.
+- **Database › Tilesets ignores level scenes**: `useDatabaseData` reads only `getMaps` (`project/maps` files), and the project's maps
+  are level scenes now, so every tileset is badged "unused", "Used by maps" is empty and a Rename / Delete says it is safe while
+  levels paint with it (the rename would not rewrite them). Read the levels (`scenes/maps`) there too, as `assetOps` does for maps.
 - **The map-file paths stay for unconverted projects** (docs/scenes-and-maps-plan.md phase 5): `MapsPanel`'s map rows and folder menus,
   `useMapManager`'s map files, the electron map store (`create-map`, unused by the editor now) and map index keys in the file format.
   The project has no map files left; once no other project needs Convert maps to scenes, these can go.
@@ -133,6 +136,18 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Game tile-layer shadows bake every chunk at map load**: a very large map with soft shadows would bake chunks as the camera reaches them.
 - **`drawnPixels` exists twice** (`editor/src/lib/look/shadowDraw.ts`, `game/src/look/LookShadows.ts`) because `shared/` stays DOM-free.
 - **Look panel width**: mask rows and shader headers crowd below ~280 px.
+
+## Autotiles (docs/autotiles.md)
+
+- **No animated tiles**: a water terrain is one frame; animated water needs tile animation in the game (and a frame strip per tile in
+  the set).
+- **A set lives in one tileset**: terrains whose tiles are spread over several pictures need a set that names its tileset per tile.
+- **No terrain priorities**: where three terrains meet at one corner (path, water and grass) the solver takes the best-scoring tile;
+  Godot-style priorities would pick which ground wins. The demo keeps path and water apart for this reason.
+- **No preview under the cursor**: the brush shows the cell outline, not the tile it will pick.
+- **Label from pixels splits into two colours only**: a tile with three grounds (a corner of path, water and grass) is labelled by hand.
+- **The solver scans the set's tiles for every cell** (`paintAutotile`): fine for a few hundred tiles; index the tiles by their bits if
+  a set grows into thousands or a bucket fills a huge map.
 
 ## Code health
 
