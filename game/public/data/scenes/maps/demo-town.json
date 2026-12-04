@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "id": "maps/demo-town",
+  "name": "Connected Town",
+  "entities": [
+    {
+      "id": "scene/add7f49a-f0f7-44ee-98c2-2af05d092f9c",
+      "name": "Sign: Connected Routes",
+      "x": 224,
+      "y": 320,
+      "components": {
+        "Transform": {
+          "x": 224,
+          "y": 320,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "30bc9798-0482-4c0e-9a46-c87e5b4361c3",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "1a4b65a0-aad4-4fc8-947d-2efe62b897f2",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "81966682-fa65-4ce9-b99d-0b117779d6b8"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "81966682-fa65-4ce9-b99d-0b117779d6b8",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Connected Routes",
+                      "text": "This town and the two routes beside it are one map group. Walk off the top or the right edge: you are on the next map, with no warp and no fade."
+                    },
+                    "out": {
+                      "next": "4554c589-c8b0-4f4c-b21f-bc48fddf348b"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "4554c589-c8b0-4f4c-b21f-bc48fddf348b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Connected Routes",
+                      "text": "In the editor, Map Groups lays the maps out. Where two maps of a group share an edge, they are connected along that stretch."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/897ab5ae-d943-4bbc-904f-7d9e0f0567c0",
+      "name": "Sign: Route East",
+      "x": 544,
+      "y": 224,
+      "components": {
+        "Transform": {
+          "x": 544,
+          "y": 224,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "0d2fddf2-c68f-4ac8-b997-f7d68950a357",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "cc2be355-b1fc-48c7-b836-0d7fc7d10df8",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "9fcfa081-7614-46e0-aff1-9eb97a7d1f8f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "9fcfa081-7614-46e0-aff1-9eb97a7d1f8f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Route East",
+                      "text": "Route East starts 4 rows down this edge and goes on below the town, so only part of the edge connects."
+                    },
+                    "out": {
+                      "next": "e6f7fd95-fcde-4228-8a64-5cab431ada7d"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "e6f7fd95-fcde-4228-8a64-5cab431ada7d",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Route East",
+                      "text": "Its first rows are a tree line: the town is open there, but the route's own collision stops you. A crossing asks the next map."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/130e6571-0cb4-43a8-8525-2a03f8c4b4f8",
+      "name": "Sign: North Path",
+      "x": 256,
+      "y": 64,
+      "components": {
+        "Transform": {
+          "x": 256,
+          "y": 64,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5f8e3f01-cbb5-4008-a804-7d174f6aaca7",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "4a30de98-c75f-46c6-af10-5b45fc0fa801",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "be7eab0f-5113-4555-9a1d-412a96cc40ee"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "be7eab0f-5113-4555-9a1d-412a96cc40ee",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "North Path",
+                      "text": "The North Path lies on this edge. Its On Map Enter puts a \"!\" over you when you step onto it: the events of a map still run on a crossing."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/2c69efe3-8337-41b8-83d9-20022728912e",
+      "name": "Way out",
+      "x": 64,
+      "y": 384,
+      "components": {
+        "Transform": {
+          "x": 64,
+          "y": 384,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "a6f05fa1-0076-49bd-84ca-f43b58dcf5c9",
+              "name": "Leave",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "8c8fe3ae-8dcc-4635-99ee-811a98a8c5c0",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "50874fde-799a-4b19-82a8-4aa9b3e79519"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "50874fde-799a-4b19-82a8-4aa9b3e79519",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 11,
+                      "y": 5,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

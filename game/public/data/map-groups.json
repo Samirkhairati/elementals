@@ -1,4 +1,32 @@
 {
   "version": 1,
-  "groups": []
+  "groups": [
+    {
+      "id": "demo-routes",
+      "name": "Connected Routes",
+      "maps": [
+        {
+          "id": "demo-route-east",
+          "x": 20,
+          "y": 4,
+          "width": 16,
+          "height": 24
+        },
+        {
+          "id": "demo-route-north",
+          "x": 4,
+          "y": -10,
+          "width": 12,
+          "height": 10
+        },
+        {
+          "id": "demo-town",
+          "x": 0,
+          "y": 0,
+          "width": 20,
+          "height": 14
+        }
+      ]
+    }
+  ]
 }

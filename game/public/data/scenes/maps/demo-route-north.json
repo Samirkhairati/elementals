@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": "maps/demo-route-north",
+  "name": "North Path",
+  "entities": [
+    {
+      "id": "scene/78267e48-ccdf-42a0-adcf-89cdc282ef2b",
+      "name": "Arrival",
+      "x": 288,
+      "y": 64,
+      "components": {
+        "Transform": {
+          "x": 288,
+          "y": 64,
+          "depth": 20,
+          "free": true
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "4543964f-1e8d-4637-a039-6abb3d6ab26b",
+              "name": "Hello",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "634f31a3-1cd8-470c-b44c-511c16c8d07b",
+                    "type": "onMapEnter",
+                    "params": {
+                      "blocks": false
+                    },
+                    "out": {
+                      "next": "6b4fa0c9-b003-4a30-84e0-a7a0a48165bd"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "6b4fa0c9-b003-4a30-84e0-a7a0a48165bd",
+                    "type": "emote",
+                    "params": {
+                      "target": "player",
+                      "emote": "!",
+                      "text": "",
+                      "ms": 800,
+                      "wait": false
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/e05b7e9c-1fd8-435f-915d-44dcd6cfab68",
+      "name": "Sign: North Path",
+      "x": 256,
+      "y": 128,
+      "components": {
+        "Transform": {
+          "x": 256,
+          "y": 128,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "601dfe3f-c9c0-44ee-ad81-2341ee4fec84",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "ee93637c-bd15-4527-838b-7a2c9c77306f",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a31b11e5-02e2-4b86-8b45-96700f3830ac"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a31b11e5-02e2-4b86-8b45-96700f3830ac",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "North Path",
+                      "text": "You walked in from the town: this map was loaded as you crossed, and its On Map Enter ran (the \"!\" over you)."
+                    },
+                    "out": {
+                      "next": "7ac54f28-0b10-4685-a086-62c48a74e5c9"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "7ac54f28-0b10-4685-a086-62c48a74e5c9",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "North Path",
+                      "text": "The town is still drawn below, as scenery. Its people pop back in when you walk down into it."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

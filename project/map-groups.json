@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "demo-routes",
+      "name": "Connected Routes"
+    }
+  ]
+}

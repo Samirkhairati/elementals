@@ -1,0 +1,3519 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "map",
+    "type": "group",
+    "name": "Route East",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "929d9bb9-09e4-4f14-a7b4-94103ead1099",
+        "type": "group",
+        "name": "Ground",
+        "children": [
+          {
+            "id": "70e5aafe-6da9-4442-8bac-076c74c12738",
+            "type": "tile",
+            "name": "ground",
+            "data": {
+              "0,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,0": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,1": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,2": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "0,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "1,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "2,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "3,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "4,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "5,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "6,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "7,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "8,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "9,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "10,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "11,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "12,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "13,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "14,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              },
+              "15,23": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 1
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "fe866a32-9838-427c-b261-d0fcb6d835df",
+            "type": "tile",
+            "name": "roads",
+            "data": {
+              "0,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "2,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "3,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "4,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "5,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "6,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "0,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "2,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "3,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "4,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "5,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "6,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,8": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,17": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "7,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "8,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "d72f104a-e35c-4957-ae22-6641b6542f40",
+            "type": "tile",
+            "name": "water",
+            "data": {
+              "10,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "11,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "12,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "13,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "10,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "11,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "12,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "13,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "10,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "11,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "12,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "13,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "10,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "11,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "12,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "13,15": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "10,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "11,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "12,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              },
+              "13,16": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 2
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "2439d107-12d9-4c50-8a35-a52cfca3dcbe",
+            "type": "tile",
+            "name": "stones",
+            "data": {
+              "0,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "2,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "3,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "4,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "5,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "6,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "7,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "9,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "10,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "11,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "12,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "13,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,1": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,1": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,2": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,3": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,4": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,6": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,7": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,8": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,9": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,9": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,10": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,10": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,11": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,11": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,12": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,12": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,13": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,13": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,14": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,14": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,15": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,15": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,16": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,16": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,17": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,17": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,18": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,18": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,20": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,20": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,21": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,21": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,22": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,22": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "2,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "3,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "4,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "5,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "6,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "7,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "9,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "10,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "11,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "12,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "13,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,23": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "2b590b0f-a613-4542-94a3-dfb65938b94a",
+        "type": "group",
+        "name": "Entities",
+        "children": [
+          {
+            "id": "761f02fb-0409-483b-a8d0-d32b523ecbaf",
+            "type": "entity",
+            "name": "Sign: Route East",
+            "x": 96,
+            "y": 96,
+            "components": {
+              "Transform": {
+                "x": 96,
+                "y": 96,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "3e0a98c9-0ecd-42aa-85f8-1be4c4bae749",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "2999a766-226d-48b0-bce0-2cb3532d45c9",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "3fc89c9c-0fc3-4790-b2db-cd1ed33e6523"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "3fc89c9c-0fc3-4790-b2db-cd1ed33e6523",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Route East",
+                            "text": "This route is its own map. Its people only stand here while you are on it: from the town they are not drawn yet."
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "761f02fb-0409-483b-a8d0-d32b523ecbaf:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "761f02fb-0409-483b-a8d0-d32b523ecbaf:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "761f02fb-0409-483b-a8d0-d32b523ecbaf:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "761f02fb-0409-483b-a8d0-d32b523ecbaf:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "761f02fb-0409-483b-a8d0-d32b523ecbaf:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9c6fe6c5-7b18-411d-93ed-c6452d1dcbdb",
+            "type": "entity",
+            "name": "Walker",
+            "x": 128,
+            "y": 320,
+            "components": {
+              "Transform": {
+                "x": 128,
+                "y": 320,
+                "depth": 20
+              },
+              "Movement": {
+                "controller": "wander",
+                "speed": 70,
+                "canRun": true,
+                "wanderRadius": 3,
+                "wanderInterval": 2500,
+                "pathMode": "loop",
+                "pathWait": 1000,
+                "platformAuto": true,
+                "opensTiles": true,
+                "followTarget": "",
+                "followDistance": 1,
+                "duringEvents": false,
+                "path": []
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "89cc883b-3a58-4bd4-8730-f9775f9c97ba",
+                    "name": "Talk",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "2983112f-68f2-4545-b159-614f852b1bda",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": true,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "5eeff019-28a6-401d-9ddc-b9503c4d8eae"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "5eeff019-28a6-401d-9ddc-b9503c4d8eae",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Walker",
+                            "text": "I never leave this route. Walk back to the town and you will see me pop out of sight."
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "9c6fe6c5-7b18-411d-93ed-c6452d1dcbdb:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "characters/npc-blue",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "9c6fe6c5-7b18-411d-93ed-c6452d1dcbdb:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "9c6fe6c5-7b18-411d-93ed-c6452d1dcbdb:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "9c6fe6c5-7b18-411d-93ed-c6452d1dcbdb:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "9c6fe6c5-7b18-411d-93ed-c6452d1dcbdb:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "088592ca-4acc-480c-b862-79c45c85782c",
+        "type": "collision",
+        "name": "collision",
+        "data": {
+          "0,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "1,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "2,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "3,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "4,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "5,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "6,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "7,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "8,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "9,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "10,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "11,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "12,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "13,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "14,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,6": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,7": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,8": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,10": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,10": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,11": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,11": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "10,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "11,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "12,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "13,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "10,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "11,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "12,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "13,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "10,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "11,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "12,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "13,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "10,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "11,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "12,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "13,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "10,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "11,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "12,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "13,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,17": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,17": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,18": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,18": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,20": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,20": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,21": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,21": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,22": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,22": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "0,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "1,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "2,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "3,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "4,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "5,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "6,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "7,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "8,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "9,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "10,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "11,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "12,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "13,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "14,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          },
+          "15,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "21b73f14-3ae0-4725-9fe6-92f65c9c4196"
+          }
+        },
+        "children": [
+          {
+            "id": "21b73f14-3ae0-4725-9fe6-92f65c9c4196",
+            "type": "collisionTiles",
+            "name": "Tiles"
+          }
+        ],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "level": {
+    "width": 16,
+    "height": 24,
+    "group": {
+      "id": "demo-routes",
+      "x": 20,
+      "y": 4
+    }
+  },
+  "icon": "map"
+}
