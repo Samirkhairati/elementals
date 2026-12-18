@@ -45,6 +45,14 @@ describe('AutotileEditor', () => {
     expect(set.tiles).toEqual([{ x: 0, y: 0, center: set.terrains[0].id, bits: {} }, { x: 1, y: 0, bits: { nw: set.terrains[0].id } }])
   })
 
+  it('has a labelling guide behind the canvas info icon and no Label from pixels', () => {
+    render(<AutotileEditor tileset={tileset()} width={64} height={64} onSave={vi.fn(() => Promise.resolve({ ok: true }))} />)
+    fireEvent.click(screen.getByRole('button', { name: 'New autotile set' }))
+    fireEvent.click(screen.getByRole('button', { name: 'How to label tiles' }))
+    expect(screen.getByTestId('label-guide').textContent).toMatch(/empty means "not this terrain"/)
+    expect(screen.queryByText(/Label from pixels/)).toBeNull()
+  })
+
   it('Shift labels a whole tile, right-click clears a part, Shift+right-click takes the tile out; undo and redo', () => {
     const onSave = vi.fn(() => Promise.resolve({ ok: true }))
     render(<AutotileEditor tileset={tileset([grassSet])} width={64} height={32} onSave={onSave} />)

@@ -72,7 +72,8 @@ export function Field({ label, hint, info, stack, htmlFor, className, override, 
  * A small "i" that opens an explanation on click (closes on outside click, Escape or scroll). Keeps long help
  * text out of the layout: put it next to the label or title it explains.
  */
-export function InfoTip({ children, label = 'More info', className }: { children: React.ReactNode; label?: string; className?: string }) {
+/** `width`: the bubble's width in pixels (a longer guide may take more than the usual 260). */
+export function InfoTip({ children, label = 'More info', className, width = 260 }: { children: React.ReactNode; label?: string; className?: string; width?: number }) {
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -81,10 +82,9 @@ export function InfoTip({ children, label = 'More info', className }: { children
   useLayoutEffect(() => {
     if (!open || !button.current) return
     const r = button.current.getBoundingClientRect()
-    const width = 260
     const left = Math.max(8, Math.min(window.innerWidth - width - 8, r.left + r.width / 2 - width / 2))
     setPos({ left, top: r.bottom + 6 })
-  }, [open])
+  }, [open, width])
 
   useDismiss(open, [bubble, button], () => setOpen(false), { onResize: true, onScroll: 'any' })
 

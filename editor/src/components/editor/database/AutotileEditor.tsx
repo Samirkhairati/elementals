@@ -1,9 +1,9 @@
 // Database › Tilesets › a tileset › Autotiles (docs/autotiles.md "Using it"): the tileset's autotile sets, their terrains, and
 // the labels of each tile, painted on the picture. Saves as you work (a moment after the last change); Undo / Redo cover the
-// session. Label from pixels sorts the parts of the selected tiles into two colours and labels them in one go.
+// session. Tiles are labelled by hand, part by part, like Tiled's terrain sets (the canvas's info icon is the guide).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, BoxSelect, Paintbrush, PaintBucket, Plus, Redo2, Trash2, Undo2, Wand2, X } from 'lucide-react'
+import { ArrowUp, BoxSelect, Paintbrush, PaintBucket, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react'
 import type { TilesetData } from '@/types/editor'
 import { trackWindowDrag } from '@/lib/windowDrag'
 import { cn } from '@/lib/utils'
@@ -28,13 +28,12 @@ import {
   type Cell,
 } from '../../../../../shared/autotile'
 import { TILE_SIZE } from '../../../../../shared/engine/constants'
-import { applyPixelLabels, isClear, labelFromPixels, partAt, partRect, rgbaHex, type PixelImage, type PixelLabels } from '@/lib/autotileLabel'
+import { partAt, partRect } from '@/lib/autotileLabel'
 import { Badge, EdButton, Field, IconButton, InfoTip, NumberField, Segmented, SectionTitle, TextField } from '../ui/controls'
 import { ColorField, Select } from '../ui/fields'
 import { Tree, TreeLeafRow, TreeRowButton } from '../ui/tree'
 import { TileSwatch } from '../ui/TileSwatch'
 import { ZoomPane } from '../ui/ZoomPane'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 const T = TILE_SIZE
 const SAVE_DELAY = 350
@@ -50,27 +49,23 @@ const cellsIn = (r: TileRect): Cell[] => {
 
 const MODE_INFO =
   'Corners and sides: each tile has its own terrain in the middle and looks at all 8 neighbours (the 47-tile set; ground drawn over another layer, cliffs). Sides: the middle and the 4 sides (16 tiles; one-tile-wide paths, rivers, fences). Corners: the 4 corners only (16 tiles for two terrains; blends such as grass↔path drawn across the tile). The first terrain of a Corners set is its background.'
-const CANVAS_INFO =
-  'Label: pick a terrain on the left, then click or drag over the parts of the tiles (the corners, the sides and, except in Corners sets, the middle); Shift+click labels the whole tile. Right-click clears a part (Shift+right-click takes the tile out of the set). Select: drag over tiles, then label them from their pixels, set their weight (how often a tile is picked among equal ones) or take them out. Saved as you go.'
-
-/** The pixels of a picture (for Label from pixels), read once per picture. */
-function loadPixels(url: string): Promise<PixelImage> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = img.naturalWidth
-      canvas.height = img.naturalHeight
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return reject(new Error('No 2D canvas'))
-      ctx.drawImage(img, 0, 0)
-      const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
-      resolve({ width: data.width, height: data.height, data: data.data })
-    }
-    img.onerror = () => reject(new Error('The picture could not be read'))
-    img.src = url
-  })
-}
+/** The labelling guide behind the canvas's info icon. */
+const LABEL_GUIDE = (
+  <div className="flex flex-col gap-1.5" data-testid="label-guide">
+    <b>Labelling tiles</b>
+    <span>A label says which terrain one part of a tile shows. The brush on the map picks the tile whose labels match what the neighbours need, so label what you see.</span>
+    <ol className="ml-4 list-decimal space-y-1">
+      <li>Pick a terrain on the left (add one with + first) and keep the <b>Label</b> tool.</li>
+      <li>Move over a tile: the yellow box is the part you would label. Corners sets have 4 corners; Sides sets the 4 sides and the middle; Corners and sides all 9.</li>
+      <li>Click every part of the tile that shows the terrain. Drag to label many parts in one go; <b>Shift</b>+click labels the whole tile.</li>
+      <li>Leave the other parts empty: empty means "not this terrain". In a Corners set label every corner instead, with the background terrain where the other one is not.</li>
+      <li>Do the same for every tile of the set. A pond's top edge, say: the middle, left, right and the bottom row are Water, the top row stays empty.</li>
+    </ol>
+    <span><b>Right-click</b> clears a part; <b>Shift</b>+right-click takes the tile out of the set.</span>
+    <span><b>Select</b>: drag over tiles to <b>Fill</b> them with the terrain (solid tiles and their variants), set their <b>Weight</b> (how often one of equal tiles is picked) or take them out.</span>
+    <span>Undo / Redo cover your changes; everything saves as you go.</span>
+  </div>
+)
 
 interface Props {
   tileset: TilesetData
@@ -93,7 +88,6 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
   const [selection, setSelection] = useState<TileRect | null>(null)
   const [hover, setHover] = useState<{ x: number; y: number; part: AutotilePart | null } | null>(null)
   const [error, setError] = useState('')
-  const [pixels, setPixels] = useState<PixelLabels | null>(null)
 
   // ── changes, history and saving ──
   /** A step of history before a change (a drag is one step: `begin` once, then `live` changes). */
@@ -222,15 +216,6 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
   const selectedInSet = set ? selected.filter((c) => tileAt(set, c.x, c.y)) : []
   const weights = [...new Set(selectedInSet.map((c) => tileAt(set!, c.x, c.y)?.weight ?? 1))]
 
-  const startPixels = async () => {
-    if (!set || selected.length === 0) return
-    try {
-      setPixels(labelFromPixels(await loadPixels(tileset.dataUrl), selected, set.mode, T))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    }
-  }
-
   const parts = set ? partsOfMode(set.mode) : []
   return (
     <div className="flex min-h-[420px] flex-1 gap-4" data-testid="autotile-editor">
@@ -343,12 +328,12 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
                   onChange={(t) => { setTool(t); setSelection(null) }}
                   options={[
                     { value: 'label', icon: <Paintbrush className="h-3.5 w-3.5" />, label: 'Label', title: 'Label the parts of tiles with the picked terrain' },
-                    { value: 'select', icon: <BoxSelect className="h-3.5 w-3.5" />, label: 'Select', title: 'Select tiles: label them from their pixels, set their weight, take them out' },
+                    { value: 'select', icon: <BoxSelect className="h-3.5 w-3.5" />, label: 'Select', title: 'Select tiles: fill them with the terrain, set their weight, take them out' },
                   ]}
                 />
                 <IconButton title="Undo" aria-label="Undo" disabled={history.current.past.length === 0} onClick={undo}><Undo2 /></IconButton>
                 <IconButton title="Redo" aria-label="Redo" disabled={history.current.future.length === 0} onClick={redo}><Redo2 /></IconButton>
-                <InfoTip>{CANVAS_INFO}</InfoTip>
+                <InfoTip label="How to label tiles" width={340}>{LABEL_GUIDE}</InfoTip>
                 {tool === 'label' && terrain && (
                   <span className="ed-hint flex items-center gap-1" data-testid="label-terrain">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: terrain.color }} />
@@ -422,9 +407,6 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
             <span className="ed-hint">
               {selected.length} tile{selected.length === 1 ? '' : 's'} selected, {selectedInSet.length} in the set
             </span>
-            <EdButton size="sm" onClick={() => void startPixels()} disabled={set.terrains.length === 0} title={set.terrains.length ? 'Read the colours of the parts of these tiles and label them' : 'Add a terrain first'}>
-              <Wand2 /> Label from pixels…
-            </EdButton>
             <EdButton size="sm" disabled={!terrain} onClick={() => change(onSet(set.id, (s) => selected.reduce((acc, c) => partsOfMode(s.mode).reduce((a, p) => labelTile(a, c.x, c.y, p, terrain?.id ?? null), acc), s)))} title={terrain ? `Label every part of these tiles ${terrain.name} (full tiles and their variants)` : 'Pick a terrain first'}>
               <PaintBucket /> Fill with {terrain?.name ?? 'terrain'}
             </EdButton>
@@ -443,59 +425,6 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
         )}
       </div>
 
-      {pixels && set && (
-        <PixelLabelDialog
-          labels={pixels}
-          set={set}
-          picked={terrain?.id ?? null}
-          onApply={(terrains) => {
-            change(onSet(set.id, (s) => applyPixelLabels(s, pixels, terrains)))
-            setPixels(null)
-          }}
-          onClose={() => setPixels(null)}
-        />
-      )}
     </div>
-  )
-}
-
-const NOTHING = '__nothing__'
-
-/** Which terrain each of the two colours found is (or nothing), then label the tiles. */
-function PixelLabelDialog({ labels, set, picked, onApply, onClose }: { labels: PixelLabels; set: AutotileSet; picked: string | null; onApply: (terrains: [string | null, string | null]) => void; onClose: () => void }) {
-  const first = picked ?? set.terrains[0]?.id ?? NOTHING
-  const other = isClear(labels.colours[1]) ? NOTHING : set.terrains.find((t) => t.id !== first)?.id ?? NOTHING
-  const [choice, setChoice] = useState<[string, string]>([first, other])
-  const counts = [0, 1].map((k) => labels.parts.filter((p) => p.colour === k).length)
-  const options = [...set.terrains.map((t) => ({ value: t.id, label: t.name })), { value: NOTHING, label: 'Nothing' }]
-  const tiles = new Set(labels.parts.map((p) => `${p.x},${p.y}`)).size
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-sm" aria-describedby="pixel-labels-desc">
-        <DialogHeader className="text-left">
-          <DialogTitle>Label from pixels</DialogTitle>
-          <DialogDescription id="pixel-labels-desc" className="ed-hint">
-            The parts of the {tiles} tile{tiles === 1 ? '' : 's'} fall into two colours. Say which terrain each colour is; their labels are replaced.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-2">
-          {[0, 1].map((k) => (
-            <div key={k} className="flex items-center gap-2" data-testid={`pixel-colour-${k}`}>
-              <span className="ed-checker h-7 w-7 shrink-0 rounded border border-border">
-                <span className="block h-full w-full rounded" style={{ background: rgbaHex(labels.colours[k]), opacity: labels.colours[k][3] / 255 }} />
-              </span>
-              <span className="ed-hint w-16 shrink-0">{counts[k]} part{counts[k] === 1 ? '' : 's'}</span>
-              <Select aria-label={`Colour ${k + 1} is`} className="flex-1" value={choice[k]} options={options} onChange={(v) => setChoice((c) => (k === 0 ? [v, c[1]] : [c[0], v]))} />
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-end gap-2">
-          <EdButton onClick={onClose}>Cancel</EdButton>
-          <EdButton variant="primary" data-dialog-confirm onClick={() => onApply([choice[0] === NOTHING ? null : choice[0], choice[1] === NOTHING ? null : choice[1]])}>
-            Label {tiles} tile{tiles === 1 ? '' : 's'}
-          </EdButton>
-        </div>
-      </DialogContent>
-    </Dialog>
   )
 }

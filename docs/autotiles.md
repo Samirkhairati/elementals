@@ -19,8 +19,9 @@ can also be the map's Terrain node, whose kinds then name those tiles.
 | LDtk | IntGrid values + rule-based auto layers | write rules | paint values |
 
 We follow **Godot / Tiled**: labels on the tiles, three match modes, Connect and Path painting, plus weighted random variants.
-Labelling is made fast by **Label from pixels**, which reads the corners and sides of each tile and sorts them into two colours.
-It works with any sheet layout, so authors don't need a fixed template.
+Labelling is by hand, part by part, as in Tiled: it works with any sheet layout, so authors don't need a fixed template.
+(A Label from pixels that guessed the labels from the colours was tried and dropped: averaging a third of the tile per part missed
+the small notch of an inner corner, so 31 of the 47 tiles of the demo's Tall grass set came out wrong.)
 
 ## The data: autotile sets in the tileset's metadata
 
@@ -103,11 +104,10 @@ when it held a tile of this set. A tile of no set is painted over only by a rim,
 2. **Label** tool: pick a terrain, then click or drag over the parts of tiles in the picture (its corners, its sides and,
    for Corners and sides / Sides, its centre) to give them that terrain. **Shift** labels the whole tile, **right-click**
    clears a part, **Shift+right-click** takes the tile out of the set. The overlay shows every label in its terrain's colour
-   (a dashed outline marks the tiles in the set). Undo / Redo cover every change; the set saves itself.
+   (a dashed outline marks the tiles in the set). Parts left empty mean "not this terrain" (a Corners set labels every
+   corner, the background where the other terrain is not). The info icon in the canvas toolbar is a short guide to all this.
+   Undo / Redo cover every change; the set saves itself.
 3. **Select** tool: drag a rectangle of tiles, then
-   * **Label from pixels…**: reads the colour of every part and sorts them into two colours (the one most centres have
-     first); say which terrain each colour is, or *nothing* (a see-through colour is offered as nothing). Fix odd tiles by
-     hand afterwards.
    * **Fill with** *the terrain*: every part of those tiles is that terrain (full tiles and their variants).
    * **Weight**: how often a tile is picked among the tiles that fit equally well (1 = as often as the others, 0 = only
      when nothing else fits; drawn as ×0.5 on the tile).
@@ -132,7 +132,7 @@ a layer of their own are best for this.
 
 **Code.** The model, the editing operations and the solver are `shared/autotile.ts` (pure). The editor: storage
 `setTilesetAutotiles` (`editor/electron/ipc/tilesetStore.ts`, IPC `save-tileset-autotiles`), the set-up tab
-`database/AutotileEditor.tsx` (+ `lib/autotileLabel.ts`: parts and Label from pixels), the picked terrain
+`database/AutotileEditor.tsx` (+ `lib/autotileLabel.ts`: where each part of a tile is), the picked terrain
 (`autotileBrush` / `autotileJoin` / `scatterDensity` in `useLayerManager`, `lib/autotiles.ts`), the chips
 (`panels/TerrainPicker.tsx`), and the painting (`autotilePaint` / `terrainKeyOf` / `scatterPaint` in `lib/paintOps.ts`,
 called by `usePaintTools`). The game needs nothing: painted terrain is ordinary tiles.
