@@ -12,6 +12,9 @@ export interface AutotileBrush {
   terrain: string
 }
 
+/** What the paint tools paint on a TileMap: tiles picked in the tileset, or a terrain of an autotile set. */
+export type PaintSource = 'tiles' | 'terrains'
+
 /** How a picked terrain's brush joins: Connect joins everything it touches, Path only along the stroke. */
 export type AutotileJoin = 'connect' | 'path'
 

@@ -4,8 +4,6 @@ import { trackWindowDrag } from '@/lib/windowDrag'
 import { getBoundingBox } from '../canvas/canvasUtils'
 import { TilesetData, TileSelection, CopiedTile, Pos } from '@/types/editor'
 import { TILE_SIZE } from '../../../../../shared/engine/constants'
-import type { AutotileBrush } from '@/lib/autotiles'
-import { TerrainPicker } from './TerrainPicker'
 
 interface TilesetPreviewProps {
   activeTileset: TilesetData | null
@@ -21,9 +19,6 @@ interface TilesetPreviewProps {
   setHoverTile: (v: Pos | null) => void
   isDisabled?: boolean
   activeLayerType?: string | null
-  /** The picked autotile terrain (the paint tools paint it instead of the selection), and how to pick one. */
-  autotileBrush?: AutotileBrush | null
-  setAutotileBrush?: (brush: AutotileBrush | null) => void
 }
 
 
@@ -41,8 +36,6 @@ export function TilesetPreview({
   setHoverTile,
   isDisabled,
   activeLayerType,
-  autotileBrush = null,
-  setAutotileBrush,
 }: TilesetPreviewProps) {
   const { zoom, isPanning, transform, onWheel, onMouseDown } = usePanZoom()
 
@@ -171,7 +164,6 @@ export function TilesetPreview({
 
   return (
     <div className="flex h-full w-full flex-col">
-      {setAutotileBrush && <TerrainPicker tileset={activeTileset} brush={autotileBrush} onPick={setAutotileBrush} />}
       <div
         className={`w-full min-h-0 flex-1 overflow-hidden flex items-center justify-center p-3 ${isPanning ? 'cursor-grabbing' : ''}`}
         onWheel={onWheel}
@@ -233,8 +225,7 @@ export function TilesetPreview({
                     />
                   )
                 }
-                // A picked terrain paints instead of the selection: the selection is not shown meanwhile.
-                if (tileSelection && !autotileBrush) {
+                if (tileSelection) {
                   return tileSelection.tiles.map((t, i) => {
                     if (!t || t.tilesetId !== activeTileset.fileName) return null
                     return (

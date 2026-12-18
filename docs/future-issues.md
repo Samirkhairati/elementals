@@ -145,8 +145,6 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **No terrain priorities**: where three terrains meet at one corner (path, water and grass) the solver takes the best-scoring tile;
   Godot-style priorities would pick which ground wins. The demo keeps path and water apart for this reason.
 - **No preview under the cursor**: the brush shows the cell outline, not the tile it will pick.
-- **No missing-tiles view**: Tiled shows every combination a set needs and marks the ones no tile has; here a missing tile only shows
-  as a seam when painting.
 - **The solver scans the set's tiles for every cell** (`paintAutotile`): fine for a few hundred tiles; index the tiles by their bits if
   a set grows into thousands or a bucket fills a huge map.
 

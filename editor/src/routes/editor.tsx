@@ -387,7 +387,8 @@ export function EditorPage() {
   const paintTools = usePaintTools({
     activeMap: mapManager.activeMap,
     activeLayerId: layerManager.activeLayerId,
-    tileSelection: layerManager.tileSelection,
+    // Painting terrains with none picked paints nothing (never the tile selection).
+    tileSelection: layerManager.paintSource === 'terrains' ? null : layerManager.tileSelection,
     pinSelection: layerManager.pinSelection,
     activeTool: layerManager.activeTool,
     paintMode: layerManager.paintMode,
@@ -771,6 +772,9 @@ export function EditorPage() {
     setTileSelection: layerManager.setTileSelection,
     autotileBrush: layerManager.autotileBrush,
     setAutotileBrush: layerManager.setAutotileBrush,
+    pickedTerrain: layerManager.pickedTerrain,
+    paintSource: layerManager.paintSource,
+    setPaintSource: layerManager.setPaintSource,
     autotileJoin: layerManager.autotileJoin,
     setAutotileJoin: layerManager.setAutotileJoin,
     autotileSet,

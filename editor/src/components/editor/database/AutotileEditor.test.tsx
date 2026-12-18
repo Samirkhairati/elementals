@@ -98,4 +98,29 @@ describe('AutotileEditor', () => {
     })
     expect(screen.getByRole('alert').textContent).toBe('Disk full')
   })
+
+  it('shows the parts of the tile under the pointer as shapes, the one to label ringed', () => {
+    render(<AutotileEditor tileset={tileset([grassSet])} width={64} height={32} onSave={vi.fn(() => Promise.resolve({ ok: true }))} />)
+    fireEvent.mouseMove(screen.getByTestId('autotile-canvas'), { clientX: 16, clientY: 16 })
+    const parts = screen.getByTestId('hover-parts').querySelectorAll('path[data-part]')
+    expect(parts).toHaveLength(9)
+    expect(screen.getByTestId('hover-parts').querySelector('path[data-part="center"]')?.getAttribute('stroke')).toBe('#facc15')
+  })
+
+  it('lists the patterns, the missing ones in red, and labels a clicked tile as the picked pattern', () => {
+    const onSave = vi.fn(() => Promise.resolve({ ok: true }))
+    const trail: AutotileSet = { id: 't', name: 'Trail', mode: 'sides', terrains: [{ id: 'trail', name: 'Trail', color: '#c8a165' }], tiles: [{ x: 0, y: 0, center: 'trail', bits: {} }] }
+    render(<AutotileEditor tileset={tileset([trail])} width={64} height={32} onSave={onSave} />)
+    expect(screen.getByTestId('patterns-summary').textContent).toBe('15 of 16 missing')
+    fireEvent.click(screen.getByRole('radio', { name: 'Missing' }))
+    const missing = screen.getAllByRole('button', { name: 'Missing pattern' })
+    expect(missing).toHaveLength(15)
+    fireEvent.click(missing[0]) // joins north only
+    expect(screen.getByTestId('stamp-chip')).toBeTruthy()
+    press(40, 16) // tile (1, 0)
+    expect(saved(onSave)[0].tiles[1]).toEqual({ x: 1, y: 0, center: 'trail', bits: { n: 'trail' } })
+    expect(screen.getByTestId('patterns-summary').textContent).toBe('14 of 16 missing')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('stamp-chip')).toBeNull()
+  })
 })

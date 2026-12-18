@@ -175,10 +175,24 @@ describe('EditorTopToolbar', () => {
   })
 })
 
-describe('EditorTopToolbar with a terrain picked', () => {
+describe('EditorTopToolbar painting terrains', () => {
   const set = (mode: 'sides' | 'corners') => ({ id: 's', name: 'S', mode, terrains: [{ id: 'road', name: 'Road', color: '#fff' }], tiles: [] })
   const terrain = (over: Record<string, any> = {}) =>
-    base({ toolContext: 'tiles', autotileSet: set('sides'), autotileBrush: { tilesetId: 'ts', setId: 's', terrain: 'road' }, autotileJoin: 'connect', setAutotileJoin: vi.fn(), ...over })
+    base({ toolContext: 'tiles', paintSource: 'terrains', setPaintSource: vi.fn(), autotileSet: set('sides'), autotileBrush: { tilesetId: 'ts', setId: 's', terrain: 'road' }, autotileJoin: 'connect', setAutotileJoin: vi.fn(), ...over })
+
+  it('switches a TileMap between painting tiles and terrains', () => {
+    const setPaintSource = vi.fn()
+    const { unmount } = renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'tiles', paintSource: 'tiles', setPaintSource }) as any)
+    expect(screen.getByRole('radio', { name: /Tiles/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('button', { name: /Random Mode/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: /Terrains/ }))
+    expect(setPaintSource).toHaveBeenCalledWith('terrains')
+    unmount()
+    // painting terrains with none picked yet says so
+    renderWithEditor(<EditorTopToolbar />, terrain({ autotileSet: null, autotileBrush: null }) as any)
+    expect(screen.getByTestId('terrain-name').textContent).toBe('Pick a terrain')
+    expect(screen.queryByRole('button', { name: /Random Mode/ })).toBeNull()
+  })
 
   it('shows the terrain and Connect / Path in place of the paint modes', () => {
     const setAutotileJoin = vi.fn()

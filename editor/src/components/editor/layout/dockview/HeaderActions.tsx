@@ -1,16 +1,51 @@
 import React from 'react';
-import { Database } from 'lucide-react';
+import { Database, PanelTopOpen, Settings2 } from 'lucide-react';
+import { paintSidebar, usePaintProperties } from '@/lib/paintSidebar';
+import { cn } from '@/lib/utils';
+import { InfoTip } from '../../ui/controls';
+
+// Icon buttons: the right column is narrow and the tab's title must stay readable.
+const LINK = 'flex items-center text-sidebar-foreground hover:bg-sidebar-accent p-1.5 rounded-md transition-colors';
+
+/** Shows or hides the Properties panel above the paint panels (lib/paintSidebar.ts). */
+export function PaintPropertiesToggle() {
+  const shown = usePaintProperties();
+  return (
+    <button
+      type="button"
+      className={cn(LINK, shown && 'bg-sidebar-accent text-foreground')}
+      aria-pressed={shown}
+      title={shown ? 'Hide the Properties panel while painting' : 'Show the Properties panel (the TileMap\'s position, opacity...) above these panels'}
+      aria-label="Properties while painting"
+      onClick={() => paintSidebar.setPropertiesShown(!shown)}
+    >
+      <PanelTopOpen className="w-3.5 h-3.5" />
+    </button>
+  );
+}
 
 /** Tileset panel header: tilesets are imported, renamed and organised in the Database; here you only pick them. */
 export function TilesetsActions() {
   return (
-    <div className="flex items-center px-2">
-      <a
-        href="#/database?table=tilesets"
-        className="flex items-center gap-1 text-xs font-medium text-sidebar-foreground hover:bg-sidebar-accent px-2 py-1.5 rounded-md transition-colors"
-        title="Import, rename and organise tilesets in the Database"
-      >
-        <Database className="w-3.5 h-3.5" /> Manage
+    <div className="flex items-center gap-0.5 px-1">
+      <PaintPropertiesToggle />
+      <a href="#/database?table=tilesets" className={LINK} title="Import, rename and organise tilesets in the Database" aria-label="Manage tilesets">
+        <Database className="w-3.5 h-3.5" />
+      </a>
+    </div>
+  );
+}
+
+/** Terrains panel header: terrains are set up in the Database (a tileset's Autotiles tab). */
+export function TerrainsActions() {
+  return (
+    <div className="flex items-center gap-0.5 px-1">
+      <InfoTip label="About painting terrains">
+        Pick a terrain and the brush, rectangle and bucket paint it: the editor chooses every tile from its neighbours, so edges and corners come out right. The eraser mends the edges around what it clears. Connect or Path (top toolbar) says how a stroke joins what is there. Switch back to Tiles in the top toolbar to paint tiles of a tileset. Terrains are set up per tileset in Database › Tilesets › Autotiles.
+      </InfoTip>
+      <PaintPropertiesToggle />
+      <a href="#/database?table=tilesets" className={LINK} title="Set up terrains: Database › Tilesets › a tileset › Autotiles" aria-label="Set up terrains">
+        <Settings2 className="w-3.5 h-3.5" />
       </a>
     </div>
   );
@@ -19,5 +54,6 @@ export function TilesetsActions() {
 export const DefaultHeaderActions = (props: { group?: { activePanel?: { id?: string } }; panel?: { id?: string } }) => {
   const panelId = props.group?.activePanel?.id || props.panel?.id;
   if (panelId === 'tilesets') return <TilesetsActions />;
+  if (panelId === 'terrains') return <TerrainsActions />;
   return null;
 };

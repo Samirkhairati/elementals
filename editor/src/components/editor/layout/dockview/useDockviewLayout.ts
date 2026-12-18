@@ -48,16 +48,39 @@ interface UseDockviewLayoutOptions {
   collisionFocus?: boolean;
   /** A painted layer (a TileMap...) is selected: the tileset panels. Nothing of these = the properties panel alone. */
   tileFocus?: boolean;
+  /** ...and it paints terrains (lib/autotiles.ts `PaintSource`): the Terrains panel instead of the tileset panels. */
+  terrainFocus?: boolean;
+  /** The Properties panel stays above the paint panels (lib/paintSidebar.ts). */
+  paintProperties?: boolean;
   /** The event editor panel's title while it is open (lib/eventPanel.ts); null = closed. */
   eventsTitle?: string | null;
   /** The event editor panel was closed from its tab. */
   onEventsClosed?: () => void;
 }
 
-/** What the right sidebar shows under the properties panel (`inspector`, always shown): `inspector` = nothing else. */
-type RightFocus = 'tiles' | 'inspector' | 'images' | 'collision';
-const TILE_PANELS = ['tilesets', 'preview', 'activeSelection'];
-const FOCUS_PANELS = ['images', 'collision'];
+/** What the right sidebar shows: the properties alone, the tileset panels, the Terrains panel, Graphics or Collision. */
+type RightFocus = 'inspector' | 'tiles' | 'terrains' | 'images' | 'collision';
+/**
+ * The panels each focus shows in the right column, top first, with the share of the column each gets the first time; every
+ * other right panel is hidden. One pane per panel, never tabs: what you work with is all in view at once.
+ */
+const RIGHT_VIEWS: Record<RightFocus, readonly (readonly [string, number])[]> = {
+  inspector: [['inspector', 1]],
+  tiles: [['tilesets', 0.35], ['preview', 0.45], ['activeSelection', 0.2]],
+  terrains: [['terrains', 1]],
+  images: [['inspector', 0.38], ['images', 0.62]],
+  collision: [['inspector', 0.38], ['collision', 0.62]],
+};
+/** The panels of the right column (each in its own group). */
+const RIGHT_PANELS = ['inspector', 'images', 'collision', 'tilesets', 'preview', 'activeSelection', 'terrains'];
+
+/** What a focus shows, with the Properties panel on top of the paint panels when it is kept there. */
+export function rightView(focus: RightFocus, paintProperties: boolean): readonly (readonly [string, number])[] {
+  const view = RIGHT_VIEWS[focus];
+  if (!paintProperties || (focus !== 'tiles' && focus !== 'terrains')) return view;
+  return [['inspector', 0.3], ...view.map(([id, share]) => [id, share * 0.7] as const)];
+}
+
 /**
  * Panels of older layouts that no longer exist: the entity list is part of the Scene panel, the left Properties panel and
  * the Look column are the right sidebar's properties panel now.
@@ -70,23 +93,38 @@ let eventsHeight: number | null = null;
 /** Panels whose title changed: a saved layout keeps the old one. */
 const RENAMED_PANELS: Record<string, string> = { maps: 'SCENES', layers: 'SCENE', inspector: 'PROPERTIES', images: 'GRAPHICS' };
 
+/**
+ * Gives every right panel a group of its own (a layout saved with them stacked as tabs, or one you dragged together), so
+ * showing and hiding them by group never hides a neighbour: a panel sharing its group with another right panel moves to a
+ * new group just below.
+ */
+function separateRightPanels(api: DockviewApi): void {
+  for (let pass = 0; pass < RIGHT_PANELS.length; pass++) {
+    const crowded = RIGHT_PANELS.map((id) => api.getPanel(id)).find(
+      (panel) => !!panel && (panel.group.panels?.filter((p) => RIGHT_PANELS.includes(p.id)).length ?? 1) > 1 && panel.group.panels[0]?.id !== panel.id
+    );
+    if (!crowded || typeof crowded.api.moveTo !== 'function') return;
+    crowded.api.moveTo({ group: crowded.group, position: 'bottom', skipSetActive: true });
+  }
+}
+
 export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
-  const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false, tileFocus = false, eventsTitle = null, onEventsClosed } = options;
+  const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false, tileFocus = false, terrainFocus = false, paintProperties = false, eventsTitle = null, onEventsClosed } = options;
   const shownRef = useViewActiveRef();
 
-  const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : tileFocus ? 'tiles' : 'inspector';
-  const optionsRef = useRef({ maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, onEventsClosed });
+  const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : tileFocus ? (terrainFocus ? 'terrains' : 'tiles') : 'inspector';
+  const optionsRef = useRef({ maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed });
   useEffect(() => {
-    optionsRef.current = { maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, onEventsClosed };
-  }, [maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, onEventsClosed]);
+    optionsRef.current = { maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed };
+  }, [maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed]);
 
   const apiRef = useRef<DockviewApi | null>(null);
-  // What the right column showed last, and the heights of the tileset panels before they were hidden, so coming back
-  // to them restores the sizes you left instead of a fixed split.
-  const lastFocus = useRef<RightFocus | null>(null);
-  const tileHeights = useRef<Record<string, number> | null>(null);
+  // What the right column showed last, and the heights its panels had in each view, so coming back to a view restores the
+  // sizes you left instead of a fixed split.
+  const lastView = useRef<string | null>(null);
+  const viewHeights = useRef<Record<string, Record<string, number>>>({});
   const [openPanels, setOpenPanels] = useState<string[]>([
-    'maps', 'layers', 'inspector', 'tilesets', 'preview', 'activeSelection'
+    'maps', 'layers', 'inspector', 'tilesets', 'preview', 'activeSelection', 'terrains'
   ]);
 
   const updateOpenPanels = useCallback(() => {
@@ -98,47 +136,32 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     );
   }, []);
 
-  // The right sidebar shows either the tileset panels, the entity inspector or the images panel: the others are hidden.
-  // Sizes only change on a real switch (never when another panel opens), so the column does not jump around.
-  const applyRightFocus = useCallback((api: DockviewApi, focus: RightFocus, freshLayout = false) => {
+  // The right sidebar shows the panels of one view (RIGHT_VIEWS) and hides the others. Sizes only change on a real switch
+  // (never when another panel opens), so the column does not jump around.
+  const applyRightFocus = useCallback((api: DockviewApi, focus: RightFocus, paintProperties: boolean, freshLayout = false) => {
     if (!api.getPanel('inspector')) return;
-    const prev = freshLayout ? null : lastFocus.current;
-    if (prev === 'tiles' && focus !== 'tiles') {
+    separateRightPanels(api);
+    const view = rightView(focus, paintProperties);
+    const key = `${focus}${view.length > RIGHT_VIEWS[focus].length ? '+props' : ''}`;
+    const prev = freshLayout ? null : lastView.current;
+    if (prev && prev !== key) {
       const heights: Record<string, number> = {};
-      for (const id of TILE_PANELS) {
+      for (const id of RIGHT_PANELS) {
         const h = api.getPanel(id)?.group.api.height;
-        if (typeof h === 'number' && h > 0) heights[id] = h;
+        if (typeof h === 'number' && h > 0 && api.getPanel(id)?.group.api.isVisible !== false) heights[id] = h;
       }
-      if (Object.keys(heights).length > 0) tileHeights.current = heights;
+      if (Object.keys(heights).length > 0) viewHeights.current[prev] = heights;
     }
-    const focusGroups = FOCUS_PANELS.map((id) => api.getPanel(id)?.group);
-    for (const id of TILE_PANELS) {
-      const panel = api.getPanel(id);
-      if (panel && !focusGroups.includes(panel.group)) panel.group.api.setVisible(focus === 'tiles');
-    }
-    for (const id of FOCUS_PANELS) api.getPanel(id)?.group.api.setVisible(id === focus);
-    // The properties panel is always shown; alone, it fills the column, else it takes the upper part.
-    const inspector = api.getPanel('inspector');
-    if (inspector) {
-      inspector.group.api.setVisible(true);
-      const total = api.height;
-      if (focus !== 'inspector' && total > 0 && prev !== focus) {
-        const fit = () => inspector.api.setSize({ height: Math.round(total * 0.38) });
-        fit();
-        if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(fit);
-      }
-    }
-    lastFocus.current = focus;
-    if (focus !== 'tiles' || prev === 'tiles') return;
-    // Showing the groups again leaves them squeezed: give back the heights they had, or split 40 / 40 / 20 the first time.
-    const saved = freshLayout ? null : tileHeights.current;
+    const shown = new Set(view.map(([id]) => id));
+    for (const id of RIGHT_PANELS) api.getPanel(id)?.group.api.setVisible(shown.has(id));
+    lastView.current = key;
+    if (prev === key || view.length < 2) return;
+    // Showing groups again leaves them squeezed: give back the heights they had, or the view's split the first time.
+    const saved = freshLayout ? null : viewHeights.current[key];
     const resize = () => {
       const total = api.height;
       if (!(total > 0)) return;
-      const heightOf = (id: string, share: number) => saved?.[id] ?? Math.round(total * share);
-      api.getPanel('tilesets')?.api.setSize({ height: heightOf('tilesets', 0.4) });
-      api.getPanel('preview')?.api.setSize({ height: heightOf('preview', 0.4) });
-      api.getPanel('activeSelection')?.api.setSize({ height: heightOf('activeSelection', 0.2) });
+      for (const [id, share] of view) api.getPanel(id)?.api.setSize({ height: saved?.[id] ?? Math.round(total * share) });
     };
     resize();
     if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(resize);
@@ -229,6 +252,14 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       position: { referencePanel: previewPanel, direction: 'below' },
     });
 
+    // Terrains panel: shown instead of the three above while a TileMap paints terrains.
+    const terrainsPanel = api.addPanel({
+      id: 'terrains',
+      component: 'terrains',
+      title: 'TERRAINS',
+      position: { referencePanel: selectionPanel, direction: 'below' },
+    });
+
     // Default sizing: 20% left side panels, 60% center canvas, 20% right side panels
     const totalWidth = api.width > 0 ? api.width : (typeof window !== 'undefined' ? window.innerWidth : 1200);
     const sideWidth = Math.round(totalWidth * 0.2);
@@ -242,10 +273,11 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     tilesetsPanel.api.setSize({ width: sideWidth });
     previewPanel.api.setSize({ width: sideWidth });
     selectionPanel.api.setSize({ width: sideWidth });
+    terrainsPanel.api.setSize({ width: sideWidth });
     centerPanel.api.setSize({ width: centerWidth });
 
     api.layout(api.width, api.height);
-    applyRightFocus(api, optionsRef.current.rightFocus, true);
+    applyRightFocus(api, optionsRef.current.rightFocus, optionsRef.current.paintProperties, true);
   }, [applyRightFocus]);
 
   const applyDefaultSizes = useCallback((api: DockviewApi) => {
@@ -275,6 +307,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     if (tilesets) tilesets.api.setSize({ width: sideWidth });
     if (preview) preview.api.setSize({ width: sideWidth });
     if (selection) selection.api.setSize({ width: sideWidth });
+    api.getPanel('terrains')?.api.setSize({ width: sideWidth });
 
     if (canvasPanels.length > 0) {
       canvasPanels[0].api.setSize({ width: centerWidth });
@@ -442,8 +475,13 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       if (!api.getPanel('collision') && besideRight) {
         api.addPanel({ id: 'collision', component: 'collision', title: 'COLLISION', position: { referencePanel: besideRight, direction: 'below' } });
       }
-      lastFocus.current = null;
-      applyRightFocus(api, optionsRef.current.rightFocus);
+      // ...and one saved before the Terrains panel existed gets it below the tileset panels.
+      const belowTiles = api.getPanel('activeSelection') ?? api.getPanel('preview') ?? api.getPanel('tilesets') ?? api.getPanel('inspector');
+      if (!api.getPanel('terrains') && belowTiles) {
+        api.addPanel({ id: 'terrains', component: 'terrains', title: 'TERRAINS', position: { referencePanel: belowTiles, direction: 'below' } });
+      }
+      lastView.current = null;
+      applyRightFocus(api, optionsRef.current.rightFocus, optionsRef.current.paintProperties);
     } else {
       buildDefaultLayout(api);
       applyDefaultSizes(api);
@@ -568,11 +606,12 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     }
   }, [maps, openPanels]);
 
-  // The right sidebar follows the selection: the tileset panels only for a painted layer, the Graphics panel for a sprite,
-  // the Collision panel for a StaticBody or an Area; anything else (or nothing) shows the properties panel alone. Also re-applied after a layout reset.
+  // The right sidebar follows the selection: the tileset panels (or the Terrains panel) only for a painted layer, the Graphics
+  // panel for a sprite, the Collision panel for a StaticBody or an Area; anything else (or nothing) shows the properties panel
+  // alone. Also re-applied after a layout reset.
   useEffect(() => {
-    if (apiRef.current) applyRightFocus(apiRef.current, rightFocus);
-  }, [rightFocus, openPanels, applyRightFocus]);
+    if (apiRef.current) applyRightFocus(apiRef.current, rightFocus, paintProperties);
+  }, [rightFocus, paintProperties, openPanels, applyRightFocus]);
 
   // The event editor: a panel under the map (the tab in front), opened while an entity's event is being edited.
   useEffect(() => {

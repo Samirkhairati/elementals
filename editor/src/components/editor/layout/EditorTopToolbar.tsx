@@ -39,8 +39,8 @@ import { useEditorSelector, type EditorContextValue } from './EditorContext'
 import { ShortcutsDialog } from '../dialogs/ShortcutsDialog'
 import { GridSettingsPanel } from './GridSettingsPanel'
 import { toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
-import { IconButton, NumberField } from '../ui/controls'
-import { offersPath } from '@/lib/autotiles'
+import { IconButton, NumberField, Segmented } from '../ui/controls'
+import { offersPath, type PaintSource } from '@/lib/autotiles'
 import { LookToolbarMenu } from '../look/LookToolbarMenu'
 
 export type EditorViewMode = 'map' | 'behaviour-graph' | 'lighting' | 'dialogue'
@@ -62,6 +62,8 @@ const selectToolbar = (c: EditorContextValue) => ({
   paintMode: c.paintMode,
   setPaintMode: c.setPaintMode,
   terrainName: c.autotileSet && c.autotileBrush ? c.autotileSet.terrains.find((t) => t.id === c.autotileBrush?.terrain)?.name ?? '' : '',
+  paintSource: c.paintSource,
+  setPaintSource: c.setPaintSource,
   terrainPath: offersPath(c.autotileSet),
   autotileJoin: c.autotileJoin,
   setAutotileJoin: c.setAutotileJoin,
@@ -182,9 +184,11 @@ function MapToolbar() {
       </ToolButton>
     )
   }
-  // A picked autotile terrain replaces the paint modes with how the terrain joins (Path: the brush only).
-  const showTerrain = ctx.toolContext === 'tiles' && !!ctx.terrainName && (usesPaintMode(ctx.activeTool) || ctx.activeTool === 'eraser')
-  const showPaintModes = ctx.toolContext === 'tiles' && usesPaintMode(ctx.activeTool) && !showTerrain
+  // A TileMap paints tiles or terrains (the right sidebar follows); terrains replace the paint modes with how the terrain
+  // joins (Path: the brush only).
+  const terrains = ctx.toolContext === 'tiles' && ctx.paintSource === 'terrains'
+  const showTerrain = terrains && (usesPaintMode(ctx.activeTool) || ctx.activeTool === 'eraser')
+  const showPaintModes = ctx.toolContext === 'tiles' && !terrains && usesPaintMode(ctx.activeTool)
 
   return (
     <div className="flex h-full w-full items-center justify-between gap-3 px-3">
@@ -230,12 +234,26 @@ function MapToolbar() {
           </ToolGroup>
         </div>
 
+        {ctx.toolContext === 'tiles' && <Divider />}
+
+        {ctx.toolContext === 'tiles' && (
+          <Segmented<PaintSource>
+            aria-label="Paint with"
+            value={terrains ? 'terrains' : 'tiles'}
+            onChange={ctx.setPaintSource}
+            options={[
+              { value: 'tiles', icon: <Grid3X3 className="h-3.5 w-3.5" />, label: 'Tiles', title: 'Tiles: paint the tiles picked in the tileset (the tileset panels on the right)' },
+              { value: 'terrains', icon: <Blend className="h-3.5 w-3.5" />, label: 'Terrains', title: 'Terrains: paint a terrain of an autotile set; each tile is chosen from its neighbours (the Terrains panel on the right)' },
+            ]}
+          />
+        )}
+
         {showTerrain && <Divider />}
 
         {showTerrain && (
           <div className="flex items-center gap-1.5">
-            <span className="max-w-[120px] truncate text-ed-label uppercase tracking-wide text-muted-foreground" data-testid="terrain-name" title="The picked terrain (Tileset Preview panel)">
-              {ctx.terrainName}
+            <span className="max-w-[120px] truncate text-ed-label uppercase tracking-wide text-muted-foreground" data-testid="terrain-name" title="The picked terrain (Terrains panel)">
+              {ctx.terrainName || 'Pick a terrain'}
             </span>
             <ToolGroup label="Terrain join">
               <ToolButton title="Connect: the terrain joins everything of its kind it touches" label="Connect" disabled={!hasActiveMap} active={!ctx.terrainPath || ctx.autotileJoin === 'connect' || ctx.activeTool !== 'brush'} onClick={() => ctx.setAutotileJoin('connect')}>

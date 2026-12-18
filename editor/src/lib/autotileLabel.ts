@@ -30,3 +30,33 @@ export function partAt(mode: AutotileMode, px: number, py: number, size: number)
   const part = GRID[Math.min(2, Math.floor((py * 3) / size))][Math.min(2, Math.floor((px * 3) / size))]
   return partsOfMode(mode).includes(part) ? part : null
 }
+
+/**
+ * The outline of a part as an SVG path (pixels inside a tile of `size`), drawn the way Godot draws peering bits: the middle a
+ * square, the sides bars on the edges, the corners quarter discs in the tile's corners; a `corners` set's parts are its
+ * quarters with the inner corner rounded. Hit testing stays `partAt` (the shapes sit inside its squares).
+ */
+export function partShape(mode: AutotileMode, part: AutotilePart, size: number): string {
+  const { x, y, w } = partRect(mode, part, size)
+  const n = (v: number) => Math.round(v * 100) / 100
+  if (mode === 'corners') {
+    // The top-left quarter with its inner corner (the one at the tile's middle) rounded, mirrored into place.
+    const r = w * 0.45
+    const right = part === 'ne' || part === 'se'
+    const bottom = part === 'sw' || part === 'se'
+    const fx = (v: number) => n(right ? size - v : v)
+    const fy = (v: number) => n(bottom ? size - v : v)
+    const sweep = right !== bottom ? 0 : 1
+    return `M${fx(0)},${fy(0)} L${fx(w)},${fy(0)} L${fx(w)},${fy(w - r)} A${n(r)},${n(r)} 0 0 ${sweep} ${fx(w - r)},${fy(w)} L${fx(0)},${fy(w)} Z`
+  }
+  if (part === 'nw' || part === 'ne' || part === 'sw' || part === 'se') {
+    // A quarter disc around the tile's corner.
+    const cx = part === 'nw' || part === 'sw' ? 0 : size
+    const cy = part === 'nw' || part === 'ne' ? 0 : size
+    const ax = cx === 0 ? w : size - w
+    const by = cy === 0 ? w : size - w
+    const sweep = (cx === 0) === (cy === 0) ? 1 : 0
+    return `M${n(cx)},${n(cy)} L${n(ax)},${n(cy)} A${n(w)},${n(w)} 0 0 ${sweep} ${n(cx)},${n(by)} Z`
+  }
+  return `M${n(x)},${n(y)} h${n(w)} v${n(w)} h${n(-w)} Z`
+}

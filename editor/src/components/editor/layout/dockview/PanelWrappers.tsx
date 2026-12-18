@@ -18,6 +18,7 @@ import { ImagesPanel } from '@/components/editor/panels/ImagesPanel';
 import { TilesetsPanel } from '@/components/editor/panels/TilesetsPanel';
 import { TilesetPreview } from '@/components/editor/panels/TilesetPreview';
 import { ActiveSelectionPanel } from '@/components/editor/panels/ActiveSelectionPanel';
+import { TerrainsPanel } from '@/components/editor/panels/TerrainsPanel';
 import { DatabasePanel } from '@/components/editor/panels/DatabasePanel';
 import { MapCanvas } from '@/components/editor/canvas/MapCanvas';
 
@@ -167,8 +168,8 @@ const selectCanvas = (c: EditorContextValue) => ({
   activeTool: c.activeTool,
   paintMode: c.paintMode,
   tilesets: c.tilesets,
-  // A picked autotile terrain paints one cell at a time: the canvas shows a one-cell brush.
-  tileSelection: c.autotileSet ? TERRAIN_STAMP : c.tileSelection,
+  // Painting terrains paints one cell at a time: the canvas shows a one-cell brush (none until a terrain is picked).
+  tileSelection: c.paintSource === 'terrains' ? (c.autotileSet ? TERRAIN_STAMP : null) : c.tileSelection,
   setTileSelection: c.setTileSelection,
   activeLayerId: c.activeLayerId,
   isPainting: c.isPainting,
@@ -386,8 +387,6 @@ const selectPreview = (c: EditorContextValue) => ({
   hoverTile: c.hoverTile,
   setHoverTile: c.setHoverTile,
   activeLayerType: c.activeLayerType,
-  autotileBrush: c.autotileBrush,
-  setAutotileBrush: c.setAutotileBrush,
 });
 
 export function PreviewWrapper(_props: IDockviewPanelProps) {
@@ -407,8 +406,6 @@ export function PreviewWrapper(_props: IDockviewPanelProps) {
         hoverTile={ctx.hoverTile}
         setHoverTile={ctx.setHoverTile}
         activeLayerType={ctx.activeLayerType}
-        autotileBrush={ctx.autotileBrush}
-        setAutotileBrush={ctx.setAutotileBrush}
       />
     </div>
   );
@@ -419,8 +416,6 @@ const selectActiveSelection = (c: EditorContextValue) => ({
   tilesets: c.tilesets,
   pinSelection: c.pinSelection,
   setPinSelection: c.setPinSelection,
-  autotileSet: c.autotileSet,
-  autotileBrush: c.autotileBrush,
 });
 
 export function ActiveSelectionWrapper(_props: IDockviewPanelProps) {
@@ -432,8 +427,23 @@ export function ActiveSelectionWrapper(_props: IDockviewPanelProps) {
         tilesets={ctx.tilesets}
         pinned={ctx.pinSelection}
         onTogglePin={() => ctx.setPinSelection(!ctx.pinSelection)}
-        terrain={ctx.autotileSet && ctx.autotileBrush ? { set: ctx.autotileSet, tilesetId: ctx.autotileBrush.tilesetId, id: ctx.autotileBrush.terrain } : null}
       />
+    </div>
+  );
+}
+
+const selectTerrains = (c: EditorContextValue) => ({
+  tilesets: c.tilesets,
+  activeTileset: c.activeTileset,
+  pickedTerrain: c.pickedTerrain,
+  setAutotileBrush: c.setAutotileBrush,
+});
+
+export function TerrainsWrapper(_props: IDockviewPanelProps) {
+  const ctx = useEditorSelector(selectTerrains);
+  return (
+    <div className="h-full min-h-0 overflow-hidden bg-sidebar-background">
+      <TerrainsPanel tilesets={ctx.tilesets} activeTileset={ctx.activeTileset} picked={ctx.pickedTerrain} onPick={ctx.setAutotileBrush} />
     </div>
   );
 }
@@ -516,6 +526,7 @@ export const dockviewComponents = {
   tilesets: TilesetsWrapper,
   preview: PreviewWrapper,
   activeSelection: ActiveSelectionWrapper,
+  terrains: TerrainsWrapper,
   database: DatabaseWrapper,
   events: EventsWrapper,
   look: RetiredPanel,

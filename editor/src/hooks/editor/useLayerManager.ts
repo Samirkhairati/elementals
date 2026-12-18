@@ -49,7 +49,7 @@ import { canvasToolStore, toolContextOf, toolIn, useCanvasTools } from '@/lib/ca
 import { usePolygonEdit } from '@/lib/polygonEditStore'
 import type { SceneTreeApi } from './useSceneTree'
 import { collisionTargetOf, editCollisionTarget } from '@/lib/areaView'
-import type { AutotileBrush, AutotileJoin } from '@/lib/autotiles'
+import type { AutotileBrush, AutotileJoin, PaintSource } from '@/lib/autotiles'
 
 const newId = () => crypto.randomUUID()
 
@@ -71,15 +71,26 @@ export function useLayerManager(tree: SceneTreeApi) {
   /** The node the last "new layer / group" made (and how many were made), so the list can open its name for typing. */
   const [justCreatedLayer, setJustCreatedLayer] = useState<{ id: string; n: number } | null>(null)
   const [tileSelection, setTileSelectionState] = useState<TileSelection | null>(null)
-  /** A picked autotile terrain (docs/autotiles.md): the paint tools paint it instead of the tile selection. */
-  const [autotileBrush, setAutotileBrush] = useState<AutotileBrush | null>(null)
+  /**
+   * What the paint tools paint on a TileMap (docs/autotiles.md): the tile selection (`tiles`, the tileset panels) or a terrain
+   * of an autotile set (`terrains`, the Terrains panel). Each keeps its own pick, so switching back and forth loses nothing.
+   */
+  const [paintSource, setPaintSource] = useState<PaintSource>('tiles')
+  const [pickedTerrain, setPickedTerrain] = useState<AutotileBrush | null>(null)
+  /** The terrain the paint tools paint: the picked one while painting terrains, else none. */
+  const autotileBrush = paintSource === 'terrains' ? pickedTerrain : null
+  /** Picks a terrain and paints terrains. */
+  const setAutotileBrush = useCallback((brush: AutotileBrush | null) => {
+    setPickedTerrain(brush)
+    if (brush) setPaintSource('terrains')
+  }, [])
   const [autotileJoin, setAutotileJoin] = useState<AutotileJoin>('connect')
   /** Random mode: the share of the stamp's cells the brush paints. */
   const [scatterDensity, setScatterDensity] = useState(1)
   /** Picking tiles (in the tileset, with the picker or a right-drag) goes back to painting tiles. */
   const setTileSelection = useCallback((selection: TileSelection | null) => {
     setTileSelectionState(selection)
-    setAutotileBrush(null)
+    setPaintSource('tiles')
   }, [])
   const [paintMode, setPaintMode] = useState<PaintMode>('discontinuous')
   const [isPainting, setIsPainting] = useState(false)
@@ -455,6 +466,9 @@ export function useLayerManager(tree: SceneTreeApi) {
     setTileSelection,
     autotileBrush,
     setAutotileBrush,
+    pickedTerrain,
+    paintSource,
+    setPaintSource,
     autotileJoin,
     setAutotileJoin,
     scatterDensity,

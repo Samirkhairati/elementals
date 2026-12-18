@@ -97,25 +97,37 @@ when it held a tile of this set. A tile of no set is painted over only by a rim,
 
 ## Using it
 
-**Set up (Database › Tilesets › a tileset › Autotiles).** The map editor's terrain list has a button that opens this tab.
+**Set up (Database › Tilesets › a tileset › Autotiles).** The Terrains panel's settings buttons open this tab. It has
+three columns (they wrap under each other on a narrow page): the sets and terrains, the picture, and the **Patterns**.
 
-1. **+** makes a set; give it a name and how it **joins** (Corners and sides / Sides / Corners). Add its terrains (name +
-   colour). In a Corners set the first terrain is the **background** (badged): move another up to change it.
-2. **Label** tool: pick a terrain, then click or drag over the parts of tiles in the picture (its corners, its sides and,
-   for Corners and sides / Sides, its centre) to give them that terrain. **Shift** labels the whole tile, **right-click**
-   clears a part, **Shift+right-click** takes the tile out of the set. The overlay shows every label in its terrain's colour
-   (a dashed outline marks the tiles in the set). Parts left empty mean "not this terrain" (a Corners set labels every
-   corner, the background where the other terrain is not). The info icon in the canvas toolbar is a short guide to all this.
-   Undo / Redo cover every change; the set saves itself.
-3. **Select** tool: drag a rectangle of tiles, then
+1. **+** makes a set; give it a name and how it **joins** (Corners and sides / Sides / Corners). Add its terrains (colour +
+   name). In a Corners set the first terrain is the **background** (badged): move another up to change it.
+2. **Label** tool: pick a terrain and move over a tile. Its parts come up as shapes, the way Godot draws peering bits: the
+   middle a square, the sides bars on its edges, the corners quarter discs (a Corners set: four quarters with rounded inner
+   corners); the part under the pointer is ringed in yellow, filled with the terrain it would get. Click or drag over the
+   parts to give them the terrain. **Shift** labels the whole tile, **right-click** clears a part, **Shift+right-click**
+   takes the tile out of the set. Labelled parts stay drawn in their terrain's colour (a dashed outline marks the tiles in
+   the set). Parts left empty mean "not this terrain" (a Corners set labels every corner, the background where the other
+   terrain is not). The info icon in the canvas toolbar is a short guide to all this. Undo / Redo cover every change; the
+   set saves itself.
+3. **Patterns** (like Tiled's Patterns view): every tile the set can ask for, grouped by terrain (a Corners set: by pair
+   with the background, 16 for the first pair and 15 for each next one), with the summary "n of m missing" and an
+   All / Missing switch. A pattern a tile fits shows that tile (a number = that many variants); a **missing** one is a red
+   dashed box with the pattern drawn in the terrain colours. Hovering a pattern rings its tiles on the picture in green.
+   **Click a pattern, then click tiles on the picture**: each is labelled exactly as the pattern (Esc or the chip's × stops).
+   Sides sets need 16 tiles per terrain, Corners and sides 47 (a corner only matters where both sides beside it join).
+   `lib/autotilePatterns.ts` lists them.
+4. **Select** tool: drag a rectangle of tiles, then
    * **Fill with** *the terrain*: every part of those tiles is that terrain (full tiles and their variants).
    * **Weight**: how often a tile is picked among the tiles that fit equally well (1 = as often as the others, 0 = only
      when nothing else fits; drawn as ×0.5 on the tile).
    * **Remove from set**.
 
-**Paint (Map Editor).** With a tile layer active, the **Tileset Preview** panel lists the terrains of the shown tileset as
-chips above the picture (one row per set). Click one and the paint tools paint that terrain; the Active Selection panel
-shows it, and the top toolbar shows its name and how it joins in place of the paint modes:
+**Paint (Map Editor).** A TileMap paints either **Tiles** or **Terrains**, switched in the top toolbar while it is selected;
+the right sidebar shows only what that needs. Tiles: the Tileset Browser, the Tileset and the Active Selection as three
+panes. Terrains: the **Terrains** panel alone, every terrain of every tileset by tileset and set (the shown tileset first;
+its folders' settings button opens the set-up tab). Click a terrain and the paint tools paint it; the top toolbar shows
+its name and how it joins in place of the paint modes:
 
 * **Brush**: **Connect** (joins with everything of its kind it touches) or **Path** (joins only along the stroke: draw a
   road, and a parallel road next to it stays separate). Path is offered for Corners and sides / Sides sets.
@@ -123,8 +135,10 @@ shows it, and the top toolbar shows its name and how it joins in place of the pa
   that are all one terrain count as that terrain (grass with flowers is still grass), tiles between terrains stop it.
 * **Eraser**: clears cells and repairs the neighbours' edges while a terrain is picked.
 
-Click the picked terrain again, or pick tiles in the tileset (or with the picker), to go back to plain tile painting.
-On a collision layer the tools paint the collision marker as always.
+Each mode keeps its pick: switching to Tiles and back finds the terrain still picked. Picking tiles (in the tileset, with
+the picker or a right-drag) switches to Tiles. Painting terrains with none picked paints nothing. The Properties button on
+the paint panels' header keeps the Properties panel above them (the TileMap's position, opacity...). On a collision layer
+the tools paint the collision marker as always.
 
 **Scatter.** For "a flower here and there": select several tiles, Random paint mode, and lower the **Density** in the
 toolbar (the share of the stamp's cells the brush fills; the rest stay as they are). Tiles drawn on a clear background on
@@ -132,9 +146,10 @@ a layer of their own are best for this.
 
 **Code.** The model, the editing operations and the solver are `shared/autotile.ts` (pure). The editor: storage
 `setTilesetAutotiles` (`editor/electron/ipc/tilesetStore.ts`, IPC `save-tileset-autotiles`), the set-up tab
-`database/AutotileEditor.tsx` (+ `lib/autotileLabel.ts`: where each part of a tile is), the picked terrain
-(`autotileBrush` / `autotileJoin` / `scatterDensity` in `useLayerManager`, `lib/autotiles.ts`), the chips
-(`panels/TerrainPicker.tsx`), and the painting (`autotilePaint` / `terrainKeyOf` / `scatterPaint` in `lib/paintOps.ts`,
+`database/AutotileEditor.tsx` (+ `lib/autotileLabel.ts`: where each part of a tile is and its shape, `AutotileShapes.tsx`
+draws them, `lib/autotilePatterns.ts`: the patterns and the missing ones), the paint mode and the picked terrain
+(`paintSource` / `pickedTerrain` / `autotileBrush` / `autotileJoin` / `scatterDensity` in `useLayerManager`,
+`lib/autotiles.ts`), the Terrains panel (`panels/TerrainsPanel.tsx`, dock panel `terrains`), and the painting (`autotilePaint` / `terrainKeyOf` / `scatterPaint` in `lib/paintOps.ts`,
 called by `usePaintTools`). The game needs nothing: painted terrain is ordinary tiles.
 
 ## Demo

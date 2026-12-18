@@ -21,6 +21,7 @@ import { EditorTopToolbar } from './EditorTopToolbar';
 import { usePicturePickerOpen } from '@/lib/picturePickerEvent';
 import { useShortcuts } from '@/hooks/useShortcuts';
 import { eventPanel, useEventPanel } from '@/lib/eventPanel';
+import { usePaintProperties } from '@/lib/paintSidebar';
 
 /** True while a scene tab has edits waiting to be written (they are, shortly after each change). */
 function useUnsaved(key: string | null): boolean {
@@ -77,12 +78,15 @@ const selectDockInputs = (c: EditorContextValue) => {
     collisionFocus: c.activeLayerType === 'collision' || c.activeLayerType === 'area' || c.activeLayerType === 'body',
     // The tileset panels (browser, tileset, active selection): only while a painted layer (a TileMap, the terrain...) is selected.
     tileFocus: c.toolContext === 'tiles' && !!primary && isCellLayer(primary),
+    // ...painting terrains: the Terrains panel instead.
+    terrainFocus: c.paintSource === 'terrains',
   };
 };
 
 export function EditorDockview() {
   const parentCtx = useEditorSelector(selectDockInputs);
   const pickerOpen = usePicturePickerOpen();
+  const paintProperties = usePaintProperties();
   const events = useEventPanel();
   const closeEvents = useCallback(() => eventPanel.close(), []);
   // The map's look is open (its Look row in the Scene panel) while no node is selected.
@@ -107,6 +111,8 @@ export function EditorDockview() {
     imageFocus: parentCtx.imageFocus || pickerOpen,
     collisionFocus: parentCtx.collisionFocus,
     tileFocus: parentCtx.tileFocus,
+    terrainFocus: parentCtx.terrainFocus,
+    paintProperties,
     eventsTitle: events.owner ? events.title : null,
     onEventsClosed: closeEvents,
   });

@@ -52,7 +52,7 @@ function createFakeApi() {
   return { api: api as unknown as DockviewApi, addPanel, panels }
 }
 
-type Focus = { entityFocus?: boolean; imageFocus?: boolean; tileFocus?: boolean }
+type Focus = { entityFocus?: boolean; imageFocus?: boolean; tileFocus?: boolean; terrainFocus?: boolean; paintProperties?: boolean }
 function mountLayout(options: Focus = {}) {
   const fake = createFakeApi()
   const hook = renderHook((props: Focus) => useDockviewLayout(props), { initialProps: options })
@@ -62,7 +62,7 @@ function mountLayout(options: Focus = {}) {
   return { ...fake, hook }
 }
 
-const DEFAULT_OPEN = ['empty_canvas', 'maps', 'layers', 'tilesets', 'inspector', 'images', 'collision', 'preview', 'activeSelection']
+const DEFAULT_OPEN = ['empty_canvas', 'maps', 'layers', 'tilesets', 'inspector', 'images', 'collision', 'preview', 'activeSelection', 'terrains']
 
 describe('panel registry', () => {
   it('lists the Database in the right column with its shortcut', () => {
@@ -71,7 +71,7 @@ describe('panel registry', () => {
   })
 
   it('keeps the default layout unchanged: the new panels are on demand only', () => {
-    expect(DEFAULT_PANEL_IDS).toEqual(['maps', 'layers', 'canvas', 'tilesets', 'preview', 'activeSelection'])
+    expect(DEFAULT_PANEL_IDS).toEqual(['maps', 'layers', 'canvas', 'tilesets', 'preview', 'activeSelection', 'terrains'])
     expect(DEFAULT_PANEL_IDS).not.toContain('database')
   })
 
@@ -118,17 +118,58 @@ describe('panel wrappers', () => {
 describe('entity focus', () => {
   const visible = (panels: Map<string, FakePanel>, id: string) => panels.get(id)!.group.api.setVisible.mock.calls.at(-1)?.[0]
 
-  it('always shows the properties (inspector); it takes the whole sidebar while an entity is selected, and back again', () => {
+  it('shows only what you work with: the properties for an entity, the three tileset panels while painting tiles', () => {
     const { hook, panels } = mountLayout({ tileFocus: true })
-    expect(visible(panels, 'inspector')).toBe(true)
-    expect(visible(panels, 'tilesets')).toBe(true)
+    for (const id of ['tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(true)
+    for (const id of ['inspector', 'terrains', 'images', 'collision']) expect(visible(panels, id)).toBe(false)
     hook.rerender({ entityFocus: true, tileFocus: true })
     expect(visible(panels, 'inspector')).toBe(true)
     for (const id of ['tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(false)
     expect(visible(panels, 'maps')).toBeUndefined() // the left sidebar is untouched
     hook.rerender({ tileFocus: true })
-    expect(visible(panels, 'inspector')).toBe(true)
+    expect(visible(panels, 'inspector')).toBe(false)
     expect(visible(panels, 'tilesets')).toBe(true)
+  })
+
+  it('shows the Terrains panel alone while painting terrains, and the properties above the paint panels when kept there', () => {
+    const { hook, panels } = mountLayout({ tileFocus: true, terrainFocus: true })
+    expect(visible(panels, 'terrains')).toBe(true)
+    for (const id of ['inspector', 'tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(false)
+    hook.rerender({ tileFocus: true, terrainFocus: true, paintProperties: true })
+    expect(visible(panels, 'inspector')).toBe(true)
+    expect(visible(panels, 'terrains')).toBe(true)
+    hook.rerender({ tileFocus: true, paintProperties: true })
+    for (const id of ['inspector', 'tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(true)
+    expect(visible(panels, 'terrains')).toBe(false)
+    // painting terrains only matters on a painted layer
+    hook.rerender({ terrainFocus: true })
+    expect(visible(panels, 'inspector')).toBe(true)
+    expect(visible(panels, 'terrains')).toBe(false)
+  })
+
+  it('splits right panels stacked as tabs in one group into panes of their own', () => {
+    const fake = createFakeApi()
+    const shared = { api: { setVisible: vi.fn() }, panels: [] as FakePanel[] }
+    const moveTo = vi.fn()
+    const fromJSON = vi.fn(() => {
+      for (const id of ['inspector', 'tilesets', 'preview']) {
+        const panel = fake.addPanel({ id, component: id })
+        panel.group = shared as unknown as FakePanel['group']
+        shared.panels.push(panel)
+        ;(panel.api as unknown as { moveTo: (opts: unknown) => void }).moveTo = (opts: unknown) => {
+          moveTo(id, opts)
+          shared.panels.splice(shared.panels.indexOf(panel), 1)
+          panel.group = { api: { setVisible: vi.fn() } } as unknown as FakePanel['group']
+        }
+      }
+    })
+    writeSavedLayout({ grid: {}, panels: {} } as never)
+    Object.assign(fake.api, { fromJSON, toJSON: () => ({}), onDidLayoutChange: () => {} })
+    const hook = renderHook(() => useDockviewLayout({ tileFocus: true }))
+    act(() => hook.result.current.onReady({ api: fake.api } as unknown as DockviewReadyEvent))
+    expect(moveTo.mock.calls.map((c) => c[0])).toEqual(['tilesets', 'preview'])
+    expect(moveTo.mock.calls[0][1]).toMatchObject({ position: 'bottom' })
+    writeSavedLayout(null)
   })
 
   it('shows the tileset panels only while a painted layer is selected: nothing selected = the properties alone', () => {
@@ -168,7 +209,7 @@ describe('image layer focus', () => {
     expect(visible(panels, 'images')).toBe(false)
     hook.rerender({ imageFocus: true })
     expect(visible(panels, 'images')).toBe(true)
-    expect(visible(panels, 'inspector')).toBe(true) // the properties stay above it
+    expect(visible(panels, 'inspector')).toBe(true) // the properties are above it
     for (const id of ['tilesets', 'preview', 'activeSelection']) expect(visible(panels, id)).toBe(false)
     hook.rerender({ tileFocus: true })
     expect(visible(panels, 'images')).toBe(false)
