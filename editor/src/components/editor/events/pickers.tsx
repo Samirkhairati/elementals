@@ -891,10 +891,10 @@ export function GroupPicker({ value, onChange, id }: { value: string; onChange: 
   )
 }
 
-/** A terrain kind: the names the map's Terrain node gives its tiles, or a new one typed in. */
+/** A terrain kind: the tiles' `ground` data, the names an old Terrain node gives its tiles, or a new one typed in. */
 export function TerrainPicker({ value, onChange, id }: { value: string; onChange: (kind: string) => void; id?: string }) {
   const env = useEventEnv()
-  const items = useMemo<PickerItem[]>(() => (env.terrainKinds ?? []).map((k) => ({ id: k, label: k, sub: 'named on this map\'s Terrain' })), [env.terrainKinds])
+  const items = useMemo<PickerItem[]>(() => (env.terrainKinds ?? []).map((k) => ({ id: k, label: k, sub: 'a terrain kind' })), [env.terrainKinds])
   return (
     <PickerField
       id={id}

@@ -416,7 +416,11 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
       if (node.collapsed !== undefined && typeof node.collapsed !== 'boolean') errors.push(`${label}: collapsed must be a boolean`)
       if (node.z !== undefined && !isFiniteNumber(node.z)) errors.push(`${label}: z must be a finite number`)
       // (an old boolean y-sort became the Node's `ySort: true` when the map was typed; anything else is left for this report)
-      if (node.ySort !== undefined && (node.ySort !== true || (type !== 'group' && type !== 'entity'))) errors.push(`${label}: ySort must be true, on a Node`)
+      // A TileMapLayer has its own Y Sort (Godot's y_sort_enabled, true or false) and Collision switch.
+      if (type === 'tile') {
+        if (node.ySort !== undefined && typeof node.ySort !== 'boolean') errors.push(`${label}: ySort must be true or false`)
+        if (node.collisionEnabled !== undefined && typeof node.collisionEnabled !== 'boolean') errors.push(`${label}: collisionEnabled must be true or false`)
+      } else if (node.ySort !== undefined && (node.ySort !== true || (type !== 'group' && type !== 'entity'))) errors.push(`${label}: ySort must be true, on a Node`)
       if (type === 'pluginLayer') {
         if (typeof node.kind !== 'string' || !isPluginComponent(node.kind)) errors.push(`${label}: kind must be a plugin map layer ("<plugin>.<name>")`)
         else {

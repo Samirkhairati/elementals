@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url'
 import { COMPONENT_TYPES, LAYER_TYPES, validateEditorMap, validateTiledMap } from '../../../shared/mapSchema'
 import { convertEditorMapToTiled } from '../../../shared/mapExport'
 import { readPngSize } from '../../../shared/png'
+import { cleanTilesetMeta } from '../../../shared/tileset'
+import type { TilesetInfo } from '../../../shared/mapTypes'
 import type { ComponentType, LayerType } from '@/types/editor'
 
 // Compile-time guard: the shared lists must stay identical to the editor's unions.
@@ -169,7 +171,7 @@ describe('validateTiledMap', () => {
 
 describe('real maps of the project', () => {
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
-  const tilesets: { name: string; fileName: string; width: number; height: number }[] = []
+  const tilesets: TilesetInfo[] = []
   const walk = (dir: string, visit: (full: string, item: string) => void) => {
     for (const item of fs.readdirSync(dir).sort()) {
       const full = path.join(dir, item)
@@ -180,7 +182,10 @@ describe('real maps of the project', () => {
   walk(path.join(repo, 'project/tilesets'), (full, item) => {
     if (!item.endsWith('.png')) return
     const { width, height } = readPngSize(fs.readFileSync(full))
-    tilesets.push({ name: path.parse(item).name, fileName: item, width, height })
+    // its atlas and tiles, as the exporter reads them (scripts/lib/maps.mjs)
+    const metaPath = full.replace(/\.png$/i, '.json')
+    const meta = fs.existsSync(metaPath) ? cleanTilesetMeta(JSON.parse(fs.readFileSync(metaPath, 'utf8'))) : undefined
+    tilesets.push({ name: path.parse(item).name, fileName: item, width, height, ...(meta ? { atlas: meta.atlas, tiles: meta.tiles } : {}) })
   })
 
   for (const { label, map } of projectMaps()) {

@@ -22,6 +22,17 @@ import { sceneAsMap } from '@/lib/sceneDocument'
 import { useGameInputMap, useGamePlayerScene } from '@/lib/gameView'
 import { playerComponentsOf } from '../../../../../shared/playerScene'
 
+/** The values the tilesets' tiles (and their alternatives) give the `ground` custom data layer. */
+function groundValues(tilesets: readonly TilesetData[] | undefined): string[] {
+  const out = new Set<string>()
+  for (const ts of tilesets ?? []) {
+    for (const t of Object.values(ts.tiles ?? {})) {
+      for (const d of [t.data, ...(t.alternatives ?? []).map((a) => a.data)]) if (typeof d?.ground === 'string' && d.ground) out.add(d.ground)
+    }
+  }
+  return [...out]
+}
+
 export interface EventEnv {
   /** Editor id of the entity that owns the event ("this event"). */
   entityId: string
@@ -229,7 +240,8 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       hasArea: owner ? !!owner.components.Area : undefined,
       hasSight: owner ? !!owner.components.Sight : undefined,
       groups: c.nodes ? groupsInTree(c.nodes) : [],
-      terrainKinds: c.nodes ? terrainKindNames(c.nodes) : [],
+      // The old Terrain node's kinds and the tiles' `ground` custom data (docs/tilesets.md).
+      terrainKinds: [...new Set([...(c.nodes ? terrainKindNames(c.nodes) : []), ...groundValues(c.tilesets)])].sort((a, b) => a.localeCompare(b)),
       nodeVars: nodeVarsWithScripts(
         Object.fromEntries(walk(c.nodes ?? []).flatMap(({ node }) => (node.type === 'entity' && node.vars?.length ? [[node.id, node.vars]] : []))),
         c.entities,

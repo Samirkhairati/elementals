@@ -99,7 +99,7 @@ export interface CellExport {
 }
 
 /** The object of a tile drawn as a picture (game/src/world/imageLayers.ts reads `tileset` + the crop). */
-function pictureObject(ts: TilesetInfo, tile: EditorTile, data: TileData | undefined, col: number, row: number, opts: { id: number; z: number }): TiledObject {
+function pictureObject(ts: TilesetInfo, tile: EditorTile, data: TileData | undefined, col: number, row: number, opts: { id: number; z: number; ySort: boolean }): TiledObject {
   const atlas = ts.atlas ?? DEFAULT_ATLAS
   const scale = atlasScale(atlas)
   const alt = alternativeOf(data, tile.alt)
@@ -116,6 +116,7 @@ function pictureObject(ts: TilesetInfo, tile: EditorTile, data: TileData | undef
     { name: 'originY', type: 'float', value: box.h > 0 ? (sortY - box.y) / box.h : 1 },
   ]
   if (opts.z) properties.push({ name: 'z', type: 'int', value: opts.z })
+  if (opts.ySort) properties.push({ name: 'ySort', type: 'bool', value: true })
   if (alt?.flipH) properties.push({ name: 'flipX', type: 'bool', value: true })
   if (alt?.flipV) properties.push({ name: 'flipY', type: 'bool', value: true })
   const tint = alt?.modulate ?? data?.modulate
@@ -146,7 +147,7 @@ export function exportCell(
   const big = size.w > 1 || size.h > 1
   const asPicture = opts.ySorted || big || !!(origin && (origin.x || origin.y)) || z !== 0
   const out: CellExport = { gid: 0, dataGid, solid: false, polygons: [] }
-  if (asPicture) out.picture = pictureObject(ts, tile, data, col, row, { id: opts.nextObjectId(), z })
+  if (asPicture) out.picture = pictureObject(ts, tile, data, col, row, { id: opts.nextObjectId(), z, ySort: opts.ySorted })
   else {
     out.gid = (dataGid | (alt?.flipH ? FLIP_H : 0) | (alt?.flipV ? FLIP_V : 0) | (alt?.transpose ? FLIP_D : 0)) >>> 0
     const tint = alt?.modulate ?? data?.modulate
@@ -162,7 +163,14 @@ export function exportCell(
     }
   } else if (c) {
     const b = tileDrawBox(data, col, row)
-    for (const poly of c.polygons) out.polygons.push(poly.map((p) => ({ x: b.x + p.x, y: b.y + p.y })))
+    // Turned with the picture of an alternative: transpose (swap x and y), then the flips, inside the drawn box.
+    const turn = (p: { x: number; y: number }) => {
+      let { x, y } = alt?.transpose ? { x: (p.y * b.w) / b.h, y: (p.x * b.h) / b.w } : p
+      if (alt?.flipH) x = b.w - x
+      if (alt?.flipV) y = b.h - y
+      return { x: b.x + x, y: b.y + y }
+    }
+    for (const poly of c.polygons) out.polygons.push(poly.map(turn))
   }
   return out
 }

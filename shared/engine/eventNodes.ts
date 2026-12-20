@@ -341,10 +341,10 @@ export const EVENT_NODE_DEFS: Record<string, CommandDef> = {
   onTerrain: entry({
     type: 'onTerrain',
     label: 'On Terrain',
-    description: 'Someone steps on a tile of a terrain kind of the map (tall grass, ice, sand...), wherever it is painted. The kinds are named on the map\'s Terrain node.',
+    description: 'Someone steps on a tile of a terrain kind (tall grass, ice, sand...), wherever it is painted. A tile\'s kind is its `ground` custom data (Database › Tilesets › Select or Paint), or the name an old Terrain node gives it.',
     icon: 'mountain',
     params: [
-      { key: 'terrain', label: 'Terrain', kind: 'terrain', required: true, help: 'The name of a terrain kind (select the map\'s Terrain node: its Properties list the tiles painted on it and their kind names).' },
+      { key: 'terrain', label: 'Terrain', kind: 'terrain', required: true, help: 'The name of a terrain kind: the `ground` data of the tiles (Database › Tilesets), or a kind named on an old Terrain node.' },
       {
         key: 'when',
         label: 'When',

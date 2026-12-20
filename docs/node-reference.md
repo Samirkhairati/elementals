@@ -291,9 +291,9 @@ Another node's Area stops touching its Areas. For a pressure plate that rises ag
 
 ### On Terrain (`onTerrain`)
 
-Someone steps on a tile of a terrain kind of the map (tall grass, ice, sand...), wherever it is painted. The kinds are named on the map's Terrain node.
+Someone steps on a tile of a terrain kind (tall grass, ice, sand...), wherever it is painted. A tile's kind is its `ground` custom data (Database › Tilesets › Select or Paint), or the name an old Terrain node gives it.
 
-  - **Terrain** (`terrain`): The name of a terrain kind (select the map's Terrain node: its Properties list the tiles painted on it and their kind names).
+  - **Terrain** (`terrain`): The name of a terrain kind: the `ground` data of the tiles (Database › Tilesets), or a kind named on an old Terrain node.
   - **When** (`when`): Every step: tall grass rustles at each step. Onto it / off it: once as the walker comes onto that ground or leaves it.
   - **Who** (`who`): Whose steps count. A character is anything that walks (an NPC, a pushed boulder), but never this node itself.
   - **Group** (`group`): Only nodes in this group count (Properties › Groups of a node).

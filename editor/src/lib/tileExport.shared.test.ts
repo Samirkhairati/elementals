@@ -77,6 +77,13 @@ describe('tiles in an exported map', () => {
     expect(validateTiledMap(tiled).ok).toBe(true)
   })
 
+  it('a polygon turns with the alternative painted (transpose, then the flips)', () => {
+    const fence: TilesetInfo = { ...garden, tiles: { '0,0': { collision: { polygons: [[{ x: 0, y: 0 }, { x: 32, y: 0 }, { x: 32, y: 8 }]] }, alternatives: [{ id: 1, transpose: true, flipH: true }] } } }
+    const tiled = convertEditorMapToTiled(map({ 0: { x: 0, y: 0, alt: 1 } }), [fence])
+    // turned 90° clockwise: the strip along the top becomes one along the right side
+    expect(layerNamed(tiled, 'tile collision')!.objects![0]).toMatchObject({ x: 32, y: 0, polygon: [{ x: 0, y: 0 }, { x: 0, y: 32 }, { x: -8, y: 32 }] })
+  })
+
   it('a layer with Collision off leaves its tiles\' collision out', () => {
     const tiled = convertEditorMapToTiled(map({ 3: { x: 1, y: 0 } }, { collisionEnabled: false }), [garden])
     expect(tiled.layers.map((l) => l.name)).toEqual(['ground'])
@@ -91,6 +98,7 @@ describe('tiles in an exported map', () => {
     const shifted = pictures.find((p) => p.name === 'garden 1,1')!
     expect(shifted).toMatchObject({ x: 48, y: 72 })
     expect(prop(shifted.properties, 'originY')).toBe(0.25)
+    expect(pictures.every((p) => prop(p.properties, 'ySort') === true)).toBe(true)
   })
 })
 
@@ -99,5 +107,11 @@ describe('a TileMapLayer\'s own Y Sort', () => {
     const { typedNodes } = await import('../../../shared/sceneTreeMigrate')
     const nodes = typedNodes([{ id: 't', type: 'tile', name: 'trees', ySort: true, data: {}, children: [] }], 12)
     expect(nodes[0]).toMatchObject({ type: 'tile', ySort: true })
+  })
+
+  it('is a valid map (and its Collision switch too)', async () => {
+    const { validateEditorMap } = await import('../../../shared/mapSchema')
+    expect(validateEditorMap(map({ 0: { x: 0, y: 0 } }, { ySort: true, collisionEnabled: false }), { tilesets: [garden] }).errors).toEqual([])
+    expect(validateEditorMap(map({ 0: { x: 0, y: 0 } }, { ySort: 'yes' }), { tilesets: [garden] }).errors).toEqual([expect.stringContaining('ySort must be true or false')])
   })
 })
