@@ -5,6 +5,8 @@ origin, tint, z, y-sort origin, probability, collision, animation, custom data a
 **TileMapLayers** (the TileMap node) with Tiles, Patterns or Terrains. Everything here goes to the game: the exporter writes it
 into the map (`shared/tileExport.ts`) and the game draws and reads it (`game/src/world/tileLayers.ts`, `tileData.ts`).
 
+New to it? [tilesets-tutorial.md](tilesets-tutorial.md) walks through every feature step by step, with the demos.
+
 | Godot 4 | Here |
 | --- | --- |
 | TileSet | the project's tilesets together (`project/tilesets/**`), plus `project/tileset-settings.json` (custom data layers, patterns) |
@@ -21,7 +23,7 @@ into the map (`shared/tileExport.ts`) and the game draws and reads it (`game/src
 | Alternative tiles (flip, transpose, modulate) | Select › Alternatives (`alternatives`, id >= 1, stored as a painted cell's `alt`) |
 | Paint mode of the TileSet editor | the Paint tab: one property over many tiles |
 | Terrain sets (match corners and sides / corners / sides) | the Terrains tab (`autotiles`), see "Terrains" below |
-| TileMapLayer (y_sort_enabled, collision_enabled) | the TileMap node (`tile`): Properties › TileMapLayer › Y Sort, Collision |
+| TileMapLayer (y_sort_enabled, collision_enabled) | the TileMap node (`tile`, labelled TileMapLayer): Properties › Drawing › Y Sort, Collision |
 | TileMap panel: Tiles / Patterns / Terrains | the tabs on top of the paint panels (`PaintSourceTabs`) |
 | Patterns | saved brushes (`tileset-settings.json` `patterns`), the Patterns tab |
 | Scenes collection source | Scene tiles in the Patterns tab: a scene placed as an Instance on every click |
@@ -72,7 +74,7 @@ A selected TileMap shows the paint panels on the right with the tabs **Tiles | P
   under them (`TileSelection.sparse`). **Scene tiles** below lists the scenes: a pick places an Instance at each click.
 * **Terrains**: the terrain brush (below).
 
-The **Line** tool (L) paints the brush along a line. A TileMap's Properties › TileMapLayer has **Y Sort** (its tiles sort
+The **Line** tool (L) paints the brush along a line. A TileMap's Properties › Drawing has **Y Sort** (its tiles sort
 with the characters, like Godot's y_sort_enabled) and **Collision** (its tiles' collision counts).
 
 The old **Terrain node** is no longer offered: what a tile *is* for the game is its `ground` custom data now. Its row menu's

@@ -5,6 +5,10 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 
 ## Housekeeping (small, do soon)
 
+- **The Database pages do not see the level scenes**: `useDatabaseData` loads maps with `getMaps` (`project/maps` only), which is
+  empty since the maps became level scenes (`project/scenes/maps`). So every tileset is "unused" ("safe to rename, move or
+  delete"), and the tileset / graphic renames and moves of `lib/assetOps.ts` (`planTilesetRename`, `planGraphicChanges`)
+  rewrite no level. Read the levels (and the other scenes, which can hold tiles and pictures) and write them back to their scene files.
 - **Six game maps have drifted from their levels**: `npm run maps:check` reports `city`, `demo-scenes`, `demo-scripts`, `market`,
   `neo` and `test` as DRIFTED (mostly `schemaVersion` and map properties; `market` / `test` also the encounters layer, `market` /
   `neo` / `demo-scenes` their entities). Export to Game from the editor (or `node scripts/export-maps.mjs --write --only <map> --force`)
