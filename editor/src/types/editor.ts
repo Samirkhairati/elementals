@@ -4,6 +4,7 @@ import type { EditorImageCrop, EditorMap } from '../../../shared/mapTypes'
 import type { EntityNode, LayerNode, PictureNode, SceneNode } from '../../../shared/sceneTree'
 import type { VarDecl } from '../../../shared/engine/variables'
 import type { AutotileSet } from '../../../shared/autotile'
+import type { TileAtlas, TileData } from '../../../shared/tileset'
 export type { CollisionShape, ShapePoint } from '../../../shared/collisionShapes'
 export type { CollisionTileGroup } from '../../../shared/collisionLayers'
 export type { EntityNode, GroupNode, LayerNode, PictureNode, SceneNode, SceneNodeType } from '../../../shared/sceneTree'
@@ -27,6 +28,8 @@ export interface CopiedTile {
   tilesetId: string
   x: number
   y: number
+  /** An alternative tile (flipped, turned, tinted; shared/tileset.ts); absent = the tile itself. */
+  alt?: number
 }
 
 /** The cells one source layer contributed to a multi-layer selection. */
@@ -135,6 +138,9 @@ export interface TilesetData {
   height?: number
   /** Its autotile sets (docs/autotiles.md), read from its metadata and cleaned. */
   autotiles?: AutotileSet[]
+  /** How its picture is cut (absent = 32 px tiles, no margins) and its tiles' data (docs/tilesets.md), cleaned. */
+  atlas?: TileAtlas
+  tiles?: Record<string, TileData>
 }
 
 /**

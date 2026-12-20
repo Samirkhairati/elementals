@@ -102,8 +102,8 @@ class Draft {
       }
       return
     }
-    if (!existing || existing.tilesetId !== tile.tilesetId || existing.x !== tile.x || existing.y !== tile.y) {
-      this.data[index] = { tilesetId: tile.tilesetId, x: tile.x, y: tile.y }
+    if (!existing || existing.tilesetId !== tile.tilesetId || existing.x !== tile.x || existing.y !== tile.y || (existing.alt ?? 0) !== (tile.alt ?? 0)) {
+      this.data[index] = tile.alt ? { tilesetId: tile.tilesetId, x: tile.x, y: tile.y, alt: tile.alt } : { tilesetId: tile.tilesetId, x: tile.x, y: tile.y }
       this.changed = true
     }
   }

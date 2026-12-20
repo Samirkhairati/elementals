@@ -15,6 +15,7 @@ import {
   renameTileset,
   renameTilesetFolder,
   setTilesetAutotiles,
+  setTilesetMeta,
 } from './tilesetStore';
 
 const tmp = makeTempDirTracker();
@@ -324,6 +325,27 @@ describe('setTilesetAutotiles', () => {
     expect(() => setTilesetAutotiles(sets, null, 'b.png', { nope: 1 })).toThrow(/list/);
     expect(() => setTilesetAutotiles(sets, null, 'ghost.png', [])).toThrow(/does not exist/);
     expect(() => setTilesetAutotiles(sets, '..', 'b.png', [])).toThrow();
+  });
+});
+
+describe('setTilesetMeta', () => {
+  it('writes only the keys given, takes empty ones out, and lists the atlas and tiles', () => {
+    put('a.png', fakePng());
+    put('a.json', { name: 'A', autotiles: [{ id: 's' }] });
+    const atlas = { tileSize: { w: 16, h: 16 }, margin: { x: 0, y: 0 }, separation: { x: 1, y: 1 } };
+    setTilesetMeta(sets, null, 'a.png', { atlas, tiles: { '0,0': { collision: 'full' } } });
+    expect(readJson('a.json')).toEqual({ name: 'A', autotiles: [{ id: 's' }], atlas, tiles: { '0,0': { collision: 'full' } } });
+    const listed = listTilesets(sets, cache).tilesets[0];
+    expect(listed.atlas).toEqual(atlas);
+    expect(listed.tiles).toEqual({ '0,0': { collision: 'full' } });
+    setTilesetMeta(sets, null, 'a.png', { tiles: {}, autotiles: null });
+    expect(readJson('a.json')).toEqual({ name: 'A', atlas });
+  });
+
+  it('refuses keys of the wrong shape', () => {
+    put('b.png', fakePng());
+    expect(() => setTilesetMeta(sets, null, 'b.png', { atlas: [1] })).toThrow(/atlas/);
+    expect(() => setTilesetMeta(sets, null, 'b.png', { autotiles: {} as never })).toThrow(/list/);
   });
 });
 

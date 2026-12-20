@@ -9,6 +9,7 @@ import type { CollisionTileGroup } from './collisionLayers.ts'
 import type { SceneNode } from './sceneTree.ts'
 import type { MapGroupRef } from './mapGroups.ts'
 import type { ExportedPluginNode } from './plugins/pluginNodes.ts'
+import type { TileAtlas, TileData } from './tileset.ts'
 
 /** `polygons` is the old shapes-only collision layer: loading or exporting a map turns it into a `collision` layer. */
 export type EditorLayerType = 'tile' | 'collision' | 'terrain' | 'objects' | 'encounters' | 'image' | 'folder' | 'polygons'
@@ -17,6 +18,8 @@ export interface EditorTile {
   tilesetId: string
   x: number
   y: number
+  /** An alternative tile of the tileset (flipped, turned, tinted: shared/tileset.ts `TileAlternative`); absent = the tile itself. */
+  alt?: number
   /** Collision layers only: the tiles item (`tileGroups`) the cell belongs to; absent = the first one. */
   group?: string
 }
@@ -151,6 +154,9 @@ export interface TilesetInfo {
   fileName: string
   width: number
   height: number
+  /** How its picture is cut (absent = 32 px tiles) and its tiles' data (shared/tileset.ts, docs/tilesets.md). */
+  atlas?: TileAtlas
+  tiles?: Record<string, TileData>
 }
 
 export interface TiledProperty {

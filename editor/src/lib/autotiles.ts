@@ -2,6 +2,7 @@
 // of the loaded tilesets, and what the toolbar offers for a picked terrain.
 
 import { cleanAutotileSets, type AutotileSet } from '../../../shared/autotile'
+import { cleanAtlas, cleanTiles, isDefaultAtlas, type TileAtlas, type TileData } from '../../../shared/tileset'
 import type { TilesetData } from '@/types/editor'
 
 /** The terrain the paint tools paint while one is picked (instead of the tile selection). */
@@ -18,12 +19,21 @@ export type PaintSource = 'tiles' | 'terrains'
 /** How a picked terrain's brush joins: Connect joins everything it touches, Path only along the stroke. */
 export type AutotileJoin = 'connect' | 'path'
 
-/** The tilesets as listed, with their autotile sets read and cleaned. */
-export function withAutotiles<T extends { autotiles?: unknown }>(list: readonly T[]): (Omit<T, 'autotiles'> & { autotiles?: AutotileSet[] })[] {
+type Cleaned<T> = Omit<T, 'autotiles' | 'atlas' | 'tiles'> & { autotiles?: AutotileSet[]; atlas?: TileAtlas; tiles?: Record<string, TileData> }
+
+/** The tilesets as listed, with their autotile sets, atlas and tiles' data read and cleaned (defaults left out). */
+export function withAutotiles<T extends { autotiles?: unknown; atlas?: unknown; tiles?: unknown }>(list: readonly T[]): Cleaned<T>[] {
   return list.map((t) => {
     const sets = cleanAutotileSets(t.autotiles)
-    const { autotiles: _raw, ...rest } = t
-    return sets.length > 0 ? { ...rest, autotiles: sets } : rest
+    const atlas = cleanAtlas(t.atlas)
+    const tiles = cleanTiles(t.tiles)
+    const { autotiles: _raw, atlas: _a, tiles: _t, ...rest } = t
+    return {
+      ...rest,
+      ...(sets.length > 0 ? { autotiles: sets } : {}),
+      ...(isDefaultAtlas(atlas) ? {} : { atlas }),
+      ...(Object.keys(tiles).length > 0 ? { tiles } : {}),
+    }
   })
 }
 

@@ -16,6 +16,9 @@ interface TilesetData {
   height?: number;
   /** The metadata's autotile sets as stored; clean them with `cleanAutotileSets` (shared/autotile.ts). */
   autotiles?: unknown[];
+  /** How its picture is cut and its tiles' data, as stored; clean them with `cleanTilesetMeta` (shared/tileset.ts). */
+  atlas?: unknown;
+  tiles?: unknown;
 }
 
 interface ElectronAPI {
@@ -31,6 +34,11 @@ interface ElectronAPI {
   renameTilesetFile: (folderPath: string | null, fileName: string, newStem: string) => Promise<{ success: boolean; fileName?: string; error?: string }>;
   /** Stores the tileset's autotile sets in its metadata file (docs/autotiles.md). */
   saveTilesetAutotiles: (folderPath: string | null, fileName: string, autotiles: unknown[]) => Promise<{ success: boolean; error?: string }>;
+  /** Stores a tileset's autotile sets, atlas and tiles' data (only the keys given; null takes one out; docs/tilesets.md). */
+  saveTilesetMeta: (folderPath: string | null, fileName: string, patch: { autotiles?: unknown[] | null; atlas?: unknown; tiles?: unknown }) => Promise<{ success: boolean; error?: string; assets?: { written: number; skipped?: string } }>;
+  /** project/tileset-settings.json: custom data layers and patterns (null = none yet). */
+  getTilesetSettings: () => Promise<({ success: true; settings: unknown | null }) | IpcFailure>;
+  saveTilesetSettings: (settings: unknown) => Promise<({ success: true; settings: unknown }) | IpcFailure>;
   deleteTileset: (folderPath: string | null, fileName: string) => Promise<{ success: boolean; error?: string }>;
   moveTilesetFolder: (folderPath: string, newParent: string | null) => Promise<{ success: boolean; newFolderPath?: string; error?: string }>;
   getMaps: () => Promise<{ success: boolean; folders?: string[]; maps?: MapData[]; warnings?: { file: string; error: string }[]; error?: string }>;

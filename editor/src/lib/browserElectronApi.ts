@@ -127,6 +127,9 @@ export function createBrowserElectronApi(): ElectronAPI {
     deleteFolder: (folderPath: string) => c('delete-folder', folderPath),
     renameTilesetFile: (folder: string | null, file: string, newStem: string) => c('rename-tileset-file', folder, file, newStem),
     saveTilesetAutotiles: (folder: string | null, file: string, autotiles: unknown[]) => c('save-tileset-autotiles', folder, file, autotiles),
+    saveTilesetMeta: (folder: string | null, file: string, patch: unknown) => c('save-tileset-meta', folder, file, patch),
+    getTilesetSettings: () => c('get-tileset-settings'),
+    saveTilesetSettings: (settings: unknown) => c('save-tileset-settings', settings),
     deleteTileset: (folder: string | null, file: string) => c('delete-tileset', folder, file),
     moveTilesetFolder: (folderPath: string, newParent: string | null) => c('move-tileset-folder', folderPath, newParent),
     // maps

@@ -15,6 +15,7 @@ import * as scriptStore from './scriptStore.js';
 import { readScriptMeta } from './scriptMeta.js';
 import * as sceneStore from './sceneStore.js';
 import * as tilesetStore from './tilesetStore.js';
+import * as tilesetSettingsStore from './tilesetSettingsStore.js';
 import * as graphicStore from './graphicStore.js';
 
 /**
@@ -121,6 +122,12 @@ export function createProjectChannels(
       toResult(() => tilesetStore.deleteTilesetFolder(tilesetsDir, tilesetCache, folderPath)),
     'save-tileset-autotiles': (folderPath: string | null, fileName: string, autotiles: unknown) =>
       toResult(() => tilesetStore.setTilesetAutotiles(tilesetsDir, folderPath, fileName, autotiles)),
+    // The atlas changes what the game is sent (a 16 px tileset is synced scaled to the 32 px grid): the sync runs after it.
+    'save-tileset-meta': async (folderPath: string | null, fileName: string, patch: tilesetStore.TilesetMetaPatch) =>
+      withAssetSync(toResult(() => tilesetStore.setTilesetMeta(tilesetsDir, folderPath, fileName, patch))),
+    // ── the TileSet's project-wide settings: custom data layers and patterns (project/tileset-settings.json) ──
+    'get-tileset-settings': () => toResult(() => tilesetSettingsStore.getTilesetSettings(root)),
+    'save-tileset-settings': (settings: unknown) => toResult(() => tilesetSettingsStore.saveTilesetSettings(root, settings)),
     'rename-tileset-file': (folderPath: string | null, fileName: string, newStem: string) =>
       toResult(() => tilesetStore.renameTilesetFile(tilesetsDir, tilesetCache, folderPath, fileName, newStem)),
     'delete-tileset': (folderPath: string | null, fileName: string) =>

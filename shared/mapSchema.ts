@@ -18,6 +18,7 @@ import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { expandTree, type SceneResolver } from './sceneInstance.ts'
 import { bakeCells } from './sceneCells.ts'
+import { DEFAULT_ATLAS, atlasGrid, type TileAtlas } from './tileset.ts'
 
 /** Mirrors `LayerType` in editor/src/types/editor.ts (checked at compile time by the editor tests). */
 export const LAYER_TYPES = ['tile', 'collision', 'terrain', 'objects', 'encounters', 'image', 'folder'] as const
@@ -124,7 +125,7 @@ export interface ValidateEditorMapOptions {
    * Tilesets that exist. When given, every tilesetId used by a tile must be one of their `fileName`s
    * (or `__collision__`), and tile coordinates are bounds-checked against the image size when known.
    */
-  tilesets?: { fileName: string; name?: string; width?: number; height?: number }[]
+  tilesets?: { fileName: string; name?: string; width?: number; height?: number; atlas?: TileAtlas }[]
   /**
    * Things entities may reference (switch/variable/map/sprite ids). A missing list disables that check.
    * Dangling references in event commands are reported as errors.
@@ -268,7 +269,7 @@ function validateEntityRecord(entity: Rec, label: string, seen: Set<string>, opt
 interface CellContext {
   cellCount: number | null
   tilesets: ValidateEditorMapOptions['tilesets']
-  tilesetByFile: Map<string, { name?: string; width?: number; height?: number }>
+  tilesetByFile: Map<string, { name?: string; width?: number; height?: number; atlas?: TileAtlas }>
   /** tileset display name -> the first file name using it (two files sharing a name collapse into one on export). */
   usedTilesetNames: Map<string, string>
 }
@@ -318,8 +319,7 @@ function validateCells(data: unknown, isCollision: boolean, label: string, ctx: 
         continue
       }
       if (ts.width && ts.height) {
-        const cols = Math.floor(ts.width / 32)
-        const rows = Math.floor(ts.height / 32)
+        const { cols, rows } = atlasGrid(ts.atlas ?? DEFAULT_ATLAS, ts.width, ts.height)
         if (tile.x >= cols || tile.y >= rows) {
           errors.push(`${tp}: (${tile.x},${tile.y}) is outside tileset "${tile.tilesetId}" (${cols}x${rows} tiles)`)
         }
@@ -502,7 +502,7 @@ export function validateEditorMap(data: unknown, options: ValidateEditorMapOptio
   }
 
   const tilesets = options.tilesets
-  const tilesetByFile = new Map<string, { name?: string; width?: number; height?: number }>()
+  const tilesetByFile = new Map<string, { name?: string; width?: number; height?: number; atlas?: TileAtlas }>()
   if (tilesets) {
     for (const ts of tilesets) tilesetByFile.set(ts.fileName, ts)
   }

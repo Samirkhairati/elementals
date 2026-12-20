@@ -33,6 +33,16 @@ export interface TilesetFile {
   height: number;
   /** The `autotiles` of its metadata as stored (docs/autotiles.md); the renderer cleans them (shared/autotile.ts). */
   autotiles?: unknown[];
+  /** How its picture is cut and its tiles' data (docs/tilesets.md), as stored; the renderer cleans them (shared/tileset.ts). */
+  atlas?: unknown;
+  tiles?: unknown;
+}
+
+/** The Godot-style parts of a tileset's metadata the editor writes: a key that is null (or an empty list) is taken out. */
+export interface TilesetMetaPatch {
+  autotiles?: unknown[] | null;
+  atlas?: unknown;
+  tiles?: unknown;
 }
 
 export interface TilesetListing {
@@ -77,12 +87,16 @@ export function listTilesets(tilesetsDir: string, cache: TilesetCache): TilesetL
 
       let name = path.parse(fileName).name;
       let autotiles: unknown[] | undefined;
+      let atlas: unknown;
+      let tiles: unknown;
       const jsonPath = jsonSiblingOf(fullPath);
       if (pathExists(jsonPath)) {
         try {
           const meta = readMetadata(jsonPath);
           if (typeof meta.name === 'string' && meta.name) name = meta.name;
           if (Array.isArray(meta.autotiles)) autotiles = meta.autotiles;
+          if (meta.atlas && typeof meta.atlas === 'object') atlas = meta.atlas;
+          if (meta.tiles && typeof meta.tiles === 'object') tiles = meta.tiles;
         } catch (error: unknown) {
           warnings.push({
             file: path.relative(tilesetsDir, jsonPath),
@@ -93,7 +107,7 @@ export function listTilesets(tilesetsDir: string, cache: TilesetCache): TilesetL
 
       const dataUrl = cache.getDataUrl(fullPath);
       live.add(fullPath);
-      tilesets.push({ name, fileName, folderPath, dataUrl, ...pngSize(fullPath), ...(autotiles ? { autotiles } : {}) });
+      tilesets.push({ name, fileName, folderPath, dataUrl, ...pngSize(fullPath), ...(autotiles ? { autotiles } : {}), ...(atlas ? { atlas } : {}), ...(tiles ? { tiles } : {}) });
     },
     warnings
   );
@@ -198,15 +212,37 @@ export function renameTileset(
  * takes the key out. The renderer cleans them before sending (shared/autotile.ts): here they only have to be a list.
  */
 export function setTilesetAutotiles(tilesetsDir: string, folderPath: string | null, fileName: string, autotiles: unknown): void {
-  assertSafeFileName(fileName, PNG_EXT);
   if (!Array.isArray(autotiles)) throw new Error('Autotiles must be a list');
+  setTilesetMeta(tilesetsDir, folderPath, fileName, { autotiles });
+}
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Store the Godot-style parts of a tileset's metadata (docs/tilesets.md): its autotile (terrain) sets, its atlas and its tiles'
+ * data, keeping everything else there. Only the keys given change; null, an empty list or an empty object takes a key out.
+ * The renderer cleans them before sending (shared/tileset.ts): here they only have to have the right shape.
+ */
+export function setTilesetMeta(tilesetsDir: string, folderPath: string | null, fileName: string, patch: TilesetMetaPatch): void {
+  assertSafeFileName(fileName, PNG_EXT);
+  if (!isPlainObject(patch)) throw new Error('Tileset metadata must be an object');
+  if (patch.autotiles !== undefined && patch.autotiles !== null && !Array.isArray(patch.autotiles)) throw new Error('Autotiles must be a list');
+  for (const key of ['atlas', 'tiles'] as const) {
+    const v = patch[key];
+    if (v !== undefined && v !== null && !isPlainObject(v)) throw new Error(`${key} must be an object`);
+  }
   const pngPath = resolveInside(tilesetsDir, [folderPath, fileName]);
   if (!pathExists(pngPath)) throw new Error('Tileset does not exist.');
   const jsonPath = jsonSiblingOf(pngPath);
   const metadata = pathExists(jsonPath) ? readMetadata(jsonPath) : { name: path.parse(fileName).name };
   const next: TilesetMetadata = { ...metadata };
-  if (autotiles.length > 0) next.autotiles = autotiles;
-  else delete next.autotiles;
+  for (const key of ['autotiles', 'atlas', 'tiles'] as const) {
+    if (!(key in patch)) continue;
+    const v = patch[key];
+    const empty = v === undefined || v === null || (Array.isArray(v) ? v.length === 0 : isPlainObject(v) && Object.keys(v).length === 0);
+    if (empty) delete next[key];
+    else next[key] = v;
+  }
   atomicWriteJsonSync(jsonPath, next);
 }
 

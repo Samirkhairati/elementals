@@ -32,7 +32,7 @@ export function sampleSelection(
     for (let dy = 0; dy < box.height; dy++) {
       for (let dx = 0; dx < box.width; dx++) {
         const existing = cellAt(layer, box.minX + dx, box.minY + dy, mapWidth)
-        tiles.push(existing ? { tilesetId: existing.tilesetId, x: existing.x, y: existing.y } : null)
+        tiles.push(existing ? { tilesetId: existing.tilesetId, x: existing.x, y: existing.y, ...(existing.alt ? { alt: existing.alt } : {}) } : null)
       }
     }
     return { layerId: layer.id, layerType: layer.type, name: layer.name, tiles }
