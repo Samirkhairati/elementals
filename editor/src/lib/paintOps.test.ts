@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { CopiedTile, TileSelection } from '@/types/editor'
-import { anchoredTile, autotilePaint, brushPaint, bucketFill, erase, fillCells, floodRegion, layerGrid, rectCells, rectangleFill, scatterPaint, terrainKeyOf, type AutotileStroke, type TileMap } from './paintOps'
+import { anchoredTile, autotilePaint, brushPaint, bucketFill, cellsOnLine, erase, fillCells, floodRegion, layerGrid, lineFill, rectCells, rectangleFill, scatterPaint, terrainKeyOf, type AutotileStroke, type TileMap } from './paintOps'
 import type { AutotileSet } from '../../../shared/autotile'
 
 const size = { width: 5, height: 4 }
@@ -203,6 +203,32 @@ describe('bucketFill', () => {
     const big = { width: 200, height: 200 }
     const out = bucketFill({}, big, 0, 0, single(t(1)), 'discontinuous', null)!
     expect(Object.keys(out)).toHaveLength(40000)
+  })
+})
+
+describe('lineFill (the Line tool)', () => {
+  it('paints the straight line between the two cells, both ends included', () => {
+    const out = lineFill({}, size, { x: 0, y: 0 }, { x: 4, y: 2 }, single(t(6)), 'discontinuous')!
+    const cells = cellsOnLine(0, 0, 4, 2)
+    expect(cells).toHaveLength(5)
+    expect(Object.keys(out).map(Number).sort((a, b) => a - b)).toEqual(cells.map((c) => idx(c.x, c.y)).sort((a, b) => a - b))
+    expect(out[idx(0, 0)]).toEqual(t(6))
+    expect(out[idx(4, 2)]).toEqual(t(6))
+  })
+
+  it('repeats a bigger brush along the line, tiled from the start', () => {
+    const out = lineFill({}, size, { x: 0, y: 0 }, { x: 3, y: 0 }, stamp, 'discontinuous')!
+    expect([out[idx(0, 0)], out[idx(1, 0)], out[idx(2, 0)], out[idx(3, 0)]]).toEqual([t(0, 0), t(1, 0), t(0, 0), t(1, 0)])
+  })
+})
+
+describe('sparse brushes (patterns)', () => {
+  const holey: TileSelection = { width: 2, height: 1, tiles: [t(5), null], sparse: true }
+  it('an empty cell of a pattern keeps the tile under it; of a plain selection it erases', () => {
+    const data: TileMap = { [idx(1, 0)]: t(9) }
+    expect(brushPaint(data, size, 0, 0, holey, 'discontinuous', null)).toEqual({ [idx(0, 0)]: t(5), [idx(1, 0)]: t(9) })
+    expect(brushPaint(data, size, 0, 0, { ...holey, sparse: undefined }, 'discontinuous', null)).toEqual({ [idx(0, 0)]: t(5) })
+    expect(rectangleFill(data, size, { x: 0, y: 0 }, { x: 1, y: 0 }, holey, 'discontinuous')).toEqual({ [idx(0, 0)]: t(5), [idx(1, 0)]: t(9) })
   })
 })
 

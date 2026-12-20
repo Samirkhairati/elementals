@@ -6,6 +6,7 @@ export type PanelId =
   | 'preview'
   | 'activeSelection'
   | 'terrains'
+  | 'patterns'
   | 'database';
 
 export interface PanelInfo {
@@ -23,12 +24,13 @@ export const ALL_PANELS: PanelInfo[] = [
   { id: 'preview', title: 'Tileset Preview', column: 'right' },
   { id: 'activeSelection', title: 'Active Selection', column: 'right' },
   { id: 'terrains', title: 'Terrains', column: 'right' },
+  { id: 'patterns', title: 'Patterns', column: 'right' },
   // Opened on demand (menu / shortcut), not part of the default layout.
   { id: 'database', title: 'Database', column: 'right', shortcut: 'Alt+D' },
 ];
 
 /** Panels that exist in the default layout; the others are opened on demand. */
-export const DEFAULT_PANEL_IDS: PanelId[] = ['maps', 'layers', 'canvas', 'tilesets', 'preview', 'activeSelection', 'terrains'];
+export const DEFAULT_PANEL_IDS: PanelId[] = ['maps', 'layers', 'canvas', 'tilesets', 'preview', 'activeSelection', 'terrains', 'patterns'];
 
 export function getMapPanelId(folderPath: string | null, fileName: string): string {
   const folder = folderPath ? encodeURIComponent(folderPath) : '__root__';

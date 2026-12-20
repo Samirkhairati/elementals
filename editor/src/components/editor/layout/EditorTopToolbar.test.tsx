@@ -79,13 +79,13 @@ describe('EditorTopToolbar', () => {
   it('shows only the tools that fit the selected node', () => {
     const { unmount } = renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'tiles' }) as any)
     const names = () => [...screen.getByRole('group', { name: /tools$/ }).querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))
-    expect(names()).toEqual(['Brush Tool', 'Eraser Tool', 'Rectangle fill Tool', 'Paint bucket Tool', 'Tile picker Tool', 'Hand Tool'])
+    expect(names()).toEqual(['Brush Tool', 'Line Tool', 'Eraser Tool', 'Rectangle fill Tool', 'Paint bucket Tool', 'Tile picker Tool', 'Hand Tool'])
     expect(screen.getByRole('group', { name: 'Paint mode' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Lock pictures to their layer' })).toBeNull()
     unmount()
 
     const r2 = renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'collision', activeTool: 'move' }) as any)
-    expect(names()).toEqual(['Move Tool', 'Resize Tool', 'Edit points Tool', 'Pen Tool', 'Rectangle shape Tool', 'Brush Tool', 'Eraser Tool', 'Rectangle fill Tool', 'Paint bucket Tool', 'Hand Tool'])
+    expect(names()).toEqual(['Move Tool', 'Resize Tool', 'Edit points Tool', 'Pen Tool', 'Rectangle shape Tool', 'Brush Tool', 'Line Tool', 'Eraser Tool', 'Rectangle fill Tool', 'Paint bucket Tool', 'Hand Tool'])
     expect(screen.getByRole('button', { name: 'Move Tool' })).toHaveAttribute('aria-pressed', 'true')
     // Paint modes only matter for tiles from a tileset.
     expect(screen.queryByRole('group', { name: 'Paint mode' })).toBeNull()
@@ -180,13 +180,10 @@ describe('EditorTopToolbar painting terrains', () => {
   const terrain = (over: Record<string, any> = {}) =>
     base({ toolContext: 'tiles', paintSource: 'terrains', setPaintSource: vi.fn(), autotileSet: set('sides'), autotileBrush: { tilesetId: 'ts', setId: 's', terrain: 'road' }, autotileJoin: 'connect', setAutotileJoin: vi.fn(), ...over })
 
-  it('switches a TileMap between painting tiles and terrains', () => {
-    const setPaintSource = vi.fn()
-    const { unmount } = renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'tiles', paintSource: 'tiles', setPaintSource }) as any)
-    expect(screen.getByRole('radio', { name: /Tiles/ })).toHaveAttribute('aria-checked', 'true')
+  it('has no Tiles / Terrains switch any more (the TileMap panel\'s tabs are it); terrains replace the paint modes', () => {
+    const { unmount } = renderWithEditor(<EditorTopToolbar />, base({ toolContext: 'tiles', paintSource: 'tiles' }) as any)
+    expect(screen.queryByRole('radiogroup', { name: 'Paint with' })).toBeNull()
     expect(screen.getByRole('button', { name: /Random Mode/ })).toBeTruthy()
-    fireEvent.click(screen.getByRole('radio', { name: /Terrains/ }))
-    expect(setPaintSource).toHaveBeenCalledWith('terrains')
     unmount()
     // painting terrains with none picked yet says so
     renderWithEditor(<EditorTopToolbar />, terrain({ autotileSet: null, autotileBrush: null }) as any)

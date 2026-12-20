@@ -3,6 +3,7 @@ import {
   Undo,
   Redo,
   Brush,
+  Slash,
   Eraser,
   Square,
   PaintBucket,
@@ -39,8 +40,8 @@ import { useEditorSelector, type EditorContextValue } from './EditorContext'
 import { ShortcutsDialog } from '../dialogs/ShortcutsDialog'
 import { GridSettingsPanel } from './GridSettingsPanel'
 import { toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
-import { IconButton, NumberField, Segmented } from '../ui/controls'
-import { offersPath, type PaintSource } from '@/lib/autotiles'
+import { IconButton, NumberField } from '../ui/controls'
+import { offersPath } from '@/lib/autotiles'
 import { LookToolbarMenu } from '../look/LookToolbarMenu'
 
 export type EditorViewMode = 'map' | 'behaviour-graph' | 'lighting' | 'dialogue'
@@ -63,7 +64,6 @@ const selectToolbar = (c: EditorContextValue) => ({
   setPaintMode: c.setPaintMode,
   terrainName: c.autotileSet && c.autotileBrush ? c.autotileSet.terrains.find((t) => t.id === c.autotileBrush?.terrain)?.name ?? '' : '',
   paintSource: c.paintSource,
-  setPaintSource: c.setPaintSource,
   terrainPath: offersPath(c.autotileSet),
   autotileJoin: c.autotileJoin,
   setAutotileJoin: c.setAutotileJoin,
@@ -140,13 +140,14 @@ const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
   resize: <Scaling />,
   picker: <Pipette />,
   brush: <Brush />,
+  line: <Slash />,
   eraser: <Eraser />,
   rectangle: <Square />,
   bucket: <PaintBucket />,
 }
 
 /** Tools that sit together in the toolbar (a thin line between the runs): picking, shapes, painting, the view. */
-const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor', 'resize'], ['points', 'pen', 'rectShape'], ['brush', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
+const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor', 'resize'], ['points', 'pen', 'rectShape'], ['brush', 'line', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
 
 const VIEW_TOGGLES: { key: Exclude<CanvasViewToggle, 'lockImages'>; title: string; icon: React.ReactNode }[] = [
   { key: 'sprites', title: 'Sprites: draw real graphics (off: placeholder tiles)', icon: <ImageIcon /> },
@@ -233,20 +234,6 @@ function MapToolbar() {
             ))}
           </ToolGroup>
         </div>
-
-        {ctx.toolContext === 'tiles' && <Divider />}
-
-        {ctx.toolContext === 'tiles' && (
-          <Segmented<PaintSource>
-            aria-label="Paint with"
-            value={terrains ? 'terrains' : 'tiles'}
-            onChange={ctx.setPaintSource}
-            options={[
-              { value: 'tiles', icon: <Grid3X3 className="h-3.5 w-3.5" />, label: 'Tiles', title: 'Tiles: paint the tiles picked in the tileset (the tileset panels on the right)' },
-              { value: 'terrains', icon: <Blend className="h-3.5 w-3.5" />, label: 'Terrains', title: 'Terrains: paint a terrain of an autotile set; each tile is chosen from its neighbours (the Terrains panel on the right)' },
-            ]}
-          />
-        )}
 
         {showTerrain && <Divider />}
 

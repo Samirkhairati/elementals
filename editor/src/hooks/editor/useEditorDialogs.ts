@@ -48,6 +48,8 @@ export function useEditorDialogs(options: UseEditorDialogsOptions) {
     title: string
     description: string
     action: () => void
+    /** The confirm button's words (default Delete). */
+    confirmLabel?: string
   }>({ open: false, title: '', description: '', action: () => {} })
 
   // ── Universal Rename Confirmation ─────────────────────────────────────────

@@ -58,6 +58,8 @@ interface UseDockviewLayoutOptions {
   tileFocus?: boolean;
   /** ...and it paints terrains (lib/autotiles.ts `PaintSource`): the Terrains panel instead of the tileset panels. */
   terrainFocus?: boolean;
+  /** ...or it paints patterns: the Patterns panel instead. */
+  patternFocus?: boolean;
   /** The Properties panel stays above the paint panels (lib/paintSidebar.ts). */
   paintProperties?: boolean;
   /** The event editor panel's title while it is open (lib/eventPanel.ts); null = closed. */
@@ -67,7 +69,7 @@ interface UseDockviewLayoutOptions {
 }
 
 /** What the right sidebar shows: the properties alone, the tileset panels, the Terrains panel, Graphics or Collision. */
-type RightFocus = 'inspector' | 'tiles' | 'terrains' | 'images' | 'collision';
+type RightFocus = 'inspector' | 'tiles' | 'patterns' | 'terrains' | 'images' | 'collision';
 /**
  * The panels each focus shows in the right column, top first, with the share of the column each gets the first time; every
  * other right panel is hidden. One pane per panel, never tabs: what you work with is all in view at once.
@@ -75,17 +77,18 @@ type RightFocus = 'inspector' | 'tiles' | 'terrains' | 'images' | 'collision';
 const RIGHT_VIEWS: Record<RightFocus, readonly (readonly [string, number])[]> = {
   inspector: [['inspector', 1]],
   tiles: [['tilesets', 0.35], ['preview', 0.45], ['activeSelection', 0.2]],
+  patterns: [['patterns', 1]],
   terrains: [['terrains', 1]],
   images: [['inspector', 0.38], ['images', 0.62]],
   collision: [['inspector', 0.38], ['collision', 0.62]],
 };
 /** The panels of the right column (each in its own group). */
-const RIGHT_PANELS = ['inspector', 'images', 'collision', 'tilesets', 'preview', 'activeSelection', 'terrains'];
+const RIGHT_PANELS = ['inspector', 'images', 'collision', 'tilesets', 'preview', 'activeSelection', 'terrains', 'patterns'];
 
 /** What a focus shows, with the Properties panel on top of the paint panels when it is kept there. */
 export function rightView(focus: RightFocus, paintProperties: boolean): readonly (readonly [string, number])[] {
   const view = RIGHT_VIEWS[focus];
-  if (!paintProperties || (focus !== 'tiles' && focus !== 'terrains')) return view;
+  if (!paintProperties || (focus !== 'tiles' && focus !== 'terrains' && focus !== 'patterns')) return view;
   return [['inspector', 0.3], ...view.map(([id, share]) => [id, share * 0.7] as const)];
 }
 
@@ -117,10 +120,10 @@ function separateRightPanels(api: DockviewApi): void {
 }
 
 export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
-  const { maps = [], activeMap = null, onSelectMap, onOpenScene, mapsLoaded = maps.length > 0, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false, tileFocus = false, terrainFocus = false, paintProperties = false, eventsTitle = null, onEventsClosed } = options;
+  const { maps = [], activeMap = null, onSelectMap, onOpenScene, mapsLoaded = maps.length > 0, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false, tileFocus = false, terrainFocus = false, patternFocus = false, paintProperties = false, eventsTitle = null, onEventsClosed } = options;
   const shownRef = useViewActiveRef();
 
-  const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : tileFocus ? (terrainFocus ? 'terrains' : 'tiles') : 'inspector';
+  const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : tileFocus ? (terrainFocus ? 'terrains' : patternFocus ? 'patterns' : 'tiles') : 'inspector';
   const optionsRef = useRef({ maps, activeMap, onSelectMap, onOpenScene, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed });
   useEffect(() => {
     optionsRef.current = { maps, activeMap, onSelectMap, onOpenScene, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed };
@@ -148,7 +151,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
   const lastView = useRef<string | null>(null);
   const viewHeights = useRef<Record<string, Record<string, number>>>({});
   const [openPanels, setOpenPanels] = useState<string[]>([
-    'maps', 'layers', 'inspector', 'tilesets', 'preview', 'activeSelection', 'terrains'
+    'maps', 'layers', 'inspector', 'tilesets', 'preview', 'activeSelection', 'terrains', 'patterns'
   ]);
 
   const updateOpenPanels = useCallback(() => {
@@ -284,6 +287,14 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       position: { referencePanel: selectionPanel, direction: 'below' },
     });
 
+    // Patterns panel: shown instead of them while a TileMap paints patterns.
+    const patternsPanel = api.addPanel({
+      id: 'patterns',
+      component: 'patterns',
+      title: 'PATTERNS',
+      position: { referencePanel: terrainsPanel, direction: 'below' },
+    });
+
     // Default sizing: 20% left side panels, 60% center canvas, 20% right side panels
     const totalWidth = api.width > 0 ? api.width : (typeof window !== 'undefined' ? window.innerWidth : 1200);
     const sideWidth = Math.round(totalWidth * 0.2);
@@ -298,6 +309,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     previewPanel.api.setSize({ width: sideWidth });
     selectionPanel.api.setSize({ width: sideWidth });
     terrainsPanel.api.setSize({ width: sideWidth });
+    patternsPanel.api.setSize({ width: sideWidth });
     centerPanel.api.setSize({ width: centerWidth });
 
     api.layout(api.width, api.height);
@@ -332,6 +344,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     if (preview) preview.api.setSize({ width: sideWidth });
     if (selection) selection.api.setSize({ width: sideWidth });
     api.getPanel('terrains')?.api.setSize({ width: sideWidth });
+    api.getPanel('patterns')?.api.setSize({ width: sideWidth });
 
     if (canvasPanels.length > 0) {
       canvasPanels[0].api.setSize({ width: centerWidth });
@@ -503,6 +516,11 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       const belowTiles = api.getPanel('activeSelection') ?? api.getPanel('preview') ?? api.getPanel('tilesets') ?? api.getPanel('inspector');
       if (!api.getPanel('terrains') && belowTiles) {
         api.addPanel({ id: 'terrains', component: 'terrains', title: 'TERRAINS', position: { referencePanel: belowTiles, direction: 'below' } });
+      }
+      // ...and one saved before the Patterns panel, below the Terrains panel.
+      const belowTerrains = api.getPanel('terrains') ?? belowTiles;
+      if (!api.getPanel('patterns') && belowTerrains) {
+        api.addPanel({ id: 'patterns', component: 'patterns', title: 'PATTERNS', position: { referencePanel: belowTerrains, direction: 'below' } });
       }
       lastView.current = null;
       applyRightFocus(api, optionsRef.current.rightFocus, optionsRef.current.paintProperties);

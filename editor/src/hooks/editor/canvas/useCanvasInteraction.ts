@@ -30,6 +30,9 @@ import {
 import { useViewActiveRef } from '@/lib/viewActive'
 import { cellAt } from '../../../../../shared/cellKeys'
 
+/** Tools that paint between the cell pressed and the cell let go (the rectangle fill and Godot's Line). */
+const isDragFill = (tool: string) => tool === 'rectangle' || tool === 'line'
+
 const samePos = (a: Pos | null, b: Pos | null): boolean => a === b || (!!a && !!b && a.x === b.x && a.y === b.y)
 
 interface UseCanvasInteractionProps {
@@ -453,7 +456,7 @@ export function useCanvasInteraction({
           return
         }
 
-        if (activeToolRef.current === 'rectangle') {
+        if (isDragFill(activeToolRef.current)) {
           if (isInside) {
             setRectStart({ x, y })
             setRectCurrent({ x, y })
@@ -575,7 +578,7 @@ export function useCanvasInteraction({
       }
 
       // Rectangle fill preview drag
-      if (activeToolRef.current === 'rectangle' && rectStartRef.current) {
+      if (isDragFill(activeToolRef.current) && rectStartRef.current) {
         setRectCurrent({ x: coords.x, y: coords.y })
         return
       }
@@ -645,7 +648,7 @@ export function useCanvasInteraction({
 
       // Left-click released
       if (e.button === 0 && !secondaryUp) {
-        if (activeToolRef.current === 'rectangle' && rectStartRef.current && rectCurrentRef.current) {
+        if (isDragFill(activeToolRef.current) && rectStartRef.current && rectCurrentRef.current) {
           handleRectangleFill(rectStartRef.current, rectCurrentRef.current)
           setRectStart(null)
           setRectCurrent(null)

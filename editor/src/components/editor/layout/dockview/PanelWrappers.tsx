@@ -19,6 +19,9 @@ import { TilesetsPanel } from '@/components/editor/panels/TilesetsPanel';
 import { TilesetPreview } from '@/components/editor/panels/TilesetPreview';
 import { ActiveSelectionPanel } from '@/components/editor/panels/ActiveSelectionPanel';
 import { TerrainsPanel } from '@/components/editor/panels/TerrainsPanel';
+import { PatternsPanel } from '@/components/editor/panels/PatternsPanel';
+import { useSceneLibrary } from '@/lib/sceneLibrary';
+import { PaintSourceTabs } from '@/components/editor/panels/PaintSourceTabs';
 import { DatabasePanel } from '@/components/editor/panels/DatabasePanel';
 import { MapCanvas } from '@/components/editor/canvas/MapCanvas';
 
@@ -169,7 +172,7 @@ const selectCanvas = (c: EditorContextValue) => ({
   paintMode: c.paintMode,
   tilesets: c.tilesets,
   // Painting terrains paints one cell at a time: the canvas shows a one-cell brush (none until a terrain is picked).
-  tileSelection: c.paintSource === 'terrains' ? (c.autotileSet ? TERRAIN_STAMP : null) : c.tileSelection,
+  tileSelection: c.paintSource === 'terrains' ? (c.autotileSet ? TERRAIN_STAMP : null) : c.brushSelection,
   setTileSelection: c.setTileSelection,
   activeLayerId: c.activeLayerId,
   isPainting: c.isPainting,
@@ -347,6 +350,13 @@ export function EmptyCanvasWrapper(_props: IDockviewPanelProps) {
 /** What the canvas brush shows while an autotile terrain is picked: one cell. */
 const TERRAIN_STAMP: TileSelection = { width: 1, height: 1, tiles: [null] }
 
+const selectPaintSource = (c: EditorContextValue) => ({ paintSource: c.paintSource, setPaintSource: c.setPaintSource });
+/** The TileMap panel's tabs (Tiles | Patterns | Terrains) on top of each paint panel. */
+function PaintTabs() {
+  const ctx = useEditorSelector(selectPaintSource);
+  return <PaintSourceTabs value={ctx.paintSource} onChange={ctx.setPaintSource} />;
+}
+
 const selectTilesets = (c: EditorContextValue) => ({
   tilesets: c.tilesets,
   folders: c.folders,
@@ -360,16 +370,19 @@ const selectTilesets = (c: EditorContextValue) => ({
 export function TilesetsWrapper(_props: IDockviewPanelProps) {
   const ctx = useEditorSelector(selectTilesets);
   return (
-    <div className="flex-1 overflow-y-auto p-2 text-xs min-h-0 bg-sidebar-background h-full">
-      <TilesetsPanel
-        tilesets={ctx.tilesets}
-        folders={ctx.folders}
-        activeTileset={ctx.activeTileset}
-        setActiveTileset={ctx.setActiveTileset}
-        expandedFolders={ctx.expandedFolders}
-        toggleFolder={ctx.toggleFolder}
-        activeLayerType={ctx.activeLayerType}
-      />
+    <div className="flex h-full min-h-0 flex-col bg-sidebar-background">
+      <PaintTabs />
+      <div className="min-h-0 flex-1 overflow-y-auto p-2 text-xs">
+        <TilesetsPanel
+          tilesets={ctx.tilesets}
+          folders={ctx.folders}
+          activeTileset={ctx.activeTileset}
+          setActiveTileset={ctx.setActiveTileset}
+          expandedFolders={ctx.expandedFolders}
+          toggleFolder={ctx.toggleFolder}
+          activeLayerType={ctx.activeLayerType}
+        />
+      </div>
     </div>
   );
 }
@@ -442,8 +455,43 @@ const selectTerrains = (c: EditorContextValue) => ({
 export function TerrainsWrapper(_props: IDockviewPanelProps) {
   const ctx = useEditorSelector(selectTerrains);
   return (
-    <div className="h-full min-h-0 overflow-hidden bg-sidebar-background">
-      <TerrainsPanel tilesets={ctx.tilesets} activeTileset={ctx.activeTileset} picked={ctx.pickedTerrain} onPick={ctx.setAutotileBrush} />
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-sidebar-background">
+      <PaintTabs />
+      <div className="min-h-0 flex-1">
+        <TerrainsPanel tilesets={ctx.tilesets} activeTileset={ctx.activeTileset} picked={ctx.pickedTerrain} onPick={ctx.setAutotileBrush} />
+      </div>
+    </div>
+  );
+}
+
+const selectPatterns = (c: EditorContextValue) => ({
+  tilesets: c.tilesets,
+  tileSelection: c.tileSelection,
+  pickedPatternId: c.pickedPatternId,
+  setPickedPattern: c.setPickedPattern,
+  pendingPlacement: c.pendingPlacement,
+  startPlacement: c.startPlacement,
+  cancelPlacement: c.cancelPlacement,
+});
+
+export function PatternsWrapper(_props: IDockviewPanelProps) {
+  const ctx = useEditorSelector(selectPatterns);
+  const scenes = useSceneLibrary().prefabs.filter((s) => !s.file.level && !s.plugin);
+  const placing = ctx.pendingPlacement?.repeat && ctx.pendingPlacement.prefab ? ctx.pendingPlacement.prefab.id : null;
+  return (
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-sidebar-background">
+      <PaintTabs />
+      <div className="min-h-0 flex-1">
+        <PatternsPanel
+          tilesets={ctx.tilesets}
+          brush={ctx.tileSelection}
+          picked={ctx.pickedPatternId}
+          onPick={ctx.setPickedPattern}
+          scenes={scenes}
+          placingScene={placing}
+          onPlaceScene={(scene) => (scene ? ctx.startPlacement({ name: scene.name, prefab: scene, repeat: true }) : ctx.cancelPlacement())}
+        />
+      </div>
     </div>
   );
 }
@@ -527,6 +575,7 @@ export const dockviewComponents = {
   preview: PreviewWrapper,
   activeSelection: ActiveSelectionWrapper,
   terrains: TerrainsWrapper,
+  patterns: PatternsWrapper,
   database: DatabaseWrapper,
   events: EventsWrapper,
   look: RetiredPanel,

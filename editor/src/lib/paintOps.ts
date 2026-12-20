@@ -108,13 +108,15 @@ class Draft {
   readonly data: TileMap
   changed = false
 
-  constructor(source: TileMap | undefined) {
+  /** `sparse`: an empty cell of the brush (a pattern's hole) keeps what is under it instead of erasing it. */
+  constructor(source: TileMap | undefined, private readonly sparse = false) {
     this.data = { ...(source || {}) }
   }
 
   set(index: string, tile: CopiedTile | null) {
     const existing = this.data[index]
     if (tile === null) {
+      if (this.sparse) return
       if (existing !== undefined) {
         delete this.data[index]
         this.changed = true
@@ -145,7 +147,7 @@ export function brushPaint(
   mode: PaintMode,
   anchor: Pos | null
 ): TileMap | null {
-  const draft = new Draft(data)
+  const draft = new Draft(data, selection.sparse)
   for (let dy = 0; dy < selection.height; dy++) {
     for (let dx = 0; dx < selection.width; dx++) {
       const targetX = gridX + dx
@@ -192,6 +194,24 @@ export function cellsOnLine(x0: number, y0: number, x1: number, y1: number): Pos
   return out
 }
 
+/**
+ * Godot's Line tool: the selection along the straight line from `start` to `end`, tiled from `start` (random picks per cell).
+ */
+export function lineFill(
+  data: TileMap | undefined,
+  size: GridSize,
+  start: Pos,
+  end: Pos,
+  selection: TileSelection,
+  mode: PaintMode
+): TileMap | null {
+  const draft = new Draft(data, selection.sparse)
+  for (const { x, y } of cellsOnLine(start.x, start.y, end.x, end.y)) {
+    if (inBounds(size, x, y)) draft.set(cellIndex(size, x, y), resolveSourceTile(selection, mode, x, y, start))
+  }
+  return draft.result()
+}
+
 /** Erase the single cell at (gridX, gridY). Returns null if it is already empty or out of bounds. */
 export function erase(data: TileMap | undefined, size: GridSize, gridX: number, gridY: number): TileMap | null {
   if (!inBounds(size, gridX, gridY)) return null
@@ -219,7 +239,7 @@ export function bucketFill(
 ): TileMap | null {
   if (!inFill(size, gridX, gridY)) return null
   const source = data || {}
-  const draft = new Draft(data)
+  const draft = new Draft(data, selection.sparse)
   const targetKey = tileKey(source[cellIndex(size, gridX, gridY)])
 
   const queue: Pos[] = [{ x: gridX, y: gridY }]
@@ -261,7 +281,7 @@ export function rectangleFill(
   selection: TileSelection,
   mode: PaintMode
 ): TileMap | null {
-  const draft = new Draft(data)
+  const draft = new Draft(data, selection.sparse)
   for (const { x, y } of rectCells(size, start, end)) draft.set(cellIndex(size, x, y), resolveSourceTile(selection, mode, x, y, start))
   return draft.result()
 }
@@ -321,7 +341,7 @@ export function fillCells(
   mode: PaintMode,
   anchor: Pos
 ): TileMap | null {
-  const draft = new Draft(data)
+  const draft = new Draft(data, selection.sparse)
   for (const { x, y } of cells) {
     if (inBounds(size, x, y)) draft.set(cellIndex(size, x, y), resolveSourceTile(selection, mode, x, y, anchor))
   }
@@ -393,7 +413,7 @@ export function scatterPaint(
 ): TileMap | null {
   const tiles = selection.tiles.filter((t): t is CopiedTile => !!t)
   if (tiles.length === 0) return null
-  const draft = new Draft(data)
+  const draft = new Draft(data, selection.sparse)
   for (let dy = 0; dy < selection.height; dy++) {
     for (let dx = 0; dx < selection.width; dx++) {
       const x = gridX + dx

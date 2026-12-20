@@ -14,8 +14,11 @@ export interface AutotileBrush {
   terrain: string
 }
 
-/** What the paint tools paint on a TileMap: tiles picked in the tileset, or a terrain of an autotile set. */
-export type PaintSource = 'tiles' | 'terrains'
+/**
+ * What the paint tools paint on a TileMap, Godot's TileMap panel tabs: tiles picked in the tileset, a saved pattern, or a
+ * terrain of a terrain set.
+ */
+export type PaintSource = 'tiles' | 'patterns' | 'terrains'
 
 /** How a picked terrain's brush joins: Connect joins everything it touches, Path only along the stroke. */
 export type AutotileJoin = 'connect' | 'path'

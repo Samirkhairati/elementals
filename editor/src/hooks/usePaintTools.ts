@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { TileSelection, ActiveTool, PaintMode, DebugInfo, MapData, Pos } from '@/types/editor'
-import { autotilePaint, brushPaint, bucketFill, cellsOnLine, erase, fillCells, floodRegion, layerGrid, rectangleFill, rectCells, scatterPaint, terrainKeyOf, type TileMap } from '@/lib/paintOps'
+import { autotilePaint, brushPaint, bucketFill, cellsOnLine, erase, fillCells, floodRegion, layerGrid, lineFill, rectangleFill, rectCells, scatterPaint, terrainKeyOf, type TileMap } from '@/lib/paintOps'
 import type { AutotileBrush, AutotileJoin } from '@/lib/autotiles'
 import { cellsOnPath, type AutotileSet } from '../../../shared/autotile'
 import { fitSelectionToLayer, partSelection, targetLayerIndex } from '@/lib/layerSelection'
@@ -257,14 +257,17 @@ export function usePaintTools({
     [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, paintMode, paintStartPos, isMulti, multiMode, autotile, getIndex, publish, publishMany]
   )
 
+  /** The drag tools: the rectangle fills the box, the Line tool (Godot's) paints the straight line between the two cells. */
   const handleRectangleFill = useCallback(
     (startPos: Pos, endPos: Pos) => {
       if (!hasMap || !activeLayerId) return
+      const line = activeTool === 'line'
+      const fill = line ? lineFill : rectangleFill
 
       if (isMulti && tileSelection) {
         const updates = new Map<string, TileMap>()
         for (const t of multiTargets(getIndex(), tileSelection)) {
-          const data = rectangleFill(t.layer.data, layerGrid(size, t.layer), startPos, endPos, t.selection, multiMode)
+          const data = fill(t.layer.data, layerGrid(size, t.layer), startPos, endPos, t.selection, multiMode)
           if (data) updates.set(t.layer.id, data)
         }
         if (updates.size > 0) publishMany(updates, true)
@@ -275,17 +278,18 @@ export function usePaintTools({
       if (typeof layer === 'string') return
       const terrain = autotileFor(layer, autotile?.brush.terrain ?? null)
       if (terrain) {
-        const data = autotilePaint(layer.data, layerGrid(size, layer), rectCells(layerGrid(size, layer), startPos, endPos), terrain)
+        const cells = line ? cellsOnLine(startPos.x, startPos.y, endPos.x, endPos.y) : rectCells(layerGrid(size, layer), startPos, endPos)
+        const data = autotilePaint(layer.data, layerGrid(size, layer), cells, terrain)
         if (data) publish(layer.id, data, true)
         return
       }
       const fitted = selectionFor(layer, tileSelection)
       if (!fitted) return
-      const data = rectangleFill(layer.data, layerGrid(size, layer), startPos, endPos, fitted, paintMode)
+      const data = fill(layer.data, layerGrid(size, layer), startPos, endPos, fitted, paintMode)
       if (data) publish(layer.id, data, true)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, paintMode, isMulti, multiMode, autotile, getIndex, publish, publishMany]
+    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, activeTool, paintMode, isMulti, multiMode, autotile, getIndex, publish, publishMany]
   )
 
   return { handlePaint, handlePaintBucket, handleRectangleFill }

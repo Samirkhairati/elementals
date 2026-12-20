@@ -28,6 +28,7 @@ export const PANEL_PLACEMENT: Record<string, PanelPlacement> = {
   },
   activeSelection: { title: 'ACTIVE SELECTION', anchors: [[['preview', 'tilesets'], 'below']], mapSide: 'right' },
   terrains: { title: 'TERRAINS', anchors: [[['activeSelection', 'preview', 'tilesets'], 'below']], mapSide: 'right' },
+  patterns: { title: 'PATTERNS', anchors: [[['terrains', 'activeSelection', 'preview', 'tilesets'], 'below']], mapSide: 'right' },
   // On-demand panel: a tab next to the Tileset Browser (right column).
   database: { title: 'DATABASE', anchors: [[['tilesets', 'preview', 'activeSelection'], 'within']], mapSide: 'right' },
 }

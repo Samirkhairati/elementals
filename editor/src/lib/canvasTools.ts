@@ -16,8 +16,8 @@ export type ToolContext = 'tiles' | 'collision' | 'body' | 'shape' | 'node'
 
 /** The tools each context offers, in toolbar order. */
 export const CONTEXT_TOOLS: Record<ToolContext, readonly ActiveTool[]> = {
-  tiles: ['brush', 'eraser', 'rectangle', 'bucket', 'picker', 'hand'],
-  collision: ['move', 'resize', 'points', 'pen', 'rectShape', 'brush', 'eraser', 'rectangle', 'bucket', 'hand'],
+  tiles: ['brush', 'line', 'eraser', 'rectangle', 'bucket', 'picker', 'hand'],
+  collision: ['move', 'resize', 'points', 'pen', 'rectShape', 'brush', 'line', 'eraser', 'rectangle', 'bucket', 'hand'],
   body: ['move', 'resize', 'points', 'pen', 'rectShape', 'hand'],
   shape: ['move', 'points', 'pen', 'hand'],
   node: ['move', 'anchor', 'hand'],
@@ -35,7 +35,7 @@ export const CONTEXT_LABELS: Record<ToolContext, string> = {
   node: 'Node tools',
 }
 
-const PAINT_TOOLS: ReadonlySet<ActiveTool> = new Set(['brush', 'eraser', 'rectangle', 'bucket'])
+const PAINT_TOOLS: ReadonlySet<ActiveTool> = new Set(['brush', 'line', 'eraser', 'rectangle', 'bucket'])
 const SHAPE_TOOLS: ReadonlySet<ActiveTool> = new Set(['move', 'resize', 'points', 'pen', 'rectShape'])
 
 /** Tools that write tiles into the active layer. */
@@ -43,7 +43,7 @@ export const isPaintTool = (tool: ActiveTool): boolean => PAINT_TOOLS.has(tool)
 /** Tools the collision shape editor answers to (with a collision layer active or a collider drawn on the map). */
 export const isShapeTool = (tool: ActiveTool): boolean => SHAPE_TOOLS.has(tool)
 /** Paint modes (stamp / continuous / random) change what these tools put down. */
-export const usesPaintMode = (tool: ActiveTool): boolean => tool === 'brush' || tool === 'rectangle' || tool === 'bucket'
+export const usesPaintMode = (tool: ActiveTool): boolean => tool === 'brush' || tool === 'line' || tool === 'rectangle' || tool === 'bucket'
 
 /**
  * The context of the selection: a polygon collider being drawn on the map wins, then the node the inspectors show (an
@@ -118,6 +118,7 @@ export const TOOL_INFO: Record<ActiveTool, ToolInfo> = {
   points: { label: 'Edit points', shortcut: 'tool.points', hint: 'Drag a point to move it, Alt+click a point to remove it, double-click an edge to add one' },
   rectShape: { label: 'Rectangle shape', shortcut: 'tool.rectShape', hint: 'Drag to draw a rectangle shape (Shift: a square; the magnet puts its corners on grid lines)' },
   brush: { label: 'Brush', shortcut: 'tool.brush', hint: 'Paint the picked tiles' },
+  line: { label: 'Line', shortcut: 'tool.line', hint: 'Drag a straight line of the picked tiles (a pattern repeats along it; a terrain joins along it)' },
   eraser: { label: 'Eraser', shortcut: 'tool.eraser', hint: 'Erase tiles' },
   rectangle: { label: 'Rectangle fill', shortcut: 'tool.rectangle', hint: 'Drag a rectangle to fill it' },
   bucket: { label: 'Paint bucket', shortcut: 'tool.bucket', hint: 'Fill the connected area' },

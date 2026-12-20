@@ -84,6 +84,13 @@ export function useLayerManager(tree: SceneTreeApi) {
     setPickedTerrain(brush)
     if (brush) setPaintSource('terrains')
   }, [])
+  /** The pattern the Patterns tab picked (an id of the TileSet settings' patterns). */
+  const [pickedPatternId, setPickedPatternId] = useState<string | null>(null)
+  /** Picks a pattern and paints patterns. */
+  const setPickedPattern = useCallback((id: string | null) => {
+    setPickedPatternId(id)
+    if (id) setPaintSource('patterns')
+  }, [])
   const [autotileJoin, setAutotileJoin] = useState<AutotileJoin>('connect')
   /** Random mode: the share of the stamp's cells the brush paints. */
   const [scatterDensity, setScatterDensity] = useState(1)
@@ -469,6 +476,8 @@ export function useLayerManager(tree: SceneTreeApi) {
     pickedTerrain,
     paintSource,
     setPaintSource,
+    pickedPatternId,
+    setPickedPattern,
     autotileJoin,
     setAutotileJoin,
     scatterDensity,

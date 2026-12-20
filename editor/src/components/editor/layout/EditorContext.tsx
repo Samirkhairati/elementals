@@ -11,7 +11,8 @@ import type { usePaintTools } from '@/hooks/usePaintTools'
 import type { useSpriteAssets } from '@/hooks/useSpriteAssets'
 import type { useDatabase } from '@/hooks/useDatabase'
 import type { useCommonEvents } from '@/hooks/useCommonEvents'
-import type { MapData } from '@/types/editor'
+import type { MapData, TileSelection, TilesetData } from '@/types/editor'
+import type { TileData } from '../../../../../shared/tileset'
 import type { SelectMode, SelectionView } from '@/lib/sceneSelection'
 import type { NewNodeType } from '@/lib/sceneOps'
 import type { LookSet } from '../../../../../shared/look/types'
@@ -74,6 +75,8 @@ export interface EditorBaseContextValue
       | 'pickedTerrain'
       | 'paintSource'
       | 'setPaintSource'
+      | 'pickedPatternId'
+      | 'setPickedPattern'
       | 'autotileJoin'
       | 'setAutotileJoin'
       | 'scatterDensity'
@@ -186,6 +189,8 @@ export interface EditorBaseContextValue
   openScene: (sceneId: string) => void
   /** Opens a scene whose tab came back with the saved layout: false when it no longer exists. */
   restoreScene: (sceneId: string) => Promise<boolean>
+  /** Writes a tileset's tiles' data (TileData), e.g. the ground kinds moved off a Terrain node. */
+  saveTilesetTiles: (tileset: TilesetData, tiles: Record<string, TileData>) => Promise<boolean>
   /** Renames a scene (the name of its root; the id, its path, stays) and the open tab of it. */
   renameScene: (sceneId: string, name: string) => void
   /** A map or scene tab was closed in the dock. */
@@ -226,6 +231,8 @@ export interface EditorBaseContextValue
 
   /** The set the picked autotile terrain belongs to (null while none is picked or it is gone). */
   autotileSet: AutotileSet | null
+  /** What the paint tools paint: the tile selection, the picked pattern, or nothing while painting terrains. */
+  brushSelection: TileSelection | null
 
   // History
   historyIndex: number

@@ -1,34 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { CopiedTile, TilesetData } from '@/types/editor'
 import { CELL, sizeOf, tileKey } from '../../../../../shared/tileset'
 import { drawTile } from '@/lib/tileDraw'
 import { prepareCanvas } from '@/lib/canvas2d'
 import { cn } from '@/lib/utils'
-
-const pictures = new Map<string, HTMLImageElement>()
-/** A tileset picture, loaded once per data URL (null until it has loaded). */
-function usePicture(url: string): HTMLImageElement | null {
-  const [img, setImg] = useState<HTMLImageElement | null>(() => {
-    const hit = pictures.get(url)
-    return hit && hit.complete && hit.naturalWidth > 0 ? hit : null
-  })
-  useEffect(() => {
-    let live = true
-    let el = pictures.get(url)
-    if (!el) {
-      el = new Image()
-      el.src = url
-      pictures.set(url, el)
-    }
-    const done = el
-    if (done.complete && done.naturalWidth > 0) setImg(done)
-    else done.addEventListener('load', () => live && setImg(done), { once: true })
-    return () => {
-      live = false
-    }
-  }, [url])
-  return img
-}
+import { usePicture } from '@/lib/tilesetPictures'
 
 /**
  * One tile drawn the way the map draws it (alternative, tint, the animation frame of `timeMs`), fitted into `size` pixels.

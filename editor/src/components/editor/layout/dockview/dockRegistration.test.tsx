@@ -53,7 +53,7 @@ function createFakeApi() {
   return { api: api as unknown as DockviewApi, addPanel, panels }
 }
 
-type Focus = { entityFocus?: boolean; imageFocus?: boolean; tileFocus?: boolean; terrainFocus?: boolean; paintProperties?: boolean }
+type Focus = { entityFocus?: boolean; imageFocus?: boolean; tileFocus?: boolean; terrainFocus?: boolean; patternFocus?: boolean; paintProperties?: boolean }
 function mountLayout(options: Focus = {}) {
   const fake = createFakeApi()
   const hook = renderHook((props: Focus) => useDockviewLayout(props), { initialProps: options })
@@ -63,7 +63,7 @@ function mountLayout(options: Focus = {}) {
   return { ...fake, hook }
 }
 
-const DEFAULT_OPEN = ['empty_canvas', 'maps', 'layers', 'tilesets', 'inspector', 'images', 'collision', 'preview', 'activeSelection', 'terrains']
+const DEFAULT_OPEN = ['empty_canvas', 'maps', 'layers', 'tilesets', 'inspector', 'images', 'collision', 'preview', 'activeSelection', 'terrains', 'patterns']
 
 describe('panel registry', () => {
   it('lists the Database in the right column with its shortcut', () => {
@@ -72,7 +72,7 @@ describe('panel registry', () => {
   })
 
   it('keeps the default layout unchanged: the new panels are on demand only', () => {
-    expect(DEFAULT_PANEL_IDS).toEqual(['maps', 'layers', 'canvas', 'tilesets', 'preview', 'activeSelection', 'terrains'])
+    expect(DEFAULT_PANEL_IDS).toEqual(['maps', 'layers', 'canvas', 'tilesets', 'preview', 'activeSelection', 'terrains', 'patterns'])
     expect(DEFAULT_PANEL_IDS).not.toContain('database')
   })
 
@@ -146,6 +146,15 @@ describe('entity focus', () => {
     hook.rerender({ terrainFocus: true })
     expect(visible(panels, 'inspector')).toBe(true)
     expect(visible(panels, 'terrains')).toBe(false)
+  })
+
+  it('shows the Patterns panel alone while painting patterns', () => {
+    const { hook, panels } = mountLayout({ tileFocus: true, patternFocus: true })
+    expect(visible(panels, 'patterns')).toBe(true)
+    for (const id of ['inspector', 'tilesets', 'preview', 'activeSelection', 'terrains']) expect(visible(panels, id)).toBe(false)
+    hook.rerender({ tileFocus: true })
+    expect(visible(panels, 'patterns')).toBe(false)
+    expect(visible(panels, 'tilesets')).toBe(true)
   })
 
   it('splits right panels stacked as tabs in one group into panes of their own', () => {

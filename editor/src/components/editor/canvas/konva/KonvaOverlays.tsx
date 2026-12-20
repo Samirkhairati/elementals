@@ -2,6 +2,7 @@ import React from 'react'
 import { Group, Rect, Shape } from 'react-konva'
 import { ActiveTool, TileSelection, Pos, MapData } from '@/types/editor'
 import { getBoundingBox } from '../canvasUtils'
+import { cellsOnLine } from '@/lib/paintOps'
 import { isDefaultGrid } from '@/lib/grid'
 import { stageViewRect } from './KonvaTilemapLayer'
 import { useGridStore } from '@/store/gridStore'
@@ -36,6 +37,7 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
 }: KonvaOverlaysProps) {
   const copyBox = getBoundingBox(canvasCopyStart, canvasCopyCurrent)
   const rectBox = !copyBox && activeTool === 'rectangle' ? getBoundingBox(rectStart, rectCurrent) : null
+  const lineCells = !copyBox && activeTool === 'line' && rectStart && rectCurrent ? cellsOnLine(rectStart.x, rectStart.y, rectCurrent.x, rectCurrent.y) : null
 
   const pictureGrid = useGridStore((s) => s.grid)
   const mapWidthPx = activeMap.width * 32
@@ -150,6 +152,10 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
           listening={false}
         />
       )}
+      {/* Line tool preview: the cells it will paint */}
+      {lineCells?.map((c) => (
+        <Rect key={`${c.x},${c.y}`} x={c.x * 32} y={c.y * 32} width={32} height={32} fill="rgba(34, 197, 94, 0.3)" stroke="#22c55e" strokeWidth={1} listening={false} />
+      ))}
     </Group>
   )
 })

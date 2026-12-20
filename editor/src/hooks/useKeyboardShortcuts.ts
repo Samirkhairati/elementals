@@ -35,6 +35,7 @@ export function useKeyboardShortcuts({ handleUndo, handleRedo, setActiveTool, ha
     'tool.rectShape': () => setActiveTool('rectShape'),
     'tool.picker': () => setActiveTool('picker'),
     'tool.brush': () => setActiveTool('brush'),
+    'tool.line': () => setActiveTool('line'),
     'tool.eraser': () => setActiveTool('eraser'),
     'tool.rectangle': () => setActiveTool('rectangle'),
     'tool.bucket': () => setActiveTool('bucket'),

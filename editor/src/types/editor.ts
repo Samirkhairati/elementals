@@ -47,6 +47,8 @@ export interface TileSelection {
   tiles: (CopiedTile | null)[]
   /** Set when sampled with the selection pinned over several layers: one part per layer, topmost layer first. */
   layers?: SelectionLayerPart[]
+  /** A pattern (Godot's TileMap patterns): its empty cells keep what is under them instead of erasing it. */
+  sparse?: boolean
 }
 
 // Component model comes from the shared engine (shared/engine); the editor-facing shapes below are thin
@@ -149,7 +151,7 @@ export interface TilesetData {
  * nodes, shapes or collision tiles), `anchor` (drag a Node's anchor only), `pen` (draw a collision shape), `points`
  * (edit a shape's points) and `hand` (pan the view).
  */
-export type ActiveTool = 'brush' | 'eraser' | 'rectangle' | 'bucket' | 'picker' | 'move' | 'anchor' | 'pen' | 'resize' | 'points' | 'rectShape' | 'hand'
+export type ActiveTool = 'brush' | 'line' | 'eraser' | 'rectangle' | 'bucket' | 'picker' | 'move' | 'anchor' | 'pen' | 'resize' | 'points' | 'rectShape' | 'hand'
 export type PaintMode = 'discontinuous' | 'continuous' | 'random'
 
 export interface DebugInfo {

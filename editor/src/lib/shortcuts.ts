@@ -43,6 +43,7 @@ export const SHORTCUT_ACTIONS: ShortcutAction[] = [
   { id: 'tool.rectShape', label: 'Rectangle shape tool', group: 'Tools', defaults: ['R'] },
   { id: 'tool.picker', label: 'Tile picker tool', group: 'Tools', defaults: ['I'] },
   { id: 'tool.brush', label: 'Brush tool', group: 'Tools', defaults: ['B'] },
+  { id: 'tool.line', label: 'Line tool', group: 'Tools', defaults: ['L'] },
   { id: 'tool.eraser', label: 'Eraser tool', group: 'Tools', defaults: ['E'] },
   { id: 'tool.rectangle', label: 'Rectangle tool', group: 'Tools', defaults: ['M'] },
   { id: 'tool.bucket', label: 'Bucket tool', group: 'Tools', defaults: ['G'] },

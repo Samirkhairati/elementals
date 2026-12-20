@@ -62,6 +62,8 @@ import {
 import { EditorDockview } from '@/components/editor/layout/EditorDockview'
 import { EditorDialogs } from '@/components/editor/layout/EditorDialogs'
 import { brushSet } from '@/lib/autotiles'
+import { useTilesetSettings } from '@/lib/tilesetSettings'
+import { patternToSelection } from '@/lib/tilePatterns'
 
 export function EditorPage() {
   // ── History Hook ─────────────────────────────────────────────────────────
@@ -226,7 +228,7 @@ export function EditorPage() {
     } else {
       entityManager.createEntity(pending.name, x, y, pending.components, pending.parentId)
     }
-    entityPlacement.cancelPlacement()
+    if (!pending.repeat) entityPlacement.cancelPlacement()
   })
 
   // ── Data Loading Coordinator ─────────────────────────────────────────────
@@ -391,11 +393,18 @@ export function EditorPage() {
     () => (autotileSet && layerManager.autotileBrush ? { brush: layerManager.autotileBrush, set: autotileSet, join: layerManager.autotileJoin } : null),
     [autotileSet, layerManager.autotileBrush, layerManager.autotileJoin]
   )
+  // Patterns (Godot's TileMap patterns) are saved in the project's TileSet settings.
+  const tilesetSettings = useTilesetSettings()
+  const patternBrush = useMemo(() => {
+    const pattern = tilesetSettings.patterns.find((p) => p.id === layerManager.pickedPatternId)
+    return pattern ? patternToSelection(pattern) : null
+  }, [tilesetSettings.patterns, layerManager.pickedPatternId])
+  const brushSelection = layerManager.paintSource === 'terrains' ? null : layerManager.paintSource === 'patterns' ? patternBrush : layerManager.tileSelection
   const paintTools = usePaintTools({
     activeMap: mapManager.activeMap,
     activeLayerId: layerManager.activeLayerId,
-    // Painting terrains with none picked paints nothing (never the tile selection).
-    tileSelection: layerManager.paintSource === 'terrains' ? null : layerManager.tileSelection,
+    // Painting terrains with none picked paints nothing (never the tile selection); patterns paint the picked one.
+    tileSelection: brushSelection,
     pinSelection: layerManager.pinSelection,
     activeTool: layerManager.activeTool,
     paintMode: layerManager.paintMode,
@@ -777,6 +786,7 @@ export function EditorPage() {
     setActiveTool: layerManager.setActiveTool,
     setPaintMode: layerManager.setPaintMode,
     tilesets: tilesetManager.tilesets,
+    saveTilesetTiles: tilesetManager.saveTilesetTiles,
     tileSelection: layerManager.tileSelection,
     setTileSelection: layerManager.setTileSelection,
     autotileBrush: layerManager.autotileBrush,
@@ -784,6 +794,9 @@ export function EditorPage() {
     pickedTerrain: layerManager.pickedTerrain,
     paintSource: layerManager.paintSource,
     setPaintSource: layerManager.setPaintSource,
+    pickedPatternId: layerManager.pickedPatternId,
+    setPickedPattern: layerManager.setPickedPattern,
+    brushSelection,
     autotileJoin: layerManager.autotileJoin,
     setAutotileJoin: layerManager.setAutotileJoin,
     autotileSet,

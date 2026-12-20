@@ -23,8 +23,8 @@ interface EditorDialogsProps {
   setCreateMapData: React.Dispatch<React.SetStateAction<{ name: string; width: number; height: number; unit: 'tiles' | 'pixels'; pixelWidth: number; pixelHeight: number }>>
   handleConfirmCreateMap: () => void
 
-  confirmDialog: { open: boolean; title: string; description: string; action: () => void }
-  setConfirmDialog: React.Dispatch<React.SetStateAction<{ open: boolean; title: string; description: string; action: () => void }>>
+  confirmDialog: { open: boolean; title: string; description: string; action: () => void; confirmLabel?: string }
+  setConfirmDialog: React.Dispatch<React.SetStateAction<{ open: boolean; title: string; description: string; action: () => void; confirmLabel?: string }>>
 }
 
 export function EditorDialogs({
@@ -86,6 +86,7 @@ export function EditorDialogs({
         description={confirmDialog.description}
         onClose={() => setConfirmDialog(prev => ({ ...prev, open: false }))}
         onConfirm={confirmDialog.action}
+        confirmLabel={confirmDialog.confirmLabel}
       />
     </>
   )

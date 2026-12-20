@@ -36,17 +36,29 @@ export function TilesetsActions() {
   );
 }
 
-/** Terrains panel header: terrains are set up in the Database (a tileset's Autotiles tab). */
+/** Terrains panel header: terrains are set up in the Database (a tileset's Terrains tab). */
 export function TerrainsActions() {
   return (
     <div className="flex items-center gap-0.5 px-1">
       <InfoTip label="About painting terrains">
-        Pick a terrain and the brush, rectangle and bucket paint it: the editor chooses every tile from its neighbours, so edges and corners come out right. The eraser mends the edges around what it clears. Connect or Path (top toolbar) says how a stroke joins what is there. Switch back to Tiles in the top toolbar to paint tiles of a tileset. Terrains are set up per tileset in Database › Tilesets › Autotiles.
+        Pick a terrain and the brush, rectangle and bucket paint it: the editor chooses every tile from its neighbours, so edges and corners come out right. The eraser mends the edges around what it clears. Connect or Path (top toolbar) says how a stroke joins what is there. The Tiles and Patterns tabs above paint tiles of a tileset or saved patterns. Terrains are set up per tileset in Database › Tilesets › Terrains.
       </InfoTip>
       <PaintPropertiesToggle />
-      <a href="#/database?table=tilesets" className={LINK} title="Set up terrains: Database › Tilesets › a tileset › Autotiles" aria-label="Set up terrains">
+      <a href="#/database?table=tilesets" className={LINK} title="Set up terrains: Database › Tilesets › a tileset › Terrains" aria-label="Set up terrains">
         <Settings2 className="w-3.5 h-3.5" />
       </a>
+    </div>
+  );
+}
+
+/** Patterns panel header: what patterns are and how to make one. */
+export function PatternsActions() {
+  return (
+    <div className="flex items-center gap-0.5 px-1">
+      <InfoTip label="About patterns">
+        Patterns are saved arrangements of tiles for the whole project, like Godot's TileMap patterns. Pick tiles in the Tiles tab or right-drag over the map to take them into the brush, then Save brush as pattern. A click on a pattern paints it with the brush, line, rectangle and bucket; its empty cells keep what is under them.
+      </InfoTip>
+      <PaintPropertiesToggle />
     </div>
   );
 }
@@ -55,5 +67,6 @@ export const DefaultHeaderActions = (props: { group?: { activePanel?: { id?: str
   const panelId = props.group?.activePanel?.id || props.panel?.id;
   if (panelId === 'tilesets') return <TilesetsActions />;
   if (panelId === 'terrains') return <TerrainsActions />;
+  if (panelId === 'patterns') return <PatternsActions />;
   return null;
 };

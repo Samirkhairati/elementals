@@ -57,6 +57,7 @@ import {
   Ungroup,
   Unlock,
   Zap,
+  Layers,
   type LucideIcon,
   RefreshCw,
   ListFilter,
@@ -73,6 +74,7 @@ import {
   isContainer,
   isLayerNode,
   mapTree,
+  updateNode,
   walk,
   walkPanel,
   type NodeCategory,
@@ -132,6 +134,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import { reuseRowInfos, type RowInfo } from './sceneRows'
+import { planKindsToTiles, terrainAsTileLayer } from '@/lib/terrainToTiles'
 import { CollisionItemIcon, pickCollisionItem } from './CollisionPanel'
 
 // ── what a row looks like ──────────────────────────────────────────────────────────────────────────
@@ -532,6 +535,8 @@ const selectMenu = (c: EditorContextValue) => ({
   editTree: c.editTree,
   addPlacedNode: c.addPlacedNode,
   setConfirmDialog: c.setConfirmDialog,
+  tilesets: c.tilesets,
+  saveTilesetTiles: c.saveTilesetTiles,
 })
 
 const NO_NODES: SceneNode[] = []
@@ -754,6 +759,34 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
             <AddNodeItems parentPath={path} nodes={nodes} onPick={(type, kind) => addNode.add(type, id, kind)} onPrefab={(p) => addNode.prefab(p, id)} onManage={() => addNode.manage(id)} />
           </ContextMenuSubContent>
         </ContextMenuSub>
+      )}
+      {node.type === 'terrain' && (
+        <ContextMenuItem
+          onClick={() => {
+            const plan = planKindsToTiles(node, ctx.tilesets)
+            const notes = [
+              plan.conflicts.length ? `${plan.conflicts.length} tile${plan.conflicts.length === 1 ? '' : 's'} already have another ground and keep it.` : '',
+              plan.missing.length ? `${plan.missing.length} kind${plan.missing.length === 1 ? ' is' : 's are'} of a tileset the project no longer has.` : '',
+            ].filter(Boolean).join(' ')
+            setTimeout(() => {
+              ctx.setConfirmDialog({
+                open: true,
+                title: 'Move kinds to the tiles',
+                confirmLabel: 'Move kinds',
+                description: `${plan.moved} tile${plan.moved === 1 ? '' : 's'} of ${plan.tilesets.length} tileset${plan.tilesets.length === 1 ? '' : 's'} get their kind as their ground (custom data), on every map that paints them, and "${node.name}" becomes an ordinary TileMapLayer. ${notes}`.trim(),
+                action: async () => {
+                  for (const { tileset, tiles } of plan.tilesets) if (!(await ctx.saveTilesetTiles(tileset, tiles))) return
+                  ctx.editTree((list) => updateNode(list, id, (n) => (n.type === 'terrain' ? terrainAsTileLayer(n) : n)))
+                },
+              })
+            }, 0)
+          }}
+          title="Godot keeps the kind of ground on the tiles: write each kind into its tile's ground data (Database › Tilesets) and make this an ordinary TileMapLayer"
+          data-testid="move-kinds"
+        >
+          <Layers />
+          Move kinds to the tiles
+        </ContextMenuItem>
       )}
       {node.type === 'picture' && (
         <ContextMenuItem disabled={lockedHere} onClick={() => ctx.placeMultiple(host?.id ?? '', id)} title="Click the map to add more copies: same picture, crop, scale and flips">

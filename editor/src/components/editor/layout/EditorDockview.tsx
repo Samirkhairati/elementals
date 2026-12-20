@@ -82,6 +82,7 @@ const selectDockInputs = (c: EditorContextValue) => {
     tileFocus: c.toolContext === 'tiles' && !!primary && isCellLayer(primary),
     // ...painting terrains: the Terrains panel instead.
     terrainFocus: c.paintSource === 'terrains',
+    patternFocus: c.paintSource === 'patterns',
   };
 };
 
@@ -116,6 +117,7 @@ export function EditorDockview() {
     collisionFocus: parentCtx.collisionFocus,
     tileFocus: parentCtx.tileFocus,
     terrainFocus: parentCtx.terrainFocus,
+    patternFocus: parentCtx.patternFocus,
     paintProperties,
     eventsTitle: events.owner ? events.title : null,
     onEventsClosed: closeEvents,

@@ -18,6 +18,7 @@ export const TOOL_CURSORS: Record<ActiveTool, string> = {
   points: 'default',
   rectShape: 'crosshair',
   brush: 'crosshair',
+  line: 'crosshair',
   eraser: 'crosshair',
   rectangle: 'crosshair',
   bucket: 'crosshair',

@@ -12,6 +12,8 @@ export interface PendingEntityPlacement {
   prefab?: NodePrefab
   /** Where it goes in the tree (a Node that can hold it); undefined = next to the selection. */
   parentId?: string | null
+  /** Godot's scene tiles: every click places another one, until Esc or a right-click. */
+  repeat?: boolean
 }
 
 const NO_COMPONENTS: Partial<Record<ComponentType, PropBag>> = {}
