@@ -106,6 +106,8 @@ export interface MapService {
   hasMap(mapId: string): boolean;
   /** Moves the player. A different map is loaded (which cancels the running events). */
   warp(request: WarpRequest): Promise<void>;
+  /** A custom data layer's value of the topmost tile at a cell (docs/tilesets.md); absent = no tile data. */
+  tileData?(col: number, row: number, name: string): string | number | boolean | undefined;
 }
 
 /** Scenes at runtime (world/sceneSpawner.ts): Spawn Scene / Destroy Node, `game.spawn` / `node.destroy()`. */

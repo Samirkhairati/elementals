@@ -21,6 +21,10 @@ import { pluginNodeValues, pluginOfNodeKind, type ExportedPluginNode } from './p
 import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
+import { exportCell, exportTileset, polygonObject, type CellExport } from './tileExport.ts'
+
+/** A tile picture's z inside its layer (its `z` property). */
+const zOf = (o: TiledObject): number => Number(o.properties?.find((p) => p.name === 'z')?.value ?? 0)
 
 /** No scenes at all: every instance is a missing one (an empty Node). */
 const NO_SCENES: SceneResolver = () => undefined
@@ -159,33 +163,47 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   for (const e of collisionLayers) for (const key of Object.keys(e.node.data || {})) collisionCells.add(Number(key))
 
   const exportTilesets: TiledTileset[] = []
+  /** Each used tileset's first gid, by file name. */
+  const firstGids = new Map<string, { ts: TilesetInfo; firstgid: number }>()
   let currentGid = 1
   for (const tsId of collectUsedTilesetIds(migrated)) {
     const ts = tilesets.find((t) => t.fileName === tsId)
     if (!ts) continue
     if (!ts.width || !ts.height) continue
-
-    const columns = Math.floor(ts.width / TILE_SIZE)
-    const tilecount = columns * Math.floor(ts.height / TILE_SIZE)
-
-    exportTilesets.push({
-      columns,
-      firstgid: currentGid,
-      image: ts.fileName,
-      imageheight: ts.height,
-      imagewidth: ts.width,
-      margin: 0,
-      name: ts.name,
-      spacing: 0,
-      tilecount,
-      tileheight: TILE_SIZE,
-      tilewidth: TILE_SIZE,
-    })
-    currentGid += tilecount
+    // The atlas, animations and custom data (shared/tileExport.ts).
+    const tiled = exportTileset(ts, currentGid)
+    exportTilesets.push(tiled)
+    firstGids.set(ts.fileName, { ts, firstgid: currentGid })
+    currentGid += tiled.tilecount
   }
 
+  let objectId = 1
+  const nextObjectId = () => objectId++
+
+  // Every painted cell of the TileMaps (and the old Terrain node): its gid with flips, tint, collision, or the picture it
+  // is drawn as (shared/tileExport.ts). Collision of the tiles joins the map's collision.
+  const cellExports = new Map<LayerNode, Map<number, CellExport>>()
+  const tilePolygons: { x: number; y: number }[][] = []
+  for (const { node: layer, ancestors } of layers) {
+    if (layer.type !== 'tile' && layer.type !== 'terrain') continue
+    const ySorted = layer.type === 'tile' && (layer.ySort === true || effectiveYSort(layer, ancestors))
+    const collision = !(layer.type === 'tile' && layer.collisionEnabled === false)
+    const cells = new Map<number, CellExport>()
+    for (const [indexStr, tile] of Object.entries(layer.data || {})) {
+      const idx = parseInt(indexStr)
+      const source = firstGids.get(tile.tilesetId)
+      if (!source || !(idx >= 0 && idx < map.width * map.height)) continue
+      const cell = exportCell(source.ts, source.firstgid, tile, idx % map.width, Math.floor(idx / map.width), { ySorted, collision, nextObjectId })
+      cells.set(idx, cell)
+      if (cell.solid) collisionCells.add(idx)
+      tilePolygons.push(...cell.polygons)
+    }
+    cellExports.set(layer, cells)
+  }
+  const tileSolids = [...cellExports.values()].some((cells) => [...cells.values()].some((c) => c.solid))
+
   let collisionGid = 0
-  if (hasCollisionLayer) {
+  if (hasCollisionLayer || tileSolids) {
     collisionGid = currentGid
     exportTilesets.push({
       columns: 1,
@@ -202,9 +220,6 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     })
     currentGid += 1
   }
-
-  let objectId = 1
-  const nextObjectId = () => objectId++
 
   let layerId = 0
   // The game finds tile layers by name (Phaser's createLayer, the looks), so each needs its own: node names are only
@@ -279,14 +294,26 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       return out
     }
     const data: number[] = new Array(map.width * map.height).fill(0)
+    const cells = cellExports.get(layer)
+    /** Tiles drawn as pictures (above the layer), their tints and the gids of the pictures (for their data). */
+    const pictures: TiledObject[] = []
+    const tints: Record<string, string> = {}
+    const hiddenGids: Record<string, number> = {}
 
-    for (const [indexStr, tile] of Object.entries(layer.data || {})) {
-      const idx = parseInt(indexStr)
-      const tsExport = exportTilesets.find(
-        (t) => t.name === tilesets.find((ts) => ts.fileName === tile.tilesetId)?.name
-      )
-      if (tsExport) {
-        data[idx] = tsExport.firstgid + (tile.y * tsExport.columns + tile.x)
+    if (cells) {
+      for (const [idx, cell] of cells) {
+        data[idx] = cell.gid
+        if (cell.tint) tints[idx] = cell.tint
+        if (cell.picture) {
+          pictures.push(cell.picture)
+          hiddenGids[idx] = cell.dataGid
+        }
+      }
+    } else {
+      for (const [indexStr, tile] of Object.entries(layer.data || {})) {
+        const idx = parseInt(indexStr)
+        const source = firstGids.get(tile.tilesetId)
+        if (source) data[idx] = source.firstgid + tile.y * (exportTilesets.find((t) => t.firstgid === source.firstgid)?.columns ?? 0) + tile.x
       }
     }
 
@@ -316,17 +343,60 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       const byGid: Record<string, string> = {}
       for (const [indexStr, tile] of Object.entries(layer.data || {})) {
         const name = kinds[terrainTileKey(tile)]
-        const gid = data[parseInt(indexStr)]
+        const gid = cells?.get(parseInt(indexStr))?.dataGid ?? data[parseInt(indexStr)]
         if (name && gid) byGid[String(gid)] = name
       }
       if (Object.keys(byGid).length > 0) props.push({ name: 'kind', type: 'string', value: 'terrain' }, { name: 'terrainKinds', type: 'string', value: JSON.stringify(byGid) })
     }
     if (layer.type === 'pluginLayer') props.push({ name: 'kind', type: 'string', value: layer.kind }, { name: 'plugin', type: 'string', value: pluginOfComponent(layer.kind) ?? '' })
+    if (Object.keys(tints).length > 0) props.push({ name: 'tileTints', type: 'string', value: JSON.stringify(tints) })
+    if (Object.keys(hiddenGids).length > 0) props.push({ name: 'hiddenGids', type: 'string', value: JSON.stringify(hiddenGids) })
     if (props.length > 0) {
       exportLayer.properties = props
     }
-    return [exportLayer]
+    if (pictures.length === 0) return [exportLayer]
+    // Its big / offset / y-sorted tiles: a picture group just above it, with its z and look; in z order, then top to bottom.
+    pictures.sort((a, b) => zOf(a) - zOf(b) || a.y - b.y || a.x - b.x)
+    const pictureLayer: TiledLayer = {
+      id: ++layerId,
+      name: `${exportLayer.name} (tiles)`,
+      objects: pictures,
+      opacity: 1,
+      type: 'objectgroup',
+      visible,
+      width: map.width,
+      height: map.height,
+      x: 0,
+      y: 0,
+      properties: [{ name: 'kind', type: 'string', value: 'image' }, ...props.filter((p) => p.name === 'z' || p.name === 'look')],
+    }
+    const opacity = exportLayer.opacity
+    if (opacity !== 1) for (const o of pictures) o.properties?.push({ name: 'opacity', type: 'float', value: opacity })
+    return [pictureLayer, exportLayer]
   })
+
+  // The tiles' own collision (TileData): solid tiles go into the collision tile layer (made here when the map has no
+  // StaticBody with painted tiles), polygons into one collision object group.
+  if (tileSolids && !tileCollisionLayer) {
+    const data: number[] = new Array(map.width * map.height).fill(0)
+    for (const idx of collisionCells) if (idx >= 0 && idx < data.length) data[idx] = collisionGid
+    exportLayers.push({ data, height: map.height, id: ++layerId, name: 'collision', opacity: 1, type: 'tilelayer', visible: true, width: map.width, x: 0, y: 0 })
+  }
+  if (tilePolygons.length > 0) {
+    exportLayers.push({
+      id: ++layerId,
+      name: 'tile collision',
+      objects: tilePolygons.map((p) => polygonObject(p, nextObjectId())),
+      opacity: 1,
+      type: 'objectgroup',
+      visible: true,
+      width: map.width,
+      height: map.height,
+      x: 0,
+      y: 0,
+      properties: [{ name: 'kind', type: 'string', value: 'collision' }],
+    })
+  }
 
   // The map's name as the editor shows it (the game's map switcher lists it), the real size of a map that is not a whole
   // number of tiles, and the map settings the game reads.

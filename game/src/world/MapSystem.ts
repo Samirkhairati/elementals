@@ -12,6 +12,8 @@ import { CollisionSystem } from "@/world/CollisionSystem";
 import { readCollisionShapes } from "@/world/collisionShapes";
 import { readMapProps, type MapProps } from "@/world/mapProps";
 import { readTerrain, type TerrainGrid } from "@/world/terrain";
+import { readTileData, type TileDataGrid, type TileValue } from "@/world/tileData";
+import { AnimatedTiles, applyTileTints, readTileAnimations, type TileLayerLike } from "@/world/tileLayers";
 import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
 
 export class MapSystem {
@@ -24,6 +26,9 @@ export class MapSystem {
   private gridGraphics: Phaser.GameObjects.Graphics | null = null;
   private currentProps: MapProps | null = null;
   private currentTerrain: TerrainGrid = readTerrain(null);
+  private currentTileData: TileDataGrid = readTileData(null);
+  /** The map's animated tiles (Phaser does not play them). */
+  private readonly animatedTiles = new AnimatedTiles();
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -54,11 +59,33 @@ export class MapSystem {
 
     this.currentMap = this.adapter.createTilemapFromLoadedJson(mapKey, parsedData);
 
+    // The TileSet's tints and animations (world/tileLayers.ts).
+    this.animatedTiles.clear();
+    const animations = readTileAnimations(rawData);
+    for (const layerData of parsedData.layers) {
+      if (layerData.type !== "tilelayer" || layerData.name === "collision") continue;
+      const layer = this.currentMap.getLayer(layerData.name)?.tilemapLayer as unknown as TileLayerLike | undefined;
+      if (!layer) continue;
+      applyTileTints(layer, layerData.properties, layerData.width ?? 0);
+      this.animatedTiles.track(layer, animations);
+    }
+
     // Wire up collision system (the walkable area is the map's real size, which can be less than whole tiles)
     this.collisionSystem.setMap(this.currentMap, { width: this.currentProps.pixelWidth, height: this.currentProps.pixelHeight });
 
     this.collisionSystem.setShapes(readCollisionShapes(rawData));
-    this.currentTerrain = readTerrain(rawData);
+    // The kinds of the old Terrain node, else the tiles' `ground` custom data (docs/tilesets.md).
+    const nodeTerrain = readTerrain(rawData);
+    const tileData = readTileData(rawData);
+    this.currentTileData = tileData;
+    this.currentTerrain = {
+      kindAt: (col, row) => {
+        const kind = nodeTerrain.kindAt(col, row);
+        if (kind) return kind;
+        const ground = tileData.valueAt(col, row, "ground");
+        return typeof ground === "string" ? ground : "";
+      },
+    };
 
     this.updateWorldBounds();
     this.renderDebugGrid();
@@ -110,4 +137,8 @@ export class MapSystem {
   get tilesets(): TilesetManager { return this.tilesetManager; }
   /** The loaded map's terrain kinds (On Terrain). */
   get terrain(): TerrainGrid { return this.currentTerrain; }
+  /** A custom data layer's value of the topmost tile at a cell (undefined = none). */
+  tileData(col: number, row: number, name: string): TileValue | undefined { return this.currentTileData.valueAt(col, row, name); }
+  /** Plays the animated tiles; the Game scene calls it every frame. */
+  update(delta: number): void { this.animatedTiles.update(delta); }
 }

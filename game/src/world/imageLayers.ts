@@ -10,6 +10,7 @@ import { YSortField, layerDepth, ySortDrawOrder, type DepthRect } from "@/ecs/de
 import { finiteOr as num, isRecord, rawLayers, tiledProps } from "./tiledRaw";
 import { parseLookProp } from "@/look/readLooks";
 import type { LookSet } from "@shared/look/types.ts";
+import { scaledTexture, tilesetScale, type TexturesLike } from "@/world/tilemap/scaledTexture";
 
 export interface ImageObjectDef {
   name: string;
@@ -17,8 +18,13 @@ export interface ImageObjectDef {
   depth: number;
   /** A character / sprite asset id, or ... */
   sprite?: string;
-  /** ... a picture of the graphics library (`images/tree.png`). */
+  /** ... a picture of the graphics library (`images/tree.png`), or ... */
   graphic?: string;
+  /** ... a tile of a tileset drawn as a picture (a big, offset or y-sorted tile; shared/tileExport.ts), with its scale. */
+  tileset?: string;
+  tilesetScale?: { x: number; y: number };
+  /** Godot's modulate of the tile (#rrggbb). */
+  tint?: string;
   /** The part of the picture to show (picture pixels). */
   crop?: { x: number; y: number; w: number; h: number };
   /** The anchor: where the origin point of the image sits (default its bottom-centre). */
@@ -45,6 +51,10 @@ export interface ImageObjectDef {
 /** Every image of every visible image layer of a raw (exported) map: layers in file order, items as exported; `depth` orders them. */
 export function readImageObjects(raw: unknown): ImageObjectDef[] {
   const out: ImageObjectDef[] = [];
+  const scales = new Map<string, { x: number; y: number }>();
+  for (const ts of isRecord(raw) && Array.isArray(raw.tilesets) ? raw.tilesets : []) {
+    if (isRecord(ts) && typeof ts.name === "string") scales.set(ts.name, tilesetScale(ts.properties));
+  }
   for (const [topIndex, layer] of rawLayers(raw).entries()) {
     if (!isRecord(layer) || layer.type !== "objectgroup" || layer.visible === false) continue;
     const layerProps = tiledProps(layer);
@@ -56,10 +66,11 @@ export function readImageObjects(raw: unknown): ImageObjectDef[] {
       if (!isRecord(obj) || obj.visible === false) continue;
       const p = tiledProps(obj);
       const graphic = typeof p.graphic === "string" && p.graphic !== "" ? p.graphic : undefined;
-      const sprite = !graphic && typeof p.sprite === "string" && p.sprite !== "" ? p.sprite : undefined;
-      if (!graphic && !sprite) continue;
+      const tileset = !graphic && typeof p.tileset === "string" && p.tileset !== "" ? p.tileset : undefined;
+      const sprite = !graphic && !tileset && typeof p.sprite === "string" && p.sprite !== "" ? p.sprite : undefined;
+      if (!graphic && !sprite && !tileset) continue;
       const crop =
-        graphic && [p.cropX, p.cropY, p.cropW, p.cropH].every((n) => typeof n === "number")
+        (graphic || tileset) && [p.cropX, p.cropY, p.cropW, p.cropH].every((n) => typeof n === "number")
           ? { x: p.cropX as number, y: p.cropY as number, w: p.cropW as number, h: p.cropH as number }
           : undefined;
       out.push({
@@ -67,6 +78,8 @@ export function readImageObjects(raw: unknown): ImageObjectDef[] {
         depth,
         sprite,
         graphic,
+        ...(tileset ? { tileset, tilesetScale: scales.get(tileset) ?? { x: 1, y: 1 } } : {}),
+        ...(typeof p.tint === "string" && /^#[0-9a-f]{6}$/i.test(p.tint) ? { tint: p.tint } : {}),
         crop,
         x: num(obj.x, 0),
         y: num(obj.y, 0),
@@ -127,6 +140,7 @@ export interface ImageObject {
   visible?: boolean;
   angle?: number;
   setDisplaySize(w: number, h: number): unknown;
+  setTint?(color: number): unknown;
   destroy(): void;
 }
 
@@ -138,6 +152,8 @@ export interface ImageSceneLike {
       add(frame: string, sourceIndex: number, x: number, y: number, w: number, h: number): unknown;
       getSourceImage(): { width: number; height: number };
     };
+    /** Makes the scaled copy of a tileset of small tiles (world/tilemap/scaledTexture.ts). */
+    createCanvas?: TexturesLike["createCanvas"];
   };
   add: { image(x: number, y: number, texture: string, frame?: string | number): ImageObject };
 }
@@ -197,8 +213,9 @@ export class ImageLayerRenderer {
       // behind the characters' band instead of among them.
       if (options.still && read.parent) continue;
       const def = ox || oy ? { ...read, x: read.x + ox, y: read.y + oy } : read;
-      const image = def.graphic ? this.picture(def) : this.sprite(def);
+      const image = def.graphic || def.tileset ? this.picture(def) : this.sprite(def);
       if (!image) continue;
+      if (def.tint) image.setTint?.(parseInt(def.tint.slice(1), 16));
       image.setDepth(def.depth);
       image.setAlpha(def.opacity);
       image.setFlip(def.flipX, def.flipY);
@@ -231,11 +248,16 @@ export class ImageLayerRenderer {
   }
 
   private picture(def: ImageObjectDef): ImageObject | null {
-    const id = def.graphic!;
-    const key = pictureTextureKey(id);
+    const id = def.graphic ?? def.tileset!;
+    let key = def.graphic ? pictureTextureKey(id) : id;
     if (!this.scene.textures.exists(key)) {
-      this.warn(`[ImageLayers] picture "${id}" is not loaded (run \`npm run assets:sync\`); "${def.name}" is skipped`);
+      this.warn(`[ImageLayers] ${def.graphic ? "picture" : "tileset"} "${id}" is not loaded (run \`npm run assets:sync\`); "${def.name}" is skipped`);
       return null;
+    }
+    // A tileset of tiles smaller than 32 px: its crop is in the scaled copy's pixels.
+    const s = def.tilesetScale;
+    if (def.tileset && s && (s.x !== 1 || s.y !== 1) && this.scene.textures.createCanvas) {
+      key = scaledTexture(this.scene.textures as TexturesLike, key, s.x, s.y);
     }
     const texture = this.scene.textures.get(key);
     // Always name the frame: adding a crop frame makes it the texture's default one, so an unnamed frame would show

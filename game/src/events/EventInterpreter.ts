@@ -370,6 +370,7 @@ export class EventInterpreter implements DebugRun {
       group: (name) => (ctx.ops.inGroup && ctx.ops.editorIdOf ? ctx.ops.inGroup(name).map((e) => ctx.ops.editorIdOf!(e)).filter(Boolean) : []),
       random: () => ctx.random(),
       input: (name) => frame.args[name],
+      tileData: (col, row, name) => ctx.maps.tileData?.(col, row, name),
     };
   }
 

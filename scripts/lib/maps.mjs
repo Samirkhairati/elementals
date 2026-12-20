@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { convertEditorMapToTiled, serializeTiledMap } from '../../shared/mapExport.ts'
 import { validateEditorMap, validateTiledMap } from '../../shared/mapSchema.ts'
 import { readPngSize } from '../../shared/png.ts'
+import { cleanTilesetMeta, isDefaultAtlas } from '../../shared/tileset.ts'
 import { collectScenes, resolverOf } from '../../shared/scenes.ts'
 import { mapOfScene, mapSceneMapId } from '../../shared/mapScene.ts'
 import { INSTALLED_PLUGINS } from '../../shared/plugins/installed.ts'
@@ -71,11 +72,15 @@ export function loadTilesets(dir) {
   return listFiles(dir, '.png').map((png) => {
     const fileName = path.basename(png)
     let name = path.parse(fileName).name
+    // The atlas and the tiles' data (docs/tilesets.md): how the picture is cut, big tiles, collision, animation, custom data.
+    let extra = {}
     const metaPath = png.replace(/\.png$/i, '.json')
     if (fs.existsSync(metaPath)) {
       try {
         const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'))
         if (meta && meta.name) name = meta.name
+        const { atlas, tiles } = cleanTilesetMeta(meta)
+        extra = { ...(isDefaultAtlas(atlas) ? {} : { atlas }), ...(Object.keys(tiles).length ? { tiles } : {}) }
       } catch {
         /* keep default name */
       }
@@ -87,7 +92,7 @@ export function loadTilesets(dir) {
     } catch {
       /* leave 0x0: validation reports it */
     }
-    return { name, fileName, width, height }
+    return { name, fileName, width, height, ...extra }
   })
 }
 

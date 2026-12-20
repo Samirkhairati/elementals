@@ -214,11 +214,17 @@ const realMaps = (): { file: string; map: EditorMap }[] => projectMaps().map(({ 
 // ── Tests ───────────────────────────────────────────────────────────────────
 describe('convertEditorMapToTiled: golden equivalence with the legacy export hook', () => {
   for (const [name, map] of Object.entries(SYNTHETIC)) {
+    if (name === 'sameNameTilesets') continue
     it(`matches byte for byte: ${name}`, () => {
-      const tilesets = name === 'sameNameTilesets' ? DUP_TILESETS : TILESETS
-      expect(serializeTiledMap(convertEditorMapToTiled(map as EditorMap, tilesets))).toBe(legacyConvert(map, tilesets))
+      expect(serializeTiledMap(convertEditorMapToTiled(map as EditorMap, TILESETS))).toBe(legacyConvert(map, TILESETS))
     })
   }
+
+  it('two tilesets of the same name: each tile takes the gid of its own file (the legacy hook took the first one\'s)', () => {
+    const tiled = convertEditorMapToTiled(SYNTHETIC.sameNameTilesets as EditorMap, DUP_TILESETS)
+    expect(tiled.tilesets.map((t) => [t.image, t.firstgid])).toEqual([['a.png', 1], ['b.png', 3]])
+    expect(tiled.layers[0].data).toEqual([1, 4])
+  })
 
   it('matches byte for byte for every real map of the project', () => {
     const tilesets = realTilesets()

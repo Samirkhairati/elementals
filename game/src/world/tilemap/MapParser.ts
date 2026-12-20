@@ -63,6 +63,7 @@ export class MapParser {
         spacing: ts.spacing ?? 0,
         columns: ts.columns as number,
         tilecount: ts.tilecount as number,
+        ...(Array.isArray(ts.properties) ? { properties: ts.properties } : {}),
       };
     });
 

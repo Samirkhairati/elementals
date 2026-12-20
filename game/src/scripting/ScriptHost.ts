@@ -69,6 +69,8 @@ export interface ScriptHostOptions {
   triggers?: Pick<TriggerSystem, "fire" | "sees">;
   /** The kind of ground of a tile (the map's Terrain kinds). */
   terrainAt?: (col: number, row: number) => string;
+  /** A custom data layer's value of the topmost tile at a cell (docs/tilesets.md). */
+  tileData?: (col: number, row: number, name: string) => string | number | boolean | undefined;
   /** The records of the resource tables by id. */
   resources?: ReadonlyMap<string, readonly ResourceRecord[]>;
   /** Scripts that live for the whole game with no node. */
@@ -166,6 +168,7 @@ export class ScriptHost {
   private readonly triggers?: Pick<TriggerSystem, "fire" | "sees">;
   private readonly random: RandomApi;
   private readonly terrainAt: (col: number, row: number) => string;
+  private readonly tileData: (col: number, row: number, name: string) => string | number | boolean | undefined;
   private readonly resources: ReadonlyMap<string, readonly ResourceRecord[]>;
   private readonly autoloadEntries: readonly AutoloadEntry[];
   private readonly packs: ReadonlyMap<string, GamePack>;
@@ -194,6 +197,7 @@ export class ScriptHost {
     this.registry = withScripts(options.registry, new Map(options.plugins?.scripts?.() ?? []));
     this.triggers = options.triggers;
     this.terrainAt = options.terrainAt ?? (() => "");
+    this.tileData = options.tileData ?? (() => undefined);
     this.resources = options.resources ?? new Map();
     // The plugins' autoloads come after the project's; a name the project already uses is the project's.
     const own = options.autoloads ?? [];
@@ -831,6 +835,7 @@ export class ScriptHost {
       plugin: ((id: string) => this.plugins?.scriptApi(id) ?? null) as GameApi["plugin"],
       run,
       terrainAt: (col, row) => this.terrainAt(col, row),
+      tileData: (col, row, name) => this.tileData(col, row, name),
       wait: (ms) => runtime.clock.wait(ms, signal),
       refreshStates: () => runtime.markDirty(),
       save: (slot) => this.saves?.save(slotName(slot)) ?? Promise.resolve(false),

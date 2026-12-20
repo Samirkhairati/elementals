@@ -177,6 +177,10 @@ export interface TiledTileset {
   tilecount: number
   tileheight: number
   tilewidth: number
+  /** Tiles with an animation or custom data (shared/tileExport.ts). */
+  tiles?: { id: number; animation?: { tileid: number; duration: number }[]; properties?: TiledProperty[] }[]
+  /** `scaleX` / `scaleY`: the picture's tiles are smaller than 32 px, the game draws it this much bigger. */
+  properties?: TiledProperty[]
 }
 
 export interface TiledObject {

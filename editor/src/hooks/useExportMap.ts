@@ -40,7 +40,7 @@ export async function buildGameMapJson(
   const tilesetInfos: TilesetInfo[] = []
   for (const ts of tilesets) {
     const dim = used.has(ts.fileName) ? await loadImageSize(ts.dataUrl) : { w: 0, h: 0 }
-    tilesetInfos.push({ name: ts.name, fileName: ts.fileName, width: dim.w, height: dim.h })
+    tilesetInfos.push({ name: ts.name, fileName: ts.fileName, width: dim.w, height: dim.h, ...(ts.atlas ? { atlas: ts.atlas } : {}), ...(ts.tiles ? { tiles: ts.tiles } : {}) })
   }
 
   const unreadable = tilesetInfos.filter(t => used.has(t.fileName) && (t.width === 0 || t.height === 0))

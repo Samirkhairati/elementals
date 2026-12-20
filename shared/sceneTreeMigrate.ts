@@ -335,10 +335,11 @@ const TAKES_LOOK = new Set(['tile', 'picture', 'image', 'group', 'ySort'])
 
 const CONTAINERS_NEEDING_CHILDREN = new Set(['group', 'tile', 'picture', 'collision', 'entity', 'body', 'area'])
 
-// `ySort: true` on a Node or entity is the schema 12 field; the schema 6 / 7 boolean of any node (`legacy`: the map is older
-// than schema 8) or of anything but a Node or entity is the old one.
+// `ySort: true` on a Node or entity is the schema 12 field, and a TileMapLayer's `ySort` (true or false) is its own Y Sort
+// (Godot's y_sort_enabled); the schema 6 / 7 boolean of any node (`legacy`: the map is older than schema 8) or of anything
+// else is the old one.
 const isOldYSort = (n: Rec, legacy: boolean): boolean =>
-  typeof n.ySort === 'boolean' && (legacy || n.ySort === false || (n.type !== 'group' && n.type !== 'entity'))
+  typeof n.ySort === 'boolean' && (legacy || (n.type === 'tile' ? false : n.ySort === false || (n.type !== 'group' && n.type !== 'entity')))
 
 function needsTyping(list: readonly unknown[], legacy: boolean): boolean {
   return list.some((n) => {

@@ -31,6 +31,8 @@ export interface TilesetData {
   spacing: number;
   columns: number;
   tilecount: number;
+  /** `scaleX` / `scaleY`: the picture's tiles are smaller than 32 px (shared/tileExport.ts); drawn this much bigger. */
+  properties?: LayerProperty[];
 }
 
 export interface TilemapData {

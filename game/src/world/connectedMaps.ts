@@ -11,6 +11,7 @@ import { CollisionSystem } from "@/world/CollisionSystem";
 import { readCollisionShapes } from "@/world/collisionShapes";
 import { ImageLayerRenderer } from "@/world/imageLayers";
 import { readMapProps } from "@/world/mapProps";
+import { applyTileTints, type TileLayerLike } from "@/world/tileLayers";
 import { MapParser, type TilesetManager } from "@/world/tilemap";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { connectedViewBox, connectionAt, connectionsOf, mapsNear, reachableMaps, readGameMapGroups, type MapConnection, type MapSide, type PlacedMap } from "@shared/mapGroups.ts";
@@ -148,6 +149,7 @@ export class ConnectedMaps {
       made.setAlpha(layer.opacity ?? 1);
       const z = layer.properties?.find((p) => p.name === "z")?.value;
       made.setDepth(layerDepth(typeof z === "number" ? z : 0, topIndex));
+      applyTileTints(made as unknown as TileLayerLike, layer.properties, layer.width ?? 0);
     });
     const pictures = new ImageLayerRenderer(this.scene as never, this.sprites);
     pictures.show(raw, { ySortDepth, offset: { x: ox, y: oy }, still: true });

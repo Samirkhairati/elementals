@@ -337,8 +337,13 @@ export interface GameApi {
    * false when the command is unknown, was cancelled (the script ended) or failed.
    */
   run(type: string, params?: Record<string, unknown>, options?: RunOptions): Promise<boolean>;
-  /** The kind of ground of a tile (the map's Terrain kinds, '' = none). */
+  /** The kind of ground of a tile (the map's Terrain kinds, else its tiles' `ground` custom data; '' = none). */
   terrainAt(col: number, row: number): string;
+  /**
+   * The value of a custom data layer (Database › Tilesets › Setup, docs/tilesets.md) of the topmost tile painted at a
+   * cell that has one: `this.game.tileData(col, row, 'slow') === true`. Undefined when no tile there has a value.
+   */
+  tileData(col: number, row: number, name: string): string | number | boolean | undefined;
   wait(ms: number): Promise<void>;
   /** Event states are picked again on the next frame (call it when something a script condition reads changed). */
   refreshStates(): void;

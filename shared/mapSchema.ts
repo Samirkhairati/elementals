@@ -698,8 +698,10 @@ export function validateTiledMap(data: unknown): ValidationResult {
       }
       let bad = 0
       let dangling = 0
-      for (const gid of layer.data) {
-        if (!isNonNegInt(gid)) {
+      for (const raw of layer.data) {
+        // Tiled's flip bits (an alternative tile, shared/tileExport.ts) sit in the top three bits of a gid.
+        const gid = isNonNegInt(raw) ? raw % 0x20000000 : raw
+        if (!isNonNegInt(raw) || raw > 0xffffffff) {
           bad++
         } else if (gid !== 0 && Array.isArray(data.tilesets) && !ranges.some((r) => gid >= r.first && gid <= r.last)) {
           dangling++

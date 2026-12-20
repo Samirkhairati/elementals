@@ -187,6 +187,7 @@ export class Game extends Scene {
     const maps: MapService = {
       hasMap: (id) => this.mapKeyFor(id) !== undefined,
       warp: (request) => this.warpPlayer(request),
+      tileData: (col, row, name) => this.mapSystem.tileData(col, row, name),
     };
     this.runtime = new EventRuntime({
       world: this.world,
@@ -266,6 +267,7 @@ export class Game extends Scene {
       registry: projectRegistry,
       triggers: this.triggerSystem,
       terrainAt: (col, row) => this.mapSystem.terrain.kindAt(col, row),
+      tileData: (col, row, name) => this.mapSystem.tileData(col, row, name),
       resources,
       autoloads: readAutoloads(this.cache.json.get(MANIFEST_KEYS.autoloads)),
       packs: readGamePacks(this.cache.json.get(MANIFEST_KEYS.packs)),
@@ -906,6 +908,7 @@ export class Game extends Scene {
     this.world?.update(delta);
     if (this.connected) this.checkCrossing();
     this.gamePlugins?.update(delta);
+    this.mapSystem?.update(delta);
     this.updateCameraLag(delta);
     this.looks?.update(delta);
     this.redrawDebugOverlay();

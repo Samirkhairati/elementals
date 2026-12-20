@@ -375,7 +375,8 @@ How `game.run` runs a command.
 | `pack<D = unknown>(id: string): PackHandle<D extends PackDef<infer S> ? S : PropDefs> \| null` | A script pack of the project (its folder: `'weather'`): name, whether it is enabled and its settings as the Scripts page set them (`game.pack<typeof WeatherPack>('weather').settings.rainChance` is typed); null when there is no such pack. |
 | `plugin<K extends keyof PluginScriptApis>(id: K): PluginScriptApis[K] \| null` | What an enabled plugin gives scripts (`this.game.plugin('creatures').party()`); null while the plugin is off. |
 | `run(type: string, params?: Record<string, unknown>, options?: RunOptions): Promise<boolean>` | Runs a command of the event catalog (core, an enabled plugin's, a script's: `'showText'`, `'creatures.giveCreature'`) with its params (missing ones take the command's defaults) and resolves when it is done: true when it completed, false when the command is unknown, was cancelled (the script ended) or failed. |
-| `terrainAt(col: number, row: number): string` | The kind of ground of a tile (the map's Terrain kinds, '' = none). |
+| `terrainAt(col: number, row: number): string` | The kind of ground of a tile (the map's Terrain kinds, else its tiles' `ground` custom data; '' = none). |
+| `tileData(col: number, row: number, name: string): string \| number \| boolean \| undefined` | The value of a custom data layer (Database › Tilesets › Setup, docs/tilesets.md) of the topmost tile painted at a cell that has one: `this.game.tileData(col, row, 'slow') === true`. Undefined when no tile there has a value. |
 | `wait(ms: number): Promise<void>` |  |
 | `refreshStates(): void` | Event states are picked again on the next frame (call it when something a script condition reads changed). |
 | `fire(event: string, options?: FireOptions): number` | Starts the event nodes this script defines (`events`, by name) in the active states. Returns how many started. |

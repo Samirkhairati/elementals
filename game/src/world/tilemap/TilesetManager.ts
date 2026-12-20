@@ -1,4 +1,5 @@
 import type { TilesetData } from "@/world/tilemap/interfaces";
+import { scaledTexture, tilesetScale } from "@/world/tilemap/scaledTexture";
 
 export class TilesetManager {
   private tilesetMapping: Map<string, string> = new Map();
@@ -44,8 +45,10 @@ export class TilesetManager {
         continue;
       }
 
-      // Add the tileset to the Phaser Tilemap
-      const tileset = map.addTilesetImage(tsData.name, textureKey);
+      // Add the tileset to the Phaser Tilemap (a picture of tiles smaller than 32 px: its scaled copy)
+      const scale = tilesetScale(tsData.properties);
+      const key = map.scene ? scaledTexture(map.scene.textures, textureKey, scale.x, scale.y) : textureKey;
+      const tileset = map.addTilesetImage(tsData.name, key);
       if (tileset) {
         phaserTilesets.push(tileset);
       } else {

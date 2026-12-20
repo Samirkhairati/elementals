@@ -159,6 +159,15 @@ describe('evaluateDataNode', () => {
     expect(ev('random', { min: 1, max: 6 }).value).toBe(6)
     expect(ev('random', { mode: 'pick', list: ['a', 'b'] }).value).toBe('b')
     expect(ev('nodePosition', { target: 'player' })).toEqual({ value: { x: 3, y: 4 }, x: 3, y: 4 })
+  })
+
+  it('Tile Data reads a custom data layer under a node or at a position (nothing without tile data)', () => {
+    const withTiles: DataEnv = { ...env, tileData: (c, r, n) => (n === 'ground' && c === 3 && r === 4 ? 'sand' : undefined) }
+    const tile = (params: Record<string, unknown>, e: DataEnv = withTiles) => evaluateDataNode({ type: 'tileData', params: { ...COMMAND_CATALOG.tileData.defaultParams, ...params } }, e)
+    expect(tile({})).toEqual({ value: 'sand', has: true })
+    expect(tile({ at: 'position', x: 3, y: 4 })).toEqual({ value: 'sand', has: true })
+    expect(tile({ at: 'position', x: 0, y: 0 })).toEqual({ value: undefined, has: false })
+    expect(tile({}, env)).toEqual({ value: undefined, has: false })
     expect(ev('distance', { a: 'self', b: 'player' }).value).toBe(5)
     expect(ev('distance', { a: 'self', b: 'player', metric: 'steps' }).value).toBe(7)
     expect(ev('formatText', { template: '{a}/{b}', a: 1, b: [1, 2] }).value).toBe('1/1, 2')

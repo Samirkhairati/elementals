@@ -19,6 +19,8 @@ export interface DataEnv {
   random(): number;
   /** An argument of the function (common event) that runs, by parameter name. */
   input(name: string): unknown;
+  /** A custom data layer's value of the topmost tile at a cell (docs/tilesets.md); absent = the game has no tile data. */
+  tileData?(col: number, row: number, name: string): unknown;
 }
 
 const PIN_OF_VAR: Record<VarType, PinType> = { bool: 'bool', number: 'number', text: 'text', stage: 'text', enum: 'text', node: 'node', position: 'position', list: 'list' };
@@ -210,6 +212,21 @@ export const DATA_NODE_DEFS: Record<string, CommandDef> = {
     defaultParams: { target: 'player' },
     outputs: [pin('value', 'Position', 'position'), pin('x', 'Column', 'number'), pin('y', 'Row', 'number')],
     summarize: (p) => `of ${describeTargetShort(p.target)}`,
+  }),
+  tileData: data({
+    type: 'tileData',
+    label: 'Tile Data',
+    description: 'The value a custom data layer of the tileset (Database › Tilesets › Setup) gives the tile under a node or at a position: the topmost tile there that has one.',
+    icon: 'grid-3x3',
+    params: [
+      { key: 'layer', label: 'Data layer', kind: 'text', placeholder: 'ground' },
+      { key: 'at', label: 'At', kind: 'select', options: opts(['node', 'A node'], ['position', 'A position']) },
+      { ...TARGET_FIELD('target', 'Node'), visibleWhen: { key: 'at', in: ['node'] } },
+      { key: 'position', label: 'Position', kind: 'position', keys: ['x', 'y'], visibleWhen: { key: 'at', in: ['position'] } },
+    ],
+    defaultParams: { layer: 'ground', at: 'node', target: 'player', x: 0, y: 0 },
+    outputs: [pin('value', 'Value', 'any'), pin('has', 'Has a value', 'bool')],
+    summarize: (p) => `${shown(p.layer)} ${p.at === 'position' ? `at (${shown(p.x)}, ${shown(p.y)})` : `under ${describeTargetShort(p.target)}`}`,
   }),
   makePosition: data({
     type: 'makePosition',
@@ -453,6 +470,11 @@ export function evaluateDataNode(node: { type: string; params: Record<string, un
     case 'nodePosition': {
       const at = env.positionOf(targetOf(p.target) ?? 'self');
       return at ? { value: at, x: at.x, y: at.y } : {};
+    }
+    case 'tileData': {
+      const at = p.at === 'position' ? pos(p.x, p.y) : env.positionOf(targetOf(p.target) ?? 'player');
+      const value = at ? env.tileData?.(Math.round(at.x), Math.round(at.y), str(p.layer)) : undefined;
+      return { value, has: value !== undefined };
     }
     case 'distance': {
       const a = p.between === 'positions' ? pos(p.ax, p.ay) : env.positionOf(targetOf(p.a) ?? 'self');
