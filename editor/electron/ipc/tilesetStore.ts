@@ -31,7 +31,7 @@ export interface TilesetFile {
   /** Pixel size, read from the PNG header (0 when it cannot be read). */
   width: number;
   height: number;
-  /** The `autotiles` of its metadata as stored (docs/autotiles.md); the renderer cleans them (shared/autotile.ts). */
+  /** The `autotiles` of its metadata as stored (docs/tilesets.md); the renderer cleans them (shared/autotile.ts). */
   autotiles?: unknown[];
   /** How its picture is cut and its tiles' data (docs/tilesets.md), as stored; the renderer cleans them (shared/tileset.ts). */
   atlas?: unknown;
@@ -208,7 +208,7 @@ export function renameTileset(
 }
 
 /**
- * Store the tileset's autotile sets (docs/autotiles.md) in its metadata file, keeping everything else there; an empty list
+ * Store the tileset's autotile sets (docs/tilesets.md) in its metadata file, keeping everything else there; an empty list
  * takes the key out. The renderer cleans them before sending (shared/autotile.ts): here they only have to be a list.
  */
 export function setTilesetAutotiles(tilesetsDir: string, folderPath: string | null, fileName: string, autotiles: unknown): void {

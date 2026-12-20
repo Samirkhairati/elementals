@@ -72,7 +72,7 @@ export function useLayerManager(tree: SceneTreeApi) {
   const [justCreatedLayer, setJustCreatedLayer] = useState<{ id: string; n: number } | null>(null)
   const [tileSelection, setTileSelectionState] = useState<TileSelection | null>(null)
   /**
-   * What the paint tools paint on a TileMap (docs/autotiles.md): the tile selection (`tiles`, the tileset panels) or a terrain
+   * What the paint tools paint on a TileMap (docs/tilesets.md): the tile selection (`tiles`, the tileset panels) or a terrain
    * of an autotile set (`terrains`, the Terrains panel). Each keeps its own pick, so switching back and forth loses nothing.
    */
   const [paintSource, setPaintSource] = useState<PaintSource>('tiles')

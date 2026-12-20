@@ -1,4 +1,4 @@
-// Autotiles (docs/autotiles.md): a tileset's metadata names which of its tiles belong to a ground ("Grass", "Path",
+// Autotiles (docs/tilesets.md): a tileset's metadata names which of its tiles belong to a ground ("Grass", "Path",
 // "Water") and how each one joins its neighbours, so a brush can paint the ground and pick every tile from the cells around.
 // The sets live in the tileset's `<name>.json` under `autotiles`; a tile is its column and row in the picture. The brush
 // writes plain tiles, so the export and the game never see any of this. Pure; type-strippable (no enums).
@@ -331,7 +331,7 @@ function choose(candidates: readonly AutotileTile[], score: (t: AutotileTile) =>
 
 /**
  * Paints a terrain (or clears cells) with an autotile set: the cells to write so that the painted cells and the cells around
- * them show the right edges and corners. Reads the layer through `read` only; writes nothing itself. See docs/autotiles.md
+ * them show the right edges and corners. Reads the layer through `read` only; writes nothing itself. See docs/tilesets.md
  * "The solver".
  */
 export function paintAutotile(input: AutotilePaint): AutotileWrite[] {
@@ -373,7 +373,7 @@ function paintCells(input: AutotilePaint): AutotileWrite[] {
     for (const bit of SIDE_BITS) if (ax + BIT_OFFSET[bit].dx === bx && ay + BIT_OFFSET[bit].dy === by) return bit
     return null
   }
-  /** Whether two side-by-side cells join (docs/autotiles.md "The solver"). */
+  /** Whether two side-by-side cells join (docs/tilesets.md "The solver"). */
   const joined = (ax: number, ay: number, bx: number, by: number): boolean => {
     const ta = terrainAt(ax, ay)
     if (ta === null || ta !== terrainAt(bx, by)) return false

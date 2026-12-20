@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the autotiles demo (docs/autotiles.md):
+// Builds the autotiles demo (docs/tilesets.md):
 //
 //   * the tileset project/tilesets/Outside/meadow.png, drawn here, with its labelled autotile sets in meadow.json:
 //       Meadow      (Corners: Grass, the background, Path and Water; 16 tiles for each pair, plus grass / path / water variants)

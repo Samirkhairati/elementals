@@ -1,15 +1,111 @@
-# Autotiles: painting grass, paths and water with a terrain brush
+# Tilesets: Godot's TileSet, TileData and TileMapLayer
 
-Painting a path tile by tile (edges, outer corners, inner corners) is slow and error-prone. **Autotiles** let you set up once,
-per tileset, which tiles belong to which ground and how they join. After that you paint "Grass", "Path" or "Water" with a brush
-and the editor picks every tile from its neighbours. Edges, corners and shorelines come out right, and erasing repairs them.
+A tileset works like Godot 4's TileSet: a picture cut into tiles (its **atlas**), and per tile its **TileData**: size, texture
+origin, tint, z, y-sort origin, probability, collision, animation, custom data and alternative tiles. A map paints them on
+**TileMapLayers** (the TileMap node) with Tiles, Patterns or Terrains. Everything here goes to the game: the exporter writes it
+into the map (`shared/tileExport.ts`) and the game draws and reads it (`game/src/world/tileLayers.ts`, `tileData.ts`).
 
-Autotiles are an **editor** feature: the brush writes ordinary tiles into a TileMap, so the export and the game are unchanged.
-They are not the **Terrain node**. That node says what a painted tile *is* for the game ("tall grass" for On Terrain and wild
-encounters). Autotiles say how tiles *look* next to each other. They work together: a TileMap painted with the Grass terrain
-can also be the map's Terrain node, whose kinds then name those tiles.
+| Godot 4 | Here |
+| --- | --- |
+| TileSet | the project's tilesets together (`project/tilesets/**`), plus `project/tileset-settings.json` (custom data layers, patterns) |
+| TileSetAtlasSource | one tileset: `<name>.png` and its metadata `<name>.json` (`atlas`, `tiles`, `autotiles` = the terrain sets) |
+| Texture region size, margins, separation | Database › Tilesets › Setup: Tile size, Margins, Separation (`atlas`) |
+| tile_set.tile_size | the cell is always 32 px (the game's grid); a picture of other tiles is drawn scaled to it (16 px art at 2×) |
+| TileData | `tiles["x,y"]` (`shared/tileset.ts`): Select tab |
+| Large tiles (size in atlas) | Setup › drag over cells › Merge into one tile (`size`); painted on its bottom-left cell |
+| Texture origin, modulate, z index, y-sort origin | Select › Rendering (`origin`, `modulate`, `z`, `ySortOrigin`) |
+| Probability | Select › Probability (`probability`; Random painting and the terrain solver follow it) |
+| Physics layers | Select › Physics: None, Full, or polygons (`collision`); one layer |
+| Animation (columns, frames, fps, mode) | Select › Animation (`animation`: frames to the right, `columns` wraps them; Loop or Random start) |
+| Custom data layers | Setup › Custom data layers (project-wide, `tileset-settings.json`); `ground` is built in; values per tile in Select or Paint |
+| Alternative tiles (flip, transpose, modulate) | Select › Alternatives (`alternatives`, id >= 1, stored as a painted cell's `alt`) |
+| Paint mode of the TileSet editor | the Paint tab: one property over many tiles |
+| Terrain sets (match corners and sides / corners / sides) | the Terrains tab (`autotiles`), see "Terrains" below |
+| TileMapLayer (y_sort_enabled, collision_enabled) | the TileMap node (`tile`): Properties › TileMapLayer › Y Sort, Collision |
+| TileMap panel: Tiles / Patterns / Terrains | the tabs on top of the paint panels (`PaintSourceTabs`) |
+| Patterns | saved brushes (`tileset-settings.json` `patterns`), the Patterns tab |
+| Scenes collection source | Scene tiles in the Patterns tab: a scene placed as an Instance on every click |
+| Navigation, occlusion layers | not ported: the game has no navigation mesh and no 2D lights (docs/future-issues.md) |
 
-## How the main editors do it (and what we took)
+## The atlas
+
+`atlas: { tileSize: { w, h }, margin: { x, y }, separation: { x, y } }` (absent = 32 px tiles, no margins). The columns and rows
+are `atlasGrid`; a tile's pixels `atlasRect` (a big tile includes the separations inside it). The map's cell stays 32 px:
+the editor draws a tile scaled to it (`atlasScale`, `lib/tileDraw.ts`), and the exported tileset lists 32 px tiles with
+`scaleX` / `scaleY` properties, so the game makes one nearest-neighbour copy of the texture that size
+(`world/tilemap/scaledTexture.ts`) the first time a map needs it.
+
+## TileData
+
+A tile's data is keyed by its atlas cell (`"x,y"`, the top-left cell of a big tile). All fields are optional; `cleanTileData`
+drops what is out of range, so an old metadata file reads as defaults and nothing is rewritten until the author edits.
+
+* **size** (`{ w, h }` cells) and **origin** (px): a big tile draws from the painted cell's bottom-left up and right,
+  shifted by the origin (`tileDrawBox`). A cliff edge 1 × 2 with origin y + 32 is painted on the edge and hangs into the
+  cell below.
+* **modulate** (`#rrggbb`), **z** (draws above the layer's other tiles), **ySortOrigin** (px added to the cell bottom when
+  it sorts with characters).
+* **probability**: how often Random painting (and the terrain solver among equal fits) picks it.
+* **collision**: `'full'` or `{ polygons }`, in map pixels from the drawn box's top-left; it counts while the layer's
+  Collision is on. Alternatives turn it with the picture.
+* **animation**: `frames`, `columns` (0 = all in one row), `fps`, `mode` (`loop` / `random`: each cell starts on its own frame).
+* **data**: values of the custom data layers (string, bool, int, float).
+* **alternatives**: `{ id, flipH, flipV, transpose, modulate, z, data }`; transpose then the flips, so transpose + flip H is a
+  90° turn clockwise (the Turn 90° button). A painted cell stores the id as `alt`.
+
+## The TileSet editor (Database › Tilesets)
+
+Tabs **Setup** (atlas, merge / split big tiles, the custom data layers), **Select** (the clicked tile's inspector: Rendering,
+Probability, Physics with a polygon editor, Animation, Custom data, Alternatives), **Paint** (pick a property and a value, then
+click or drag over tiles) and **Terrains** (below). Changes save by themselves (debounced) and have their own Undo / Redo
+(`database/TileSetEditor.tsx`, `saveTilesetMeta`).
+
+## The TileMap panel (Map Editor)
+
+A selected TileMap shows the paint panels on the right with the tabs **Tiles | Patterns | Terrains** on top
+(`panels/PaintSourceTabs.tsx`):
+
+* **Tiles**: the tileset browser and the atlas (big tiles picked as one; a picked tile's alternatives in a strip under it),
+  and the Active Selection. Random mode picks by probability; Density scatters.
+* **Patterns**: saved brushes (`panels/PatternsPanel.tsx`). **Save brush as pattern** keeps what is picked (tiles in the
+  atlas or right-dragged off the map); clicking a pattern paints it with any paint tool, and its empty cells keep what is
+  under them (`TileSelection.sparse`). **Scene tiles** below lists the scenes: a pick places an Instance at each click.
+* **Terrains**: the terrain brush (below).
+
+The **Line** tool (L) paints the brush along a line. A TileMap's Properties › TileMapLayer has **Y Sort** (its tiles sort
+with the characters, like Godot's y_sort_enabled) and **Collision** (its tiles' collision counts).
+
+The old **Terrain node** is no longer offered: what a tile *is* for the game is its `ground` custom data now. Its row menu's
+**Move kinds to the tiles** writes its kinds into the tilesets' `ground` data and turns it into a TileMap
+(`lib/terrainToTiles.ts`).
+
+## In the exported map and the game
+
+`shared/tileExport.ts`, called by `convertEditorMapToTiled`:
+
+| What | Exported as | Game |
+| --- | --- | --- |
+| atlas of small tiles | tileset in 32 px tiles, margin / spacing scaled, `scaleX` / `scaleY` | a scaled copy of the texture |
+| alternative (flip / turn) | Tiled flip bits on the gid (H, V, diagonal) | Phaser reads them |
+| tint | the layer's `tileTints` (cell index → colour) | `tile.tint` (`applyTileTints`) |
+| animation | tileset `tiles[].animation` (+ `animationMode=random`) | `AnimatedTiles`, by elapsed time |
+| custom data | tileset `tiles[].properties` | `MapSystem.tileData(col, row, name)` |
+| `ground` | as custom data | the terrain kind (On Terrain, wild encounters) after an old Terrain node's kinds |
+| big / offset / z / y-sorted-layer tile | a picture object in a `kind=image` group above its layer (`tileset` + crop, `ySort`); its gid in the layer's `hiddenGids` | drawn like a Sprite (`world/imageLayers.ts`) |
+| collision `full` | the `collision` tile layer | CollisionSystem |
+| collision polygons | the `tile collision` group (`kind=collision`) | CollisionSystem |
+
+Scripts read custom data with `this.game.tileData(col, row, name)`; graphs with the **Tile Data** data node (a layer name,
+under a node or at a position; outputs Value and Has a value).
+
+## Terrains
+
+Painting a path tile by tile (edges, outer corners, inner corners) is slow and error-prone. **Terrain sets** (stored as
+`autotiles`) let you set up once, per tileset, which tiles belong to which ground and how they join. After that you paint
+"Grass", "Path" or "Water" with a brush and the editor picks every tile from its neighbours. Edges, corners and shorelines
+come out right, and erasing repairs them. The brush writes ordinary tiles, so the export and the game need nothing more.
+
+### How the main editors do terrains (and what we took)
 
 | Tool | Model | Setup | Painting |
 | --- | --- | --- | --- |
@@ -23,7 +119,7 @@ Labelling is by hand, part by part, as in Tiled: it works with any sheet layout,
 (A Label from pixels that guessed the labels from the colours was tried and dropped: averaging a third of the tile per part missed
 the small notch of an inner corner, so 31 of the 47 tiles of the demo's Tall grass set came out wrong.)
 
-## The data: autotile sets in the tileset's metadata
+### The data: terrain sets in the tileset's metadata
 
 A tileset is `project/tilesets/**/<name>.png` plus `<name>.json` (its metadata, which already holds `name`). The sets go in that
 file under `autotiles`, so they move and rename with the tileset and a tile is simply its column and row in the picture:
@@ -65,7 +161,7 @@ file under `autotiles`, so they move and rename with the tileset and a tile is s
 Pure code: `shared/autotile.ts` (types, cleaning, the solver). `cleanAutotileSets` reads anything and keeps what is valid.
 Deleting a terrain drops its bits and the tiles centred on it.
 
-## The solver
+### The solver
 
 Input: the set, the layer's cells (read by column / row), the cells painted (in stroke order) and the terrain (or none =
 erase). Output: the cells to write. It never touches a tile that belongs to no set, except where the corners brush must draw a
@@ -95,9 +191,9 @@ background stays empty, so painting the background never spreads past the painte
 takes the cell's main terrain (erasing a path gives the grass back). A cell left with nothing at all is cleared, but only
 when it held a tile of this set. A tile of no set is painted over only by a rim, never by clearing.
 
-## Using it
+### Using it
 
-**Set up (Database › Tilesets › a tileset › Autotiles).** The Terrains panel's settings buttons open this tab. It has
+**Set up (Database › Tilesets › a tileset › Terrains).** The Terrains panel's settings buttons open this tab. It has
 three columns (they wrap under each other on a narrow page): the sets and terrains, the picture, and the **Patterns**.
 
 1. **+** makes a set; give it a name and how it **joins** (Corners and sides / Sides / Corners). Add its terrains (colour +
@@ -123,9 +219,8 @@ three columns (they wrap under each other on a narrow page): the sets and terrai
      when nothing else fits; drawn as ×0.5 on the tile).
    * **Remove from set**.
 
-**Paint (Map Editor).** A TileMap paints either **Tiles** or **Terrains**, switched in the top toolbar while it is selected;
-the right sidebar shows only what that needs. Tiles: the Tileset Browser, the Tileset and the Active Selection as three
-panes. Terrains: the **Terrains** panel alone, every terrain of every tileset by tileset and set (the shown tileset first;
+**Paint (Map Editor).** A TileMap paints **Tiles**, **Patterns** or **Terrains**, the tabs on top of the TileMap panel
+(see "The TileMap panel" above). Terrains: the **Terrains** panel alone, every terrain of every tileset by tileset and set (the shown tileset first;
 its folders' settings button opens the set-up tab). Click a terrain and the paint tools paint it; the top toolbar shows
 its name and how it joins in place of the paint modes:
 
@@ -152,7 +247,7 @@ draws them, `lib/autotilePatterns.ts`: the patterns and the missing ones), the p
 `lib/autotiles.ts`), the Terrains panel (`panels/TerrainsPanel.tsx`, dock panel `terrains`), and the painting (`autotilePaint` / `terrainKeyOf` / `scatterPaint` in `lib/paintOps.ts`,
 called by `usePaintTools`). The game needs nothing: painted terrain is ordinary tiles.
 
-## Demo
+### Terrain demo
 
 `npm run demo:autotiles` (`scripts/demos/autotiles.mjs`) draws the tileset `project/tilesets/Outside/meadow.png` in code
 and writes its labelled sets to `meadow.json` (both only when missing, so your own labels survive):
@@ -169,9 +264,27 @@ the same every run): a path and a pond on the ground layer, two side by side tra
 with Connect, tall grass patches, scattered flowers, and a sign at each. The Pokécentre pad at (11, 8) leads there. Then
 `node scripts/export-maps.mjs --write --only demo-autotiles --force` and `npm run assets:sync` (`?map=demo-autotiles`).
 
-## Not done yet (see docs/future-issues.md)
+### Terrains: not done yet (see docs/future-issues.md)
 
-* Animated tiles (water frames): the game has no tile animation yet; a water terrain is still one frame.
 * Sets spanning several tilesets, and Godot-style terrain *priorities* for three-way corners (the best-score pick covers
   most cases).
 * Showing a picked terrain's tile under the cursor (the brush shows the cell outline).
+
+## Demos
+
+* **Tile Garden** (`demo-tiles`, `npm run demo:tiles`, the Pokécentre pad at (4, 8)): the tileset `Outside/garden16.png`,
+  16 px art with a 1 px margin and separation; 2 × 2 trees and a 3 × 3 house on a y-sorted TileMapLayer (walk behind them),
+  an arrow in all eight flips and turns, a fence of one corner flipped four ways and a turned rail, white flowers tinted by
+  alternatives, grass and scatter by probability, an animated pond and torches, full and polygon collision, `ground` and
+  `slow` custom data (On Terrain slows you on sand; the Ground reader uses the Tile Data node), the pattern "Flower bed"
+  stamped three times, and the scene `demo/garden-flower` placed as scene tiles.
+* **Cliff Valley** (`demo-cliffs`, `npm run demo:cliffs`, the pad at (7, 8)): the terrain set Cliffs (Match corners, Low
+  ground and High ground) of `Outside/cliffs.png` whose edge tiles are 1 × 2 with origin y + 32 and z 1, so the rock face
+  hangs below the plateau; collision on the faces; stairs; low ground and cliffs on two TileMapLayers.
+* **Autotile Meadow** (Terrain demo above): the three terrain modes, a multi-terrain set, Connect and Path.
+
+## Not ported (see docs/future-issues.md)
+
+* Navigation and occlusion layers: the game has no navigation mesh and no 2D lights.
+* Several physics layers (one collision per tile), and per-tile collision one-way platforms.
+* An animated tile that is also big, offset or on a y-sorted layer is drawn as a picture and shows its first frame.

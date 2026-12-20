@@ -1,4 +1,4 @@
-// The patterns of an autotile set (docs/autotiles.md "Using it"): every tile the set can ask for, which of the set's tiles
+// The patterns of an autotile set (docs/tilesets.md "Using it"): every tile the set can ask for, which of the set's tiles
 // fit each one, and which are missing, like Tiled's Patterns view. Clicking a pattern and then a tile labels that tile as
 // the pattern. Pure.
 

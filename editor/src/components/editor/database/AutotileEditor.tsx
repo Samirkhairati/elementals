@@ -1,4 +1,4 @@
-// Database › Tilesets › a tileset › Terrains (docs/autotiles.md "Using it"): the tileset's terrain sets (autotile sets), their terrains, and
+// Database › Tilesets › a tileset › Terrains (docs/tilesets.md "Using it"): the tileset's terrain sets (autotile sets), their terrains, and
 // the labels of each tile, painted on the picture. Saves as you work (a moment after the last change); Undo / Redo cover the
 // session. Tiles are labelled by hand, part by part, like Tiled's terrain sets and Godot's peering bits (hovering a tile shows
 // its parts as shapes; the canvas's info icon is the guide). The Patterns column lists every tile the set needs and the

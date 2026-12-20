@@ -39,7 +39,7 @@ interface UsePaintToolsProps {
   paintMode: PaintMode
   paintStartPos: Pos | null
   /**
-   * A picked autotile terrain (docs/autotiles.md): the brush, rectangle and bucket paint it instead of the tile selection, and
+   * A picked autotile terrain (docs/tilesets.md): the brush, rectangle and bucket paint it instead of the tile selection, and
    * the eraser repairs the edges around what it clears. Only on tile layers (not collision); never in a pinned multi-layer paint.
    */
   autotile?: { brush: AutotileBrush; set: AutotileSet; join: AutotileJoin } | null

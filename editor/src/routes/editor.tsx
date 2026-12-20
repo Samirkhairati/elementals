@@ -387,7 +387,7 @@ export function EditorPage() {
   })
 
   // ── Paint Tools Hook ─────────────────────────────────────────────────────
-  // A picked autotile terrain paints through its set (docs/autotiles.md); a terrain whose set is gone paints nothing.
+  // A picked autotile terrain paints through its set (docs/tilesets.md); a terrain whose set is gone paints nothing.
   const autotileSet = useMemo(() => brushSet(tilesetManager.tilesets, layerManager.autotileBrush), [tilesetManager.tilesets, layerManager.autotileBrush])
   const autotile = useMemo(
     () => (autotileSet && layerManager.autotileBrush ? { brush: layerManager.autotileBrush, set: autotileSet, join: layerManager.autotileJoin } : null),

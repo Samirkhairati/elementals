@@ -1,4 +1,4 @@
-// The editor's side of autotiles (docs/autotiles.md, shared/autotile.ts): the terrain picked for painting, reading the sets
+// The editor's side of autotiles (docs/tilesets.md, shared/autotile.ts): the terrain picked for painting, reading the sets
 // of the loaded tilesets, and what the toolbar offers for a picked terrain.
 
 import { cleanAutotileSets, type AutotileSet } from '../../../shared/autotile'

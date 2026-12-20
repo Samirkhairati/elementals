@@ -19,7 +19,7 @@ export interface DatabaseData {
   refs: ProjectReferences
   reload: () => Promise<void>
   /**
-   * Stores a tileset's autotile sets (docs/autotiles.md). The list here takes them at once (the editor saves as you label,
+   * Stores a tileset's autotile sets (docs/tilesets.md). The list here takes them at once (the editor saves as you label,
    * so it does not re-read the whole library each time); the file follows.
    */
   saveAutotiles: (tileset: TilesetData, sets: AutotileSet[]) => Promise<{ ok: boolean; error?: string }>

@@ -32,7 +32,7 @@ interface ElectronAPI {
   moveTileset: (fileName: string, oldFolder: string | null, newFolder: string | null) => Promise<{ success: boolean; error?: string }>;
   deleteFolder: (folderPath: string) => Promise<{ success: boolean; error?: string }>;
   renameTilesetFile: (folderPath: string | null, fileName: string, newStem: string) => Promise<{ success: boolean; fileName?: string; error?: string }>;
-  /** Stores the tileset's autotile sets in its metadata file (docs/autotiles.md). */
+  /** Stores the tileset's autotile sets in its metadata file (docs/tilesets.md). */
   saveTilesetAutotiles: (folderPath: string | null, fileName: string, autotiles: unknown[]) => Promise<{ success: boolean; error?: string }>;
   /** Stores a tileset's autotile sets, atlas and tiles' data (only the keys given; null takes one out; docs/tilesets.md). */
   saveTilesetMeta: (folderPath: string | null, fileName: string, patch: { autotiles?: unknown[] | null; atlas?: unknown; tiles?: unknown }) => Promise<{ success: boolean; error?: string; assets?: { written: number; skipped?: string } }>;

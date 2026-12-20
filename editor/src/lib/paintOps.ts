@@ -348,7 +348,7 @@ export function fillCells(
   return draft.result()
 }
 
-/** What an autotile stroke paints (docs/autotiles.md): a set's terrain, or nothing (the eraser, repairing the cells around). */
+/** What an autotile stroke paints (docs/tilesets.md): a set's terrain, or nothing (the eraser, repairing the cells around). */
 /**
  * How a terrain bucket sees a cell (`floodRegion`'s `keyOf`): a tile of the set that is all one terrain counts as that
  * terrain, so its variants (grass with flowers) fill as one ground; a tile between terrains, or any other tile, is itself.

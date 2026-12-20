@@ -137,10 +137,17 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **`drawnPixels` exists twice** (`editor/src/lib/look/shadowDraw.ts`, `game/src/look/LookShadows.ts`) because `shared/` stays DOM-free.
 - **Look panel width**: mask rows and shader headers crowd below ~280 px.
 
-## Autotiles (docs/autotiles.md)
+## Tilesets and terrains (docs/tilesets.md)
 
-- **No animated tiles**: a water terrain is one frame; animated water needs tile animation in the game (and a frame strip per tile in
-  the set).
+- **Animated tiles drawn as pictures stand still**: a tile that is big, has a texture origin or a z, or sits on a y-sorted
+  TileMapLayer is exported as a picture object and shows its first frame; `AnimatedTiles` only steps tiles of a tile layer.
+- **Connected maps' tiles do not animate**: `ConnectedMaps.build` tints its neighbours' tiles but does not track their animations.
+- **Not ported from Godot**: navigation and occlusion layers (no navigation mesh, no 2D lights in the game), several physics
+  layers per tile, one-way tile collision.
+- **No map-region Select tool**: copying a region of the map into a pattern goes through a right-drag sample and Save brush as
+  pattern; a Godot-style Select tool (move / copy a region) could come later.
+- **Tile collision across flips of non-square tiles**: a transposed big tile that is not square squeezes its picture and its
+  polygons into the same box.
 - **A set lives in one tileset**: terrains whose tiles are spread over several pictures need a set that names its tileset per tile.
 - **No terrain priorities**: where three terrains meet at one corner (path, water and grass) the solver takes the best-scoring tile;
   Godot-style priorities would pick which ground wins. The demo keeps path and water apart for this reason.

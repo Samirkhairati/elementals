@@ -1,4 +1,4 @@
-// Labelling autotiles in the editor (docs/autotiles.md "Using it"): where each part of a tile is, to draw the labels and to
+// Labelling autotiles in the editor (docs/tilesets.md "Using it"): where each part of a tile is, to draw the labels and to
 // know which part a click hits. Labelling is by hand, like Tiled's terrain sets. Pure.
 
 import { partsOfMode, type AutotileMode, type AutotilePart } from '../../../shared/autotile'

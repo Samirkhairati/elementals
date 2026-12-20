@@ -1,4 +1,4 @@
-// The Terrains panel (docs/autotiles.md "Painting"): every terrain of the project's autotile sets, by tileset and set. Picking
+// The Terrains panel (docs/tilesets.md "Painting"): every terrain of the project's autotile sets, by tileset and set. Picking
 // one paints terrains (the right sidebar shows this panel instead of the tileset panels); the brush, rectangle, bucket and
 // eraser then choose each tile from its neighbours. Tiles and terrains are two ways of painting a TileMap, switched in the
 // top toolbar.

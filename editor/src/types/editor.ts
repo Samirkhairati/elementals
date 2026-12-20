@@ -138,7 +138,7 @@ export interface TilesetData {
   /** Pixel size from the PNG header; missing or 0 when unknown. */
   width?: number
   height?: number
-  /** Its autotile sets (docs/autotiles.md), read from its metadata and cleaned. */
+  /** Its autotile sets (docs/tilesets.md), read from its metadata and cleaned. */
   autotiles?: AutotileSet[]
   /** How its picture is cut (absent = 32 px tiles, no margins) and its tiles' data (docs/tilesets.md), cleaned. */
   atlas?: TileAtlas
