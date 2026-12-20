@@ -14,8 +14,16 @@
       "file": "graphics/tilesets/city-pavement.png"
     },
     {
+      "name": "cliffs",
+      "file": "graphics/tilesets/cliffs.png"
+    },
+    {
       "name": "collision",
       "file": "graphics/tilesets/collision.png"
+    },
+    {
+      "name": "garden16",
+      "file": "graphics/tilesets/garden16.png"
     },
     {
       "name": "grass",

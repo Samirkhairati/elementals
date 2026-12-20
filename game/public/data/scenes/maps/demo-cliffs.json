@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "id": "maps/demo-cliffs",
+  "name": "Cliff Valley",
+  "entities": [
+    {
+      "id": "scene/b99730fb-27c2-467b-9525-c4ce4cf03df4",
+      "name": "Sign: Cliff Valley",
+      "x": 448,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 448,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "0c0b4ad0-7972-4408-8097-31e699f6b767",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e229e0a1-b46d-4b24-97d7-34e4e60714f8",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "3b80cbf2-5cb1-4283-9292-c9df1179dcae"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "3b80cbf2-5cb1-4283-9292-c9df1179dcae",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Cliff Valley",
+                      "text": "The cliffs are painted with one terrain brush: the terrain set \"Cliffs\" of the tileset cliffs (Match corners: Low ground and High ground), Database › Tilesets › cliffs › Terrains."
+                    },
+                    "out": {
+                      "next": "fa9bb0b6-d806-48b4-a4b8-47ee6add15bd"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "fa9bb0b6-d806-48b4-a4b8-47ee6add15bd",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Cliff Valley",
+                      "text": "Pick High ground in the TileMap panel's Terrains tab and paint on the \"cliffs\" layer: the plateau grows, and its edges and rock faces follow."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/c4545c53-ffea-4d2a-b554-20a158cc30a8",
+      "name": "Sign: Tall tiles",
+      "x": 352,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 352,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "326d5d2a-f8cf-4b9b-afe3-040c50390869",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "220e381d-6716-4aee-994b-fb10bffccf93",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a76f82d5-5aec-4101-ba75-f4cefe59afbc"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a76f82d5-5aec-4101-ba75-f4cefe59afbc",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tall tiles",
+                      "text": "Every tile where high ground meets low ground below it is a tall tile: 1 x 2 cells (Setup › Merge into one tile). Its top half is the edge, its bottom half the rock face."
+                    },
+                    "out": {
+                      "next": "3276bdd0-eb6b-470d-9711-f013c4d6389a"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "3276bdd0-eb6b-470d-9711-f013c4d6389a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tall tiles",
+                      "text": "Its texture origin is y + 32 (Select › Rendering): it is painted on the edge cell and hangs into the cell below. Z index 1 draws it over the tiles painted after it."
+                    },
+                    "out": {
+                      "next": "d77fb83a-47a7-4f67-b89f-ecbb8f04e5b3"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "d77fb83a-47a7-4f67-b89f-ecbb8f04e5b3",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tall tiles",
+                      "text": "Its collision is a polygon on the face (Select › Physics): you cannot walk through the rock, only up the stairs."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/9495ce4f-2965-41e2-ac9f-8be68e0b5114",
+      "name": "Sign: Two layers",
+      "x": 128,
+      "y": 352,
+      "components": {
+        "Transform": {
+          "x": 128,
+          "y": 352,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e2584556-57c7-4391-941a-7e562c77dd51",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e70f868a-2a47-423b-bf3f-61c7ca7cdaf8",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ca2a39d5-70cf-4421-8ad2-929dbb3f0fce"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ca2a39d5-70cf-4421-8ad2-929dbb3f0fce",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Two layers",
+                      "text": "The low ground is one TileMapLayer, the cliffs another one above it: where the cliffs layer has no tile, the low ground shows."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/58209fb5-f713-4bd4-84f6-acef6d6ee42b",
+      "name": "Sign: Stairs",
+      "x": 544,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 544,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b2652fd7-23b6-448d-b2b0-e29e331bdb09",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "cc8cf765-dede-43ef-bedb-2395b297def7",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a3394861-7546-4619-b524-83ccff4eb62e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a3394861-7546-4619-b524-83ccff4eb62e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Stairs",
+                      "text": "The stairs are a tall tile too, painted over an edge cell by hand (Tiles tab), with no collision: the way up."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/ef6d5e50-aac9-41e8-8e46-e621bbc47742",
+      "name": "Way out",
+      "x": 480,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 480,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d860c307-56f8-422c-b664-d966b142feee",
+              "name": "Leave",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "08b4afc6-4a89-4619-b158-710fec72aafb",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fe75f4ba-0a33-44f1-8f61-571c0912b023"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "fe75f4ba-0a33-44f1-8f61-571c0912b023",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 7,
+                      "y": 7,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

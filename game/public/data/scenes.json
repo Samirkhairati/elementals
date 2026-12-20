@@ -3,6 +3,7 @@
   "scenes": [
     "demo/camp",
     "demo/flower-garden",
+    "demo/garden-flower",
     "demo/guard",
     "demo/hut",
     "demo/villager",
@@ -11,6 +12,7 @@
     "maps/demo-behaviours",
     "maps/demo-camera",
     "maps/demo-canvas",
+    "maps/demo-cliffs",
     "maps/demo-data",
     "maps/demo-plugins",
     "maps/demo-route-east",
@@ -18,6 +20,7 @@
     "maps/demo-scenes",
     "maps/demo-scripts",
     "maps/demo-scripts2",
+    "maps/demo-tiles",
     "maps/demo-town",
     "maps/demo-triggers",
     "maps/market",

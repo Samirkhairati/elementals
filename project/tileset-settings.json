@@ -1,0 +1,50 @@
+{
+  "customData": [
+    {
+      "name": "slow",
+      "type": "bool"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "demo-flower-bed",
+      "name": "Flower bed",
+      "size": {
+        "w": 3,
+        "h": 2
+      },
+      "cells": {
+        "0,0": {
+          "tilesetId": "garden16.png",
+          "x": 2,
+          "y": 1,
+          "alt": 1
+        },
+        "1,0": {
+          "tilesetId": "garden16.png",
+          "x": 2,
+          "y": 1,
+          "alt": 2
+        },
+        "2,0": {
+          "tilesetId": "garden16.png",
+          "x": 2,
+          "y": 1,
+          "alt": 3
+        },
+        "0,1": {
+          "tilesetId": "garden16.png",
+          "x": 2,
+          "y": 1,
+          "alt": 3
+        },
+        "2,1": {
+          "tilesetId": "garden16.png",
+          "x": 2,
+          "y": 1,
+          "alt": 1
+        }
+      }
+    }
+  ]
+}

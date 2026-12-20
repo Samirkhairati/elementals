@@ -761,6 +761,142 @@
           ]
         }
       }
+    },
+    {
+      "id": "scene/c3af8d55-8a12-457e-b68e-65bcfd777921",
+      "name": "To the Tile Garden",
+      "x": 128,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 128,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "c711a982-6773-4eae-93c0-4f760d0153a7",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "857d9101-83aa-4d59-8f84-5dfe341ae8e1",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d37e733b-9f36-44e2-bc05-bcfa9d9682dc"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "d37e733b-9f36-44e2-bc05-bcfa9d9682dc",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-tiles",
+                      "x": 15,
+                      "y": 18,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/6bb212dd-f59d-4bde-b0cf-b435277dcd63",
+      "name": "To Cliff Valley",
+      "x": 224,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 224,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "cd9276c7-22ac-414c-9710-c27c9a0c3b82",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "0834ea20-da53-4510-8f80-ad9c531c4010",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "99d1dd19-1be2-413c-830e-d736f188f680"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "99d1dd19-1be2-413c-830e-d736f188f680",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-cliffs",
+                      "x": 15,
+                      "y": 17,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
     }
   ]
 }

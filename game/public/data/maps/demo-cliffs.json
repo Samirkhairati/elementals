@@ -1,0 +1,6153 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Cliff Valley"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 20,
+  "infinite": false,
+  "layers": [
+    {
+      "data": [
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        0,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113,
+        113
+      ],
+      "height": 20,
+      "id": 1,
+      "name": "collision",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 30,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "data": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        0,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "height": 20,
+      "id": 2,
+      "name": "stones",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 30,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 4,
+      "name": "cliffs (tiles)",
+      "objects": [
+        {
+          "id": 1,
+          "name": "cliffs 3,2",
+          "type": "image",
+          "x": 336,
+          "y": 224,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 368,
+          "y": 224,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "cliffs 7,0",
+          "type": "image",
+          "x": 400,
+          "y": 224,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 224
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "cliffs 3,2",
+          "type": "image",
+          "x": 592,
+          "y": 224,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "cliffs 7,0",
+          "type": "image",
+          "x": 624,
+          "y": 224,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 224
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "cliffs 2,0",
+          "type": "image",
+          "x": 16,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 48,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 80,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 112,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 144,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "cliffs 0,4",
+          "type": "image",
+          "x": 176,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 128
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 208,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 240,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 272,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 304,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "cliffs 1,0",
+          "type": "image",
+          "x": 336,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "cliffs 2,0",
+          "type": "image",
+          "x": 624,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 656,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 688,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 720,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 752,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "cliffs 0,4",
+          "type": "image",
+          "x": 784,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 128
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 816,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 848,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 880,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 912,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "cliffs 1,0",
+          "type": "image",
+          "x": 944,
+          "y": 320,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "cliffs 2,0",
+          "type": "image",
+          "x": 400,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 432,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 464,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "cliffs 0,4",
+          "type": "image",
+          "x": 496,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 128
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 528,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "cliffs 3,0",
+          "type": "image",
+          "x": 560,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 96
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "cliffs 1,0",
+          "type": "image",
+          "x": 592,
+          "y": 384,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "tileset",
+              "type": "string",
+              "value": "cliffs"
+            },
+            {
+              "name": "cropX",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropY",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "cropW",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "cropH",
+              "type": "int",
+              "value": 64
+            },
+            {
+              "name": "originY",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "z",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 20,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "data": [
+        69,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        85,
+        81,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        0,
+        0,
+        0,
+        88,
+        88,
+        88,
+        88,
+        88,
+        0,
+        0,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        0,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        71,
+        88,
+        88,
+        88,
+        88,
+        88,
+        82,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "height": 20,
+      "id": 3,
+      "name": "cliffs",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "hiddenGids",
+          "type": "string",
+          "value": "{\"190\":84,\"191\":68,\"192\":72,\"198\":84,\"199\":72,\"240\":67,\"241\":68,\"242\":68,\"243\":68,\"244\":68,\"245\":97,\"246\":68,\"247\":68,\"248\":68,\"249\":68,\"250\":66,\"289\":67,\"290\":68,\"291\":68,\"292\":68,\"293\":68,\"294\":97,\"295\":68,\"296\":68,\"297\":68,\"298\":68,\"299\":66,\"342\":67,\"343\":68,\"344\":68,\"345\":97,\"346\":68,\"347\":68,\"348\":66}"
+        }
+      ]
+    },
+    {
+      "data": [
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        98,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        98,
+        98,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        98,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        65
+      ],
+      "height": 20,
+      "id": 5,
+      "name": "low ground",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 30,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 6,
+      "name": "tile collision",
+      "objects": [
+        {
+          "id": 35,
+          "name": "",
+          "type": "",
+          "x": 336,
+          "y": 208,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "",
+          "type": "",
+          "x": 352,
+          "y": 208,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "",
+          "type": "",
+          "x": 368,
+          "y": 208,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "",
+          "type": "",
+          "x": 384,
+          "y": 208,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "",
+          "type": "",
+          "x": 592,
+          "y": 208,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "",
+          "type": "",
+          "x": 608,
+          "y": 208,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "",
+          "type": "",
+          "x": 16,
+          "y": 257,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "",
+          "type": "",
+          "x": 32,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "",
+          "type": "",
+          "x": 48,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "",
+          "type": "",
+          "x": 64,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "",
+          "type": "",
+          "x": 80,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "",
+          "type": "",
+          "x": 96,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "",
+          "type": "",
+          "x": 112,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "",
+          "type": "",
+          "x": 128,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "",
+          "type": "",
+          "x": 144,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "",
+          "type": "",
+          "x": 192,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "",
+          "type": "",
+          "x": 208,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "",
+          "type": "",
+          "x": 224,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "",
+          "type": "",
+          "x": 240,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "",
+          "type": "",
+          "x": 256,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "",
+          "type": "",
+          "x": 272,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "",
+          "type": "",
+          "x": 288,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "",
+          "type": "",
+          "x": 304,
+          "y": 272,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "",
+          "type": "",
+          "x": 320,
+          "y": 257,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "",
+          "type": "",
+          "x": 624,
+          "y": 289,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "",
+          "type": "",
+          "x": 640,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "",
+          "type": "",
+          "x": 656,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "",
+          "type": "",
+          "x": 672,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "",
+          "type": "",
+          "x": 688,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "",
+          "type": "",
+          "x": 704,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "",
+          "type": "",
+          "x": 720,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "",
+          "type": "",
+          "x": 736,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "",
+          "type": "",
+          "x": 752,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "",
+          "type": "",
+          "x": 800,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "",
+          "type": "",
+          "x": 816,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "",
+          "type": "",
+          "x": 832,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "",
+          "type": "",
+          "x": 848,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "",
+          "type": "",
+          "x": 864,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "",
+          "type": "",
+          "x": 880,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "",
+          "type": "",
+          "x": 896,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "",
+          "type": "",
+          "x": 912,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "",
+          "type": "",
+          "x": 928,
+          "y": 289,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "",
+          "type": "",
+          "x": 400,
+          "y": 353,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "",
+          "type": "",
+          "x": 416,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "",
+          "type": "",
+          "x": 432,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "",
+          "type": "",
+          "x": 448,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "",
+          "type": "",
+          "x": 464,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "",
+          "type": "",
+          "x": 512,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "",
+          "type": "",
+          "x": 528,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "",
+          "type": "",
+          "x": 544,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "",
+          "type": "",
+          "x": 560,
+          "y": 368,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "",
+          "type": "",
+          "x": 576,
+          "y": 353,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 0
+            },
+            {
+              "x": 16,
+              "y": 43
+            },
+            {
+              "x": 0,
+              "y": 43
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 20,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "collision"
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 7,
+  "nextobjectid": 87,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [
+    {
+      "columns": 8,
+      "firstgid": 1,
+      "image": "outside.png",
+      "imageheight": 256,
+      "imagewidth": 256,
+      "margin": 0,
+      "name": "outside",
+      "spacing": 0,
+      "tilecount": 64,
+      "tileheight": 32,
+      "tilewidth": 32
+    },
+    {
+      "columns": 8,
+      "firstgid": 65,
+      "image": "cliffs.png",
+      "imageheight": 192,
+      "imagewidth": 256,
+      "margin": 0,
+      "name": "cliffs",
+      "spacing": 0,
+      "tilecount": 48,
+      "tileheight": 32,
+      "tilewidth": 32
+    },
+    {
+      "columns": 1,
+      "firstgid": 113,
+      "image": "collision_dummy.png",
+      "imageheight": 32,
+      "imagewidth": 32,
+      "margin": 0,
+      "name": "collision_dummy",
+      "spacing": 0,
+      "tilecount": 1,
+      "tileheight": 32,
+      "tilewidth": 32
+    }
+  ],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 30,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "b99730fb-27c2-467b-9525-c4ce4cf03df4",
+      "name": "Sign: Cliff Valley",
+      "x": 464,
+      "y": 576,
+      "components": {
+        "Transform": {
+          "x": 464,
+          "y": 576,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "0c0b4ad0-7972-4408-8097-31e699f6b767",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e229e0a1-b46d-4b24-97d7-34e4e60714f8",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "3b80cbf2-5cb1-4283-9292-c9df1179dcae"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "3b80cbf2-5cb1-4283-9292-c9df1179dcae",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Cliff Valley",
+                      "text": "The cliffs are painted with one terrain brush: the terrain set \"Cliffs\" of the tileset cliffs (Match corners: Low ground and High ground), Database › Tilesets › cliffs › Terrains."
+                    },
+                    "out": {
+                      "next": "fa9bb0b6-d806-48b4-a4b8-47ee6add15bd"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "fa9bb0b6-d806-48b4-a4b8-47ee6add15bd",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Cliff Valley",
+                      "text": "Pick High ground in the TileMap panel's Terrains tab and paint on the \"cliffs\" layer: the plateau grows, and its edges and rock faces follow."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c4545c53-ffea-4d2a-b554-20a158cc30a8",
+      "name": "Sign: Tall tiles",
+      "x": 368,
+      "y": 480,
+      "components": {
+        "Transform": {
+          "x": 368,
+          "y": 480,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "326d5d2a-f8cf-4b9b-afe3-040c50390869",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "220e381d-6716-4aee-994b-fb10bffccf93",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a76f82d5-5aec-4101-ba75-f4cefe59afbc"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a76f82d5-5aec-4101-ba75-f4cefe59afbc",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tall tiles",
+                      "text": "Every tile where high ground meets low ground below it is a tall tile: 1 x 2 cells (Setup › Merge into one tile). Its top half is the edge, its bottom half the rock face."
+                    },
+                    "out": {
+                      "next": "3276bdd0-eb6b-470d-9711-f013c4d6389a"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "3276bdd0-eb6b-470d-9711-f013c4d6389a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tall tiles",
+                      "text": "Its texture origin is y + 32 (Select › Rendering): it is painted on the edge cell and hangs into the cell below. Z index 1 draws it over the tiles painted after it."
+                    },
+                    "out": {
+                      "next": "d77fb83a-47a7-4f67-b89f-ecbb8f04e5b3"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "d77fb83a-47a7-4f67-b89f-ecbb8f04e5b3",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tall tiles",
+                      "text": "Its collision is a polygon on the face (Select › Physics): you cannot walk through the rock, only up the stairs."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "9495ce4f-2965-41e2-ac9f-8be68e0b5114",
+      "name": "Sign: Two layers",
+      "x": 144,
+      "y": 384,
+      "components": {
+        "Transform": {
+          "x": 144,
+          "y": 384,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e2584556-57c7-4391-941a-7e562c77dd51",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e70f868a-2a47-423b-bf3f-61c7ca7cdaf8",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ca2a39d5-70cf-4421-8ad2-929dbb3f0fce"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ca2a39d5-70cf-4421-8ad2-929dbb3f0fce",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Two layers",
+                      "text": "The low ground is one TileMapLayer, the cliffs another one above it: where the cliffs layer has no tile, the low ground shows."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "58209fb5-f713-4bd4-84f6-acef6d6ee42b",
+      "name": "Sign: Stairs",
+      "x": 560,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 560,
+          "y": 448,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b2652fd7-23b6-448d-b2b0-e29e331bdb09",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "cc8cf765-dede-43ef-bedb-2395b297def7",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a3394861-7546-4619-b524-83ccff4eb62e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a3394861-7546-4619-b524-83ccff4eb62e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Stairs",
+                      "text": "The stairs are a tall tile too, painted over an edge cell by hand (Tiles tab), with no collision: the way up."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ef6d5e50-aac9-41e8-8e46-e621bbc47742",
+      "name": "Way out",
+      "x": 496,
+      "y": 640,
+      "components": {
+        "Transform": {
+          "x": 496,
+          "y": 640,
+          "depth": 20
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d860c307-56f8-422c-b664-d966b142feee",
+              "name": "Leave",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "08b4afc6-4a89-4619-b158-710fec72aafb",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fe75f4ba-0a33-44f1-8f61-571c0912b023"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "fe75f4ba-0a33-44f1-8f61-571c0912b023",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 7,
+                      "y": 7,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Flower pot"
+    },
+    {
+      "name": "playStart",
+      "type": "string",
+      "value": "10,9"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [],
+  "nextlayerid": 1,
+  "nextobjectid": 1,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 20,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "7ab8b2c9-61ef-4ad2-80b5-5854af09b322",
+      "name": "Flower pot",
+      "x": 336,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 336,
+          "y": 256,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5e2029b5-1101-4bb1-b7ba-125b43e8a13e",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "96bf8bda-dfa1-4562-b217-7f18c877c976",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Flower pot",
+                      "text": "I am the scene demo/garden-flower. In the TileMap panel's Patterns tab, Scene tiles places me on every click, like a tile."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

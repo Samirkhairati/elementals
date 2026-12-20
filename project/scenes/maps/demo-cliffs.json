@@ -1,0 +1,6234 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "map",
+    "type": "group",
+    "name": "Cliff Valley",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "ac0b6495-4d37-4f67-b563-67bc769a4840",
+        "type": "group",
+        "name": "Ground",
+        "children": [
+          {
+            "id": "11af5c4d-a209-4c11-9e2b-8c4c08d5cc45",
+            "type": "tile",
+            "name": "low ground",
+            "data": {
+              "0,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,0": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "3,0": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "4,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,0": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "22,0": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "23,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,0": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "0,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,1": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "10,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,1": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,1": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "18,1": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "19,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,1": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "24,1": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "25,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,1": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,2": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "18,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,2": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "25,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,2": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,2": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "0,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,3": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "3,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,3": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "7,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,3": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,3": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "27,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,3": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,3": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "0,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,4": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "4,4": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "5,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,4": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "10,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,4": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "16,4": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "17,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,4": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,5": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "6,5": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "7,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,5": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "12,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,5": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "19,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,5": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "22,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,5": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,6": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "26,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,6": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,7": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "10,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,7": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "1,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "9,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "11,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "25,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "29,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,9": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "3,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,9": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "8,9": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "9,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,9": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,10": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "1,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,10": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "8,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,10": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "11,10": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "12,10": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "13,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,10": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "16,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,10": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "21,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,10": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,11": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "13,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,11": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,11": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "27,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,12": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "12,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,12": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,12": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "27,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,12": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,13": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "3,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,13": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "5,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,13": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "10,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,13": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "13,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,13": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,13": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,14": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "3,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,14": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,14": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "22,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,14": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "24,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,14": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,15": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "4,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,15": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "7,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,15": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "11,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,15": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "17,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,15": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "20,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,15": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,16": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "3,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,16": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "17,16": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "18,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,16": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,17": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "3,17": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "4,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,17": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "8,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "11,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,17": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,18": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "1,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "2,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,18": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "11,18": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "12,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "13,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "20,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,18": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "0,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "1,19": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "2,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "3,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "4,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "5,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "6,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "7,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "8,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "9,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "10,19": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "11,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "12,19": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "13,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "14,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "15,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "16,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "17,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "18,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "19,19": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 4
+              },
+              "20,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "21,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "22,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "23,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "24,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "25,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "26,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "27,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "28,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              },
+              "29,19": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 0
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "4756b307-1ae3-4bde-9705-f17364877e11",
+            "type": "tile",
+            "name": "cliffs",
+            "data": {
+              "0,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 0
+              },
+              "1,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "2,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "3,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "4,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "5,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "6,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "7,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "8,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "9,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "10,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "11,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "12,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "13,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "14,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "15,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "16,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "17,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "18,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "19,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "20,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "21,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "22,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "23,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "24,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "25,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "26,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "27,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "28,0": {
+                "tilesetId": "cliffs.png",
+                "x": 4,
+                "y": 2
+              },
+              "29,0": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 2
+              },
+              "0,1": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "2,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "3,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "4,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "5,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "6,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "7,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "8,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "9,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "10,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "11,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "12,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "13,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "19,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "20,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "21,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "22,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "23,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "24,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "25,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "26,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "27,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "28,1": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "29,1": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "0,2": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "2,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "3,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "4,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "5,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "6,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "7,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "8,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "9,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "10,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "11,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "12,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "13,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "19,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "20,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "21,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "22,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "23,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "24,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "25,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "26,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "27,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "28,2": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "29,2": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "0,3": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "2,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "3,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "4,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "5,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "6,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "7,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "8,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "9,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "10,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "11,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "12,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "13,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "19,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "20,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "21,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "22,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "23,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "24,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "25,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "26,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "27,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "28,3": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "29,3": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "0,4": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "2,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "3,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "4,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "5,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "6,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "7,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "8,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "9,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "10,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "11,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "12,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "13,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "19,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "20,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "21,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "22,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "23,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "24,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "25,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "26,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "27,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "28,4": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "29,4": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "0,5": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "2,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "3,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "4,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "5,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "6,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "7,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "8,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "9,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "10,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "11,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "12,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "13,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "19,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "20,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "21,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "22,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "23,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "24,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "25,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "26,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "27,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "28,5": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "29,5": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "0,6": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "2,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "3,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "4,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "5,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "6,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "7,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "8,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "9,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "10,6": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 2
+              },
+              "11,6": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "12,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 0
+              },
+              "13,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,6": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 2
+              },
+              "19,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 0
+              },
+              "20,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "21,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "22,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "23,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "24,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "25,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "26,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "27,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "28,6": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "29,6": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "0,7": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "1,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "2,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "3,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "4,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "5,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "6,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "7,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "8,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "9,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "10,7": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "12,7": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,7": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "19,7": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "21,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "22,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "23,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "24,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "25,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "26,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "27,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "28,7": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "29,7": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "0,8": {
+                "tilesetId": "cliffs.png",
+                "x": 2,
+                "y": 0
+              },
+              "1,8": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "2,8": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "3,8": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "4,8": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "5,8": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 4
+              },
+              "6,8": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "7,8": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "8,8": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "9,8": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "10,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 0
+              },
+              "12,8": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "19,8": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "21,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "22,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "23,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "24,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "25,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "26,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "27,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "28,8": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "29,8": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "12,9": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,9": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,9": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,9": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,9": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,9": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,9": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "19,9": {
+                "tilesetId": "cliffs.png",
+                "x": 2,
+                "y": 0
+              },
+              "20,9": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "21,9": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "22,9": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "23,9": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "24,9": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 4
+              },
+              "25,9": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "26,9": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "27,9": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "28,9": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "29,9": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 0
+              },
+              "12,10": {
+                "tilesetId": "cliffs.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,10": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "14,10": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "15,10": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "16,10": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "17,10": {
+                "tilesetId": "cliffs.png",
+                "x": 7,
+                "y": 2
+              },
+              "18,10": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 2
+              },
+              "12,11": {
+                "tilesetId": "cliffs.png",
+                "x": 2,
+                "y": 0
+              },
+              "13,11": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "14,11": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "15,11": {
+                "tilesetId": "cliffs.png",
+                "x": 0,
+                "y": 4
+              },
+              "16,11": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "17,11": {
+                "tilesetId": "cliffs.png",
+                "x": 3,
+                "y": 0
+              },
+              "18,11": {
+                "tilesetId": "cliffs.png",
+                "x": 1,
+                "y": 0
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "9ff3eb42-099b-4450-8a0a-2fd469077208",
+            "type": "tile",
+            "name": "stones",
+            "data": {
+              "0,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "2,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "3,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "4,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "5,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "6,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "7,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "9,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "10,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "11,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "12,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "13,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "16,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "17,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "18,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "19,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "21,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "22,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "23,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "24,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "25,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "26,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "27,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "28,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,1": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,1": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,2": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,2": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,3": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,3": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,4": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,4": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,6": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,6": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,7": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,7": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,8": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,8": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,9": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,9": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,10": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,10": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,11": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,11": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,12": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,12": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,13": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,13": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,14": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,14": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,15": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,15": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,16": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,16": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,17": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,17": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,18": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,18": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "2,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "3,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "4,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "5,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "6,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "7,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "9,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "10,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "11,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "12,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "13,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "16,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "17,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "18,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "19,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "21,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "22,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "23,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "24,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "25,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "26,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "27,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "28,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "1f238655-26f8-4261-a384-4b3617a5aee1",
+        "type": "group",
+        "name": "Stations",
+        "children": [
+          {
+            "id": "b99730fb-27c2-467b-9525-c4ce4cf03df4",
+            "type": "entity",
+            "name": "Sign: Cliff Valley",
+            "x": 448,
+            "y": 544,
+            "components": {
+              "Transform": {
+                "x": 448,
+                "y": 544,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "0c0b4ad0-7972-4408-8097-31e699f6b767",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "e229e0a1-b46d-4b24-97d7-34e4e60714f8",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "3b80cbf2-5cb1-4283-9292-c9df1179dcae"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "3b80cbf2-5cb1-4283-9292-c9df1179dcae",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Cliff Valley",
+                            "text": "The cliffs are painted with one terrain brush: the terrain set \"Cliffs\" of the tileset cliffs (Match corners: Low ground and High ground), Database › Tilesets › cliffs › Terrains."
+                          },
+                          "out": {
+                            "next": "fa9bb0b6-d806-48b4-a4b8-47ee6add15bd"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "fa9bb0b6-d806-48b4-a4b8-47ee6add15bd",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Cliff Valley",
+                            "text": "Pick High ground in the TileMap panel's Terrains tab and paint on the \"cliffs\" layer: the plateau grows, and its edges and rock faces follow."
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "b99730fb-27c2-467b-9525-c4ce4cf03df4:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "b99730fb-27c2-467b-9525-c4ce4cf03df4:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "b99730fb-27c2-467b-9525-c4ce4cf03df4:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "b99730fb-27c2-467b-9525-c4ce4cf03df4:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "b99730fb-27c2-467b-9525-c4ce4cf03df4:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c4545c53-ffea-4d2a-b554-20a158cc30a8",
+            "type": "entity",
+            "name": "Sign: Tall tiles",
+            "x": 352,
+            "y": 448,
+            "components": {
+              "Transform": {
+                "x": 352,
+                "y": 448,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "326d5d2a-f8cf-4b9b-afe3-040c50390869",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "220e381d-6716-4aee-994b-fb10bffccf93",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "a76f82d5-5aec-4101-ba75-f4cefe59afbc"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "a76f82d5-5aec-4101-ba75-f4cefe59afbc",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Tall tiles",
+                            "text": "Every tile where high ground meets low ground below it is a tall tile: 1 x 2 cells (Setup › Merge into one tile). Its top half is the edge, its bottom half the rock face."
+                          },
+                          "out": {
+                            "next": "3276bdd0-eb6b-470d-9711-f013c4d6389a"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "3276bdd0-eb6b-470d-9711-f013c4d6389a",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Tall tiles",
+                            "text": "Its texture origin is y + 32 (Select › Rendering): it is painted on the edge cell and hangs into the cell below. Z index 1 draws it over the tiles painted after it."
+                          },
+                          "out": {
+                            "next": "d77fb83a-47a7-4f67-b89f-ecbb8f04e5b3"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "d77fb83a-47a7-4f67-b89f-ecbb8f04e5b3",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Tall tiles",
+                            "text": "Its collision is a polygon on the face (Select › Physics): you cannot walk through the rock, only up the stairs."
+                          },
+                          "out": {},
+                          "x": 840,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "c4545c53-ffea-4d2a-b554-20a158cc30a8:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "c4545c53-ffea-4d2a-b554-20a158cc30a8:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "c4545c53-ffea-4d2a-b554-20a158cc30a8:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "c4545c53-ffea-4d2a-b554-20a158cc30a8:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "c4545c53-ffea-4d2a-b554-20a158cc30a8:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "9495ce4f-2965-41e2-ac9f-8be68e0b5114",
+            "type": "entity",
+            "name": "Sign: Two layers",
+            "x": 128,
+            "y": 352,
+            "components": {
+              "Transform": {
+                "x": 128,
+                "y": 352,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "e2584556-57c7-4391-941a-7e562c77dd51",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "e70f868a-2a47-423b-bf3f-61c7ca7cdaf8",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "ca2a39d5-70cf-4421-8ad2-929dbb3f0fce"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "ca2a39d5-70cf-4421-8ad2-929dbb3f0fce",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Two layers",
+                            "text": "The low ground is one TileMapLayer, the cliffs another one above it: where the cliffs layer has no tile, the low ground shows."
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "9495ce4f-2965-41e2-ac9f-8be68e0b5114:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "9495ce4f-2965-41e2-ac9f-8be68e0b5114:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "9495ce4f-2965-41e2-ac9f-8be68e0b5114:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "9495ce4f-2965-41e2-ac9f-8be68e0b5114:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "9495ce4f-2965-41e2-ac9f-8be68e0b5114:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "58209fb5-f713-4bd4-84f6-acef6d6ee42b",
+            "type": "entity",
+            "name": "Sign: Stairs",
+            "x": 544,
+            "y": 416,
+            "components": {
+              "Transform": {
+                "x": 544,
+                "y": 416,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "b2652fd7-23b6-448d-b2b0-e29e331bdb09",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "cc8cf765-dede-43ef-bedb-2395b297def7",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "a3394861-7546-4619-b524-83ccff4eb62e"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "a3394861-7546-4619-b524-83ccff4eb62e",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Stairs",
+                            "text": "The stairs are a tall tile too, painted over an edge cell by hand (Tiles tab), with no collision: the way up."
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "58209fb5-f713-4bd4-84f6-acef6d6ee42b:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "58209fb5-f713-4bd4-84f6-acef6d6ee42b:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "58209fb5-f713-4bd4-84f6-acef6d6ee42b:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "58209fb5-f713-4bd4-84f6-acef6d6ee42b:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "58209fb5-f713-4bd4-84f6-acef6d6ee42b:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ef6d5e50-aac9-41e8-8e46-e621bbc47742",
+            "type": "entity",
+            "name": "Way out",
+            "x": 480,
+            "y": 608,
+            "components": {
+              "Transform": {
+                "x": 480,
+                "y": 608,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "d860c307-56f8-422c-b664-d966b142feee",
+                    "name": "Leave",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "08b4afc6-4a89-4619-b158-710fec72aafb",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "sides": [],
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "fe75f4ba-0a33-44f1-8f61-571c0912b023"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "fe75f4ba-0a33-44f1-8f61-571c0912b023",
+                          "type": "warp",
+                          "params": {
+                            "map": "pokecentre",
+                            "x": 7,
+                            "y": 7,
+                            "free": false,
+                            "facing": "up",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "ef6d5e50-aac9-41e8-8e46-e621bbc47742:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "ef6d5e50-aac9-41e8-8e46-e621bbc47742:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "21b5738a-1b71-4f47-9433-b6d357a4e9da",
+        "type": "collision",
+        "name": "collision",
+        "data": {
+          "0,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "1,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "2,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "3,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "4,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "5,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "6,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "7,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "8,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "9,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "10,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "11,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "12,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "13,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "14,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "15,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "16,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "17,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "18,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "19,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "20,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "21,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "22,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "23,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "24,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "25,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "26,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "27,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "28,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,6": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,6": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,7": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,7": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,8": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,8": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,10": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,10": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,11": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,11": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,17": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,17": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,18": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,18": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "0,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "1,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "2,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "3,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "4,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "5,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "6,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "7,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "8,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "9,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "10,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "11,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "12,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "13,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "14,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "16,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "17,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "18,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "19,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "20,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "21,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "22,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "23,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "24,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "25,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "26,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "27,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "28,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          },
+          "29,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "e33dbdbd-c389-411b-bf17-adab43ec6420"
+          }
+        },
+        "children": [
+          {
+            "id": "e33dbdbd-c389-411b-bf17-adab43ec6420",
+            "type": "collisionTiles",
+            "name": "Tiles"
+          }
+        ],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "level": {
+    "width": 30,
+    "height": 20
+  },
+  "icon": "map"
+}
