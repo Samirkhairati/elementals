@@ -64,6 +64,8 @@ const selectDockInputs = (c: EditorContextValue) => {
   const primary = c.selectionView.primaryId ? c.activeMap?.nodes && sceneIndex(c.activeMap.nodes).byId.get(c.selectionView.primaryId)?.node : undefined
   return {
     maps: c.documents,
+    mapsLoaded: c.mapsLoaded,
+    onOpenScene: c.restoreScene,
     activeMap: c.activeMap,
     onTabClosed: c.onTabClosed,
     onSelectMap: c.onSelectMap,
@@ -106,6 +108,8 @@ export function EditorDockview() {
     onTabClosed: parentCtx.onTabClosed,
     activeMap: parentCtx.activeMap,
     onSelectMap: parentCtx.onSelectMap,
+    onOpenScene: parentCtx.onOpenScene,
+    mapsLoaded: parentCtx.mapsLoaded,
     onClearActiveMap: parentCtx.onClearActiveMap,
     entityFocus: parentCtx.entityFocus || mapLookOpen,
     imageFocus: parentCtx.imageFocus || pickerOpen,

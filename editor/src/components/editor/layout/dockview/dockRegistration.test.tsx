@@ -6,7 +6,8 @@ import type { DockviewApi, DockviewReadyEvent } from 'dockview-react'
 // Konva needs a real canvas; the dock registration does not care about the map canvas itself.
 vi.mock('@/components/editor/canvas/MapCanvas', () => ({ MapCanvas: () => null }))
 
-import { ALL_PANELS, DEFAULT_PANEL_IDS } from './types'
+import { ALL_PANELS, DEFAULT_PANEL_IDS, getMapPanelId } from './types'
+import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument'
 import { DatabaseWrapper, dockviewComponents } from './PanelWrappers'
 import { useDockviewLayout, writeSavedLayout } from './useDockviewLayout'
 import { EditorProvider, type EditorBaseContextValue } from '../EditorContext'
@@ -369,6 +370,36 @@ describe('useDockviewLayout with the new panels', () => {
       act(() => onChange?.())
       expect(toJSON).toHaveBeenCalled()
       expect(JSON.parse(localStorage.getItem('elementals.editor.dockLayout.v1') ?? 'null')).toEqual({ grid: { saved: true }, panels: {} })
+    })
+
+    it('reopens the scene of a restored tab once the maps are read, and closes tabs of maps that are gone', async () => {
+      writeSavedLayout({ grid: {}, panels: {} } as never)
+      const fake = createFakeApi()
+      const sceneTab = getMapPanelId(SCENE_DOC_FOLDER, 'maps/meadow')
+      const goneTab = getMapPanelId(null, 'old.json')
+      const gone2 = getMapPanelId(SCENE_DOC_FOLDER, 'maps/deleted')
+      Object.assign(fake.api, {
+        fromJSON: () => {
+          fake.addPanel({ id: goneTab, component: 'canvas' })
+          fake.addPanel({ id: gone2, component: 'canvas' })
+          fake.addPanel({ id: sceneTab, component: 'canvas' }).api.isActive = true
+        },
+        toJSON: () => ({}),
+        onDidLayoutChange: () => {},
+      })
+      const onOpenScene = vi.fn(async (id: string) => id === 'maps/meadow')
+      type P = { mapsLoaded: boolean }
+      const hook = renderHook((props: P) => useDockviewLayout({ maps: [], onOpenScene, ...props }), { initialProps: { mapsLoaded: false } })
+      act(() => hook.result.current.onReady({ api: fake.api } as unknown as DockviewReadyEvent))
+      // Before the maps are read an empty list says nothing: every restored tab stays.
+      expect(onOpenScene).not.toHaveBeenCalled()
+      expect(fake.panels.has(goneTab)).toBe(true)
+      await act(async () => hook.rerender({ mapsLoaded: true }))
+      expect(onOpenScene).toHaveBeenCalledWith('maps/meadow')
+      expect(fake.panels.has(goneTab)).toBe(false)
+      expect(fake.panels.has(sceneTab)).toBe(true)
+      // A scene tab is checked when it is shown: one whose scene is gone closes then.
+      expect(fake.panels.has(gone2)).toBe(true)
     })
 
     it('falls back to the default layout when the saved one does not load', () => {

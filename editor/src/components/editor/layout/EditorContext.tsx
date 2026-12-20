@@ -40,6 +40,7 @@ export interface EditorBaseContextValue
       MapManager,
       | 'maps'
       | 'documents'
+      | 'mapsLoaded'
       | 'mapFolders'
       | 'activeMap'
       | 'expandedMapFolders'
@@ -183,6 +184,8 @@ export interface EditorBaseContextValue
   onClearActiveMap: () => void
   /** Opens a scene of the library in its own tab (a scene document, lib/sceneDocument.ts). */
   openScene: (sceneId: string) => void
+  /** Opens a scene whose tab came back with the saved layout: false when it no longer exists. */
+  restoreScene: (sceneId: string) => Promise<boolean>
   /** Renames a scene (the name of its root; the id, its path, stays) and the open tab of it. */
   renameScene: (sceneId: string, name: string) => void
   /** A map or scene tab was closed in the dock. */

@@ -6,6 +6,7 @@ import { previewTab } from '@/lib/previewTab';
 import { MapData } from '@/types/editor';
 import { PANEL_PLACEMENT, panelPosition } from './panelPlacement';
 import { useViewActiveRef } from '@/lib/viewActive';
+import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
 
 // The layout survives leaving the Map view (the page unmounts) and a reload: it is kept in memory and in
 // localStorage, written whenever dockview reports a layout change, and read back when the dock is ready.
@@ -37,6 +38,13 @@ interface UseDockviewLayoutOptions {
   maps?: MapData[];
   activeMap?: MapData | null;
   onSelectMap?: (m: MapData) => void;
+  /**
+   * A scene tab whose scene is not open (a tab restored from the saved layout after a reload) was brought to the front:
+   * open the scene. Resolves to false when the scene is gone, and the tab closes.
+   */
+  onOpenScene?: (sceneId: string) => Promise<boolean>;
+  /** The project's maps were read once: before that an empty `maps` says nothing, so restored tabs are left alone. */
+  mapsLoaded?: boolean;
   onClearActiveMap?: () => void;
   /** A map or scene tab went away (closed): the editor drops what it kept for it (a scene document). */
   onTabClosed?: (folderPath: string | null, fileName: string) => void;
@@ -109,14 +117,30 @@ function separateRightPanels(api: DockviewApi): void {
 }
 
 export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
-  const { maps = [], activeMap = null, onSelectMap, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false, tileFocus = false, terrainFocus = false, paintProperties = false, eventsTitle = null, onEventsClosed } = options;
+  const { maps = [], activeMap = null, onSelectMap, onOpenScene, mapsLoaded = maps.length > 0, onClearActiveMap, onTabClosed, entityFocus = false, imageFocus = false, collisionFocus = false, tileFocus = false, terrainFocus = false, paintProperties = false, eventsTitle = null, onEventsClosed } = options;
   const shownRef = useViewActiveRef();
 
   const rightFocus: RightFocus = entityFocus ? 'inspector' : imageFocus ? 'images' : collisionFocus ? 'collision' : tileFocus ? (terrainFocus ? 'terrains' : 'tiles') : 'inspector';
-  const optionsRef = useRef({ maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed });
+  const optionsRef = useRef({ maps, activeMap, onSelectMap, onOpenScene, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed });
   useEffect(() => {
-    optionsRef.current = { maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed };
-  }, [maps, activeMap, onSelectMap, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed]);
+    optionsRef.current = { maps, activeMap, onSelectMap, onOpenScene, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed };
+  }, [maps, activeMap, onSelectMap, onOpenScene, onClearActiveMap, onTabClosed, rightFocus, paintProperties, onEventsClosed]);
+
+  /**
+   * Shows what a map tab holds: the open map or scene of that id, else (a scene tab restored after a reload, whose scene is
+   * not open yet) the scene read again; a tab whose scene is gone closes.
+   */
+  const showTab = useCallback((panel: IDockviewPanel) => {
+    const parsed = parseMapPanelId(panel.id);
+    if (!parsed) return;
+    const { maps: docs, onSelectMap: select, onOpenScene: openScene } = optionsRef.current;
+    const map = docs?.find((m) => m.fileName === parsed.fileName && (m.folderPath || null) === parsed.folderPath);
+    if (map) return select?.(map);
+    if (parsed.folderPath !== SCENE_DOC_FOLDER || !openScene) return;
+    void openScene(parsed.fileName).then((ok) => {
+      if (!ok && apiRef.current?.getPanel(panel.id)) panel.api.close();
+    });
+  }, []);
 
   const apiRef = useRef<DockviewApi | null>(null);
   // What the right column showed last, and the heights its panels had in each view, so coming back to a view restores the
@@ -514,14 +538,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
             currentActive.fileName !== parsed.fileName ||
             (currentActive.folderPath || null) !== parsed.folderPath
           ) {
-            const map = optionsRef.current.maps?.find(
-              (m) =>
-                m.fileName === parsed.fileName &&
-                (m.folderPath || null) === parsed.folderPath
-            );
-            if (map) {
-              optionsRef.current.onSelectMap?.(map);
-            }
+            showTab(panel);
           }
         }
       }
@@ -544,17 +561,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
 
       if (wasActive && remainingMapPanels.length > 0) {
         const nextPanel = remainingMapPanels[0];
-        const nextParsed = parseMapPanelId(nextPanel.id);
-        if (nextParsed) {
-          const nextMap = optionsRef.current.maps?.find(
-            (m) =>
-              m.fileName === nextParsed.fileName &&
-              (m.folderPath || null) === nextParsed.folderPath
-          );
-          if (nextMap) {
-            optionsRef.current.onSelectMap?.(nextMap);
-          }
-        }
+        showTab(nextPanel);
         nextPanel.api.setActive();
         return;
       }
@@ -567,7 +574,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     });
 
     updateOpenPanels();
-  }, [buildDefaultLayout, applyDefaultSizes, applyRightFocus, updateOpenPanels, ensureEmptyCanvas]);
+  }, [buildDefaultLayout, applyDefaultSizes, applyRightFocus, updateOpenPanels, ensureEmptyCanvas, showTab]);
 
   // Sync activeMap tab when the active map *identity* changes from outside
   // (content edits produce a new activeMap object on every stroke and must not re-run this).
@@ -594,17 +601,17 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       const panel = api.getPanel(id);
       if (panel) panel.api.close();
     }
-    if (reconciled.current || present.size === 0) return;
+    if (reconciled.current || !mapsLoaded) return;
     reconciled.current = true;
-    // A restored layout may hold tabs of maps that are gone since; and the map whose tab was in front opens again.
-    for (const panel of api.panels.filter((p) => isMapPanelId(p.id) && !present.has(p.id))) panel.api.close();
+    // A restored layout may hold tabs of maps that are gone since (scene tabs are checked when they are shown); and the
+    // map or scene whose tab was in front opens again.
+    const isSceneTab = (id: string) => parseMapPanelId(id)?.folderPath === SCENE_DOC_FOLDER;
+    for (const panel of api.panels.filter((p) => isMapPanelId(p.id) && !present.has(p.id) && !isSceneTab(p.id))) panel.api.close();
     if (!optionsRef.current.activeMap) {
       const front = api.panels.find((p) => isMapPanelId(p.id) && p.api.isActive) ?? api.panels.find((p) => isMapPanelId(p.id) && p.api.isVisible);
-      const parsed = front ? parseMapPanelId(front.id) : null;
-      const map = parsed && maps.find((m) => m.fileName === parsed.fileName && (m.folderPath || null) === parsed.folderPath);
-      if (map) optionsRef.current.onSelectMap?.(map);
+      if (front) showTab(front);
     }
-  }, [maps, openPanels]);
+  }, [maps, mapsLoaded, openPanels, showTab]);
 
   // The right sidebar follows the selection: the tileset panels (or the Terrains panel) only for a painted layer, the Graphics
   // panel for a sprite, the Collision panel for a StaticBody or an Area; anything else (or nothing) shows the properties panel

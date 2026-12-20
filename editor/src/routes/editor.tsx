@@ -117,6 +117,13 @@ export function EditorPage() {
     if (!file) return setNotice({ kind: 'error', text: `The scene "${sceneId}" does not exist.` })
     mapManager.openSceneDoc(sceneAsMap(sceneId, file))
   })
+  /** A scene tab restored with the saved layout (after a reload): its scene opens again, or the tab goes when it is gone. */
+  const restoreScene = useStableCallback(async (sceneId: string) => {
+    await loadSceneLibrary()
+    if (!resolveScene(sceneId)) return false
+    await openScene(sceneId)
+    return true
+  })
 
   // The instance rows' Open Scene (and anything else that asks: Map Groups' Open map) arrives as a window event; one made
   // before the editor was mounted waits in lib/openSceneRequest.
@@ -684,9 +691,11 @@ export function EditorPage() {
     onSelectMap: mapManager.onSelectMap,
     onClearActiveMap: handleDockClearActiveMap,
     openScene,
+    restoreScene,
     renameScene,
     onTabClosed: handleTabClosed,
     documents: mapManager.documents,
+    mapsLoaded: mapManager.mapsLoaded,
     setConfirmDialog: dialogs.setConfirmDialog,
 
     // Scene tree: selection and node operations

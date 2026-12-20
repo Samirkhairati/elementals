@@ -27,6 +27,8 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
   const { onMapSelected, onClearActiveMap, onOpenConfirmDialog } = options
 
   const [maps, setMaps] = useState<MapData[]>([])
+  /** The maps were read once (an empty list before that says nothing). */
+  const [mapsLoaded, setMapsLoaded] = useState(false)
   const [mapFolders, setMapFolders] = useState<string[]>([])
   /** Scenes opened in their own tabs (lib/sceneDocument.ts): documents like maps, saved to their scene file, never listed with the maps. */
   const [sceneDocs, setSceneDocs] = useState<MapData[]>([])
@@ -93,6 +95,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
       const loadedMaps = (mapRes.maps || []).map((m) => toEditorMap(migrateLoadedMap(m)))
       setMapFolders(mapRes.folders || [])
       setMaps(loadedMaps)
+      setMapsLoaded(true)
       // A rename rewrites `name` on disk; keep the open map in sync so the next
       // autosave does not write the stale name back over it.
       const current = activeMapRef.current
@@ -251,6 +254,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
   return {
     maps,
     documents,
+    mapsLoaded,
     openSceneDoc,
     renameSceneDoc,
     closeSceneDoc,
