@@ -245,7 +245,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
     if (!picked) return
     change((s) => ({ ...s, tiles: patchTileData(s.tiles, picked.x, picked.y, patch) }))
   }
-  const liveTileset = useMemo(() => ({ dataUrl: tileset.dataUrl, tiles }), [tileset.dataUrl, tiles])
+  const liveTileset = useMemo(() => ({ dataUrl: tileset.dataUrl, fileName: tileset.fileName, tiles }), [tileset.dataUrl, tileset.fileName, tiles])
 
   const toolbar = (
     <>
@@ -452,7 +452,7 @@ function CustomDataLayers() {
       {settings.customData.map((l, i) => (
         <div key={l.name} className="flex items-center gap-1.5">
           <code className="min-w-0 flex-1 truncate">{l.name}</code>
-          <Select<CustomDataType> aria-label={`${l.name} type`} value={l.type} options={CUSTOM_DATA_TYPES.map((t) => ({ value: t }))} onChange={(t) => setType(i, t)} />
+          <Select<CustomDataType> className="w-20 shrink-0" aria-label={`${l.name} type`} value={l.type} options={CUSTOM_DATA_TYPES.map((t) => ({ value: t }))} onChange={(t) => setType(i, t)} />
           <IconButton title={`Delete ${l.name}`} aria-label={`Delete ${l.name}`} onClick={() => remove(i)}><Trash2 /></IconButton>
         </div>
       ))}
@@ -466,7 +466,7 @@ function CustomDataLayers() {
 
 // ── Select: one tile's data ───────────────────────────────────────────────────────────────────────
 
-function TileInspector({ tileset, at, data, layers, onPatch }: { tileset: Pick<TilesetData, 'dataUrl' | 'tiles'>; at: Point; data: TileData | undefined; layers: CustomDataLayer[]; onPatch: (patch: Partial<TileData>) => void }) {
+function TileInspector({ tileset, at, data, layers, onPatch }: { tileset: Pick<TilesetData, 'dataUrl' | 'tiles' | 'fileName'>; at: Point; data: TileData | undefined; layers: CustomDataLayer[]; onPatch: (patch: Partial<TileData>) => void }) {
   const size = sizeOf(data)
   const origin = data?.origin ?? { x: 0, y: 0 }
   const anim = data?.animation
@@ -483,7 +483,8 @@ function TileInspector({ tileset, at, data, layers, onPatch }: { tileset: Pick<T
     else next[name] = v
     onPatch({ data: Object.keys(next).length ? next : undefined })
   }
-  const tile = { tilesetId: '', x: at.x, y: at.y }
+  // by file name, so the drawing uses this tileset's atlas (16 px tiles, margins) and its tile data
+  const tile = { tilesetId: tileset.fileName, x: at.x, y: at.y }
   return (
     <div className="flex flex-col gap-2" data-testid="tile-inspector">
       <div className="flex items-center gap-2">
