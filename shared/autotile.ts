@@ -12,7 +12,8 @@ import { isRecord } from './engine/util.ts'
  */
 export type AutotileMode = 'blob' | 'sides' | 'corners'
 export const AUTOTILE_MODES: readonly AutotileMode[] = ['blob', 'sides', 'corners']
-export const AUTOTILE_MODE_LABELS: Record<AutotileMode, string> = { blob: 'Corners and sides', sides: 'Sides', corners: 'Corners' }
+/** Godot's names of the modes (a terrain set's mode). */
+export const AUTOTILE_MODE_LABELS: Record<AutotileMode, string> = { blob: 'Match corners and sides', sides: 'Match sides', corners: 'Match corners' }
 
 export type AutotileBit = 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw'
 export const SIDE_BITS: readonly AutotileBit[] = ['n', 'e', 's', 'w']

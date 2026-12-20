@@ -51,6 +51,15 @@ export function setTilesetLooks(list: readonly { fileName: string; atlas?: TileA
   for (const l of listeners) l()
 }
 
+/** One tileset's atlas and tiles changed (the TileSet editor, before its change is saved): drawings follow at once. */
+export function patchTilesetLook(fileName: string, atlas: TileAtlas, tiles: Record<string, TileData>): void {
+  const next = new Map(looks)
+  next.set(fileName, { atlas, tiles, animated: Object.values(tiles).some((d) => !!d.animation) })
+  looks = next
+  version++
+  for (const l of listeners) l()
+}
+
 /** A tileset's atlas and tiles (plain 32 px tiles when it has none). */
 export const tilesetLook = (tilesetId: string): TilesetLook => looks.get(tilesetId) ?? PLAIN
 

@@ -1,34 +1,54 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CopiedTile, TilesetData } from '@/types/editor'
 import { CELL, sizeOf, tileKey } from '../../../../../shared/tileset'
 import { drawTile } from '@/lib/tileDraw'
 import { prepareCanvas } from '@/lib/canvas2d'
 import { cn } from '@/lib/utils'
 
-/** One tile drawn the way the map draws it (alternative, tint, first animation frame), fitted into `size` pixels. */
-export function TileCanvas({ tileset, tile, size = 32, className }: { tileset: Pick<TilesetData, 'dataUrl' | 'tiles'>; tile: CopiedTile; size?: number; className?: string }) {
-  const ref = useRef<HTMLCanvasElement | null>(null)
-  const footprint = sizeOf(tileset.tiles?.[tileKey(tile.x, tile.y)])
+const pictures = new Map<string, HTMLImageElement>()
+/** A tileset picture, loaded once per data URL (null until it has loaded). */
+function usePicture(url: string): HTMLImageElement | null {
+  const [img, setImg] = useState<HTMLImageElement | null>(() => {
+    const hit = pictures.get(url)
+    return hit && hit.complete && hit.naturalWidth > 0 ? hit : null
+  })
   useEffect(() => {
-    const canvas = ref.current
-    if (!canvas) return
-    const img = new Image()
     let live = true
-    img.onload = () => {
-      if (!live) return
-      const ctx = prepareCanvas(canvas, size, size)
-      if (!ctx) return
-      ctx.imageSmoothingEnabled = false
-      const fit = size / (CELL * Math.max(footprint.w, footprint.h))
-      ctx.scale(fit, fit)
-      // drawn at cell (0, h - 1) so a big tile's footprint starts at the canvas's top-left
-      drawTile(ctx, img, tile, 0, footprint.h - 1)
+    let el = pictures.get(url)
+    if (!el) {
+      el = new Image()
+      el.src = url
+      pictures.set(url, el)
     }
-    img.src = tileset.dataUrl
+    const done = el
+    if (done.complete && done.naturalWidth > 0) setImg(done)
+    else done.addEventListener('load', () => live && setImg(done), { once: true })
     return () => {
       live = false
     }
-  }, [tileset.dataUrl, tile, size, footprint.w, footprint.h])
+  }, [url])
+  return img
+}
+
+/**
+ * One tile drawn the way the map draws it (alternative, tint, the animation frame of `timeMs`), fitted into `size` pixels.
+ * `version` redraws it when the tileset's tile data changed.
+ */
+export function TileCanvas({ tileset, tile, size = 32, timeMs = 0, version, className }: { tileset: Pick<TilesetData, 'dataUrl' | 'tiles'>; tile: CopiedTile; size?: number; timeMs?: number; version?: unknown; className?: string }) {
+  const ref = useRef<HTMLCanvasElement | null>(null)
+  const img = usePicture(tileset.dataUrl)
+  const footprint = sizeOf(tileset.tiles?.[tileKey(tile.x, tile.y)])
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas || !img) return
+    const ctx = prepareCanvas(canvas, size, size)
+    if (!ctx) return
+    ctx.imageSmoothingEnabled = false
+    const fit = size / (CELL * Math.max(footprint.w, footprint.h))
+    ctx.scale(fit, fit)
+    // drawn at cell (0, h - 1) so a big tile's footprint starts at the canvas's top-left
+    drawTile(ctx, img, tile, 0, footprint.h - 1, timeMs)
+  }, [img, tile, size, footprint.w, footprint.h, timeMs, version])
   return <canvas ref={ref} className={cn('block', className)} style={{ width: size, height: size, imageRendering: 'pixelated' }} />
 }
 

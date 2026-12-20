@@ -36,6 +36,6 @@ describe('TerrainsPanel', () => {
     render(<TerrainsPanel tilesets={[city]} activeTileset={city} picked={null} onPick={vi.fn()} />)
     expect(screen.getByText('No terrains yet.')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Set up autotiles/ }))
-    expect(navigate).toHaveBeenCalledWith({ to: '/database', search: { table: 'tilesets', id: 'city.png', tab: 'autotiles' } })
+    expect(navigate).toHaveBeenCalledWith({ to: '/database', search: { table: 'tilesets', id: 'city.png', tab: 'terrains' } })
   })
 })

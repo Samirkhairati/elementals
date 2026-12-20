@@ -1,0 +1,150 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import type { TilesetData } from '@/types/editor'
+import type { TileAtlas, TileData } from '../../../../../shared/tileset'
+import { openByDefaultInTests } from '@/lib/openState'
+import { getTilesetSettings, resetTilesetSettingsForTests } from '@/lib/tilesetSettings'
+import { tilesetLook } from '@/lib/tileDraw'
+import { TileSetEditor, type TileSetMode, type TilesetMetaPatch } from './TileSetEditor'
+
+beforeEach(() => {
+  openByDefaultInTests()
+  resetTilesetSettingsForTests()
+  vi.useFakeTimers()
+})
+afterEach(() => vi.useRealTimers())
+
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+const tileset = (tiles?: Record<string, TileData>, atlas?: TileAtlas): TilesetData => ({ name: 'garden', fileName: 'garden.png', folderPath: null, dataUrl: PNG, tiles, atlas })
+
+function setup(mode: TileSetMode, tiles?: Record<string, TileData>, atlas?: TileAtlas, size = { w: 128, h: 64 }) {
+  const onSave = vi.fn((_patch: TilesetMetaPatch) => Promise.resolve({ ok: true }))
+  const r = render(<TileSetEditor tileset={tileset(tiles, atlas)} width={size.w} height={size.h} mode={mode} onSave={onSave} />)
+  return { onSave, ...r }
+}
+/** The patch saved after the editor's short delay. */
+function saved(onSave: ReturnType<typeof vi.fn>): TilesetMetaPatch {
+  act(() => void vi.advanceTimersByTime(1000))
+  return onSave.mock.calls.at(-1)?.[0] as TilesetMetaPatch
+}
+/** Presses on the picture at shown units (zoom 1: every tile 32 units), drags to `to` and lets go. */
+function drag(from: [number, number], to: [number, number] | [number, number][] = from, button = 0) {
+  const canvas = screen.getByTestId('tileset-canvas')
+  fireEvent.mouseDown(canvas, { clientX: from[0], clientY: from[1], button })
+  const path = (Array.isArray(to[0]) ? to : [to]) as [number, number][]
+  for (const [x, y] of path) fireEvent.mouseMove(window, { clientX: x, clientY: y, button })
+  fireEvent.mouseUp(window, { button })
+}
+function commit(label: string, value: string) {
+  const input = screen.getByLabelText(label) as HTMLInputElement
+  fireEvent.change(input, { target: { value } })
+  fireEvent.blur(input)
+}
+
+describe('TileSetEditor › Setup', () => {
+  it('sets the atlas: tile size, margins and separation; the grid follows and the drawings get it at once', () => {
+    const { onSave } = setup('setup')
+    expect(screen.getByText('4×2 tiles of 32×32 px')).toBeTruthy()
+    commit('Tile width', '16')
+    commit('Tile height', '16')
+    expect(screen.getByText('8×4 tiles of 16×16 px')).toBeTruthy()
+    expect(tilesetLook('garden.png').atlas.tileSize).toEqual({ w: 16, h: 16 })
+    commit('Separation x', '1')
+    expect(saved(onSave)).toEqual({ atlas: { tileSize: { w: 16, h: 16 }, margin: { x: 0, y: 0 }, separation: { x: 1, y: 0 } } })
+  })
+
+  it('merges dragged cells into one big tile and splits it again; undo and redo', () => {
+    const { onSave } = setup('setup')
+    drag([10, 10], [40, 40])
+    expect(screen.getByTestId('setup-selection').textContent).toBe('2×2 cells from 0, 0')
+    fireEvent.click(screen.getByRole('button', { name: /Merge into one tile/ }))
+    expect(saved(onSave)).toEqual({ tiles: { '0,0': { size: { w: 2, h: 2 } } } })
+    expect(screen.getAllByTestId('big-tile-outline')).toHaveLength(1)
+    // a click inside the big tile picks it; Split makes it single cells
+    drag([40, 40])
+    fireEvent.click(screen.getByRole('button', { name: /Split/ }))
+    expect(saved(onSave)).toEqual({ tiles: null })
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(saved(onSave)).toEqual({ tiles: { '0,0': { size: { w: 2, h: 2 } } } })
+    fireEvent.click(screen.getByRole('button', { name: 'Redo' }))
+    expect(saved(onSave)).toEqual({ tiles: null })
+  })
+
+  it('adds and removes project-wide custom data layers beside the built-in ground', () => {
+    setup('setup')
+    const card = screen.getByTestId('custom-data-layers')
+    expect(within(card).getByText('ground')).toBeTruthy()
+    fireEvent.change(within(card).getByLabelText('New data layer name'), { target: { value: 'slow' } })
+    fireEvent.click(within(card).getByRole('button', { name: 'Add data layer' }))
+    expect(getTilesetSettings().customData).toEqual([{ name: 'slow', type: 'string' }])
+    fireEvent.click(within(card).getByRole('button', { name: 'Delete slow' }))
+    expect(getTilesetSettings().customData).toEqual([])
+  })
+})
+
+describe('TileSetEditor › Select', () => {
+  it('edits the picked tile: rendering, probability, collision, animation, custom data and alternatives', () => {
+    resetTilesetSettingsForTests({ customData: [{ name: 'slow', type: 'bool' }], patterns: [] })
+    const { onSave } = setup('select')
+    expect(screen.getByText('Click a tile on the picture.')).toBeTruthy()
+    drag([40, 8]) // tile (1, 0)
+    expect(screen.getByText('Tile 1, 0')).toBeTruthy()
+    commit('Texture origin y', '32')
+    commit('Tile z index', '2')
+    commit('Tile probability', '0.25')
+    fireEvent.click(screen.getByRole('radio', { name: 'Solid' }))
+    fireEvent.click(screen.getByRole('button', { name: /Animate/ }))
+    commit('Animation frames', '3')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'slow value' }))
+    fireEvent.change(screen.getByLabelText('ground value'), { target: { value: 'sand' } })
+    fireEvent.blur(screen.getByLabelText('ground value'))
+    fireEvent.click(screen.getByRole('button', { name: /Flip H/ }))
+    expect(saved(onSave).tiles).toEqual({
+      '1,0': {
+        origin: { x: 0, y: 32 },
+        z: 2,
+        probability: 0.25,
+        collision: 'full',
+        animation: { frames: 3, columns: 0, fps: 6, mode: 'loop' },
+        data: { slow: true, ground: 'sand' },
+        alternatives: [{ id: 1, flipH: true }],
+      },
+    })
+    expect(screen.getAllByTestId('alternative-row')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete alternative 1' }))
+    fireEvent.click(screen.getByRole('button', { name: /No animation/ }))
+    const tile = saved(onSave).tiles?.['1,0']
+    expect(tile?.alternatives).toBeUndefined()
+    expect(tile?.animation).toBeUndefined()
+  })
+
+  it('picks a big tile as one from any of its cells and gives it a polygon collision', () => {
+    const { onSave } = setup('select', { '0,0': { size: { w: 2, h: 2 } } })
+    drag([40, 40])
+    expect(screen.getByText('Tile 0, 0')).toBeTruthy()
+    expect(screen.getByText('2×2 cells')).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: 'Polygon' }))
+    expect(saved(onSave).tiles?.['0,0'].collision).toEqual({ polygons: [[{ x: 0, y: 32 }, { x: 64, y: 32 }, { x: 64, y: 64 }, { x: 0, y: 64 }]] })
+  })
+})
+
+describe('TileSetEditor › Paint', () => {
+  it('paints a property over many tiles with a drag (one undo step) and clears it with the right button', () => {
+    const { onSave } = setup('paint')
+    expect(screen.getByLabelText('Paint property')).toBeTruthy()
+    drag([8, 8], [[40, 8], [72, 8]]) // collision on tiles (0..2, 0)
+    expect(saved(onSave).tiles).toEqual({ '0,0': { collision: 'full' }, '1,0': { collision: 'full' }, '2,0': { collision: 'full' } })
+    expect(screen.getAllByTestId('collision-full')).toHaveLength(3)
+    drag([40, 8], [40, 8], 2)
+    expect(Object.keys(saved(onSave).tiles ?? {})).toEqual(['0,0', '2,0'])
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(saved(onSave).tiles).toBeNull()
+  })
+
+  it('works on a 16 px atlas: every tile is 32 units on the picture', () => {
+    const { onSave } = setup('paint', undefined, { tileSize: { w: 16, h: 16 }, margin: { x: 0, y: 0 }, separation: { x: 0, y: 0 } }, { w: 64, h: 32 })
+    drag([40, 40])
+    expect(saved(onSave).tiles).toEqual({ '1,1': { collision: 'full' } })
+  })
+})

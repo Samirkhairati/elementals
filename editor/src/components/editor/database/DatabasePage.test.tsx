@@ -873,12 +873,13 @@ describe('Tilesets', () => {
     await waitFor(() => expect(imported).toEqual([['/p/a.png', 'roofs', 'Town', 'roofs'], ['/p/b.png', 'roofs-old', 'Town/old', 'roofs-old']]))
   })
 
-  it('a tileset shows the maps that paint with it, and the viewer has the tile grid', async () => {
+  it('a tileset shows the maps that paint with it, and opens on the TileSet editor\'s Setup', async () => {
     renderAt('/database?table=tilesets&id=grass.png')
     const detail = await screen.findByTestId('tileset-detail')
     expect(await within(detail).findByText('Town › layer ground')).toBeInTheDocument()
-    expect(within(detail).getByRole('checkbox', { name: '32px tile grid' })).toBeChecked()
-    expect(within(detail).getByRole('slider', { name: 'Zoom' })).toBeInTheDocument()
+    expect(within(detail).getByRole('radio', { name: 'Setup' })).toHaveAttribute('aria-checked', 'true')
+    expect(await within(detail).findByTestId('tileset-editor')).toBeInTheDocument()
+    expect(within(detail).getByLabelText('Tile width')).toBeInTheDocument()
   })
 
   it('unused tilesets are badged in the list', async () => {
@@ -944,14 +945,14 @@ describe('Tilesets', () => {
     expect(within(await screen.findByRole('dialog')).getByTestId('delete-blocked')).toHaveTextContent('Town › layer ground')
   })
 
-  it('the Autotiles tab (deep-linked with tab=autotiles) edits the sets and saves them with the tileset', async () => {
+  it('the Terrains tab (deep-linked with the old tab=autotiles) edits the sets and saves them with the tileset', async () => {
     const raw = [{ id: 'm', name: 'Meadow', mode: 'corners', terrains: [{ id: 'grass', name: 'Grass', color: '#4caf50' }], tiles: [{ x: 0, y: 0, bits: { nw: 'grass', ne: 'grass', se: 'grass', sw: 'grass' } }, { junk: true }] }]
     install({
       getTilesets: () => Promise.resolve({ success: true, folders: [], tilesets: [{ name: 'grass', fileName: 'grass.png', folderPath: 'Outside', dataUrl: PNG, width: 64, height: 64, autotiles: raw }] }),
       saveTilesetAutotiles: (...args: unknown[]) => { calls.push(['saveTilesetAutotiles', ...args]); return Promise.resolve({ success: true }) },
     })
     renderAt('/database?table=tilesets&id=grass.png&tab=autotiles')
-    const tab = await screen.findByRole('radio', { name: 'Autotiles (1)' })
+    const tab = await screen.findByRole('radio', { name: 'Terrains (1)' })
     expect(tab).toHaveAttribute('aria-checked', 'true')
     expect(await screen.findByTestId('autotile-editor')).toBeInTheDocument()
     // the junk tile was cleaned away on load; renaming the set saves the cleaned sets
@@ -961,7 +962,7 @@ describe('Tilesets', () => {
     await waitFor(() => expect(calls.find((c) => c[0] === 'saveTilesetAutotiles')).toBeTruthy(), { timeout: 2000 })
     const [, folder, file, sets] = calls.find((c) => c[0] === 'saveTilesetAutotiles') as [string, string, string, { name: string; tiles: unknown[] }[]]
     expect([folder, file, sets[0].name, sets[0].tiles.length]).toEqual(['Outside', 'grass.png', 'Field', 1])
-    fireEvent.click(screen.getByRole('radio', { name: 'Picture' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Setup' }))
     expect(screen.queryByTestId('autotile-editor')).toBeNull()
   })
 

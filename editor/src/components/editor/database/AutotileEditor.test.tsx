@@ -31,7 +31,7 @@ describe('AutotileEditor', () => {
     const onSave = vi.fn(() => Promise.resolve({ ok: true }))
     render(<AutotileEditor tileset={tileset()} width={64} height={64} onSave={onSave} />)
     expect(screen.getByText('Make a set with + to start.')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'New autotile set' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New terrain set' }))
     // no terrain yet: a click on the picture says what to do
     press(16, 16)
     expect(screen.getByRole('alert').textContent).toMatch(/Add a terrain/)
@@ -40,14 +40,14 @@ describe('AutotileEditor', () => {
     press(16, 16) // the centre of tile (0, 0)
     press(40, 4) // the north-west corner of tile (1, 0)
     const [set] = saved(onSave)
-    expect(set).toMatchObject({ name: 'Autotiles', mode: 'blob' })
+    expect(set).toMatchObject({ name: 'Terrain set', mode: 'blob' })
     expect(set.terrains.map((t) => t.name)).toEqual(['Grass'])
     expect(set.tiles).toEqual([{ x: 0, y: 0, center: set.terrains[0].id, bits: {} }, { x: 1, y: 0, bits: { nw: set.terrains[0].id } }])
   })
 
   it('has a labelling guide behind the canvas info icon and no Label from pixels', () => {
     render(<AutotileEditor tileset={tileset()} width={64} height={64} onSave={vi.fn(() => Promise.resolve({ ok: true }))} />)
-    fireEvent.click(screen.getByRole('button', { name: 'New autotile set' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New terrain set' }))
     fireEvent.click(screen.getByRole('button', { name: 'How to label tiles' }))
     expect(screen.getByTestId('label-guide').textContent).toMatch(/empty means "not this terrain"/)
     expect(screen.queryByText(/Label from pixels/)).toBeNull()
@@ -78,7 +78,7 @@ describe('AutotileEditor', () => {
     expect(screen.getByTestId('autotile-selection').textContent).toMatch(/2 tiles selected, 0 in the set/)
     fireEvent.click(screen.getByRole('button', { name: /Fill with Grass/ }))
     expect(saved(onSave)[0].tiles).toHaveLength(2)
-    const weight = screen.getByRole('textbox', { name: 'Tile weight' }) as HTMLInputElement
+    const weight = screen.getByRole('textbox', { name: 'Tile probability' }) as HTMLInputElement
     fireEvent.change(weight, { target: { value: '0.5' } })
     fireEvent.blur(weight)
     expect(saved(onSave)[0].tiles.map((t) => t.weight)).toEqual([0.5, 0.5])

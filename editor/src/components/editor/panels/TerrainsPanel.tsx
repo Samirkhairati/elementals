@@ -32,7 +32,7 @@ export function TerrainsPanel({ tilesets, activeTileset, picked, onPick }: Terra
       return next
     })
   const setUp = (tileset: TilesetData | null) =>
-    void navigate({ to: '/database', search: (tileset ? { table: 'tilesets', id: tileset.fileName, tab: 'autotiles' } : { table: 'tilesets' }) as never })
+    void navigate({ to: '/database', search: (tileset ? { table: 'tilesets', id: tileset.fileName, tab: 'terrains' } : { table: 'tilesets' }) as never })
 
   const withSets = tilesets.filter((t) => (t.autotiles?.length ?? 0) > 0)
   const ordered = activeTileset && withSets.includes(activeTileset) ? [activeTileset, ...withSets.filter((t) => t !== activeTileset)] : withSets

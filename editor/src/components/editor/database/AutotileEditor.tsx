@@ -1,4 +1,4 @@
-// Database › Tilesets › a tileset › Autotiles (docs/autotiles.md "Using it"): the tileset's autotile sets, their terrains, and
+// Database › Tilesets › a tileset › Terrains (docs/autotiles.md "Using it"): the tileset's terrain sets (autotile sets), their terrains, and
 // the labels of each tile, painted on the picture. Saves as you work (a moment after the last change); Undo / Redo cover the
 // session. Tiles are labelled by hand, part by part, like Tiled's terrain sets and Godot's peering bits (hovering a tile shows
 // its parts as shapes; the canvas's info icon is the guide). The Patterns column lists every tile the set needs and the
@@ -30,6 +30,7 @@ import {
   type Cell,
 } from '../../../../../shared/autotile'
 import { TILE_SIZE } from '../../../../../shared/engine/constants'
+import { DEFAULT_ATLAS, atlasCellAt, atlasGrid, atlasRect, atlasScale } from '../../../../../shared/tileset'
 import { partAt } from '@/lib/autotileLabel'
 import { applyPattern, autotilePatterns, type AutotilePattern } from '@/lib/autotilePatterns'
 import { useViewActiveRef } from '@/lib/viewActive'
@@ -53,7 +54,7 @@ const cellsIn = (r: TileRect): Cell[] => {
 }
 
 const MODE_INFO =
-  'Corners and sides: each tile has its own terrain in the middle and looks at all 8 neighbours (the 47-tile set; ground drawn over another layer, cliffs). Sides: the middle and the 4 sides (16 tiles; one-tile-wide paths, rivers, fences). Corners: the 4 corners only (16 tiles for two terrains; blends such as grass↔path drawn across the tile). The first terrain of a Corners set is its background.'
+  'Godot\'s terrain set modes. Match corners and sides: each tile has its own terrain in the middle and looks at all 8 neighbours (the 47-tile blob set; ground drawn over another layer, cliffs). Match sides: the middle and the 4 sides (16 tiles; one-tile-wide paths, rivers, fences). Match corners: the 4 corners only (16 tiles for two terrains; blends such as grass↔path drawn across the tile). The first terrain of a Match corners set is its background.'
 /** The labelling guide behind the canvas's info icon. */
 const LABEL_GUIDE = (
   <div className="flex flex-col gap-1.5" data-testid="label-guide">
@@ -61,14 +62,14 @@ const LABEL_GUIDE = (
     <span>A label says which terrain one part of a tile shows. The brush on the map picks the tile whose labels match what the neighbours need, so label what you see.</span>
     <ol className="ml-4 list-decimal space-y-1">
       <li>Pick a terrain on the left (add one with + first) and keep the <b>Label</b> tool.</li>
-      <li>Move over a tile: its parts come up as shapes, the square in the middle, bars on the sides, the rounded corners. The ringed one is the part you would label. Corners sets have 4 corners; Sides sets the 4 sides and the middle; Corners and sides all 9.</li>
+      <li>Move over a tile: its parts come up as shapes, the square in the middle, bars on the sides, the rounded corners. The ringed one is the part you would label. Match corners sets have 4 corners; Match sides sets the 4 sides and the middle; Match corners and sides all 9.</li>
       <li>Click every part of the tile that shows the terrain. Drag to label many parts in one go; <b>Shift</b>+click labels the whole tile.</li>
       <li>Leave the other parts empty: empty means "not this terrain". In a Corners set label every corner instead, with the background terrain where the other one is not.</li>
       <li>Do the same for every tile of the set. A pond's top edge, say: the middle, left, right and the bottom row are Water, the top row stays empty.</li>
     </ol>
     <span><b>Patterns</b> (right) shows every tile the set needs: the tile that fits, or a red box where one is missing. Pick one and click a tile on the picture to label it that way at once (Esc stops).</span>
     <span><b>Right-click</b> clears a part; <b>Shift</b>+right-click takes the tile out of the set.</span>
-    <span><b>Select</b>: drag over tiles to <b>Fill</b> them with the terrain (solid tiles and their variants), set their <b>Weight</b> (how often one of equal tiles is picked) or take them out.</span>
+    <span><b>Select</b>: drag over tiles to <b>Fill</b> them with the terrain (solid tiles and their variants), set their <b>Probability</b> (how often one of equal tiles is picked) or take them out.</span>
     <span>Undo / Redo cover your changes; everything saves as you go.</span>
   </div>
 )
@@ -157,7 +158,7 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
   // ── sets and terrains ──
   const addSet = () => {
     const id = crypto.randomUUID().slice(0, 8)
-    change((list) => [...list, newAutotileSet(id, freeName('Autotiles', list.map((s) => s.name)), 'blob')])
+    change((list) => [...list, newAutotileSet(id, freeName('Terrain set', list.map((s) => s.name)), 'blob')])
     setSetId(id)
     setTerrainId(null)
   }
@@ -180,17 +181,24 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
   // ── the canvas ──
   const zoomRef = useRef(1)
   const overlay = useRef<HTMLDivElement>(null)
-  const columns = Math.floor(width / T)
-  const rows = Math.floor(height / T)
+  // The picture is shown with every tile 32 units wide (16 px art twice as big), cut by the tileset's atlas.
+  const atlas = tileset.atlas ?? DEFAULT_ATLAS
+  const scale = atlasScale(atlas)
+  const { cols: columns, rows } = atlasGrid(atlas, width, height)
+  const shownW = width * scale.x
+  const shownH = height * scale.y
+  /** Left / top of atlas column / row in shown units (zoom 1). */
+  const cellLeft = (x: number) => atlasRect(atlas, x, 0).x * scale.x
+  const cellTop = (y: number) => atlasRect(atlas, 0, y).y * scale.y
   const at = (e: { clientX: number; clientY: number }) => {
     const r = overlay.current?.getBoundingClientRect()
     if (!r || !set) return null
     const px = (e.clientX - r.left) / zoomRef.current
     const py = (e.clientY - r.top) / zoomRef.current
-    const x = Math.floor(px / T)
-    const y = Math.floor(py / T)
-    if (x < 0 || y < 0 || x >= columns || y >= rows) return null
-    return { x, y, part: partAt(set.mode, px - x * T, py - y * T, T) }
+    const cell = atlasCellAt(atlas, px / scale.x, py / scale.y)
+    if (!cell || cell.x >= columns || cell.y >= rows) return null
+    const { x, y } = cell
+    return { x, y, part: partAt(set.mode, px - cellLeft(x), py - cellTop(y), T) }
   }
 
   /** Labels (or clears) what the pointer is on: one part, or the whole tile with Shift. */
@@ -266,15 +274,15 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
       <div className="flex w-56 shrink-0 flex-col gap-3">
         <div className="flex flex-col gap-1">
           <SectionTitle
-            info="An autotile set is a group of tiles of this tileset that join each other: its terrains (Grass, Path, Water...) and, for each tile, the terrain on its corners, sides and middle. The map editor paints a set's terrains from its Terrains panel."
-            actions={<IconButton title="New autotile set" aria-label="New autotile set" onClick={addSet}><Plus /></IconButton>}
+            info="A terrain set (Godot) is a group of tiles of this tileset that join each other: its terrains (Grass, Path, Water...) and, for each tile, the terrain on its corners, sides and middle (its peering bits). The map editor paints a set's terrains from the TileMap panel's Terrains tab."
+            actions={<IconButton title="New terrain set" aria-label="New terrain set" onClick={addSet}><Plus /></IconButton>}
           >
-            Sets
+            Terrain sets
           </SectionTitle>
           {sets.length === 0 ? (
-            <span className="ed-hint">No autotile sets yet.</span>
+            <span className="ed-hint">No terrain sets yet.</span>
           ) : (
-            <Tree label="Autotile sets">
+            <Tree label="Terrain sets">
               {sets.map((s) => (
                 <TreeLeafRow
                   key={s.id}
@@ -294,9 +302,9 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
         {set && (
           <>
             <Field label="Name" stack><TextField aria-label="Set name" value={set.name} onCommit={(name) => name.trim() && change(onSet(set.id, (s) => ({ ...s, name: name.trim() })))} /></Field>
-            <Field label="Joins by" stack info={MODE_INFO}>
+            <Field label="Mode" stack info={MODE_INFO}>
               <Select<AutotileMode>
-                aria-label="Joins by"
+                aria-label="Terrain set mode"
                 value={set.mode}
                 options={AUTOTILE_MODES.map((m) => ({ value: m, label: AUTOTILE_MODE_LABELS[m] }))}
                 onChange={(mode) => { setStamp(null); change(onSet(set.id, (s) => ({ ...s, mode }))) }}
@@ -360,8 +368,8 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
       <div className="flex min-h-[380px] min-w-[300px] flex-1 basis-[360px] flex-col gap-2">
         {set ? (
           <ZoomPane
-            width={width}
-            height={height}
+            width={shownW}
+            height={shownH}
             hint={false}
             toolbar={
               <>
@@ -371,7 +379,7 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
                   onChange={(t) => { setTool(t); setSelection(null); setStamp(null) }}
                   options={[
                     { value: 'label', icon: <Paintbrush className="h-3.5 w-3.5" />, label: 'Label', title: 'Label the parts of tiles with the picked terrain' },
-                    { value: 'select', icon: <BoxSelect className="h-3.5 w-3.5" />, label: 'Select', title: 'Select tiles: fill them with the terrain, set their weight, take them out' },
+                    { value: 'select', icon: <BoxSelect className="h-3.5 w-3.5" />, label: 'Select', title: 'Select tiles: fill them with the terrain, set their probability, take them out' },
                   ]}
                 />
                 <IconButton title="Undo" aria-label="Undo" disabled={history.current.past.length === 0} onClick={undo}><Undo2 /></IconButton>
@@ -398,40 +406,42 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
             {(zoom) => {
               zoomRef.current = zoom
               const S = T * zoom
+              const X = (x: number) => cellLeft(x) * zoom
+              const Y = (y: number) => cellTop(y) * zoom
               return (
-                <div className="relative" style={{ width: width * zoom, height: height * zoom }}>
-                  <img src={tileset.dataUrl} alt={tileset.name} width={width * zoom} height={height * zoom} draggable={false} style={{ imageRendering: 'pixelated' }} />
-                  <svg className="pointer-events-none absolute inset-0" width={width * zoom} height={height * zoom} data-testid="autotile-labels" aria-hidden>
-                    {Array.from({ length: columns + 1 }, (_, i) => <line key={`c${i}`} x1={i * S + 0.5} x2={i * S + 0.5} y1={0} y2={height * zoom} stroke="rgba(0,0,0,.35)" />)}
-                    {Array.from({ length: rows + 1 }, (_, i) => <line key={`r${i}`} y1={i * S + 0.5} y2={i * S + 0.5} x1={0} x2={width * zoom} stroke="rgba(0,0,0,.35)" />)}
+                <div className="relative" style={{ width: shownW * zoom, height: shownH * zoom }}>
+                  <img src={tileset.dataUrl} alt={tileset.name} width={shownW * zoom} height={shownH * zoom} draggable={false} style={{ imageRendering: 'pixelated' }} />
+                  <svg className="pointer-events-none absolute inset-0" width={shownW * zoom} height={shownH * zoom} data-testid="autotile-labels" aria-hidden>
+                    {Array.from({ length: columns }, (_, i) => <line key={`c${i}`} x1={X(i) + 0.5} x2={X(i) + 0.5} y1={0} y2={shownH * zoom} stroke="rgba(0,0,0,.35)" />)}
+                    {Array.from({ length: rows }, (_, i) => <line key={`r${i}`} y1={Y(i) + 0.5} y2={Y(i) + 0.5} x1={0} x2={shownW * zoom} stroke="rgba(0,0,0,.35)" />)}
                     {set.tiles.map((t) => (
                       <g key={`${t.x},${t.y}`} data-tile={`${t.x},${t.y}`}>
-                        <rect x={t.x * S + 1} y={t.y * S + 1} width={S - 2} height={S - 2} fill="none" stroke="rgba(255,255,255,.55)" strokeDasharray="3 2" />
-                        <PartShapes mode={set.mode} tile={t} terrains={set.terrains} x={t.x * S} y={t.y * S} size={S} opacity={0.45} />
+                        <rect x={X(t.x) + 1} y={Y(t.y) + 1} width={S - 2} height={S - 2} fill="none" stroke="rgba(255,255,255,.55)" strokeDasharray="3 2" />
+                        <PartShapes mode={set.mode} tile={t} terrains={set.terrains} x={X(t.x)} y={Y(t.y)} size={S} opacity={0.45} />
                         {t.weight !== undefined && S >= 40 && (
-                          <text x={(t.x + 1) * S - 2} y={(t.y + 1) * S - 2} textAnchor="end" fontSize={10} fill="white" stroke="black" strokeWidth={2.5} paintOrder="stroke" fontFamily="ui-monospace, monospace">×{t.weight}</text>
+                          <text x={X(t.x) + S - 2} y={Y(t.y) + S - 2} textAnchor="end" fontSize={10} fill="white" stroke="black" strokeWidth={2.5} paintOrder="stroke" fontFamily="ui-monospace, monospace">×{t.weight}</text>
                         )}
                       </g>
                     ))}
                     {/* the tiles that fit the pattern under the pointer in the list */}
-                    {peek?.tiles.map((t) => <rect key={`p${t.x},${t.y}`} x={t.x * S + 1} y={t.y * S + 1} width={S - 2} height={S - 2} fill="none" stroke="#22c55e" strokeWidth={3} data-testid="pattern-fit" />)}
+                    {peek?.tiles.map((t) => <rect key={`p${t.x},${t.y}`} x={X(t.x) + 1} y={Y(t.y) + 1} width={S - 2} height={S - 2} fill="none" stroke="#22c55e" strokeWidth={3} data-testid="pattern-fit" />)}
                     {/* the tile under the pointer: its parts come up (Godot's peering bits), the one you would label ringed */}
                     {hover && tool === 'label' && (
                       <g data-testid="hover-parts">
-                        <rect x={hover.x * S} y={hover.y * S} width={S} height={S} fill="rgba(0,0,0,.2)" stroke="#facc15" />
+                        <rect x={X(hover.x)} y={Y(hover.y)} width={S} height={S} fill="rgba(0,0,0,.2)" stroke="#facc15" />
                         {stamp ? (
-                          <PartShapes mode={set.mode} tile={stamp} terrains={set.terrains} x={hover.x * S} y={hover.y * S} size={S} all opacity={0.6} />
+                          <PartShapes mode={set.mode} tile={stamp} terrains={set.terrains} x={X(hover.x)} y={Y(hover.y)} size={S} all opacity={0.6} />
                         ) : (
-                          <PartShapes mode={set.mode} tile={hoverTile ?? { bits: {} }} terrains={set.terrains} x={hover.x * S} y={hover.y * S} size={S} all hot={hover.part} hotColor={terrain?.color} opacity={0.55} />
+                          <PartShapes mode={set.mode} tile={hoverTile ?? { bits: {} }} terrains={set.terrains} x={X(hover.x)} y={Y(hover.y)} size={S} all hot={hover.part} hotColor={terrain?.color} opacity={0.55} />
                         )}
                       </g>
                     )}
                     {selection && (
                       <rect
-                        x={Math.min(selection.x0, selection.x1) * S}
-                        y={Math.min(selection.y0, selection.y1) * S}
-                        width={(Math.abs(selection.x1 - selection.x0) + 1) * S}
-                        height={(Math.abs(selection.y1 - selection.y0) + 1) * S}
+                        x={X(Math.min(selection.x0, selection.x1))}
+                        y={Y(Math.min(selection.y0, selection.y1))}
+                        width={X(Math.max(selection.x0, selection.x1)) + S - X(Math.min(selection.x0, selection.x1))}
+                        height={Y(Math.max(selection.y0, selection.y1)) + S - Y(Math.min(selection.y0, selection.y1))}
                         fill="rgba(59,130,246,.18)"
                         stroke="#3b82f6"
                         strokeWidth={2}
@@ -468,8 +478,8 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
             {selectedInSet.length > 0 && (
               <>
                 <label className="ed-hint flex items-center gap-1" title="How often these tiles are picked among the tiles that fit equally well (1 = as often as the others, 0 = only when nothing else fits)">
-                  Weight
-                  <NumberField aria-label="Tile weight" size="xs" min={0} max={1000} step={0.5} value={weights.length === 1 ? weights[0] : 1} onCommit={(w) => change(onSet(set.id, (s) => setTileWeight(s, selectedInSet, w)))} />
+                  Probability
+                  <NumberField aria-label="Tile probability" size="xs" min={0} max={1000} step={0.5} value={weights.length === 1 ? weights[0] : 1} onCommit={(w) => change(onSet(set.id, (s) => setTileWeight(s, selectedInSet, w)))} />
                 </label>
                 <EdButton size="sm" variant="danger" onClick={() => change(onSet(set.id, (s) => removeTiles(s, selectedInSet)))}>
                   <X /> Remove from set

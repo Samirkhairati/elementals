@@ -3,12 +3,11 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { folderOfId, joinId, leafOfId } from '@/lib/assetOps'
 import type { LibraryItem } from '@/lib/libraryTree'
 import { describeSelection, type LibrarySelection } from '@/lib/librarySelection'
-import { tilesetGrid } from '@/lib/databaseModel'
-import { TILE_SIZE } from '../../../../../shared/engine/constants'
 import { Badge, EdButton, Field, Segmented } from '../ui/controls'
 import { AutotileEditor } from './AutotileEditor'
+import { TileSetEditor, type TileSetMode } from './TileSetEditor'
+import { DEFAULT_ATLAS, atlasGrid } from '../../../../../shared/tileset'
 import { ImageThumb } from './browse'
-import { ImageViewer } from './ImageViewer'
 import { LibraryBrowser, type DragPayload } from './LibraryBrowser'
 import { ChangeDialog, DeleteDialog, NameDialog } from './LibraryDialogs'
 import { LibraryToolbar } from './LibraryToolbar'
@@ -137,12 +136,13 @@ function DeleteTilesetFolder({ folder, actions, onDone, onClose }: { folder: str
   )
 }
 
-type TilesetTab = 'picture' | 'autotiles'
-const tabOf = (tab?: string): TilesetTab => (tab === 'autotiles' ? 'autotiles' : 'picture')
+/** Godot's TileSet editor modes (Setup / Select / Paint) and the terrains (its Paint › Terrains). */
+type TilesetTab = TileSetMode | 'terrains'
+const tabOf = (tab?: string): TilesetTab => (tab === 'autotiles' || tab === 'terrains' ? 'terrains' : tab === 'select' || tab === 'paint' ? tab : 'setup')
 
 export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData; id: string; tab?: string; onSelect?: (id: string) => void }) {
   const tileset = data.tilesets.find((t) => t.fileName === id)
-  // The map editor's "Set up autotiles" opens the Autotiles tab (`tab=autotiles`).
+  // The map editor's "Set up terrains" opens the Terrains tab (`tab=terrains`, or the old `tab=autotiles`).
   const [view, setView] = useState<TilesetTab>(tabOf(tab))
   useEffect(() => setView(tabOf(tab)), [tab, id])
   const refs = useMemo(() => data.refs.of({ table: 'tileset', id }), [data.refs, id])
@@ -152,7 +152,8 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const actions = tilesetActions(data)
   if (!tileset) return <EmptyDetail>Pick a tileset on the left.</EmptyDetail>
-  const grid = size ? tilesetGrid(size.w, size.h) : null
+  const atlas = tileset.atlas ?? DEFAULT_ATLAS
+  const grid = size ? atlasGrid(atlas, size.w, size.h) : null
 
   return (
     <DetailPage data-testid="tileset-detail">
@@ -161,7 +162,7 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
         badges={refs.length === 0 && <Badge title="No map paints with this tileset">unused</Badge>}
         meta={
           <>
-            {size && grid && <span>{size.w}×{size.h} px · {TILE_SIZE}px tiles · {grid.columns}×{grid.rows} = {grid.count} tiles</span>}
+            {size && grid && <span>{size.w}×{size.h} px · {atlas.tileSize.w}×{atlas.tileSize.h} px tiles · {grid.cols}×{grid.rows} = {grid.cols * grid.rows} tiles</span>}
             <code>{tileset.fileName}</code>
           </>
         }
@@ -180,15 +181,15 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
         value={view}
         onChange={setView}
         options={[
-          { value: 'picture', label: 'Picture', title: 'The picture with its tile grid' },
-          { value: 'autotiles', label: `Autotiles${tileset.autotiles?.length ? ` (${tileset.autotiles.length})` : ''}`, title: 'Terrains the map editor paints with: which tiles join which (docs/autotiles.md)' },
+          { value: 'setup', label: 'Setup', title: 'How the picture is cut into tiles, big tiles, and the custom data layers (Godot: Setup)' },
+          { value: 'select', label: 'Select', title: "Click a tile to edit its data: rendering, probability, collision, animation, custom data, alternatives (Godot: Select)" },
+          { value: 'paint', label: 'Paint', title: 'Paint one property onto many tiles (Godot: Paint)' },
+          { value: 'terrains', label: `Terrains${tileset.autotiles?.length ? ` (${tileset.autotiles.length})` : ''}`, title: 'Terrain sets the map editor paints with: which tiles join which (Godot: Paint › Terrains)' },
         ]}
       />
 
-      {view === 'picture' ? (
-        <div className="flex min-h-[320px] flex-1 flex-col">
-          {size ? <ImageViewer key={id} url={tileset.dataUrl} width={size.w} height={size.h} alt={tileset.name} tileSize={TILE_SIZE} /> : <p className="ed-hint">Loading…</p>}
-        </div>
+      {view !== 'terrains' ? (
+        size ? <TileSetEditor key={id} tileset={tileset} width={size.w} height={size.h} mode={view} onSave={(patch) => data.saveTilesetMeta(tileset, patch)} /> : <p className="ed-hint">Loading…</p>
       ) : size ? (
         <AutotileEditor key={id} tileset={tileset} width={size.w} height={size.h} onSave={(sets) => data.saveAutotiles(tileset, sets)} />
       ) : (
