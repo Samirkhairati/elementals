@@ -2,12 +2,14 @@ import type { CopiedTile, PaintMode, Pos, TileSelection } from '@/types/editor'
 import type { CellLayerNode } from '../../../shared/sceneTree'
 import { cellKey } from '../../../shared/sceneCells'
 import { usedTileRect } from './canvasExtent'
+import { tileProbability } from './tileDraw'
 import { bitsOfMode, paintAutotile, tileAt, usesCenter, type AutotileSet } from '../../../shared/autotile'
 
 /**
  * Pure tile-painting operations. They take plain layer data and return a *new*
  * data object, or `null` when the operation would not change anything.
- * Nothing here touches React, IPC or global state (other than `Math.random`).
+ * Nothing here touches React, IPC or global state (other than `Math.random` and reading the tiles' probability,
+ * lib/tileDraw.ts).
  */
 
 export type TileMap = NonNullable<CellLayerNode['data']>
@@ -62,9 +64,26 @@ export function anchoredTile(selection: TileSelection, x: number, y: number, anc
   return selection.tiles[srcY * selection.width + srcX] ?? null
 }
 
-/** A uniformly random tile of the selection (may be null for empty stamp cells). */
+/**
+ * A random tile of a list, each as likely as its probability (Godot's TileData probability; 1 when it has none). Tiles of
+ * probability 0 are picked only when nothing else can be.
+ */
+export function weightedPick<T extends CopiedTile | null>(tiles: readonly T[], random: () => number = Math.random, weightOf: (t: CopiedTile) => number = tileProbability): T | undefined {
+  if (tiles.length === 0) return undefined
+  const weights = tiles.map((t) => (t ? Math.max(0, weightOf(t)) : 1))
+  const total = weights.reduce((a, b) => a + b, 0)
+  if (total <= 0) return tiles[Math.floor(random() * tiles.length)]
+  let r = random() * total
+  for (let i = 0; i < tiles.length; i++) {
+    r -= weights[i]
+    if (r < 0) return tiles[i]
+  }
+  return tiles[tiles.length - 1]
+}
+
+/** A random tile of the selection by probability (may be null for empty stamp cells). */
 export function randomTile(selection: TileSelection): CopiedTile | null {
-  return selection.tiles[Math.floor(Math.random() * selection.tiles.length)] ?? null
+  return weightedPick(selection.tiles) ?? null
 }
 
 /**
@@ -380,7 +399,7 @@ export function scatterPaint(
       const x = gridX + dx
       const y = gridY + dy
       if (!inBounds(size, x, y) || random() >= density) continue
-      draft.set(cellIndex(size, x, y), tiles[Math.floor(random() * tiles.length)] ?? null)
+      draft.set(cellIndex(size, x, y), weightedPick(tiles, random) ?? null)
     }
   }
   return draft.result()

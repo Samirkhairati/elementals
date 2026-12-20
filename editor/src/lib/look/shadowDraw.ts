@@ -16,6 +16,7 @@ import {
   type ResolvedShadow,
 } from '../../../../shared/look/shadow'
 import type { TileLayerNode } from '../../../../shared/sceneTree'
+import { drawTile } from '../tileDraw'
 
 const TILE = 32
 
@@ -201,7 +202,7 @@ function chunkSilhouette(l: LayerShadowDraw, chunk: ReturnType<typeof shadowChun
           continue
         }
         any = true
-        c.drawImage(img, t.x * TILE, t.y * TILE, TILE, TILE, (tx - chunk.col) * TILE, (ty - chunk.row) * TILE, TILE, TILE)
+        drawTile(c, img, t, tx - chunk.col, ty - chunk.row)
       }
     }
   })

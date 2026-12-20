@@ -249,7 +249,7 @@ describe('SceneTree: eye, lock and rename', () => {
   it('double-click renames: Enter keeps the new name, Esc keeps the old one', () => {
     const { node } = setup()
     fireEvent.doubleClick(row('ground'))
-    const input = within(row('ground')).getByLabelText('TileMap name')
+    const input = within(row('ground')).getByLabelText('TileMapLayer name')
     fireEvent.change(input, { target: { value: 'Grass' } })
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(node('ground').name).toBe('Grass')
@@ -302,11 +302,13 @@ describe('SceneTree: menus', () => {
     expect(screen.getByTestId('add-node-picture')).toBeInTheDocument()
   })
 
-  it('offers only what fits: a second terrain or Look is greyed out, a sprite offers only a Look, an entity its components', () => {
+  it('offers only what fits: the old Terrain node is not offered, a sprite offers only a Look, an entity its components', () => {
     setup([makeLayer('t', { type: 'terrain', name: 'Terrain' }), makeLayer('g', { name: 'Ground' })])
     fireEvent.contextMenu(screen.getByTestId('scene-root'))
     fireEvent.click(item(/Add Child Node/))
-    expect(item(/^Terrain/)).toHaveAttribute('data-disabled')
+    // ground kinds are custom data of the tiles now (Database › Tilesets)
+    expect(screen.queryByTestId('add-node-terrain')).toBeNull()
+    expect(item(/^TileMapLayer/)).not.toHaveAttribute('data-disabled')
     expect(item(/^StaticBody/)).not.toHaveAttribute('data-disabled')
     expect(screen.queryByRole('menuitem', { name: /^Sprite/ })).toBeNull() // not at the map root
   })

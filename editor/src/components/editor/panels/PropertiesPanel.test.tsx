@@ -43,7 +43,7 @@ describe('PropertiesPanel', () => {
     setup([makeLayer('ground', { name: 'Ground', z: 2 })], 'ground')
     expect(screen.getByLabelText('Node name')).toHaveValue('Ground')
     // its type, and its own card (where its grid starts, what is painted)
-    expect(screen.getAllByText('TileMap').length).toBeGreaterThan(1)
+    expect(screen.getAllByText('TileMapLayer').length).toBeGreaterThan(0)
     expect(screen.getByTestId('tilemap-card')).toBeInTheDocument()
     expect(screen.getByLabelText('Layer z-index')).toHaveValue('2')
     expect(screen.getByLabelText('TileMap opacity')).toHaveValue('1')
@@ -298,8 +298,8 @@ describe('PropertiesPanel: plugin nodes', () => {
 describe('PropertiesPanel: help', () => {
   it("the (i) by the node's type says what it is and how it works", () => {
     setup([makeLayer('ground', { name: 'Ground' })], 'ground')
-    fireEvent.click(screen.getByRole('button', { name: 'About TileMap' }))
-    expect(screen.getByTestId('node-type-help')).toHaveTextContent('Tiles painted from a tileset')
-    expect(screen.getByText(/Paint with the tile tools/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'About TileMapLayer' }))
+    expect(screen.getByTestId('node-type-help')).toHaveTextContent('Tiles painted from the tilesets')
+    expect(screen.getByText(/Godot's TileMapLayer/)).toBeInTheDocument()
   })
 })

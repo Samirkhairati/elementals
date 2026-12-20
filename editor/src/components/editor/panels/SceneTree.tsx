@@ -542,8 +542,8 @@ const selectIsScene = (c: EditorContextValue) => !!c.activeMap?.scene && !c.acti
 
 const CATEGORY_LABELS: Record<NodeCategory, string> = { scene: 'Scene', drawing: 'Drawing', collision: 'Collision', entity: 'Entity', component: 'Components' }
 
-/** Types kept for old maps only, or made another way: never offered as such (an entity is a Node given a component). */
-const NOT_OFFERED: readonly SceneNodeType[] = ['objects', 'entity']
+/** Types kept for old maps only (the Terrain node: ground kinds are custom data of the tiles now), or made another way: never offered as such (an entity is a Node given a component). */
+const NOT_OFFERED: readonly SceneNodeType[] = ['objects', 'entity', 'terrain']
 
 /**
  * The node types that can go under `parentPath` (the map root when empty), grouped by category, each disabled when the

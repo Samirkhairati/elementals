@@ -6,13 +6,13 @@
 
 import { expandedNodes } from '@/lib/sceneIndex'
 import type { SpriteAssetInfo } from '../../../shared/engine/types'
-import { TILE_SIZE } from '../../../shared/engine/constants'
 import type { LayerType, MapData } from '@/types/editor'
 import { isDataLayer, type DataLayerNode } from '../../../shared/sceneTree'
 import { layerTileGrid } from './canvasExtent'
 import { runDrawOrder, sceneLayers } from '../../../shared/sceneLayers'
 import { resolveImageItem } from './imageItems'
 import { drawResolvedSprite } from './spriteImages'
+import { drawTile } from './tileDraw'
 
 /** What a layer type contributes to how the map looks: painted tiles, placed pictures, or nothing a preview should draw. */
 export const LAYER_SCENERY: Record<LayerType, 'tiles' | 'none'> = {
@@ -81,7 +81,7 @@ export function drawMapScenery(ctx: CanvasRenderingContext2D, map: SceneryMap, o
         const img = opts.tileImages.get(tile.tilesetId)
         if (!img || !img.complete || img.naturalWidth === 0) continue
         const idx = Number(key)
-        ctx.drawImage(img, tile.x * TILE_SIZE, tile.y * TILE_SIZE, TILE_SIZE, TILE_SIZE, (grid.col0 + (idx % grid.cols)) * TILE_SIZE, (grid.row0 + Math.floor(idx / grid.cols)) * TILE_SIZE, TILE_SIZE + bleed, TILE_SIZE + bleed)
+        drawTile(ctx, img, tile, grid.col0 + (idx % grid.cols), grid.row0 + Math.floor(idx / grid.cols), 0, bleed)
       }
     }
   }

@@ -19,6 +19,7 @@ import { drawGradedArea, drawGradedPicture } from '@/lib/look/lookDraw'
 import { pictureBox } from '@/lib/look/pictureBox'
 import { drawLayerShadow, drawPictureShadow } from '@/lib/look/shadowDraw'
 import { shadowFor } from '../../../../../../shared/look/shadow'
+import { drawReach, drawTile, isAnimatedTileset, isPlainTile, tileDrawing, useTilesetLooksVersion, type DrawnTile } from '@/lib/tileDraw'
 
 const NO_ASSETS: Record<string, SpriteAssetInfo> = {}
 
@@ -76,8 +77,13 @@ export function drawImageItem(ctx: CanvasRenderingContext2D, item: ImageItem, sp
   })
 }
 
-/** The tiles of a layer's grid between two map columns / rows (inclusive; clipped to the grid). */
-function drawTiles(ctx: CanvasRenderingContext2D, grid: TileGrid, images: Record<string, HTMLImageElement>, x0: number, y0: number, x1: number, y1: number) {
+/**
+ * The tiles of a layer's grid between two map columns / rows (inclusive; clipped to the grid), the way the game draws them
+ * (lib/tileDraw.ts: atlas, big tiles, texture origin, tints, alternatives, the animation frame of `timeMs`). Tiles with a z
+ * of their own draw after the others, lowest first (Godot's z index inside a layer).
+ */
+function drawTiles(ctx: CanvasRenderingContext2D, grid: TileGrid, images: Record<string, HTMLImageElement>, x0: number, y0: number, x1: number, y1: number, timeMs = 0) {
+  const raised: { z: number; tile: DrawnTile; col: number; row: number }[] = []
   const { data, cols } = grid
   const c0 = Math.max(x0, grid.col0)
   const r0 = Math.max(y0, grid.row0)
@@ -110,11 +116,42 @@ function drawTiles(ctx: CanvasRenderingContext2D, grid: TileGrid, images: Record
 
       const img = images[tile.tilesetId]
       if (img && img.complete && img.naturalWidth > 0) {
-        ctx.drawImage(img, tile.x * 32, tile.y * 32, 32, 32, x, y, 32, 32)
+        if (isPlainTile(tile)) {
+          drawTile(ctx, img, tile, tx, ty, timeMs)
+          continue
+        }
+        const z = tileDrawing(tile, tx, ty, timeMs).z
+        if (z === 0) drawTile(ctx, img, tile, tx, ty, timeMs)
+        else raised.push({ z, tile, col: tx, row: ty })
       }
     }
   }
+  raised.sort((a, b) => a.z - b.z)
+  for (const r of raised) drawTile(ctx, images[r.tile.tilesetId], r.tile, r.col, r.row, timeMs)
 }
+
+const animatedCache = new WeakMap<object, { version: number; animated: boolean }>()
+/** Whether a layer's tiles use a tileset with animated tiles (the canvas then redraws it as time goes); cached per tiles object. */
+function hasAnimatedTiles(data: Readonly<Record<string, { tilesetId: string }>> | undefined, looksVersion: number): boolean {
+  if (!data) return false
+  const hit = animatedCache.get(data)
+  if (hit && hit.version === looksVersion) return hit.animated
+  const seen = new Set<string>()
+  let animated = false
+  for (const t of Object.values(data)) {
+    if (seen.has(t.tilesetId)) continue
+    seen.add(t.tilesetId)
+    if (isAnimatedTileset(t.tilesetId)) {
+      animated = true
+      break
+    }
+  }
+  animatedCache.set(data, { version: looksVersion, animated })
+  return animated
+}
+
+/** Frames per second the canvas redraws animated tiles at. */
+const ANIMATION_FPS = 12
 
 /** The part of the map the stage shows, in map pixels. */
 export function stageViewRect(stage: Konva.Stage | null): { x: number; y: number; w: number; h: number } | null {
@@ -148,9 +185,18 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
   useLookLibrary()
   const px = mapPixelSize(activeMap)
   const mapSize = { w: px.width, h: px.height }
+  // Animated tiles (Godot's atlas animation): while a drawn layer uses them, the canvas redraws at a steady rate.
+  const looksVersion = useTilesetLooksVersion()
+  const groupRef = React.useRef<Konva.Group>(null)
+  const anyAnimated = layers.some((l) => l.kind === 'layer' && l.node.type !== 'collision' && isDataLayer(l.node) && hasAnimatedTiles(l.node.data, looksVersion))
+  React.useEffect(() => {
+    if (!anyAnimated) return
+    const timer = window.setInterval(() => groupRef.current?.getLayer()?.batchDraw(), 1000 / ANIMATION_FPS)
+    return () => window.clearInterval(timer)
+  }, [anyAnimated])
 
   return (
-    <Group listening={false}>
+    <Group listening={false} ref={groupRef}>
       {layers.map((entry) => entry.kind === 'sprites' ? (
         <Shape
           key={`${entry.key}:${imagesVersion}`}
@@ -167,7 +213,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
         />
       ) : (
         <Shape
-          key={entry.key}
+          key={`${entry.key}:${looksVersion}`}
           opacity={entry.opacity}
           listening={false}
           perfectDrawEnabled={false}
@@ -179,6 +225,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             const look = entry.look
 
             if (!isDataLayer(layer)) return
+            const animated = layer.type !== 'collision' && hasAnimatedTiles(layer.data, looksVersion)
             const mapWidth = activeMap.width
             const mapHeight = activeMap.height
             // The canvas has no edge: the layer's cells wherever they are (offsets from their anchor, or map cells), as a grid.
@@ -207,10 +254,12 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             let minTileY = grid.row0
             let maxTileY = last.y
             if (rect) {
-              minTileX = Math.max(minTileX, Math.floor(rect.x / 32) - 1)
-              minTileY = Math.max(minTileY, Math.floor(rect.y / 32) - 1)
-              maxTileX = Math.min(maxTileX, Math.ceil((rect.x + rect.w) / 32) + 1)
-              maxTileY = Math.min(maxTileY, Math.ceil((rect.y + rect.h) / 32) + 1)
+              // big tiles and texture origins draw outside their own cell: a wider margin for them
+              const reach = drawReach() + 1
+              minTileX = Math.max(minTileX, Math.floor(rect.x / 32) - reach)
+              minTileY = Math.max(minTileY, Math.floor(rect.y / 32) - reach)
+              maxTileX = Math.min(maxTileX, Math.ceil((rect.x + rect.w) / 32) + reach)
+              maxTileY = Math.min(maxTileY, Math.ceil((rect.y + rect.h) / 32) + reach)
             }
             if (maxTileX < minTileX || maxTileY < minTileY) return
 
@@ -246,7 +295,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, paintBox, cacheAs)) return
             }
 
-            drawTiles(ctx, grid, images, minTileX, minTileY, maxTileX, maxTileY)
+            drawTiles(ctx, grid, images, minTileX, minTileY, maxTileX, maxTileY, animated ? performance.now() : 0)
           }}
         />
       ))}

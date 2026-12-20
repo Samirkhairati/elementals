@@ -54,8 +54,8 @@ const section = (drawing: boolean, look: boolean) => ({ node: true, drawing, loo
 const NODE_HELP: Record<SceneNodeType, string> = {
   group:
     'Moving or turning it carries what it holds (Alt: only its anchor). Give it components in the Properties panel (Movement, Sight, Event, a Script...) and it becomes an entity; children of type AnimatedSprite, StaticBody or Area give it a look and a shape. YSort sorts what it holds by their feet.',
-  tile: 'Paint with the tile tools while it is picked. Its z adds to the z of the Nodes above it and is its depth in the game; TileMaps of the same z draw in the order of the Scene panel.',
-  terrain: 'Paint the ground kinds (water, ice, grass...) and name them in its Terrain kinds card. The game reads them: On Terrain, Movement terrain rules, plugins (wild encounters use a kind as their ground). It is data and never draws in the game.',
+  tile: 'Godot\'s TileMapLayer. Paint it from the TileMap panel: Tiles (pick tiles and their alternatives), Patterns (saved stamps) or Terrains (the brush picks the joining tiles). What a tile is (its collision, ground kind and other custom data, animation, size) is set once on the tile in Database › Tilesets and holds wherever it is painted. Its z adds to the z of the Nodes above it; Y Sort sorts its tiles with the characters.',
+  terrain: 'Old: ground kinds painted on a layer of their own. Ground kinds are now set on the tiles (the ground custom data in Database › Tilesets), so any TileMapLayer gives them; its row menu Move kinds to the tiles moves them there. Old maps keep working.',
   pluginLayer: 'Painted like a TileMap; the plugin reads its cells. Left out of the export while its plugin is off.',
   pluginNode: 'Its box (in pixels, bottom-centred on its anchor) and its fields come from the plugin; the game part of the plugin makes it after the map loads. Inside an entity it travels with it. Left out of the export while its plugin is off.',
   objects: 'An old layer kind, kept so old maps open. Use Nodes and Sprites instead.',
@@ -122,7 +122,12 @@ const INSTANCE_PROPS: NodeProp[] = [
 /** One entry per built-in node type; data only. */
 export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   group: info('group', 'Node', 'An anchor you place on the map; holds other nodes and components (add an Area with a CollisionShape to make it trigger events). Its z, opacity, look and y-sort pass down to what is inside', 'circle-dot', '#60a5fa', true, 'scene', true, true, NODE_PROPS),
-  tile: info('tile', 'TileMap', 'Tiles painted from a tileset', 'grid-2x2', '#cbd5e1', true, 'drawing', true, true, [...LAYER_Z, opacityProp('TileMap opacity', 'How opaque its tiles are (1 = opaque); it multiplies with the opacity of the Nodes above it')]),
+  tile: info('tile', 'TileMapLayer', 'Tiles painted from the tilesets', 'grid-2x2', '#cbd5e1', true, 'drawing', true, true, [
+    ...LAYER_Z,
+    opacityProp('TileMap opacity', 'How opaque its tiles are (1 = opaque); it multiplies with the opacity of the Nodes above it'),
+    { key: 'ySort', label: 'Y Sort', kind: 'boolean', default: false, omitDefault: true, ariaLabel: 'TileMap y-sort', help: 'Its tiles sort with the characters by their feet (each tile\'s y-sort origin), so you walk behind tall trees and houses' },
+    { key: 'collisionEnabled', label: 'Collision', kind: 'boolean', default: true, omitDefault: true, ariaLabel: 'TileMap collision', help: 'The collision set on its tiles in the tileset (Database › Tilesets) blocks the player; off = its tiles are only drawn' },
+  ]),
   terrain: info('terrain', 'Terrain', 'Water, ice and other ground kinds the game reads (one per map)', 'droplet', '#60a5fa', false, 'drawing', true, false, LAYER_Z),
   pluginLayer: info('pluginLayer', 'Plugin layer', 'A map layer a plugin reads: painted tiles (one of each kind per map)', 'puzzle', '#a3a3a3', false, 'drawing', true, false, LAYER_Z),
   pluginNode: info('pluginNode', 'Plugin node', 'A node of a type a plugin adds: a box on the map with settings of its own', 'puzzle', '#a3a3a3', false, 'scene'),

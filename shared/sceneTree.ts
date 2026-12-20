@@ -112,6 +112,10 @@ export interface TileLayerNode extends NodeBase, ContainerFields {
   z?: number
   /** Multiplies with the opacity of the Nodes above it (1 = opaque, absent = 1); Godot's modulate alpha. */
   opacity?: number
+  /** Godot's TileMapLayer y_sort_enabled: its tiles sort with the characters by their y-sort origin (tall trees, houses). */
+  ySort?: boolean
+  /** Godot's collision_enabled: false = the collision of its tiles (TileData) is left out. Absent = on. */
+  collisionEnabled?: boolean
 }
 
 /**

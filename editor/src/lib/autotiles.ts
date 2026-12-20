@@ -4,6 +4,7 @@
 import { cleanAutotileSets, type AutotileSet } from '../../../shared/autotile'
 import { cleanAtlas, cleanTiles, isDefaultAtlas, type TileAtlas, type TileData } from '../../../shared/tileset'
 import type { TilesetData } from '@/types/editor'
+import { setTilesetLooks } from './tileDraw'
 
 /** The terrain the paint tools paint while one is picked (instead of the tile selection). */
 export interface AutotileBrush {
@@ -35,6 +36,13 @@ export function withAutotiles<T extends { autotiles?: unknown; atlas?: unknown; 
       ...(Object.keys(tiles).length > 0 ? { tiles } : {}),
     }
   })
+}
+
+/** The tilesets as listed, read and cleaned, and handed to the tile drawing (lib/tileDraw.ts): what every loader calls. */
+export function readTilesets<T extends { fileName: string; autotiles?: unknown; atlas?: unknown; tiles?: unknown }>(list: readonly T[]): Cleaned<T>[] {
+  const read = withAutotiles(list)
+  setTilesetLooks(read)
+  return read
 }
 
 /** The set a brush paints with, if its tileset and set still exist. */

@@ -4,7 +4,7 @@ import { migrateLoadedMap } from '@/hooks/editor/useMapManager'
 import { useSpriteAssets, type UseSpriteAssets } from '@/hooks/useSpriteAssets'
 import { buildProjectReferences, type ProjectReferences } from '@/lib/referenceIndex'
 import { useTilesetOps, type TilesetOps } from './useTilesetOps'
-import { withAutotiles } from '@/lib/autotiles'
+import { readTilesets } from '@/lib/autotiles'
 import type { AutotileSet } from '../../../../../shared/autotile'
 
 export interface DatabaseData {
@@ -35,7 +35,7 @@ export function useDatabaseData(): DatabaseData {
     const api = window.electronAPI
     const [t, m] = await Promise.all([api?.getTilesets?.().catch(() => undefined), api?.getMaps?.().catch(() => undefined)])
     if (t?.success) {
-      setTilesets(withAutotiles(t.tilesets ?? []))
+      setTilesets(readTilesets(t.tilesets ?? []))
       setTilesetFolders(t.folders ?? [])
     }
     if (m?.success) setMaps((m.maps ?? []).map(migrateLoadedMap))
