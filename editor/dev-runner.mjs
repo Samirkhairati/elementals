@@ -28,9 +28,13 @@ function resolveViteBin() {
   return path.join(path.dirname(pkgPath), bin);
 }
 
-/** Electron's `require` returns the path of its binary. */
+/**
+ * Electron's `require` returns the path of its binary. ELEMENTALS_ELECTRON_BIN replaces it: the macOS
+ * launcher app (scripts/make-launcher.mjs) carries its own copy of the binary, so the editor window
+ * belongs to that app and shares its Dock icon.
+ */
 function resolveElectronBin() {
-  const bin = require('electron');
+  const bin = process.env.ELEMENTALS_ELECTRON_BIN || require('electron');
   if (typeof bin !== 'string' || !fs.existsSync(bin)) {
     throw new Error('Electron binary not found');
   }

@@ -94,8 +94,11 @@ app.whenReady().then(() => {
       if (powerSaveBlocker.isStarted(blockerId)) powerSaveBlocker.stop(blockerId);
     });
   }
-  // A dev run is plain Electron, so the Dock shows Electron's icon until we set ours (a packaged app has it in its bundle).
-  if (process.platform === 'darwin' && !app.isPackaged && fs.existsSync(MAC_ICON_PATH)) app.dock?.setIcon(MAC_ICON_PATH);
+  // A plain dev run is Electron, so the Dock shows Electron's icon until we set ours (a packaged app, and the
+  // launcher app of scripts/make-launcher.mjs, have it in their bundle).
+  if (process.platform === 'darwin' && !app.isPackaged && !process.env.ELEMENTALS_LAUNCHER && fs.existsSync(MAC_ICON_PATH)) {
+    app.dock?.setIcon(MAC_ICON_PATH);
+  }
   ensureDirectories();
   registerProjectHandlers(PROJECT_DIR);
   createWindow();
