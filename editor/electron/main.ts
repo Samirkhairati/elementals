@@ -28,6 +28,9 @@ const PROJECT_DIR = process.env.ELEMENTALS_PROJECT_DIR
   : path.join(REPO_ROOT, 'project');
 const { mapsDir: MAPS_DIR, tilesetsDir: TILESETS_DIR, charactersDir: CHARACTERS_DIR, graphicsDir: GRAPHICS_DIR } = projectDirs(PROJECT_DIR);
 const DIST_DIR = path.join(__dirname, '../dist');
+// The app icon pack (build/ is also electron-builder's buildResources, which picks icon.icns / icon.ico up for packaged apps).
+const ICON_PATH = path.join(__dirname, '../build/icon.png');
+const MAC_ICON_PATH = path.join(__dirname, '../build/icon-mac.png');
 
 function ensureDirectories(): void {
   // recursive mkdir is a no-op for existing directories and also creates PROJECT_DIR
@@ -45,6 +48,7 @@ function createWindow(): void {
     width: 1200,
     height: 800,
     title: title,
+    ...(fs.existsSync(ICON_PATH) ? { icon: ICON_PATH } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -90,6 +94,8 @@ app.whenReady().then(() => {
       if (powerSaveBlocker.isStarted(blockerId)) powerSaveBlocker.stop(blockerId);
     });
   }
+  // A dev run is plain Electron, so the Dock shows Electron's icon until we set ours (a packaged app has it in its bundle).
+  if (process.platform === 'darwin' && !app.isPackaged && fs.existsSync(MAC_ICON_PATH)) app.dock?.setIcon(MAC_ICON_PATH);
   ensureDirectories();
   registerProjectHandlers(PROJECT_DIR);
   createWindow();
