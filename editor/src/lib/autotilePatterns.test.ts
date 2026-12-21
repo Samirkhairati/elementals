@@ -57,10 +57,10 @@ describe('autotile patterns', () => {
 })
 
 describe('part shapes', () => {
-  it('draws the middle as a square, the corners of a joined set as quarter discs, a Corners set as rounded quarters', () => {
+  it('draws a joined set as the squares of a 3 x 3 grid like Godot, a Corners set as rounded quarters', () => {
     expect(partShape('blob', 'center', 30)).toBe('M10,10 h10 v10 h-10 Z')
-    expect(partShape('blob', 'nw', 30)).toBe('M0,0 L10,0 A10,10 0 0 1 0,10 Z')
-    expect(partShape('blob', 'se', 30)).toBe('M30,30 L20,30 A10,10 0 0 1 30,20 Z')
+    expect(partShape('blob', 'nw', 30)).toBe('M0,0 h10 v10 h-10 Z')
+    expect(partShape('blob', 'se', 30)).toBe('M20,20 h10 v10 h-10 Z')
     expect(partShape('corners', 'nw', 32)).toBe('M0,0 L16,0 L16,8.8 A7.2,7.2 0 0 1 8.8,16 L0,16 Z')
     expect(partShape('corners', 'se', 32)).toBe('M32,32 L16,32 L16,23.2 A7.2,7.2 0 0 1 23.2,16 L32,16 Z')
   })

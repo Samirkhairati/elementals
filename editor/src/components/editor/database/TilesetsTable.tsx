@@ -156,7 +156,7 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
   const grid = size ? atlasGrid(atlas, size.w, size.h) : null
 
   return (
-    <DetailPage data-testid="tileset-detail">
+    <DetailPage page={view} data-testid="tileset-detail">
       <DetailHeader
         title={tileset.name}
         badges={refs.length === 0 && <Badge title="No map paints with this tileset">unused</Badge>}
@@ -191,7 +191,7 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
       {view !== 'terrains' ? (
         size ? <TileSetEditor key={id} tileset={tileset} width={size.w} height={size.h} mode={view} onSave={(patch) => data.saveTilesetMeta(tileset, patch)} /> : <p className="ed-hint">Loading…</p>
       ) : size ? (
-        <AutotileEditor key={id} tileset={tileset} width={size.w} height={size.h} onSave={(sets) => data.saveAutotiles(tileset, sets)} />
+        <AutotileEditor key={id} tileset={tileset} width={size.w} height={size.h} onSave={(sets) => data.saveAutotiles(tileset, sets)} onSaveTiles={(tiles) => data.saveTilesetMeta(tileset, { tiles })} />
       ) : (
         <p className="ed-hint">Loading…</p>
       )}

@@ -15,6 +15,7 @@ import { RenameInput } from '../ui/RenameInput'
 import type { DatabaseData } from './useDatabaseData'
 import { DetailHeader, DetailSection, EmptyDetail } from './parts'
 import { Tree, TreeItem } from '../ui/tree'
+import { KeepScroll } from '../ui/KeepScroll'
 
 const PREVIEW_W = 320
 const PREVIEW_H = 180
@@ -225,6 +226,7 @@ function ShaderEditor({ shader, actions, notice }: { shader: ShaderInfo; actions
           )}
         </div>
         <div className="flex w-[340px] shrink-0 flex-col gap-3 overflow-y-auto">
+          <KeepScroll />
           <DetailSection title="Preview">
             <ShaderPreview info={info} params={params} blocked={errors.length > 0} />
           </DetailSection>

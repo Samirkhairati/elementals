@@ -8,6 +8,7 @@ import { mapSceneMapId } from '../../../../../shared/mapScene'
 import { Badge, Card, EdButton, Field, NumberField, ReadoutField, TextField } from '@/components/editor/ui/controls'
 import { Select } from '@/components/editor/ui/fields'
 import { connectionBars, groupBounds, groupParts, isolatedIds, type GroupView, type LevelBox } from '@/lib/mapGroupLayout'
+import { KeepScroll } from '../ui/KeepScroll'
 
 const SIDE_ICON: Record<MapSide, React.ComponentType<{ className?: string }>> = { up: ArrowUp, down: ArrowDown, left: ArrowLeft, right: ArrowRight }
 const SIDE_LABEL: Record<MapSide, string> = { up: 'top', down: 'bottom', left: 'left', right: 'right' }
@@ -33,6 +34,7 @@ export function MapGroupInspector(props: MapGroupInspectorProps) {
   const { picked } = props
   return (
     <div className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto border-l border-sidebar-border p-2" data-testid="map-group-inspector">
+      <KeepScroll />
       {picked.length === 1 ? <MapCard {...props} level={picked[0]} /> : picked.length > 1 ? <ManyCard {...props} /> : <GroupCard {...props} />}
     </div>
   )

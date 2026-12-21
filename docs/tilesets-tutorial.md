@@ -234,7 +234,8 @@ part of [tilesets.md](tilesets.md); the short version:
 
 1. Draw each edge tile two cells high: the top cell is the edge of the high ground, the bottom cell the rock face.
 2. **Setup**: merge each into a 1 × 2 big tile.
-3. **Select**, for each: **Texture origin** y = 32 (so it is painted on the edge cell and hangs one cell down),
+3. **Select**, for each: **Texture origin** y = 32 (so it is painted on the edge cell and hangs one cell down; once the
+   tiles are labelled, **Terrains › Hang them below** does this for all of them at once),
    **Z index** 1 (so it draws over the low ground painted below it), and a **Polygon** collision on the rock face.
 4. Label them in a Match corners set (Low ground first, then High ground) and paint High ground on its own TileMap above
    the low ground layer.

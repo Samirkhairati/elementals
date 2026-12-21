@@ -13,18 +13,25 @@ export function TileSwatch({ tileset, x, y, size = TILE_SIZE, className, title }
   const scale = rect ? size / Math.max(rect.w, rect.h) : 1
   return (
     <span
-      className={cn('inline-block shrink-0 rounded-sm bg-muted/40', className)}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-sm bg-muted/40', className)}
       title={title}
       aria-hidden={title ? undefined : true}
-      style={{
-        width: size,
-        height: size,
-        backgroundImage: known ? `url(${tileset.dataUrl})` : undefined,
-        backgroundPosition: rect ? `${-rect.x * scale + (size - rect.w * scale) / 2}px ${-rect.y * scale + (size - rect.h * scale) / 2}px` : undefined,
-        backgroundSize: known && tileset.width && tileset.height ? `${tileset.width * scale}px ${tileset.height * scale}px` : undefined,
-        backgroundRepeat: 'no-repeat',
-        imageRendering: 'pixelated',
-      }}
-    />
+      style={{ width: size, height: size }}
+    >
+      {/* exactly the tile's own rectangle: a tall or wide tile leaves the rest of the square empty, never its neighbours */}
+      {known && rect && (
+        <span
+          style={{
+            width: rect.w * scale,
+            height: rect.h * scale,
+            backgroundImage: `url(${tileset.dataUrl})`,
+            backgroundPosition: `${-rect.x * scale}px ${-rect.y * scale}px`,
+            backgroundSize: tileset.width && tileset.height ? `${tileset.width * scale}px ${tileset.height * scale}px` : undefined,
+            backgroundRepeat: 'no-repeat',
+            imageRendering: 'pixelated',
+          }}
+        />
+      )}
+    </span>
   )
 }

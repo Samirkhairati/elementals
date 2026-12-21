@@ -13,6 +13,7 @@ import { InfoTip } from '../ui/controls'
 import { PluginsDivider, Tree, TreeFolder, TreeItem } from '../ui/tree'
 import { AutoBadge, ScriptIcon } from './ScriptTree'
 import { ErrorView, MetaView } from './ScriptMetaPanel'
+import { KeepScroll } from '../ui/KeepScroll'
 
 /** The source files of the plugins' scripts, by plugin id (read as text when the editor is built). */
 const SOURCES: Record<string, string> = Object.fromEntries(
@@ -152,6 +153,7 @@ export function PluginScriptView({ id }: { id: string }) {
           )}
         </div>
         <div className="flex w-[320px] shrink-0 flex-col gap-3 overflow-y-auto">
+          <KeepScroll />
           {info?.error ? <ErrorView error={info.error} /> : null}
           {info?.meta && <MetaView meta={info.meta} />}
         </div>

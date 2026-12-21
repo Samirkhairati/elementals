@@ -203,7 +203,7 @@ three columns (they wrap under each other on a narrow page): the sets and terrai
 1. **+** makes a set; give it a name and how it **joins** (Corners and sides / Sides / Corners). Add its terrains (colour +
    name). In a Corners set the first terrain is the **background** (badged): move another up to change it.
 2. **Label** tool: pick a terrain and move over a tile. Its parts come up as shapes, the way Godot draws peering bits: the
-   middle a square, the sides bars on its edges, the corners quarter discs (a Corners set: four quarters with rounded inner
+   middle a square, the sides bars on its edges, the corners the squares between them (a Corners set: four quarters with rounded inner
    corners); the part under the pointer is ringed in yellow, filled with the terrain it would get. Click or drag over the
    parts to give them the terrain. **Shift** labels the whole tile, **right-click** clears a part, **Shift+right-click**
    takes the tile out of the set. Labelled parts stay drawn in their terrain's colour (a dashed outline marks the tiles in
@@ -222,6 +222,11 @@ three columns (they wrap under each other on a narrow page): the sets and terrai
    * **Weight**: how often a tile is picked among the tiles that fit equally well (1 = as often as the others, 0 = only
      when nothing else fits; drawn as ×0.5 on the tile).
    * **Remove from set**.
+
+**Tall edges.** A cliff edge is a big tile labelled on its top cell, with the wall in the cell below. A big tile draws up
+from the painted cell, so without a texture origin the edges cover the row above and inner corners do not meet. The tab
+rings such tiles in amber and says how many there are; **Hang them below** gives each the texture origin that puts its top
+cell on the painted cell (`lib/autotileWalls.ts`), **Put back** undoes it.
 
 **Paint (Map Editor).** A TileMap paints **Tiles**, **Patterns** or **Terrains**, the tabs on top of the TileMap panel
 (see "The TileMap panel" above). Terrains: the **Terrains** panel alone, every terrain of every tileset by tileset and set (the shown tileset first;

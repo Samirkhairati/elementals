@@ -14,6 +14,7 @@ import { Tree, TreeFolder, TreeItem } from '@/components/editor/ui/tree'
 import { useRememberedPaths } from '@/lib/openState'
 import { findAnyCollection, recordIdsOf, setRecords, usePluginProject } from './pluginProject'
 import { SchemaFields } from './SchemaFields'
+import { KeepScroll } from '@/components/editor/ui/KeepScroll'
 
 /** A record id from a name: lower-case words joined by dashes, made unique among `taken`. */
 export function recordIdFor(name: string, taken: readonly string[]): string {
@@ -146,6 +147,7 @@ export function CollectionDetail({ collection, data, id, onSelect }: { collectio
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto p-4" data-testid="collection-detail">
+      <KeepScroll />
       <div className="mb-3 flex items-center gap-2">
         <DraftText aria-label={`${def.singular ?? def.label} name`} value={record.name} onCommit={(name) => name.trim() && patch({ name: name.trim() })} className="text-ed-title" />
         <IconButton title={`Duplicate this ${noun}`} onClick={duplicate}>

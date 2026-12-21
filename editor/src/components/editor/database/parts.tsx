@@ -3,11 +3,13 @@
 
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/controls'
+import { KeepScroll } from '../ui/KeepScroll'
 
 /** A detail page: scrolls, with the standard inset and gap. */
-export function DetailPage({ children, className, ...rest }: { children: React.ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
+export function DetailPage({ children, className, page, ...rest }: { children: React.ReactNode; className?: string; /** The tab shown: another one starts at the top. */ page?: string } & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={cn('flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-4', className)} {...rest}>
+      <KeepScroll page={page} />
       {children}
     </div>
   )

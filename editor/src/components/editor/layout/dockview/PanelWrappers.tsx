@@ -25,6 +25,7 @@ import { useSceneLibrary } from '@/lib/sceneLibrary';
 import { PaintSourceTabs } from '@/components/editor/panels/PaintSourceTabs';
 import { DatabasePanel } from '@/components/editor/panels/DatabasePanel';
 import { MapCanvas } from '@/components/editor/canvas/MapCanvas';
+import { KeepScroll } from '@/components/editor/ui/KeepScroll';
 
 // Stable no-op used as a placeholder for callbacks on inactive canvases.
 // Defined at module scope so it's the same reference every render — avoids
@@ -136,6 +137,7 @@ export function InspectorWrapper(_props: IDockviewPanelProps) {
   return (
     // A plain block that scrolls vertically: a flex column here let the inspector shrink instead of scroll.
     <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-2 text-xs text-muted-foreground bg-card/40" data-testid="properties-scroll">
+      <KeepScroll />
       <PropertiesPanel />
     </div>
   );
@@ -151,6 +153,7 @@ export function EventsWrapper(_props: IDockviewPanelProps) {
 export function CollisionWrapper(_props: IDockviewPanelProps) {
   return (
     <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-card/40 p-2 text-xs text-muted-foreground" data-testid="collision-scroll">
+      <KeepScroll />
       <CollisionPanel />
     </div>
   );
@@ -160,6 +163,7 @@ export function CollisionWrapper(_props: IDockviewPanelProps) {
 export function ImagesWrapper(_props: IDockviewPanelProps) {
   return (
     <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-card/40 p-2 text-xs text-muted-foreground" data-testid="images-scroll">
+      <KeepScroll />
       <ImagesPanel />
     </div>
   );
@@ -532,6 +536,7 @@ export function DatabaseWrapper(_props: IDockviewPanelProps) {
   const documents = useMemo(() => [...scenes, ...ctx.maps], [scenes, ctx.maps]);
   return (
     <div className="flex-1 overflow-y-auto p-2 text-xs min-h-0 bg-sidebar-background h-full">
+      <KeepScroll />
       <DatabasePanel
         switches={ctx.switches}
         variables={ctx.variables}

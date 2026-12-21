@@ -15,6 +15,7 @@ import {
   DEFAULT_ATLAS,
   GROUND_LAYER,
   TILE_ANIMATION_MODES,
+  animationCells,
   atlasCellAt,
   atlasGrid,
   atlasRect,
@@ -54,6 +55,8 @@ const HISTORY = 100
 export type TileSetMode = 'setup' | 'select' | 'paint'
 type PaintProp = 'collision' | 'probability' | 'z' | 'modulate' | `data:${string}`
 interface Rect { x0: number; y0: number; x1: number; y1: number }
+/** Whether a tile of `size` cells at `at` lies on the picture. */
+const fitsAtlas = (at: Point, size: { w: number; h: number }, cols: number, rows: number) => at.x + size.w <= cols && at.y + size.h <= rows
 const norm = (r: Rect) => ({ x: Math.min(r.x0, r.x1), y: Math.min(r.y0, r.y1), w: Math.abs(r.x1 - r.x0) + 1, h: Math.abs(r.y1 - r.y0) + 1 })
 
 export interface TilesetMetaPatch {
@@ -307,6 +310,8 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
               at={picked}
               data={pickedData}
               layers={layers}
+              cols={cols}
+              rows={rows}
               onPatch={patchPicked}
             />
           ) : (
@@ -319,8 +324,8 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
         )}
       </div>
 
-      {/* the picture */}
-      <div className="flex min-h-[380px] min-w-[300px] flex-1 basis-[360px] flex-col gap-2">
+      {/* the picture: a height of its own, and in view while the cards scroll, so it never moves under the pointer */}
+      <div className="sticky top-0 flex h-[72vh] min-h-[380px] min-w-[300px] flex-1 basis-[360px] flex-col gap-2 self-start">
         <ZoomPane width={shownW} height={shownH} hint={false} toolbar={toolbar}>
           {(zoom) => {
             zoomRef.current = zoom
@@ -350,6 +355,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
                   })}
                   {hover && <rect {...Z(box(tileOwnerAt(tiles, hover.x, hover.y).x, tileOwnerAt(tiles, hover.x, hover.y).y, sizeOf(tileOwnerAt(tiles, hover.x, hover.y).data)))} fill="rgba(250,204,21,.12)" stroke="#facc15" />}
                   {mode === 'select' && picked && <rect {...Z(box(picked.x, picked.y, sizeOf(pickedData)))} fill="none" stroke="#3b82f6" strokeWidth={3} data-testid="picked-tile" />}
+                  {mode === 'select' && picked && <AnimationFrames data={pickedData} at={picked} cols={cols} rows={rows} place={(c) => Z(box(c.x, c.y, sizeOf(pickedData)))} />}
                   {mode === 'setup' && sel && <rect {...Z(box(sel.x, sel.y, { w: sel.w, h: sel.h }))} fill="rgba(59,130,246,.18)" stroke="#3b82f6" strokeWidth={2} />}
                 </svg>
                 <div
@@ -430,6 +436,28 @@ function PaintOverlay({ prop, data, b, zoom }: { prop: PaintProp; data: TileData
   return v !== undefined ? text(String(v).slice(0, 8)) : null
 }
 
+/** The frames of the picked tile's animation on the picture, numbered in the order they play; red = past the picture. */
+function AnimationFrames({ data, at, cols, rows, place }: { data: TileData | undefined; at: Point; cols: number; rows: number; place: (cell: Point) => { x: number; y: number; width: number; height: number } }) {
+  const size = sizeOf(data)
+  return (
+    <g data-testid="animation-frames">
+      {animationCells(data, at.x, at.y).map((c, i) => {
+        const b = place(c)
+        const color = fitsAtlas(c, size, cols, rows) ? '#a855f7' : '#ef4444'
+        const label = String(i + 1)
+        const w = 6 + label.length * 7
+        return (
+          <g key={i} data-frame={i + 1}>
+            {i > 0 && <rect x={b.x + 1.5} y={b.y + 1.5} width={b.width - 3} height={b.height - 3} fill={color} fillOpacity={0.14} stroke={color} strokeWidth={2} />}
+            <rect x={b.x + 2} y={b.y + b.height - 15} width={w} height={13} rx={3} fill={color} />
+            <text x={b.x + 2 + w / 2} y={b.y + b.height - 5} textAnchor="middle" fontSize={11} fontWeight={600} fill="white" fontFamily="ui-monospace, monospace">{label}</text>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
 // ── Custom data layers (project-wide) ─────────────────────────────────────────────────────────────
 
 function CustomDataLayers() {
@@ -467,10 +495,11 @@ function CustomDataLayers() {
 
 // ── Select: one tile's data ───────────────────────────────────────────────────────────────────────
 
-function TileInspector({ tileset, at, data, layers, onPatch }: { tileset: Pick<TilesetData, 'dataUrl' | 'tiles' | 'fileName'>; at: Point; data: TileData | undefined; layers: CustomDataLayer[]; onPatch: (patch: Partial<TileData>) => void }) {
+function TileInspector({ tileset, at, data, layers, cols, rows, onPatch }: { cols: number; rows: number; tileset: Pick<TilesetData, 'dataUrl' | 'tiles' | 'fileName'>; at: Point; data: TileData | undefined; layers: CustomDataLayer[]; onPatch: (patch: Partial<TileData>) => void }) {
   const size = sizeOf(data)
   const anim = data?.animation
   const time = useAnimationClock(!!anim)
+  const outside = animationCells(data, at.x, at.y).filter((c) => !fitsAtlas(c, size, cols, rows)).length
   const setAnim = (patch: Partial<TileAnimation> | null) => onPatch({ animation: patch === null ? undefined : { ...(anim ?? { frames: 2, columns: 0, fps: 6, mode: 'loop' }), ...patch } })
   const alts = data?.alternatives ?? []
   const addAlt = (alt: Omit<TileAlternative, 'id'>) => onPatch({ alternatives: [...alts, { id: nextAlternativeId(data), ...alt }] })
@@ -516,7 +545,7 @@ function TileInspector({ tileset, at, data, layers, onPatch }: { tileset: Pick<T
         <CollisionEditor tileset={tileset} tile={tile} size={size} collision={data?.collision} onChange={(collision) => onPatch({ collision })} />
       </Card>
 
-      <Card title="Animation" collapsible defaultOpen={!!anim} openKey="tileset.animation" info="Godot's atlas animation: frame 1 is this tile, the next frames are the tiles to its right (wrapping every Columns frames to the next row).">
+      <Card title="Animation" collapsible defaultOpen openKey="tileset.animation" info="Godot's atlas animation: frame 1 is this tile, the next frames are the tiles to its right (wrapping every Columns frames to the next row). The picture shows them numbered in purple; red = past its edge.">
         {anim ? (
           <div className="flex flex-col gap-1.5">
             <Field label="Frames"><NumberField aria-label="Animation frames" size="xs" min={2} max={256} integer value={anim.frames} onCommit={(frames) => setAnim({ frames })} /></Field>
@@ -525,6 +554,7 @@ function TileInspector({ tileset, at, data, layers, onPatch }: { tileset: Pick<T
             <Field label="Mode" info="Loop: every painted cell shows the same frame. Random: each cell starts at another frame (water that does not pulse in step).">
               <Select aria-label="Animation mode" value={anim.mode} options={TILE_ANIMATION_MODES.map((m) => ({ value: m, label: m === 'loop' ? 'Loop' : 'Random start' }))} onChange={(mode) => setAnim({ mode })} />
             </Field>
+            {outside > 0 && <span role="alert" className="text-ed-label text-destructive">{outside} frame{outside === 1 ? ' is' : 's are'} past the picture&apos;s edge.</span>}
             <EdButton size="sm" variant="danger" onClick={() => setAnim(null)}><Trash2 /> No animation</EdButton>
           </div>
         ) : (
@@ -585,7 +615,8 @@ function DataField({ layer, value, onChange }: { layer: CustomDataLayer; value: 
 
 // ── Physics: the collision of a tile ──────────────────────────────────────────────────────────────
 
-const EDIT_SCALE = 4
+/** Every tile is shown this big (its longer side), whatever its size. */
+const EDIT_SIZE = 160
 
 /**
  * A tile's collision, like Godot's physics layer editor: None, Solid (the whole cell) or polygons drawn on the tile. Click
@@ -596,7 +627,7 @@ export function CollisionEditor({ tileset, tile, size, collision, onChange }: { 
   const polys = collision && collision !== 'full' ? collision.polygons : []
   const W = size.w * CELL
   const H = size.h * CELL
-  const k = Math.min(EDIT_SCALE, 160 / Math.max(W, H))
+  const k = EDIT_SIZE / Math.max(W, H)
   const svg = useRef<SVGSVGElement>(null)
   const [drawing, setDrawing] = useState<TilePolygon>([])
   const point = (e: { clientX: number; clientY: number }): Point => {
@@ -644,22 +675,21 @@ export function CollisionEditor({ tileset, tile, size, collision, onChange }: { 
         }}
         options={[{ value: 'none', label: 'None' }, { value: 'full', label: 'Solid' }, { value: 'polygon', label: 'Polygon' }]}
       />
-      {kind !== 'none' && (
-        <div className="relative self-start" style={{ width: W * k, height: H * k }}>
-          <TileCanvas tileset={tileset} tile={tile} size={Math.max(W, H) * k} className="absolute left-0 top-0" />
-          <svg ref={svg} className="absolute left-0 top-0 cursor-crosshair" width={W * k} height={H * k} onMouseDown={onDown} onDoubleClick={finish} onContextMenu={(e) => e.preventDefault()} data-testid="collision-canvas">
-            {kind === 'full' && <rect x={0} y={0} width={W * k} height={H * k} fill="rgba(239,68,68,.35)" stroke="#ef4444" />}
-            {polys.map((p, pi) => (
-              <g key={pi}>
-                <polygon points={p.map((q) => `${q.x * k},${q.y * k}`).join(' ')} fill="rgba(239,68,68,.35)" stroke="#ef4444" />
-                {p.map((q, qi) => <circle key={qi} cx={q.x * k} cy={q.y * k} r={4} fill="white" stroke="#ef4444" className="cursor-move" onMouseDown={dragPoint(pi, qi)} />)}
-              </g>
-            ))}
-            {drawing.length > 0 && <polyline points={drawing.map((q) => `${q.x * k},${q.y * k}`).join(' ')} fill="none" stroke="#facc15" strokeDasharray="3 2" />}
-            {drawing.map((q, i) => <circle key={`d${i}`} cx={q.x * k} cy={q.y * k} r={3} fill="#facc15" />)}
-          </svg>
-        </div>
-      )}
+      {/* the tile shows without a collision too, so the card keeps its height from tile to tile */}
+      <div className="relative self-start" style={{ width: W * k, height: H * k }}>
+        <TileCanvas tileset={tileset} tile={tile} size={Math.max(W, H) * k} className="absolute left-0 top-0" />
+        <svg ref={svg} className={cn('absolute left-0 top-0', kind === 'polygon' && 'cursor-crosshair')} width={W * k} height={H * k} onMouseDown={onDown} onDoubleClick={finish} onContextMenu={(e) => e.preventDefault()} data-testid="collision-canvas">
+          {kind === 'full' && <rect x={0} y={0} width={W * k} height={H * k} fill="rgba(239,68,68,.35)" stroke="#ef4444" />}
+          {polys.map((p, pi) => (
+            <g key={pi}>
+              <polygon points={p.map((q) => `${q.x * k},${q.y * k}`).join(' ')} fill="rgba(239,68,68,.35)" stroke="#ef4444" />
+              {p.map((q, qi) => <circle key={qi} cx={q.x * k} cy={q.y * k} r={4} fill="white" stroke="#ef4444" className="cursor-move" onMouseDown={dragPoint(pi, qi)} />)}
+            </g>
+          ))}
+          {drawing.length > 0 && <polyline points={drawing.map((q) => `${q.x * k},${q.y * k}`).join(' ')} fill="none" stroke="#facc15" strokeDasharray="3 2" />}
+          {drawing.map((q, i) => <circle key={`d${i}`} cx={q.x * k} cy={q.y * k} r={3} fill="#facc15" />)}
+        </svg>
+      </div>
       {kind === 'polygon' && (
         <div className="flex flex-wrap items-center gap-1">
           <EdButton size="sm" disabled={drawing.length < 3} onClick={finish} title="Close the polygon being drawn (or double-click)">Close polygon</EdButton>

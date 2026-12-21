@@ -8,6 +8,7 @@ import { useScriptProject } from '@/scripts/scriptProject'
 import { InputMapEditor } from '@/components/settings/InputMapEditor'
 import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type GameSettingValue, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
 import type { InputAction } from '../../../shared/inputMap'
+import { KeepScroll } from '@/components/editor/ui/KeepScroll'
 
 /** The game's own settings (view size, camera, movement), grouped by category; the schema in shared/gameSettings.ts drives the form. */
 export function GameSettingsPage() {
@@ -25,6 +26,7 @@ export function GameSettingsPage() {
 
   return (
     <div className="mx-auto h-full w-full max-w-2xl overflow-y-auto p-12 pt-14 text-xs" data-testid="game-settings">
+      <KeepScroll />
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Game Settings</h1>

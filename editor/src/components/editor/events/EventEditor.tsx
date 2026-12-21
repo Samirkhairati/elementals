@@ -43,6 +43,7 @@ import { ScriptQuickView } from './ScriptQuickView'
 import { useScriptProject } from '@/scripts/scriptProject'
 import { CommandIcon, PlannedBadge, iconFor } from './commandStyle'
 import { IconButton, SmallButton } from './primitives'
+import { KeepScroll } from '../ui/KeepScroll'
 
 export interface EventEditorProps {
   states: EventState[]
@@ -213,6 +214,7 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
         </button>
         {settingsOpen && (
           <div className="max-h-[36vh] overflow-y-auto border-t border-border/60">
+            <KeepScroll />
             <StateSettings
               state={state}
               summaryContext={summaryContext}
@@ -412,6 +414,7 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
           {undoRedo}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto" ref={formRef}>
+          <KeepScroll />
           {rightTab === 'problems' ? problemsPane : nodePane}
         </div>
       </aside>

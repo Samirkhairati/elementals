@@ -9,6 +9,7 @@ import { InlineConfirm } from '@/components/editor/ui/InlineConfirm'
 import { SettingRow } from './game-settings'
 import { pluginContents } from '@/plugins/pluginContents'
 import { pluginScriptIds } from '@/scripts/scriptProject'
+import { KeepScroll } from '@/components/editor/ui/KeepScroll'
 
 const ICONS: Record<string, LucideIcon> = { Bug, Puzzle, Sparkles }
 
@@ -60,6 +61,7 @@ export function PluginsPage() {
 
   return (
     <div className="mx-auto h-full w-full max-w-2xl overflow-y-auto p-12 pt-14 text-xs" data-testid="plugins-page">
+      <KeepScroll />
       <div className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight">Plugins</h1>
         <p className="text-muted-foreground">Game systems this project uses.</p>

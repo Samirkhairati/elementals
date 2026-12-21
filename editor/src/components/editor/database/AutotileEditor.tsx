@@ -5,7 +5,7 @@
 // missing ones; a picked pattern labels the tiles you click as it.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, BoxSelect, Paintbrush, PaintBucket, Plus, Redo2, Stamp, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowDownToLine, ArrowUp, BoxSelect, Paintbrush, PaintBucket, Plus, Redo2, Stamp, Trash2, Undo2, X } from 'lucide-react'
 import type { TilesetData } from '@/types/editor'
 import { trackWindowDrag } from '@/lib/windowDrag'
 import { cn } from '@/lib/utils'
@@ -30,8 +30,10 @@ import {
   type Cell,
 } from '../../../../../shared/autotile'
 import { TILE_SIZE } from '../../../../../shared/engine/constants'
-import { DEFAULT_ATLAS, atlasCellAt, atlasGrid, atlasRect, atlasScale } from '../../../../../shared/tileset'
+import { DEFAULT_ATLAS, atlasCellAt, atlasGrid, atlasRect, atlasScale, parseTileKey, sizeOf, type TileData } from '../../../../../shared/tileset'
 import { partAt } from '@/lib/autotileLabel'
+import { hangWalls, wallsDrawnUp } from '@/lib/autotileWalls'
+import { patchTilesetLook } from '@/lib/tileDraw'
 import { applyPattern, autotilePatterns, type AutotilePattern } from '@/lib/autotilePatterns'
 import { useViewActiveRef } from '@/lib/viewActive'
 import { PartShapes, PatternIcon } from './AutotileShapes'
@@ -62,7 +64,7 @@ const LABEL_GUIDE = (
     <span>A label says which terrain one part of a tile shows. The brush on the map picks the tile whose labels match what the neighbours need, so label what you see.</span>
     <ol className="ml-4 list-decimal space-y-1">
       <li>Pick a terrain on the left (add one with + first) and keep the <b>Label</b> tool.</li>
-      <li>Move over a tile: its parts come up as shapes, the square in the middle, bars on the sides, the rounded corners. The ringed one is the part you would label. Match corners sets have 4 corners; Match sides sets the 4 sides and the middle; Match corners and sides all 9.</li>
+      <li>Move over a tile: its parts come up as shapes, the square in the middle, the sides and the corners around it. The ringed one is the part you would label. Match corners sets have 4 corners; Match sides sets the 4 sides and the middle; Match corners and sides all 9.</li>
       <li>Click every part of the tile that shows the terrain. Drag to label many parts in one go; <b>Shift</b>+click labels the whole tile.</li>
       <li>Leave the other parts empty: empty means "not this terrain". In a Corners set label every corner instead, with the background terrain where the other one is not.</li>
       <li>Do the same for every tile of the set. A pond's top edge, say: the middle, left, right and the bottom row are Water, the top row stays empty.</li>
@@ -79,9 +81,11 @@ interface Props {
   width: number
   height: number
   onSave: (sets: AutotileSet[]) => Promise<{ ok: boolean; error?: string }>
+  /** Stores the tiles' data (the texture origin of tall edges). */
+  onSaveTiles: (tiles: Record<string, TileData>) => Promise<{ ok: boolean; error?: string }>
 }
 
-export function AutotileEditor({ tileset, width, height, onSave }: Props) {
+export function AutotileEditor({ tileset, width, height, onSave, onSaveTiles }: Props) {
   const [sets, setSets] = useState<AutotileSet[]>(() => tileset.autotiles ?? [])
   const setsRef = useRef(sets)
   setsRef.current = sets
@@ -101,6 +105,13 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
   const [missingOnly, setMissingOnly] = useState(false)
   const patterns = useMemo(() => (set ? autotilePatterns(set) : []), [set])
   const peek = peekKey ? patterns.flatMap((g) => g.patterns).find((p) => p.key === peekKey) ?? null : null
+  // Tall edges that would cover the row above when painted (lib/autotileWalls.ts), and the tiles before they were hung.
+  const walls = useMemo(() => (set ? wallsDrawnUp(set, tileset.tiles ?? {}) : []), [set, tileset.tiles])
+  const [beforeHang, setBeforeHang] = useState<Record<string, TileData> | null>(null)
+  const saveTiles = (tiles: Record<string, TileData>) => {
+    patchTilesetLook(tileset.fileName, tileset.atlas ?? DEFAULT_ATLAS, tiles) // painted maps follow at once
+    void onSaveTiles(tiles).then((r) => setError(r.ok ? '' : r.error ?? 'Could not save'))
+  }
   const shownRef = useViewActiveRef()
   useEffect(() => {
     if (!stamp) return
@@ -423,6 +434,10 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
                         )}
                       </g>
                     ))}
+                    {walls.map((key) => {
+                      const at = parseTileKey(key)
+                      return at && <rect key={`w${key}`} x={X(at.x) + 1} y={Y(at.y) + 1} width={S - 2} height={S * sizeOf(tileset.tiles?.[key]).h - 2} fill="none" stroke="#fbbf24" strokeWidth={2} data-testid="wall-outline" />
+                    })}
                     {/* the tiles that fit the pattern under the pointer in the list */}
                     {peek?.tiles.map((t) => <rect key={`p${t.x},${t.y}`} x={X(t.x) + 1} y={Y(t.y) + 1} width={S - 2} height={S - 2} fill="none" stroke="#22c55e" strokeWidth={3} data-testid="pattern-fit" />)}
                     {/* the tile under the pointer: its parts come up (Godot's peering bits), the one you would label ringed */}
@@ -466,6 +481,29 @@ export function AutotileEditor({ tileset, width, height, onSave }: Props) {
         )}
 
         {error && <p role="alert" className="text-destructive">{error}</p>}
+
+        {(walls.length > 0 || beforeHang) && (
+          <div className="flex flex-wrap items-center gap-2" data-testid="walls-notice">
+            {walls.length > 0 ? (
+              <>
+                <span className="text-ed-body text-amber-400">
+                  {walls.length} tall edge{walls.length === 1 ? '' : 's'} cover{walls.length === 1 ? 's' : ''} the row above when painted
+                </span>
+                <InfoTip label="About tall edges" width={300}>
+                  A big tile draws up from the cell it is painted on. A cliff edge is the other way around: its top cell belongs on the painted cell and the wall below it, or the edges cover the tiles above and the inner corners no longer meet. Hanging them sets their texture origin (Select › Rendering) one cell down for every extra cell. They are ringed in amber on the picture.
+                </InfoTip>
+                <EdButton size="sm" onClick={() => { setBeforeHang(tileset.tiles ?? {}); saveTiles(hangWalls(tileset.tiles ?? {}, walls)) }}><ArrowDownToLine /> Hang them below</EdButton>
+              </>
+            ) : (
+              beforeHang && (
+                <>
+                  <span className="text-ed-body text-emerald-400">The tall edges hang below their cell now</span>
+                  <EdButton size="sm" onClick={() => { saveTiles(beforeHang); setBeforeHang(null) }}><Undo2 /> Put back</EdButton>
+                </>
+              )
+            )}
+          </div>
+        )}
 
         {set && tool === 'select' && selected.length > 0 && (
           <div className="flex flex-wrap items-center gap-2" data-testid="autotile-selection">

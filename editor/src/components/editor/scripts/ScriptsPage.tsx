@@ -44,6 +44,7 @@ import { NameDialog } from './NameDialog'
 import { AutoloadSection, ErrorView, MetaView, PackSection } from './ScriptMetaPanel'
 import { ScriptTree, readOpenFolders, writeOpenFolders } from './ScriptTree'
 import { PluginScriptList, PluginScriptView, isPluginScriptId } from './PluginScripts'
+import { KeepScroll } from '../ui/KeepScroll'
 
 export interface ScriptsSearch {
   id?: string
@@ -328,6 +329,7 @@ export function ScriptsPage() {
                 />
               </div>
               <div className="flex w-[320px] shrink-0 flex-col gap-3 overflow-y-auto">
+                <KeepScroll />
                 {info?.error ? <ErrorView error={info.error} /> : null}
                 {project.metaError && (
                   <p role="alert" className="flex gap-1.5 text-ed-label text-amber-400"><TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />Script details unavailable: {project.metaError}</p>

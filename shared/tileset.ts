@@ -424,10 +424,16 @@ export function animationFrame(data: TileData | undefined, x: number, y: number,
   const a = data?.animation
   if (!a) return { x, y }
   const start = a.mode === 'random' ? Math.abs(Math.floor(seed)) % a.frames : 0
-  const i = (Math.floor((timeMs / 1000) * a.fps) + start) % a.frames
+  return animationCells(data, x, y)[(Math.floor((timeMs / 1000) * a.fps) + start) % a.frames]
+}
+
+/** The atlas cells of an animated tile's frames, in order (a big tile's: the top-left cell of each); none without an animation. */
+export function animationCells(data: TileData | undefined, x: number, y: number): Point[] {
+  const a = data?.animation
+  if (!a) return []
   const size = sizeOf(data)
   const cols = a.columns > 0 ? a.columns : a.frames
-  return { x: x + (i % cols) * size.w, y: y + Math.floor(i / cols) * size.h }
+  return Array.from({ length: a.frames }, (_, i) => ({ x: x + (i % cols) * size.w, y: y + Math.floor(i / cols) * size.h }))
 }
 
 /** A cell's stable number (for random animation starts and scatter). */

@@ -143,6 +143,22 @@ describe('TileSetEditor › Select', () => {
     expect(tile?.animation).toBeUndefined()
   })
 
+  it('numbers the picked tile\'s animation frames on the picture and says which are past its edge', () => {
+    setup('select', { '0,0': { animation: { frames: 6, columns: 2, fps: 6, mode: 'loop' } } })
+    drag([8, 8])
+    const frames = screen.getByTestId('animation-frames').querySelectorAll('[data-frame]')
+    expect([...frames].map((f) => f.textContent)).toEqual(['1', '2', '3', '4', '5', '6'])
+    // frame 3 starts the second row
+    const box = (i: number) => frames[i].querySelector('rect')!
+    expect([box(2).getAttribute('x'), Number(box(2).getAttribute('y')) > Number(box(1).getAttribute('y'))]).toEqual(['1.5', true])
+    expect(screen.getByRole('alert').textContent).toMatch(/2 frames are past/)
+    // a tile without an animation: no frames, and the card stays open
+    drag([40, 40])
+    expect(screen.queryByTestId('animation-frames')?.childElementCount).toBe(0)
+    expect(screen.getByRole('button', { name: /^Animation/ }).getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByTestId('collision-canvas')).toBeTruthy()
+  })
+
   it('picks a big tile as one from any of its cells and gives it a polygon collision', () => {
     const { onSave } = setup('select', { '0,0': { size: { w: 2, h: 2 } } })
     drag([40, 40])

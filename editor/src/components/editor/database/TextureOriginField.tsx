@@ -13,7 +13,8 @@ import { trackWindowDrag } from '@/lib/windowDrag'
 import { Field, FieldRow, IconButton, NumberField } from '../ui/controls'
 
 const MAX_W = 216
-const MAX_H = 240
+/** The view fits this height, whatever the tile's size: the cards below stay where they are from tile to tile. */
+const MAX_H = 192
 const ANCHOR = '#fbbf24'
 const TILE = '#38bdf8'
 const NUDGE: Record<string, Point> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } }
@@ -102,6 +103,7 @@ export function TextureOriginField({ tileset, tile, data, timeMs = 0, onChange }
           <NumberField aria-label="Texture origin y" size="xs" value={origin.y} onCommit={(y) => onChange({ x: saved.x, y })} />
           <IconButton title="Back to 0, 0" aria-label="Reset texture origin" disabled={!moved} onClick={() => onChange({ x: 0, y: 0 })}><RotateCcw /></IconButton>
         </FieldRow>
+        <div style={{ minHeight: MAX_H }}>
         <div
           role="application"
           aria-label="Texture origin on the map grid"
@@ -142,6 +144,7 @@ export function TextureOriginField({ tileset, tile, data, timeMs = 0, onChange }
               <path d={`M${anchor.x - 9} ${anchor.y}h18M${anchor.x} ${anchor.y - 9}v18`} stroke={ANCHOR} strokeWidth={1.5} />
             </g>
           </svg>
+        </div>
         </div>
       </div>
     </Field>
