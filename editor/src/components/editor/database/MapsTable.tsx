@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Map as MapIcon } from 'lucide-react'
 import { summarizeMap } from '@/lib/databaseModel'
+import { requestOpenScene } from '@/lib/openSceneRequest'
 import type { DatabaseData } from './useDatabaseData'
 import type { TableProps } from './shared'
 import { ChipList, DetailHeader, DetailPage, DetailSection, EmptyDetail } from './parts'
@@ -44,7 +45,7 @@ export function MapDetail({ data, id }: { data: DatabaseData; id: string }) {
             <code>{map.fileName}</code>
           </>
         }
-        actions={<Link to="/editor" className="ed-btn" data-size="sm">Open in Map Editor</Link>}
+        actions={<Link to="/editor" className="ed-btn" data-size="sm" onClick={() => { if (map.scene) requestOpenScene(map.scene.id) }}>Open in Map Editor</Link>}
       />
       <DetailSection title="Tilesets" count={summary.tilesets.length}>
         <ChipList label="Tilesets" items={summary.tilesets} empty="No tiles painted yet." />

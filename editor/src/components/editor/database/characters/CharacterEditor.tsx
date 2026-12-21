@@ -46,7 +46,7 @@ export function CharacterEditor({ data, id, tab: tabParam, onSelect }: { data: D
     if (!r.ok) return setError(r.error)
     // renamed animations: every map that named the old one is rewritten
     const failed: string[] = []
-    for (const m of planClipRenames(data.maps, id, renames)) {
+    for (const m of planClipRenames(data.documents, id, renames)) {
       const w = await saveMapFile(m)
       if (!w.ok) failed.push(m.name || m.fileName)
     }

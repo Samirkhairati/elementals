@@ -5,6 +5,7 @@ import { useSpriteAssets, type UseSpriteAssets } from '@/hooks/useSpriteAssets'
 import { buildProjectReferences, type ProjectReferences } from '@/lib/referenceIndex'
 import { useTilesetOps, type TilesetOps } from './useTilesetOps'
 import { readTilesets } from '@/lib/autotiles'
+import { useSceneDocuments } from '@/lib/projectDocuments'
 import type { AutotileSet } from '../../../../../shared/autotile'
 import type { TileAtlas, TileData } from '../../../../../shared/tileset'
 
@@ -14,7 +15,12 @@ export interface DatabaseData {
   /** Every folder under project/tilesets, empty ones included. */
   tilesetFolders: string[]
   tilesetOps: TilesetOps
+  /** The maps of the game: the level scenes, then any project/maps file not converted yet. */
   maps: MapData[]
+  /** The project/maps files alone. */
+  mapFiles: MapData[]
+  /** Everything that can use an asset or a flag, and is rewritten by a rename: the maps and every other scene. */
+  documents: MapData[]
   /** Where every character / graphic / tileset / flag is used (one index). */
   refs: ProjectReferences
   reload: () => Promise<void>
@@ -27,12 +33,12 @@ export interface DatabaseData {
   saveTilesetMeta: (tileset: TilesetData, patch: { atlas?: TileAtlas | null; tiles?: Record<string, TileData> | null }) => Promise<{ ok: boolean; error?: string }>
 }
 
-/** Everything the Database tables read: characters + graphics, tilesets and maps (maps are only read). */
+/** Everything the Database tables read: characters + graphics, tilesets, maps and scenes. */
 export function useDatabaseData(): DatabaseData {
   const sprites = useSpriteAssets()
   const [tilesets, setTilesets] = useState<TilesetData[]>([])
   const [tilesetFolders, setTilesetFolders] = useState<string[]>([])
-  const [maps, setMaps] = useState<MapData[]>([])
+  const [mapFiles, setMaps] = useState<MapData[]>([])
 
   const loadOthers = useCallback(async () => {
     const api = window.electronAPI
@@ -87,6 +93,9 @@ export function useDatabaseData(): DatabaseData {
       return { ok: false, error: e instanceof Error ? e.message : String(e) }
     }
   }, [])
-  const refs = useMemo(() => buildProjectReferences(maps as never, Object.values(sprites.characters).map((c) => ({ id: c.id, def: c.def }))), [maps, sprites.characters])
-  return useMemo(() => ({ sprites, tilesets, tilesetFolders, tilesetOps, maps, refs, reload, saveAutotiles, saveTilesetMeta }), [sprites, tilesets, tilesetFolders, tilesetOps, maps, refs, reload, saveAutotiles, saveTilesetMeta])
+  const scenes = useSceneDocuments()
+  const maps = useMemo(() => [...scenes.filter((s) => s.scene?.map), ...mapFiles], [scenes, mapFiles])
+  const documents = useMemo(() => [...scenes, ...mapFiles], [scenes, mapFiles])
+  const refs = useMemo(() => buildProjectReferences(documents as never, Object.values(sprites.characters).map((c) => ({ id: c.id, def: c.def }))), [documents, sprites.characters])
+  return useMemo(() => ({ sprites, tilesets, tilesetFolders, tilesetOps, maps, mapFiles, documents, refs, reload, saveAutotiles, saveTilesetMeta }), [sprites, tilesets, tilesetFolders, tilesetOps, maps, mapFiles, documents, refs, reload, saveAutotiles, saveTilesetMeta])
 }

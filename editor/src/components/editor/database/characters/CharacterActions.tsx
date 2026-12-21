@@ -26,7 +26,7 @@ export function CharacterActions({ data, id, mode, onClose, onDone }: Props) {
   const [to, setTo] = useState(id)
   const [error, setError] = useState('')
   const taken = useMemo(() => new Set(Object.keys(data.sprites.characters)), [data.sprites.characters])
-  const plan = useMemo(() => planCharacterRename(data.refs, data.maps, taken, id, to), [data.refs, data.maps, taken, id, to])
+  const plan = useMemo(() => planCharacterRename(data.refs, data.documents, taken, id, to), [data.refs, data.documents, taken, id, to])
   const guard = useMemo(() => deleteGuard(data.refs, id), [data.refs, id])
 
   const rename = async () => {

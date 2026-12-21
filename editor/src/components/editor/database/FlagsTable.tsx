@@ -19,17 +19,17 @@ export function FlagsTable({ data }: { data: DatabaseData }) {
         spriteAssets: sprites.assets, spriteList: sprites.list, getSpriteAsset: sprites.getAsset, getCharacter: sprites.getCharacter,
         switches: db.switches, variables: db.variables, stages: db.stages, getSwitch: db.getSwitch, getVariable: db.getVariable,
         addSwitch: db.addSwitch, addVariable: db.addVariable, addStage: db.addStage,
-        commonEvents: common.events, maps: data.maps, activeMap: null, entities: [],
+        commonEvents: common.events, maps: data.mapFiles, activeMap: null, entities: [],
         handleUndo: () => {}, handleRedo: () => {}, historyIndex: 0, historyLength: 0,
         setConfirmDialog: () => {},
       }) as unknown as EditorBaseContextValue,
-    [sprites.assets, sprites.list, sprites.getAsset, sprites.getCharacter, db.switches, db.variables, db.stages, db.getSwitch, db.getVariable, db.addSwitch, db.addVariable, db.addStage, common.events, data.maps],
+    [sprites.assets, sprites.list, sprites.getAsset, sprites.getCharacter, db.switches, db.variables, db.stages, db.getSwitch, db.getVariable, db.addSwitch, db.addVariable, db.addStage, common.events, data.mapFiles],
   )
   return (
     <EditorProvider value={value}>
       <div className="h-full min-h-0 overflow-y-auto p-2 text-xs" data-testid="flags-table">
         <DatabasePanel
-          switches={db.switches} variables={db.variables} stages={db.stages} maps={data.maps}
+          switches={db.switches} variables={db.variables} stages={db.stages} maps={data.documents}
           addSwitch={db.addSwitch} renameSwitch={db.renameSwitch} removeSwitch={db.removeSwitch}
           addVariable={db.addVariable} renameVariable={db.renameVariable} setVariableInitial={db.setVariableInitial} removeVariable={db.removeVariable}
           addStage={db.addStage} renameStage={db.renameStage} removeStage={db.removeStage}

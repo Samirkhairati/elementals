@@ -8,6 +8,8 @@ import type { TilesetData } from '@/types/editor'
 import type { DatabaseData } from './useDatabaseData'
 import type { Outcome } from './graphicActions'
 import { saveMapFile } from './mapIo'
+import { loadTilesetSettings, updateTilesetSettings } from '@/lib/tilesetSettings'
+import { renameTilesetInPatterns } from '@/lib/projectDocuments'
 
 export const stemOf = (fileName: string): string => fileName.replace(/\.png$/i, '')
 export const folderOfTileset = (t: Pick<TilesetData, 'folderPath'>): string => t.folderPath ?? ''
@@ -33,11 +35,11 @@ export function tilesetActions(data: DatabaseData) {
     canMoveFolder,
 
     /** Maps are only rewritten when the file name (the id) changes. */
-    plan: (tileset: TilesetData, edit: TilesetEdit): AssetPlan => (edit.stem === stemOf(tileset.fileName) ? none : planTilesetRename(data.refs, data.maps, taken, tileset.fileName, edit.stem)),
+    plan: (tileset: TilesetData, edit: TilesetEdit): AssetPlan => (edit.stem === stemOf(tileset.fileName) ? none : planTilesetRename(data.refs, data.documents, taken, tileset.fileName, edit.stem)),
 
     /** Name, file name and folder in one go; the maps follow a file name change. */
     edit: async (tileset: TilesetData, edit: TilesetEdit): Promise<Outcome> => {
-      const plan = edit.stem === stemOf(tileset.fileName) ? none : planTilesetRename(data.refs, data.maps, taken, tileset.fileName, edit.stem)
+      const plan = edit.stem === stemOf(tileset.fileName) ? none : planTilesetRename(data.refs, data.documents, taken, tileset.fileName, edit.stem)
       const folder = orNull(folderOfTileset(tileset))
       const fileName = `${edit.stem}.png`
       const diskOp = async (): Promise<OpResult> => {
@@ -53,6 +55,11 @@ export function tilesetActions(data: DatabaseData) {
         return { ok: true }
       }
       const r = await applyAssetPlan(plan, diskOp, { saveCharacter: async () => ({ ok: true }), saveMap: saveMapFile })
+      if (r.ok && fileName !== tileset.fileName) {
+        // the saved patterns name their tiles' tileset too
+        await loadTilesetSettings()
+        updateTilesetSettings((s) => renameTilesetInPatterns(s, tileset.fileName, fileName))
+      }
       await data.reload()
       return r.ok ? { ok: true, error: '', message: `Saved ${edit.name || edit.stem}${plan.references.length ? `; ${summarizeReferences(plan.references)} updated` : ''}.` } : fail(r.error)
     },

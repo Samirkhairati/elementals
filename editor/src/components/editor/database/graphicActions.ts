@@ -23,7 +23,7 @@ export function graphicActions(data: DatabaseData) {
   const existing = new Set(ids)
   const io = { saveCharacter: (id: string, def: Parameters<typeof data.sprites.saveCharacter>[1]) => data.sprites.saveCharacter(id, def), saveMap: saveMapFile }
 
-  const plan = (changes: IdChange[]): AssetPlan => planGraphicChanges(data.refs, characters, data.maps, existing, changes)
+  const plan = (changes: IdChange[]): AssetPlan => planGraphicChanges(data.refs, characters, data.documents, existing, changes)
 
   const run = async (p: AssetPlan, diskOp: () => Promise<OpResult>, what: string): Promise<Outcome> => {
     const r = await applyAssetPlan(p, diskOp, io)

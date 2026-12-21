@@ -10,6 +10,7 @@ import { previewTab } from '@/lib/previewTab';
 import { eventPanel } from '@/lib/eventPanel';
 import { SCENE_DOC_FOLDER, sceneAsMap } from '@/lib/sceneDocument';
 import { resolveScene } from '@/lib/sceneLibrary';
+import { useSceneDocuments } from '@/lib/projectDocuments';
 import { getMapPanelId } from './types';
 import { SceneTree } from '@/components/editor/panels/SceneTree';
 import { CollisionPanel } from '@/components/editor/panels/CollisionPanel';
@@ -527,12 +528,14 @@ const selectDatabase = (c: EditorContextValue) => ({
 
 export function DatabaseWrapper(_props: IDockviewPanelProps) {
   const ctx = useEditorSelector(selectDatabase);
+  const scenes = useSceneDocuments();
+  const documents = useMemo(() => [...scenes, ...ctx.maps], [scenes, ctx.maps]);
   return (
     <div className="flex-1 overflow-y-auto p-2 text-xs min-h-0 bg-sidebar-background h-full">
       <DatabasePanel
         switches={ctx.switches}
         variables={ctx.variables}
-        maps={ctx.maps}
+        maps={documents}
         addSwitch={ctx.addSwitch}
         renameSwitch={ctx.renameSwitch}
         removeSwitch={ctx.removeSwitch}

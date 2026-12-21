@@ -5,7 +5,7 @@
 
 import type { CharacterDef } from './characters.ts';
 import { isRecord } from './util.ts';
-import type { EntityNode, SceneNode } from '../sceneTree.ts';
+import type { EntityNode, InstanceNode, SceneNode } from '../sceneTree.ts';
 import { allEntities, layerNodesInListOrder, mapTree, walk } from '../sceneTree.ts';
 import { typedNodes } from '../sceneTreeMigrate.ts';
 import { engineEntityOf, entityWithComponents, type ComponentBag } from '../sceneEntity.ts';
@@ -46,10 +46,78 @@ export interface RefMap {
   schemaVersion?: number;
 }
 
+/**
+ * A map's tree, then every tree put under one of its scene instances (`added`, instances inside those too): the tree walk does
+ * not look into an instance.
+ */
+function treesOf(map: RefMap): SceneNode[][] {
+  const out: SceneNode[][] = [];
+  const visit = (nodes: SceneNode[]) => {
+    out.push(nodes);
+    for (const e of walk(nodes)) if (e.node.type === 'instance') for (const list of Object.values(e.node.added ?? {})) visit(list);
+  };
+  if (map.nodes) visit(typedNodes(map.nodes, map.schemaVersion));
+  return out;
+}
+
+/** The properties an instance's overrides name a tileset, a picture or a character with. */
+const OVERRIDE_KEYS = { tileset: ['tilesetId'], graphic: ['graphicId'], character: ['assetId', 'asset'] } as const;
+
+/** Every id an instance's overrides name with one of `keys`. */
+function idsInOverrides(value: unknown, keys: readonly string[], out = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) for (const v of value) idsInOverrides(v, keys, out);
+  else if (isRecord(value)) {
+    for (const [k, v] of Object.entries(value)) {
+      if (typeof v === 'string') {
+        if (v && keys.includes(k)) out.add(v);
+      } else idsInOverrides(v, keys, out);
+    }
+  }
+  return out;
+}
+
+/** `value` with every record in it passed through `fn` (inner ones first); the same value when nothing changed. */
+function mapRecords<T>(value: T, fn: (record: Record<string, unknown>) => Record<string, unknown>): T {
+  if (Array.isArray(value)) {
+    const next = value.map((v) => mapRecords(v, fn));
+    return next.some((v, i) => v !== value[i]) ? (next as T) : value;
+  }
+  if (!isRecord(value)) return value;
+  let current: Record<string, unknown> = value;
+  for (const [k, v] of Object.entries(value)) {
+    const next = mapRecords(v, fn);
+    if (next !== v) current = { ...current, [k]: next };
+  }
+  return fn(current) as T;
+}
+
+/** The id `from` as `to` wherever one of `keys` names it. */
+const renameKeys = (keys: readonly string[], from: string, to: string) => (record: Record<string, unknown>): Record<string, unknown> => {
+  const hit = keys.filter((k) => record[k] === from);
+  return hit.length ? { ...record, ...Object.fromEntries(hit.map((k) => [k, to])) } : record;
+};
+
+/** `mapTree` that also goes into what a map keeps on its scene instances: the nodes added under them and their overrides (`patch`). */
+function mapAllNodes(nodes: SceneNode[], fn: (node: SceneNode) => SceneNode, patch: (record: Record<string, unknown>) => Record<string, unknown>): SceneNode[] {
+  return mapTree(nodes, (node) => {
+    if (node.type !== 'instance') return fn(node);
+    let next: InstanceNode = node;
+    const overrides = mapRecords(node.overrides, patch);
+    if (overrides !== node.overrides) next = { ...next, overrides };
+    for (const [id, list] of Object.entries(node.added ?? {})) {
+      const mapped = mapAllNodes(list, fn, patch);
+      if (mapped !== list) next = { ...next, added: { ...next.added, [id]: mapped } };
+    }
+    return next;
+  });
+}
+
 /** The layers of a map as the layer list shows them (top first), whichever schema it is. */
 function refLayers(map: RefMap): RefLayer[] {
-  if (!map.nodes) return map.layers ?? [];
-  const nodes = typedNodes(map.nodes, map.schemaVersion);
+  return map.nodes ? treesOf(map).flatMap(treeLayers) : (map.layers ?? []);
+}
+
+function treeLayers(nodes: SceneNode[]): RefLayer[] {
   const layers: RefLayer[] = layerNodesInListOrder(nodes).map((n) => ({
     name: n.name,
     type: n.type,
@@ -74,7 +142,7 @@ function refLayers(map: RefMap): RefLayer[] {
 
 /** Every entity of a map, whichever schema it is. */
 function refEntities(map: RefMap): RefEntity[] {
-  return map.nodes ? allEntities(typedNodes(map.nodes, map.schemaVersion)).map(engineEntityOf) : (map.entities ?? []);
+  return map.nodes ? treesOf(map).flatMap((nodes) => allEntities(nodes).map(engineEntityOf)) : (map.entities ?? []);
 }
 
 export interface RefPrefab {
@@ -148,6 +216,15 @@ export function buildReferenceIndex(input: ReferenceInput): ReferenceIndex {
         if (item.graphicId) all.push({ target: { table: 'graphic', id: item.graphicId }, source, where: 'image-layer', label });
         else if (item.assetId) addCharacter(item.assetId, '', source, 'image-layer', label);
       }
+    }
+    // What the map changed on its scene instances.
+    for (const { node } of treesOf(map).flatMap((nodes) => walk(nodes))) {
+      if (node.type !== 'instance' || !node.overrides) continue;
+      const source = { table: 'map' as const, mapFile: map.fileName, mapName, entityId: node.id, entityName: node.name };
+      const label = `${mapName} › ${node.name} › changed on the instance`;
+      for (const id of idsInOverrides(node.overrides, OVERRIDE_KEYS.tileset)) all.push({ target: { table: 'tileset', id }, source, where: 'tileset-layer', label });
+      for (const id of idsInOverrides(node.overrides, OVERRIDE_KEYS.graphic)) all.push({ target: { table: 'graphic', id }, source, where: 'image-layer', label });
+      for (const id of idsInOverrides(node.overrides, OVERRIDE_KEYS.character)) addCharacter(id, '', source, 'sprite', label);
     }
     for (const entity of entities) {
       const entityName = entity.name || entity.id;
@@ -223,19 +300,19 @@ export function buildReferenceIndex(input: ReferenceInput): ReferenceIndex {
 // ── rewrites (safe rename) ──────────────────────────────────────────────────────────────────────
 
 /** Deep-maps the entities of a map through `fn`; returns the same map object when nothing changed. */
-function rewriteEntities<M extends RefMap>(map: M, fn: (entity: RefEntity, self: Map<string, RefEntity>) => RefEntity): { map: M; changed: boolean } {
+function rewriteEntities<M extends RefMap>(map: M, fn: (entity: RefEntity, self: Map<string, RefEntity>) => RefEntity, patch: (record: Record<string, unknown>) => Record<string, unknown>): { map: M; changed: boolean } {
   if (map.nodes) {
     // Each entity is rewritten as its bag of components; what changed goes back into its child nodes.
     const typed = typedNodes(map.nodes, map.schemaVersion);
-    const views = new Map(allEntities(typed).map((e) => [e.id, engineEntityOf(e) as RefEntity]));
-    const nodes = mapTree(typed, (node) => {
+    const views = new Map(refEntities(map).map((e) => [e.id, e]));
+    const nodes = mapAllNodes(typed, (node) => {
       if (node.type !== 'entity') return node;
       const view = views.get(node.id)!;
       const next = fn(view, views);
       if (next === view) return node;
       const { components, ...fields } = next as RefEntity & Record<string, unknown>;
       return entityWithComponents({ ...node, ...fields, type: 'entity', children: node.children } as EntityNode, (components ?? {}) as ComponentBag);
-    });
+    }, patch);
     return nodes === typed ? { map, changed: false } : { map: { ...map, nodes }, changed: true };
   }
   if (!map.entities) return { map, changed: false };
@@ -275,10 +352,10 @@ function mapNodes(state: Record<string, unknown>, fn: (node: Record<string, unkn
 }
 
 /** Maps the items of every image layer through `fn` (same item back = unchanged); the map object is kept when nothing changed. */
-function rewriteImageItems<M extends RefMap>(map: M, fn: (item: { id: string; assetId?: string; graphicId?: string }) => { id: string; assetId?: string; graphicId?: string }): { map: M; changed: boolean } {
+function rewriteImageItems<M extends RefMap>(map: M, fn: (item: { id: string; assetId?: string; graphicId?: string }) => { id: string; assetId?: string; graphicId?: string }, patch: (record: Record<string, unknown>) => Record<string, unknown> = (r) => r): { map: M; changed: boolean } {
   if (map.nodes) {
     const typed = typedNodes(map.nodes, map.schemaVersion);
-    const nodes = mapTree(typed, (node) => (node.type === 'picture' ? (fn(node) as unknown as SceneNode) : node));
+    const nodes = mapAllNodes(typed, (node) => (node.type === 'picture' ? (fn(node) as unknown as SceneNode) : node), patch);
     return nodes === typed ? { map, changed: false } : { map: { ...map, nodes }, changed: true };
   }
   if (!map.layers) return { map, changed: false };
@@ -300,7 +377,7 @@ function rewriteImageItems<M extends RefMap>(map: M, fn: (item: { id: string; as
 
 /** Points every use of the picture `from` on a map's image layers at `to`. */
 export function rewriteMapGraphicId<M extends RefMap>(map: M, from: string, to: string): { map: M; changed: boolean } {
-  return rewriteImageItems(map, (item) => (item.graphicId === from ? { ...item, graphicId: to } : item));
+  return rewriteImageItems(map, (item) => (item.graphicId === from ? { ...item, graphicId: to } : item), renameKeys(OVERRIDE_KEYS.graphic, from, to));
 }
 
 /** Points every tile painted from the tileset `from` (its file name) at `to`. */
@@ -311,7 +388,7 @@ export function rewriteTilesetId<M extends RefMap>(map: M, from: string, to: str
   };
   if (map.nodes) {
     const typed = typedNodes(map.nodes, map.schemaVersion);
-    const nodes = mapTree(typed, (node) => (node.type === 'tile' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects' || node.type === 'collision' ? retile(node as never) : node));
+    const nodes = mapAllNodes(typed, (node) => (node.type === 'tile' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects' || node.type === 'collision' ? retile(node as never) : node), renameKeys(OVERRIDE_KEYS.tileset, from, to));
     return nodes === typed ? { map, changed: false } : { map: { ...map, nodes }, changed: true };
   }
   if (!map.layers) return { map, changed: false };
@@ -345,7 +422,7 @@ function rewriteCharacterInEntities<M extends RefMap>(map: M, from: string, to: 
         return node.type === 'changeSprite' && params.asset === from ? { ...node, params: { ...params, asset: to } } : node;
       });
     }) as typeof entity;
-  });
+  }, renameKeys(OVERRIDE_KEYS.character, from, to));
 }
 
 /** Renames an animation of `characterId` everywhere a map names it. */
@@ -365,7 +442,7 @@ export function rewriteClipName<M extends RefMap>(map: M, characterId: string, f
         return character === characterId ? { ...node, params: { ...params, animation: to } } : node;
       });
     }) as typeof entity;
-  });
+  }, (record) => (record.asset === characterId && record.animation === from ? { ...record, animation: to } : record));
 }
 
 /** Points a character's sheets at another graphic id. */

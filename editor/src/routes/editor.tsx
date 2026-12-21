@@ -244,10 +244,12 @@ export function EditorPage() {
     // Levels the Map Groups view moved: the open ones take their new group (and keep it at the next autosave).
     mapManager.adoptLevelGroups(takeLevelGroupsWrittenElsewhere())
     const elsewhere = takeMapsWrittenElsewhere()
-    const onDisk = active && elsewhere.has(mapKey(active)) ? loadedMaps?.find((m) => mapKey(m) === mapKey(active)) : undefined
-    if (onDisk) {
-      const fresh = migrateLoadedMap(onDisk)
-      mapManager.setActiveMap(fresh)
+    // (levels and scenes too: every open one takes its file's version, the active one comes back here)
+    const scene = mapManager.adoptSceneFiles(elsewhere)
+    const onDisk = !scene && active && elsewhere.has(mapKey(active)) ? loadedMaps?.find((m) => mapKey(m) === mapKey(active)) : undefined
+    const fresh = scene ?? (onDisk ? migrateLoadedMap(onDisk) : undefined)
+    if (fresh) {
+      if (!scene) mapManager.setActiveMap(fresh)
       tree.pruneToTree(true)
       historyState.resetHistory({ nodes: fresh.nodes, size: { width: fresh.width, height: fresh.height }, look: fresh.look ?? null })
     }

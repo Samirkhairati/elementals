@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react'
 import { builtInPrefabs, cleanPrefabsFile, type NodePrefab } from '../../../shared/prefabs'
 import { cleanSceneFile, isValidSceneId, legacyPrefabSceneId, mergeScenes, sceneEntryOf, type SceneEntry, type SceneFile } from '../../../shared/scenes'
-import { runIpc } from '@/lib/opResult'
+import { runIpc, type OpResult } from '@/lib/opResult'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS } from '@/lib/saveQueue'
 import { setSceneResolver } from '@/lib/sceneIndex'
 
@@ -121,7 +121,7 @@ export function updateLegacyPrefabs(change: (list: NodePrefab[]) => NodePrefab[]
 }
 
 /** Adds a scene, or replaces the one with its id, and writes it shortly after. A legacy prefab of that id leaves prefabs.json. */
-export function saveSceneFile(id: string, file: SceneFile): void {
+export function saveSceneFile(id: string, file: SceneFile, done?: (r: OpResult) => void): void {
   if (!isValidSceneId(id)) return
   const entry = sceneEntryOf(id, file)
   fileEntries = fileEntries.some((e) => e.id === id) ? fileEntries.map((e) => (e.id === id ? entry : e)) : [...fileEntries, entry]
@@ -132,8 +132,19 @@ export function saveSceneFile(id: string, file: SceneFile): void {
   queue.schedule(`scene:${id}`, async () => {
     const r = await runIpc(() => window.electronAPI?.saveScene(id, file), () => ({}))
     if (!r.ok) publish({ error: r.error })
+    done?.(r)
   })
   if (dropLegacy) writeLegacy()
+}
+
+/** `saveSceneFile`, written now: says whether the file could be written. */
+export async function writeSceneFile(id: string, file: SceneFile): Promise<OpResult> {
+  let result: OpResult = { ok: false, error: 'not saved' }
+  saveSceneFile(id, file, (r) => {
+    result = r
+  })
+  await flushSceneLibrary()
+  return result
 }
 
 /** The display name of a scene (the name of its root; the id, its path, stays). */

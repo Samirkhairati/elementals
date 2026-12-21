@@ -1,10 +1,11 @@
 import { useState, useCallback, useMemo, useRef } from 'react'
 import { usePersistedSet } from '@/lib/openState'
 import { MapData } from '@/types/editor'
-import { mapSaveQueue } from '@/lib/saveQueue'
+import { mapKey, mapSaveQueue } from '@/lib/saveQueue'
 import { useSyncedState } from '@/hooks/useSyncedState'
 import { migrateMap } from '../../../../shared/engine/migrate'
-import { isSceneDoc } from '@/lib/sceneDocument'
+import { isSceneDoc, sceneAsMap } from '@/lib/sceneDocument'
+import { resolveScene } from '@/lib/sceneLibrary'
 import { toDiskMap, toEditorMap } from '@/lib/mapCells'
 
 /**
@@ -83,6 +84,27 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
       setSceneDocs((list) => list.map(adopt))
       const active = activeMapRef.current
       if (active && adopt(active) !== active) setActiveMapOnly(adopt(active))
+    },
+    [activeMapRef, setActiveMapOnly]
+  )
+
+  /**
+   * Another view rewrote these scene files (`mapKey`s, a rename in the Database): the open documents of them take the file's
+   * version. Returns the active one's when it was one of them (the editor resets its history to it).
+   */
+  const adoptSceneFiles = useCallback(
+    (written: ReadonlySet<string>): MapData | null => {
+      const fresh = (m: MapData): MapData => {
+        const file = m.scene && written.has(mapKey(m)) ? resolveScene(m.scene.id) : undefined
+        return file ? sceneAsMap(m.scene!.id, file) : m
+      }
+      if (written.size === 0) return null
+      const active = activeMapRef.current
+      const next = active ? fresh(active) : null
+      setSceneDocs((list) => list.map((m) => (active && next && mapKey(m) === mapKey(active) ? next : fresh(m))))
+      if (!next || next === active) return null
+      setActiveMapOnly(next)
+      return next
     },
     [activeMapRef, setActiveMapOnly]
   )
@@ -265,6 +287,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
     getActiveMap,
     setActiveMap: setActiveMapAndSync,
     adoptLevelGroups,
+    adoptSceneFiles,
     expandedMapFolders,
     setExpandedMapFolders,
     loadMaps,

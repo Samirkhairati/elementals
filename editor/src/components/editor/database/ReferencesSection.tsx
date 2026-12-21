@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { Reference } from '../../../../../shared/engine/references'
+import { requestOpenScene } from '@/lib/openSceneRequest'
+import { sceneEntry } from '@/lib/sceneLibrary'
 import { DetailSection } from './parts'
 
 interface Props {
@@ -19,7 +21,7 @@ export function ReferencesSection({ title = 'Used by', refs, empty }: Props) {
       if (seen.has(r.label)) continue
       seen.add(r.label)
       if (r.source.table === 'character') out.push({ key: r.label, label: r.label, kind: 'sprite', id: r.source.id })
-      else if (r.source.table === 'map') out.push({ key: r.label, label: r.label, kind: 'map' })
+      else if (r.source.table === 'map') out.push({ key: r.label, label: r.label, kind: 'map', id: r.source.mapFile })
       else out.push({ key: r.label, label: r.label, kind: 'other' })
     }
     return out
@@ -32,7 +34,7 @@ export function ReferencesSection({ title = 'Used by', refs, empty }: Props) {
             <li key={r.key} className="flex items-center gap-2 text-ed-label">
               <span className="min-w-0 flex-1 truncate" title={r.label}>{r.label}</span>
               {r.kind === 'sprite' && <Link to="/database" search={{ table: 'characters', id: r.id } as never} className="ed-hint underline" title="Open this sprite">Open sprite</Link>}
-              {r.kind === 'map' && <Link to="/editor" className="ed-hint underline" title="Open the Map Editor">Open editor</Link>}
+              {r.kind === 'map' && <Link to="/editor" className="ed-hint underline" title="Open it in the Map Editor" onClick={() => { if (r.id && sceneEntry(r.id)) requestOpenScene(r.id) }}>Open editor</Link>}
             </li>
           ))}
         </ul>

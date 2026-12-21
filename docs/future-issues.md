@@ -5,10 +5,9 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 
 ## Housekeeping (small, do soon)
 
-- **The Database pages do not see the level scenes**: `useDatabaseData` loads maps with `getMaps` (`project/maps` only), which is
-  empty since the maps became level scenes (`project/scenes/maps`). So every tileset is "unused" ("safe to rename, move or
-  delete"), and the tileset / graphic renames and moves of `lib/assetOps.ts` (`planTilesetRename`, `planGraphicChanges`)
-  rewrite no level. Read the levels (and the other scenes, which can hold tiles and pictures) and write them back to their scene files.
+- **The flag usage list skips what a map put on its scene instances**: `databaseUsage.ts` scans the entities of the maps and scenes, not an
+  instance's `overrides` and `added` nodes (`shared/engine/references.ts` `treesOf` / `idsInOverrides` do it for tilesets, pictures and
+  sprites). A renamed animation is also only followed into an override that names its sprite too (`rewriteClipName`).
 - **Six game maps have drifted from their levels**: `npm run maps:check` reports `city`, `demo-scenes`, `demo-scripts`, `market`,
   `neo` and `test` as DRIFTED (mostly `schemaVersion` and map properties; `market` / `test` also the encounters layer, `market` /
   `neo` / `demo-scenes` their entities). Export to Game from the editor (or `node scripts/export-maps.mjs --write --only <map> --force`)
@@ -24,9 +23,6 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Deleting a Look profile leaves `look.profiles[id]` in every map** (ignored, never shown). Same cleanup across maps.
 - **A Pokémon name left in core**: the bitmap font key `PokemonFont` (`fonts/PokemonFont2.*`, Preloader and the HUDs). Cosmetic; rename
   it together with the font files.
-- **Database › Tilesets ignores level scenes**: `useDatabaseData` reads only `getMaps` (`project/maps` files), and the project's maps
-  are level scenes now, so every tileset is badged "unused", "Used by maps" is empty and a Rename / Delete says it is safe while
-  levels paint with it (the rename would not rewrite them). Read the levels (`scenes/maps`) there too, as `assetOps` does for maps.
 - **The map-file paths stay for unconverted projects** (docs/scenes-and-maps-plan.md phase 5): `MapsPanel`'s map rows and folder menus,
   `useMapManager`'s map files, the electron map store (`create-map`, unused by the editor now) and map index keys in the file format.
   The project has no map files left; once no other project needs Convert maps to scenes, these can go.
