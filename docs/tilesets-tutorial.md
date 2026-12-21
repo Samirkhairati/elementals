@@ -86,7 +86,9 @@ with more detail.
 
 **Rendering**
 * **Texture origin** (x, y in px): moves where the tile is drawn, without moving the cell it belongs to. y = -8 draws it
-  8 px higher; y = +32 draws it one cell lower.
+  8 px higher; y = +32 draws it one cell lower. The view under the numbers shows it on the map grid (white): the painted
+  cell and its anchor in amber, the tile's own cells in blue. Drag the picture there, or click it and use the arrow keys;
+  Shift moves in quarter cells (8 px). The round arrow puts it back to 0, 0.
 * **Modulate**: a colour the tile is multiplied with (a tint). White = unchanged.
 * **Z index**: 1 or more draws the tile over the other tiles of its layer (useful for a tile that reaches into the next cell).
 * **Y-sort origin**: on a Y Sort layer, moves the line the tile sorts by. Raise it (negative) for a tile whose "feet" are

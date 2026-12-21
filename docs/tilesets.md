@@ -61,6 +61,8 @@ Tabs **Setup** (atlas, merge / split big tiles, the custom data layers), **Selec
 Probability, Physics with a polygon editor, Animation, Custom data, Alternatives), **Paint** (pick a property and a value, then
 click or drag over tiles) and **Terrains** (below). Changes save by themselves (debounced) and have their own Undo / Redo
 (`database/TileSetEditor.tsx`, `saveTilesetMeta`).
+The texture origin is set on a small piece of the map (`database/TextureOriginField.tsx`, maths `lib/originView.ts`): the painted cell and
+its anchor (the cell's bottom-left corner, where the picture's goes at 0, 0), the map grid and the tile's own cells; drag or arrow keys.
 
 ## The TileMap panel (Map Editor)
 

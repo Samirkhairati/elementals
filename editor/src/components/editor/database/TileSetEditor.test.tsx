@@ -83,6 +83,31 @@ describe('TileSetEditor › Setup', () => {
 })
 
 describe('TileSetEditor › Select', () => {
+  it('shows the texture origin on the map grid: the painted cell, its anchor and a big tile\'s own cells; dragging moves it', () => {
+    const { onSave } = setup('select', { '1,0': { size: { w: 1, h: 2 } } })
+    drag([40, 8])
+    const view = screen.getByTestId('origin-view')
+    expect(within(view).getByTestId('origin-anchor')).toBeTruthy()
+    expect(within(view).getByTestId('origin-tile-cells').children).toHaveLength(1) // one line between its two cells
+    expect(within(view).queryByTestId('origin-offset')).toBeNull()
+    const scale = parseFloat(view.style.width) / 96 // three cells wide
+    fireEvent.mouseDown(view, { clientX: 0, clientY: 0, button: 0 })
+    fireEvent.mouseMove(window, { clientX: 0, clientY: 30 * scale, shiftKey: true })
+    expect((screen.getByLabelText('Texture origin y') as HTMLInputElement).value).toBe('32')
+    expect(within(view).getByTestId('origin-offset')).toBeTruthy()
+    fireEvent.mouseUp(window, { button: 0 })
+    expect(saved(onSave).tiles?.['1,0']).toEqual({ size: { w: 1, h: 2 }, origin: { x: 0, y: 32 } })
+    // the arrow keys nudge it, the button puts it back; one drag was one undo step
+    fireEvent.keyDown(view, { key: 'ArrowUp' })
+    expect(saved(onSave).tiles?.['1,0'].origin).toEqual({ x: 0, y: 31 })
+    fireEvent.click(screen.getByRole('button', { name: 'Reset texture origin' }))
+    expect(saved(onSave).tiles?.['1,0']).toEqual({ size: { w: 1, h: 2 } })
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect((screen.getByLabelText('Texture origin y') as HTMLInputElement).value).toBe('0')
+  })
+
   it('edits the picked tile: rendering, probability, collision, animation, custom data and alternatives', () => {
     resetTilesetSettingsForTests({ customData: [{ name: 'slow', type: 'bool' }], patterns: [] })
     const { onSave } = setup('select')

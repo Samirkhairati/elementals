@@ -46,6 +46,7 @@ import { Card, EdButton, Field, FieldRow, IconButton, InfoTip, NumberField, Segm
 import { Checkbox, ColorField, Select } from '../ui/fields'
 import { ZoomPane } from '../ui/ZoomPane'
 import { TileCanvas } from '../panels/AlternativesStrip'
+import { TextureOriginField } from './TextureOriginField'
 
 const SAVE_DELAY = 350
 const HISTORY = 100
@@ -468,7 +469,6 @@ function CustomDataLayers() {
 
 function TileInspector({ tileset, at, data, layers, onPatch }: { tileset: Pick<TilesetData, 'dataUrl' | 'tiles' | 'fileName'>; at: Point; data: TileData | undefined; layers: CustomDataLayer[]; onPatch: (patch: Partial<TileData>) => void }) {
   const size = sizeOf(data)
-  const origin = data?.origin ?? { x: 0, y: 0 }
   const anim = data?.animation
   const time = useAnimationClock(!!anim)
   const setAnim = (patch: Partial<TileAnimation> | null) => onPatch({ animation: patch === null ? undefined : { ...(anim ?? { frames: 2, columns: 0, fps: 6, mode: 'loop' }), ...patch } })
@@ -496,12 +496,7 @@ function TileInspector({ tileset, at, data, layers, onPatch }: { tileset: Pick<T
       </div>
 
       <Card title="Rendering" collapsible defaultOpen openKey="tileset.rendering">
-        <Field label="Texture origin" info="Moves where it draws, in map pixels (+ = right / down). A tall cliff edge whose wall hangs below its cell: y = 32.">
-          <FieldRow>
-            <NumberField aria-label="Texture origin x" size="xs" value={origin.x} onCommit={(x) => onPatch({ origin: { x, y: origin.y } })} />
-            <NumberField aria-label="Texture origin y" size="xs" value={origin.y} onCommit={(y) => onPatch({ origin: { x: origin.x, y } })} />
-          </FieldRow>
-        </Field>
+        <TextureOriginField tileset={tileset} tile={tile} data={data} timeMs={time} onChange={(o) => onPatch({ origin: o.x || o.y ? o : undefined })} />
         <Field label="Modulate" info="Tints the tile (white = as drawn).">
           <ColorField aria-label="Tile modulate" allowEmpty value={data?.modulate ?? ''} onChange={(c) => onPatch({ modulate: c || undefined })} />
         </Field>

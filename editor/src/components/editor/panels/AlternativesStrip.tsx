@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { CopiedTile, TilesetData } from '@/types/editor'
 import { CELL, sizeOf, tileKey } from '../../../../../shared/tileset'
-import { drawTile } from '@/lib/tileDraw'
+import { drawTile, tileDrawing } from '@/lib/tileDraw'
 import { prepareCanvas } from '@/lib/canvas2d'
 import { cn } from '@/lib/utils'
 import { usePicture } from '@/lib/tilesetPictures'
@@ -22,7 +22,9 @@ export function TileCanvas({ tileset, tile, size = 32, timeMs = 0, version, clas
     ctx.imageSmoothingEnabled = false
     const fit = size / (CELL * Math.max(footprint.w, footprint.h))
     ctx.scale(fit, fit)
-    // drawn at cell (0, h - 1) so a big tile's footprint starts at the canvas's top-left
+    // drawn at cell (0, h - 1) so a big tile's footprint starts at the canvas's top-left, without its texture origin
+    const origin = tileDrawing(tile, 0, 0).data?.origin
+    if (origin) ctx.translate(-origin.x, -origin.y)
     drawTile(ctx, img, tile, 0, footprint.h - 1, timeMs)
   }, [img, tile, size, footprint.w, footprint.h, timeMs, version])
   return <canvas ref={ref} className={cn('block', className)} style={{ width: size, height: size, imageRendering: 'pixelated' }} />
