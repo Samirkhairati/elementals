@@ -164,3 +164,6 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Editor commit cost**: an edit on the neo map takes ~16 ms in a dev build, mostly the top toolbar (~32 buttons re-render on every
   commit) and Konva redrawing the content layer. `KonvaTilemapLayer.tsx` exports `drawImageItem` beside its component, which breaks
   Fast Refresh for it. Keep fast-changing values in stores (`lib/valueStore.ts`, `viewStore`).
+- **What a pick still costs**: the click shows at once (`hooks/usePick.ts`), but the work after it is one long task: selecting a node
+  ~40-60 ms, opening a map ~200 ms in a dev build. `EditorPage` renders whole for every selection and publishes to the panels in a
+  layout effect; the closed dialogs of the page and the toolbar render with it.
