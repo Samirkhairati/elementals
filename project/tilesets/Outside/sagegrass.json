@@ -1,0 +1,661 @@
+{
+  "name": "sagegrass",
+  "atlas": {
+    "tileSize": {
+      "w": 32,
+      "h": 32
+    },
+    "margin": {
+      "x": 0,
+      "y": 0
+    },
+    "separation": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tiles": {},
+  "autotiles": [
+    {
+      "id": "sagegrass",
+      "name": "Sage Grass",
+      "mode": "blob",
+      "terrains": [
+        {
+          "id": "sage",
+          "name": "Sage Grass",
+          "color": "#a9bf86"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "bits": {
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "bits": {
+            "e": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "bits": {
+            "w": "sage",
+            "e": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "bits": {
+            "w": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "w": "sage",
+            "e": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "bits": {
+            "w": "sage",
+            "e": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "bits": {
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "bits": {
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "bits": {
+            "e": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "bits": {
+            "n": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "bits": {
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "bits": {
+            "w": "sage",
+            "sw": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "e": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "w": "sage",
+            "e": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "w": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "e": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "w": "sage",
+            "sw": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "ne": "sage",
+            "e": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "bits": {
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "bits": {
+            "n": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "bits": {
+            "n": "sage",
+            "e": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "bits": {
+            "n": "sage",
+            "w": "sage",
+            "e": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "bits": {
+            "n": "sage",
+            "w": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "bits": {
+            "n": "sage",
+            "ne": "sage",
+            "e": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "w": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "bits": {
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage",
+          "weight": 14
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "w": "sage",
+            "e": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "w": "sage",
+            "sw": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "bits": {},
+          "center": "sage"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "bits": {
+            "e": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "bits": {
+            "w": "sage",
+            "e": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "bits": {
+            "w": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "bits": {
+            "n": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "bits": {
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "w": "sage",
+            "e": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "bits": {
+            "n": "sage",
+            "w": "sage",
+            "e": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "bits": {
+            "n": "sage",
+            "ne": "sage",
+            "e": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "s": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "w": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage",
+          "weight": 6
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage",
+          "weight": 2
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage",
+          "weight": 1.5
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage",
+          "weight": 0.6
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage",
+          "weight": 0.6
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "bits": {
+            "nw": "sage",
+            "n": "sage",
+            "ne": "sage",
+            "w": "sage",
+            "e": "sage",
+            "sw": "sage",
+            "s": "sage",
+            "se": "sage"
+          },
+          "center": "sage"
+        }
+      ]
+    }
+  ]
+}

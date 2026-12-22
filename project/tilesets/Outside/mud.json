@@ -1,0 +1,597 @@
+{
+  "name": "mud",
+  "atlas": {
+    "tileSize": {
+      "w": 32,
+      "h": 32
+    },
+    "margin": {
+      "x": 0,
+      "y": 0
+    },
+    "separation": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tiles": {},
+  "autotiles": [
+    {
+      "id": "mud",
+      "name": "Mud",
+      "mode": "blob",
+      "terrains": [
+        {
+          "id": "mud",
+          "name": "Mud",
+          "color": "#d59d73"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "bits": {
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "bits": {
+            "e": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "bits": {
+            "w": "mud",
+            "e": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "bits": {
+            "w": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "w": "mud",
+            "e": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "bits": {
+            "w": "mud",
+            "e": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "bits": {
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "bits": {
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "bits": {
+            "e": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "bits": {
+            "n": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "bits": {
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "bits": {
+            "w": "mud",
+            "sw": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "e": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "w": "mud",
+            "e": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "w": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "e": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "w": "mud",
+            "sw": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "ne": "mud",
+            "e": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "bits": {
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "bits": {
+            "n": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "bits": {
+            "n": "mud",
+            "e": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "bits": {
+            "n": "mud",
+            "w": "mud",
+            "e": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "bits": {
+            "n": "mud",
+            "w": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "bits": {
+            "n": "mud",
+            "ne": "mud",
+            "e": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "w": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "bits": {
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud",
+          "weight": 8
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "w": "mud",
+            "e": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "w": "mud",
+            "sw": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "bits": {},
+          "center": "mud"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "bits": {
+            "e": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "bits": {
+            "w": "mud",
+            "e": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "bits": {
+            "w": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "bits": {
+            "n": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "bits": {
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "w": "mud",
+            "e": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "bits": {
+            "n": "mud",
+            "w": "mud",
+            "e": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "bits": {
+            "n": "mud",
+            "ne": "mud",
+            "e": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "s": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "w": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud",
+          "weight": 1.5
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "bits": {
+            "nw": "mud",
+            "n": "mud",
+            "ne": "mud",
+            "w": "mud",
+            "e": "mud",
+            "sw": "mud",
+            "s": "mud",
+            "se": "mud"
+          },
+          "center": "mud"
+        }
+      ]
+    }
+  ]
+}
