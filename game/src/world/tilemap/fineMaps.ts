@@ -11,7 +11,7 @@ import { cellSizeOf, type CellSize } from "@shared/cellKeys.ts";
 const MAP_CELL = 32;
 
 /** The size of a raw or parsed tile layer's cells in pixels (32 without the property). */
-export const layerCellSize = (layer: { properties?: unknown }): CellSize => cellSizeOf({ cellSize: tiledProps(layer).cellSize });
+export const layerCellSize = (layer: { properties?: unknown }): CellSize => cellSizeOf(tiledProps(layer));
 
 /** The tilesets drawn with cells of `cell` px. */
 export const tilesetsOfCell = (tilesets: readonly TilesetData[], cell: number): TilesetData[] => tilesets.filter((t) => (t.tilewidth ?? MAP_CELL) === cell);

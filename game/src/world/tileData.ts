@@ -63,7 +63,7 @@ export function readTileData(raw: unknown): TileDataGrid {
         /* none */
       }
     }
-    layers.push({ width, per: cellsPerTile({ cellSize: tiledProps(layer).cellSize }), data: Array.isArray(layer.data) ? layer.data : [], hidden });
+    layers.push({ width, per: cellsPerTile(tiledProps(layer)), data: Array.isArray(layer.data) ? layer.data : [], hidden });
   }
   return {
     valueAt: (col, row, name) => {

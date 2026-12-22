@@ -82,7 +82,10 @@ import {
   type SceneNodeType,
   type WalkEntry,
 } from '../../../../../shared/sceneTree'
-import { cellSizeOf } from '../../../../../shared/cellKeys'
+import { CELL_SIZES, cellSizeOf } from '../../../../../shared/cellKeys'
+import { CELL_SIZE_TITLES, cellSizeLabel } from '@/lib/cellSizeLayers'
+import type { NewNodeOptions } from '@/lib/sceneOps'
+import { CellSizeBadge } from '../ui/cellSize'
 import { nodeInfoOf } from '../../../../../shared/nodeTypes'
 import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
 import { pluginNodeTypes } from '../../../../../shared/plugins/pluginNodes'
@@ -374,7 +377,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
       <ContextMenuTrigger asChild>
         <div
           ref={rowRef}
-          className="ed-row group gap-1.5"
+          className="ed-row ed-row-fit group gap-1.5"
           style={rowStyle(depth)}
           data-testid={`scene-row-${node.id}`}
           data-node-type={node.type}
@@ -462,13 +465,9 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
                 {node.points.length} pts
               </span>
             )}
-            {node.type === 'tile' && cellSizeOf(node) !== 32 && (
-              <span className="ed-badge" title={`Painted on cells of ${cellSizeOf(node)} px (Properties › TileMap › Cell size)`} data-testid="cell-size-badge">
-                {cellSizeOf(node)} px
-              </span>
-            )}
+            {node.type === 'tile' && <CellSizeBadge size={cellSizeOf(node)} />}
             {(isLayerNode(node) && node.type !== 'collision') || (isBranch(node) && node.z !== undefined) ? (
-              <span className="ed-badge" data-tone="z" title={zTitle(node, info.zAbove ?? 0)} data-testid="layer-z">
+              <span className={`ed-badge${(node as { z?: number }).z ? '' : ' ed-narrow-hide'}`} data-tone="z" title={zTitle(node, info.zAbove ?? 0)} data-testid="layer-z">
                 z {(node as { z?: number }).z ?? 0}
               </span>
             ) : null}
@@ -492,7 +491,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
               <IconButton
                 title="Lock"
                 aria-label={`Lock ${label}`}
-                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                className="ed-narrow-hover opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                 onClick={(e) => {
                   e.stopPropagation()
                   handlers.onToggleLock(node.id)
@@ -562,7 +561,7 @@ const NOT_OFFERED: readonly SceneNodeType[] = ['objects', 'entity', 'terrain']
  * parent already has one of it (one Look, one sprite per Node, one terrain per map...). A pick
  * makes it; where a Node may go, the project's prefabs are offered next to it.
  */
-function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { parentPath: readonly SceneNode[]; nodes: readonly SceneNode[]; onPick: (type: SceneNodeType, kind?: string) => void; onPrefab: (prefab: NodePrefab) => void; onManage: () => void }) {
+function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { parentPath: readonly SceneNode[]; nodes: readonly SceneNode[]; onPick: (type: SceneNodeType, options?: NewNodeOptions) => void; onPrefab: (prefab: NodePrefab) => void; onManage: () => void }) {
   const bindings = useBindings()
   const prefabs = useSceneLibrary().prefabs
   // The map layers of the plugins switched on (Encounters of Creatures...), offered in place of the generic plugin layer.
@@ -588,7 +587,7 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
                 return pluginLayers.map((layer) => {
                   const free = canHold(parentPath, type, nodes, undefined, layer.kind)
                   return (
-                    <ContextMenuItem key={layer.kind} disabled={!free} title={free ? `${layer.description} (${layer.plugin} plugin)${layer.help ? `. ${layer.help}` : ''}` : 'A map has one of these'} onClick={() => onPick(type, layer.kind)} data-testid={`add-node-${layer.kind}`}>
+                    <ContextMenuItem key={layer.kind} disabled={!free} title={free ? `${layer.description} (${layer.plugin} plugin)${layer.help ? `. ${layer.help}` : ''}` : 'A map has one of these'} onClick={() => onPick(type, { kind: layer.kind })} data-testid={`add-node-${layer.kind}`}>
                       <NodeTypeIcon type={type} kind={layer.kind} />
                       {layer.label}
                     </ContextMenuItem>
@@ -597,7 +596,7 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
               }
               if (type === 'pluginNode') {
                 return pluginNodes.map((def) => (
-                  <ContextMenuItem key={def.kind} title={`${def.description} (${def.plugin} plugin)${def.help ? `. ${def.help}` : ''}`} onClick={() => onPick(type, def.kind)} data-testid={`add-node-${def.kind}`}>
+                  <ContextMenuItem key={def.kind} title={`${def.description} (${def.plugin} plugin)${def.help ? `. ${def.help}` : ''}`} onClick={() => onPick(type, { kind: def.kind })} data-testid={`add-node-${def.kind}`}>
                     <NodeTypeIcon type={type} kind={def.kind} />
                     {def.label}
                   </ContextMenuItem>
@@ -605,6 +604,25 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
               }
               const info = NODE_TYPES[type]
               const free = canHold(parentPath, type, nodes)
+              // A TileMap is made with the size of its cells; the shortcut makes a 32 px one.
+              if (type === 'tile') {
+                return (
+                  <ContextMenuSub key={type}>
+                    <ContextMenuSubTrigger disabled={!free} title={`${info.description}. ${info.help}`} data-testid="add-node-tile">
+                      <NodeTypeIcon type={type} />
+                      {info.label}
+                    </ContextMenuSubTrigger>
+                    <ContextMenuSubContent>
+                      {CELL_SIZES.map((size, i) => (
+                        <ContextMenuItem key={size} title={CELL_SIZE_TITLES[size]} onClick={() => onPick(type, { cellSize: size })} data-testid={`add-node-tile-${size}`}>
+                          {cellSizeLabel(size)} cells
+                          {i === 0 && keyOf.tile && <ContextMenuShortcut>{keyOf.tile}</ContextMenuShortcut>}
+                        </ContextMenuItem>
+                      ))}
+                    </ContextMenuSubContent>
+                  </ContextMenuSub>
+                )
+              }
               return (
                 <ContextMenuItem key={type} disabled={!free} title={free ? `${info.description}. ${info.help}` : 'It already has one of these'} onClick={() => onPick(type)} data-testid={`add-node-${type}`}>
                   <NodeTypeIcon type={type} />
@@ -649,14 +667,14 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
 /** Makes a node of `type` inside the node `parentId` (null = the map root): sprites are picked from the library first, prefabs placed on the map. */
 function useAddNode() {
   const ctx = useEditorSelector(selectMenu)
-  const add = (type: SceneNodeType, parentId: string | null, kind?: string) => {
+  const add = (type: SceneNodeType, parentId: string | null, options?: NewNodeOptions) => {
     if (type === 'picture') {
       // The picture picker places the sprite into the selected Node.
       if (parentId) ctx.selectNode(parentId)
       openPicturePicker()
       return
     }
-    ctx.createNode(type as NewNodeType, parentId, kind)
+    ctx.createNode(type as NewNodeType, parentId, options)
   }
   const prefab = (p: NodePrefab, parentId: string | null) => ctx.startPlacement({ name: p.name, prefab: p, parentId })
   const manage = (parentId: string | null) => setTimeout(() => openPrefabDialog({ mode: 'manage', parentId }), 0)
@@ -763,7 +781,7 @@ function RowMenu({ id, onRename }: { id: string; onRename: (id: string) => void 
             Add Child Node
           </ContextMenuSubTrigger>
           <ContextMenuSubContent>
-            <AddNodeItems parentPath={path} nodes={nodes} onPick={(type, kind) => addNode.add(type, id, kind)} onPrefab={(p) => addNode.prefab(p, id)} onManage={() => addNode.manage(id)} />
+            <AddNodeItems parentPath={path} nodes={nodes} onPick={(type, options) => addNode.add(type, id, options)} onPrefab={(p) => addNode.prefab(p, id)} onManage={() => addNode.manage(id)} />
           </ContextMenuSubContent>
         </ContextMenuSub>
       )}
@@ -884,7 +902,7 @@ function RootMenu() {
           Add Child Node
         </ContextMenuSubTrigger>
         <ContextMenuSubContent>
-          <AddNodeItems parentPath={[]} nodes={nodes} onPick={(type, kind) => addNode.add(type, null, kind)} onPrefab={(p) => addNode.prefab(p, null)} onManage={() => addNode.manage(null)} />
+          <AddNodeItems parentPath={[]} nodes={nodes} onPick={(type, options) => addNode.add(type, null, options)} onPrefab={(p) => addNode.prefab(p, null)} onManage={() => addNode.manage(null)} />
         </ContextMenuSubContent>
       </ContextMenuSub>
       <ContextMenuSeparator />

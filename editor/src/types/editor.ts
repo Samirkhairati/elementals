@@ -5,6 +5,7 @@ import type { EntityNode, LayerNode, PictureNode, SceneNode } from '../../../sha
 import type { VarDecl } from '../../../shared/engine/variables'
 import type { AutotileSet } from '../../../shared/autotile'
 import type { TileAtlas, TileData } from '../../../shared/tileset'
+import type { CellSize } from '../../../shared/cellKeys'
 export type { CollisionShape, ShapePoint } from '../../../shared/collisionShapes'
 export type { CollisionTileGroup } from '../../../shared/collisionLayers'
 export type { EntityNode, GroupNode, LayerNode, PictureNode, SceneNode, SceneNodeType } from '../../../shared/sceneTree'
@@ -143,6 +144,8 @@ export interface TilesetData {
   /** How its picture is cut (absent = 32 px tiles, no margins) and its tiles' data (docs/tilesets.md), cleaned. */
   atlas?: TileAtlas
   tiles?: Record<string, TileData>
+  /** The TileMap cell sizes it is offered for while painting (absent = every size), cleaned. */
+  cellSizes?: CellSize[]
 }
 
 /**

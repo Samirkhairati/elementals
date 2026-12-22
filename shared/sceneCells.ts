@@ -9,16 +9,12 @@ import type { NodeCells, SceneNode } from './sceneTree.ts'
 import { childrenOf, isContainer } from './sceneTree.ts'
 import { anchorCell, cellPos, cellSizeOf, cellsPerTile, isOffsetCellKey, offsetCellKey } from './cellKeys.ts'
 
-export { anchorCell, anchorTile, cellAnchorOf, cellAt, cellKey, cellOrigin, cellPos, cellSizeOf, cellsPerTile, isOffsetCellKey, offsetCellKey } from './cellKeys.ts'
-
 const TILE = 32
 
 /** The layers a scene may hold painted cells in: a TileMap and the map's StaticBody. */
 export type SceneCellLayer = Extract<SceneNode, { type: 'tile' | 'collision' }>
 
 export const isSceneCellLayer = (node: SceneNode): node is SceneCellLayer => node.type === 'tile' || node.type === 'collision'
-
-
 
 /** What the cell functions need of a layer. */
 export type CellsLayer = { data?: NodeCells; cellAnchor?: { x: number; y: number }; cellSize?: number }

@@ -2,7 +2,8 @@
 // Tiles in scenes (shared/sceneCells.ts, docs/scripting-v2-plan.md S3): a scene's TileMap and StaticBody cells are offsets from
 // their cellAnchor's tile; an instance carries them to its own tile and the export paints them into the map.
 import { describe, expect, it } from 'vitest'
-import { anchorTile, bakeCells, bakeLayerCells, cellsAsOffsets, isOffsetCellKey, layerCells, usedCells } from '../../../shared/sceneCells'
+import { anchorTile, isOffsetCellKey } from '../../../shared/cellKeys'
+import { bakeCells, bakeLayerCells, cellsAsOffsets, layerCells, usedCells } from '../../../shared/sceneCells'
 import { convertEditorMapToTiled } from '../../../shared/mapExport'
 import { expandInstance, type SceneResolver } from '../../../shared/sceneInstance'
 import { sceneFromNode, type SceneFile } from '../../../shared/scenes'

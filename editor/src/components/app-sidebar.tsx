@@ -38,7 +38,8 @@ function ViewItem({ title, url, icon: Icon, active }: { title: string; url: stri
         isActive={active}
         tooltip={title}
         className={cn(
-          'border px-3 py-4 font-medium',
+          // Collapsed: 7 px + the border leave exactly the icon's 16 px, so it stays centred.
+          'border px-3 py-4 font-medium group-data-[collapsible=icon]:!p-[7px]',
           active ? 'border-primary/50 !bg-primary/30 !text-foreground' : 'border-transparent text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
         )}
       >

@@ -21,6 +21,7 @@ import {
   atlasRect,
   atlasScale,
   cleanAtlas,
+  cleanCellSizes,
   dataLayersOf,
   isDefaultAtlas,
   mergeTiles,
@@ -40,11 +41,14 @@ import {
   type TileData,
   type TileDataValue,
   type TilePolygon,
+  type TilesetMetaPatch,
 } from '../../../../../shared/tileset'
+import type { CellSize } from '../../../../../shared/cellKeys'
 import { patchTilesetLook } from '@/lib/tileDraw'
 import { updateTilesetSettings, useTilesetSettings } from '@/lib/tilesetSettings'
 import { Card, EdButton, Field, FieldRow, IconButton, InfoTip, NumberField, Segmented, SectionTitle, TextField, useAnimationClock } from '../ui/controls'
 import { Checkbox, ColorField, Select } from '../ui/fields'
+import { CellSizeChecks } from '../ui/cellSize'
 import { ZoomPane } from '../ui/ZoomPane'
 import { TileCanvas } from '../panels/AlternativesStrip'
 import { TextureOriginField } from './TextureOriginField'
@@ -59,11 +63,6 @@ interface Rect { x0: number; y0: number; x1: number; y1: number }
 const fitsAtlas = (at: Point, size: { w: number; h: number }, cols: number, rows: number) => at.x + size.w <= cols && at.y + size.h <= rows
 const norm = (r: Rect) => ({ x: Math.min(r.x0, r.x1), y: Math.min(r.y0, r.y1), w: Math.abs(r.x1 - r.x0) + 1, h: Math.abs(r.y1 - r.y0) + 1 })
 
-export interface TilesetMetaPatch {
-  atlas?: TileAtlas | null
-  tiles?: Record<string, TileData> | null
-}
-
 interface Props {
   tileset: TilesetData
   width: number
@@ -75,12 +74,15 @@ interface Props {
 interface State {
   atlas: TileAtlas
   tiles: Record<string, TileData>
+  /** undefined = every size */
+  cellSizes: CellSize[] | undefined
 }
 
 const SETUP_GUIDE = (
   <div className="flex flex-col gap-1.5">
     <b>Setting up the atlas</b>
-    <span>Like Godot's atlas source: say how big one tile is in the picture and how far apart they are. The map's grid is always 32 px, so 16 px tiles are drawn twice as big.</span>
+    <span>Like Godot's atlas source: say how big one tile is in the picture and how far apart they are. A tile fills the cell it is painted on: 16 px tiles are drawn twice as big on 32 px cells and at their own size on 16 px ones.</span>
+    <span><b>Cell sizes</b> says which TileMaps the tileset is listed for while painting.</span>
     <span>Drag over cells on the picture and press <b>Merge into one tile</b> to make a big tile (a 2×2 tree, a 3×3 house): it is painted from one cell and drawn up and to the right from there. <b>Split</b> undoes it.</span>
     <span>Custom data layers are shared by every tileset: give a tile a value in Select or Paint and the game reads it wherever the tile is painted (<code>ground</code> is the kind of ground: On Terrain, wild encounters).</span>
   </div>
@@ -99,7 +101,7 @@ const PAINT_GUIDE = (
 )
 
 export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
-  const [state, setState] = useState<State>(() => ({ atlas: tileset.atlas ?? DEFAULT_ATLAS, tiles: tileset.tiles ?? {} }))
+  const [state, setState] = useState<State>(() => ({ atlas: tileset.atlas ?? DEFAULT_ATLAS, tiles: tileset.tiles ?? {}, cellSizes: tileset.cellSizes }))
   const stateRef = useRef(state)
   stateRef.current = state
   const history = useRef<{ past: State[]; future: State[] }>({ past: [], future: [] })
@@ -112,7 +114,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
   const [value, setValue] = useState<TileDataValue>('full')
   const settings = useTilesetSettings()
   const layers = useMemo(() => dataLayersOf(settings), [settings])
-  const { atlas, tiles } = state
+  const { atlas, tiles, cellSizes } = state
 
   // ── history and saving ──
   const begin = useCallback(() => {
@@ -145,6 +147,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
   const patchOf = (s: State, prev: State): TilesetMetaPatch => ({
     ...(s.atlas !== prev.atlas ? { atlas: isDefaultAtlas(s.atlas) ? null : s.atlas } : {}),
     ...(s.tiles !== prev.tiles ? { tiles: Object.keys(s.tiles).length ? s.tiles : null } : {}),
+    ...(s.cellSizes !== prev.cellSizes ? { cellSizes: s.cellSizes ?? null } : {}),
   })
   useEffect(() => {
     // the map editor's drawings and the previews follow at once
@@ -267,7 +270,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
         {mode === 'setup' && (
           <>
             <SectionTitle info="Godot's atlas source: the size of one tile in the picture, the empty border and the gap between tiles.">Atlas</SectionTitle>
-            <Field label="Tile size" info="One tile in the picture's pixels. The map's grid is 32 px: 16 px tiles are drawn twice as big.">
+            <Field label="Tile size" info="One tile in the picture's pixels. 16 px tiles are drawn twice as big on 32 px cells, at their own size on 16 px ones.">
               <FieldRow>
                 <NumberField aria-label="Tile width" size="xs" min={1} max={1024} integer value={atlas.tileSize.w} onCommit={(w) => setAtlas((a) => ({ ...a, tileSize: { ...a.tileSize, w } }))} />
                 ×
@@ -285,6 +288,10 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
                 <NumberField aria-label="Separation x" size="xs" min={0} max={256} integer value={atlas.separation.x} onCommit={(x) => setAtlas((a) => ({ ...a, separation: { ...a.separation, x } }))} />
                 <NumberField aria-label="Separation y" size="xs" min={0} max={256} integer value={atlas.separation.y} onCommit={(y) => setAtlas((a) => ({ ...a, separation: { ...a.separation, y } }))} />
               </FieldRow>
+            </Field>
+
+            <Field label="Cell sizes" info="The TileMaps this tileset is listed for in the map editor's Tiles and Terrains tabs, by the size of their cells. What is painted already stays as it is.">
+              <CellSizeChecks value={cellSizes} onChange={(sizes) => change((s) => ({ ...s, cellSizes: cleanCellSizes(sizes) }))} />
             </Field>
 
             <SectionTitle info="Drag over cells on the picture first. A big tile is one tile: painted from one cell, drawn up and to the right from there (trees, houses, tall cliff pieces).">Big tiles</SectionTitle>

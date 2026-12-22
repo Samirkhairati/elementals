@@ -251,7 +251,11 @@ A TileMap can have smaller cells than the map's 32 px tiles, so a path can be ha
 3. Paint. The path joins like any terrain, on the small cells.
 4. Pick **32** to go back to the ground, **16** to go on with the path.
 
-Any tileset can be painted at any cell size: a tile always fills its cell. Characters still walk on 32 px tiles. See the
+You can also make one yourself: right-click a Node › Add Child Node › **TileMapLayer** › 32, 16 or 8 px cells. The badge on
+a TileMap's row is its size.
+
+Any tileset can be painted at any cell size: a tile always fills its cell. To keep a tileset to some sizes, open Database ›
+Tilesets › the tileset › Setup and untick the others under **Cell sizes**: it is then listed only for TileMaps of those sizes. Characters still walk on 32 px tiles. See the
 **Half-Grid Trails** demo.
 
 ## Lesson 12: Seeing it in the game

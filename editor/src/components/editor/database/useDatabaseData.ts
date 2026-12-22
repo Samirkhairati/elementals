@@ -7,7 +7,7 @@ import { useTilesetOps, type TilesetOps } from './useTilesetOps'
 import { readTilesets } from '@/lib/autotiles'
 import { useSceneDocuments } from '@/lib/projectDocuments'
 import type { AutotileSet } from '../../../../../shared/autotile'
-import type { TileAtlas, TileData } from '../../../../../shared/tileset'
+import type { TilesetMetaPatch } from '../../../../../shared/tileset'
 
 export interface DatabaseData {
   sprites: UseSpriteAssets
@@ -29,8 +29,8 @@ export interface DatabaseData {
    * so it does not re-read the whole library each time); the file follows.
    */
   saveAutotiles: (tileset: TilesetData, sets: AutotileSet[]) => Promise<{ ok: boolean; error?: string }>
-  /** Stores a tileset's atlas and its tiles' data (docs/tilesets.md), the same way: the list at once, the file after. */
-  saveTilesetMeta: (tileset: TilesetData, patch: { atlas?: TileAtlas | null; tiles?: Record<string, TileData> | null }) => Promise<{ ok: boolean; error?: string }>
+  /** Stores a tileset's atlas, its tiles' data and its cell sizes (docs/tilesets.md), the same way: the list at once, the file after. */
+  saveTilesetMeta: (tileset: TilesetData, patch: TilesetMetaPatch) => Promise<{ ok: boolean; error?: string }>
 }
 
 /** Everything the Database tables read: characters + graphics, tilesets, maps and scenes. */
@@ -70,20 +70,12 @@ export function useDatabaseData(): DatabaseData {
       return { ok: false, error: e instanceof Error ? e.message : String(e) }
     }
   }, [])
-  /** Stores a tileset's atlas and tiles' data (Database › Tilesets › Setup / Select / Paint; null takes one out). */
-  const saveTilesetMeta = useCallback(async (tileset: TilesetData, patch: { atlas?: TileAtlas | null; tiles?: Record<string, TileData> | null }) => {
+  /** Stores a tileset's atlas, tiles' data and cell sizes (Database › Tilesets › Setup / Select / Paint; null takes one out). */
+  const saveTilesetMeta = useCallback(async (tileset: TilesetData, patch: TilesetMetaPatch) => {
     setTilesets((list) => list.map((t) => {
       if (t.fileName !== tileset.fileName) return t
-      const next = { ...t }
-      if ('atlas' in patch) {
-        if (patch.atlas) next.atlas = patch.atlas
-        else delete next.atlas
-      }
-      if ('tiles' in patch) {
-        if (patch.tiles) next.tiles = patch.tiles
-        else delete next.tiles
-      }
-      return next
+      const { atlas = t.atlas, tiles = t.tiles, cellSizes = t.cellSizes } = patch
+      return { ...t, atlas: atlas ?? undefined, tiles: tiles ?? undefined, cellSizes: cellSizes ?? undefined }
     }))
     try {
       const r = await window.electronAPI?.saveTilesetMeta?.(tileset.folderPath, tileset.fileName, patch)

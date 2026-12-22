@@ -10,6 +10,7 @@
 // A tile bigger than one cell (`size`) is drawn with the bottom-left of its footprint on the painted cell's bottom-left
 // (Tiled's convention), shifted by its texture origin (map pixels, + = right / down). Pure; type-strippable (no enums).
 
+import { CELL_SIZES, isCellSize, type CellSize } from './cellKeys.ts'
 import { isRecord } from './engine/util.ts'
 
 /** The game's grid: every cell of a map is this many pixels. */
@@ -97,6 +98,15 @@ export interface TileData {
 export interface TilesetMeta {
   atlas: TileAtlas
   tiles: Record<string, TileData>
+  /** The TileMap cell sizes it is offered for while painting (docs/tilesets.md "Cell size"); absent = every size. */
+  cellSizes?: CellSize[]
+}
+
+/** What the editor stores of a tileset's metadata: only the keys given change, null takes one out. */
+export interface TilesetMetaPatch {
+  atlas?: TileAtlas | null
+  tiles?: Record<string, TileData> | null
+  cellSizes?: CellSize[] | null
 }
 
 export type CustomDataType = 'string' | 'bool' | 'int' | 'float'
@@ -295,9 +305,31 @@ export function cleanTiles(raw: unknown): Record<string, TileData> {
   return out
 }
 
+/** The cell sizes a tileset is offered for, biggest first; undefined = every size (none left would make it unusable). */
+export function cleanCellSizes(raw: unknown): CellSize[] | undefined {
+  const sizes = Array.isArray(raw) ? CELL_SIZES.filter((size) => raw.includes(size)) : []
+  return sizes.length === 0 || sizes.length === CELL_SIZES.length ? undefined : sizes
+}
+
 export function cleanTilesetMeta(raw: unknown): TilesetMeta {
   const r = isRecord(raw) ? raw : {}
-  return { atlas: cleanAtlas(r.atlas), tiles: cleanTiles(r.tiles) }
+  const cellSizes = cleanCellSizes(r.cellSizes)
+  return { atlas: cleanAtlas(r.atlas), tiles: cleanTiles(r.tiles), ...(cellSizes && { cellSizes }) }
+}
+
+/** Whether a tileset is offered for a TileMap of `size` px cells. */
+export const paintsAt = (tileset: Pick<TilesetMeta, 'cellSizes'>, size: CellSize): boolean => tileset.cellSizes?.includes(size) ?? true
+
+/**
+ * The cell size that suits a tileset better than `size`, or null when `size` is fine: one it is offered for when it is not
+ * offered for `size`; else, while the author has not picked its sizes, its tiles' own size in the picture.
+ */
+export function betterCellSize(tileset: { atlas?: TileAtlas; cellSizes?: readonly CellSize[] }, size: CellSize): CellSize | null {
+  const { w, h } = (tileset.atlas ?? DEFAULT_ATLAS).tileSize
+  const natural = w === h && isCellSize(w) ? w : null
+  const { cellSizes } = tileset
+  if (cellSizes) return cellSizes.includes(size) ? null : natural && cellSizes.includes(natural) ? natural : (cellSizes[0] ?? null)
+  return natural === size ? null : natural
 }
 
 function cleanTileRef(raw: unknown): TileRef | null {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GroupNode, SceneNode, TileLayerNode } from '../../../shared/sceneTree'
-import { layerForCellSize } from './cellSizeLayers'
+import { layerForCellSize, offeredPatterns, offeredTilesets, withCellSize } from './cellSizeLayers'
 
 const T = { tilesetId: 'a.png', x: 0, y: 0 }
 const layer = (id: string, name: string, extra: Partial<TileLayerNode> = {}): TileLayerNode => ({ id, type: 'tile', name, children: [], data: { '0,0': T }, cellAnchor: { x: 16, y: 32 }, ...extra })
@@ -40,5 +40,40 @@ describe('layerForCellSize', () => {
     expect(go(nodes, 'g', 16).id).toBe('c')
     expect(go(nodes.map((n) => (n.id === 'c' ? { ...n, locked: true } : n)), 'g', 16).id).toBe('a')
     expect(go(nodes.map((n) => (n.cellSize ? { ...n, visible: false } : n)), 'g', 16).id).toBe('new')
+  })
+})
+
+describe('withCellSize', () => {
+  it('stores 16 and 8, and leaves 32 out', () => {
+    expect(withCellSize(layer('a', 'a'), 16).cellSize).toBe(16)
+    expect('cellSize' in withCellSize(layer('a', 'a', { cellSize: 16 }), 32)).toBe(false)
+  })
+})
+
+describe('offeredTilesets', () => {
+  const sets = [
+    { name: 'grass', folderPath: 'Outside' },
+    { name: 'path', folderPath: 'Fine/Paths', cellSizes: [16 as const] },
+  ]
+  const folders = ['Outside', 'Fine', 'Fine/Paths', 'Empty']
+
+  it('lists the tilesets enabled for the size, and drops the folders that leaves empty', () => {
+    expect(offeredTilesets(sets, folders, 32)).toEqual({ tilesets: [sets[0]], folders: ['Outside', 'Empty'] })
+    expect(offeredTilesets(sets, folders, 16)).toEqual({ tilesets: sets, folders })
+  })
+
+  it('lists all of them while no TileMap is active', () => {
+    expect(offeredTilesets(sets, folders, null)).toEqual({ tilesets: sets, folders })
+  })
+})
+
+describe('offeredPatterns', () => {
+  it('leaves out a pattern with a tile of a tileset not enabled for the size', () => {
+    const pattern = (id: string, ...ids: string[]) => ({ id, name: id, size: { w: 2, h: 1 }, cells: Object.fromEntries(ids.map((tilesetId, i) => [`${i},0`, { tilesetId, x: 0, y: 0 }])) })
+    const patterns = [pattern('a', 'grass.png'), pattern('b', 'grass.png', 'path.png')]
+    const tilesets = [{ fileName: 'grass.png' }, { fileName: 'path.png', cellSizes: [16 as const] }]
+    expect(offeredPatterns(patterns, tilesets, 32).map((p) => p.id)).toEqual(['a'])
+    expect(offeredPatterns(patterns, tilesets, 16)).toBe(patterns)
+    expect(offeredPatterns(patterns, tilesets, null)).toBe(patterns)
   })
 })

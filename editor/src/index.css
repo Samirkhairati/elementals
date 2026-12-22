@@ -284,6 +284,17 @@
   .ed-row-actions {
     @apply flex shrink-0 items-center gap-1;
   }
+  /* A row whose own contents (its indent left out) are narrow drops the marked bits, so its name keeps some room
+     (`ed-narrow-hover`: shown again while the pointer or the focus is on the row) */
+  .ed-row-fit {
+    container: ed-row / inline-size;
+  }
+  @container ed-row (max-width: 215px) {
+    .ed-row-fit .ed-narrow-hide,
+    .ed-row-fit:not(:hover, :focus-within) .ed-narrow-hover {
+      display: none;
+    }
+  }
   .ed-indent {
     margin-left: 16px;
     /* rows are w-full: without this an indented row runs 16px past the panel and its right-hand buttons touch the edge */

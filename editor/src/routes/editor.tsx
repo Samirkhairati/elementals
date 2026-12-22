@@ -50,7 +50,7 @@ import { lookNodeOf } from '../../../shared/sceneTree'
 import { cellSizeOf } from '../../../shared/cellKeys'
 import { instanceOf } from '../../../shared/scenes'
 import { setMapLook, setNodeLook } from '@/lib/look/lookSubjects'
-import { countWithin, topLevelIds, type NewNodeType } from '@/lib/sceneOps'
+import { countWithin, topLevelIds, type NewNodeOptions, type NewNodeType } from '@/lib/sceneOps'
 import { sceneIndex, pictureLocked } from '@/lib/sceneIndex'
 import { NO_SELECTION, selectNode as selectNodeOf, type SelectMode } from '@/lib/sceneSelection'
 
@@ -440,9 +440,9 @@ export function EditorPage() {
     }
   })
 
-  const handleCreateNode = useStableCallback((type: NewNodeType, anchorId?: string | null, kind?: string) => {
+  const handleCreateNode = useStableCallback((type: NewNodeType, anchorId?: string | null, options?: NewNodeOptions) => {
     setFocusedDomain('layers')
-    layerManager.createNode(type, anchorId, kind)
+    layerManager.createNode(type, anchorId, options)
   })
 
   // The look of a subject shows in the Properties panel while its Look node is selected (the map's: while its Look row is).

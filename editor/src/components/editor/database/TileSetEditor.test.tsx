@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { TilesetData } from '@/types/editor'
-import type { TileAtlas, TileData } from '../../../../../shared/tileset'
+import type { TileAtlas, TileData, TilesetMetaPatch } from '../../../../../shared/tileset'
 import { openByDefaultInTests } from '@/lib/openState'
 import { getTilesetSettings, resetTilesetSettingsForTests } from '@/lib/tilesetSettings'
 import { tilesetLook } from '@/lib/tileDraw'
-import { TileSetEditor, type TileSetMode, type TilesetMetaPatch } from './TileSetEditor'
+import { TileSetEditor, type TileSetMode } from './TileSetEditor'
 
 beforeEach(() => {
   openByDefaultInTests()
@@ -51,6 +51,14 @@ describe('TileSetEditor › Setup', () => {
     expect(tilesetLook('garden.png').atlas.tileSize).toEqual({ w: 16, h: 16 })
     commit('Separation x', '1')
     expect(saved(onSave)).toEqual({ atlas: { tileSize: { w: 16, h: 16 }, margin: { x: 0, y: 0 }, separation: { x: 1, y: 0 } } })
+  })
+
+  it('picks the cell sizes the tileset is listed for; all of them takes the key out', () => {
+    const { onSave } = setup('setup')
+    fireEvent.click(screen.getByRole('checkbox', { name: '32 px cells' }))
+    expect(saved(onSave)).toEqual({ cellSizes: [16, 8] })
+    fireEvent.click(screen.getByRole('checkbox', { name: '32 px cells' }))
+    expect(saved(onSave)).toEqual({ cellSizes: null })
   })
 
   it('merges dragged cells into one big tile and splits it again; undo and redo', () => {

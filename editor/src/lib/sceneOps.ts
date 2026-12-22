@@ -3,6 +3,7 @@
 // order. Each returns the very same array when it changes nothing, so a caller can skip the history step.
 // The primitives (insert, move, remove, update, the placement rules) are in shared/sceneTree.ts.
 
+import type { CellSize } from '../../../shared/cellKeys'
 import {
   canHold,
   canPlace,
@@ -104,6 +105,14 @@ export function copyName(name: string, taken: Set<string>): string {
 
 /** Every type the Add Node menu makes with `makeNode` (an entity is made by the entity manager, a sprite by placing it). */
 export type NewNodeType = Exclude<SceneNodeType, 'entity' | 'instance'>
+
+/** What a new node may be made with, besides its type. */
+export interface NewNodeOptions {
+  /** The kind of a plugin's layer or node. */
+  kind?: string
+  /** The cell size of a TileMap (32 px when absent). */
+  cellSize?: CellSize
+}
 
 const isComponentType = (type: SceneNodeType) => NODE_TYPES[type]?.category === 'component'
 

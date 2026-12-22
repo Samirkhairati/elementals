@@ -19,6 +19,10 @@ export function cellSizeOf(layer: CellHolder | null | undefined): CellSize {
   const size = (layer as { cellSize?: unknown } | null | undefined)?.cellSize
   return isCellSize(size) ? size : TILE
 }
+/** A cell size as a layer stores it (`cellSize`): 32 is the default and is left out. */
+export const storedCellSize = (size: CellSize): CellSize | undefined => (size === TILE ? undefined : size)
+/** The property of an exported tile layer that says its cell size (the same name as the node's field, so `cellSizeOf` reads its properties too). */
+export const CELL_SIZE_PROPERTY = 'cellSize'
 /** How many of a layer's cells go along one side of a map tile (1, 2 or 4). */
 export const cellsPerTile = (layer: CellHolder | null | undefined): number => TILE / cellSizeOf(layer)
 

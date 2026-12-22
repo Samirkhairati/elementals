@@ -285,6 +285,7 @@ describe('SceneTree: menus', () => {
     menu('town')
     fireEvent.click(item(/Add Child Node/))
     fireEvent.click(item(/^TileMap/))
+    fireEvent.click(screen.getByTestId('add-node-tile-32'))
     expect(node('town').children.map((c: SceneNode) => c.type)).toEqual(['entity', 'tile', 'tile'])
     menu('town')
     fireEvent.click(item(/Add Child Node/))
@@ -311,6 +312,23 @@ describe('SceneTree: menus', () => {
     expect(item(/^TileMapLayer/)).not.toHaveAttribute('data-disabled')
     expect(item(/^StaticBody/)).not.toHaveAttribute('data-disabled')
     expect(screen.queryByRole('menuitem', { name: /^Sprite/ })).toBeNull() // not at the map root
+  })
+
+  it('makes a TileMap with the cell size picked in its submenu; every TileMap row says its size', () => {
+    const { node } = setup()
+    expect(within(row('ground')).getByTestId('cell-size-badge')).toHaveTextContent('32 px')
+    expect(within(row('town')).queryByTestId('cell-size-badge')).toBeNull()
+    const add = (size: number) => {
+      menu('town')
+      fireEvent.click(item(/Add Child Node/))
+      fireEvent.click(screen.getByTestId('add-node-tile'))
+      fireEvent.click(screen.getByTestId(`add-node-tile-${size}`))
+      return node('town').children.filter((c: SceneNode) => c.type === 'tile').at(-1)
+    }
+    const fine = add(16)
+    expect(fine).toMatchObject({ type: 'tile', cellSize: 16 })
+    expect(within(row(fine.id)).getByTestId('cell-size-badge')).toHaveTextContent('16 px')
+    expect('cellSize' in add(32)).toBe(false)
   })
 
   it("lists the enabled plugins' node types and makes one with its type's box; an off plugin's are not offered", () => {

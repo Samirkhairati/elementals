@@ -22,10 +22,8 @@ import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
 import { exportCell, exportTileset, polygonObject, solidCellBoxes, type CellExport } from './tileExport.ts'
-import { CELL_SIZES, cellSizeOf, cellsPerTile } from './cellKeys.ts'
+import { CELL_SIZES, CELL_SIZE_PROPERTY, cellSizeOf, cellsPerTile } from './cellKeys.ts'
 
-/** The layer property that says its cells are smaller than the map's tiles (game/src/world/fineMaps.ts). */
-export const CELL_SIZE_PROPERTY = 'cellSize'
 
 /** A tile picture's z inside its layer (its `z` property). */
 const zOf = (o: TiledObject): number => Number(o.properties?.find((p) => p.name === 'z')?.value ?? 0)

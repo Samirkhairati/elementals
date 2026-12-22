@@ -18,7 +18,7 @@ import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { expandTree, type SceneResolver } from './sceneInstance.ts'
 import { bakeCells } from './sceneCells.ts'
-import { CELL_SIZES, cellsPerTile, isCellSize } from './cellKeys.ts'
+import { CELL_SIZES, CELL_SIZE_PROPERTY, cellsPerTile, isCellSize } from './cellKeys.ts'
 import { DEFAULT_ATLAS, atlasGrid, type TileAtlas } from './tileset.ts'
 
 /** Mirrors `LayerType` in editor/src/types/editor.ts (checked at compile time by the editor tests). */
@@ -694,7 +694,7 @@ export function validateTiledMap(data: unknown): ValidationResult {
         return
       }
       // A TileMap of smaller cells (property `cellSize`) has that many more columns and rows.
-      const cellSize = Array.isArray(layer.properties) ? layer.properties.find((p) => isRecord(p) && p.name === 'cellSize')?.value : undefined
+      const cellSize = Array.isArray(layer.properties) ? layer.properties.find((p) => isRecord(p) && p.name === CELL_SIZE_PROPERTY)?.value : undefined
       const per = cellsPerTile({ cellSize })
       if (isPositiveInt(data.width) && isPositiveInt(data.height) && (layer.width !== data.width * per || layer.height !== data.height * per)) {
         errors.push(`${label}: size ${layer.width}x${layer.height} differs from map size ${data.width * per}x${data.height * per}`)

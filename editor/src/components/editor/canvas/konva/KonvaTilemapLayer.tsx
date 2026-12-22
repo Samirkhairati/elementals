@@ -4,7 +4,6 @@ import { Shape, Group } from 'react-konva'
 import type Konva from 'konva'
 import type { MapData, ImageItem } from '@/types/editor'
 import { isDataLayer, ownLook, shownCollisionCells } from '../../../../../../shared/sceneTree'
-import { cellSizeOf } from '../../../../../../shared/cellKeys'
 import { layerTileGrid, type TileGrid } from '@/lib/canvasExtent'
 import type { LookSet } from '../../../../../../shared/look/types'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
@@ -231,7 +230,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             const mapHeight = activeMap.height
             // The canvas has no edge: the layer's cells wherever they are (offsets from their anchor, or map cells), as a grid.
             const own = layer.type === 'collision' ? shownCollisionCells(layer) : layer.data
-            const grid = layerTileGrid({ data: own, cellAnchor: 'cellAnchor' in layer ? layer.cellAnchor : undefined, cellSize: cellSizeOf(layer) }, mapWidth, mapHeight)
+            const grid = layerTileGrid({ ...layer, data: own }, mapWidth, mapHeight)
             const cell = grid.cell
             if (Object.keys(grid.data).length === 0) return
             const last = { x: grid.col0 + grid.cols - 1, y: grid.row0 + grid.rows - 1 }

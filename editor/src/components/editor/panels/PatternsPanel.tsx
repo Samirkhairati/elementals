@@ -6,12 +6,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Save, Trash2 } from 'lucide-react'
 import type { TileSelection, TilesetData } from '@/types/editor'
+import type { CellSize } from '../../../../../shared/cellKeys'
 import { CELL, type TilePattern } from '../../../../../shared/tileset'
 import { prepareCanvas } from '@/lib/canvas2d'
 import { drawTile } from '@/lib/tileDraw'
 import { usePictures } from '@/lib/tilesetPictures'
 import { newPatternId, patternTileCount, selectionToPattern } from '@/lib/tilePatterns'
 import { updateTilesetSettings, useTilesetSettings } from '@/lib/tilesetSettings'
+import { offeredPatterns } from '@/lib/cellSizeLayers'
+import { LeftOutNote } from '../ui/cellSize'
 import { EdButton, SectionTitle } from '../ui/controls'
 import { RenameInput } from '../ui/RenameInput'
 import { Tree, TreeItem, TreeRowButton } from '../ui/tree'
@@ -47,6 +50,8 @@ export function PatternThumb({ pattern, tilesets, size = THUMB }: { pattern: Til
 
 interface PatternsPanelProps {
   tilesets: readonly TilesetData[]
+  /** The active TileMap's cells: only patterns whose tilesets are all enabled for them are listed (null = every pattern). */
+  cellSize?: CellSize | null
   /** The project's scenes (not levels): Godot's scene tiles, placed on every click while picked. */
   scenes?: readonly SceneEntry[]
   /** The scene being placed as a scene tile (its id), if any. */
@@ -58,8 +63,9 @@ interface PatternsPanelProps {
   onPick: (id: string | null) => void
 }
 
-export function PatternsPanel({ tilesets, brush, picked, onPick, scenes = [], placingScene = null, onPlaceScene }: PatternsPanelProps) {
+export function PatternsPanel({ tilesets, cellSize = null, brush, picked, onPick, scenes = [], placingScene = null, onPlaceScene }: PatternsPanelProps) {
   const { patterns } = useTilesetSettings()
+  const listed = offeredPatterns(patterns, tilesets, cellSize)
   const [renaming, setRenaming] = useState<string | null>(null)
   const canSave = !!brush && brush.tiles.some((t) => t && t.tilesetId !== '__collision__')
   const save = () => {
@@ -82,11 +88,12 @@ export function PatternsPanel({ tilesets, brush, picked, onPick, scenes = [], pl
       <EdButton size="sm" disabled={!canSave} onClick={save} title={canSave ? 'Save the tiles in the brush as a pattern' : 'Pick tiles in the Tiles tab, or right-drag over the map, then save them here'}>
         <Save /> Save brush as pattern
       </EdButton>
-      {patterns.length === 0 ? (
-        <div className="ed-empty">No patterns yet.</div>
+      <LeftOutNote count={patterns.length - listed.length} what="pattern" size={cellSize} />
+      {listed.length === 0 ? (
+        <div className="ed-empty">{patterns.length === 0 ? 'No patterns yet.' : 'No patterns for this cell size.'}</div>
       ) : (
         <Tree label="Patterns" className="min-h-0 flex-1 overflow-y-auto">
-          {patterns.map((p) => (
+          {listed.map((p) => (
             <TreeItem
               key={p.id}
               depth={0}

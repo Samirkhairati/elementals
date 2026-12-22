@@ -19,6 +19,7 @@ interface TilesetData {
   /** How its picture is cut and its tiles' data, as stored; clean them with `cleanTilesetMeta` (shared/tileset.ts). */
   atlas?: unknown;
   tiles?: unknown;
+  cellSizes?: unknown[];
 }
 
 interface ElectronAPI {
@@ -34,8 +35,8 @@ interface ElectronAPI {
   renameTilesetFile: (folderPath: string | null, fileName: string, newStem: string) => Promise<{ success: boolean; fileName?: string; error?: string }>;
   /** Stores the tileset's autotile sets in its metadata file (docs/tilesets.md). */
   saveTilesetAutotiles: (folderPath: string | null, fileName: string, autotiles: unknown[]) => Promise<{ success: boolean; error?: string }>;
-  /** Stores a tileset's autotile sets, atlas and tiles' data (only the keys given; null takes one out; docs/tilesets.md). */
-  saveTilesetMeta: (folderPath: string | null, fileName: string, patch: { autotiles?: unknown[] | null; atlas?: unknown; tiles?: unknown }) => Promise<{ success: boolean; error?: string; assets?: { written: number; skipped?: string } }>;
+  /** Stores a tileset's autotile sets, atlas, tiles' data and cell sizes (only the keys given; null takes one out; docs/tilesets.md). */
+  saveTilesetMeta: (folderPath: string | null, fileName: string, patch: { autotiles?: unknown[] | null; atlas?: unknown; tiles?: unknown; cellSizes?: unknown[] | null }) => Promise<{ success: boolean; error?: string; assets?: { written: number; skipped?: string } }>;
   /** project/tileset-settings.json: custom data layers and patterns (null = none yet). */
   getTilesetSettings: () => Promise<({ success: true; settings: unknown | null }) | IpcFailure>;
   saveTilesetSettings: (settings: unknown) => Promise<({ success: true; settings: unknown }) | IpcFailure>;

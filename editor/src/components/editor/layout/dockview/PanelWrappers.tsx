@@ -22,8 +22,9 @@ import { ActiveSelectionPanel } from '@/components/editor/panels/ActiveSelection
 import { TerrainsPanel } from '@/components/editor/panels/TerrainsPanel';
 import { PatternsPanel } from '@/components/editor/panels/PatternsPanel';
 import { useSceneLibrary } from '@/lib/sceneLibrary';
-import { CellSizeHint, PaintSourceTabs } from '@/components/editor/panels/PaintSourceTabs';
-import { DEFAULT_ATLAS } from '../../../../../../shared/tileset';
+import { PaintSourceTabs } from '@/components/editor/panels/PaintSourceTabs';
+import { CellSizeHint, LeftOutNote } from '@/components/editor/ui/cellSize';
+import { offeredTilesets } from '@/lib/cellSizeLayers';
 import { DatabasePanel } from '@/components/editor/panels/DatabasePanel';
 import { MapCanvas } from '@/components/editor/canvas/MapCanvas';
 import { KeepScroll } from '@/components/editor/ui/KeepScroll';
@@ -361,17 +362,23 @@ const selectPaintSource = (c: EditorContextValue) => ({
   cellSize: c.cellSize,
   setCellSize: c.setCellSize,
   tilesets: c.tilesets,
-  // The tileset the brush paints from, whose tile size the hint compares with the cells.
+  // The tileset the brush paints from: the hint says when its tiles suit another cell size.
   brushTileset: c.paintSource === 'terrains' ? c.pickedTerrain?.tilesetId : c.tileSelection?.tiles.find((t) => t)?.tilesetId,
 });
 /** The TileMap panel's tabs (Tiles | Patterns | Terrains) on top of each paint panel. */
 function PaintTabs() {
   const ctx = useEditorSelector(selectPaintSource);
   const tileset = ctx.tilesets?.find((t) => t.fileName === ctx.brushTileset);
+  // What the panel below leaves out: the tilesets (with terrains, on that tab) not enabled for the active TileMap's cells.
+  const listed = ctx.paintSource === 'patterns' ? [] : (ctx.tilesets ?? []).filter((t) => ctx.paintSource === 'tiles' || (t.autotiles?.length ?? 0) > 0);
+  const left = listed.length - offeredTilesets(listed, [], ctx.cellSize).tilesets.length;
   return (
     <>
       <PaintSourceTabs value={ctx.paintSource} onChange={ctx.setPaintSource} />
-      {tileset && ctx.cellSize != null && <CellSizeHint tileSize={(tileset.atlas ?? DEFAULT_ATLAS).tileSize} cellSize={ctx.cellSize} onUse={ctx.setCellSize} />}
+      {tileset && ctx.cellSize != null && <CellSizeHint tileset={tileset} cellSize={ctx.cellSize} onUse={ctx.setCellSize} />}
+      <div className="px-[var(--side-panel-pad)] pt-2 empty:hidden">
+        <LeftOutNote count={left} what="tileset" size={ctx.cellSize} />
+      </div>
     </>
   );
 }
@@ -384,17 +391,19 @@ const selectTilesets = (c: EditorContextValue) => ({
   expandedFolders: c.expandedFolders,
   toggleFolder: c.toggleFolder,
   activeLayerType: c.activeLayerType,
+  cellSize: c.cellSize,
 });
 
 export function TilesetsWrapper(_props: IDockviewPanelProps) {
   const ctx = useEditorSelector(selectTilesets);
+  const offered = useMemo(() => offeredTilesets(ctx.tilesets, ctx.folders, ctx.cellSize), [ctx.tilesets, ctx.folders, ctx.cellSize]);
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar-background">
       <PaintTabs />
       <div className="ed-side-body flex-1">
         <TilesetsPanel
-          tilesets={ctx.tilesets}
-          folders={ctx.folders}
+          tilesets={offered.tilesets}
+          folders={offered.folders}
           activeTileset={ctx.activeTileset}
           setActiveTileset={ctx.setActiveTileset}
           expandedFolders={ctx.expandedFolders}
@@ -469,15 +478,17 @@ const selectTerrains = (c: EditorContextValue) => ({
   activeTileset: c.activeTileset,
   pickedTerrain: c.pickedTerrain,
   setAutotileBrush: c.setAutotileBrush,
+  cellSize: c.cellSize,
 });
 
 export function TerrainsWrapper(_props: IDockviewPanelProps) {
   const ctx = useEditorSelector(selectTerrains);
+  const offered = useMemo(() => offeredTilesets(ctx.tilesets, [], ctx.cellSize).tilesets, [ctx.tilesets, ctx.cellSize]);
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-sidebar-background">
       <PaintTabs />
       <div className="min-h-0 flex-1">
-        <TerrainsPanel tilesets={ctx.tilesets} activeTileset={ctx.activeTileset} picked={ctx.pickedTerrain} onPick={ctx.setAutotileBrush} />
+        <TerrainsPanel tilesets={offered} activeTileset={ctx.activeTileset} picked={ctx.pickedTerrain} onPick={ctx.setAutotileBrush} />
       </div>
     </div>
   );
@@ -485,6 +496,7 @@ export function TerrainsWrapper(_props: IDockviewPanelProps) {
 
 const selectPatterns = (c: EditorContextValue) => ({
   tilesets: c.tilesets,
+  cellSize: c.cellSize,
   tileSelection: c.tileSelection,
   pickedPatternId: c.pickedPatternId,
   setPickedPattern: c.setPickedPattern,
@@ -503,6 +515,7 @@ export function PatternsWrapper(_props: IDockviewPanelProps) {
       <div className="min-h-0 flex-1">
         <PatternsPanel
           tilesets={ctx.tilesets}
+          cellSize={ctx.cellSize}
           brush={ctx.tileSelection}
           picked={ctx.pickedPatternId}
           onPick={ctx.setPickedPattern}

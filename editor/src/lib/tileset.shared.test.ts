@@ -9,7 +9,9 @@ import {
   cleanAtlas,
   cleanTileData,
   cleanTiles,
+  betterCellSize,
   cleanTilesetMeta,
+  paintsAt,
   cleanTilesetSettings,
   dataLayersOf,
   mergeTiles,
@@ -133,5 +135,21 @@ describe('tileset settings', () => {
     })
     expect(dataLayersOf(settings).map((l) => `${l.name}:${l.type}`)).toEqual(['ground:string', 'slow:bool', 'cost:string'])
     expect(settings.patterns).toEqual([{ id: 'p1', name: 'Hut', size: { w: 2, h: 1 }, cells: { '0,0': { tilesetId: 'a.png', x: 1, y: 2, alt: 1 } } }])
+  })
+})
+
+describe('cell sizes of a tileset', () => {
+  it('are read biggest first; all, none or nonsense = every size', () => {
+    expect(cleanTilesetMeta({ cellSizes: [8, 16, 12, 'x'] }).cellSizes).toEqual([16, 8])
+    for (const cellSizes of [undefined, [], [32, 16, 8], [12], 'x']) expect('cellSizes' in cleanTilesetMeta({ cellSizes })).toBe(false)
+    expect([paintsAt({}, 8), paintsAt({ cellSizes: [16] }, 16), paintsAt({ cellSizes: [16] }, 32)]).toEqual([true, true, false])
+  })
+
+  it('betterCellSize: an enabled size (the tiles\' own first), or the tiles\' own while none is picked', () => {
+    const atlas = { ...DEFAULT_ATLAS, tileSize: { w: 8, h: 8 } }
+    expect(betterCellSize({ atlas }, 32)).toBe(8)
+    expect(betterCellSize({ atlas, cellSizes: [16, 8] }, 32)).toBe(8)
+    expect(betterCellSize({ cellSizes: [16, 8] }, 32)).toBe(16)
+    expect(betterCellSize({ atlas, cellSizes: [32] }, 32)).toBeNull()
   })
 })

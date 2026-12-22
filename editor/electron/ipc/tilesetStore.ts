@@ -36,6 +36,8 @@ export interface TilesetFile {
   /** How its picture is cut and its tiles' data (docs/tilesets.md), as stored; the renderer cleans them (shared/tileset.ts). */
   atlas?: unknown;
   tiles?: unknown;
+  /** The TileMap cell sizes it is offered for, as stored. */
+  cellSizes?: unknown[];
 }
 
 /** The Godot-style parts of a tileset's metadata the editor writes: a key that is null (or an empty list) is taken out. */
@@ -43,6 +45,7 @@ export interface TilesetMetaPatch {
   autotiles?: unknown[] | null;
   atlas?: unknown;
   tiles?: unknown;
+  cellSizes?: unknown[] | null;
 }
 
 export interface TilesetListing {
@@ -89,6 +92,7 @@ export function listTilesets(tilesetsDir: string, cache: TilesetCache): TilesetL
       let autotiles: unknown[] | undefined;
       let atlas: unknown;
       let tiles: unknown;
+      let cellSizes: unknown[] | undefined;
       const jsonPath = jsonSiblingOf(fullPath);
       if (pathExists(jsonPath)) {
         try {
@@ -97,6 +101,7 @@ export function listTilesets(tilesetsDir: string, cache: TilesetCache): TilesetL
           if (Array.isArray(meta.autotiles)) autotiles = meta.autotiles;
           if (meta.atlas && typeof meta.atlas === 'object') atlas = meta.atlas;
           if (meta.tiles && typeof meta.tiles === 'object') tiles = meta.tiles;
+          if (Array.isArray(meta.cellSizes)) cellSizes = meta.cellSizes;
         } catch (error: unknown) {
           warnings.push({
             file: path.relative(tilesetsDir, jsonPath),
@@ -107,7 +112,7 @@ export function listTilesets(tilesetsDir: string, cache: TilesetCache): TilesetL
 
       const dataUrl = cache.getDataUrl(fullPath);
       live.add(fullPath);
-      tilesets.push({ name, fileName, folderPath, dataUrl, ...pngSize(fullPath), ...(autotiles ? { autotiles } : {}), ...(atlas ? { atlas } : {}), ...(tiles ? { tiles } : {}) });
+      tilesets.push({ name, fileName, folderPath, dataUrl, ...pngSize(fullPath), ...(autotiles ? { autotiles } : {}), ...(atlas ? { atlas } : {}), ...(tiles ? { tiles } : {}), ...(cellSizes ? { cellSizes } : {}) });
     },
     warnings
   );
@@ -219,14 +224,17 @@ export function setTilesetAutotiles(tilesetsDir: string, folderPath: string | nu
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
- * Store the Godot-style parts of a tileset's metadata (docs/tilesets.md): its autotile (terrain) sets, its atlas and its tiles'
- * data, keeping everything else there. Only the keys given change; null, an empty list or an empty object takes a key out.
+ * Store the Godot-style parts of a tileset's metadata (docs/tilesets.md): its autotile (terrain) sets, its atlas, its tiles'
+ * data and its cell sizes, keeping everything else there. Only the keys given change; null, an empty list or an empty object takes a key out.
  * The renderer cleans them before sending (shared/tileset.ts): here they only have to have the right shape.
  */
 export function setTilesetMeta(tilesetsDir: string, folderPath: string | null, fileName: string, patch: TilesetMetaPatch): void {
   assertSafeFileName(fileName, PNG_EXT);
   if (!isPlainObject(patch)) throw new Error('Tileset metadata must be an object');
-  if (patch.autotiles !== undefined && patch.autotiles !== null && !Array.isArray(patch.autotiles)) throw new Error('Autotiles must be a list');
+  for (const key of ['autotiles', 'cellSizes'] as const) {
+    const v = patch[key];
+    if (v !== undefined && v !== null && !Array.isArray(v)) throw new Error(`${key} must be a list`);
+  }
   for (const key of ['atlas', 'tiles'] as const) {
     const v = patch[key];
     if (v !== undefined && v !== null && !isPlainObject(v)) throw new Error(`${key} must be an object`);
@@ -236,7 +244,7 @@ export function setTilesetMeta(tilesetsDir: string, folderPath: string | null, f
   const jsonPath = jsonSiblingOf(pngPath);
   const metadata = pathExists(jsonPath) ? readMetadata(jsonPath) : { name: path.parse(fileName).name };
   const next: TilesetMetadata = { ...metadata };
-  for (const key of ['autotiles', 'atlas', 'tiles'] as const) {
+  for (const key of ['autotiles', 'atlas', 'tiles', 'cellSizes'] as const) {
     if (!(key in patch)) continue;
     const v = patch[key];
     const empty = v === undefined || v === null || (Array.isArray(v) ? v.length === 0 : isPlainObject(v) && Object.keys(v).length === 0);

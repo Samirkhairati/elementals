@@ -16,6 +16,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { cleanAutotileSets, paintAutotile } from '../../shared/autotile.ts'
+import { cellsPerTile, storedCellSize } from '../../shared/cellKeys.ts'
 import { PROJECT, T, demoKit, levelOutput, outline, padArea, pokecentreOutput, rect, withPokecentrePad, writeOutputs } from './kit.mjs'
 
 const MAP_ID = 'demo-paths'
@@ -39,12 +40,12 @@ const random = (() => {
 /** A TileMap of `cellSize` px cells with the first terrain of a tileset painted on `list` (columns and rows of its own cells). */
 function terrainLayer(seed, name, tileset, list, cellSize = 32) {
   const [set] = cleanAutotileSets(JSON.parse(fs.readFileSync(path.join(PROJECT, 'tilesets', 'Outside', `${tileset}.json`), 'utf8')).autotiles)
-  const per = 32 / cellSize
+  const per = cellsPerTile({ cellSize })
   const cells = new Map()
   const writes = paintAutotile({ set, tilesetId: `${tileset}.png`, terrain: set.terrains[0].id, cells: list.map(([x, y]) => ({ x, y })), read: (x, y) => cells.get(`${x},${y}`), random })
   for (const w of writes) if (w.tile) cells.set(`${w.x},${w.y}`, w.tile)
   const kept = [...cells].map(([k, t]) => [...k.split(',').map(Number), t]).filter(([c, r]) => c >= 0 && r >= 0 && c < W * per && r < H * per)
-  return tileLayer(seed, name, kept, W * per, cellSize === 32 ? {} : { cellSize })
+  return tileLayer(seed, name, kept, W * per, { cellSize: storedCellSize(cellSize) })
 }
 
 /** The cells of a trail through corner points, `wide` cells across. */

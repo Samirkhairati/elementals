@@ -38,6 +38,7 @@ import { VariablesCard } from './entity/VariablesCard'
 import { TerrainKindsCard } from './TerrainKindsCard'
 import { TileMapCard } from './TileMapCard'
 import { LevelCard } from './LevelCard'
+import { storedCellSize } from '../../../../../shared/cellKeys'
 import { MAP_CELL_ANCHOR } from '../../../../../shared/sceneCells'
 import { isRootedSceneDoc, SCENE_DOC_ORIGIN } from '@/lib/sceneDocument'
 import { Badge, Card, EdButton, EyeButton, Field, IconButton, InfoTip, NumberField, TextField, Toggle } from '../ui/controls'
@@ -578,7 +579,7 @@ export function PropertiesPanel() {
       {entity && <SignalsCard entity={entity} entities={ctx.entities} disabled={locked} area={areaNode ? { id: areaNode.id, name: areaNode.name } : undefined} updateComponentProps={ctx.updateComponentProps} />}
 
       {/* a TileMap: where its grid starts, what is painted on it */}
-      {node.type === 'tile' && <TileMapCard node={node} mapWidth={ctx.mapWidth} origin={ctx.cellOrigin} disabled={locked} onMove={(cellAnchor) => ctx.editNode(node.id, { cellAnchor })} onCellSize={(size) => ctx.editNode(node.id, { cellSize: size === 32 ? undefined : size })} />}
+      {node.type === 'tile' && <TileMapCard node={node} mapWidth={ctx.mapWidth} origin={ctx.cellOrigin} disabled={locked} onMove={(cellAnchor) => ctx.editNode(node.id, { cellAnchor })} onCellSize={(size) => ctx.editNode(node.id, { cellSize: storedCellSize(size) })} />}
 
       {/* terrain kinds: which painted tile is which ground (On Terrain) */}
       {node.type === 'terrain' && <TerrainKindsCard node={node} tilesets={ctx.tilesets} disabled={locked} onChange={(kinds) => ctx.editNode(node.id, { kinds })} />}

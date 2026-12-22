@@ -2,7 +2,7 @@
 // of the loaded tilesets, and what the toolbar offers for a picked terrain.
 
 import { cleanAutotileSets, type AutotileSet } from '../../../shared/autotile'
-import { cleanAtlas, cleanTiles, isDefaultAtlas, type TileAtlas, type TileData } from '../../../shared/tileset'
+import { cleanTilesetMeta, isDefaultAtlas } from '../../../shared/tileset'
 import type { TilesetData } from '@/types/editor'
 import { setTilesetLooks } from './tileDraw'
 
@@ -23,26 +23,33 @@ export type PaintSource = 'tiles' | 'patterns' | 'terrains'
 /** How a picked terrain's brush joins: Connect joins everything it touches, Path only along the stroke. */
 export type AutotileJoin = 'connect' | 'path'
 
-type Cleaned<T> = Omit<T, 'autotiles' | 'atlas' | 'tiles'> & { autotiles?: AutotileSet[]; atlas?: TileAtlas; tiles?: Record<string, TileData> }
+/** A tileset's metadata as the editor API lists it: stored values, not checked yet. */
+interface RawMeta {
+  autotiles?: unknown
+  atlas?: unknown
+  tiles?: unknown
+  cellSizes?: unknown
+}
+type Cleaned<T> = Omit<T, keyof RawMeta> & Pick<TilesetData, keyof RawMeta>
 
-/** The tilesets as listed, with their autotile sets, atlas and tiles' data read and cleaned (defaults left out). */
-export function withAutotiles<T extends { autotiles?: unknown; atlas?: unknown; tiles?: unknown }>(list: readonly T[]): Cleaned<T>[] {
+/** The tilesets as listed, with their autotile sets, atlas, tiles' data and cell sizes read and cleaned (defaults left out). */
+export function withAutotiles<T extends RawMeta>(list: readonly T[]): Cleaned<T>[] {
   return list.map((t) => {
-    const sets = cleanAutotileSets(t.autotiles)
-    const atlas = cleanAtlas(t.atlas)
-    const tiles = cleanTiles(t.tiles)
-    const { autotiles: _raw, atlas: _a, tiles: _t, ...rest } = t
+    const { autotiles, atlas: _a, tiles: _t, cellSizes: _c, ...rest } = t
+    const sets = cleanAutotileSets(autotiles)
+    const { atlas, tiles, cellSizes } = cleanTilesetMeta(t)
     return {
       ...rest,
       ...(sets.length > 0 ? { autotiles: sets } : {}),
       ...(isDefaultAtlas(atlas) ? {} : { atlas }),
       ...(Object.keys(tiles).length > 0 ? { tiles } : {}),
+      ...(cellSizes ? { cellSizes } : {}),
     }
   })
 }
 
 /** The tilesets as listed, read and cleaned, and handed to the tile drawing (lib/tileDraw.ts): what every loader calls. */
-export function readTilesets<T extends { fileName: string; autotiles?: unknown; atlas?: unknown; tiles?: unknown }>(list: readonly T[]): Cleaned<T>[] {
+export function readTilesets<T extends RawMeta & { fileName: string }>(list: readonly T[]): Cleaned<T>[] {
   const read = withAutotiles(list)
   setTilesetLooks(read)
   return read

@@ -14,7 +14,7 @@ import type { useCommonEvents } from '@/hooks/useCommonEvents'
 import type { MapData, TileSelection, TilesetData } from '@/types/editor'
 import type { TileData } from '../../../../../shared/tileset'
 import type { SelectMode, SelectionView } from '@/lib/sceneSelection'
-import type { NewNodeType } from '@/lib/sceneOps'
+import type { NewNodeOptions, NewNodeType } from '@/lib/sceneOps'
 import type { LookSet } from '../../../../../shared/look/types'
 import type { LookSubjectRef } from '@/lib/look/lookView'
 import type { CellSize } from '../../../../../shared/cellKeys'
@@ -212,8 +212,7 @@ export interface EditorBaseContextValue
   /** A click on a picture of an image layer (the canvas and the Scene panel). */
   selectImage: (layerId: string, imageId: string, mode?: SelectMode) => void
   /** Makes a node (inside `anchorId` when it holds that type, else next to it; null = the top of the map); undefined = next to the selection. */
-  /** `kind` names the plugin layer when `type` is `pluginLayer`. */
-  createNode: (type: NewNodeType, anchorId?: string | null, kind?: string) => void
+  createNode: (type: NewNodeType, anchorId?: string | null, options?: NewNodeOptions) => void
   /** The active TileMap's cell size (32, 16 or 8 px); null while no TileMap is active. */
   cellSize: CellSize | null
   /** Paint on cells of this size: goes to (or makes) the TileMap for it (lib/cellSizeLayers.ts). */

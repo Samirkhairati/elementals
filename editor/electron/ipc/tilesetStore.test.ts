@@ -338,7 +338,10 @@ describe('setTilesetMeta', () => {
     const listed = listTilesets(sets, cache).tilesets[0];
     expect(listed.atlas).toEqual(atlas);
     expect(listed.tiles).toEqual({ '0,0': { collision: 'full' } });
-    setTilesetMeta(sets, null, 'a.png', { tiles: {}, autotiles: null });
+    setTilesetMeta(sets, null, 'a.png', { tiles: {}, autotiles: null, cellSizes: [16] });
+    expect(readJson('a.json')).toEqual({ name: 'A', atlas, cellSizes: [16] });
+    expect(listTilesets(sets, cache).tilesets[0].cellSizes).toEqual([16]);
+    setTilesetMeta(sets, null, 'a.png', { cellSizes: null });
     expect(readJson('a.json')).toEqual({ name: 'A', atlas });
   });
 
@@ -346,6 +349,7 @@ describe('setTilesetMeta', () => {
     put('b.png', fakePng());
     expect(() => setTilesetMeta(sets, null, 'b.png', { atlas: [1] })).toThrow(/atlas/);
     expect(() => setTilesetMeta(sets, null, 'b.png', { autotiles: {} as never })).toThrow(/list/);
+    expect(() => setTilesetMeta(sets, null, 'b.png', { cellSizes: 16 as never })).toThrow(/list/);
   });
 });
 

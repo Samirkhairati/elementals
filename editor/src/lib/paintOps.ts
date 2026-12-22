@@ -1,6 +1,7 @@
 import type { CopiedTile, PaintMode, Pos, TileSelection } from '@/types/editor'
 import type { CellLayerNode } from '../../../shared/sceneTree'
-import { cellKey, cellSizeOf, cellsPerTile, type CellsLayer } from '../../../shared/sceneCells'
+import { cellKey, cellSizeOf, cellsPerTile, storedCellSize } from '../../../shared/cellKeys'
+import type { CellsLayer } from '../../../shared/sceneCells'
 import { usedTileRect } from './canvasExtent'
 import { tileProbability } from './tileDraw'
 import { bitsOfMode, paintAutotile, tileAt, usesCenter, type AutotileSet } from '../../../shared/autotile'
@@ -35,9 +36,8 @@ export interface GridSize {
 /** The grid of a layer on a map of `size`. */
 export function layerGrid(size: { width: number; height: number }, layer: object | undefined): GridSize {
   const anchor = layer && 'cellAnchor' in layer ? (layer.cellAnchor as GridSize['cellAnchor']) : undefined
-  const cell = cellSizeOf(layer)
-  const own = cell === 32 ? {} : { cellSize: cell }
-  if (!anchor) return { width: size.width, height: size.height, ...own }
+  const cellSize = storedCellSize(cellSizeOf(layer))
+  if (!anchor) return { width: size.width, height: size.height, cellSize }
   const used = usedTileRect(layer as CellsLayer, size.width, size.height)
   const per = cellsPerTile(layer)
   const fillArea = {
@@ -46,7 +46,7 @@ export function layerGrid(size: { width: number; height: number }, layer: object
     col1: Math.max(size.width * per - 1, used?.col1 ?? 0),
     row1: Math.max(size.height * per - 1, used?.row1 ?? 0),
   }
-  return { width: size.width, height: size.height, cellAnchor: anchor, ...own, fillArea }
+  return { width: size.width, height: size.height, cellAnchor: anchor, cellSize, fillArea }
 }
 
 const onMap = (size: GridSize, x: number, y: number) => x >= 0 && x < size.width * cellsPerTile(size) && y >= 0 && y < size.height * cellsPerTile(size)

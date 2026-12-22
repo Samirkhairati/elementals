@@ -55,6 +55,11 @@ A TileMap may have cells smaller than the map's 32 px tiles: `cellSize: 16` or `
   lines, hover cell and every paint tool follow the active layer. When the brush's tiles are another size than the cells, the
   paint panel says so and offers **Use 16 px cells**. Pinned layers are sampled and painted together only when their cell size is
   the same.
+  Every TileMap row in the Scene panel has its size as a badge, and Add Child Node › **TileMapLayer** asks for the size.
+* **A tileset's sizes** (metadata `cellSizes`, absent = every size; Database › Tilesets › Setup › **Cell sizes**): the TileMaps
+  it is for. The Tiles, Patterns and Terrains tabs list only what is enabled for the active TileMap's cells and say how many are
+  left out (`offeredTilesets`, `offeredPatterns`); a brush picked before is not blocked, the hint offers a size it is enabled for
+  (`betterCellSize`). It is about painting only: tiles already on a map, the export and the game do not read it.
 * **Export**: the layer has that many more columns and rows and the property `cellSize`; its tilesets are listed once more with
   tiles of that size (`name@16`, property `texture` = the tileset whose picture it is). Solid tiles become boxes in the
   `tile collision` group (`solidCellBoxes`), as the `collision` layer holds whole tiles.
