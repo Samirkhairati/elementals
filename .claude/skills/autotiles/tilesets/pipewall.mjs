@@ -168,115 +168,258 @@ function lamp(img, o, c, stem = 18) {
 }
 
 // ---- the wall --------------------------------------------------------------------------------------------------------
-/** Worn bricks: courses of `[x0, x1, v]`, each a few bricks over a dark joint with ticks hanging from it. */
-function bricks(img, top, courses) {
-  for (const [x0, x1, v] of courses) {
-    for (let x = x0; x < x1; x++) {
-      const ragged = x < x0 + 2 || x > x1 - 3
-      for (let j = 0; j < 3; j++) if (!ragged && (x + v) % 9 !== 0) put(img, x, top + v + j, hash(x + v >> 3, v, 60) < 0.55 ? C.brick : C.brickLt)
-      if ((x + v) % 9 === 0 && !ragged) rect(img, x, top + v, x + 1, top + v + 3, C.crack)
-      put(img, x, top + v + 3, C.crack)
-    }
-    for (const x of [x0 + 3, x1 - 5]) rect(img, x, top + v + 4, x + 1, top + v + 6, C.shade)
+// Four depths, lit from the upper left: girders in front, then the beams, the brick panel at the back, dark gaps between.
+// Each part throws its shade on what is behind it. A wall is drawn `w` px wide and cut into tiles: 32 for one that joins
+// any other, 96 for a whole bay (a girder and the panel after it), whose marks run over the tile edges. Every wall is
+// plain at x = 0 and x = w, so all of them meet.
+const V = { ink: '#2b2530', deep: '#3a3646', dk: '#454156', mid: '#56516e', lt: '#67627f', hi: '#827d99' } // violet steel
+const G = { ink: '#2f3337', deep: '#3a4144', dk: '#444c4e', mid: '#505b5a', lt: '#5e6967', hi: '#75817c' } // green-grey
+const P = { ink: '#281f2a', deep: '#31262f', dk: '#392d37', mid: '#42353f', lt: '#4e404a', hi: '#5c4d56' } // the dark gaps
+const L = { deep: '#383842', dk: '#3f404a', mid: '#474953', lt: '#535661' } // slate lip
+const PANEL = { base: '#4a5251', cool: '#495155', warm: '#4b534f', dk: '#424949', lt: '#535d5c' }
+
+/** A piece of wall as rows of colours, `FH` tall. */
+function wall(w, { girders = [], marks = [], west = false, east = false } = {}) {
+  const px = Array.from({ length: FH }, () => Array(w).fill(P.mid))
+  const at = (x, v, c) => { if (x >= 0 && x < w && v >= 0 && v < FH) px[v][x] = c }
+  const fill = (x0, v0, x1, v1, c) => { for (let v = v0; v < v1; v++) for (let x = x0; x < x1; x++) at(x, v, c) }
+  // how far x is into a raised beam end: beside a girder, or at the wall's own ends
+  const raised = (x) => girders.some((g) => x >= g - 7 && x < g + 16 + (w > S ? 14 : 6)) || (west && x < 10) || (east && x >= w - 10)
+
+  // the lip melting into the gap, with scuffs
+  for (let v = 0; v < 24; v++) for (let x = 0; x < w; x++) {
+    const k = (v - 5 - noise(x, 0, 4, 51) * 6) / 5
+    let c = dither(x, v, k) ? P.mid : v < 1 ? L.deep : v < 3 ? L.lt : v < 7 ? L.mid : L.dk
+    if (v > 20) c = P.dk
+    if (v > 22) c = P.deep
+    at(x, v, c)
   }
+  // the upper beam: raised ends lit along the top, a sunk middle
+  for (let x = 0; x < w; x++) {
+    const up = raised(x)
+    const rows = up
+      ? [V.hi, V.lt, V.lt, V.mid, 'a', 'b', G.lt, G.mid, G.mid, G.mid, G.dk, G.deep, P.ink]
+      : [P.deep, P.deep, L.lt, G.lt, G.dk, V.ink, L.deep, L.dk, L.dk, L.mid, L.mid, G.mid, G.lt, G.deep]
+    rows.forEach((c, i) => at(x, 23 + i, c === 'a' ? (dither(x, i, 0.3) ? G.mid : V.mid) : c === 'b' ? (dither(x, i, 0.65) ? G.mid : V.mid) : c))
+    if (up !== raised(x + 1) && x + 1 < w) { // the step between them: a lit edge, then shade in the recess
+      const a = up ? x : x + 1, b = up ? x + 1 : x
+      fill(a, 25, a + 1, 34, up ? V.deep : V.hi)
+      fill(b, 28, b + 1, 34, V.ink)
+      at(b + (up ? 1 : -1), 28, G.dk)
+      fill(Math.min(b, b + (up ? 5 : -5)) + 1, 31, Math.max(b, b + (up ? 5 : -5)), 32, L.deep)
+    }
+  }
+  // its shade on the panel, and the panel
+  for (let v = 36; v < 99; v++) for (let x = 0; x < w; x++) {
+    if (v === 36 && !raised(x)) continue
+    let c = PANEL.base
+    const n = noise(x, v, 2, 71)
+    if (n > 0.66) c = PANEL.cool
+    else if (n < 0.34) c = PANEL.warm
+    if (worn(x, v, 0.005, 54)) c = PANEL.dk
+    else if (worn(x, v, 0.005, 56)) c = PANEL.lt
+    const edge = 44 + (hash(x >> 2, 3, 53) < 0.4 ? 1 : 0)
+    if (v < 39) c = P.ink
+    else if (v < 42) c = P.deep
+    else if (v < edge) c = P.dk
+    else if (v < edge + 2) c = G.deep
+    else if (dither(x, v, (edge + 8 - v) / 9)) c = PANEL.dk
+    if (v === 97) c = G.deep
+    if (v === 98) c = P.ink
+    at(x, v, c)
+  }
+  // the lower gap and beam, and the foot
+  for (let x = 0; x < w; x++) {
+    for (let v = 99; v < FH; v++) at(x, v, v < 101 ? P.dk : v < 108 ? P.mid : v < 111 ? P.dk : v < 119 ? P.mid : v < 121 ? P.ink : P.dk)
+    ;[V.hi, V.lt, 'a', 'b', G.mid, G.dk, G.deep].forEach((c, i) => at(x, 111 + i, c === 'a' ? (dither(x, i, 0.35) ? G.lt : V.mid) : c === 'b' ? (dither(x, i, 0.7) ? G.mid : V.mid) : c))
+    at(x, 118, P.ink)
+  }
+
+  const kit = { px, at, fill, w }
+  for (const [what, ...args] of marks) MARKS[what](kit, ...args)
+
+  // the girders, and the shade they throw to their right (and a little to their left)
+  for (const g of girders) {
+    for (let v = 24; v < FH - 4; v++) {
+      const deepV = v >= 39 && v < 111
+      for (let i = 0; i < 9; i++) {
+        const x = g + 16 + i, p = px[v][x]
+        if (!p) continue
+        if (i < (deepV ? 4 : 2)) at(x, v, deepV ? P.deep : mix(p, P.ink, 0.6))
+        else if (deepV ? dither(x, v, i < 6 ? 0.75 : 0.35) : i < 4 && dither(x, v, 0.5)) at(x, v, mix(p, P.ink, 0.42))
+      }
+      if (deepV) for (let i = 1; i < 5; i++) if (px[v][g - i] && dither(g - i, v, i < 3 ? 0.7 : 0.3)) at(g - i, v, mix(px[v][g - i], P.ink, 0.35))
+    }
+    girder(kit, g)
+  }
+  // the wall's own ends: a dark line and a worn, lit corner
+  for (const [on, x, i] of [[west, 0, 1], [east, w - 1, -1]]) {
+    if (!on) continue
+    for (let v = 0; v < FH - 4; v++) {
+      at(x, v, P.ink)
+      if (v >= 45 && v < 97) { at(x + i, v, west ? G.lt : G.deep); if (hash(v >> 2, 5, 72) < 0.4) at(x + 2 * i, v, west ? PANEL.lt : PANEL.dk) }
+    }
+  }
+  return px
+}
+/** Two colours mixed, `k` of the second. */
+const mix = (a, b, k) => { const p = hex(a), q = hex(b); return '#' + [0, 1, 2].map((i) => Math.round(p[i] + (q[i] - p[i]) * k).toString(16).padStart(2, '0')).join('') }
+
+const MARKS = {
+  /** Bare brick: courses of [x, v, widths], a width below 0 a plum brick. Each brick is lit on top; joints are dark. */
+  brick({ at, fill }, courses) {
+    for (const [x0, v, widths] of courses) {
+      let x = x0
+      for (const n of widths) {
+        const len = Math.abs(n), [hi, mid, lo] = n < 0 ? [P.hi, P.lt, P.mid] : [G.hi, G.lt, G.mid]
+        fill(x, v, x + len, v + 1, hi); fill(x, v + 1, x + len, v + 3, mid); fill(x, v + 3, x + len, v + 4, lo)
+        fill(x + len, v, x + len + 1, v + 4, P.deep)
+        x += len + 1
+      }
+      // the joint runs on past the bricks and breaks up
+      fill(x0 - 2, v + 4, x + 1, v + 5, P.deep)
+      for (const [a, b] of [[x0 - 6, x0 - 4], [x + 2, x + 5], [x + 7, x + 8]]) fill(a, v + 4, b, v + 5, PANEL.dk)
+    }
+  },
+  /** Cracks: a joint with ticks hanging from it. */
+  crack({ at, fill }, x0, x1, v, ticks = []) {
+    fill(x0, v, x1, v + 1, P.dk); fill(x0 - 4, v, x0 - 1, v + 1, PANEL.dk); fill(x1 + 1, v, x1 + 4, v + 1, PANEL.dk)
+    fill(x0 + 1, v + 1, x1 - 1, v + 2, PANEL.lt)
+    for (const x of ticks) { fill(x, v + 1, x + 1, v + 4, P.dk); at(x, v + 4, PANEL.dk) }
+  },
+  /** Bricks showing in the dark gap: only their lit tops. */
+  ghost({ fill }, list) { for (const [x, v, n] of list) { fill(x, v, x + n, v + 1, P.hi); fill(x, v + 1, x + n, v + 3, P.lt) } },
+  /** A pale scuff on the lip. */
+  scuff({ at }, x0, x1, v) { for (let x = x0; x < x1; x++) for (let j = 0; j < 3; j++) if (hash((x + j * 3) >> 2, v + j, 73) < 0.95 * (1 - Math.abs((2 * (x - x0)) / (x1 - x0) - 1)) - j * 0.1) at(x, v + j, j === 1 ? L.dk : P.hi) },
+  /** Mould creeping down from the gap (x, reach across and down), and round spots of it [x, v, r]. */
+  mould({ at }, cx, rx, rv, spots) {
+    for (let v = 43; v < 44 + rv; v++) for (let x = cx - rx; x <= cx + rx; x++) {
+      // thick at the top, breaking up into drops further down
+      const d = Math.hypot((x - cx) / rx, (v - 43) / rv) + (hash(x >> 1, v >> 1, 55) - 0.5) * 0.5
+      if (d < 0.5) at(x, v, hash(x >> 1, v >> 1, 57) < 0.25 ? L.deep : P.mid)
+      else if (d < 0.8) at(x, v, hash(x >> 1, v >> 1, 58) < 0.35 ? P.lt : L.deep)
+      else if (d < 1.05 && dither(x, v, 0.5)) at(x, v, G.deep)
+    }
+    // the spots: soft, darkest at the upper left, a lit edge below
+    for (const [sx, sv, r] of spots) for (let v = -r - 1; v <= r + 2; v++) for (let x = -r - 2; x <= r + 2; x++) {
+      const d = Math.hypot(x * 0.9, v) + (hash(sx + x, sv + v, 59) - 0.5) * 0.7
+      if (d <= r) at(sx + x, sv + v, x + v < -r * 0.5 ? L.deep : L.dk)
+      else if (d <= r + 1.1) at(sx + x, sv + v, x + v > 0 ? PANEL.lt : PANEL.dk)
+    }
+  },
+  /** A strut from the girder's edge (x, v) up to the beam, with its shade under it. */
+  strut({ at }, x0, v0) {
+    for (let v = 37; v <= v0 + 10; v++) for (let x = x0; x < x0 + 40; x++) {
+      const d = v - (v0 - (x - x0)) // rows below the bar's top edge
+      if (d < 0 || d > 11 || v < 37) continue
+      if (d > 7 && (v < 46 || v > 96)) continue
+      at(x, v, d === 0 || d === 7 ? P.ink : d === 1 ? G.hi : d < 3 ? G.lt : d === 3 ? G.deep : d < 6 ? G.mid : d === 6 ? G.dk : d < 10 ? PANEL.dk : dither(x, v, 0.5) ? PANEL.dk : PANEL.base)
+    }
+  },
+  /** A drain pipe standing out of the wall. */
+  hole({ at, w }, cx, cv, r) {
+    for (let v = cv - r - 2; v < cv + r + 9 && v < 97; v++) for (let x = cx - r - 2; x < cx + r + 8; x++) {
+      const dx = x + 0.5 - cx, dy = v + 0.5 - cv, d = Math.hypot(dx, dy), sh = Math.hypot(dx - 4, dy - 5)
+      const light = (-dx * 0.7 - dy) / r
+      let c
+      if (d <= r) {
+        if (d > r - 1.1) c = P.ink
+        else if (d > r - 2.3) c = light > 0.5 ? G.hi : light > -0.2 ? G.lt : G.dk
+        else if (d > r - 4.3) c = light > 0.75 ? '#97a39b' : light > 0.2 ? G.lt : light > -0.5 ? G.mid : G.dk
+        else if (d > r - 5.3) c = light > 0 ? G.deep : G.lt // the inner lip turns away from the light
+        else if (d > r - 6.3) c = P.ink
+        else c = Math.hypot(dx - 1.5, dy - 3) > r - 7 ? P.ink : Math.hypot(dx + 1, dy + 7) > r * 0.72 ? P.mid : P.deep
+      } else if (sh <= r) c = sh > r - 1.5 && !dither(x, v, 0.5) ? null : PANEL.dk
+      if (c && d > r) c = d < r + 2 ? G.deep : c
+      if (c && x < w) at(x, v, c)
+    }
+    // damp under it
+    for (let v = cv + r; v < 97; v++) for (let x = cx - 4; x < cx + 5; x++) if (dither(x, v, 0.55 - Math.abs(x - cx) / 12)) at(x, v, G.deep)
+  },
 }
 
-const FACES = {
-  clean: [],
-  middle: [[7, 25, 66], [10, 23, 71]],
-  bricks: [[2, 16, 47], [3, 20, 51], [2, 12, 55], [9, 28, 90], [12, 24, 94]],
-  mould: [[4, 17, 88], [6, 22, 93]],
-}
-
-function face(img, o, { girder = false, hole = false, brace = false, look = 'clean', west = false, east = false }) {
-  const top = o + S
-  for (let v = 0; v < FH; v++) for (let x = 0; x < S; x++) {
-    let c
-    if (v < 13) c = dither(x, v, (v - 5 + noise(x, 0, 4, 51) * 8 - 4) / 6) ? C.plum : C.slate // the lip melts into the dark
-    else if (v < 24) c = v > 15 && v < 18 && noise(x, v, 4, 52) > 0.66 && dither(x, v, 0.5) ? C.plumLt : C.plum
-    else if (v < 37) { // the upper beam: a lit violet top, a sunk middle, a green-grey foot
-      // sunk all along, raised beside a girder and at the wall's ends
-      const pit = girder ? x < 2 || x > 29 : !((west && x < 9) || (east && x > 22))
-      const rim = girder ? x === 2 || x === 29 : (west && x === 9) || (east && x === 22)
-      if (v === 24 && pit) c = C.plum
-      else if (v < 28) c = pit && v > 25 ? C.beamMid : C.beam
-      else if (v < 33) c = pit || rim ? (v === 28 || rim ? C.beamPit : C.beamMid) : dither(x, v, (v - 27) / 6) ? C.beamLo : C.beam
-      else c = C.beamLo
-      if (v === 36) c = C.shade
-    } else if (v < 45 + (hash(x >> 2, 3, 53) < 0.4 ? 1 : 0)) c = C.plum
-    else if (v < 98) {
-      c = v < 47 ? C.panelDk : worn(x, v, 0.008, 54) ? C.panelDk : worn(x, v, 0.008, 56) ? C.panelLt : C.panel
-    } else if (v < 111) c = v < 99 ? C.crack : v === 110 ? C.plumDk : C.plum
-    else if (v < 118) c = v < 113 ? C.beam : dither(x, v, 0.5) && v < 115 ? C.beam : v === 117 ? C.shade : C.beamLo
-    else c = v < 120 ? C.plumDk : C.plum
-    if (v >= FH - 4) fade(img, x, top + v, C.ink, v < FH - 2 ? 120 : 50)
-    else put(img, x, top + v, c)
-  }
-  bricks(img, top, FACES[look])
-  if (look === 'mould') {
-    for (let v = 45; v < 66; v++) for (let x = 12; x < 31; x++) {
-      const d = Math.hypot((x - 25) / 9, (v - 45) / 15)
-      if (dither(x, v, 1.15 - d + (noise(x, v, 8, 55) - 0.5) * 0.8)) put(img, x, top + v, C.mould)
+/** A steel girder, 16 px wide from x: two lit flanges, the web sunk between them, bolted where it crosses the beams. */
+function girder({ at, fill }, x0) {
+  const r = (a, v0, b, v1, c) => fill(x0 + a, v0, x0 + b, v1, c)
+  const steel = [P.ink, V.hi, V.lt, V.mid, V.deep, V.dk, V.mid, V.mid, V.mid, V.mid, V.dk, V.hi, V.lt, V.mid, V.deep, P.ink]
+  const bare = [P.ink, G.hi, G.lt, G.lt, G.deep, G.dk, G.mid, G.mid, G.lt, G.mid, G.dk, G.hi, G.lt, G.mid, G.deep, P.ink]
+  // where the paint is gone: columns i0 to i1, rows v0 to v1, ends cut on the slant
+  const patches = [[1, 4, 36, 62, 1], [5, 10, 58, 80, -1], [11, 14, 45, 66, 1], [1, 3, 84, 92, -1], [12, 14, 88, 98, 1]]
+  for (let v = 11; v < FH - 1; v++) for (let i = 0; i < 16; i++) {
+    let c = steel[i]
+    for (const [i0, i1, v0, v1, lean] of patches) {
+      const off = lean * (i - i0) * 1.4
+      if (i >= i0 && i <= i1 && v >= v0 + off && v < v1 + off && (v > v0 + off + 3 || dither(i, v, 0.6)) && (v < v1 + off - 4 || dither(i, v, 0.5))) c = bare[i]
     }
-    for (const [cx, cv, r] of [[11, 56, 2.6], [17, 63, 3.2], [24, 66, 2.2]]) for (let v = -4; v <= 4; v++) for (let x = -4; x <= 4; x++) if (Math.hypot(x, v) <= r) put(img, cx + x, top + cv + v, C.mould)
+    // the lip above keeps the top in shade; the foot is darker too
+    if (v < 24 && i > 3 && i < 11) c = V.deep
+    if (v > 118) c = i === 0 || i === 15 ? c : mix(c, P.ink, 0.35)
+    at(x0 + i, v, c)
   }
-  if (hole) {
-    const cx = 16, cy = 72
-    bricks(img, top, [[1, 9, 92], [21, 30, 50]])
-    for (let v = cy - 16; v <= cy + 16; v++) for (let x = 0; x < S; x++) {
-      const dx = x + 0.5 - cx, dy = v + 0.5 - cy, d = Math.hypot(dx, dy)
-      if (d > 15) continue
-      const light = -dx * 0.4 - dy // the ring is lit from above
-      let c = C.ink
-      if (d <= 13.8 && d > 10.6) c = d > 12.8 && light < 0 ? C.ringDk : light > 8 ? C.ringLt : light > -3 ? C.ring : C.ringDk
-      else if (d <= 9.6) c = Math.hypot(dx, dy - 3) > 8.6 ? C.holeDk : C.hole
-      put(img, x, top + v, c)
-    }
-  }
-  if (brace) {
-    for (let v = 42; v < 64; v++) for (let x = 24; x < S; x++) {
-      const d = (x - 24) * 1.6 + (v - 62) // the bar climbs away from the girder
-      if (d < -7 || d > 1 || v < 45) continue
-      put(img, x, top + v, d < -6 || d > 0 ? C.crack : d < -4 ? '#6b6e70' : '#595b61')
-    }
-  }
-  if (girder) drawGirder(img, top)
-  if (west) { rect(img, 0, top, 1, top + FH - 4, C.ink); rect(img, 1, top + 13, 3, top + FH - 4, C.plumDk) }
-  if (east) { rect(img, S - 1, top, S, top + FH - 4, C.ink); rect(img, S - 3, top + 13, S - 1, top + FH - 4, C.plumDk) }
-}
-
-/** A steel girder, 16 px wide: two flanges and a web, riveted where it crosses the beams. */
-function drawGirder(img, top) {
-  const x0 = 8, r = (a, v0, b, v1, c) => rect(img, x0 + a, top + v0, x0 + b, top + v1, c)
-  // the shade it throws on the panel
-  r(16, 37, 19, 111, C.shade); r(16, 45, 17, 98, C.plum); r(-2, 45, 0, 98, C.panelDk)
-  r(0, 11, 16, FH - 1, C.ink)
-  for (let v = 12; v < FH - 2; v++) for (let i = 1; i < 15; i++) {
-    let c
-    if (i < 5) c = v < 20 ? C.steelLt : dither(i, v, v < 40 ? (v - 20) / 24 : v < 74 ? 0.75 : Math.max(0, 0.75 - (v - 74) / 16)) ? C.steelGr : C.steel
-    else if (i < 11) c = v > 44 && v < 78 && i < 8 && dither(i, v, 0.45 - Math.abs(v - 60) / 45) ? C.steelGr : C.steel
-    else c = v < 45 ? C.steel : v < 68 ? C.steelGr : C.steel
-    if (i === 1) c = v < 98 ? C.steelLt : c
-    if (i === 14) c = C.steelDk
-    put(img, x0 + i, top + v, c)
-  }
-  // the web is sunk at the top, between the flanges
-  r(4, 11, 12, 14, C.ink); r(5, 14, 11, 19, C.beamLo); r(5, 19, 11, 21, C.steelDk)
+  // the open top
+  r(0, 11, 16, 12, P.ink); r(1, 12, 4, 17, G.hi); r(2, 13, 4, 17, G.lt); r(11, 12, 15, 17, G.lt); r(11, 12, 12, 17, G.hi)
+  r(4, 11, 11, 14, P.ink); r(4, 14, 11, 18, G.mid); r(4, 14, 11, 15, G.hi); r(4, 18, 11, 20, V.ink)
+  // bolt plates
   for (const [v0, v1] of [[21, 36], [108, 121]]) {
-    r(4, v0, 12, v1, C.steelDk)
     const m = (v0 + v1) >> 1
-    r(5, m - 3, 11, m + 3, C.ink); r(6, m - 2, 10, m + 2, C.rivet); r(6, m - 2, 9, m - 1, C.clip)
+    r(4, v0, 11, v1, V.deep); r(4, v1 - 1, 11, v1, V.ink); r(10, v0, 11, v1, V.dk)
+    r(5, m - 3, 11, m + 3, P.ink); r(6, m - 2, 10, m + 2, '#8d9187'); r(6, m - 2, 10, m - 1, '#b9bdab'); r(6, m - 2, 7, m + 1, '#b9bdab'); r(9, m, 10, m + 2, G.lt)
   }
-  r(11, 44, 15, 46, C.ink) // the right flange is patched below here
-  r(5, 82, 6, 101, C.steelDk); r(10, 92, 11, 103, C.steelDk) // scratches
-  for (let v = 98; v < 108; v++) for (let i = 1; i < 14; i++) if (dither(i, v, 0.55 - Math.abs(v - 104) / 14)) put(img, x0 + i, top + v, C.shade)
-  // the pale clip on its edge
-  r(12, 66, 18, 76, C.ink); r(13, 67, 17, 75, C.clip); r(13, 73, 17, 75, C.body)
-  r(0, 73, 3, 77, C.ink)
+  // a seam in the right flange, a nick in the left one
+  r(11, 43, 16, 45, P.ink); r(12, 45, 14, 46, G.hi)
+  r(0, 75, 3, 79, P.ink); r(3, 76, 4, 78, V.ink)
+  // the clip on its edge, with its own shade
+  r(12, 67, 19, 78, P.ink); r(13, 68, 18, 76, '#8b8f80'); r(13, 68, 18, 69, '#c0c3ae'); r(13, 68, 14, 76, '#b2b5a1'); r(17, 69, 18, 76, G.mid); r(13, 75, 18, 76, G.mid)
+  r(12, 78, 18, 80, V.ink)
+  // scratches and a belt of grime above the lower plate
+  r(5, 84, 6, 98, V.ink); r(6, 86, 7, 95, V.lt); r(9, 94, 10, 104, V.ink)
+  for (let v = 97; v < 108; v++) for (let i = 1; i < 15; i++) if (hash(i >> 1, v, 74) < 1.15 - Math.abs(v - 104) / 5) at(x0 + i, v, i > 3 && i < 11 ? V.ink : i === 1 || i === 11 ? G.dk : L.deep)
+  r(1, 107, 4, 108, P.ink); r(1, 108, 4, 110, G.hi)
+}
+
+// One tile wide: any of them can stand beside any other.
+const LOOKS = {
+  clean: { marks: [['scuff', 6, 26, 14]] },
+  middle: { marks: [['brick', [[10, 66, [6, -7]]]], ['crack', 9, 24, 75, [13, 21]], ['ghost', [[8, 101, 7]]]] },
+  bricks: { marks: [['brick', [[5, 47, [8, -6]], [3, 52, [-5, 9]], [8, 91, [-6, 7]]]], ['scuff', 4, 24, 16], ['ghost', [[6, 101, 8], [17, 101, 6]]]] },
+  mould: { marks: [['mould', 18, 11, 17, [[8, 57, 3], [15, 65, 3], [24, 62, 2]]], ['brick', [[8, 91, [7, -5]]]]] },
+  girder: { girders: [8] },
+  brace: { girders: [8], marks: [['brick', [[2, 91, [4]]]], ['crack', 2, 7, 60, [4]]] },
+  hole: { marks: [['hole', 15, 70, 14]] },
+}
+// Three tiles wide, a girder first: the stretches of the ready-made fronts.
+const BAYS = {
+  worn: { girders: [8], marks: [
+    ['brick', [[27, 47, [9, -8]], [30, 52, [11, 8]]]], ['crack', 31, 44, 57, [35, 41]],
+    ['mould', 82, 12, 19, [[66, 53, 3], [69, 63, 4], [80, 68, 4], [59, 48, 2]]],
+    ['brick', [[52, 69, [5, -11]]]], ['crack', 48, 70, 78, [54, 65]],
+    ['brick', [[40, 91, [-10, 9, 6]]]], ['ghost', [[37, 101, 10], [49, 101, 9]]], ['scuff', 44, 84, 15], ['scuff', 50, 72, 11]] },
+  patched: { girders: [8], marks: [
+    ['mould', 34, 9, 10, [[44, 53, 2]]], ['brick', [[62, 47, [-8, 10, -5]], [66, 52, [9, 8]]]], ['crack', 64, 80, 57, [70, 77]],
+    ['crack', 38, 52, 72, [43]], ['brick', [[36, 77, [8, -6]]]], ['crack', 70, 86, 82, [75, 82]],
+    ['brick', [[70, 91, [8, -9]]]], ['ghost', [[60, 101, 9], [71, 101, 11]]], ['scuff', 34, 60, 14]] },
+  drain: { girders: [8], marks: [
+    ['brick', [[46, 47, [-9, 7]], [44, 52, [7, -5]]]], ['strut', 24, 62], ['crack', 32, 42, 74, [36]],
+    ['hole', 70, 71, 18], ['brick', [[34, 91, [8, 9]]]], ['ghost', [[34, 101, 9], [46, 101, 8]]], ['scuff', 52, 84, 15]] },
+}
+const walls = new Map()
+const wallOf = (key, w, spec) => { if (!walls.has(key)) walls.set(key, wall(w, spec)); return walls.get(key) }
+
+function face(img, o, { look = 'clean', bay = '', part = 0, posted = false, west = false, east = false }) {
+  const top = o + S
+  const px = bay ? wallOf(bay, 3 * S, BAYS[bay]) : wallOf(`${look}${west}${east}`, S, { ...LOOKS[look], ...(west || east ? { marks: [] } : {}), west, east })
+  for (let v = 0; v < FH; v++) for (let x = 0; x < S; x++) {
+    if (v >= FH - 4) fade(img, x, top + v, P.ink, v < FH - 2 ? 130 : 60)
+    else put(img, x, top + v, px[v][x + part * S])
+  }
+  // a girder stands on the ground, in front of the wall's foot
+  if ((bay && part === 0) || (!bay && LOOKS[look].girders)) for (let v = FH - 4; v < FH - 1; v++) for (let x = 8; x < 24; x++) put(img, x, top + v, px[v][x + part * S])
+  // the shade of a railing post on the lip
+  if (posted) { rect(img, 12, top, 20, top + 3, P.dk); for (const x of [7, 21]) { rect(img, x, top + 3, x + 6, top + 5, L.deep); rect(img, x + 1, top + 5, x + 5, top + 6, P.dk) } }
 }
 
 // ---- tiles -----------------------------------------------------------------------------------------------------------
-function draw(bits, { posted = false, joint = false, ...wall } = {}) {
+function draw(bits, { posted = false, joint = false, ...look } = {}) {
   const has = (b) => bits.includes(b)
   const front = !has('s'), west = !has('w'), east = !has('e'), solo = west && east
   const lamps = !has('n') && (west || east)
@@ -286,7 +429,7 @@ function draw(bits, { posted = false, joint = false, ...wall } = {}) {
   const g = solo ? { w: 16, c: 8 } : { w: 24, c: 12 } // a side curb: its width, the middle of its pipe
   const cw = g.c, ce = S - g.c
   floor(img, o)
-  if (front) face(img, o, { ...wall, west, east })
+  if (front) face(img, o, { ...look, posted: posted && !west && !east, west, east })
   const from = lamps ? 9 : 0
   if (lamps) for (const [on, x0] of [[west, 0], [east, S - g.w]]) if (on) rect(img, x0, o + 8, x0 + g.w, o + 9, C.ink)
   if (west) sideCurb(img, o, false, g, from)
@@ -385,18 +528,20 @@ writeTileset({
   tiles: [
     ...TEMPLATE.map((t) => tile(t.x, t.y * SLOT, t.bits, {}, t === straight ? 2 : same(t.bits, WEST) || same(t.bits, EAST) ? 3 : undefined)),
     tile(0, row, STRAIGHT, { posted: true }, 1.5),
-    tile(1, row, STRAIGHT, { girder: true }, 2.5),
-    tile(2, row, STRAIGHT, { posted: true, girder: true }, 1.5),
+    tile(1, row, STRAIGHT, { look: 'girder' }, 2.5),
+    tile(2, row, STRAIGHT, { look: 'girder', posted: true }, 1.5),
     // the pipe hole: weight 0, so painting never picks it; put it by hand
-    tile(3, row, STRAIGHT, { hole: true }, 0),
-    tile(4, row, STRAIGHT, { hole: true, posted: true }, 0),
+    tile(3, row, STRAIGHT, { look: 'hole' }, 0),
+    tile(4, row, STRAIGHT, { look: 'hole', posted: true }, 0),
     tile(5, row, WEST, { joint: true }, 1),
     tile(6, row, EAST, { joint: true }, 1),
     tile(7, row, STRAIGHT, { look: 'middle' }, 1.2),
     tile(8, row, STRAIGHT, { look: 'bricks', posted: true }, 1.2),
     tile(9, row, STRAIGHT, { look: 'mould' }, 0.8),
     tile(10, row, STRAIGHT, { look: 'mould', posted: true }, 0.6),
-    tile(11, row, STRAIGHT, { girder: true, brace: true }, 0.7),
+    tile(11, row, STRAIGHT, { look: 'brace' }, 0.7),
+    // whole bays for the ready-made fronts below: weight 0 too, their parts belong side by side
+    ...['worn', 'patched', 'drain'].flatMap((bay, b) => [0, 1, 2].map((part) => tile(b * 3 + part, row + SLOT, STRAIGHT, { bay, part, posted: (b ? part + 1 : part) % 2 === 1 }, 0))),
   ],
 })
 
@@ -404,10 +549,10 @@ writeTileset({
 const file = path.join(REPO, 'project/tileset-settings.json')
 const settings = JSON.parse(fs.readFileSync(file))
 const front = (id, name, cells) => ({ id: `pipewall-${id}`, name, size: { w: cells.length, h: 1 }, cells: Object.fromEntries(cells.map(([x, y], i) => [`${i},0`, { tilesetId: 'pipewall.png', x, y }])) })
-const plain = [straight.x, straight.y * SLOT]
+const bay = (b) => [0, 1, 2].map((part) => [b * 3 + part, row + SLOT])
 settings.patterns = [
   ...(settings.patterns ?? []).filter((p) => !p.id.startsWith('pipewall-')),
-  front('front', 'Pipe wall front, 6 wide', [[8, row], [1, row], [0, row], [7, row], [2, row], [9, row]]),
-  front('front-hole', 'Pipe wall front, pipe hole', [[8, row], [11, row], [4, row], [7, row], [2, row], plain]),
+  front('front', 'Pipe wall front, 6 wide', [...bay(0), ...bay(1)]),
+  front('front-hole', 'Pipe wall front, pipe hole', [...bay(0), ...bay(2)]),
 ]
 fs.writeFileSync(file, JSON.stringify(settings, null, 2) + '\n')
