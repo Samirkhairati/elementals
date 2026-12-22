@@ -1,0 +1,210 @@
+{
+  "name": "isle-water",
+  "atlas": {
+    "tileSize": {
+      "w": 32,
+      "h": 32
+    },
+    "margin": {
+      "x": 0,
+      "y": 0
+    },
+    "separation": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tiles": {
+    "4,0": {
+      "animation": {
+        "frames": 4,
+        "columns": 0,
+        "fps": 3,
+        "mode": "random"
+      }
+    },
+    "8,0": {
+      "animation": {
+        "frames": 4,
+        "columns": 0,
+        "fps": 3,
+        "mode": "random"
+      }
+    },
+    "0,1": {
+      "animation": {
+        "frames": 4,
+        "columns": 0,
+        "fps": 3,
+        "mode": "random"
+      }
+    },
+    "4,1": {
+      "animation": {
+        "frames": 4,
+        "columns": 0,
+        "fps": 3,
+        "mode": "random"
+      }
+    }
+  },
+  "autotiles": [
+    {
+      "id": "islewater",
+      "name": "Night Water",
+      "mode": "blob",
+      "terrains": [
+        {
+          "id": "islewater",
+          "name": "Water",
+          "color": "#232a60"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater",
+          "weight": 9
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater",
+          "weight": 2
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater",
+          "weight": 0.5
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater",
+          "weight": 2
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater",
+          "weight": 2
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater",
+          "weight": 2.5
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater",
+          "weight": 2.5
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "bits": {
+            "n": "islewater",
+            "ne": "islewater",
+            "e": "islewater",
+            "se": "islewater",
+            "s": "islewater",
+            "sw": "islewater",
+            "w": "islewater",
+            "nw": "islewater"
+          },
+          "center": "islewater",
+          "weight": 2.5
+        }
+      ]
+    }
+  ]
+}

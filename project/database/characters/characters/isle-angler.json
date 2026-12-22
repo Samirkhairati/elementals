@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "name": "Isle Angler",
+  "tags": [
+    "isle"
+  ],
+  "pivot": {
+    "x": 0.5,
+    "y": 1
+  },
+  "profile": "prop",
+  "facing": "none",
+  "sheets": {
+    "sheet": {
+      "image": "sprites/characters/isle-angler/sheet.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "margin": 0,
+      "spacing": 0
+    }
+  },
+  "clips": {
+    "idle": {
+      "sheet": "sheet",
+      "fps": 2,
+      "loop": true,
+      "directional": false,
+      "frames": [
+        0,
+        1
+      ]
+    }
+  },
+  "bindings": {},
+  "still": {
+    "sheet": "sheet",
+    "frame": 0
+  }
+}

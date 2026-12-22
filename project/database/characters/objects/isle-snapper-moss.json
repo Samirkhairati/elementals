@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "name": "Isle Snapper Moss",
+  "tags": [
+    "isle"
+  ],
+  "pivot": {
+    "x": 0.5,
+    "y": 1
+  },
+  "profile": "prop",
+  "facing": "none",
+  "sheets": {
+    "sheet": {
+      "image": "sprites/objects/isle-snapper-moss/sheet.png",
+      "frameWidth": 40,
+      "frameHeight": 44,
+      "margin": 0,
+      "spacing": 0
+    }
+  },
+  "clips": {
+    "idle": {
+      "sheet": "sheet",
+      "fps": 6,
+      "loop": true,
+      "directional": false,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "bindings": {},
+  "still": {
+    "sheet": "sheet",
+    "frame": 0
+  }
+}

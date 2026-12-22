@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "name": "Isle Moth Lantern",
+  "tags": [
+    "isle"
+  ],
+  "pivot": {
+    "x": 0.5,
+    "y": 1
+  },
+  "profile": "prop",
+  "facing": "none",
+  "sheets": {
+    "sheet": {
+      "image": "sprites/objects/isle-moth-lantern/sheet.png",
+      "frameWidth": 56,
+      "frameHeight": 72,
+      "margin": 0,
+      "spacing": 0
+    }
+  },
+  "clips": {
+    "idle": {
+      "sheet": "sheet",
+      "fps": 5,
+      "loop": true,
+      "directional": false,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "bindings": {},
+  "still": {
+    "sheet": "sheet",
+    "frame": 0
+  }
+}
