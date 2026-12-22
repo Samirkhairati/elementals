@@ -6,6 +6,7 @@ import { previewTab } from '@/lib/previewTab';
 import { MapData } from '@/types/editor';
 import { PANEL_PLACEMENT, panelPosition } from './panelPlacement';
 import { useViewActiveRef } from '@/lib/viewActive';
+import { withMapAreaBetweenColumns } from './mapArea';
 import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
 
 // The layout survives leaving the Map view (the page unmounts) and a reload: it is kept in memory and in
@@ -474,8 +475,11 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
   }, [flushLayout]);
 
   const ensureEmptyCanvasRef = useRef<((api: DockviewApi) => void) | null>(null);
-  /** The "no map" placeholder tab, added when the last map tab goes away. */
-  const ensureEmptyCanvas = useCallback((api: DockviewApi) => {
+  /**
+   * The "no map" placeholder tab, added when the last map tab goes away: in the group that tab leaves (`area`), so the map
+   * area keeps its place and its size between the side columns.
+   */
+  const ensureEmptyCanvas = useCallback((api: DockviewApi, area?: IDockviewPanel['group']) => {
     if (api.getPanel('empty_canvas')) return;
     const rightRef =
       api.getPanel('tilesets') ||
@@ -490,7 +494,9 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       component: 'emptyCanvas',
       title: 'MAP',
       params: {},
-      position: rightRef
+      position: area
+        ? { referenceGroup: area, direction: 'within' }
+        : rightRef
         ? { referencePanel: rightRef, direction: 'left' }
         : leftRef
         ? { referencePanel: leftRef, direction: 'right' }
@@ -508,7 +514,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     let restored = false;
     if (saved && typeof api.fromJSON === 'function') {
       try {
-        api.fromJSON(saved);
+        api.fromJSON(withMapAreaBetweenColumns(saved));
         restored = !!api.getPanel('inspector') || api.panels.length > 0;
       } catch {
         restored = false;
@@ -610,7 +616,8 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       if (remainingMapPanels.length === 0) {
         if (wasActive) optionsRef.current.onClearActiveMap?.();
         // The map may already have been deactivated (deleted) before its tab went away: still leave a placeholder.
-        ensureEmptyCanvas(api);
+        // Dockview tells this before it drops the emptied group, which stays because the placeholder is in it by then.
+        ensureEmptyCanvas(api, panel.group);
       }
     });
 
