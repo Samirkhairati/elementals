@@ -9,6 +9,7 @@ import { lockedNode, shown, type SceneIndex } from '@/lib/sceneIndex'
 import { polygonEditStore } from '@/lib/polygonEditStore'
 import { findNode, isDataLayer, updateNode, type CollisionLayerNode, type DataLayerNode, type SceneNode } from '../../../shared/sceneTree'
 import { collisionTargetOf, editCollisionTarget } from '@/lib/areaView'
+import { cellSizeOf } from '../../../shared/cellKeys'
 
 const COLLISION_MARKER: TileSelection = { width: 1, height: 1, tiles: [{ tilesetId: '__collision__', x: 0, y: 0 }] }
 
@@ -73,15 +74,16 @@ interface MultiTarget {
   selection: TileSelection
 }
 
-/** The paintable layers of a multi-layer selection, each with the cells it contributed. */
-function multiTargets(index: SceneIndex, selection: TileSelection): MultiTarget[] {
+/** The paintable layers of a multi-layer selection, each with the cells it contributed; only those with the active layer's cell size (the stroke is in its cells). */
+function multiTargets(index: SceneIndex, selection: TileSelection, activeLayerId: string): MultiTarget[] {
+  const cell = cellSizeOf(index.byId.get(activeLayerId)?.node)
   const seen = new Set<string>()
   const targets: MultiTarget[] = []
   for (const part of selection.layers || []) {
     const at = targetLayerIndex(index.layers, part)
     if (at === -1) continue
     const layer = index.layers[at]
-    if (seen.has(layer.id) || !isDataLayer(layer) || locatePaintableLayer(index, layer.id) === 'Layer locked/hidden') continue
+    if (seen.has(layer.id) || !isDataLayer(layer) || cellSizeOf(layer) !== cell || locatePaintableLayer(index, layer.id) === 'Layer locked/hidden') continue
     seen.add(layer.id)
     targets.push({ layer, selection: partSelection(selection, part) })
   }
@@ -172,7 +174,7 @@ export function usePaintTools({
       }
 
       if (isMulti && tileSelection) {
-        const targets = multiTargets(getIndex(), tileSelection)
+        const targets = multiTargets(getIndex(), tileSelection, activeLayerId)
         if (targets.length === 0) { setDebugInfo({ action: 'paint', error: 'No paintable layer in the selection', time }); return }
         const updates = new Map<string, TileMap>()
         for (const t of targets) {
@@ -223,7 +225,7 @@ export function usePaintTools({
       if (!hasMap || !activeLayerId) return
 
       if (isMulti && tileSelection) {
-        const targets = multiTargets(getIndex(), tileSelection)
+        const targets = multiTargets(getIndex(), tileSelection, activeLayerId)
         // The region is decided on the active layer (or the first one in the selection) and filled on all of them.
         const primary = targets.find((t) => t.layer.id === activeLayerId) ?? targets[0]
         if (!primary) return
@@ -266,7 +268,7 @@ export function usePaintTools({
 
       if (isMulti && tileSelection) {
         const updates = new Map<string, TileMap>()
-        for (const t of multiTargets(getIndex(), tileSelection)) {
+        for (const t of multiTargets(getIndex(), tileSelection, activeLayerId)) {
           const data = fill(t.layer.data, layerGrid(size, t.layer), startPos, endPos, t.selection, multiMode)
           if (data) updates.set(t.layer.id, data)
         }

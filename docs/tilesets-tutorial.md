@@ -241,7 +241,20 @@ part of [tilesets.md](tilesets.md); the short version:
    the low ground layer.
 5. Stairs: a tall tile with no collision, painted by hand over an edge cell.
 
-## Lesson 11: Seeing it in the game
+## Lesson 11: Finer paths (16 px cells)
+
+A TileMap can have smaller cells than the map's 32 px tiles, so a path can be half a tile wide.
+
+1. Select your ground TileMap. In the Terrains tab pick **Dirt Path** (tileset dirtpath16).
+2. The panel says "16 px tiles drawn at 32 px". Press **Use 16 px cells**, or pick **16** beside **Cell** in the top toolbar.
+   The editor makes a TileMap "Ground (16 px)" right above yours and selects it. The fine blue lines are its grid.
+3. Paint. The path joins like any terrain, on the small cells.
+4. Pick **32** to go back to the ground, **16** to go on with the path.
+
+Any tileset can be painted at any cell size: a tile always fills its cell. Characters still walk on 32 px tiles. See the
+**Half-Grid Trails** demo.
+
+## Lesson 12: Seeing it in the game
 
 The game never reads `project/`. To update it:
 
@@ -263,9 +276,10 @@ ordinary TileMap. On Terrain and wild encounters keep working.
 
 ## Quick answers
 
+* **My 16 px tiles are drawn too big.** They are on a TileMap of 32 px cells: pick 16 beside Cell (Lesson 11).
 * **My 16 px tiles look blurry or cut wrong.** Check Setup › Tile size, Margins and Separation against the picture.
 * **The tree is drawn in the wrong place.** Paint it on its bottom-left cell. Check its Texture origin.
 * **The player walks through my tiles.** The tile needs Physics (Solid or Polygon), and its TileMap needs Collision on.
 * **The player is always in front of the tree.** Turn on Y Sort on the tree's TileMap.
-* **Nothing changed in the game.** Export the map to the game (Lesson 11).
+* **Nothing changed in the game.** Export the map to the game (Lesson 12).
 * **What Godot has that we don't**: navigation and occlusion layers, several physics layers per tile, one-way tiles.

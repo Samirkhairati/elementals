@@ -45,6 +45,17 @@ describe('EditorTopToolbar', () => {
     expect(screen.queryByRole('button', { name: /Collider Tool/ })).toBeNull()
   })
 
+  it('has the cell size of the active TileMap, only while painting tiles on one', () => {
+    const setCellSize = vi.fn()
+    const { unmount } = renderWithEditor(<EditorTopToolbar />, base({ cellSize: 32, setCellSize }) as any)
+    expect(screen.getByRole('radio', { name: '32 px' })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: '16 px' }))
+    expect(setCellSize).toHaveBeenCalledWith(16)
+    unmount()
+    renderWithEditor(<EditorTopToolbar />, base({ cellSize: null, setCellSize }) as any)
+    expect(screen.queryByTestId('cell-size')).toBeNull()
+  })
+
   it('marks the active tool', () => {
     renderWithEditor(<EditorTopToolbar />, base({ activeTool: 'eraser' }) as any)
     expect(screen.getByRole('button', { name: /Eraser Tool/ })).toHaveAttribute('aria-pressed', 'true')

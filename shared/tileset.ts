@@ -4,7 +4,9 @@
 // cells, texture origin, modulate, z, y-sort origin, probability, collision, animation, custom data and alternative tiles.
 // The project-wide settings (`project/tileset-settings.json`) hold the custom data layers and the saved patterns.
 //
-// The map's grid stays 32 px (the game moves on it): a tileset whose tiles are 16 px is drawn scaled to the 32 px cell.
+// The map's grid stays 32 px (the game moves on it): a tileset whose tiles are 16 px is drawn scaled to the 32 px cell, or 1:1 on
+// a TileMap of 16 px cells (`cellSize`). TileData's pixels (texture origin, polygons, y-sort origin) are for a 32 px cell and
+// scale with the cell.
 // A tile bigger than one cell (`size`) is drawn with the bottom-left of its footprint on the painted cell's bottom-left
 // (Tiled's convention), shifted by its texture origin (map pixels, + = right / down). Pure; type-strippable (no enums).
 
@@ -362,8 +364,8 @@ export function atlasGrid(atlas: TileAtlas, width: number, height: number): { co
   return { cols: step(width, atlas.tileSize.w, atlas.margin.x, atlas.separation.x), rows: step(height, atlas.tileSize.h, atlas.margin.y, atlas.separation.y) }
 }
 
-/** How much bigger a picture pixel is drawn on the map (32 / tile size). */
-export const atlasScale = (atlas: TileAtlas): Point => ({ x: CELL / atlas.tileSize.w, y: CELL / atlas.tileSize.h })
+/** How much bigger a picture pixel is drawn on a layer of `cell` px cells (cell / tile size). */
+export const atlasScale = (atlas: TileAtlas, cell = CELL): Point => ({ x: cell / atlas.tileSize.w, y: cell / atlas.tileSize.h })
 
 /** The picture pixels of the atlas cell `x, y` spanning `size` cells (separations inside it included). */
 export function atlasRect(atlas: TileAtlas, x: number, y: number, size: Size = { w: 1, h: 1 }): { x: number; y: number; w: number; h: number } {
@@ -411,12 +413,13 @@ export function tileDataValue(data: TileData | undefined, alt: number | undefine
 
 /**
  * Where a painted tile draws, in map pixels: the footprint (`size` cells) with its bottom-left on the cell's bottom-left,
- * moved by the texture origin. Flips and turns happen inside this box.
+ * moved by the texture origin. Flips and turns happen inside this box. `cell`: the layer's cell size, which `col`, `row` count.
  */
-export function tileDrawBox(data: TileData | undefined, col: number, row: number): { x: number; y: number; w: number; h: number } {
+export function tileDrawBox(data: TileData | undefined, col: number, row: number, cell = CELL): { x: number; y: number; w: number; h: number } {
   const size = sizeOf(data)
   const o = data?.origin ?? { x: 0, y: 0 }
-  return { x: col * CELL + o.x, y: (row + 1) * CELL - size.h * CELL + o.y, w: size.w * CELL, h: size.h * CELL }
+  const k = cell / CELL
+  return { x: col * cell + o.x * k, y: (row + 1) * cell - size.h * cell + o.y * k, w: size.w * cell, h: size.h * cell }
 }
 
 /** The atlas cell shown by an animated tile at `timeMs` (a cell's `seed` offsets the start in `random` mode). */

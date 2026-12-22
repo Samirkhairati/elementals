@@ -5,7 +5,7 @@ description: Make or change autotile tilesets for Elementals (47-tile terrain se
 
 # Autotile tilesets
 
-Tiles are **32 px**, drawn by a Node 24 script that writes `project/tilesets/<folder>/<name>.png` + `.json`.
+Tiles are **32 px** (or 16 px for finer paths, see below), drawn by a Node 24 script that writes `project/tilesets/<folder>/<name>.png` + `.json`.
 Read `docs/tilesets.md` ("Terrains") if the format is in question. Run commands from the repo root.
 
 ## The template
@@ -23,6 +23,7 @@ redraws the picture. If the user gives a different template image, read its bits
 | Cliff (tall, opaque) | `tilesets/rockcliff.mjs` | slots 32 x 64 | face hangs into the lower cell; `size {w:1,h:2}`, `origin {y:32}`, `z:1`, collision on rim and face |
 | Surface overlay (grass) | `tilesets/sagegrass.mjs` | 32 x 32, variants in row 4 | transparent outside; its full tile is also the ground fill |
 | Soft overlay (mud) | `tilesets/mud.mjs` | same | see-through fringe (alpha) so it blends into anything below |
+| Half-grid overlay (path) | `tilesets/dirtpath16.mjs` | 16 x 16, variants in row 4 | painted on a TileMap of 16 px cells |
 
 Default to **overlays**: one set per surface, painted on a layer above the ground or above the cliffs, not a set per
 pair of terrains. Draw an opaque two-terrain set only when the transition must be special.
@@ -38,6 +39,13 @@ pair of terrains. Draw an opaque two-terrain set only when the transition must b
   there (it would draw over the next tile).
 - A tall tile without `origin {y: 32}` draws upward and sits a row too high.
 - Keep patches low-contrast: strong detail shows the 32 px repeat.
+
+## 16 px sets
+
+Same template and rules. Pass `size: 16` to `shapeMask` and `writeTileset` (it writes the atlas tile size), `newImage(16, 16)`, wobble
+arrays of 16, `noise(x, y, n, salt, 16)`; margins 2 to 3, `round` 4. A texture on every tile shows its repeat twice as much: keep the plain tile
+flat and put the detail in weighted variants. `preview()` draws each layer at its set's tile size (`cell` overrides it), so
+shapes of a 16 px layer have twice the columns.
 
 ## Steps
 

@@ -248,7 +248,8 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
   }, [])
 
   // ── Coordinate Translation: Pointer -> Grid Tile ─────────────────────────
-  const getTileCoordsFromPointer = useCallback((): TileCoords | null => {
+  // `cell`: the size of the active layer's cells, which `x`, `y` count (raw and `onMap` are always the map's 32 px tiles).
+  const getTileCoordsFromPointer = useCallback((cell = 32): TileCoords | null => {
     const stage = stageRef.current
     const map = activeMapRef.current
     if (!stage || !map) return null
@@ -266,7 +267,7 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
     const rawY = Math.floor(localY / 32)
     const onMap = rawX >= 0 && rawX < map.width && rawY >= 0 && rawY < map.height
 
-    return { x: rawX, y: rawY, rawX, rawY, isInside: true, onMap }
+    return { x: Math.floor(localX / cell), y: Math.floor(localY / cell), rawX, rawY, isInside: true, onMap }
   }, [])
 
   return {

@@ -18,6 +18,7 @@ import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { expandTree, type SceneResolver } from './sceneInstance.ts'
 import { bakeCells } from './sceneCells.ts'
+import { CELL_SIZES, cellsPerTile, isCellSize } from './cellKeys.ts'
 import { DEFAULT_ATLAS, atlasGrid, type TileAtlas } from './tileset.ts'
 
 /** Mirrors `LayerType` in editor/src/types/editor.ts (checked at compile time by the editor tests). */
@@ -275,7 +276,7 @@ interface CellContext {
 }
 
 /** The painted cells (`data`) of a layer: keys, tiles and, with a tileset list, that every tile exists in its tileset. */
-function validateCells(data: unknown, isCollision: boolean, label: string, ctx: CellContext, errors: string[], warnings: string[]): void {
+function validateCells(data: unknown, isCollision: boolean, label: string, ctx: CellContext, perTile: number, errors: string[], warnings: string[]): void {
   if (data === undefined) return
   if (!isRecord(data)) {
     errors.push(`${label}: data must be an object keyed by tile index`)
@@ -288,8 +289,9 @@ function validateCells(data: unknown, isCollision: boolean, label: string, ctx: 
       continue
     }
     const idx = Number(key)
-    if (ctx.cellCount !== null && idx >= ctx.cellCount) {
-      errors.push(`${tp}: index out of range (map has ${ctx.cellCount} cells)`)
+    const cellCount = ctx.cellCount === null ? null : ctx.cellCount * perTile * perTile
+    if (cellCount !== null && idx >= cellCount) {
+      errors.push(`${tp}: index out of range (map has ${cellCount} cells)`)
     }
     if (!isRecord(tile)) {
       errors.push(`${tp}: tile is not an object`)
@@ -420,6 +422,7 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
       if (type === 'tile') {
         if (node.ySort !== undefined && typeof node.ySort !== 'boolean') errors.push(`${label}: ySort must be true or false`)
         if (node.collisionEnabled !== undefined && typeof node.collisionEnabled !== 'boolean') errors.push(`${label}: collisionEnabled must be true or false`)
+        if (node.cellSize !== undefined && !isCellSize(node.cellSize)) errors.push(`${label}: cellSize must be one of ${CELL_SIZES.join(', ')}`)
       } else if (node.ySort !== undefined && (node.ySort !== true || (type !== 'group' && type !== 'entity'))) errors.push(`${label}: ySort must be true, on a Node`)
       if (type === 'pluginLayer') {
         if (typeof node.kind !== 'string' || !isPluginComponent(node.kind)) errors.push(`${label}: kind must be a plugin map layer ("<plugin>.<name>")`)
@@ -453,10 +456,10 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
         const name = typeof node.name === 'string' ? node.name : ''
         exportedNames.set(name, (exportedNames.get(name) ?? 0) + 1)
       }
-      if (type === 'tile' || type === 'terrain' || type === 'pluginLayer' || type === 'objects') validateCells(node.data, false, label, cellCtx, errors, warnings)
+      if (type === 'tile' || type === 'terrain' || type === 'pluginLayer' || type === 'objects') validateCells(node.data, false, label, cellCtx, type === 'tile' ? cellsPerTile(node) : 1, errors, warnings)
       if (type === 'collision') {
         anyCollision = true
-        validateCells(node.data, true, label, cellCtx, errors, warnings)
+        validateCells(node.data, true, label, cellCtx, 1, errors, warnings)
       }
       if (type === 'picture') validatePicture(node, label, errors, warnings)
       if (type === 'collisionShape' && !isRecord(node.box)) validateShapeNode(node, label, errors, warnings)
@@ -580,7 +583,7 @@ export function validateEditorMap(data: unknown, options: ValidateEditorMapOptio
         validateTileGroups(layer.tileGroups, label, errors)
       }
 
-      validateCells(layer.data, layer.type === 'collision', label, cellCtx, errors, warnings)
+      validateCells(layer.data, layer.type === 'collision', label, cellCtx, 1, errors, warnings)
     })
 
     if (data.layers.some((l) => isRecord(l) && (l.type === 'collision' || l.type === 'polygons'))) {
@@ -690,8 +693,11 @@ export function validateTiledMap(data: unknown): ValidationResult {
         errors.push(`${label}: width/height must be positive integers`)
         return
       }
-      if (isPositiveInt(data.width) && isPositiveInt(data.height) && (layer.width !== data.width || layer.height !== data.height)) {
-        errors.push(`${label}: size ${layer.width}x${layer.height} differs from map size ${data.width}x${data.height}`)
+      // A TileMap of smaller cells (property `cellSize`) has that many more columns and rows.
+      const cellSize = Array.isArray(layer.properties) ? layer.properties.find((p) => isRecord(p) && p.name === 'cellSize')?.value : undefined
+      const per = cellsPerTile({ cellSize })
+      if (isPositiveInt(data.width) && isPositiveInt(data.height) && (layer.width !== data.width * per || layer.height !== data.height * per)) {
+        errors.push(`${label}: size ${layer.width}x${layer.height} differs from map size ${data.width * per}x${data.height * per}`)
       }
       if (!Array.isArray(layer.data)) {
         errors.push(`${label}: tile layer needs a data array`)

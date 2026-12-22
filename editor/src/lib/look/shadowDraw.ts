@@ -145,6 +145,8 @@ export interface LayerShadowDraw {
   tilesets: Record<string, HTMLImageElement>
   mapW: number
   mapH: number
+  /** The size of its cells in pixels (absent = 32). */
+  cell?: number
   /** The part of the map in view (map pixels); chunks whose shadow cannot reach it are skipped. */
   view: { x: number; y: number; w: number; h: number }
 }
@@ -152,7 +154,8 @@ export interface LayerShadowDraw {
 /** A tile layer's shadow, drawn just before its tiles. */
 export function drawLayerShadow(ctx: CanvasRenderingContext2D, shadow: ResolvedShadow, l: LayerShadowDraw): void {
   const radius = shadowRadius(shadow.softness, 1)
-  const span = SHADOW_CHUNK_TILES * TILE
+  const cell = l.cell ?? TILE
+  const span = SHADOW_CHUNK_TILES * cell
   const reach = shadowPad(radius) + TILE * 2
   const { cols, rows } = shadowChunkCount(l.mapW, l.mapH)
   const cx0 = Math.max(0, Math.floor((l.view.x - shadow.x - reach) / span))
@@ -161,7 +164,7 @@ export function drawLayerShadow(ctx: CanvasRenderingContext2D, shadow: ResolvedS
   const cy1 = Math.min(rows - 1, Math.floor((l.view.y + l.view.h - shadow.y + reach) / span))
   for (let cy = cy0; cy <= cy1; cy++) {
     for (let cx = cx0; cx <= cx1; cx++) {
-      const chunk = shadowChunk(cx, cy, l.mapW, l.mapH, TILE, radius)
+      const chunk = shadowChunk(cx, cy, l.mapW, l.mapH, cell, radius)
       const canvas = chunkSilhouette(l, chunk, radius, shadow.color)
       if (canvas) withShadowStyle(ctx, shadow, 1, () => ctx.drawImage(canvas, chunk.at.x + shadow.x, chunk.at.y + shadow.y))
     }
@@ -181,7 +184,8 @@ function chunkSignature(l: LayerShadowDraw, c: ReturnType<typeof shadowChunk>): 
 }
 
 function chunkSilhouette(l: LayerShadowDraw, chunk: ReturnType<typeof shadowChunk>, radius: number, color: string): HTMLCanvasElement | null {
-  const key = `${l.layerId}|${chunk.cx},${chunk.cy}|${radius}|${color}`
+  const cell = l.cell ?? TILE
+  const key = `${l.layerId}|${cell}|${chunk.cx},${chunk.cy}|${radius}|${color}`
   const entry = chunkCache.get(key)
   if (entry && entry.data === l.data) return entry.canvas
   const sig = chunkSignature(l, chunk)
@@ -202,11 +206,11 @@ function chunkSilhouette(l: LayerShadowDraw, chunk: ReturnType<typeof shadowChun
           continue
         }
         any = true
-        drawTile(c, img, t, tx - chunk.col, ty - chunk.row)
+        drawTile(c, img, t, tx - chunk.col, ty - chunk.row, 0, 0, cell)
       }
     }
   })
-  const mask = any && rgba ? chunkShadowMask(rgba, chunk, l.mapW, l.mapH, TILE, radius) : null
+  const mask = any && rgba ? chunkShadowMask(rgba, chunk, l.mapW, l.mapH, cell, radius) : null
   const canvas = mask ? maskCanvas(mask, color) : null
   // A tileset still loading: draw what there is, bake again next time.
   if (ready) chunkCache.set(key, { data: l.data, sig, canvas })

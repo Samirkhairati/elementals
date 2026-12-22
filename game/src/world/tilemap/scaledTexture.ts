@@ -2,7 +2,7 @@
 // exported map lists it in 32 px tiles with `scaleX` / `scaleY` (shared/tileExport.ts), and the game makes one scaled
 // copy of its texture, nearest-neighbour, the first time a map needs it.
 
-import { finiteOr, isRecord } from "@/world/tiledRaw";
+import { finiteOr, isRecord, tiledProps } from "@/world/tiledRaw";
 
 /** A tileset's scale from its Tiled properties (1 x 1 without). */
 export function tilesetScale(properties: unknown): { x: number; y: number } {
@@ -14,6 +14,12 @@ export function tilesetScale(properties: unknown): { x: number; y: number } {
     if (p.name === "scaleY") out.y = Math.max(0.01, finiteOr(p.value, 1));
   }
   return out;
+}
+
+/** The tileset whose picture an exported tileset uses: its `texture` property (an entry for smaller cells, `name@16`), else itself. */
+export function tilesetTexture(ts: { name?: unknown; properties?: unknown }): string {
+  const texture = tiledProps(ts).texture;
+  return typeof texture === "string" && texture !== "" ? texture : String(ts.name ?? "");
 }
 
 export const scaledTextureKey = (key: string, sx: number, sy: number): string => (sx === 1 && sy === 1 ? key : `${key}@${sx}x${sy}`);

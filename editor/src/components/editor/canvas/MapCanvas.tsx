@@ -18,6 +18,7 @@ import {
   CollisionShape,
   type PropBag,
 } from '@/types/editor'
+import { cellSizeOf } from '../../../../../shared/cellKeys'
 import { useTilesetImages } from '@/hooks/editor/useTilesetImages'
 import { useCanvasViewport } from '@/hooks/editor/canvas/useCanvasViewport'
 import { useCanvasInteraction } from '@/hooks/editor/canvas/useCanvasInteraction'
@@ -496,6 +497,7 @@ export function MapCanvas({
                 rectStart={rectStart}
                 rectCurrent={rectCurrent}
                 showGrid={showGrid}
+                cellSize={cellSizeOf(activeLayer)}
                 paintingEnabled={!isImageLayerActive && isPaintTool(activeTool)}
               />
 

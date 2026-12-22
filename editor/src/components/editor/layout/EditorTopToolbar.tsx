@@ -40,8 +40,9 @@ import { useEditorSelector, type EditorContextValue } from './EditorContext'
 import { ShortcutsDialog } from '../dialogs/ShortcutsDialog'
 import { usePick } from '@/hooks/usePick'
 import { GridSettingsPanel } from './GridSettingsPanel'
+import { CellSizePicker } from '../ui/CellSizePicker'
 import { toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
-import { IconButton, NumberField } from '../ui/controls'
+import { IconButton, InfoTip, NumberField } from '../ui/controls'
 import { offersPath } from '@/lib/autotiles'
 import { LookToolbarMenu } from '../look/LookToolbarMenu'
 
@@ -70,6 +71,8 @@ const selectToolbar = (c: EditorContextValue) => ({
   setAutotileJoin: c.setAutotileJoin,
   scatterDensity: c.scatterDensity,
   setScatterDensity: c.setScatterDensity,
+  cellSize: c.cellSize,
+  setCellSize: c.setCellSize,
   showGrid: c.showGrid,
   toggleShowGrid: c.toggleShowGrid,
   snapToGrid: c.snapToGrid,
@@ -317,6 +320,19 @@ function MapToolbar() {
             <ChevronDown />
           </button>
         </ToolGroup>
+
+        {ctx.toolContext === 'tiles' && ctx.cellSize != null && (
+          <div className="flex items-center gap-1 text-ed-label text-muted-foreground" data-testid="cell-size">
+            Cell
+            <CellSizePicker aria-label="Cell size" value={ctx.cellSize} onChange={ctx.setCellSize} />
+            <InfoTip label="About the cell size">
+              The grid the brush paints on, in pixels. A TileMap has one cell size, so picking another one while tiles are
+              painted moves you to the TileMap beside it with that size, or makes a new one right above it: a 16 px path over
+              32 px ground is two TileMaps. An empty TileMap just changes its size (also in Properties › TileMap). Terrains
+              join the same way at every size.
+            </InfoTip>
+          </div>
+        )}
 
         <Divider />
 

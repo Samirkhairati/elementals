@@ -1,5 +1,5 @@
 import type { MapData } from '@/types/editor'
-import { cellKey, cellPos } from '../../../shared/cellKeys'
+import { cellKey, cellPos, cellsPerTile } from '../../../shared/cellKeys'
 import { isDataLayer, type DataLayerNode, type EntityNode, type SceneNode } from '../../../shared/sceneTree'
 import { sceneIndex } from './sceneIndex'
 import { TILE_SIZE } from '../../../shared/engine/constants'
@@ -85,9 +85,10 @@ export function resizeLoss(map: ResizableMap, e: ResizeEdges): ResizeLoss {
   const loss: ResizeLoss = { layers: [], tiles: 0 }
   for (const layer of cellLayers(map)) {
     let tiles = 0
+    const per = cellsPerTile(layer)
     for (const key of Object.keys(layer.data ?? {})) {
       const at = cellPos(layer, key, map.width)
-      if (!at || !inside(at.col + dc, at.row + dr, newW, newH)) tiles++
+      if (!at || !inside(at.col + dc * per, at.row + dr * per, newW * per, newH * per)) tiles++
     }
     if (tiles) {
       loss.layers.push({ layerId: layer.id, name: layer.name, type: layer.type, tiles })
@@ -107,7 +108,11 @@ export function occupiedCells(map: ResizableMap): Uint8Array {
   for (const layer of cellLayers(map)) {
     for (const key of Object.keys(layer.data ?? {})) {
       const at = cellPos(layer, key, map.width)
-      if (at && inside(at.col, at.row, map.width, map.height)) cells[at.row * map.width + at.col] = 1
+      if (!at) continue
+      // (a finer cell marks the tile it lies on)
+      const col = Math.floor(at.col / cellsPerTile(layer))
+      const row = Math.floor(at.row / cellsPerTile(layer))
+      if (inside(col, row, map.width, map.height)) cells[row * map.width + col] = 1
     }
   }
   return cells
@@ -135,10 +140,11 @@ function shiftNode(node: SceneNode, map: ResizableMap, e: ResizeEdges, newW: num
     // kept: the offsets stay as they are, the moved anchor carries them
     if (anchor && opts.keepCells) return moved
     const data: NonNullable<DataLayerNode['data']> = {}
+    const per = cellsPerTile(node)
     for (const [key, tile] of Object.entries(node.data)) {
       const at = cellPos(node, key, map.width)
-      if (!at || !inside(at.col + dc, at.row + dr, newW, newH)) continue
-      const next = cellKey(moved, at.col + dc, at.row + dr, newW)
+      if (!at || !inside(at.col + dc * per, at.row + dr * per, newW * per, newH * per)) continue
+      const next = cellKey(moved, at.col + dc * per, at.row + dr * per, newW)
       if (next !== null) data[next] = tile
     }
     return { ...moved, data } as DataLayerNode

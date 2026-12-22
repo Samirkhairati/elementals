@@ -22,6 +22,10 @@
       "file": "graphics/tilesets/collision.png"
     },
     {
+      "name": "dirtpath16",
+      "file": "graphics/tilesets/dirtpath16.png"
+    },
+    {
       "name": "garden16",
       "file": "graphics/tilesets/garden16.png"
     },
@@ -42,8 +46,20 @@
       "file": "graphics/tilesets/meadow.png"
     },
     {
+      "name": "mud",
+      "file": "graphics/tilesets/mud.png"
+    },
+    {
       "name": "outside",
       "file": "graphics/tilesets/outside.png"
+    },
+    {
+      "name": "rockcliff",
+      "file": "graphics/tilesets/rockcliff.png"
+    },
+    {
+      "name": "sagegrass",
+      "file": "graphics/tilesets/sagegrass.png"
     }
   ]
 }

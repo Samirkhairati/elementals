@@ -40,6 +40,8 @@ import { sceneIndex } from '@/lib/sceneIndex'
 import { NO_SELECTION, pruneSelection, selectNode, type SelectMode } from '@/lib/sceneSelection'
 import { collisionLayerLike, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
 import { getCanvasViewRect } from '@/lib/look/lookView'
+import type { CellSize } from '../../../../shared/cellKeys'
+import { layerForCellSize } from '@/lib/cellSizeLayers'
 import { pluginLayerType } from '../../../../shared/plugins/layers'
 import { pluginNodeType } from '../../../../shared/plugins/pluginNodes'
 import { moveTileGroup, nextTileGroupName } from '../../../../shared/collisionLayers'
@@ -227,6 +229,18 @@ export function useLayerManager(tree: SceneTreeApi) {
       )
     },
     [commit, getSelection, select]
+  )
+
+  /** Paints on cells of `size` px from now on: selects the TileMap that has them, resizes an empty one or makes one (lib/cellSizeLayers.ts). */
+  const setCellSize = useCallback(
+    (size: CellSize) => {
+      const now = layerForCellSize(getNodes(), getSelection().primary, size, newId)
+      if (!now.id) return
+      const target = now.id
+      if (now.nodes === getNodes()) select(target)
+      else commit(() => now.nodes, () => select(target))
+    },
+    [commit, getNodes, getSelection, select]
   )
 
   /**
@@ -497,6 +511,7 @@ export function useLayerManager(tree: SceneTreeApi) {
     justCreatedLayer,
     // node operations
     createNode,
+    setCellSize,
     handleCreateLayer,
     renameNode: renameNodeTo,
     selectImage,

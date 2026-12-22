@@ -7,9 +7,9 @@
 
 import type { NodeCells, SceneNode } from './sceneTree.ts'
 import { childrenOf, isContainer } from './sceneTree.ts'
-import { anchorTile, cellPos, isOffsetCellKey, offsetCellKey } from './cellKeys.ts'
+import { anchorCell, cellPos, cellSizeOf, cellsPerTile, isOffsetCellKey, offsetCellKey } from './cellKeys.ts'
 
-export { anchorTile, cellAnchorOf, cellAt, cellKey, cellOrigin, cellPos, isOffsetCellKey, offsetCellKey } from './cellKeys.ts'
+export { anchorCell, anchorTile, cellAnchorOf, cellAt, cellKey, cellOrigin, cellPos, cellSizeOf, cellsPerTile, isOffsetCellKey, offsetCellKey } from './cellKeys.ts'
 
 const TILE = 32
 
@@ -20,33 +20,42 @@ export const isSceneCellLayer = (node: SceneNode): node is SceneCellLayer => nod
 
 
 
-/** A layer's cells as map cells of a `width` x `height` map: the same object when they are map cells already; offsets outside the map are left out. */
-export function bakeLayerCells(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number, height: number): NodeCells | undefined {
+/** What the cell functions need of a layer. */
+export type CellsLayer = { data?: NodeCells; cellAnchor?: { x: number; y: number }; cellSize?: number }
+
+/**
+ * A layer's cells as map cells of a `width` x `height` tiles map (indexes over the layer's own cells: a 16 px TileMap has twice
+ * the columns): the same object when they are map cells already; offsets outside the map are left out.
+ */
+export function bakeLayerCells(layer: CellsLayer, width: number, height: number): NodeCells | undefined {
   const data = layer.data
   if (!data || !layer.cellAnchor) return data
-  const origin = anchorTile(layer.cellAnchor)
+  const origin = anchorCell(layer.cellAnchor, cellSizeOf(layer))
+  const cols = width * cellsPerTile(layer)
+  const rows = height * cellsPerTile(layer)
   const out: NodeCells = {}
   for (const [key, cell] of Object.entries(data)) {
     if (!isOffsetCellKey(key)) continue
     const [dc, dr] = key.split(',').map(Number)
     const col = origin.col + dc
     const row = origin.row + dr
-    if (col < 0 || row < 0 || col >= width || row >= height) continue
-    out[row * width + col] = cell
+    if (col < 0 || row < 0 || col >= cols || row >= rows) continue
+    out[row * cols + col] = cell
   }
   return out
 }
 
-const baked = new WeakMap<object, { x: number; y: number; width: number; height: number; data: NodeCells | undefined }>()
+const baked = new WeakMap<object, { x: number; y: number; size: number; width: number; height: number; data: NodeCells | undefined }>()
 
 /** `bakeLayerCells`, cached per cells object, anchor and map size (the canvas asks every frame; a moved layer keeps its cells object). */
-export function layerCells(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number, height: number): NodeCells | undefined {
+export function layerCells(layer: CellsLayer, width: number, height: number): NodeCells | undefined {
   const anchor = layer.cellAnchor
   if (!anchor || !layer.data) return layer.data
+  const size = cellSizeOf(layer)
   const hit = baked.get(layer.data)
-  if (hit && hit.x === anchor.x && hit.y === anchor.y && hit.width === width && hit.height === height) return hit.data
+  if (hit && hit.x === anchor.x && hit.y === anchor.y && hit.size === size && hit.width === width && hit.height === height) return hit.data
   const data = bakeLayerCells(layer, width, height)
-  baked.set(layer.data, { x: anchor.x, y: anchor.y, width, height, data })
+  baked.set(layer.data, { x: anchor.x, y: anchor.y, size, width, height, data })
   return data
 }
 
@@ -78,17 +87,16 @@ export function bakeCells(nodes: SceneNode[], width: number, height: number): Sc
  * tree from then on. A layer that has offsets already keeps them.
  */
 export function cellsAsOffsets(nodes: SceneNode[], anchor: { x: number; y: number }, width: number): SceneNode[] {
-  const origin = anchorTile(anchor)
   const go = (node: SceneNode): SceneNode => {
     let out = node
     if (isSceneCellLayer(node) && !node.cellAnchor) {
       const data: NodeCells = {}
+      const origin = anchorCell(anchor, cellSizeOf(node))
       for (const [key, cell] of Object.entries(node.data ?? {})) {
         if (isOffsetCellKey(key)) data[key] = cell
         else {
-          const k = Number(key)
-          if (!Number.isInteger(k) || k < 0) continue
-          data[offsetCellKey((k % width) - origin.col, Math.floor(k / width) - origin.row)] = cell
+          const at = cellPos(node, key, width)
+          if (at) data[offsetCellKey(at.col - origin.col, at.row - origin.row)] = cell
         }
       }
       out = { ...node, data, cellAnchor: { x: anchor.x, y: anchor.y } } as SceneNode
@@ -173,21 +181,22 @@ export function withMapCells(nodes: SceneNode[], width: number, height: number):
 }
 
 /** Whether a layer can be written in map cells without losing anything: on the map's first tile, every cell on the map. */
-function fitsAsMapCells(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number, height: number): boolean {
+function fitsAsMapCells(layer: CellsLayer, width: number, height: number): boolean {
   const at = layer.cellAnchor
   if (!at || at.x !== MAP_CELL_ANCHOR.x || at.y !== MAP_CELL_ANCHOR.y) return false
+  const per = cellsPerTile(layer)
   for (const key of Object.keys(layer.data ?? {})) {
     const pos = cellPos(layer, key, width)
-    if (!pos || pos.col < 0 || pos.row < 0 || pos.col >= width || pos.row >= height) return false
+    if (!pos || pos.col < 0 || pos.row < 0 || pos.col >= width * per || pos.row >= height * per) return false
   }
   return true
 }
 
 /**
- * The cells a layer has painted, as map tiles: from (`minCol`, `minRow`) to (`maxCol`, `maxRow`), both included, and the
+ * The cells a layer has painted, in its own cells: from (`minCol`, `minRow`) to (`maxCol`, `maxRow`), both included, and the
  * count; null when it has none. Godot's `get_used_rect()`.
  */
-export function usedCells(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number): { minCol: number; minRow: number; maxCol: number; maxRow: number; count: number } | null {
+export function usedCells(layer: CellsLayer, width: number): { minCol: number; minRow: number; maxCol: number; maxRow: number; count: number } | null {
   let out: { minCol: number; minRow: number; maxCol: number; maxRow: number; count: number } | null = null
   for (const key of Object.keys(layer.data ?? {})) {
     const at = cellPos(layer, key, width)

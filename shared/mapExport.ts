@@ -21,7 +21,11 @@ import { pluginNodeValues, pluginOfNodeKind, type ExportedPluginNode } from './p
 import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
-import { exportCell, exportTileset, polygonObject, type CellExport } from './tileExport.ts'
+import { exportCell, exportTileset, polygonObject, solidCellBoxes, type CellExport } from './tileExport.ts'
+import { CELL_SIZES, cellSizeOf, cellsPerTile } from './cellKeys.ts'
+
+/** The layer property that says its cells are smaller than the map's tiles (game/src/world/fineMaps.ts). */
+export const CELL_SIZE_PROPERTY = 'cellSize'
 
 /** A tile picture's z inside its layer (its `z` property). */
 const zOf = (o: TiledObject): number => Number(o.properties?.find((p) => p.name === 'z')?.value ?? 0)
@@ -163,18 +167,25 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   for (const e of collisionLayers) for (const key of Object.keys(e.node.data || {})) collisionCells.add(Number(key))
 
   const exportTilesets: TiledTileset[] = []
-  /** Each used tileset's first gid, by file name. */
-  const firstGids = new Map<string, { ts: TilesetInfo; firstgid: number }>()
+  /** Each used tileset's first gid, by cell size and file name: a TileMap of 16 px cells uses its own copy of the entry. */
+  const firstGids = new Map<string, { ts: TilesetInfo; firstgid: number; columns: number }>()
+  const sourceOf = (layer: LayerNode, tilesetId: string) => firstGids.get(`${cellSizeOf(layer)}:${tilesetId}`)
   let currentGid = 1
-  for (const tsId of collectUsedTilesetIds(migrated)) {
-    const ts = tilesets.find((t) => t.fileName === tsId)
-    if (!ts) continue
-    if (!ts.width || !ts.height) continue
-    // The atlas, animations and custom data (shared/tileExport.ts).
-    const tiled = exportTileset(ts, currentGid)
-    exportTilesets.push(tiled)
-    firstGids.set(ts.fileName, { ts, firstgid: currentGid })
-    currentGid += tiled.tilecount
+  const usedAt = new Set<string>()
+  for (const { node } of layers) if (isCellLayer(node)) for (const tile of Object.values(node.data || {})) usedAt.add(`${cellSizeOf(node)}:${tile.tilesetId}`)
+  const usedIds = collectUsedTilesetIds(migrated)
+  for (const cell of CELL_SIZES) {
+    for (const tsId of usedIds) {
+      if (!usedAt.has(`${cell}:${tsId}`)) continue
+      const ts = tilesets.find((t) => t.fileName === tsId)
+      if (!ts) continue
+      if (!ts.width || !ts.height) continue
+      // The atlas, animations and custom data (shared/tileExport.ts).
+      const tiled = exportTileset(ts, currentGid, cell)
+      exportTilesets.push(tiled)
+      firstGids.set(`${cell}:${ts.fileName}`, { ts, firstgid: currentGid, columns: tiled.columns })
+      currentGid += tiled.tilecount
+    }
   }
 
   let objectId = 1
@@ -184,22 +195,35 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   // is drawn as (shared/tileExport.ts). Collision of the tiles joins the map's collision.
   const cellExports = new Map<LayerNode, Map<number, CellExport>>()
   const tilePolygons: { x: number; y: number }[][] = []
+  /** Solid cells smaller than a tile, by cell size: boxes, as the collision tile layer holds whole tiles. */
+  const fineSolids = new Map<number, Set<string>>()
   for (const { node: layer, ancestors } of layers) {
     if (layer.type !== 'tile' && layer.type !== 'terrain') continue
     const ySorted = layer.type === 'tile' && (layer.ySort === true || effectiveYSort(layer, ancestors))
     const collision = !(layer.type === 'tile' && layer.collisionEnabled === false)
     const cells = new Map<number, CellExport>()
+    const cellSize = cellSizeOf(layer)
+    const cols = map.width * cellsPerTile(layer)
+    const rows = map.height * cellsPerTile(layer)
     for (const [indexStr, tile] of Object.entries(layer.data || {})) {
       const idx = parseInt(indexStr)
-      const source = firstGids.get(tile.tilesetId)
-      if (!source || !(idx >= 0 && idx < map.width * map.height)) continue
-      const cell = exportCell(source.ts, source.firstgid, tile, idx % map.width, Math.floor(idx / map.width), { ySorted, collision, nextObjectId })
+      const source = sourceOf(layer, tile.tilesetId)
+      if (!source || !(idx >= 0 && idx < cols * rows)) continue
+      const col = idx % cols
+      const row = Math.floor(idx / cols)
+      const cell = exportCell(source.ts, source.firstgid, tile, col, row, { ySorted, collision, nextObjectId, cell: cellSize })
       cells.set(idx, cell)
-      if (cell.solid) collisionCells.add(idx)
+      if (cell.solid && cellSize === TILE_SIZE) collisionCells.add(idx)
+      else if (cell.solid) {
+        const solids = fineSolids.get(cellSize) ?? new Set<string>()
+        fineSolids.set(cellSize, solids.add(`${col},${row}`))
+        cell.solid = false
+      }
       tilePolygons.push(...cell.polygons)
     }
     cellExports.set(layer, cells)
   }
+  for (const [cell, solids] of fineSolids) tilePolygons.push(...solidCellBoxes(solids, cell))
   const tileSolids = [...cellExports.values()].some((cells) => [...cells.values()].some((c) => c.solid))
 
   let collisionGid = 0
@@ -293,7 +317,10 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       }
       return out
     }
-    const data: number[] = new Array(map.width * map.height).fill(0)
+    // A TileMap of 16 or 8 px cells is a layer of that many more columns and rows.
+    const cols = map.width * cellsPerTile(layer)
+    const rows = map.height * cellsPerTile(layer)
+    const data: number[] = new Array(cols * rows).fill(0)
     const cells = cellExports.get(layer)
     /** Tiles drawn as pictures (above the layer), their tints and the gids of the pictures (for their data). */
     const pictures: TiledObject[] = []
@@ -312,14 +339,14 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     } else {
       for (const [indexStr, tile] of Object.entries(layer.data || {})) {
         const idx = parseInt(indexStr)
-        const source = firstGids.get(tile.tilesetId)
-        if (source) data[idx] = source.firstgid + tile.y * (exportTilesets.find((t) => t.firstgid === source.firstgid)?.columns ?? 0) + tile.x
+        const source = sourceOf(layer, tile.tilesetId)
+        if (source) data[idx] = source.firstgid + tile.y * source.columns + tile.x
       }
     }
 
     const exportLayer: TiledLayer = {
       data,
-      height: map.height,
+      height: rows,
       id: ++layerId,
       name: tiledLayerType(layer) === 'tilelayer' ? tileLayerName(layer.name) : layer.name,
       // A TileMap's own opacity times the Nodes' above it (the game sets it as the layer's alpha).
@@ -327,7 +354,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       type: tiledLayerType(layer),
       // A plugin layer is data the plugin reads (by its `kind`), never drawn, like the collision layer.
       visible: layer.type === 'pluginLayer' ? false : visible,
-      width: map.width,
+      width: cols,
       x: 0,
       y: 0,
     }
@@ -336,6 +363,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     // Its own z added to the Nodes' above it (schema 9).
     const z = effectiveZ(layer, ancestors)
     if (z !== undefined) props.push({ name: 'z', type: 'int', value: Number(z) })
+    if (cellSizeOf(layer) !== TILE_SIZE) props.push({ name: CELL_SIZE_PROPERTY, type: 'int', value: cellSizeOf(layer) })
     if (layer.type === 'tile') props.push(...lookProperty(effectiveLook(layer, ancestors)))
     // Terrain kinds (terrain.ts): the game reads which gid is which kind of ground for On Terrain.
     if (layer.type === 'terrain') {

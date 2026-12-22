@@ -82,6 +82,7 @@ import {
   type SceneNodeType,
   type WalkEntry,
 } from '../../../../../shared/sceneTree'
+import { cellSizeOf } from '../../../../../shared/cellKeys'
 import { nodeInfoOf } from '../../../../../shared/nodeTypes'
 import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
 import { pluginNodeTypes } from '../../../../../shared/plugins/pluginNodes'
@@ -459,6 +460,11 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
             {node.type === 'collisionShape' && !node.box && (
               <span className="ed-badge" data-tone="count" title="Points">
                 {node.points.length} pts
+              </span>
+            )}
+            {node.type === 'tile' && cellSizeOf(node) !== 32 && (
+              <span className="ed-badge" title={`Painted on cells of ${cellSizeOf(node)} px (Properties › TileMap › Cell size)`} data-testid="cell-size-badge">
+                {cellSizeOf(node)} px
               </span>
             )}
             {(isLayerNode(node) && node.type !== 'collision') || (isBranch(node) && node.z !== undefined) ? (

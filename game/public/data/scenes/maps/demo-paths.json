@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "id": "maps/demo-paths",
+  "name": "Half-Grid Trails",
+  "entities": [
+    {
+      "id": "scene/001011d1-3810-4671-ac63-f7ae1fce6d31",
+      "name": "Sign: Half-Grid Trails",
+      "x": 416,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 416,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "f30216d8-e2d2-41e4-bd20-60f29597dc6a",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "7e9ee88c-dc2d-4938-9112-2d20f336453c",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "8665b7bf-4eb8-4aa1-b4cc-74e31e8536e5"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "8665b7bf-4eb8-4aa1-b4cc-74e31e8536e5",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Half-Grid Trails",
+                      "text": "The grass, the mud and the cliff are painted on TileMaps of 32 px cells. The trails are on a TileMap of 16 px cells: four to a tile, so a path can be half a tile wide."
+                    },
+                    "out": {
+                      "next": "c8b81d62-6dc1-477d-9016-c68d844cdbc9"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "c8b81d62-6dc1-477d-9016-c68d844cdbc9",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Half-Grid Trails",
+                      "text": "Pick 16 beside \"Cell\" in the top toolbar, then the terrain Dirt Path (Terrains tab), and paint. The editor makes a 16 px TileMap above the one you are on, or goes to the one that is there."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/29863fe6-9f1d-4142-83ef-8250e9959fa0",
+      "name": "Sign: Same joining",
+      "x": 576,
+      "y": 320,
+      "components": {
+        "Transform": {
+          "x": 576,
+          "y": 320,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "7b8223a9-e10f-4266-b0f3-6453f33bb796",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "5930ccf2-d396-4ab5-bda6-3bc9b38b2b71",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "e1e8384e-079b-4b80-8327-95c520298e30"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e1e8384e-079b-4b80-8327-95c520298e30",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Same joining",
+                      "text": "The trails are painted by the same terrain brush: each cell looks at its eight neighbours, on the 16 px grid instead of the 32 px one."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/0ccb29a4-0feb-4ecb-83b3-1f5044eba953",
+      "name": "Sign: Three sizes",
+      "x": 608,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 608,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "850b3a3a-69cd-4f0c-b3e1-614a2169127c",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "d23533d7-0613-469a-80ea-8201aa04b240",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "7fbb0e3c-26bf-4b28-aed0-94f8ae39a371"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "7fbb0e3c-26bf-4b28-aed0-94f8ae39a371",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Three sizes",
+                      "text": "One terrain on TileMaps of 32, 16 and 8 px cells. A tile always fills its cell, so the same art draws at double, normal and half size."
+                    },
+                    "out": {
+                      "next": "fc87fc5f-97b0-40df-a564-c72e95a934c2"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "fc87fc5f-97b0-40df-a564-c72e95a934c2",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Three sizes",
+                      "text": "A TileMap has one cell size: Properties › TileMap › Cell size changes it."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/042c02f8-0397-4993-ae56-e7d75ca8fcb9",
+      "name": "Way out",
+      "x": 480,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 480,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e681ac90-a662-476a-9f60-2a8b247a1e54",
+              "name": "Leave",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "0bb08ede-b7e8-4d87-8bb0-6774d0b81cfd",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1495e86e-d2d9-43e2-bc43-060c1482577c"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1495e86e-d2d9-43e2-bc43-060c1482577c",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 9,
+                      "y": 7,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

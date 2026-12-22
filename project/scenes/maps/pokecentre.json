@@ -921,6 +921,11 @@
                 "tilesetId": "interior.png",
                 "x": 3,
                 "y": 9
+              },
+              "9,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
               }
             },
             "children": [],
@@ -2009,6 +2014,90 @@
                 "children": [
                   {
                     "id": "6bb212dd-f59d-4bde-b0cf-b435277dcd63:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "56edc448-dad6-4b69-8c57-39a9863a4205",
+            "type": "entity",
+            "name": "To Half-Grid Trails",
+            "x": 288,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 288,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "5f0a50a1-a477-453c-9d88-be3458245501",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "217cae82-8f2a-4495-a162-6abea517f6cd",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "sides": [],
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "28f1335c-dcd3-4a8a-9117-497251c2e658"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "28f1335c-dcd3-4a8a-9117-497251c2e658",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-paths",
+                            "x": 15,
+                            "y": 17,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "56edc448-dad6-4b69-8c57-39a9863a4205:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "56edc448-dad6-4b69-8c57-39a9863a4205:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],

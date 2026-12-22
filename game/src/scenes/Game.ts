@@ -560,9 +560,9 @@ export class Game extends Scene {
   private showLooks(map: Phaser.Tilemaps.Tilemap, raw: unknown): void {
     if (!this.looks) return;
     const byName = tileLayerLooks(raw);
-    const tileLayers = map.layers.flatMap((l) => {
-      const look = byName.get(l.name);
-      return look && l.tilemapLayer ? [{ layer: l.tilemapLayer, look }] : [];
+    const tileLayers = [...this.mapSystem.tileLayers].flatMap(([name, layer]) => {
+      const look = byName.get(name);
+      return look ? [{ layer, look }] : [];
     });
     const pictures = this.imageLayers.items.flatMap(({ image, def }) => (def.look || def.layerLook ? [{ image: image as unknown as Phaser.GameObjects.Image, look: def.look, layerLook: def.layerLook }] : []));
     const props = this.mapSystem.props;

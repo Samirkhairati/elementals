@@ -10,7 +10,7 @@ import { YSortField, layerDepth, ySortDrawOrder, type DepthRect } from "@/ecs/de
 import { finiteOr as num, isRecord, rawLayers, tiledProps } from "./tiledRaw";
 import { parseLookProp } from "@/look/readLooks";
 import type { LookSet } from "@shared/look/types.ts";
-import { scaledTexture, tilesetScale, type TexturesLike } from "@/world/tilemap/scaledTexture";
+import { scaledTexture, tilesetScale, tilesetTexture, type TexturesLike } from "@/world/tilemap/scaledTexture";
 
 export interface ImageObjectDef {
   name: string;
@@ -52,8 +52,11 @@ export interface ImageObjectDef {
 export function readImageObjects(raw: unknown): ImageObjectDef[] {
   const out: ImageObjectDef[] = [];
   const scales = new Map<string, { x: number; y: number }>();
+  const textures = new Map<string, string>();
   for (const ts of isRecord(raw) && Array.isArray(raw.tilesets) ? raw.tilesets : []) {
-    if (isRecord(ts) && typeof ts.name === "string") scales.set(ts.name, tilesetScale(ts.properties));
+    if (!isRecord(ts) || typeof ts.name !== "string") continue;
+    scales.set(ts.name, tilesetScale(ts.properties));
+    textures.set(ts.name, tilesetTexture(ts));
   }
   for (const [topIndex, layer] of rawLayers(raw).entries()) {
     if (!isRecord(layer) || layer.type !== "objectgroup" || layer.visible === false) continue;
@@ -78,7 +81,7 @@ export function readImageObjects(raw: unknown): ImageObjectDef[] {
         depth,
         sprite,
         graphic,
-        ...(tileset ? { tileset, tilesetScale: scales.get(tileset) ?? { x: 1, y: 1 } } : {}),
+        ...(tileset ? { tileset: textures.get(tileset) ?? tileset, tilesetScale: scales.get(tileset) ?? { x: 1, y: 1 } } : {}),
         ...(typeof p.tint === "string" && /^#[0-9a-f]{6}$/i.test(p.tint) ? { tint: p.tint } : {}),
         crop,
         x: num(obj.x, 0),

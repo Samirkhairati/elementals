@@ -1,5 +1,5 @@
 import type { TilesetData } from "@/world/tilemap/interfaces";
-import { scaledTexture, tilesetScale } from "@/world/tilemap/scaledTexture";
+import { scaledTexture, tilesetScale, tilesetTexture } from "@/world/tilemap/scaledTexture";
 
 export class TilesetManager {
   private tilesetMapping: Map<string, string> = new Map();
@@ -37,7 +37,8 @@ export class TilesetManager {
     const phaserTilesets: Phaser.Tilemaps.Tileset[] = [];
 
     for (const tsData of mapDataTilesets) {
-      const textureKey = this.getTextureKey(tsData.name);
+      // (listed once more for a TileMap of smaller cells, `name@16`: the same picture)
+      const textureKey = this.getTextureKey(tilesetTexture(tsData));
       if (!textureKey) {
         console.warn(
           `TilesetManager: No mapping found for Tiled tileset '${tsData.name}'. Skipping.`,
@@ -45,7 +46,7 @@ export class TilesetManager {
         continue;
       }
 
-      // Add the tileset to the Phaser Tilemap (a picture of tiles smaller than 32 px: its scaled copy)
+      // Add the tileset to the Phaser Tilemap (a picture whose tiles are not the size of the cells: its scaled copy)
       const scale = tilesetScale(tsData.properties);
       const key = map.scene ? scaledTexture(map.scene.textures, textureKey, scale.x, scale.y) : textureKey;
       const tileset = map.addTilesetImage(tsData.name, key);

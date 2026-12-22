@@ -12,16 +12,23 @@ export const TEST_SHAPE = [
   '....######....###.', '.#..##.......####.', '.#..###..###..#...', '.#.......#........', '..................', '..................',
 ]
 
-/** `layers`: { tileset, folder?, shape (rows, '#' = painted) }, bottom first. */
+/** `layers`: { tileset, folder?, shape (rows of cells, '#' = painted), cell? (the layer's cells in px; default: the set's tile size) }, bottom first. */
 export function preview(out, layers, { background = '#b08d6c', scale = 2 } = {}) {
-  const w = Math.max(...layers.map((l) => l.shape[0].length)) * S, h = Math.max(...layers.map((l) => l.shape.length)) * S
+  const loaded = layers.map((layer) => {
+    const base = path.join(REPO, 'project/tilesets', layer.folder ?? 'Outside', layer.tileset)
+    const meta = JSON.parse(fs.readFileSync(`${base}.json`))
+    const size = meta.atlas?.tileSize?.w ?? S
+    return { ...layer, base, meta, size, cell: layer.cell ?? size }
+  })
+  const w = Math.max(...loaded.map((l) => l.shape[0].length * l.cell)), h = Math.max(...loaded.map((l) => l.shape.length * l.cell))
   const pv = new Uint8Array(w * h * 4)
   for (let i = 0; i < w * h; i++) pv.set(hex(background), i * 4)
   let seed = 7
   const random = () => hash(seed++, 3, 99)
-  for (const layer of layers) {
-    const base = path.join(REPO, 'project/tilesets', layer.folder ?? 'Outside', layer.tileset)
-    const meta = JSON.parse(fs.readFileSync(`${base}.json`))
+  for (const layer of loaded) {
+    const { base, meta, size, cell } = layer
+    // picture pixels per drawn pixel (a set drawn on cells of another size)
+    const k = size / cell
     const img = decodePng(fs.readFileSync(`${base}.png`))
     const [set] = cleanAutotileSets(meta.autotiles)
     const cells = layer.shape.flatMap((row, y) => [...row].map((c, x) => c === '#' && { x, y }).filter(Boolean))
@@ -35,13 +42,13 @@ export function preview(out, layers, { background = '#b08d6c', scale = 2 } = {})
     })
     placed.sort((a, b) => (a.data.z ?? 0) - (b.data.z ?? 0) || a.y - b.y || a.x - b.x)
     for (const { x, y, v, data } of placed) {
-      const height = (data.size?.h ?? 1) * S
-      const top = (y + 1) * S - height + (data.origin?.y ?? 0)
-      for (let py = 0; py < height; py++) for (let px = 0; px < S; px++) {
-        const s = ((v.y * S + py) * img.width + v.x * S + px) * 4
+      const height = (data.size?.h ?? 1) * cell
+      const top = (y + 1) * cell - height + ((data.origin?.y ?? 0) * cell) / S
+      for (let py = 0; py < height; py++) for (let px = 0; px < cell; px++) {
+        const s = ((v.y * size + Math.floor(py * k)) * img.width + v.x * size + Math.floor(px * k)) * 4
         const a = img.rgba[s + 3] / 255
         if (!a || top + py >= h || top + py < 0) continue
-        const d = ((top + py) * w + x * S + px) * 4
+        const d = ((top + py) * w + x * cell + px) * 4
         for (let k = 0; k < 3; k++) pv[d + k] = Math.round(img.rgba[s + k] * a + pv[d + k] * (1 - a))
       }
     }
