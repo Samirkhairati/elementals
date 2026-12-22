@@ -12,6 +12,8 @@ import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
 // localStorage, written whenever dockview reports a layout change, and read back when the dock is ready.
 const LAYOUT_KEY = 'elementals.editor.dockLayout.v1';
 let memoryLayout: SerializedDockview | null = null;
+/** How long the dock rests before its layout is written. */
+const LAYOUT_SAVE_MS = 250;
 
 export function readSavedLayout(): SerializedDockview | null {
   if (memoryLayout) return memoryLayout;
@@ -454,6 +456,23 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     }
   }, [updateOpenPanels]);
 
+  // A sash drag reports a change on every step: the layout is written once it rests (and when the page goes away).
+  const layoutSave = useRef<(() => void) | null>(null);
+  const layoutTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const flushLayout = useCallback(() => {
+    clearTimeout(layoutTimer.current);
+    const save = layoutSave.current;
+    layoutSave.current = null;
+    save?.();
+  }, []);
+  useEffect(() => {
+    window.addEventListener('pagehide', flushLayout);
+    return () => {
+      window.removeEventListener('pagehide', flushLayout);
+      flushLayout();
+    };
+  }, [flushLayout]);
+
   const ensureEmptyCanvasRef = useRef<((api: DockviewApi) => void) | null>(null);
   /** The "no map" placeholder tab, added when the last map tab goes away. */
   const ensureEmptyCanvas = useCallback((api: DockviewApi) => {
@@ -534,11 +553,15 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
 
     if (typeof api.onDidLayoutChange === 'function' && typeof api.toJSON === 'function') {
       api.onDidLayoutChange(() => {
-        try {
-          writeSavedLayout(api.toJSON());
-        } catch {
-          // a half-built layout during a reset: the next change saves it
-        }
+        layoutSave.current ??= () => {
+          try {
+            writeSavedLayout(api.toJSON());
+          } catch {
+            // a half-built layout during a reset: the next change saves it
+          }
+        };
+        clearTimeout(layoutTimer.current);
+        layoutTimer.current = setTimeout(flushLayout, LAYOUT_SAVE_MS);
       });
     }
 
@@ -592,7 +615,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     });
 
     updateOpenPanels();
-  }, [buildDefaultLayout, applyDefaultSizes, applyRightFocus, updateOpenPanels, ensureEmptyCanvas, showTab]);
+  }, [buildDefaultLayout, applyDefaultSizes, applyRightFocus, updateOpenPanels, ensureEmptyCanvas, showTab, flushLayout]);
 
   // Sync activeMap tab when the active map *identity* changes from outside
   // (content edits produce a new activeMap object on every stroke and must not re-run this).

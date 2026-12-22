@@ -5,11 +5,15 @@ import {
   PINCH_ZOOM_SPEED,
   centerOnWorld,
   fitRect,
+  stageSizeWhileResizing,
   zoomAbout,
   wheelZoomDelta,
   type CanvasView,
 } from './viewMath'
 import { contentRect } from '@/lib/canvasExtent'
+
+/** How long the canvas keeps its size before the stage gets it exactly. */
+const RESIZE_SETTLE_MS = 140
 
 export interface TileCoords {
   x: number
@@ -128,21 +132,38 @@ export function useCanvasViewport({ activeMap }: UseCanvasViewportOptions) {
   }, [dimensions, applyView, currentView])
 
   // ── Resize Observer for Stage Dimensions ─────────────────────────────────
+  // While a sidebar or the window is dragged the stage is not resized on every step (that clears and redraws the whole
+  // map): it covers what is needed plus some room, clipped by the container, so most steps draw nothing. The exact size,
+  // and the React render that goes with it, follow once the size rests.
   useEffect(() => {
     if (!containerRef.current) return
     const el = containerRef.current
+    let settle: ReturnType<typeof setTimeout> | undefined
+    let known = { width: 0, height: 0 }
+    const exact = () => {
+      stageRef.current?.size(known)
+      setDimensions(prev => (prev.width === known.width && prev.height === known.height ? prev : known))
+    }
     const updateSize = () => {
-      const rect = el.getBoundingClientRect()
-      if (rect.width > 0 && rect.height > 0) {
-        const w = Math.floor(rect.width)
-        const h = Math.floor(rect.height)
-        setDimensions(prev => (prev.width === w && prev.height === h ? prev : { width: w, height: h }))
-      }
+      const width = Math.floor(el.clientWidth)
+      const height = Math.floor(el.clientHeight)
+      if (width <= 0 || height <= 0 || (width === known.width && height === known.height)) return
+      const first = known.width === 0
+      known = { width, height }
+      const stage = stageRef.current
+      if (first || !stage) return exact()
+      const next = stageSizeWhileResizing({ width: stage.width(), height: stage.height() }, known)
+      if (next) stage.size(next)
+      clearTimeout(settle)
+      settle = setTimeout(exact, RESIZE_SETTLE_MS)
     }
     updateSize()
     const observer = new ResizeObserver(updateSize)
     observer.observe(el)
-    return () => observer.disconnect()
+    return () => {
+      clearTimeout(settle)
+      observer.disconnect()
+    }
   }, [])
 
   // ── Auto-center Active Map on Initial Load or Switch ─────────────────────

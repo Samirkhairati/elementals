@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { DockviewReact, DockviewDefaultTab } from 'dockview-react';
 import { IDockviewPanelHeaderProps } from 'dockview';
 import 'dockview/dist/styles/dockview.css';
@@ -8,6 +8,7 @@ import { EditorExtensionProvider, useEditorSelector, type EditorContextValue } f
 import { dockviewComponents } from './dockview/PanelWrappers';
 import { DefaultHeaderActions } from './dockview/HeaderActions';
 import { useDockviewLayout } from './dockview/useDockviewLayout';
+import { useDockResize } from './dockview/useDockResize';
 import { isMapPanelId, parseMapPanelId } from './dockview/types';
 import { SCENE_DOC_FOLDER } from '@/lib/sceneDocument';
 import { mapKey, mapSaveQueue } from '@/lib/saveQueue';
@@ -95,6 +96,7 @@ export function EditorDockview() {
   // The map's look is open (its Look row in the Scene panel) while no node is selected.
   const mapLookOpen = useLookView().pinned?.kind === 'map' && parentCtx.nothingSelected;
   const {
+    apiRef,
     onReady,
     openPanels,
     openPanel,
@@ -122,6 +124,9 @@ export function EditorDockview() {
     eventsTitle: events.owner ? events.title : null,
     onEventsClosed: closeEvents,
   });
+
+  const dockBox = useRef<HTMLDivElement>(null);
+  useDockResize(dockBox, apiRef);
 
   // Ctrl / Cmd+W closes the map (or scene) tab being edited, like a code editor's tab.
   const openMap = parentCtx.activeMap;
@@ -153,7 +158,7 @@ export function EditorDockview() {
     <EditorExtensionProvider extension={layoutValue}>
       <div className="flex flex-col flex-1 w-full h-full overflow-hidden">
         <EditorTopToolbar mode="map" />
-        <div className="flex-1 w-full h-full overflow-hidden min-h-0">
+        <div ref={dockBox} className="flex-1 w-full h-full overflow-hidden min-h-0">
           <DockviewReact
             components={dockviewComponents}
             onReady={onReady}

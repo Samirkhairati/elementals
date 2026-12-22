@@ -6,6 +6,7 @@ import {
   fitView,
   minimapLayout,
   sameView,
+  stageSizeWhileResizing,
   visibleWorldRect,
   wheelZoomDelta,
   MAX_ZOOM_DELTA,
@@ -68,5 +69,18 @@ describe('minimapLayout / sameView', () => {
     expect(wheelZoomDelta({ deltaY: -120, deltaMode: 0 })).toBe(-MAX_ZOOM_DELTA)
     expect(wheelZoomDelta({ deltaY: 1, deltaMode: 1 })).toBe(16)
     expect(wheelZoomDelta({ deltaY: 1, deltaMode: 2 })).toBe(MAX_ZOOM_DELTA)
+  })
+})
+
+describe('stageSizeWhileResizing', () => {
+  it('keeps a stage that still covers its container', () => {
+    expect(stageSizeWhileResizing({ width: 800, height: 600 }, { width: 700, height: 600 })).toBeNull()
+  })
+
+  it('grows with room to spare, only in the direction that is short', () => {
+    const next = stageSizeWhileResizing({ width: 800, height: 600 }, { width: 804, height: 600 })!
+    expect(next.height).toBe(600)
+    expect(next.width).toBeGreaterThan(900)
+    expect(stageSizeWhileResizing(next, { width: 900, height: 600 })).toBeNull()
   })
 })

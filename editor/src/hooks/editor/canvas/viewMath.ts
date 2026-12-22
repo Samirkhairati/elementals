@@ -76,3 +76,15 @@ export function minimapLayout(mapTilesW: number, mapTilesH: number, maxW: number
   const scale = Math.min(maxW / mapTilesW, maxH / mapTilesH)
   return { scale, width: Math.max(1, Math.round(mapTilesW * scale)), height: Math.max(1, Math.round(mapTilesH * scale)) }
 }
+
+/** Room a stage gets past what is visible each time it has to grow during a resize, so the next steps need no redraw. */
+const RESIZE_ROOM = 320
+
+/** The size a stage needs while its container is being resized: null while it still covers the container. */
+export function stageSizeWhileResizing(stage: Size, box: Size): Size | null {
+  if (stage.width >= box.width && stage.height >= box.height) return null
+  return {
+    width: stage.width >= box.width ? stage.width : box.width + RESIZE_ROOM,
+    height: stage.height >= box.height ? stage.height : box.height + RESIZE_ROOM,
+  }
+}

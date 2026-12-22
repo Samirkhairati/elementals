@@ -376,8 +376,11 @@ describe('useDockviewLayout with the new panels', () => {
       act(() => hook.result.current.onReady({ api: fake.api } as unknown as DockviewReadyEvent))
       expect(fromJSON).toHaveBeenCalledWith(saved)
       expect(fake.addPanel.mock.calls.some((c) => (c[0] as { id: string }).id === 'maps')).toBe(false)
-      act(() => onChange?.())
-      expect(toJSON).toHaveBeenCalled()
+      // A sash drag reports many changes: they are written once, when it rests (or when the page goes away).
+      act(() => { onChange?.(); onChange?.() })
+      expect(toJSON).not.toHaveBeenCalled()
+      act(() => void window.dispatchEvent(new Event('pagehide')))
+      expect(toJSON).toHaveBeenCalledTimes(1)
       expect(JSON.parse(localStorage.getItem('elementals.editor.dockLayout.v1') ?? 'null')).toEqual({ grid: { saved: true }, panels: {} })
     })
 
