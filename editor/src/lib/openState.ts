@@ -7,9 +7,11 @@ import { useCallback, useState, useSyncExternalStore, type Dispatch, type SetSta
 const PREFIX = 'elementals.open.'
 const memory = new Map<string, boolean>()
 const listeners = new Set<() => void>()
-let version = 0
-const notify = () => {
-  version++
+/** How often something under a prefix changed (`useRememberedPaths`): one tree's folders do not redraw the other trees. */
+const versions = new Map<string, number>()
+/** Tells the listeners; `key` = what changed (absent: everything). */
+const notify = (key?: string) => {
+  for (const [prefix, n] of versions) if (key === undefined || key.startsWith(`${prefix}.`)) versions.set(prefix, n + 1)
   for (const l of [...listeners]) l()
 }
 
@@ -45,7 +47,7 @@ export function setRememberedOpen(key: string, open: boolean): void {
   } catch {
     // No storage: the choice lives for this session only.
   }
-  notify()
+  notify(key)
 }
 
 /** Forgets everything remembered in memory (tests). Storage is left to the caller. */
@@ -80,8 +82,12 @@ export function useRememberedOpen(key: string | null, defaultOpen = false): [boo
  * `open` opens several at once (the folders above a picked item).
  */
 export function useRememberedPaths(prefix: string): { isOpen: (path: string) => boolean; toggle: (path: string) => void; open: (paths: readonly string[]) => void } {
-  // The version only exists so the component re-renders when any path changes.
-  useSyncExternalStore(subscribe, () => version, () => 0)
+  // The version only exists so the component re-renders when any path of this tree changes.
+  const version = () => {
+    if (!versions.has(prefix)) versions.set(prefix, 0)
+    return versions.get(prefix)!
+  }
+  useSyncExternalStore(subscribe, version, () => 0)
   const isOpen = (path: string) => getRememberedOpen(`${prefix}.${path}`, false)
   const toggle = (path: string) => setRememberedOpen(`${prefix}.${path}`, !isOpen(path))
   const open = (paths: readonly string[]) => {

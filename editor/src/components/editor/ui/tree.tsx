@@ -1,22 +1,22 @@
 // The one look of every folder tree and list in the editor's pages (Scripts, the plugins' scripts, Database lists and
-// libraries, plugin tables): rows of `ed-row`, a folder row = chevron + folder icon + name + count, a leaf row = its icon +
-// name, indented 14px a level (leaves 20px more, their icon under their folder's icon), small buttons that show on hover. Use these
-// instead of hand-made rows so every list reads the same.
+// libraries, plugin tables): rows of `ed-row`, a folder row = chevron + name + count (no folder icon), a leaf row = its icon +
+// name, indented 14px a level with a guide line per level (leaves 20px more, their icon under their folder's name), small buttons that
+// show on hover. Use these instead of hand-made rows so every list reads the same.
 
-import { ChevronDown, ChevronRight, Folder, FolderOpen } from 'lucide-react'
+import { useDeferredValue } from 'react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 /**
  * Left padding of a row: the row's own 8px, 14px per level, and 20px more for a leaf in a tree that has folders (the
- * chevron and its gap), so a leaf's icon lines up under its folder's icon.
+ * chevron and its gap), so a leaf's icon lines up under its folder's name. `--tree-depth` makes the row draw its indent
+ * guides (`.ed-row::before` in index.css): one line per level, under the chevrons of the folders it is in.
  */
-export const treeIndent = (depth: number, leaf: boolean, flat = false): React.CSSProperties => ({ paddingLeft: 8 + depth * 14 + (leaf && !flat ? 20 : 0) })
+export const treeIndent = (depth: number, leaf: boolean, flat = false): React.CSSProperties =>
+  ({ paddingLeft: 8 + depth * 14 + (leaf && !flat ? 20 : 0), '--tree-depth': depth }) as React.CSSProperties
 
 /** The open / closed arrow of a folder row. */
 export const TreeChevron = ({ open }: { open: boolean }) => (open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />)
-
-/** The folder icon of a folder row. */
-export const TreeFolderIcon = ({ open }: { open: boolean }) => (open ? <FolderOpen className="h-3.5 w-3.5 shrink-0 text-amber-400" /> : <Folder className="h-3.5 w-3.5 shrink-0 text-amber-400" />)
 
 /** How many things a folder holds, after its name. */
 export const TreeCount = ({ count, title }: { count: number; title?: string }) => <span className="ed-mono text-[10px] text-muted-foreground" title={title}>{count}</span>
@@ -75,7 +75,7 @@ interface FolderRowFields extends RowState {
   onToggle: (e: React.MouseEvent) => void
   /** How many things it holds, shown after the name. */
   count?: number
-  /** The icon in place of the folder (a plugin's puzzle piece...). */
+  /** An icon after the chevron, for a folder that is a thing of its own (a plugin's puzzle piece...); plain folders have none. */
   icon?: React.ReactNode
   badges?: React.ReactNode
   /** Buttons shown on hover (TreeRowButton). */
@@ -94,7 +94,7 @@ export function TreeFolderRow({ name, depth, open, onToggle, count, icon, badges
     <div className={cn('ed-row group', className)} style={{ ...style, ...treeIndent(depth, false) }} {...rowData({ selected, current, dim })} {...rest}>
       <button type="button" title={title} aria-expanded={open} aria-current={current ? 'true' : undefined} className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={onToggle}>
         <TreeChevron open={open} />
-        {icon ?? <TreeFolderIcon open={open} />}
+        {icon}
         <span className="truncate">{name}</span>
         {count !== undefined && <TreeCount count={count} />}
         {badges}
@@ -123,7 +123,7 @@ interface LeafRowFields extends RowState {
   onClick: (e: React.MouseEvent) => void
 }
 
-export type TreeLeafRowProps = LeafRowFields & Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'onClick'> & { ref?: React.Ref<HTMLDivElement> }
+export type TreeLeafRowProps = LeafRowFields & Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'onClick'> & { 'data-item'?: string } & { ref?: React.Ref<HTMLDivElement> }
 
 /** The row of a leaf alone (see TreeFolderRow); one line, two with `sub`. */
 export function TreeLeafRow({ name, depth, flat, icon, sub, badges, trailing, actions, title, onClick, selected, current, dim, className, style, ...rest }: TreeLeafRowProps) {
@@ -156,18 +156,22 @@ export interface TreeFolderProps extends FolderRowFields {
   empty?: React.ReactNode
 }
 
-/** A folder of a nested tree: its row, and while it is open what it holds. */
+/**
+ * A folder of a nested tree: its row, and while it is open what it holds. The chevron turns at once; a folder that is opened
+ * draws what it holds right after, in a render React can interrupt, so a big folder never holds up the click.
+ */
 export function TreeFolder({ label, rowProps, itemProps, children, empty, ...row }: TreeFolderProps) {
   const has = Array.isArray(children) ? children.length > 0 : !!children
+  const ready = useDeferredValue(row.open)
   return (
     <li role="treeitem" aria-expanded={row.open} aria-label={label ?? (typeof row.name === 'string' ? row.name : undefined)} {...itemProps}>
       <TreeFolderRow {...row} {...rowProps} />
-      {row.open && (has ? (
+      {row.open && ready && (has ? (
         <ul role="group" className="flex flex-col gap-0.5">
           {children}
         </ul>
       ) : empty ? (
-        <p className="ed-hint py-1" style={treeIndent(row.depth + 1, true)}>{empty}</p>
+        <p className="ed-hint ed-tree-guides py-1" style={treeIndent(row.depth + 1, true)}>{empty}</p>
       ) : null)}
     </li>
   )

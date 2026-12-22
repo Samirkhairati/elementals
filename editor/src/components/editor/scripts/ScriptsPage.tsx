@@ -2,8 +2,8 @@
 // selected script declares (properties, signals, methods, graph nodes, resource tables) or why it does not load, and its
 // Autoload switch. Below the tree, the scripts the installed plugins ship, shown read-only (PluginScripts.tsx). Saving writes the file and the sync carries it into the game, which reloads it while it runs.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { ExternalLink, FilePlus, FolderPlus, RefreshCw, Save, Search, TriangleAlert, X } from 'lucide-react'
 import { useViewActive } from '@/lib/viewActive'
 import {
@@ -32,7 +32,8 @@ import {
   setPackSetting,
   useScriptProject,
 } from '@/scripts/scriptProject'
-import { ScriptCodeEditor } from '@/scripts/ScriptCodeEditor'
+import { ScriptCodeEditor, preloadScriptEditor } from '@/scripts/ScriptCodeEditor'
+import { useViewSearch } from '@/hooks/useViewSearch'
 import { SCRIPT_TEMPLATES, scriptTemplate, templateFileId } from '../../../../../shared/script/templates'
 import { isScriptTestId } from '../../../../../shared/script'
 import { packIdOfScript, packScriptId } from '../../../../../shared/script/packs'
@@ -61,9 +62,11 @@ type Prompt =
 export function ScriptsPage() {
   const project = useScriptProject()
   const active = useViewActive()
-  const search = useSearch({ strict: false }) as ScriptsSearch
+  const search = useViewSearch<ScriptsSearch>('/scripts')
   const navigate = useNavigate()
   const selected = search.id ?? ''
+  // The list highlights the picked script at once; its page (the code editor, the details) follows in a render of its own.
+  const shown = useDeferredValue(selected)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<Set<string>>(readOpenFolders)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
@@ -71,6 +74,8 @@ export function ScriptsPage() {
   const [templateId, setTemplateId] = useState('basic')
   const [confirmDelete, setConfirmDelete] = useState<ScriptTreeNode | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+
+  useEffect(() => preloadScriptEditor(), [])
 
   // Shown again (the file may have been edited elsewhere): read the files and their details anew.
   const wasActive = useRef(active)
@@ -80,7 +85,7 @@ export function ScriptsPage() {
   }, [active])
 
   const ids = useMemo(() => project.scripts.map((s) => s.id), [project.scripts])
-  const current = project.scripts.find((s) => s.id === selected) ?? null
+  const current = project.scripts.find((s) => s.id === shown) ?? null
   const draft = current ? (drafts[current.id] ?? current.source) : ''
   const dirty = !!current && draft !== current.source
   const files = useMemo(() => project.scripts.map((s) => ({ id: s.id, source: drafts[s.id] ?? s.source })), [project.scripts, drafts])
@@ -368,10 +373,10 @@ export function ScriptsPage() {
               </div>
             </div>
           </div>
-        ) : isPluginScriptId(selected) ? (
-          <PluginScriptView id={selected} />
+        ) : isPluginScriptId(shown) ? (
+          <PluginScriptView id={shown} />
         ) : (
-          <EmptyDetail>{selected ? `There is no script "${selected}".` : 'Pick a script on the left, or make a new one.'}</EmptyDetail>
+          <EmptyDetail>{shown ? `There is no script "${shown}".` : 'Pick a script on the left, or make a new one.'}</EmptyDetail>
         )}
       </div>
 

@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Search, Sparkles, Swords, Table2, ToggleLeft, X, Zap, type LucideIcon } from 'lucide-react'
 import { GROUP_LABELS, characterCounts, databaseTables, getTable, unusedGraphics, type DatabaseTable, type TableGroup } from '@/lib/databaseModel'
 import { collectionView } from '@/plugins/CollectionTable'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { clipboardHasFiles, pastedPngs } from '@/lib/droppedFiles'
 import { Badge, InfoTip } from '../ui/controls'
+import { useViewSearch } from '@/hooks/useViewSearch'
 import { useDatabaseData, type DatabaseData } from './useDatabaseData'
 import { CharacterDetail, CharactersBrowser, CharactersToolbar } from './CharactersTable'
 import { ViewToggle, useViewMode } from './browse'
@@ -75,18 +76,33 @@ function counterFor(table: DatabaseTable, data: DatabaseData, records: Record<st
   }
 }
 
+/**
+ * The parts of the page draw themselves again only when something of their own changed: opening a folder does not redraw the
+ * picked record's editor, and picking a record highlights its row before its editor is drawn (`shown` in DatabasePage).
+ */
+const BrowserPane = memo(function BrowserPane({ Browser, ...props }: TableProps & { Browser: TableView['Browser'] }) {
+  return <Browser {...props} />
+})
+const DetailPane = memo(function DetailPane({ Detail, ...props }: { Detail: TableView['Detail']; data: DatabaseData; id: string; tab?: string; onSelect: (id: string) => void }) {
+  return <Detail {...props} />
+})
+
 export function DatabasePage() {
   const data = useDatabaseData()
-  const search = useSearch({ strict: false }) as DatabaseSearch
+  // What was picked, and what the page shows: the second follows in a render of its own, so a click highlights at once.
+  const picked = useViewSearch<DatabaseSearch>('/database')
+  const search = useDeferredValue(picked)
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [mode, setMode] = useViewMode(search.table ?? 'graphics')
   const plugins = usePluginProject()
   const tables = useMemo(() => databaseTables(enabledManifests(plugins.project, plugins.resourceManifests)), [plugins.project, plugins.resourceManifests])
   const table = getTable(search.table, tables) ?? getTable('graphics', tables)!
+  const pickedTable = getTable(picked.table, tables) ?? getTable('graphics', tables)!
   const view = viewFor(table)
-  const selected = search.id ?? ''
-  const go = (next: DatabaseSearch) => void navigate({ to: '/database', search: next as never })
+  const go = useCallback((next: DatabaseSearch) => void navigate({ to: '/database', search: next as never }), [navigate])
+  const select = useCallback((id: string) => go({ table: table.id, id }), [go, table.id])
+  const pickTable = useCallback((id: string) => { setQuery(''); go({ table: id }) }, [go])
 
   // ── Importing: the folder last clicked is where imports and dropped files go ─────────────────────
   const importer = useMemo(() => view.importer?.(data), [view, data])
@@ -165,54 +181,9 @@ export function DatabasePage() {
     if (last) go({ table: table.id, id: last })
   }
 
-  const groups = useMemo(() => {
-    const map = new Map<TableGroup, DatabaseTable[]>()
-    for (const t of tables) if (t.status !== 'planned') map.set(t.group, [...(map.get(t.group) ?? []), t])
-    return [...map.entries()]
-  }, [tables])
-  const planned = tables.filter((t) => t.status === 'planned')
-
-  const row = (t: DatabaseTable) => {
-    const Icon = ICONS[t.icon] ?? (t.plugin ? Puzzle : Image)
-    const counter = counterFor(t, data, plugins.records)
-    const isPlanned = t.status === 'planned'
-    return (
-      <li key={t.id}>
-        <button
-          type="button"
-          disabled={isPlanned}
-          title={isPlanned ? t.info : undefined}
-          data-selected={t.id === table.id ? 'true' : undefined}
-          className="ed-row flex w-full items-center gap-2.5 text-left disabled:opacity-50"
-          onClick={() => { setQuery(''); go({ table: t.id }) }}
-        >
-          <Icon className="h-3.5 w-3.5 shrink-0" />
-          <span className="flex-1 truncate">{t.label}</span>
-          {t.access === 'readonly' && !isPlanned && <Lock className="h-3 w-3 shrink-0 text-muted-foreground/70" aria-label="Read-only" />}
-          {counter && (counter.tone ? <Badge tone={counter.tone}>{counter.label}</Badge> : <span className="ed-mono min-w-[1.5ch] text-right text-ed-label text-muted-foreground">{counter.label}</span>)}
-        </button>
-      </li>
-    )
-  }
-
   return (
     <div className="flex h-full min-h-0 w-full bg-sidebar" data-testid="database-page">
-      <nav aria-label="Database tables" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto border-r border-sidebar-border px-2 py-3">
-        <h1 className="px-2 text-ed-title">Database</h1>
-        {data.sprites.error && <p role="alert" className="px-2 text-destructive">{data.sprites.error}</p>}
-        {groups.map(([group, tables]) => (
-          <div key={group}>
-            <div className="mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80">{GROUP_LABELS[group]}</div>
-            <ul className="flex flex-col gap-0.5">{tables.map(row)}</ul>
-          </div>
-        ))}
-        {planned.length > 0 && (
-          <div className="mt-auto">
-            <div className="mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80">Planned</div>
-            <ul className="flex flex-col gap-0.5">{planned.map(row)}</ul>
-          </div>
-        )}
-      </nav>
+      <TableNav tables={tables} data={data} records={plugins.records} picked={pickedTable.id} onPick={pickTable} />
 
       <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={table.label}>
         <header className="flex h-toolbar shrink-0 items-center gap-2 border-b border-sidebar-border px-4">
@@ -231,17 +202,17 @@ export function DatabasePage() {
                 {query && <button type="button" className="ed-iconbtn absolute right-3" title="Clear the search" aria-label="Clear search" onClick={() => setQuery('')}><X /></button>}
               </div>
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                {view.Toolbar && <view.Toolbar data={data} onSelect={(id) => go({ table: table.id, id })} library={library} />}
+                {view.Toolbar && <view.Toolbar data={data} onSelect={select} library={library} />}
                 {view.tiles && (
                   <div className="flex items-center justify-between px-2 pt-2">
                     <span className="ed-hint">Show as</span>
                     <ViewToggle mode={mode} onChange={setMode} />
                   </div>
                 )}
-                <div className="p-2"><view.Browser data={data} query={query} selected={selected} mode={view.tiles ? mode : 'list'} onSelect={(id) => go({ table: table.id, id })} library={library} /></div>
+                <div className="p-2"><BrowserPane Browser={view.Browser} data={data} query={query} selected={(pickedTable === table ? picked.id : search.id) ?? ''} mode={view.tiles ? mode : 'list'} onSelect={select} library={library} /></div>
               </div>
             </div>
-            <div className="min-h-0 min-w-0 flex-1"><view.Detail data={data} id={selected} tab={search.tab} onSelect={(id) => go({ table: table.id, id })} /></div>
+            <div className="min-h-0 min-w-0 flex-1"><DetailPane Detail={view.Detail} data={data} id={search.id ?? ''} tab={search.tab} onSelect={select} /></div>
           </div>
         )}
       </section>
@@ -251,6 +222,60 @@ export function DatabasePage() {
     </div>
   )
 }
+
+/** The list of tables on the left, with how many records each holds. */
+const TableNav = memo(function TableNav({ tables, data, records, picked, onPick }: { tables: DatabaseTable[]; data: DatabaseData; records: Record<string, readonly unknown[]>; picked: string; onPick: (id: string) => void }) {
+  const groups = useMemo(() => {
+    const map = new Map<TableGroup, DatabaseTable[]>()
+    for (const t of tables) if (t.status !== 'planned') map.set(t.group, [...(map.get(t.group) ?? []), t])
+    return [...map.entries()]
+  }, [tables])
+  const planned = tables.filter((t) => t.status === 'planned')
+  // Counting checks every sprite for problems: only when the data changed, not on every pick.
+  const counters = useMemo(() => new Map(tables.map((t) => [t.id, counterFor(t, data, records)])), [tables, data, records])
+
+  const row = (t: DatabaseTable) => {
+    const Icon = ICONS[t.icon] ?? (t.plugin ? Puzzle : Image)
+    const counter = counters.get(t.id)
+    const isPlanned = t.status === 'planned'
+    return (
+      <li key={t.id}>
+        <button
+          type="button"
+          disabled={isPlanned}
+          title={isPlanned ? t.info : undefined}
+          data-selected={t.id === picked ? 'true' : undefined}
+          className="ed-row flex w-full items-center gap-2.5 text-left disabled:opacity-50"
+          onClick={() => onPick(t.id)}
+        >
+          <Icon className="h-3.5 w-3.5 shrink-0" />
+          <span className="flex-1 truncate">{t.label}</span>
+          {t.access === 'readonly' && !isPlanned && <Lock className="h-3 w-3 shrink-0 text-muted-foreground/70" aria-label="Read-only" />}
+          {counter && (counter.tone ? <Badge tone={counter.tone}>{counter.label}</Badge> : <span className="ed-mono min-w-[1.5ch] text-right text-ed-label text-muted-foreground">{counter.label}</span>)}
+        </button>
+      </li>
+    )
+  }
+
+  return (
+    <nav aria-label="Database tables" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto border-r border-sidebar-border px-2 py-3">
+      <h1 className="px-2 text-ed-title">Database</h1>
+      {data.sprites.error && <p role="alert" className="px-2 text-destructive">{data.sprites.error}</p>}
+      {groups.map(([group, list]) => (
+        <div key={group}>
+          <div className="mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80">{GROUP_LABELS[group]}</div>
+          <ul className="flex flex-col gap-0.5">{list.map(row)}</ul>
+        </div>
+      ))}
+      {planned.length > 0 && (
+        <div className="mt-auto">
+          <div className="mb-1 px-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80">Planned</div>
+          <ul className="flex flex-col gap-0.5">{planned.map(row)}</ul>
+        </div>
+      )}
+    </nav>
+  )
+})
 
 // kept for the tests that render single tables
 export { unusedGraphics }

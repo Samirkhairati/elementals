@@ -11,6 +11,7 @@ import type { CharacterDef } from '../../../../../shared/engine/characters'
 import { sheetFrameRect } from '../../../../../shared/engine/characters'
 import type { GraphicInfo } from '../../../../../shared/engine/graphics'
 import { IconButton } from '../ui/controls'
+import { useThumbnail } from '@/lib/thumbnail'
 
 export type ViewMode = 'list' | 'tiles'
 
@@ -48,7 +49,8 @@ export function ViewToggle({ mode, onChange }: { mode: ViewMode; onChange: (mode
 }
 
 /** A picture scaled to fit a square box (whole-number zoom when it can be, pixelated). */
-export function ImageThumb({ url, size, className }: { url?: string; size: number; className?: string }) {
+export function ImageThumb({ url: full, size, className }: { url?: string; size: number; className?: string }) {
+  const url = useThumbnail(full, size)
   return (
     <span className={cn('ed-checker flex shrink-0 items-center justify-center overflow-hidden rounded-sm', className)} style={{ width: size, height: size }} aria-hidden>
       {url && <img src={url} alt="" draggable={false} className="max-h-full max-w-full object-contain" style={{ imageRendering: 'pixelated' }} />}
@@ -86,7 +88,7 @@ export function CharacterThumb({ def, images, sizes, size }: { def: CharacterDef
 }
 
 /** One entry in the tile view: a picture over its name. */
-export function Tile({ selected, title, name, hint, thumb, badge, onClick, dragProps }: { selected: boolean; title?: string; name: string; hint?: React.ReactNode; thumb: React.ReactNode; badge?: React.ReactNode; onClick: (e: React.MouseEvent) => void; dragProps?: React.HTMLAttributes<HTMLButtonElement> }) {
+export function Tile({ selected, title, name, hint, thumb, badge, onClick, dragProps }: { selected: boolean; title?: string; name: string; hint?: React.ReactNode; thumb: React.ReactNode; badge?: React.ReactNode; onClick: (e: React.MouseEvent) => void; dragProps?: React.HTMLAttributes<HTMLButtonElement> & { 'data-item'?: string } }) {
   return (
     <button
       type="button"

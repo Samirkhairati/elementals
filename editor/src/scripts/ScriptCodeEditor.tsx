@@ -16,10 +16,18 @@ export interface ScriptCodeEditorProps {
   label?: string
 }
 
-const ScriptMonaco = lazy(() => import('./monaco/ScriptMonaco'))
+const loadMonaco = () => import('./monaco/ScriptMonaco')
+const ScriptMonaco = lazy(loadMonaco)
 
 /** Monaco is not used under test (jsdom has no workers or layout). */
 const MONACO_OK = import.meta.env.MODE !== 'test'
+
+/** Fetches the code editor while the page is idle, so the first script picked does not wait for it. Returns the way to call it off. */
+export function preloadScriptEditor(): (() => void) | undefined {
+  if (!MONACO_OK || typeof requestIdleCallback === 'undefined') return undefined
+  const id = requestIdleCallback(() => void loadMonaco().catch(() => {}), { timeout: 2000 })
+  return () => cancelIdleCallback(id)
+}
 
 class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }

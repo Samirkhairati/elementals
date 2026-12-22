@@ -23,7 +23,7 @@ import { RenameInput } from '../ui/RenameInput'
 import { InfoTip } from '../ui/controls'
 import { NamedIcon } from '../ui/icons'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
-import { TreeChevron, TreeFolderIcon, treeIndent } from '../ui/tree'
+import { TreeChevron, treeIndent } from '../ui/tree'
 
 type DialogState = { mode: 'new'; folder: string } | { mode: 'save'; nodeId: string } | { mode: 'update'; nodeId: string } | { mode: 'inherit'; sceneId: string } | { mode: 'manage'; parentId: string | null } | null
 
@@ -287,7 +287,7 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
 
   const row = (p: NodePrefab, depth: number, showFolder = false) => (
     <div key={p.id} className="flex flex-col">
-      <div className="ed-row group gap-2 px-1" style={{ paddingLeft: 4 + depth * 14 }}>
+      <div className="ed-row group gap-2" style={treeIndent(depth, true, showFolder)}>
         <NamedIcon name={p.icon ?? 'package'} className="text-muted-foreground" />
         {renaming === p.id ? (
           <RenameInput initial={p.name} label="Scene name" onRename={(name) => renameSceneEntry(p.id, name)} onClose={() => setRenaming(null)} />
@@ -366,7 +366,6 @@ function ManagePrefabs({ parentId, onClose }: { parentId: string | null; onClose
           <button type="button" className="flex items-center" aria-label={open ? `Close ${sub.name}` : `Open ${sub.name}`} onClick={() => toggle(sub.path)}>
             <TreeChevron open={open} />
           </button>
-          <TreeFolderIcon open={open} />
           {renaming === `folder:${sub.path}` ? (
             <RenameInput
               initial={sub.path}

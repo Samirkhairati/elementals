@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import {
   Undo,
   Redo,
@@ -38,6 +38,7 @@ import { describeBindings } from '@/lib/shortcuts'
 import { useBindings } from '@/store/shortcutStore'
 import { useEditorSelector, type EditorContextValue } from './EditorContext'
 import { ShortcutsDialog } from '../dialogs/ShortcutsDialog'
+import { usePick } from '@/hooks/usePick'
 import { GridSettingsPanel } from './GridSettingsPanel'
 import { toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
 import { IconButton, NumberField } from '../ui/controls'
@@ -161,6 +162,7 @@ function MapToolbar() {
   const view = useCanvasView()
   const bindings = useBindings()
   const [infoOpen, setInfoOpen] = useState(false)
+  const closeInfo = useCallback(() => setInfoOpen(false), [])
   const [gridPanel, setGridPanel] = useState<{ left: number; top: number } | null>(null)
   const gridToggle = useRef<HTMLButtonElement>(null)
   // The picture grid's settings below the button that opened them (kept inside the window).
@@ -176,11 +178,13 @@ function MapToolbar() {
   // Only the tools that make sense for the selected node (lib/canvasTools), in runs.
   const offered = CONTEXT_TOOLS[ctx.toolContext]
   const runs = TOOL_RUNS.map((run) => run.filter((t) => offered.includes(t))).filter((run) => run.length > 0)
+  // The clicked tool lights up at once; the canvas and the panels follow it.
+  const { shown: shownTool, pick: pickTool } = usePick(ctx.activeTool)
   const tool = (t: ActiveTool) => {
     const info = TOOL_INFO[t]
     const keys = describeBindings(info.shortcut, bindings)
     return (
-      <ToolButton key={t} title={`${info.label}${keys ? ` (${keys})` : ''}: ${info.hint}`} label={`${info.label} Tool`} disabled={!hasActiveMap} active={ctx.activeTool === t} onClick={() => ctx.setActiveTool(t)}>
+      <ToolButton key={t} title={`${info.label}${keys ? ` (${keys})` : ''}: ${info.hint}`} label={`${info.label} Tool`} disabled={!hasActiveMap} active={shownTool === t} onClick={() => pickTool(t, () => ctx.setActiveTool(t))}>
         {TOOL_ICONS[t]}
       </ToolButton>
     )
@@ -362,7 +366,7 @@ function MapToolbar() {
         <IconButton title="Keyboard Shortcuts & Info" aria-label="Keyboard shortcuts" onClick={() => setInfoOpen(true)}>
           <Info />
         </IconButton>
-        <ShortcutsDialog open={infoOpen} onClose={() => setInfoOpen(false)} />
+        <ShortcutsDialog open={infoOpen} onClose={closeInfo} />
         {gridPanel && <GridSettingsPanel at={gridPanel} trigger={gridToggle} onClose={() => setGridPanel(null)} />}
       </div>
     </div>

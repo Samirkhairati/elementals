@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Copy, Pencil, Replace, Trash2 } from 'lucide-react'
 import { folderOfId, graphicDeleteGuard, joinId, leafOfId } from '@/lib/assetOps'
@@ -26,12 +26,16 @@ type FolderDialog = { kind: 'new'; parent: string } | { kind: 'item'; id: string
 
 export function GraphicsBrowser({ data, query, selected, onSelect, mode, library }: TableProps) {
   const { graphics, images } = data.sprites
-  const actions = graphicActions(data)
-  const used = data.refs.counts('graphic')
+  const actions = useMemo(() => graphicActions(data), [data])
+  const used = useMemo(() => data.refs.counts('graphic'), [data.refs])
   const items = useMemo<LibraryItem[]>(() => graphics.map((g) => ({ key: g.id, name: leafOfId(g.id), folder: folderOfId(g.id) })), [graphics])
   const [dialog, setDialog] = useState<FolderDialog>(null)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
-  const size = (key: string) => graphics.find((g) => g.id === key)
+  const byId = useMemo(() => new Map(graphics.map((g) => [g.id, g])), [graphics])
+  const size = (key: string) => byId.get(key)
+  // Kept between renders: the rows of the list draw again only when these change.
+  const thumb = useCallback((item: LibraryItem, px: number) => <GraphicThumb graphic={byId.get(item.key)} url={images[item.key]} size={px} />, [byId, images])
+  const badge = useCallback((item: LibraryItem) => (used[item.key] ? null : <Badge title="No sprite or map uses this picture">unused</Badge>), [used])
 
   const move = async (drag: DragPayload, target: string) => {
     if (drag.kind === 'many') {
@@ -68,8 +72,8 @@ export function GraphicsBrowser({ data, query, selected, onSelect, mode, library
         mode={mode}
         selected={selected}
         onSelect={onSelect}
-        thumb={(item, px) => <GraphicThumb graphic={size(item.key)} url={images[item.key]} size={px} />}
-        badge={(item) => (used[item.key] ? null : <Badge title="No sprite or map uses this picture">unused</Badge>)}
+        thumb={thumb}
+        badge={badge}
         hint={(item) => (used[item.key] ? (size(item.key)?.gif ? `GIF · ${size(item.key)?.gif?.frames} fr` : `${size(item.key)?.width}×${size(item.key)?.height}`) : 'unused')}
         onMove={(d, t) => void move(d, t)}
         onDeleteItem={(id) => setDialog({ kind: 'item', id })}

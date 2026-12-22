@@ -3,6 +3,7 @@ import { characterToAssetInfo, type CharacterInfo, type GraphicInfo } from '../.
 import type { CharacterDef } from '../../../shared/engine/characters'
 import type { SpriteAssetInfo } from '../../../shared/engine/types'
 import { runIpc, type OpResult } from '@/lib/opResult'
+import { useShallowStable } from '@/hooks/useShallowStable'
 
 export interface SpriteWarning {
   file: string
@@ -228,7 +229,8 @@ export function useSpriteAssets(): UseSpriteAssets {
   const getAsset = useCallback((id: string | null | undefined) => (id ? assets[id] : undefined), [assets])
   const getCharacter = useCallback((id: string | null | undefined) => (id ? state.characters[id] : undefined), [state.characters])
 
-  return {
+  // The same object while nothing in it changed: lists built from it (the Database tables) keep their identity.
+  return useShallowStable<UseSpriteAssets>({
     assets,
     list,
     characters: state.characters,
@@ -258,5 +260,5 @@ export function useSpriteAssets(): UseSpriteAssets {
     renameGraphicFolder,
     moveGraphicFolder,
     deleteGraphicFolder,
-  }
+  })
 }

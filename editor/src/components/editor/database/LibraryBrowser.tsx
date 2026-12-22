@@ -2,8 +2,10 @@
 // create in, rename and delete, and drag-and-drop to rearrange. It only reports what the user did; the table
 // decides what that means (and rewrites references).
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useRememberedPaths } from '@/lib/openState'
+import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { getRememberedOpen, setRememberedOpen, useRememberedOpen } from '@/lib/openState'
+import { createValueStore, type ValueStore } from '@/lib/valueStore'
+import { useShallowStable } from '@/hooks/useShallowStable'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { FolderPlus, Pencil, Trash2, X } from 'lucide-react'
 import { Tree, TreeFolder, TreeItem, TreeRowButton } from '../ui/tree'
@@ -12,6 +14,7 @@ import { isFileDrag, readDrop } from '@/lib/droppedFiles'
 import { buildLibraryTree, type FolderNode, type LibraryItem } from '@/lib/libraryTree'
 import { EMPTY_SELECTION, describeSelection, existingOnly, hasRow, rowRange, selectionOf, selectionSize, toggleRow, visibleRows, type LibrarySelection, type RowRef } from '@/lib/librarySelection'
 import { Tile } from './browse'
+import { useStableHandlers } from '@/hooks/useStableHandlers'
 import type { ViewMode } from './browse'
 import type { LibraryControls } from './shared'
 
@@ -63,11 +66,128 @@ const readDrag = (e: React.DragEvent): DragPayload | null => {
   }
 }
 
+/** What a row does; the same functions for the life of the list. */
+interface RowHandlers {
+  click: (key: string, e: React.MouseEvent) => void
+  folderClick: (path: string, e: React.MouseEvent) => void
+  dragStart: (drag: DragPayload, e: React.DragEvent) => void
+  dragEnd: () => void
+  dragOver: (target: string, e: React.DragEvent) => void
+  drop: (target: string, e: React.DragEvent) => void
+}
+
+/** What the rows show besides their own name: each row follows only the part about itself. */
+interface TreeLook {
+  selected: string
+  multi: LibrarySelection
+  dragging: DragPayload | null
+  dropTarget: string | null
+  /** The folder last clicked (imports go there). */
+  current: string | undefined
+}
+
+/**
+ * What the rows of a tree share. It keeps its identity while folders open and things are picked, so those redraw the rows they
+ * concern and no others (a library has hundreds of rows; redrawing them all made every click wait).
+ */
+interface TreeShared {
+  look: ValueStore<TreeLook>
+  on: RowHandlers
+  folderActions: FolderActions
+  thumb: Props['thumb']
+  badge: Props['badge']
+  /** A search shows every folder that holds a match open. */
+  searching: boolean
+  openKey: string
+}
+const TreeContext = createContext<TreeShared | null>(null)
+
+const isDragged = (dragging: DragPayload | null, kind: 'item' | 'folder', key: string) => !!dragging && (dragging.kind === 'many' ? (kind === 'item' ? dragging.items : dragging.folders).includes(key) : dragging.kind === kind && dragging.key === key)
+
+/** `what(look)` of the tree a row is in; the row draws again only when the answer changes. */
+function useLook<T extends string | boolean>(store: ValueStore<TreeLook>, what: (look: TreeLook) => T): T {
+  return useSyncExternalStore(store.subscribe, () => what(store.get()))
+}
+
+const LibraryRow = memo(function LibraryRow({ item, depth }: { item: LibraryItem; depth: number }) {
+  const { look, on, thumb, badge } = useContext(TreeContext)!
+  const selected = useLook(look, (l) => l.selected === item.key || hasRow(l.multi, { kind: 'item', key: item.key }))
+  const dim = useLook(look, (l) => isDragged(l.dragging, 'item', item.key))
+  return (
+    <TreeItem
+      name={item.name}
+      label={item.name}
+      depth={depth}
+      selected={selected}
+      dim={dim}
+      title={item.key}
+      icon={thumb(item, 26)}
+      className="h-auto min-h-row py-1"
+      trailing={badge?.(item)}
+      onClick={(e) => on.click(item.key, e)}
+      data-item={item.key}
+      draggable
+      onDragStart={(e) => on.dragStart({ kind: 'item', key: item.key }, e)}
+      onDragEnd={on.dragEnd}
+    />
+  )
+})
+
+const LibraryFolder = memo(function LibraryFolder({ node, depth }: { node: FolderNode; depth: number }) {
+  const { look, on, folderActions, searching, openKey } = useContext(TreeContext)!
+  const { path } = node
+  const [open] = useRememberedOpen(`${openKey}.${path}`)
+  const selected = useLook(look, (l) => hasRow(l.multi, { kind: 'folder', key: path }))
+  const current = useLook(look, (l) => l.current === path)
+  const dim = useLook(look, (l) => isDragged(l.dragging, 'folder', path))
+  const dropping = useLook(look, (l) => l.dropTarget === path)
+  return (
+    <TreeFolder
+      name={node.name}
+      label={path}
+      depth={depth}
+      open={open || searching}
+      count={countIn(node)}
+      selected={selected}
+      current={current}
+      dim={dim}
+      onToggle={(e) => on.folderClick(path, e)}
+      actions={<FolderActionButtons path={path} actions={folderActions} />}
+      rowProps={{ draggable: true, onDragStart: (e) => on.dragStart({ kind: 'folder', key: path }, e), onDragEnd: on.dragEnd }}
+      itemProps={{ 'data-drop': dropping ? 'true' : undefined, className: 'rounded-md data-[drop=true]:bg-primary/10 data-[drop=true]:ring-1 data-[drop=true]:ring-primary/60', onDragOver: (e) => on.dragOver(path, e), onDrop: (e) => on.drop(path, e) }}
+      empty="Empty. Drop pictures here."
+    >
+      {node.folders.length + node.items.length > 0 && <FolderRows node={node} depth={depth + 1} />}
+    </TreeFolder>
+  )
+})
+
+/** What a folder holds: its folders, then its items. */
+const FolderRows = memo(function FolderRows({ node, depth }: { node: FolderNode; depth: number }) {
+  return (
+    <>
+      {node.folders.map((f) => <LibraryFolder key={f.path} node={f} depth={depth} />)}
+      {node.items.map((i) => <LibraryRow key={i.key} item={i} depth={depth} />)}
+    </>
+  )
+})
+
+function FolderActionButtons({ path, actions }: { path: string; actions: FolderActions }) {
+  return (
+    <>
+      <TreeRowButton title={`New folder in ${path}`} onClick={() => actions.onCreate(path)}><FolderPlus /></TreeRowButton>
+      <TreeRowButton title={`Rename folder ${path}`} onClick={() => actions.onRename(path)}><Pencil /></TreeRowButton>
+      <TreeRowButton title={`Delete folder ${path}`} danger onClick={() => actions.onDelete(path)}><Trash2 /></TreeRowButton>
+    </>
+  )
+}
+
 export function LibraryBrowser({ items, folders, query, mode, selected, onSelect, thumb, badge, hint, onMove, folderActions, onDeleteItem, onDeleteMany, noun = 'item', treeKey, emptyText, library }: Props) {
   const tree = useMemo(() => buildLibraryTree(items, folders, query), [items, folders, query])
   const searching = query.trim() !== ''
   // Folders start closed; the ones the author opened are remembered per kind of tree (`lib/openState.ts`).
-  const folderState = useRememberedPaths(`tree.${treeKey ?? noun}`)
+  // Each folder follows its own (LibraryFolder); the list only asks when it needs to know (a Shift+click over the open rows).
+  const openKey = `tree.${treeKey ?? noun}`
   // What is being dragged lives in a ref too: dragover must know it at once, and the browser forbids reading
   // dataTransfer there. The state only drives the highlight, and is set after the drag has started (changing the DOM
   // inside dragstart makes Chromium cancel the drag).
@@ -83,11 +203,10 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
   useEffect(() => {
     if (selectedFolder === undefined) return
     const parts = selectedFolder.split('/').filter(Boolean)
-    folderState.open(parts.map((_, i) => parts.slice(0, i + 1).join('/')))
+    for (const path of parts.map((_, i) => `${openKey}.${parts.slice(0, i + 1).join('/')}`)) if (!getRememberedOpen(path)) setRememberedOpen(path, true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedFolder])
-  const toggle = folderState.toggle
-  const isOpen = (path: string) => searching || folderState.isOpen(path)
+  const isOpen = (path: string) => searching || getRememberedOpen(`${openKey}.${path}`)
 
   // What is picked, minus whatever has gone since (deleted, moved, filtered away by a rename).
   const known = useMemo(() => {
@@ -136,8 +255,32 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
   // Handlers stop at the innermost folder, so dropping into a nested folder does not also count for its parents.
   // Files from outside (Finder / Explorer) are imported into the folder they land on; on empty space that is the
   // folder last clicked.
-  const dropProps = (target: string) => ({
-    onDragOver: (e: React.DragEvent) => {
+  const on = useStableHandlers<RowHandlers>({
+    click: (key, e) => {
+      if (!pick({ kind: 'item', key }, e)) onSelect(key)
+    },
+    folderClick: (path, e) => {
+      if (pick({ kind: 'folder', key: path }, e)) return
+      library?.setFolder(path)
+      setRememberedOpen(`${openKey}.${path}`, !getRememberedOpen(`${openKey}.${path}`))
+    },
+    dragStart: (single, e) => {
+      // Dragging one of several picked rows takes all of them.
+      const drag: DragPayload = many && single.kind !== 'many' && isPicked(single) ? { kind: 'many', items: multi.items, folders: multi.folders } : single
+      e.stopPropagation()
+      e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(drag))
+      e.dataTransfer.effectAllowed = 'move'
+      dragRef.current = drag
+      setTimeout(() => setDragging(drag), 0)
+    },
+    dragEnd: () => {
+      dragRef.current = null
+      setDragging(null)
+      setDropTarget(null)
+    },
+    // These stop at the innermost folder, so dropping into a nested folder does not also count for its parents. Files from
+    // outside (Finder / Explorer) are imported into the folder they land on; on empty space that is the folder last clicked.
+    dragOver: (target, e) => {
       const files = !!library && isFileDrag(e.dataTransfer)
       if (!files && !accepts(target)) return
       e.preventDefault()
@@ -145,7 +288,7 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
       e.dataTransfer.dropEffect = files ? 'copy' : 'move'
       setDropTarget(target)
     },
-    onDrop: (e: React.DragEvent) => {
+    drop: (target, e) => {
       e.preventDefault()
       e.stopPropagation()
       setDropTarget(null)
@@ -164,44 +307,40 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
       }
     },
   })
-  const dragProps = (single: DragPayload) => ({
-    draggable: true,
-    onDragStart: (e: React.DragEvent) => {
-      // Dragging one of several picked rows takes all of them.
-      const drag: DragPayload = many && single.kind !== 'many' && isPicked(single) ? { kind: 'many', items: multi.items, folders: multi.folders } : single
-      e.stopPropagation()
-      e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(drag))
-      e.dataTransfer.effectAllowed = 'move'
-      dragRef.current = drag
-      setTimeout(() => setDragging(drag), 0)
-    },
-    onDragEnd: () => {
-      dragRef.current = null
-      setDragging(null)
-      setDropTarget(null)
-    },
-  })
-  const isDragged = (kind: 'item' | 'folder', key: string) => !!dragging && (dragging.kind === 'many' ? (kind === 'item' ? dragging.items : dragging.folders).includes(key) : dragging.kind === kind && dragging.key === key)
+  const dropProps = (target: string) => ({ onDragOver: (e: React.DragEvent) => on.dragOver(target, e), onDrop: (e: React.DragEvent) => on.drop(target, e) })
+  const dragProps = (single: DragPayload) => ({ draggable: true, onDragStart: (e: React.DragEvent) => on.dragStart(single, e), onDragEnd: on.dragEnd })
 
-  const folderActionButtons = (node: FolderNode) => (
-    <>
-      <TreeRowButton title={`New folder in ${node.path}`} onClick={() => folderActions.onCreate(node.path)}><FolderPlus /></TreeRowButton>
-      <TreeRowButton title={`Rename folder ${node.path}`} onClick={() => folderActions.onRename(node.path)}><Pencil /></TreeRowButton>
-      <TreeRowButton title={`Delete folder ${node.path}`} danger onClick={() => folderActions.onDelete(node.path)}><Trash2 /></TreeRowButton>
-    </>
-  )
+  // What the rows show goes to them through a store, so this component drawing again does not draw them all (TreeShared).
+  const [look] = useState(() => createValueStore<TreeLook>({ selected, multi, dragging, dropTarget, current: library?.folder }))
+  const shown = useShallowStable<TreeLook>({ selected, multi, dragging, dropTarget, current: library?.folder })
+  useLayoutEffect(() => look.set(shown), [look, shown])
+  const actionsRef = useStableHandlers<FolderActions>(folderActions)
+  const shared = useShallowStable<TreeShared>({ look, on, folderActions: actionsRef, thumb, badge, searching, openKey })
 
   // Right-click: pick the item (unless it is one of the picked ones), then offer Delete… (the same confirm as the Delete button).
-  const withItemMenu = (item: LibraryItem, child: React.ReactElement) => {
-    if (!onDeleteItem) return child
-    const row: RowRef = { kind: 'item', key: item.key }
-    const all = many && isPicked(row) && !!onDeleteMany
+  // One menu for the whole list (a menu per row made opening a big folder slow); `data-item` says which row was clicked.
+  const [menuItem, setMenuItem] = useState<string | null>(null)
+  const openMenu = (e: React.MouseEvent) => {
+    const key = (e.target as HTMLElement).closest<HTMLElement>('[data-item]')?.dataset.item
+    if (key === undefined) {
+      e.preventDefault() // a folder or empty space: no menu
+      return
+    }
+    setMenuItem(key)
+    if (!(many && isPicked({ kind: 'item', key }))) {
+      clearPicked()
+      onSelect(key)
+    }
+  }
+  const withItemMenu = (list: React.ReactElement) => {
+    if (!onDeleteItem) return list
+    const all = menuItem !== null && many && isPicked({ kind: 'item', key: menuItem }) && !!onDeleteMany
     return (
-      <ContextMenu key={item.key}>
-        <ContextMenuTrigger asChild onContextMenu={() => { if (!(many && isPicked(row))) { clearPicked(); onSelect(item.key) } }}>{child}</ContextMenuTrigger>
+      <ContextMenu>
+        <ContextMenuTrigger asChild onContextMenu={openMenu}>{list}</ContextMenuTrigger>
         {/* Delete… opens its dialog once the menu has closed: opened earlier, the menu's focus trap pulls focus back from the dialog. */}
         <ContextMenuContent onCloseAutoFocus={(e) => { const run = chosen.current; if (run) { e.preventDefault(); chosen.current = null; run() } }}>
-          <ContextMenuItem destructive onClick={() => { chosen.current = all ? () => onDeleteMany?.(multi) : () => onDeleteItem(item.key) }}>
+          <ContextMenuItem destructive onClick={() => { chosen.current = all ? () => onDeleteMany?.(multi) : () => { if (menuItem !== null) onDeleteItem(menuItem) } }}>
             <Trash2 />
             {all ? `Delete ${describeSelection(multi, noun)}…` : 'Delete…'}
           </ContextMenuItem>
@@ -209,48 +348,6 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
       </ContextMenu>
     )
   }
-
-  const itemRow = (item: LibraryItem, depth: number) => withItemMenu(item, (
-    <TreeItem
-      key={item.key}
-      name={item.name}
-      label={item.name}
-      depth={depth}
-      selected={selected === item.key || isPicked({ kind: 'item', key: item.key })}
-      dim={isDragged('item', item.key)}
-      title={item.key}
-      icon={thumb(item, 26)}
-      className="h-auto min-h-row py-1"
-      trailing={badge?.(item)}
-      onClick={(e) => { if (!pick({ kind: 'item', key: item.key }, e)) onSelect(item.key) }}
-      {...dragProps({ kind: 'item', key: item.key })}
-    />
-  ))
-
-  // One tree like the Scripts page: folders with their icon and count, pictures indented under them.
-  const renderList = (node: FolderNode, depth: number): React.ReactNode[] => [
-    ...node.folders.map((f) => (
-      <TreeFolder
-        key={f.path}
-        name={f.name}
-        label={f.path}
-        depth={depth}
-        open={isOpen(f.path)}
-        count={countIn(f)}
-        selected={isPicked({ kind: 'folder', key: f.path })}
-        current={library?.folder === f.path}
-        dim={isDragged('folder', f.path)}
-        onToggle={(e) => { if (pick({ kind: 'folder', key: f.path }, e)) return; library?.setFolder(f.path); toggle(f.path) }}
-        actions={folderActionButtons(f)}
-        rowProps={dragProps({ kind: 'folder', key: f.path })}
-        itemProps={{ 'data-drop': dropTarget === f.path ? 'true' : undefined, className: 'rounded-md data-[drop=true]:bg-primary/10 data-[drop=true]:ring-1 data-[drop=true]:ring-primary/60', ...dropProps(f.path) }}
-        empty="Empty. Drop pictures here."
-      >
-        {renderList(f, depth + 1)}
-      </TreeFolder>
-    )),
-    ...node.items.map((i) => itemRow(i, depth)),
-  ]
 
   const renderTiles = (node: FolderNode): React.ReactNode[] => [
     ...(node.path !== '' || node.items.length > 0 ? [(
@@ -268,13 +365,13 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
               {...dragProps({ kind: 'folder', key: node.path })}
             >{node.path}</button>
             <span className="flex items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-              {folderActionButtons(node)}
+              <FolderActionButtons path={node.path} actions={folderActions} />
             </span>
           </div>
         )}
         {node.items.length === 0 && node.path ? <p className="ed-hint mb-1">Empty</p> : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1.5">
-            {node.items.map((i) => withItemMenu(i, <Tile key={i.key} selected={selected === i.key || isPicked({ kind: 'item', key: i.key })} name={i.name} title={i.key} hint={hint?.(i)} thumb={thumb(i, 56)} badge={badge?.(i)} onClick={(e) => { if (!pick({ kind: 'item', key: i.key }, e)) onSelect(i.key) }} dragProps={dragProps({ kind: 'item', key: i.key })} />))}
+            {node.items.map((i) => <Tile key={i.key} selected={selected === i.key || isPicked({ kind: 'item', key: i.key })} name={i.name} title={i.key} hint={hint?.(i)} thumb={thumb(i, 56)} badge={badge?.(i)} onClick={(e) => { if (!pick({ kind: 'item', key: i.key }, e)) onSelect(i.key) }} dragProps={{ ...dragProps({ kind: 'item', key: i.key }), 'data-item': i.key }} />)}
           </div>
         )}
       </section>
@@ -314,7 +411,7 @@ export function LibraryBrowser({ items, folders, query, mode, selected, onSelect
           <button type="button" className="ed-iconbtn" title="Clear the selection (Esc)" aria-label="Clear selection" onClick={clearPicked}><X /></button>
         </div>
       )}
-      {nothing ? <p className="ed-hint p-3">{emptyText}</p> : nothingFound ? <p className="ed-hint p-3">Nothing matches “{query}”.</p> : mode === 'tiles' ? <div className="flex flex-col gap-3">{renderTiles(tree)}</div> : <Tree>{renderList(tree, 0)}</Tree>}
+      {nothing ? <p className="ed-hint p-3">{emptyText}</p> : nothingFound ? <p className="ed-hint p-3">Nothing matches “{query}”.</p> : withItemMenu(mode === 'tiles' ? <div className="flex flex-col gap-3">{renderTiles(tree)}</div> : <Tree><TreeContext.Provider value={shared}><FolderRows node={tree} depth={0} /></TreeContext.Provider></Tree>)}
       {dragging && <p className="ed-hint pointer-events-none absolute inset-x-0 bottom-1 text-center">Drop on a folder, or on empty space for the top level</p>}
       {dropTarget !== null && !dragging && library && <p className="ed-hint pointer-events-none absolute inset-x-0 bottom-1 text-center">Drop to import into {dropTarget || library.folder || 'the top level'}</p>}
     </div>

@@ -135,6 +135,7 @@ import {
 } from '@/components/ui/context-menu'
 import { reuseRowInfos, type RowInfo } from './sceneRows'
 import { planKindsToTiles, terrainAsTileLayer } from '@/lib/terrainToTiles'
+import { usePick } from '@/hooks/usePick'
 import { CollisionItemIcon, pickCollisionItem } from './CollisionPanel'
 
 // ── what a row looks like ──────────────────────────────────────────────────────────────────────────
@@ -1104,6 +1105,7 @@ export function SceneTree() {
     () => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(visibleEntries(walkPanel(panelNodes, { open: openIds }), treeView.hidden), index))),
     [panelNodes, index, treeView.hidden, openIds]
   )
+  const { shown: shownView, pick } = usePick(view)
   const { selectNode, clearSelection, openKey, toggleNodeLock, toggleNodeVisibility, renameNode, moveNodes } = ctx
   const viewRef = React.useRef(view)
   viewRef.current = view
@@ -1135,6 +1137,7 @@ export function SceneTree() {
         const v = viewRef.current
         // Clicking the only selected layer again deselects it (the root is selected then).
         if (mode === 'replace' && v.primaryId === node.id && v.ids.length === 1 && (isLayerNode(node) || isBranch(node))) clearSelection()
+        else if (mode === 'replace') pick({ ...v, primaryId: node.id, ids: [node.id] }, () => selectNode(node.id))
         else selectNode(node.id, mode)
       },
       onChevron: (id) => toggleNodeOpen(openKey, id),
@@ -1180,7 +1183,7 @@ export function SceneTree() {
       renderMenu: (id) => <RowMenu id={id} onRename={(rid) => void setTimeout(() => setEditingId(rid), 60)} />,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectNode, clearSelection, openKey, renameNode, toggleNodeVisibility, toggleNodeLock, moveNodes]
+    [selectNode, clearSelection, openKey, renameNode, toggleNodeVisibility, toggleNodeLock, moveNodes, pick]
   )
 
   if (!ctx.hasActiveMap) return <div className="ed-empty">Select a map to view its scene</div>
@@ -1196,7 +1199,7 @@ export function SceneTree() {
             scene={ctx.isScene}
             hasLook={ctx.mapHasLook}
             open={rootOpen}
-            selected={view.ids.length === 0 && !mapLookOpen}
+            selected={shownView.ids.length === 0 && !mapLookOpen}
             hasChildren={rows.length > 0 || ctx.mapHasLook}
             drop={dropAt?.id === SCENE_ROOT_ID}
             onClick={() => {
@@ -1221,7 +1224,7 @@ export function SceneTree() {
           />
           {rootOpen && ctx.mapHasLook && (
             <MapLookRow
-              selected={mapLookOpen && view.ids.length === 0}
+              selected={mapLookOpen && shownView.ids.length === 0}
               last={rows.length === 0}
               onClick={() => {
                 ctx.setFocusedDomain('layers')
@@ -1238,8 +1241,8 @@ export function SceneTree() {
               <SceneRow
                 key={info.node.id}
                 info={info}
-                selected={view.primaryId === info.node.id}
-                multi={view.primaryId !== info.node.id && view.ids.includes(info.node.id)}
+                selected={shownView.primaryId === info.node.id}
+                multi={shownView.primaryId !== info.node.id && shownView.ids.includes(info.node.id)}
                 editing={editingId === info.node.id}
                 dragging={draggedSet.has(info.node.id)}
                 drop={dropAt?.id === info.node.id ? dropAt.where : null}

@@ -3,6 +3,10 @@ import { afterEach } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import { resetRememberedOpen } from '@/lib/openState'
 import { resetSceneOpen } from '@/lib/sceneOpen'
+import { setPaintSchedule } from '@/lib/afterPaint'
+
+// Nothing is painted here: work that waits for the paint (hooks/usePick) runs at once.
+setPaintSchedule((work) => (work(), () => {}))
 
 // Globals are not enabled, so RTL cannot auto-register cleanup.
 afterEach(() => {

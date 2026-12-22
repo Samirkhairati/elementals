@@ -10,7 +10,7 @@ import { InfoTip, Segmented } from '../ui/controls'
 import { GraphicThumb, Tile, TileGroups, groupByFolder } from '../database/browse'
 import { groupAssets, splitAssetId } from '../inspector/SpritePicker'
 import { SpriteThumb } from '../sprites/SpriteThumb'
-import { TreeChevron, TreeCount, TreeFolderIcon, TreeLeafGap, treeIndent } from '../ui/tree'
+import { TreeChevron, TreeCount, TreeLeafGap, treeIndent } from '../ui/tree'
 
 export type PictureTab = 'graphics' | 'sprites' | 'new'
 
@@ -272,7 +272,6 @@ function FolderTree({ node, selected, onSelect, depth }: { node: PictureFolder; 
         ) : (
           <TreeLeafGap />
         )}
-        <TreeFolderIcon open={open && node.folders.length > 0} />
         <span className="ed-row-label flex-initial">{node.name}</span>
         <TreeCount count={node.count} />
       </div>

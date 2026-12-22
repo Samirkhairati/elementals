@@ -5,7 +5,8 @@
 // Ctrl/Cmd+Z undoes a move, add or remove.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
+import { useViewSearch } from '@/hooks/useViewSearch'
 import { ExternalLink, FolderPlus, Grid2x2, Pencil, Plus, Redo2, Search, Trash2, Undo2, X } from 'lucide-react'
 import type { MapGroupRef, PlacedMap } from '../../../../../shared/mapGroups'
 import { mapSceneMapId } from '../../../../../shared/mapScene'
@@ -44,7 +45,7 @@ export function MapGroupsPage() {
   const lib = useSceneLibrary()
   const project = useMapGroups()
   const navigate = useNavigate()
-  const search = useSearch({ strict: false }) as { group?: string }
+  const search = useViewSearch<{ group?: string }>('/map-groups')
   const shown = useViewActive()
   const activeRef = useViewActiveRef()
 

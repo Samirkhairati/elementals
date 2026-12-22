@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { folderOfId, joinId, leafOfId } from '@/lib/assetOps'
 import type { LibraryItem } from '@/lib/libraryTree'
@@ -24,10 +24,13 @@ const FILE_STEM = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/
 type FolderDialog = { kind: 'new'; parent: string } | { kind: 'many'; selection: LibrarySelection } | { kind: 'change'; folder: string } | { kind: 'delete'; folder: string } | null
 
 export function TilesetsBrowser({ data, query, selected, onSelect, mode, library }: TableProps) {
-  const actions = tilesetActions(data)
-  const used = data.refs.counts('tileset')
+  const actions = useMemo(() => tilesetActions(data), [data])
+  const used = useMemo(() => data.refs.counts('tileset'), [data.refs])
   const items = useMemo<LibraryItem[]>(() => data.tilesets.map((t) => ({ key: t.fileName, name: t.name, folder: folderOfTileset(t) })), [data.tilesets])
-  const urlOf = (key: string) => data.tilesets.find((t) => t.fileName === key)?.dataUrl
+  // Kept between renders: the rows of the list draw again only when these change.
+  const urls = useMemo(() => new Map(data.tilesets.map((t) => [t.fileName, t.dataUrl])), [data.tilesets])
+  const thumb = useCallback((item: LibraryItem, px: number) => <ImageThumb url={urls.get(item.key)} size={px} />, [urls])
+  const badge = useCallback((item: LibraryItem) => (used[item.key] ? null : <Badge title="No map paints with this tileset">unused</Badge>), [used])
   const [dialog, setDialog] = useState<FolderDialog>(null)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
 
@@ -57,8 +60,8 @@ export function TilesetsBrowser({ data, query, selected, onSelect, mode, library
         mode={mode}
         selected={selected}
         onSelect={onSelect}
-        thumb={(item, px) => <ImageThumb url={urlOf(item.key)} size={px} />}
-        badge={(item) => (used[item.key] ? null : <Badge title="No map paints with this tileset">unused</Badge>)}
+        thumb={thumb}
+        badge={badge}
         hint={(item) => (used[item.key] ? undefined : 'unused')}
         onMove={(d, t) => void move(d, t)}
         onDeleteMany={(selection) => setDialog({ kind: 'many', selection })}

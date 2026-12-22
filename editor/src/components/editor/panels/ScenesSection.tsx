@@ -5,7 +5,7 @@
 // open in a tab carry a dot. The header's + makes a map (a level scene) or a scene.
 // Right-click: Open, New Scene…, New Inherited Scene…, Rename…, Delete… (asks first, counting the instances it would orphan).
 
-import { useMemo, useState, type ReactNode } from 'react'
+import { memo, useMemo, useState, type ReactNode } from 'react'
 import { ExternalLink, Gamepad2, Map as MapIcon, Package, Pencil, Plus, Split, Trash2 } from 'lucide-react'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { prefabTree, type PrefabFolder } from '../../../../../shared/prefabs'
@@ -15,11 +15,12 @@ import type { MapData } from '@/types/editor'
 import { deleteSceneEntry, useSceneLibrary } from '@/lib/sceneLibrary'
 import { countSceneInstances } from '@/lib/sceneDocument'
 import { useRememberedPaths } from '@/lib/openState'
+import { useStableHandlers } from '@/hooks/useStableHandlers'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { NamedIcon } from '../ui/icons'
 import { InfoTip } from '../ui/controls'
 import { RenameInput } from '../ui/RenameInput'
-import { TreeChevron, TreeCount, TreeFolderIcon, treeIndent } from '../ui/tree'
+import { TreeChevron, TreeCount, treeIndent } from '../ui/tree'
 import { openPrefabDialog } from '../dialogs/PrefabDialogs'
 
 export interface ScenesSectionProps {
@@ -50,6 +51,72 @@ export interface ScenesListMaps {
   onNewMap: (folder?: string | null) => void
 }
 
+interface SceneRowActions {
+  open: (id: string) => void
+  keep: (id: string) => void
+  rename: (id: string, name: string) => void
+  startRename: (id: string) => void
+  stopRename: () => void
+  remove: (entry: SceneEntry) => void
+  exportLevel: (id: string) => void
+}
+
+/** One scene (or level) of the list, with its menu. */
+const LibrarySceneRow = memo(function LibrarySceneRow({ entry, depth, selected, inTab, renaming, canExport, actions }: { entry: SceneEntry; depth: number; selected: boolean; inTab: boolean; renaming: boolean; canExport: boolean; actions: SceneRowActions }) {
+  const fileScene = entry.source === 'file'
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger>
+        <div
+          className="ed-row gap-1.5"
+          data-selected={selected ? 'true' : undefined}
+          style={treeIndent(depth, true)}
+          data-testid={`scene-row-${entry.id}`}
+          title={`${entry.id}${fileScene ? '' : ' (from prefabs.json)'}`}
+          onClick={() => {
+            if (!renaming) actions.open(entry.id)
+          }}
+          onDoubleClick={() => actions.keep(entry.id)}
+        >
+          <NamedIcon name={entry.icon ?? 'package'} className={`h-3.5 w-3.5 shrink-0 ${fileScene && entry.file.level ? 'text-emerald-400' : 'text-violet-400'}`} />
+          {renaming ? (
+            <RenameInput initial={entry.name} label="Scene name" onRename={(name) => actions.rename(entry.id, name)} onClose={actions.stopRename} />
+          ) : (
+            <span className="ed-row-label">{entry.name}</span>
+          )}
+          {!fileScene && <span className="ed-badge">prefab</span>}
+          {inTab && <span className="ml-auto mr-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" title="Open in a tab" data-testid={`scene-open-${entry.id}`} />}
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem onClick={() => actions.open(entry.id)}>
+          <ExternalLink />
+          Open
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'inherit', sceneId: entry.id }), 0)}>
+          <Split />
+          New Inherited Scene…
+        </ContextMenuItem>
+        {fileScene && entry.file.level && canExport && (
+          <ContextMenuItem onClick={() => actions.exportLevel(entry.id)}>
+            <Gamepad2 />
+            Export to Game
+          </ContextMenuItem>
+        )}
+        <ContextMenuSeparator />
+        <ContextMenuItem disabled={!fileScene} title={fileScene ? undefined : READ_ONLY} onClick={() => setTimeout(() => actions.startRename(entry.id), 60)}>
+          <Pencil />
+          Rename…
+        </ContextMenuItem>
+        <ContextMenuItem destructive disabled={!fileScene} title={fileScene ? undefined : READ_ONLY} onClick={() => setTimeout(() => actions.remove(entry), 0)}>
+          <Trash2 />
+          Delete…
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+})
+
 export function ScenesSection({ openScene, keepScene, documents, openIds, activeId, renameScene, setConfirmDialog, exportLevel, maps }: ScenesSectionProps & { maps?: ScenesListMaps }) {
   const lib = useSceneLibrary()
   const folders = useRememberedPaths('tree.panel.scenes')
@@ -69,61 +136,28 @@ export function ScenesSection({ openScene, keepScene, documents, openIds, active
     })
   }
 
-  const sceneRow = (entry: SceneEntry, depth: number): ReactNode => {
-    const fileScene = entry.source === 'file'
-    const inTab = openIds?.has(entry.id) && entry.id !== activeId
-    return (
-      <ContextMenu key={entry.id}>
-        <ContextMenuTrigger>
-          <div
-            className="ed-row gap-1.5"
-            data-selected={entry.id === activeId ? 'true' : undefined}
-            style={treeIndent(depth, true)}
-            data-testid={`scene-row-${entry.id}`}
-            title={`${entry.id}${fileScene ? '' : ' (from prefabs.json)'}`}
-            onClick={() => {
-              if (renaming !== entry.id) openScene(entry.id)
-            }}
-            onDoubleClick={() => keepScene?.(entry.id)}
-          >
-            <NamedIcon name={entry.icon ?? 'package'} className={`h-3.5 w-3.5 shrink-0 ${fileScene && entry.file.level ? 'text-emerald-400' : 'text-violet-400'}`} />
-            {renaming === entry.id ? (
-              <RenameInput initial={entry.name} label="Scene name" onRename={(name) => renameScene(entry.id, name)} onClose={() => setRenaming(null)} />
-            ) : (
-              <span className="ed-row-label">{entry.name}</span>
-            )}
-            {!fileScene && <span className="ed-badge">prefab</span>}
-            {inTab && <span className="ml-auto mr-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" title="Open in a tab" data-testid={`scene-open-${entry.id}`} />}
-          </div>
-        </ContextMenuTrigger>
-        <ContextMenuContent>
-          <ContextMenuItem onClick={() => openScene(entry.id)}>
-            <ExternalLink />
-            Open
-          </ContextMenuItem>
-          <ContextMenuItem onClick={() => setTimeout(() => openPrefabDialog({ mode: 'inherit', sceneId: entry.id }), 0)}>
-            <Split />
-            New Inherited Scene…
-          </ContextMenuItem>
-          {fileScene && entry.file.level && exportLevel && (
-            <ContextMenuItem onClick={() => exportLevel(entry.id)}>
-              <Gamepad2 />
-              Export to Game
-            </ContextMenuItem>
-          )}
-          <ContextMenuSeparator />
-          <ContextMenuItem disabled={!fileScene} title={fileScene ? undefined : READ_ONLY} onClick={() => setTimeout(() => setRenaming(entry.id), 60)}>
-            <Pencil />
-            Rename…
-          </ContextMenuItem>
-          <ContextMenuItem destructive disabled={!fileScene} title={fileScene ? undefined : READ_ONLY} onClick={() => setTimeout(() => confirmDelete(entry), 0)}>
-            <Trash2 />
-            Delete…
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
-    )
-  }
+  // Rows draw again only when what they show changes (a click highlights one row, not the whole list).
+  const actions = useStableHandlers<SceneRowActions>({
+    open: openScene,
+    keep: (id) => keepScene?.(id),
+    rename: renameScene,
+    startRename: setRenaming,
+    stopRename: () => setRenaming(null),
+    remove: confirmDelete,
+    exportLevel: (id) => exportLevel?.(id),
+  })
+  const sceneRow = (entry: SceneEntry, depth: number): ReactNode => (
+    <LibrarySceneRow
+      key={entry.id}
+      entry={entry}
+      depth={depth}
+      selected={entry.id === activeId}
+      inTab={!!openIds?.has(entry.id) && entry.id !== activeId}
+      renaming={renaming === entry.id}
+      canExport={!!exportLevel}
+      actions={actions}
+    />
+  )
 
   const folderRows = (folder: PrefabFolder, depth: number): ReactNode[] => [
     ...folder.folders.flatMap((sub) => {
@@ -133,7 +167,6 @@ export function ScenesSection({ openScene, keepScene, documents, openIds, active
           <ContextMenuTrigger>
             <div className="ed-row gap-1.5" style={treeIndent(depth, false)} data-testid={`scene-folder-${sub.path}`} onClick={() => folders.toggle(sub.path)}>
               <TreeChevron open={isOpen} />
-              <TreeFolderIcon open={isOpen} />
               <span className="ed-row-label flex-initial">{sub.name}</span>
               <TreeCount count={sub.folders.length + sub.prefabs.length} />
             </div>

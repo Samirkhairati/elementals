@@ -13,8 +13,9 @@ import { MapData } from '@/types/editor'
 import { newMapScene } from '@/lib/sceneDocument'
 import { getSceneLibrary, loadSceneLibrary, saveSceneFile } from '@/lib/sceneLibrary'
 import { ScenesSection, type ScenesSectionProps } from './ScenesSection'
-import { TreeChevron, TreeCount, TreeFolderIcon, TreeLeafGap } from '../ui/tree'
+import { TreeChevron, TreeCount, TreeLeafGap } from '../ui/tree'
 import { useRememberedOpen } from '@/lib/openState'
+import { usePick } from '@/hooks/usePick'
 
 /** The drop-target key of the `maps` folder row itself (the top of project/maps). */
 const ROOT_DROP = '\u0000maps'
@@ -82,6 +83,10 @@ interface MapsPanelProps {
   scenes?: ScenesSectionProps
 }
 
+const SCENE_KEY = 'scene:'
+/** What the list highlights: a scene by its id, a map file by its folder and name. */
+const rowKey = (m: MapData) => (m.scene ? SCENE_KEY + m.scene.id : `map:${m.folderPath || ''}/${m.fileName}`)
+
 export function MapsPanel({
   maps,
   mapFolders,
@@ -113,6 +118,9 @@ export function MapsPanel({
     fileName: string
     position: 'top' | 'bottom'
   } | null>(null)
+
+  // The clicked map or scene is highlighted at once; opening it (its tab, the canvas) follows the paint.
+  const { shown, pick } = usePick(activeMap ? rowKey(activeMap) : '')
 
   const openCreateMap = (parentPath: string | null = null) => {
     setTimeout(() => {
@@ -197,7 +205,6 @@ export function MapsPanel({
                     }}
                   >
                     <TreeChevron open={isExpanded} />
-                    <TreeFolderIcon open={isExpanded} />
                     <span className="ed-row-label flex-initial" title={folderName}>{folderName}</span>
                     <TreeCount count={subFolders.length + subMaps.length} />
                   </div>
@@ -247,9 +254,7 @@ export function MapsPanel({
         })}
 
         {childrenMaps.map((m) => {
-          const isSelected =
-            activeMap?.fileName === m.fileName &&
-            (activeMap?.folderPath || null) === (m.folderPath || null)
+          const isSelected = shown === rowKey(m)
           const isMapDropTarget =
             mapDropTarget?.fileName === m.fileName && draggedFileName !== m.fileName
 
@@ -278,7 +283,7 @@ export function MapsPanel({
                     setDraggedFileName(null)
                     handleMapDrop(e, m.folderPath)
                   }}
-                  onClick={() => onSelectMap(m)}
+                  onClick={() => pick(rowKey(m), () => onSelectMap(m))}
                   onDoubleClick={() => keepMap?.(m)}
                   data-testid={`map-row-${m.fileName}`}
                   className="ed-row gap-1.5"
@@ -394,7 +399,6 @@ export function MapsPanel({
             onClick={() => setMapsOpen(!mapsOpen)}
           >
             <TreeChevron open={mapsOpen} />
-            <TreeFolderIcon open={mapsOpen} />
             <span className="ed-row-label flex-initial">maps</span>
             <TreeCount count={mapCount + levels} title="Maps in the project" />
           </div>
@@ -414,6 +418,8 @@ export function MapsPanel({
   return (
     <ScenesSection
       {...scenes}
+      activeId={shown.startsWith(SCENE_KEY) ? shown.slice(SCENE_KEY.length) : undefined}
+      openScene={(id) => pick(SCENE_KEY + id, () => scenes.openScene(id))}
       maps={{ folder: mapsFolder, count: mapCount, onNewMap: (folder) => openCreateMap(folder ?? null) }}
     />
   )

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { SHORTCUT_ACTIONS, describeBindings } from '@/lib/shortcuts'
@@ -9,7 +10,7 @@ const GESTURES: [string, string][] = [
   ['Pick several layers or pictures', 'Ctrl/Cmd + click; Shift + click for a range'],
 ]
 
-export function ShortcutsDialog({ open, onClose }: { open: boolean, onClose: () => void }) {
+export const ShortcutsDialog = memo(function ShortcutsDialog({ open, onClose }: { open: boolean, onClose: () => void }) {
   const bindings = useBindings()
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -35,4 +36,4 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean, onClose: () 
       </DialogContent>
     </Dialog>
   )
-}
+})

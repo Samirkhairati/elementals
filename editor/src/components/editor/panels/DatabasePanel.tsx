@@ -9,7 +9,7 @@ import { countAccess, countEvents, describeRefs, scanCommonEventUsage, scanDatab
 import { CommonEventDialog } from '../events/CommonEventDialog'
 import { InlineConfirm } from '../ui/InlineConfirm'
 import { useRememberedOpen, useRememberedPaths } from '@/lib/openState'
-import { TreeChevron, TreeCount, TreeFolderIcon, treeIndent } from '../ui/tree'
+import { TreeChevron, TreeCount, treeIndent } from '../ui/tree'
 
 export interface DatabasePanelProps {
   switches: SwitchDef[]
@@ -183,7 +183,6 @@ function GroupHeading({ label, count, open, onToggle }: { label: string; count: 
   return (
     <button type="button" aria-expanded={open} onClick={onToggle} className="ed-row min-w-0 flex-1 gap-1.5 text-left">
       <TreeChevron open={open} />
-      <TreeFolderIcon open={open} />
       <h3 className="flex min-w-0 items-center gap-1.5 font-normal">
         <span className="truncate">{label}</span>
         <TreeCount count={count} />
@@ -197,7 +196,6 @@ function FolderHeading({ folder, open, onToggle }: { folder: string; open: boole
   return (
     <button type="button" aria-expanded={open} onClick={onToggle} className="ed-row gap-1.5 text-left" style={treeIndent(1, false)}>
       <TreeChevron open={open} />
-      <TreeFolderIcon open={open} />
       <span className="min-w-0 truncate">{folder}</span>
     </button>
   )
