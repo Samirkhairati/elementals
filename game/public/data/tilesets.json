@@ -50,6 +50,18 @@
       "file": "graphics/tilesets/interior.png"
     },
     {
+      "name": "ledgestairs",
+      "file": "graphics/tilesets/ledgestairs.png"
+    },
+    {
+      "name": "ledgewall-short",
+      "file": "graphics/tilesets/ledgewall-short.png"
+    },
+    {
+      "name": "ledgewall-tall",
+      "file": "graphics/tilesets/ledgewall-tall.png"
+    },
+    {
       "name": "meadow",
       "file": "graphics/tilesets/meadow.png"
     },
