@@ -5,12 +5,13 @@
 // scene's origin tile).
 
 import type { TileLayerNode } from '../../../../../shared/sceneTree'
-import { anchorTile, cellOrigin } from '../../../../../shared/cellKeys'
+import { anchorCell, cellOrigin, cellSizeOf, type CellSize } from '../../../../../shared/cellKeys'
 import { usedCells } from '../../../../../shared/sceneCells'
 import { Card, Field, FieldRow, NumberField } from '../ui/controls'
+import { CellSizePicker } from '../ui/CellSizePicker'
 
-/** The anchor of a tile (its bottom-centre). */
-const tileAnchor = (col: number, row: number) => ({ x: col * 32 + 16, y: (row + 1) * 32 })
+/** The anchor that puts offset (0, 0) on a cell of `size` px (a tile's bottom-centre for 32). */
+const cellAnchor = (col: number, row: number, size: number) => ({ x: col * size + 16, y: row * size + 32 })
 
 export function TileMapCard({
   node,
@@ -18,6 +19,7 @@ export function TileMapCard({
   origin,
   disabled,
   onMove,
+  onCellSize,
 }: {
   node: TileLayerNode
   mapWidth: number
@@ -25,14 +27,16 @@ export function TileMapCard({
   origin: { x: number; y: number }
   disabled?: boolean
   onMove: (cellAnchor: { x: number; y: number }) => void
+  onCellSize: (size: CellSize) => void
 }) {
-  const zero = anchorTile(origin)
+  const size = cellSizeOf(node)
+  const zero = anchorCell(origin, size)
   const at = cellOrigin(node)
   const col = at.col - zero.col
   const row = at.row - zero.row
   const used = usedCells(node, mapWidth)
   const move = (c: number, r: number) => {
-    if (c !== col || r !== row) onMove(tileAnchor(c + zero.col, r + zero.row))
+    if (c !== col || r !== row) onMove(cellAnchor(c + zero.col, r + zero.row, size))
   }
   return (
     <Card
@@ -41,10 +45,13 @@ export function TileMapCard({
       defaultOpen
       openKey="props.card.TileMap"
       title="TileMap"
-      summary={used ? `${used.count} tile${used.count === 1 ? '' : 's'}` : 'empty'}
-      info="Where the TileMap's grid starts, in tiles from the map's top-left tile (from the origin in a scene). Changing it moves every tile painted on it; moving a Node above it carries it too, like a Godot TileMapLayer's position. Painted shows the area its tiles cover, like Godot's get_used_rect(). Tiles past the map's bounds are kept and drawn (the infinite canvas), but not exported."
+      summary={`${used ? `${used.count} tile${used.count === 1 ? '' : 's'}` : 'empty'}${size === 32 ? '' : ` · ${size} px`}`}
+      info="Cell size is the grid its tiles are painted on: 32 px is one cell per map tile, 16 px half of that, so a finer path can lie over 32 px ground. A tile always fills its cell, and changing the size keeps every tile in its column and row, so what is painted shrinks or grows. Characters still walk on 32 px tiles. Column and Row say where the grid starts, in its own cells from the map's top-left tile (from the origin in a scene). Changing it moves every tile painted on it; moving a Node above it carries it too, like a Godot TileMapLayer's position. Painted shows the area its tiles cover, like Godot's get_used_rect(). Tiles past the map's bounds are kept and drawn (the infinite canvas), but not exported."
       data-testid="tilemap-card"
     >
+      <Field label="Cell size">
+        <CellSizePicker aria-label="TileMap cell size" value={size} disabled={disabled} onChange={onCellSize} />
+      </Field>
       <FieldRow>
         <Field label="Column">
           <NumberField value={col} integer step={1} disabled={!node.cellAnchor || disabled} aria-label="TileMap column" onCommit={(c) => move(c, row)} />

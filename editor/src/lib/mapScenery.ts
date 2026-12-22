@@ -81,7 +81,7 @@ export function drawMapScenery(ctx: CanvasRenderingContext2D, map: SceneryMap, o
         const img = opts.tileImages.get(tile.tilesetId)
         if (!img || !img.complete || img.naturalWidth === 0) continue
         const idx = Number(key)
-        drawTile(ctx, img, tile, grid.col0 + (idx % grid.cols), grid.row0 + Math.floor(idx / grid.cols), 0, bleed)
+        drawTile(ctx, img, tile, grid.col0 + (idx % grid.cols), grid.row0 + Math.floor(idx / grid.cols), 0, bleed, grid.cell)
       }
     }
   }

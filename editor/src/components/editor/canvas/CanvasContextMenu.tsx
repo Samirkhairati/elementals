@@ -25,6 +25,9 @@ export interface CanvasContextMenuTarget {
   type: 'tile' | 'entity'
   tileX?: number
   tileY?: number
+  /** The same place in the active layer's own cells (finer than a tile on a TileMap of 16 px cells). */
+  cellX?: number
+  cellY?: number
   /** The map pixel that was right-clicked (where a new entity goes while the magnet is off). */
   worldX?: number
   worldY?: number
@@ -219,7 +222,7 @@ export function CanvasContextMenu({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => {
-                onSampleTile?.(tileX, tileY)
+                onSampleTile?.(target?.cellX ?? tileX, target?.cellY ?? tileY)
                 onClose()
               }}
             >

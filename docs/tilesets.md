@@ -12,7 +12,7 @@ New to it? [tilesets-tutorial.md](tilesets-tutorial.md) walks through every feat
 | TileSet | the project's tilesets together (`project/tilesets/**`), plus `project/tileset-settings.json` (custom data layers, patterns) |
 | TileSetAtlasSource | one tileset: `<name>.png` and its metadata `<name>.json` (`atlas`, `tiles`, `autotiles` = the terrain sets) |
 | Texture region size, margins, separation | Database › Tilesets › Setup: Tile size, Margins, Separation (`atlas`) |
-| tile_set.tile_size | the cell is always 32 px (the game's grid); a picture of other tiles is drawn scaled to it (16 px art at 2×) |
+| tile_set.tile_size | per TileMap: **Cell size** 32 (the map's tile), 16 or 8 px; a tile fills its cell, whatever its size in the picture. The game still moves on 32 px tiles |
 | TileData | `tiles["x,y"]` (`shared/tileset.ts`): Select tab |
 | Large tiles (size in atlas) | Setup › drag over cells › Merge into one tile (`size`); painted on its bottom-left cell |
 | Texture origin, modulate, z index, y-sort origin | Select › Rendering (`origin`, `modulate`, `z`, `ySortOrigin`) |
@@ -36,6 +36,33 @@ are `atlasGrid`; a tile's pixels `atlasRect` (a big tile includes the separation
 the editor draws a tile scaled to it (`atlasScale`, `lib/tileDraw.ts`), and the exported tileset lists 32 px tiles with
 `scaleX` / `scaleY` properties, so the game makes one nearest-neighbour copy of the texture that size
 (`world/tilemap/scaledTexture.ts`) the first time a map needs it.
+
+## Cell size (finer tiles in the same map)
+
+A TileMap may have cells smaller than the map's 32 px tiles: `cellSize: 16` or `8` on the node (absent = 32; `CELL_SIZES` in
+`shared/cellKeys.ts`, whole parts of a tile only). One TileMap has one size, so a 16 px path on 32 px ground is two TileMaps.
+
+* **Cells**: `data` counts the layer's own cells. Offsets start at the first cell of the anchor's tile; map cells run over
+  `width * cellsPerTile(layer)` columns. A map's `width` / `height` stay in tiles everywhere; read and write cells through
+  `cellPos` / `cellKey` / `cellAt`, which convert.
+* **Drawing**: a tile fills its cell: 16 px art is 1:1 on 16 px cells and 2x on 32 px ones. TileData's pixels (texture origin,
+  collision polygons, y-sort origin) are for a 32 px cell and scale with it (`tileDrawBox(data, col, row, cell)`).
+* **Terrains** need nothing else: the solver only sees columns and rows, so the neighbours are the small cells.
+* **Editor**: **Cell 32 | 16 | 8** in the top toolbar while a TileMap is active. Picking a size goes to the TileMap to paint on
+  (`lib/cellSizeLayers.ts`): the active one if it has it, the one that goes with it by name ("Ground" and "Ground (16 px)"), the
+  active one resized while it is empty, the nearest one beside it of that size, else a new one right above it. Properties ›
+  TileMap › **Cell size** changes the layer itself (its tiles keep their columns and rows, so they shrink or grow). The grid
+  lines, hover cell and every paint tool follow the active layer. When the brush's tiles are another size than the cells, the
+  paint panel says so and offers **Use 16 px cells**. Pinned layers are sampled and painted together only when their cell size is
+  the same.
+* **Export**: the layer has that many more columns and rows and the property `cellSize`; its tilesets are listed once more with
+  tiles of that size (`name@16`, property `texture` = the tileset whose picture it is). Solid tiles become boxes in the
+  `tile collision` group (`solidCellBoxes`), as the `collision` layer holds whole tiles.
+* **Game**: Phaser lays out a layer by its tilemap's tile size, so each smaller size gets a tilemap of its own
+  (`world/tilemap/fineMaps.ts`, used by the map and the connected maps); `MapSystem.tileLayers` has the layers by name. Tile data of a
+  map tile (`ground`...) is the small cell's nearest to where a character stands on it.
+
+A 16 px terrain set is made with the autotiles skill (`writeTileset({ size: 16 })`): **dirtpath16** (Outside) is one.
 
 ## TileData
 
@@ -291,6 +318,8 @@ with Connect, tall grass patches, scattered flowers, and a sign at each. The Pok
   ground and High ground) of `Outside/cliffs.png` whose edge tiles are 1 × 2 with origin y + 32 and z 1, so the rock face
   hangs below the plateau; collision on the faces; stairs; low ground and cliffs on two TileMapLayers.
 * **Autotile Meadow** (Terrain demo above): the three terrain modes, a multi-terrain set, Connect and Path.
+* **Half-Grid Trails** (`demo-paths`, `npm run demo:paths`, the pad at (9, 8)): 16 px trails (dirtpath16) over 32 px grass, mud and
+  a rock cliff, and the same terrain on 32, 16 and 8 px cells side by side.
 
 ## Not ported (see docs/future-issues.md)
 

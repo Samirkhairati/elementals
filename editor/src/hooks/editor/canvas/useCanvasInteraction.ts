@@ -28,7 +28,7 @@ import {
   CanvasContextMenuState,
 } from '@/components/editor/canvas/CanvasContextMenu'
 import { useViewActiveRef } from '@/lib/viewActive'
-import { cellAt } from '../../../../../shared/cellKeys'
+import { cellAt, cellSizeOf } from '../../../../../shared/cellKeys'
 
 /** Tools that paint between the cell pressed and the cell let go (the rectangle fill and Godot's Line). */
 const isDragFill = (tool: string) => tool === 'rectangle' || tool === 'line'
@@ -50,7 +50,8 @@ interface UseCanvasInteractionProps {
   handlePaintBucket: (x: number, y: number) => void
   handleRectangleFill: (start: Pos, end: Pos) => void
   handleCommit: () => void
-  getTileCoordsFromPointer: () => TileCoords | null
+  /** `cell`: the size of the cells to count in (default 32). */
+  getTileCoordsFromPointer: (cell?: number) => TileCoords | null
   isPanningRef: React.MutableRefObject<boolean>
   isZoomingRef: React.MutableRefObject<boolean>
   startPan: (clientX: number, clientY: number) => void
@@ -163,6 +164,7 @@ export function useCanvasInteraction({
   const rightClickRef = useRef<{
     clientX: number
     clientY: number
+    /** The cell pressed, in the active layer's cells. */
     tileX: number
     tileY: number
     /** The pixel under the pointer in map space (a free entity is created exactly there). */
@@ -258,6 +260,15 @@ export function useCanvasInteraction({
   const selectedLayerIdsRef = useRef(selectedLayerIds)
   useEffect(() => { selectedLayerIdsRef.current = selectedLayerIds }, [selectedLayerIds])
 
+  // The cell under the pointer, counted in the active layer's own cells (a TileMap of 16 px cells has four to a tile).
+  const activeCell = cellSizeOf(index.byId.get(activeLayerId ?? '')?.node)
+  const activeCellRef = useRef<number>(activeCell)
+  useEffect(() => {
+    activeCellRef.current = activeCell
+    canvasHoverStore.set(null)
+  }, [activeCell, canvasHoverStore])
+  const pointerCell = useCallback(() => getTileCoordsFromPointer(activeCellRef.current), [getTileCoordsFromPointer])
+
   // ── Canvas Copy / Sampler Commit ─────────────────────────────────────────
   const commitCanvasCopy = useCallback(() => {
     const map = activeMapRef.current
@@ -310,12 +321,12 @@ export function useCanvasInteraction({
   // ── Right-Click on Entity Handler ────────────────────────────────────────
   const handleRightClickEntity = useCallback(
     (entity: EntityData, clientX: number, clientY: number) => {
-      const coords = getTileCoordsFromPointer()
+      const coords = pointerCell()
       rightClickRef.current = {
         clientX,
         clientY,
-        tileX: coords?.x ?? Math.floor(entity.x / 32),
-        tileY: coords?.y ?? Math.floor(entity.y / 32),
+        tileX: coords?.x ?? Math.floor(entity.x / activeCellRef.current),
+        tileY: coords?.y ?? Math.floor(entity.y / activeCellRef.current),
         isEntity: true,
         entity,
       }
@@ -325,7 +336,7 @@ export function useCanvasInteraction({
         setCanvasCopyCurrent({ x: coords.x, y: coords.y })
       }
     },
-    [getTileCoordsFromPointer]
+    [pointerCell]
   )
 
   const closeContextMenu = useCallback(() => {
@@ -348,7 +359,7 @@ export function useCanvasInteraction({
         return
       }
 
-      const coords = getTileCoordsFromPointer()
+      const coords = pointerCell()
       if (!coords) return
       const { x, y, isInside } = coords
 
@@ -481,7 +492,7 @@ export function useCanvasInteraction({
       }
     },
     [
-      getTileCoordsFromPointer,
+      pointerCell,
       startPan,
       handlePaintBucket,
       handlePaint,
@@ -538,7 +549,7 @@ export function useCanvasInteraction({
         return
       }
 
-      const coords = getTileCoordsFromPointer()
+      const coords = pointerCell()
       if (!coords) return
 
       // Right-click drag detection (eyedropper / tile selection marquee)
@@ -591,7 +602,7 @@ export function useCanvasInteraction({
         lastPaintCellRef.current = { x: coords.x, y: coords.y }
       }
     },
-    [getTileCoordsFromPointer, isPanningRef, isZoomingRef, handlePaint, stageRef, pendingImage, pendingPlacement, canvasHoverStore]
+    [pointerCell, isPanningRef, isZoomingRef, handlePaint, stageRef, pendingImage, pendingPlacement, canvasHoverStore]
   )
 
   // ── Global Window Drag Listeners (Outside Stage Bounds) ───────────────────
@@ -635,7 +646,7 @@ export function useCanvasInteraction({
                 isOpen: true,
                 x: e.clientX,
                 y: e.clientY,
-                target: { type: 'tile', tileX: rightClickRef.current.tileX, tileY: rightClickRef.current.tileY, worldX: rightClickRef.current.worldX, worldY: rightClickRef.current.worldY, pictureId: rightClickRef.current.pictureId },
+                target: { type: 'tile', tileX: Math.floor((rightClickRef.current.tileX * activeCellRef.current) / 32), tileY: Math.floor((rightClickRef.current.tileY * activeCellRef.current) / 32), cellX: rightClickRef.current.tileX, cellY: rightClickRef.current.tileY, worldX: rightClickRef.current.worldX, worldY: rightClickRef.current.worldY, pictureId: rightClickRef.current.pictureId },
               })
             }
           }

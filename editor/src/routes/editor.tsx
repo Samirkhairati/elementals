@@ -47,6 +47,7 @@ import type { LookSet } from '../../../shared/look/types'
 import { setLookView, type LookSubjectRef } from '@/lib/look/lookView'
 import { selectedSubject } from '@/lib/look/lookEdit'
 import { lookNodeOf } from '../../../shared/sceneTree'
+import { cellSizeOf } from '../../../shared/cellKeys'
 import { instanceOf } from '../../../shared/scenes'
 import { setMapLook, setNodeLook } from '@/lib/look/lookSubjects'
 import { countWithin, topLevelIds, type NewNodeType } from '@/lib/sceneOps'
@@ -390,6 +391,8 @@ export function EditorPage() {
 
   // ── Paint Tools Hook ─────────────────────────────────────────────────────
   // A picked autotile terrain paints through its set (docs/tilesets.md); a terrain whose set is gone paints nothing.
+  const activeNode = layerManager.getIndex().byId.get(layerManager.activeLayerId ?? '')?.node
+  const activeCellSize = activeNode?.type === 'tile' ? cellSizeOf(activeNode) : null
   const autotileSet = useMemo(() => brushSet(tilesetManager.tilesets, layerManager.autotileBrush), [tilesetManager.tilesets, layerManager.autotileBrush])
   const autotile = useMemo(
     () => (autotileSet && layerManager.autotileBrush ? { brush: layerManager.autotileBrush, set: autotileSet, join: layerManager.autotileJoin } : null),
@@ -735,6 +738,8 @@ export function EditorPage() {
     reorderImage: layerManager.reorderImage,
     setNodesYSort: layerManager.setNodesYSort,
     createNode: handleCreateNode,
+    cellSize: activeCellSize,
+    setCellSize: layerManager.setCellSize,
     renameNode: layerManager.renameNode,
     editNode: layerManager.editNode,
     editTree: layerManager.editTree,

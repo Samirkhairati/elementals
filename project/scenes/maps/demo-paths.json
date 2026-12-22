@@ -1,0 +1,6390 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "map",
+    "type": "group",
+    "name": "Half-Grid Trails",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "cf4c411b-ae99-4d9e-a022-af5445be08c0",
+        "type": "group",
+        "name": "Ground",
+        "children": [
+          {
+            "id": "05183f34-1b02-4c11-b4ed-c9705fa60e6e",
+            "type": "tile",
+            "name": "grass",
+            "data": {
+              "0,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "2,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "3,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "7,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "8,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "10,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "11,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "12,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "13,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "17,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "18,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "19,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "22,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "23,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "26,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "27,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,0": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "1,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "2,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "3,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "6,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "7,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "10,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "11,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "12,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "13,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "14,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "17,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "18,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "19,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "20,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "22,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "23,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "26,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "27,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,1": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "2,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "10,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "12,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "15,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "20,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "21,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "22,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "26,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "27,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "28,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "29,2": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "1,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "2,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "4,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "5,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "8,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "9,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "12,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "16,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "19,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "22,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "23,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "24,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "27,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,3": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "1,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "2,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "3,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "6,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "12,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "14,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "16,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "17,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "22,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "23,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "26,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "27,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "28,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,4": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "0,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "2,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "4,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "5,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "6,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "8,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "9,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "11,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "12,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "19,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "22,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "24,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "26,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "27,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,5": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "2,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "5,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "8,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "10,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "11,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "12,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "18,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "19,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "20,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "21,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "22,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "23,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "25,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "27,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,6": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "1,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "2,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "3,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "4,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "9,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "11,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "12,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "13,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "17,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "18,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "19,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "20,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "21,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "22,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "23,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "24,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "25,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "27,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "29,7": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "0,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "2,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "4,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "9,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "12,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "13,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "14,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "16,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "22,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "25,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "27,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,8": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "0,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "1,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "2,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "3,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "4,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "6,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "8,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "11,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "12,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "13,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "15,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "17,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "18,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "20,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "22,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "24,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "25,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "27,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "28,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "29,9": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "2,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "5,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "6,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "7,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "12,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "14,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "16,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "17,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "18,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "20,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "22,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "23,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "24,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "27,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "29,10": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "1,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "2,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "4,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "11,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "12,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "13,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "18,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "19,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "20,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "22,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "23,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "24,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "26,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "27,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,11": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "2,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "3,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "4,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "5,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "12,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "13,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "17,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "19,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "20,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "22,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "27,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "28,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,12": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "2,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "3,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "4,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "8,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "11,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "12,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "14,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "19,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "22,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "24,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "27,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "29,13": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "1,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "2,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "3,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "4,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "6,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "9,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "11,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "12,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "13,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "14,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "15,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "16,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "22,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "23,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "24,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "26,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "27,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "29,14": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "1,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "2,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "4,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "7,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "8,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "9,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "11,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "12,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "17,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "18,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "20,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "21,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "22,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "27,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "29,15": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "0,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "1,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "2,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "3,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "9,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "10,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "12,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "13,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "14,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "15,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "17,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "18,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "19,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "21,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "22,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "25,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "26,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "27,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "28,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,16": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "0,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "1,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "2,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "3,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "4,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "10,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "11,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "12,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "13,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "14,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "16,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "18,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "20,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 5,
+                "y": 4
+              },
+              "21,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "22,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "23,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "25,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "26,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "27,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "28,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "29,17": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "0,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "1,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "2,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "3,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "7,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "9,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "10,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "12,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "13,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 4,
+                "y": 4
+              },
+              "14,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "15,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "16,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "17,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "18,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "21,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "22,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 3,
+                "y": 4
+              },
+              "24,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "25,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "26,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "27,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "28,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "29,18": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "0,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "1,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "2,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "3,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "4,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "8,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "10,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "11,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "12,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "13,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "14,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "15,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "16,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              },
+              "17,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "18,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "19,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "20,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "21,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "22,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "23,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 9,
+                "y": 2
+              },
+              "24,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "25,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "26,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 0,
+                "y": 4
+              },
+              "27,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 6,
+                "y": 4
+              },
+              "28,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 2,
+                "y": 4
+              },
+              "29,19": {
+                "tilesetId": "sagegrass.png",
+                "x": 1,
+                "y": 4
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "bbd48694-853f-4b9c-808a-b140a9e7cd42",
+            "type": "tile",
+            "name": "mud",
+            "data": {
+              "3,13": {
+                "tilesetId": "mud.png",
+                "x": 8,
+                "y": 0
+              },
+              "4,13": {
+                "tilesetId": "mud.png",
+                "x": 10,
+                "y": 0
+              },
+              "5,13": {
+                "tilesetId": "mud.png",
+                "x": 10,
+                "y": 0
+              },
+              "6,13": {
+                "tilesetId": "mud.png",
+                "x": 10,
+                "y": 0
+              },
+              "7,13": {
+                "tilesetId": "mud.png",
+                "x": 10,
+                "y": 0
+              },
+              "8,13": {
+                "tilesetId": "mud.png",
+                "x": 10,
+                "y": 0
+              },
+              "9,13": {
+                "tilesetId": "mud.png",
+                "x": 11,
+                "y": 0
+              },
+              "3,14": {
+                "tilesetId": "mud.png",
+                "x": 8,
+                "y": 1
+              },
+              "4,14": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,14": {
+                "tilesetId": "mud.png",
+                "x": 0,
+                "y": 4
+              },
+              "6,14": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,14": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,14": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,14": {
+                "tilesetId": "mud.png",
+                "x": 11,
+                "y": 2
+              },
+              "3,15": {
+                "tilesetId": "mud.png",
+                "x": 8,
+                "y": 1
+              },
+              "4,15": {
+                "tilesetId": "mud.png",
+                "x": 0,
+                "y": 4
+              },
+              "5,15": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "6,15": {
+                "tilesetId": "mud.png",
+                "x": 1,
+                "y": 4
+              },
+              "7,15": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "8,15": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,15": {
+                "tilesetId": "mud.png",
+                "x": 11,
+                "y": 2
+              },
+              "3,16": {
+                "tilesetId": "mud.png",
+                "x": 8,
+                "y": 1
+              },
+              "4,16": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "5,16": {
+                "tilesetId": "mud.png",
+                "x": 1,
+                "y": 4
+              },
+              "6,16": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "7,16": {
+                "tilesetId": "mud.png",
+                "x": 2,
+                "y": 4
+              },
+              "8,16": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 2
+              },
+              "9,16": {
+                "tilesetId": "mud.png",
+                "x": 11,
+                "y": 2
+              },
+              "3,17": {
+                "tilesetId": "mud.png",
+                "x": 8,
+                "y": 3
+              },
+              "4,17": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 3
+              },
+              "5,17": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 3
+              },
+              "6,17": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 3
+              },
+              "7,17": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 3
+              },
+              "8,17": {
+                "tilesetId": "mud.png",
+                "x": 9,
+                "y": 3
+              },
+              "9,17": {
+                "tilesetId": "mud.png",
+                "x": 11,
+                "y": 3
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "3c7e6b0c-653f-4090-9447-538f4ee86ec4",
+            "type": "tile",
+            "name": "trails (16 px)",
+            "data": {
+              "30,3": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 0
+              },
+              "30,4": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "30,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "44,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 3
+              },
+              "45,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "46,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "47,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "48,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "49,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "50,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "51,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "52,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "53,5": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 0
+              },
+              "8,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 0
+              },
+              "9,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "10,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "11,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "12,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "13,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "14,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "15,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "16,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "17,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "18,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "19,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "20,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 0
+              },
+              "21,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "22,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "23,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "24,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "25,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "26,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "27,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "28,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "29,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "30,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 2
+              },
+              "53,6": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,7": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,7": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,7": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,8": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,8": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,8": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,9": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,9": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,9": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,10": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,10": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,10": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,11": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,11": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 2
+              },
+              "21,11": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "22,11": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "23,11": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "24,11": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "25,11": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 0
+              },
+              "53,11": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,12": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "25,12": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,12": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,13": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "25,13": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,13": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 2
+              },
+              "9,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "10,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "11,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "12,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "13,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "14,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 0
+              },
+              "25,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 2
+              },
+              "26,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "27,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "28,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "29,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "30,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 0
+              },
+              "53,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,15": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "30,15": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,15": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,16": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "30,16": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,16": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,17": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "30,17": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,17": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,18": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "30,18": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,18": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "30,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "46,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 0
+              },
+              "47,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "48,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "49,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "50,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "51,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "52,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "53,19": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 2
+              },
+              "14,20": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "30,20": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "46,20": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "27,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 0
+              },
+              "28,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "29,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "30,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 0
+              },
+              "31,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "32,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "33,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "34,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 0
+              },
+              "42,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 0
+              },
+              "43,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "44,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "45,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "46,21": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 2
+              },
+              "14,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "27,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "28,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 4
+              },
+              "29,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "30,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 4
+              },
+              "31,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "32,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "33,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "34,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "42,22": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "27,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "28,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "29,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 2
+              },
+              "30,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "31,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 4
+              },
+              "32,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "33,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 2
+              },
+              "34,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "42,23": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "12,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 0
+              },
+              "13,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "14,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 0
+              },
+              "15,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "16,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "17,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "18,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "19,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "20,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "21,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "22,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "23,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "24,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "25,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "26,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 10,
+                "y": 0
+              },
+              "27,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 5,
+                "y": 1
+              },
+              "28,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 4
+              },
+              "29,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "30,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "31,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 5,
+                "y": 4
+              },
+              "32,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 4
+              },
+              "33,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 2
+              },
+              "34,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 1
+              },
+              "35,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "36,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "37,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "38,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "39,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "40,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "41,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "42,24": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 2
+              },
+              "12,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "13,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 6,
+                "y": 2
+              },
+              "14,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "15,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "16,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "17,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "18,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "19,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "20,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "21,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "22,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "23,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "24,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "25,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "26,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "27,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 5,
+                "y": 2
+              },
+              "28,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 4
+              },
+              "29,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 2
+              },
+              "30,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 4
+              },
+              "31,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 4
+              },
+              "32,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 4
+              },
+              "33,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 2
+              },
+              "34,25": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "12,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "13,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "27,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "28,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 4
+              },
+              "29,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 4
+              },
+              "30,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 4
+              },
+              "31,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 5,
+                "y": 4
+              },
+              "32,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 4
+              },
+              "33,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 4
+              },
+              "34,26": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "12,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "13,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "27,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 3
+              },
+              "28,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "29,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "30,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 5,
+                "y": 2
+              },
+              "31,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 6,
+                "y": 2
+              },
+              "32,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "33,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 9,
+                "y": 3
+              },
+              "34,27": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 3
+              },
+              "12,28": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "13,28": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,28": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,28": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "12,29": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "13,29": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,29": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,29": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "12,30": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "13,30": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,30": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,30": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "12,31": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 3
+              },
+              "13,31": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 3
+              },
+              "30,31": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,31": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,32": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,32": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,33": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,33": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,34": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,34": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,35": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,35": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,36": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,36": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,37": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,37": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,38": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 1
+              },
+              "31,38": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 2
+              },
+              "30,39": {
+                "tilesetId": "dirtpath16.png",
+                "x": 8,
+                "y": 3
+              },
+              "31,39": {
+                "tilesetId": "dirtpath16.png",
+                "x": 11,
+                "y": 3
+              }
+            },
+            "cellSize": 16,
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "771f4e43-dd3a-46bb-af10-5387546fa881",
+            "type": "tile",
+            "name": "ring (32 px)",
+            "data": {
+              "20,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 0
+              },
+              "21,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "22,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "23,14": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 0
+              },
+              "20,15": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "23,15": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,16": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "23,16": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,17": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 2
+              },
+              "21,17": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "22,17": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "23,17": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 2
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "510ef2a5-99e6-49e9-94b4-3038bc65bdd5",
+            "type": "tile",
+            "name": "ring (16 px)",
+            "data": {
+              "50,28": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 0
+              },
+              "51,28": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "52,28": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "53,28": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 0
+              },
+              "50,29": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,29": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "50,30": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "53,30": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "50,31": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 2
+              },
+              "51,31": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "52,31": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "53,31": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 2
+              }
+            },
+            "cellSize": 16,
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "8fdc18fe-488c-48ee-8487-331c82304723",
+            "type": "tile",
+            "name": "ring (8 px)",
+            "data": {
+              "110,56": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 0
+              },
+              "111,56": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "112,56": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "113,56": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 0
+              },
+              "110,57": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "113,57": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "110,58": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "113,58": {
+                "tilesetId": "dirtpath16.png",
+                "x": 0,
+                "y": 1
+              },
+              "110,59": {
+                "tilesetId": "dirtpath16.png",
+                "x": 1,
+                "y": 2
+              },
+              "111,59": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "112,59": {
+                "tilesetId": "dirtpath16.png",
+                "x": 2,
+                "y": 3
+              },
+              "113,59": {
+                "tilesetId": "dirtpath16.png",
+                "x": 3,
+                "y": 2
+              }
+            },
+            "cellSize": 8,
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "315d5712-349d-4bbb-8389-6c398bf426fa",
+            "type": "tile",
+            "name": "cliff",
+            "data": {
+              "17,4": {
+                "tilesetId": "rockcliff.png",
+                "x": 8,
+                "y": 0
+              },
+              "18,4": {
+                "tilesetId": "rockcliff.png",
+                "x": 10,
+                "y": 0
+              },
+              "19,4": {
+                "tilesetId": "rockcliff.png",
+                "x": 10,
+                "y": 0
+              },
+              "20,4": {
+                "tilesetId": "rockcliff.png",
+                "x": 10,
+                "y": 0
+              },
+              "21,4": {
+                "tilesetId": "rockcliff.png",
+                "x": 10,
+                "y": 0
+              },
+              "22,4": {
+                "tilesetId": "rockcliff.png",
+                "x": 10,
+                "y": 0
+              },
+              "23,4": {
+                "tilesetId": "rockcliff.png",
+                "x": 10,
+                "y": 0
+              },
+              "24,4": {
+                "tilesetId": "rockcliff.png",
+                "x": 11,
+                "y": 0
+              },
+              "17,5": {
+                "tilesetId": "rockcliff.png",
+                "x": 8,
+                "y": 2
+              },
+              "18,5": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "19,5": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "20,5": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "21,5": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "22,5": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "23,5": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "24,5": {
+                "tilesetId": "rockcliff.png",
+                "x": 11,
+                "y": 4
+              },
+              "17,6": {
+                "tilesetId": "rockcliff.png",
+                "x": 8,
+                "y": 2
+              },
+              "18,6": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "19,6": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "20,6": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "21,6": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "22,6": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "23,6": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 4
+              },
+              "24,6": {
+                "tilesetId": "rockcliff.png",
+                "x": 11,
+                "y": 4
+              },
+              "17,7": {
+                "tilesetId": "rockcliff.png",
+                "x": 8,
+                "y": 6
+              },
+              "18,7": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 6
+              },
+              "19,7": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 6
+              },
+              "20,7": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 6
+              },
+              "21,7": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 6
+              },
+              "22,7": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 6
+              },
+              "23,7": {
+                "tilesetId": "rockcliff.png",
+                "x": 9,
+                "y": 6
+              },
+              "24,7": {
+                "tilesetId": "rockcliff.png",
+                "x": 11,
+                "y": 6
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "f332c086-81ae-4add-98a4-a08626eb5d69",
+            "type": "tile",
+            "name": "stones",
+            "data": {
+              "0,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "2,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "3,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "4,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "5,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "6,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "7,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "9,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "10,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "11,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "12,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "13,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "15,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "16,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "17,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "18,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "19,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "21,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "22,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "23,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "24,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "25,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "26,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "27,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "28,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,0": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,1": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,1": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,2": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,2": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,3": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,3": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,4": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,4": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,5": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,6": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,6": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,7": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,7": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,8": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,8": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,9": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,9": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,10": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,10": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,11": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,11": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,12": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,12": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,13": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,13": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,14": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,14": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,15": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,15": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,16": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,16": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,17": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,17": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,18": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,18": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "0,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "1,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "2,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "3,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "4,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "5,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "6,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "7,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "8,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "9,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "10,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "11,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "12,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "13,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "14,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "16,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "17,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "18,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "19,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "20,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "21,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "22,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "23,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "24,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "25,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "26,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "27,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "28,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              },
+              "29,19": {
+                "tilesetId": "outside.png",
+                "x": 0,
+                "y": 1
+              }
+            },
+            "children": [],
+            "cellAnchor": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "a5bd2475-aae0-4fdd-b751-e80a5346ca06",
+        "type": "group",
+        "name": "Stations",
+        "children": [
+          {
+            "id": "001011d1-3810-4671-ac63-f7ae1fce6d31",
+            "type": "entity",
+            "name": "Sign: Half-Grid Trails",
+            "x": 416,
+            "y": 544,
+            "components": {
+              "Transform": {
+                "x": 416,
+                "y": 544,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "f30216d8-e2d2-41e4-bd20-60f29597dc6a",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "7e9ee88c-dc2d-4938-9112-2d20f336453c",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "8665b7bf-4eb8-4aa1-b4cc-74e31e8536e5"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "8665b7bf-4eb8-4aa1-b4cc-74e31e8536e5",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Half-Grid Trails",
+                            "text": "The grass, the mud and the cliff are painted on TileMaps of 32 px cells. The trails are on a TileMap of 16 px cells: four to a tile, so a path can be half a tile wide."
+                          },
+                          "out": {
+                            "next": "c8b81d62-6dc1-477d-9016-c68d844cdbc9"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "c8b81d62-6dc1-477d-9016-c68d844cdbc9",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Half-Grid Trails",
+                            "text": "Pick 16 beside \"Cell\" in the top toolbar, then the terrain Dirt Path (Terrains tab), and paint. The editor makes a 16 px TileMap above the one you are on, or goes to the one that is there."
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "001011d1-3810-4671-ac63-f7ae1fce6d31:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "001011d1-3810-4671-ac63-f7ae1fce6d31:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "001011d1-3810-4671-ac63-f7ae1fce6d31:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "001011d1-3810-4671-ac63-f7ae1fce6d31:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "001011d1-3810-4671-ac63-f7ae1fce6d31:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "29863fe6-9f1d-4142-83ef-8250e9959fa0",
+            "type": "entity",
+            "name": "Sign: Same joining",
+            "x": 576,
+            "y": 320,
+            "components": {
+              "Transform": {
+                "x": 576,
+                "y": 320,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "7b8223a9-e10f-4266-b0f3-6453f33bb796",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "5930ccf2-d396-4ab5-bda6-3bc9b38b2b71",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "e1e8384e-079b-4b80-8327-95c520298e30"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "e1e8384e-079b-4b80-8327-95c520298e30",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Same joining",
+                            "text": "The trails are painted by the same terrain brush: each cell looks at its eight neighbours, on the 16 px grid instead of the 32 px one."
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "29863fe6-9f1d-4142-83ef-8250e9959fa0:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "29863fe6-9f1d-4142-83ef-8250e9959fa0:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "29863fe6-9f1d-4142-83ef-8250e9959fa0:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "29863fe6-9f1d-4142-83ef-8250e9959fa0:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "29863fe6-9f1d-4142-83ef-8250e9959fa0:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "0ccb29a4-0feb-4ecb-83b3-1f5044eba953",
+            "type": "entity",
+            "name": "Sign: Three sizes",
+            "x": 608,
+            "y": 448,
+            "components": {
+              "Transform": {
+                "x": 608,
+                "y": 448,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "850b3a3a-69cd-4f0c-b3e1-614a2169127c",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "d23533d7-0613-469a-80ea-8201aa04b240",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "7fbb0e3c-26bf-4b28-aed0-94f8ae39a371"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "7fbb0e3c-26bf-4b28-aed0-94f8ae39a371",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Three sizes",
+                            "text": "One terrain on TileMaps of 32, 16 and 8 px cells. A tile always fills its cell, so the same art draws at double, normal and half size."
+                          },
+                          "out": {
+                            "next": "fc87fc5f-97b0-40df-a564-c72e95a934c2"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "fc87fc5f-97b0-40df-a564-c72e95a934c2",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Three sizes",
+                            "text": "A TileMap has one cell size: Properties › TileMap › Cell size changes it."
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "0ccb29a4-0feb-4ecb-83b3-1f5044eba953:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "0ccb29a4-0feb-4ecb-83b3-1f5044eba953:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "0ccb29a4-0feb-4ecb-83b3-1f5044eba953:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "0ccb29a4-0feb-4ecb-83b3-1f5044eba953:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "0ccb29a4-0feb-4ecb-83b3-1f5044eba953:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "042c02f8-0397-4993-ae56-e7d75ca8fcb9",
+            "type": "entity",
+            "name": "Way out",
+            "x": 480,
+            "y": 608,
+            "components": {
+              "Transform": {
+                "x": 480,
+                "y": 608,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "e681ac90-a662-476a-9f60-2a8b247a1e54",
+                    "name": "Leave",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "0bb08ede-b7e8-4d87-8bb0-6774d0b81cfd",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "sides": [],
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "1495e86e-d2d9-43e2-bc43-060c1482577c"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "1495e86e-d2d9-43e2-bc43-060c1482577c",
+                          "type": "warp",
+                          "params": {
+                            "map": "pokecentre",
+                            "x": 9,
+                            "y": 7,
+                            "free": false,
+                            "facing": "up",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "042c02f8-0397-4993-ae56-e7d75ca8fcb9:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "042c02f8-0397-4993-ae56-e7d75ca8fcb9:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "2278b54c-9b95-4672-9d54-1dd2dc0b002e",
+        "type": "collision",
+        "name": "collision",
+        "data": {
+          "0,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "1,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "2,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "3,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "4,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "5,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "6,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "7,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "8,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "9,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "10,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "11,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "12,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "13,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "14,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "15,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "16,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "17,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "18,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "19,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "20,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "21,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "22,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "23,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "24,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "25,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "26,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "27,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "28,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,6": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,6": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,7": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,7": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,8": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,8": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,10": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,10": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,11": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,11": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,17": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,17": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,18": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,18": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "0,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "1,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "2,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "3,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "4,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "5,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "6,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "7,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "8,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "9,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "10,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "11,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "12,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "13,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "14,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "16,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "17,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "18,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "19,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "20,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "21,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "22,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "23,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "24,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "25,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "26,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "27,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "28,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          },
+          "29,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "6eb06532-61e8-424e-b802-607dd3ad9ee4"
+          }
+        },
+        "children": [
+          {
+            "id": "6eb06532-61e8-424e-b802-607dd3ad9ee4",
+            "type": "collisionTiles",
+            "name": "Tiles"
+          }
+        ],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "level": {
+    "width": 30,
+    "height": 20
+  },
+  "icon": "map"
+}

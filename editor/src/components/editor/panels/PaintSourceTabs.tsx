@@ -3,7 +3,8 @@
 
 import { Blend, Grid3X3, Stamp } from 'lucide-react'
 import type { PaintSource } from '@/lib/autotiles'
-import { Segmented } from '../ui/controls'
+import { isCellSize, type CellSize } from '../../../../../shared/cellKeys'
+import { EdButton, Segmented } from '../ui/controls'
 
 export function PaintSourceTabs({ value, onChange }: { value: PaintSource; onChange: (source: PaintSource) => void }) {
   return (
@@ -19,6 +20,22 @@ export function PaintSourceTabs({ value, onChange }: { value: PaintSource; onCha
           { value: 'terrains', icon: <Blend className="h-3.5 w-3.5" />, label: <span className="min-w-0 truncate">Terrains</span>, ariaLabel: 'Terrains', title: 'Terrains: paint a terrain; each tile is chosen from its neighbours' },
         ]}
       />
+    </div>
+  )
+}
+
+/** Said when the brush's tiles are not the size of the active TileMap's cells: they would draw bigger or smaller than their art. */
+export function CellSizeHint({ tileSize, cellSize, onUse }: { tileSize: { w: number; h: number }; cellSize: CellSize; onUse: (size: CellSize) => void }) {
+  const size = tileSize.w
+  if (size !== tileSize.h || size === cellSize || !isCellSize(size)) return null
+  return (
+    <div className="flex shrink-0 items-center gap-2 px-2 pt-1 text-ed-label text-muted-foreground" data-testid="cell-size-hint">
+      <span className="min-w-0 flex-1">
+        {size} px tiles drawn at {cellSize} px
+      </span>
+      <EdButton size="sm" title={`Paint them on ${size} px cells, on a TileMap of their own`} onClick={() => onUse(size)}>
+        Use {size} px cells
+      </EdButton>
     </div>
   )
 }

@@ -116,28 +116,28 @@ export function tintedImage(img: HTMLImageElement | HTMLCanvasElement, color: st
 
 // ── drawing ───────────────────────────────────────────────────────────────────────────────────────
 
-/** Where a tile draws on the map (map pixels) and which part of its picture: what `drawTile` uses, for hit tests too. */
-export function tileDrawing(tile: DrawnTile, col: number, row: number, timeMs = 0, look: TilesetLook = tilesetLook(tile.tilesetId)) {
+/** Where a tile draws on the map (map pixels) and which part of its picture: what `drawTile` uses, for hit tests too. `cell`: the size of the layer's cells. */
+export function tileDrawing(tile: DrawnTile, col: number, row: number, timeMs = 0, look: TilesetLook = tilesetLook(tile.tilesetId), cell = CELL) {
   const data = look.tiles[tileKey(tile.x, tile.y)]
   const frame = animationFrame(data, tile.x, tile.y, timeMs, cellSeed(col, row))
   const src = atlasRect(look.atlas, frame.x, frame.y, sizeOf(data))
-  const box = tileDrawBox(data, col, row)
+  const box = tileDrawBox(data, col, row, cell)
   const alt = alternativeOf(data, tile.alt)
   const modulate = alt?.modulate ?? data?.modulate
   return { data, src, box, alt, modulate, z: alt?.z ?? data?.z ?? 0 }
 }
 
 /**
- * Draws a painted tile at map cell `col, row`: its picture part (the frame `timeMs` shows), scaled to its box, tinted,
+ * Draws a painted tile at cell `col, row` of a layer of `cell` px cells: its picture part (the frame `timeMs` shows), scaled to its box, tinted,
  * flipped and turned. `bleed` widens plain tiles by a fraction of a pixel (thumbnails without seams).
  */
-export function drawTile(ctx: CanvasRenderingContext2D, img: HTMLImageElement | HTMLCanvasElement, tile: DrawnTile, col: number, row: number, timeMs = 0, bleed = 0): void {
+export function drawTile(ctx: CanvasRenderingContext2D, img: HTMLImageElement | HTMLCanvasElement, tile: DrawnTile, col: number, row: number, timeMs = 0, bleed = 0, cell = CELL): void {
   const look = tilesetLook(tile.tilesetId)
   if (look === PLAIN && !tile.alt) {
-    ctx.drawImage(img, tile.x * CELL, tile.y * CELL, CELL, CELL, col * CELL, row * CELL, CELL + bleed, CELL + bleed)
+    ctx.drawImage(img, tile.x * CELL, tile.y * CELL, CELL, CELL, col * cell, row * cell, cell + bleed, cell + bleed)
     return
   }
-  const { src, box, alt, modulate } = tileDrawing(tile, col, row, timeMs, look)
+  const { src, box, alt, modulate } = tileDrawing(tile, col, row, timeMs, look, cell)
   const source = modulate ? tintedImage(img, modulate) : img
   if (!alt || (!alt.flipH && !alt.flipV && !alt.transpose)) {
     ctx.drawImage(source, src.x, src.y, src.w, src.h, box.x, box.y, box.w + bleed, box.h + bleed)

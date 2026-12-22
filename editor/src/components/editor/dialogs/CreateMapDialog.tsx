@@ -89,7 +89,7 @@ export function CreateMapDialog({
             <div className="flex flex-col gap-1">
               <label className="ed-label flex items-center gap-1" htmlFor="new-map-tile-size">
                 Tile size (px)
-                <InfoTip>Every map uses {TILE} px tiles for now; other tile sizes are not supported yet.</InfoTip>
+                <InfoTip>Characters walk on {TILE} px tiles on every map. For finer tiles, a TileMap can have cells of 16 or 8 px (Cell in the top toolbar while painting).</InfoTip>
               </label>
               <Input id="new-map-tile-size" value={TILE} disabled readOnly className="w-24" />
             </div>

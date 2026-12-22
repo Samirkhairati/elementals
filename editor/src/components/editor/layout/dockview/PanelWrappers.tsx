@@ -22,7 +22,8 @@ import { ActiveSelectionPanel } from '@/components/editor/panels/ActiveSelection
 import { TerrainsPanel } from '@/components/editor/panels/TerrainsPanel';
 import { PatternsPanel } from '@/components/editor/panels/PatternsPanel';
 import { useSceneLibrary } from '@/lib/sceneLibrary';
-import { PaintSourceTabs } from '@/components/editor/panels/PaintSourceTabs';
+import { CellSizeHint, PaintSourceTabs } from '@/components/editor/panels/PaintSourceTabs';
+import { DEFAULT_ATLAS } from '../../../../../../shared/tileset';
 import { DatabasePanel } from '@/components/editor/panels/DatabasePanel';
 import { MapCanvas } from '@/components/editor/canvas/MapCanvas';
 import { KeepScroll } from '@/components/editor/ui/KeepScroll';
@@ -355,11 +356,25 @@ export function EmptyCanvasWrapper(_props: IDockviewPanelProps) {
 /** What the canvas brush shows while an autotile terrain is picked: one cell. */
 const TERRAIN_STAMP: TileSelection = { width: 1, height: 1, tiles: [null] }
 
-const selectPaintSource = (c: EditorContextValue) => ({ paintSource: c.paintSource, setPaintSource: c.setPaintSource });
+const selectPaintSource = (c: EditorContextValue) => ({
+  paintSource: c.paintSource,
+  setPaintSource: c.setPaintSource,
+  cellSize: c.cellSize,
+  setCellSize: c.setCellSize,
+  tilesets: c.tilesets,
+  // The tileset the brush paints from, whose tile size the hint compares with the cells.
+  brushTileset: c.paintSource === 'terrains' ? c.pickedTerrain?.tilesetId : c.tileSelection?.tiles.find((t) => t)?.tilesetId,
+});
 /** The TileMap panel's tabs (Tiles | Patterns | Terrains) on top of each paint panel. */
 function PaintTabs() {
   const ctx = useEditorSelector(selectPaintSource);
-  return <PaintSourceTabs value={ctx.paintSource} onChange={ctx.setPaintSource} />;
+  const tileset = ctx.tilesets?.find((t) => t.fileName === ctx.brushTileset);
+  return (
+    <>
+      <PaintSourceTabs value={ctx.paintSource} onChange={ctx.setPaintSource} />
+      {tileset && ctx.cellSize != null && <CellSizeHint tileSize={(tileset.atlas ?? DEFAULT_ATLAS).tileSize} cellSize={ctx.cellSize} onUse={ctx.setCellSize} />}
+    </>
+  );
 }
 
 const selectTilesets = (c: EditorContextValue) => ({

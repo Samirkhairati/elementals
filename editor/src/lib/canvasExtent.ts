@@ -3,18 +3,21 @@
 // them, wherever they are (`layerTileGrid`), and the view needs the box of everything there is (`contentRect`). Pure, cached.
 
 import type { MapData } from '@/types/editor'
-import { anchorTile, isOffsetCellKey } from '../../../shared/cellKeys'
+import { anchorCell, cellSizeOf, cellsPerTile, isOffsetCellKey } from '../../../shared/cellKeys'
+import type { CellsLayer } from '../../../shared/sceneCells'
 import { isDataLayer, type DataLayerNode, type NodeCells, type SceneNode } from '../../../shared/sceneTree'
 import { TILE_SIZE } from '../../../shared/engine/constants'
 import { mapPixelSize } from '../../../shared/mapSize'
 import { sceneIndex } from './sceneIndex'
 
-/** A layer's cells as a grid of map cells: `cols` x `rows` tiles from tile (`col0`, `row0`), keyed `(row - row0) * cols + (col - col0)`. */
+/** A layer's cells as a grid: `cols` x `rows` cells of `cell` px from cell (`col0`, `row0`), keyed `(row - row0) * cols + (col - col0)`. */
 export interface TileGrid {
   col0: number
   row0: number
   cols: number
   rows: number
+  /** The size of its cells in pixels: 32, or a TileMap's finer `cellSize`. */
+  cell: number
   data: NodeCells
 }
 
@@ -25,43 +28,46 @@ const grids = new WeakMap<object, { x: number; y: number; width: number; height:
  * The grid of a layer's cells on a `width` x `height` map. Map cells (no `cellAnchor`) are the map itself; offset cells cover the
  * box of the painted cells, wherever it is. Cached per cells object, anchor and map size (the canvas asks every frame).
  */
-export function layerTileGrid(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number, height: number): TileGrid {
+export function layerTileGrid(layer: CellsLayer, mapWidth: number, mapHeight: number): TileGrid {
   const data = layer.data
-  if (!data) return { col0: 0, row0: 0, cols: width, rows: height, data: EMPTY }
+  const cell = cellSizeOf(layer)
+  const width = mapWidth * cellsPerTile(layer)
+  const height = mapHeight * cellsPerTile(layer)
+  if (!data) return { col0: 0, row0: 0, cols: width, rows: height, cell, data: EMPTY }
   const anchor = layer.cellAnchor
-  if (!anchor) return { col0: 0, row0: 0, cols: width, rows: height, data }
+  if (!anchor) return { col0: 0, row0: 0, cols: width, rows: height, cell, data }
   const hit = grids.get(data)
-  if (hit && hit.x === anchor.x && hit.y === anchor.y && hit.width === width && hit.height === height) return hit.grid
-  const origin = anchorTile(anchor)
+  if (hit && hit.x === anchor.x && hit.y === anchor.y && hit.width === width && hit.height === height && hit.grid.cell === cell) return hit.grid
+  const origin = anchorCell(anchor, cell)
   const cells: Array<[number, number, NodeCells[string]]> = []
   let minC = Infinity
   let minR = Infinity
   let maxC = -Infinity
   let maxR = -Infinity
-  for (const [key, cell] of Object.entries(data)) {
+  for (const [key, tile] of Object.entries(data)) {
     if (!isOffsetCellKey(key)) continue
     const comma = key.indexOf(',')
     const col = origin.col + Number(key.slice(0, comma))
     const row = origin.row + Number(key.slice(comma + 1))
-    cells.push([col, row, cell])
+    cells.push([col, row, tile])
     if (col < minC) minC = col
     if (row < minR) minR = row
     if (col > maxC) maxC = col
     if (row > maxR) maxR = row
   }
   let grid: TileGrid
-  if (cells.length === 0) grid = { col0: 0, row0: 0, cols: width, rows: height, data: EMPTY }
+  if (cells.length === 0) grid = { col0: 0, row0: 0, cols: width, rows: height, cell, data: EMPTY }
   else {
     const cols = maxC - minC + 1
     const out: NodeCells = {}
-    for (const [col, row, cell] of cells) out[(row - minR) * cols + (col - minC)] = cell
-    grid = { col0: minC, row0: minR, cols, rows: maxR - minR + 1, data: out }
+    for (const [col, row, tile] of cells) out[(row - minR) * cols + (col - minC)] = tile
+    grid = { col0: minC, row0: minR, cols, rows: maxR - minR + 1, cell, data: out }
   }
   grids.set(data, { x: anchor.x, y: anchor.y, width, height, grid })
   return grid
 }
 
-/** The cell of a grid at a map column and row (none off the grid). */
+/** The cell of a grid at a column and row (none off the grid). */
 export function gridCell(grid: TileGrid, col: number, row: number): NodeCells[string] | undefined {
   const c = col - grid.col0
   const r = row - grid.row0
@@ -69,8 +75,8 @@ export function gridCell(grid: TileGrid, col: number, row: number): NodeCells[st
   return grid.data[r * grid.cols + c]
 }
 
-/** The used box of a layer in tiles (inclusive), or null when it has no cells. */
-export function usedTileRect(layer: { data?: NodeCells; cellAnchor?: { x: number; y: number } }, width: number, height: number): { col0: number; row0: number; col1: number; row1: number } | null {
+/** The used box of a layer in its cells (inclusive), or null when it has no cells. */
+export function usedTileRect(layer: CellsLayer, width: number, height: number): { col0: number; row0: number; col1: number; row1: number } | null {
   const grid = layerTileGrid(layer, width, height)
   if (grid.data === EMPTY || Object.keys(grid.data).length === 0) return null
   if (layer.cellAnchor) return { col0: grid.col0, row0: grid.row0, col1: grid.col0 + grid.cols - 1, row1: grid.row0 + grid.rows - 1 }
@@ -81,8 +87,8 @@ export function usedTileRect(layer: { data?: NodeCells; cellAnchor?: { x: number
   let maxR = -Infinity
   for (const key of Object.keys(grid.data)) {
     const i = Number(key)
-    const col = i % width
-    const row = Math.floor(i / width)
+    const col = i % grid.cols
+    const row = Math.floor(i / grid.cols)
     if (col < minC) minC = col
     if (row < minR) minR = row
     if (col > maxC) maxC = col
@@ -124,8 +130,9 @@ export function contentRect(map: Pick<MapData, 'width' | 'height' | 'nodes' | 'p
     if (!isDataLayer(layer)) continue
     const used = usedTileRect(layer as DataLayerNode, map.width, map.height)
     if (!used) continue
-    add(used.col0 * TILE_SIZE, used.row0 * TILE_SIZE)
-    add((used.col1 + 1) * TILE_SIZE, (used.row1 + 1) * TILE_SIZE)
+    const cell = cellSizeOf(layer)
+    add(used.col0 * cell, used.row0 * cell)
+    add((used.col1 + 1) * cell, (used.row1 + 1) * cell)
   }
   // (a shape inside an entity's StaticBody or Area is relative to the entity, which is counted already)
   const walk = (nodes: readonly SceneNode[], inBody: boolean) => {

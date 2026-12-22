@@ -14,6 +14,7 @@
     "maps/demo-canvas",
     "maps/demo-cliffs",
     "maps/demo-data",
+    "maps/demo-paths",
     "maps/demo-plugins",
     "maps/demo-route-east",
     "maps/demo-route-north",

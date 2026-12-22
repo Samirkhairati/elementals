@@ -13,6 +13,7 @@ import { ImageLayerRenderer } from "@/world/imageLayers";
 import { readMapProps } from "@/world/mapProps";
 import { applyTileTints, type TileLayerLike } from "@/world/tileLayers";
 import { MapParser, type TilesetManager } from "@/world/tilemap";
+import { MapTilemaps } from "@/world/tilemap/fineMaps";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { connectedViewBox, connectionAt, connectionsOf, mapsNear, reachableMaps, readGameMapGroups, type MapConnection, type MapSide, type PlacedMap } from "@shared/mapGroups.ts";
 
@@ -39,7 +40,7 @@ export function crossingAt(connections: readonly MapConnection[], here: PlacedMa
 
 interface Neighbour {
   key: string;
-  tilemap: Phaser.Tilemaps.Tilemap;
+  tilemaps: MapTilemaps;
   pictures: ImageLayerRenderer;
   collision: CollisionSystem;
 }
@@ -139,12 +140,11 @@ export class ConnectedMaps {
     const raw = this.scene.cache.tilemap.get(key)?.data;
     if (!raw) return null;
     const parsed = MapParser.parse(raw);
-    const tilemap = this.scene.make.tilemap({ key });
-    const tilesets = this.tilesets.addTilesetsToMap(tilemap, parsed.tilesets);
+    const tilemaps = new MapTilemaps(this.scene, key, parsed, this.tilesets);
     parsed.layers.forEach((layer, topIndex) => {
       // The collision layer stays data (no TilemapLayer, so its tiles are read in the neighbour's own pixels).
       if (layer.type !== "tilelayer" || layer.name === "collision" || layer.visible === false) return;
-      const made = tilemap.createLayer(layer.name, tilesets, ox + (layer.x ?? 0), oy + (layer.y ?? 0));
+      const made = tilemaps.createLayer(layer, ox, oy);
       if (!made) return;
       made.setAlpha(layer.opacity ?? 1);
       const z = layer.properties?.find((p) => p.name === "z")?.value;
@@ -155,13 +155,13 @@ export class ConnectedMaps {
     pictures.show(raw, { ySortDepth, offset: { x: ox, y: oy }, still: true });
     const collision = new CollisionSystem();
     const props = readMapProps(raw);
-    collision.setMap(tilemap, { width: props.pixelWidth, height: props.pixelHeight });
+    collision.setMap(tilemaps.main, { width: props.pixelWidth, height: props.pixelHeight });
     collision.setShapes(readCollisionShapes(raw));
-    return { key, tilemap, pictures, collision };
+    return { key, tilemaps, pictures, collision };
   }
 
   private destroy(n: Neighbour): void {
     n.pictures.clear();
-    n.tilemap.destroy();
+    n.tilemaps.destroy();
   }
 }

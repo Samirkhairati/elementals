@@ -19,6 +19,8 @@ interface KonvaOverlaysProps {
   rectStart: Pos | null
   rectCurrent: Pos | null
   showGrid?: boolean
+  /** The size of the active layer's cells in pixels: what the tools count in, drawn as finer lines when smaller than a tile. */
+  cellSize?: number
   /** False on image layers: tiles are not painted there, so no brush / eraser highlight. */
   paintingEnabled?: boolean
 }
@@ -33,6 +35,7 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
   rectStart,
   rectCurrent,
   showGrid = true,
+  cellSize = 32,
   paintingEnabled = true,
 }: KonvaOverlaysProps) {
   const copyBox = getBoundingBox(canvasCopyStart, canvasCopyCurrent)
@@ -59,13 +62,13 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
           if (!view) return
           const scale = view.w > 0 ? (shape.getStage()?.width() ?? 0) / view.w : 1
           if (scale * 32 < 4) return
-          const lines = (x0: number, y0: number, x1: number, y1: number) => {
+          const lines = (x0: number, y0: number, x1: number, y1: number, step = 32) => {
             ctx.beginPath()
-            for (let x = Math.ceil(x0 / 32) * 32; x <= x1; x += 32) {
+            for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) {
               ctx.moveTo(x + 0.5, y0)
               ctx.lineTo(x + 0.5, y1)
             }
-            for (let y = Math.ceil(y0 / 32) * 32; y <= y1; y += 32) {
+            for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) {
               ctx.moveTo(x0, y + 0.5)
               ctx.lineTo(x1, y + 0.5)
             }
@@ -79,7 +82,12 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
           const x1 = Math.min(mapWidthPx, view.x + view.w)
           const y1 = Math.min(mapHeightPx, view.y + view.h)
           if (x1 <= x0 || y1 <= y0) return
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)'
+          // The active TileMap's finer cells, fainter than the tiles they divide.
+          if (cellSize < 32 && scale * cellSize >= 4) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)'
+            lines(x0, y0, x1, y1, cellSize)
+          }
+          ctx.strokeStyle = cellSize < 32 ? 'rgba(0, 0, 0, 0.4)' : 'rgba(0, 0, 0, 0.2)'
           lines(x0, y0, x1, y1)
         }}
       />
@@ -122,16 +130,16 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
 
       {/* Brush / eraser hover highlight */}
       {paintingEnabled && !canvasCopyStart && ((activeTool === 'brush' && tileSelection) || activeTool === 'eraser') && (
-        <HoverCell store={canvasHoverStore} eraser={activeTool === 'eraser'} width={activeTool === 'eraser' ? 1 : tileSelection!.width} height={activeTool === 'eraser' ? 1 : tileSelection!.height} />
+        <HoverCell cell={cellSize} store={canvasHoverStore} eraser={activeTool === 'eraser'} width={activeTool === 'eraser' ? 1 : tileSelection!.width} height={activeTool === 'eraser' ? 1 : tileSelection!.height} />
       )}
 
       {/* Canvas copy selection box */}
       {copyBox && (
         <Rect
-          x={copyBox.minX * 32}
-          y={copyBox.minY * 32}
-          width={copyBox.width * 32}
-          height={copyBox.height * 32}
+          x={copyBox.minX * cellSize}
+          y={copyBox.minY * cellSize}
+          width={copyBox.width * cellSize}
+          height={copyBox.height * cellSize}
           fill="rgba(59, 130, 246, 0.3)"
           stroke="#3b82f6"
           strokeWidth={2}
@@ -142,10 +150,10 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
       {/* Rectangle fill tool preview box */}
       {rectBox && (
         <Rect
-          x={rectBox.minX * 32}
-          y={rectBox.minY * 32}
-          width={rectBox.width * 32}
-          height={rectBox.height * 32}
+          x={rectBox.minX * cellSize}
+          y={rectBox.minY * cellSize}
+          width={rectBox.width * cellSize}
+          height={rectBox.height * cellSize}
           fill="rgba(34, 197, 94, 0.3)"
           stroke="#22c55e"
           strokeWidth={2}
@@ -154,22 +162,22 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
       )}
       {/* Line tool preview: the cells it will paint */}
       {lineCells?.map((c) => (
-        <Rect key={`${c.x},${c.y}`} x={c.x * 32} y={c.y * 32} width={32} height={32} fill="rgba(34, 197, 94, 0.3)" stroke="#22c55e" strokeWidth={1} listening={false} />
+        <Rect key={`${c.x},${c.y}`} x={c.x * cellSize} y={c.y * cellSize} width={cellSize} height={cellSize} fill="rgba(34, 197, 94, 0.3)" stroke="#22c55e" strokeWidth={1} listening={false} />
       ))}
     </Group>
   )
 })
 
 /** The brush or eraser highlight under the pointer. */
-function HoverCell({ store, eraser, width, height }: { store: ValueStore<Pos | null>; eraser: boolean; width: number; height: number }) {
+function HoverCell({ cell, store, eraser, width, height }: { cell: number; store: ValueStore<Pos | null>; eraser: boolean; width: number; height: number }) {
   const hover = useValueStore(store)
   if (!hover) return null
   return (
     <Rect
-      x={hover.x * 32}
-      y={hover.y * 32}
-      width={width * 32}
-      height={height * 32}
+      x={hover.x * cell}
+      y={hover.y * cell}
+      width={width * cell}
+      height={height * cell}
       fill={eraser ? 'rgba(239, 68, 68, 0.2)' : 'rgba(250, 204, 21, 0.2)'}
       stroke={eraser ? '#ef4444' : '#facc15'}
       strokeWidth={1}

@@ -49,9 +49,7 @@ export class MapSystem {
 
   public loadMap(mapKey: string): Phaser.Tilemaps.Tilemap {
     // Cleanup old map
-    if (this.currentMap) {
-      this.currentMap.destroy();
-    }
+    this.adapter.destroyMap();
 
     const rawData = this.scene.cache.tilemap.get(mapKey).data;
     const parsedData = MapParser.parse(rawData);
@@ -64,7 +62,7 @@ export class MapSystem {
     const animations = readTileAnimations(rawData);
     for (const layerData of parsedData.layers) {
       if (layerData.type !== "tilelayer" || layerData.name === "collision") continue;
-      const layer = this.currentMap.getLayer(layerData.name)?.tilemapLayer as unknown as TileLayerLike | undefined;
+      const layer = this.adapter.tileLayers.get(layerData.name) as unknown as TileLayerLike | undefined;
       if (!layer) continue;
       applyTileTints(layer, layerData.properties, layerData.width ?? 0);
       this.animatedTiles.track(layer, animations);
@@ -130,6 +128,8 @@ export class MapSystem {
   }
 
   get map() { return this.currentMap; }
+  /** The loaded map's tile layers by name (those of smaller cells sit in tilemaps of their own). */
+  get tileLayers(): ReadonlyMap<string, Phaser.Tilemaps.TilemapLayer> { return this.adapter.tileLayers; }
   /** The loaded map's size in pixels and settings. */
   get props(): MapProps | null { return this.currentProps; }
   get collisions() { return this.collisionSystem; }

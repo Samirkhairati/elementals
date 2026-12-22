@@ -1,6 +1,6 @@
 import type { CopiedTile, PaintMode, Pos, TileSelection } from '@/types/editor'
 import type { CellLayerNode } from '../../../shared/sceneTree'
-import { cellKey } from '../../../shared/sceneCells'
+import { cellKey, cellSizeOf, cellsPerTile, type CellsLayer } from '../../../shared/sceneCells'
 import { usedTileRect } from './canvasExtent'
 import { tileProbability } from './tileDraw'
 import { bitsOfMode, paintAutotile, tileAt, usesCenter, type AutotileSet } from '../../../shared/autotile'
@@ -19,30 +19,37 @@ export type TileMap = NonNullable<CellLayerNode['data']>
  * (shared/sceneCells.ts; every TileMap and StaticBody of an open map does), else map cell indexes. Offset cells have no edge (the
  * infinite canvas, docs/scenes-and-maps-plan.md phase 3): brushes paint anywhere, and fills stay inside `fillArea` (the map's
  * bounds and the cells painted already, so a fill of empty space ends). Map cells stay on the map.
+ * `width` x `height` are the map's tiles; the cells themselves (what a brush, a fill or a terrain counts) are the layer's own,
+ * smaller than a tile on a TileMap with a `cellSize`.
  */
 export interface GridSize {
   width: number
   height: number
   cellAnchor?: { x: number; y: number }
-  /** Where a fill may spread (tiles, inclusive); the map when absent. */
+  /** The layer's cells in pixels (absent = 32, one per tile). */
+  cellSize?: number
+  /** Where a fill may spread (cells, inclusive); the map when absent. */
   fillArea?: { col0: number; row0: number; col1: number; row1: number }
 }
 
 /** The grid of a layer on a map of `size`. */
 export function layerGrid(size: { width: number; height: number }, layer: object | undefined): GridSize {
   const anchor = layer && 'cellAnchor' in layer ? (layer.cellAnchor as GridSize['cellAnchor']) : undefined
-  if (!anchor) return { width: size.width, height: size.height }
-  const used = usedTileRect(layer as { data?: TileMap; cellAnchor?: { x: number; y: number } }, size.width, size.height)
+  const cell = cellSizeOf(layer)
+  const own = cell === 32 ? {} : { cellSize: cell }
+  if (!anchor) return { width: size.width, height: size.height, ...own }
+  const used = usedTileRect(layer as CellsLayer, size.width, size.height)
+  const per = cellsPerTile(layer)
   const fillArea = {
     col0: Math.min(0, used?.col0 ?? 0),
     row0: Math.min(0, used?.row0 ?? 0),
-    col1: Math.max(size.width - 1, used?.col1 ?? 0),
-    row1: Math.max(size.height - 1, used?.row1 ?? 0),
+    col1: Math.max(size.width * per - 1, used?.col1 ?? 0),
+    row1: Math.max(size.height * per - 1, used?.row1 ?? 0),
   }
-  return { width: size.width, height: size.height, cellAnchor: anchor, fillArea }
+  return { width: size.width, height: size.height, cellAnchor: anchor, ...own, fillArea }
 }
 
-const onMap = (size: GridSize, x: number, y: number) => x >= 0 && x < size.width && y >= 0 && y < size.height
+const onMap = (size: GridSize, x: number, y: number) => x >= 0 && x < size.width * cellsPerTile(size) && y >= 0 && y < size.height * cellsPerTile(size)
 /** Where a brush, the eraser or a rectangle may put a cell: anywhere for offset cells, on the map for map cells. */
 const inBounds = (size: GridSize, x: number, y: number) => !!size.cellAnchor || onMap(size, x, y)
 /** Where a fill may spread. */
@@ -52,7 +59,7 @@ function inFill(size: GridSize, x: number, y: number): boolean {
   return x >= a.col0 && x <= a.col1 && y >= a.row0 && y <= a.row1
 }
 
-/** The key of the cell (x, y) of the map (inside it: callers check `inBounds`). */
+/** The key of the cell (x, y) of the layer (inside it: callers check `inBounds`). */
 const cellIndex = (size: GridSize, x: number, y: number): string => cellKey(size, x, y, size.width) ?? ''
 
 /** Pick the tile of `selection` that tiles (modulo) onto (x, y) when the pattern is anchored at `anchor`. */
@@ -292,8 +299,8 @@ export function rectCells(size: GridSize, start: Pos, end: Pos): Pos[] {
   const free = !!size.cellAnchor
   const minX = free ? Math.min(start.x, end.x) : Math.max(0, Math.min(start.x, end.x))
   const minY = free ? Math.min(start.y, end.y) : Math.max(0, Math.min(start.y, end.y))
-  const maxX = free ? Math.max(start.x, end.x) : Math.min(size.width - 1, Math.max(start.x, end.x))
-  const maxY = free ? Math.max(start.y, end.y) : Math.min(size.height - 1, Math.max(start.y, end.y))
+  const maxX = free ? Math.max(start.x, end.x) : Math.min(size.width * cellsPerTile(size) - 1, Math.max(start.x, end.x))
+  const maxY = free ? Math.max(start.y, end.y) : Math.min(size.height * cellsPerTile(size) - 1, Math.max(start.y, end.y))
   const out: Pos[] = []
   for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) out.push({ x, y })
   return out

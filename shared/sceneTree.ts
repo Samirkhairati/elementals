@@ -16,6 +16,7 @@ import type { EditorImageCrop, EditorTile } from './mapTypes.ts'
 import { cellGroupId, collisionItems, shiftCells } from './collisionLayers.ts'
 import type { CollisionItem, CollisionLayerLike } from './collisionLayers.ts'
 import { cloneJson } from './engine/util.ts'
+import type { CellSize } from './cellKeys.ts'
 import { isOffGrid } from './engine/placement.ts'
 import { NODE_TYPES } from './nodeTypes.ts'
 
@@ -109,6 +110,11 @@ export interface TileLayerNode extends NodeBase, ContainerFields {
   data?: NodeCells
   /** A scene's layer (shared/sceneCells.ts): `data` keys are `"col,row"` offsets from the tile whose anchor this is. */
   cellAnchor?: { x: number; y: number }
+  /**
+   * Its cells in pixels: 16 or 8 for finer tiles than the map's 32 px (absent = 32; shared/cellKeys.ts, docs/tilesets.md "Cell
+   * size"). `data` then counts these cells. The game still moves on 32 px tiles.
+   */
+  cellSize?: CellSize
   z?: number
   /** Multiplies with the opacity of the Nodes above it (1 = opaque, absent = 1); Godot's modulate alpha. */
   opacity?: number
