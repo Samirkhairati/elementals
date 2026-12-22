@@ -435,6 +435,86 @@
           "y": 3
         }
       }
+    },
+    {
+      "id": "pipewall-front",
+      "name": "Pipe wall front, 6 wide",
+      "size": {
+        "w": 6,
+        "h": 1
+      },
+      "cells": {
+        "0,0": {
+          "tilesetId": "pipewall.png",
+          "x": 8,
+          "y": 24
+        },
+        "1,0": {
+          "tilesetId": "pipewall.png",
+          "x": 1,
+          "y": 24
+        },
+        "2,0": {
+          "tilesetId": "pipewall.png",
+          "x": 0,
+          "y": 24
+        },
+        "3,0": {
+          "tilesetId": "pipewall.png",
+          "x": 7,
+          "y": 24
+        },
+        "4,0": {
+          "tilesetId": "pipewall.png",
+          "x": 2,
+          "y": 24
+        },
+        "5,0": {
+          "tilesetId": "pipewall.png",
+          "x": 9,
+          "y": 24
+        }
+      }
+    },
+    {
+      "id": "pipewall-front-hole",
+      "name": "Pipe wall front, pipe hole",
+      "size": {
+        "w": 6,
+        "h": 1
+      },
+      "cells": {
+        "0,0": {
+          "tilesetId": "pipewall.png",
+          "x": 8,
+          "y": 24
+        },
+        "1,0": {
+          "tilesetId": "pipewall.png",
+          "x": 11,
+          "y": 24
+        },
+        "2,0": {
+          "tilesetId": "pipewall.png",
+          "x": 4,
+          "y": 24
+        },
+        "3,0": {
+          "tilesetId": "pipewall.png",
+          "x": 7,
+          "y": 24
+        },
+        "4,0": {
+          "tilesetId": "pipewall.png",
+          "x": 2,
+          "y": 24
+        },
+        "5,0": {
+          "tilesetId": "pipewall.png",
+          "x": 9,
+          "y": 18
+        }
+      }
     }
   ]
 }

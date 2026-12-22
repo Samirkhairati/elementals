@@ -65,7 +65,11 @@
     "1,0": {
       "size": {
         "w": 1,
-        "h": 2
+        "h": 3
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
       },
       "z": 1,
       "collision": {
@@ -110,6 +114,15 @@
       }
     },
     "2,0": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -154,7 +167,11 @@
     "3,0": {
       "size": {
         "w": 1,
-        "h": 2
+        "h": 3
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
       },
       "z": 1,
       "collision": {
@@ -199,6 +216,15 @@
       }
     },
     "4,0": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -259,6 +285,15 @@
       }
     },
     "5,0": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -283,6 +318,15 @@
       }
     },
     "6,0": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -307,6 +351,15 @@
       }
     },
     "7,0": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -509,6 +562,15 @@
       }
     },
     "1,6": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -569,6 +631,15 @@
       }
     },
     "2,6": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -647,6 +718,15 @@
       }
     },
     "3,6": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -863,6 +943,15 @@
       }
     },
     "9,6": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -905,6 +994,15 @@
       }
     },
     "11,6": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1223,6 +1321,15 @@
       }
     },
     "4,12": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1265,6 +1372,15 @@
       }
     },
     "5,12": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1289,6 +1405,15 @@
       }
     },
     "6,12": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1313,6 +1438,15 @@
       }
     },
     "7,12": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1355,6 +1489,15 @@
       }
     },
     "8,12": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1397,6 +1540,15 @@
       }
     },
     "10,12": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1667,6 +1819,15 @@
       }
     },
     "4,18": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1829,6 +1990,15 @@
       }
     },
     "7,18": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -1973,6 +2143,15 @@
       }
     },
     "10,18": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": 32
+      },
+      "z": 1,
       "collision": {
         "polygons": [
           [
@@ -2277,6 +2456,171 @@
           ]
         ]
       }
+    },
+    "7,24": {
+      "size": {
+        "w": 1,
+        "h": 5
+      },
+      "origin": {
+        "x": 0,
+        "y": 128
+      },
+      "z": 1,
+      "collision": {
+        "polygons": [
+          [
+            {
+              "x": 0,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ]
+        ]
+      }
+    },
+    "8,24": {
+      "size": {
+        "w": 1,
+        "h": 5
+      },
+      "origin": {
+        "x": 0,
+        "y": 128
+      },
+      "z": 1,
+      "collision": {
+        "polygons": [
+          [
+            {
+              "x": 0,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ]
+        ]
+      }
+    },
+    "9,24": {
+      "size": {
+        "w": 1,
+        "h": 5
+      },
+      "origin": {
+        "x": 0,
+        "y": 128
+      },
+      "z": 1,
+      "collision": {
+        "polygons": [
+          [
+            {
+              "x": 0,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ]
+        ]
+      }
+    },
+    "10,24": {
+      "size": {
+        "w": 1,
+        "h": 5
+      },
+      "origin": {
+        "x": 0,
+        "y": 128
+      },
+      "z": 1,
+      "collision": {
+        "polygons": [
+          [
+            {
+              "x": 0,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ]
+        ]
+      }
+    },
+    "11,24": {
+      "size": {
+        "w": 1,
+        "h": 5
+      },
+      "origin": {
+        "x": 0,
+        "y": 128
+      },
+      "z": 1,
+      "collision": {
+        "polygons": [
+          [
+            {
+              "x": 0,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 16
+            },
+            {
+              "x": 32,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ]
+        ]
+      }
     }
   },
   "autotiles": [
@@ -2520,7 +2864,7 @@
             "se": "walkway"
           },
           "center": "walkway",
-          "weight": 4
+          "weight": 3
         },
         {
           "x": 9,
@@ -2686,7 +3030,7 @@
             "s": "walkway"
           },
           "center": "walkway",
-          "weight": 4
+          "weight": 3
         },
         {
           "x": 0,
@@ -2786,7 +3130,7 @@
             "e": "walkway"
           },
           "center": "walkway",
-          "weight": 3
+          "weight": 2
         },
         {
           "x": 10,
@@ -2822,7 +3166,7 @@
             "ne": "walkway"
           },
           "center": "walkway",
-          "weight": 3
+          "weight": 1.5
         },
         {
           "x": 1,
@@ -2835,7 +3179,7 @@
             "ne": "walkway"
           },
           "center": "walkway",
-          "weight": 2
+          "weight": 2.5
         },
         {
           "x": 2,
@@ -2848,7 +3192,7 @@
             "ne": "walkway"
           },
           "center": "walkway",
-          "weight": 2
+          "weight": 1.5
         },
         {
           "x": 3,
@@ -2899,6 +3243,71 @@
             "s": "walkway"
           },
           "center": "walkway"
+        },
+        {
+          "x": 7,
+          "y": 24,
+          "bits": {
+            "n": "walkway",
+            "e": "walkway",
+            "w": "walkway",
+            "nw": "walkway",
+            "ne": "walkway"
+          },
+          "center": "walkway",
+          "weight": 1.2
+        },
+        {
+          "x": 8,
+          "y": 24,
+          "bits": {
+            "n": "walkway",
+            "e": "walkway",
+            "w": "walkway",
+            "nw": "walkway",
+            "ne": "walkway"
+          },
+          "center": "walkway",
+          "weight": 1.2
+        },
+        {
+          "x": 9,
+          "y": 24,
+          "bits": {
+            "n": "walkway",
+            "e": "walkway",
+            "w": "walkway",
+            "nw": "walkway",
+            "ne": "walkway"
+          },
+          "center": "walkway",
+          "weight": 0.8
+        },
+        {
+          "x": 10,
+          "y": 24,
+          "bits": {
+            "n": "walkway",
+            "e": "walkway",
+            "w": "walkway",
+            "nw": "walkway",
+            "ne": "walkway"
+          },
+          "center": "walkway",
+          "weight": 0.6
+        },
+        {
+          "x": 11,
+          "y": 24,
+          "bits": {
+            "n": "walkway",
+            "e": "walkway",
+            "w": "walkway",
+            "nw": "walkway",
+            "ne": "walkway"
+          },
+          "center": "walkway",
+          "weight": 0.7
         }
       ]
     }

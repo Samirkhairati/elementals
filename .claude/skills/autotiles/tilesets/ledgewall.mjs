@@ -7,7 +7,7 @@ import { REPO, S, TEMPLATE, hash, hex, newImage, noise, writePng, writeTileset }
 
 const C = {
   floor: '#989d6f', floorDk: '#949a6b', floorLt: '#9da273', seam: '#7d7d5f',
-  lipHi: '#e3e8a4', lip: '#d2d88d', lipDk: '#b3b87b', brown: '#5c513f', brownDk: '#484039', ink: '#38323c', rim: '#a9ae8c', rimDk: '#535a5d',
+  lipHi: '#e3e8a4', lip: '#d2d88d', lipDk: '#b3b87b', collar: '#b4b598', collarLt: '#c9caac', collarDk: '#92957c', floorSh: '#8c9167', post: '#454650', brown: '#5c513f', brownDk: '#484039', ink: '#38323c', rim: '#a9ae8c', rimDk: '#6c7a6c',
   face: '#404a46', faceDk: '#3b433f', faceLt: '#475149', brick: '#465048', mortar: '#37343c', base: '#35363d', stain: '#5d6147',
   tread: '#abb07d', treadLt: '#bfc48b', treadDk: '#8f9469', treadTop: '#4c5752', under: '#3b3d42', blue: '#71888d', rust: '#8c6251',
 }
@@ -82,24 +82,42 @@ function pilaster(img, x0, x1, fh) {
   }
 }
 
-/** A newel: a square post (light top, short dark front) in a dark outline with a pale border all round. 20 px tall from (x, y). */
+/**
+ * A newel, 20 px tall from (x, y): a raised box (light top, dark front) that stands up out of a pale collar. The collar's dark
+ * outer line runs on into the edges of the pillar below, so the post sits on the wall.
+ */
+const NEWEL = 22
 function newel(img, x, y, w) {
-  const clipped = (x0, y0, x1, y1, c) => {
-    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
-      if ((i === x0 || i === x1 - 1) && (j === y0 || j === y1 - 1)) continue
-      put(img, i, j, c)
-    }
+  rect(img, x, y + 3, x + w, y + 20, C.ink)
+  rect(img, x + 1, y + 4, x + w - 1, y + 19, C.collar)
+  rect(img, x + 1, y + 4, x + 2, y + 19, C.collarLt)
+  rect(img, x + 2, y + 18, x + w - 2, y + 19, C.collarDk)
+  // the box: its top corners cut
+  for (let j = 0; j < 17; j++) for (let i = 3; i < w - 3; i++) {
+    if (j === 0 && (i === 3 || i === w - 4)) continue
+    put(img, x + i, y + j, C.ink)
   }
-  clipped(x, y, x + w, y + 20, C.rim)
-  clipped(x + 2, y + 2, x + w - 2, y + 18, C.ink)
-  rect(img, x + 4, y + 4, x + w - 4, y + 11, C.lip)
-  rect(img, x + 4, y + 4, x + w - 4, y + 5, C.lipHi)
-  rect(img, x + 4, y + 11, x + w - 4, y + 13, C.lipDk)
-  rect(img, x + 4, y + 13, x + w - 4, y + 16, C.rimDk)
+  const l = x + 5, r = x + w - 5
+  rect(img, l, y + 2, r, y + 10, C.lip)
+  rect(img, l, y + 2, r, y + 3, C.lipHi); rect(img, l, y + 2, l + 1, y + 9, C.lipHi)
+  put(img, l, y + 2, C.lipDk); put(img, r - 1, y + 2, C.lipDk)
+  rect(img, r - 1, y + 3, r, y + 10, C.lipDk)
+  rect(img, l, y + 10, r, y + 11, C.lipDk)
+  // the front of the box, in shade
+  rect(img, l, y + 11, r, y + 13, C.rimDk)
+  rect(img, l, y + 13, r, y + 15, C.post)
+}
+/** The shade a newel drops on the rail to its right. */
+function railShade(img, x, y0, y1) {
+  for (let y = y0; y < y1; y++) for (let i = 0; i < 2; i++) {
+    const p = img[y]?.[x + i]
+    if (p) img[y][x + i] = p.map((c, k) => (k < 3 ? Math.round(c * (i ? 0.86 : 0.72)) : c))
+  }
 }
 
-/** The rail along an edge, across from the outside: ink, the light band, the floor's seam. Wide enough to hold a newel. */
-const RAIL = (width = 20) => [C.ink, C.lipHi, ...Array(width - 4).fill(C.lip), C.lipDk, C.seam]
+/** The rail along an edge, across from the outside: ink, the light band, its shaded edge, the shadow on the floor. */
+const RAIL = (width) => [C.ink, C.lipHi, ...Array(width - 5).fill(C.lip), C.lipDk, C.seam, C.floorSh]
+const BACK = 10, SIDE = 15
 
 function draw(bits, fh, { post = false, salt = 0, stain = false, end = '' } = {}) {
   const has = (b) => bits.includes(b)
@@ -109,10 +127,10 @@ function draw(bits, fh, { post = false, salt = 0, stain = false, end = '' } = {}
   // side and north rails
   const rail = (x, y, c, a, b) => put(img, x, y, c === C.lip && hash(a, b, 81) < 0.05 ? C.lipDk : c)
   const solo = !has('w') && !has('e')
-  const w = solo ? 16 : 20
-  if (!has('n')) RAIL().forEach((c, i) => { for (let x = 0; x < S; x++) rail(x, i, c, x, i) })
+  const w = solo ? 16 : NEWEL
+  if (!has('n')) RAIL(BACK).forEach((c, i) => { for (let x = 0; x < S; x++) rail(x, i, c, x, i) })
   for (const [open, at] of [[!has('w'), (i) => i], [!has('e'), (i) => S - 1 - i]]) {
-    if (open) RAIL(w).forEach((c, i) => { for (let y = 0; y < S; y++) rail(at(i), y, c, i, y) })
+    if (open) RAIL(solo ? 12 : SIDE).forEach((c, i) => { for (let y = 0; y < S; y++) rail(at(i), y, c, i, y) })
   }
 
   // newels at the outer north corners and where the rails turn inwards at the top
@@ -134,11 +152,12 @@ function draw(bits, fh, { post = false, salt = 0, stain = false, end = '' } = {}
     const ends = []
     if (!has('w') || end === 'w') ends.push([0, w])
     if (!has('e') || end === 'e') ends.push([S - w, S])
-    if (post && has('w') && has('e')) ends.push([6, 26])
+    if (post && has('w') && has('e')) ends.push([5, 27])
     for (const [x0, x1] of ends) dropShadow(img, x0, x1, fh)
     for (const [x0, x1] of ends) {
       pilaster(img, x0, x1, fh)
       newel(img, x0, 12, x1 - x0)
+      railShade(img, x1, 16, 26)
     }
   }
   if (has('s') && has('w') && !has('sw')) newel(img, 0, 12, w)
@@ -193,8 +212,8 @@ function writeWall({ name, set, terrain, cells }) {
 
 // ---- stairs ----------------------------------------------------------------------------------------------------------
 // A flight `cells` columns wide drops `cells` rows: two 16 px steps a column, as thick as a floor two cells deep, with a
-// face under it. Steps have no upright borders. A landing column (the floor's last one, with its pillar) goes beside it.
-const TOP = 20, DEPTH = 38, FRONT = 6
+// face under it. The steps have upright borders, the wall under them has none. A landing column (the floor's last one, with its pillar) goes beside it.
+const TOP = 10, DEPTH = 48, FRONT = 6
 
 function flight(cells) {
   const width = cells * S, height = (cells + 2) * S, base = height
@@ -205,12 +224,15 @@ function flight(cells) {
       for (let y = top; y < top + DEPTH; y++) {
         const t = y - top
         let c = t < 1 ? C.ink : t < 7 ? C.treadTop : t < 9 ? C.treadDk : C.tread
-        if (t === 22) c = C.treadDk
-        else if (t === 9 || t === 23) c = C.treadLt
+        if (t === 27) c = C.treadDk
+        else if (t === 9 || t === 28) c = C.treadLt
         else if (t > 9 && hash(x, y, 93) < 0.04) c = C.treadDk
+        if (x === x0 + 1 && t >= 9 && t !== 27) c = C.treadLt
+        if (x === x0 + 14 && t >= 8) c = C.treadDk
+        if (x === x0 + 15 || (i === 0 && x === x0)) c = C.ink
         put(img, x, y, c)
       }
-      for (let y = top + DEPTH; y < foot; y++) put(img, x, y, y < top + DEPTH + 4 ? C.brown : C.brownDk)
+      for (let y = top + DEPTH; y < foot; y++) put(img, x, y, x === x0 + 15 ? C.ink : y < top + DEPTH + 4 ? C.brown : C.brownDk)
       // the side of the flight, down to the ground; the brick rows carry on from the wall beside it
       for (let y = foot; y < base; y++) {
         const v = y - foot, left = base - y
@@ -222,6 +244,8 @@ function flight(cells) {
         else put(img, x, y, c)
       }
     }
+    // the part of a step's left edge that the step before does not cover
+    rect(img, x0, foot - 16, x0 + 1, foot, C.ink)
     // the stacked ends under each step
     ;[[C.blue, 2], [C.rust, 5]].forEach(([c, v]) => {
       if (foot + v + 3 < base - 6) rect(img, x0 + 3, foot + v, x0 + 13, foot + v + 2, hash(i, v, 95) < 0.8 ? c : C.stain)
