@@ -85,19 +85,21 @@ describe("entityColliderView", () => {
     expect(world.hasComponent(entity, PlayerControlComponent)).toBe(true);
     const collider = world.getComponent(entity, ColliderComponent)!;
     expect(collider).toMatchObject({ width: 16, height: 8, isSolid: true });
+    // Where the box sits on the player is the author's (the scene's own offset): the test follows it.
+    const lift = collider.offsetY;
     const t = world.getComponent(entity, TransformComponent)!;
     const boxes = () => entityColliderView(world).rects.filter((r) => r.kind !== "area");
     expect(boxes()).toEqual([
-      { kind: "body", left: 104, top: 152, width: 16, height: 8, solid: true },
+      { kind: "body", left: 104, top: 152 + lift, width: 16, height: 8, solid: true },
     ]);
     // walking freely, a few pixels off the grid: the boxes are where the player is now
     t.x += 5;
     t.y -= 3;
-    expect(boxes()[0]).toEqual({ kind: "body", left: 109, top: 149, width: 16, height: 8, solid: true });
+    expect(boxes()[0]).toEqual({ kind: "body", left: 109, top: 149 + lift, width: 16, height: 8, solid: true });
     // and it is the box SpatialSystem blocks with: a mover that is not a character is stopped inside it, not beside it
     const spatial = new SpatialSystem({ isWalkable: () => true, shapesBlockMove: () => false, setMap: () => {} } as unknown as CollisionSystem);
-    expect(spatial.isWalkable(t.x, t.y, undefined, world)).toBe(false);
-    expect(spatial.isWalkable(t.x + 9, t.y, undefined, world)).toBe(true);
+    expect(spatial.isWalkable(t.x, t.y + lift, undefined, world)).toBe(false);
+    expect(spatial.isWalkable(t.x + 9, t.y + lift, undefined, world)).toBe(true);
   });
 
   it("a polygon body is a line moved to the anchor, and follows the entity as it moves", () => {
