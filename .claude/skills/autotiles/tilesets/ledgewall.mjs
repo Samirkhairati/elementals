@@ -82,38 +82,40 @@ function pilaster(img, x0, x1, fh) {
   }
 }
 
-/** A newel: a raised square post (light top, short dark front) on a pale collar. 20 px tall, its top at (x, y). */
+/** A newel: a square post (light top, short dark front) in a dark outline with a pale border all round. 20 px tall from (x, y). */
 function newel(img, x, y, w) {
-  rect(img, x, y + 4, x + w, y + 20, C.rim)
-  rect(img, x, y + 19, x + w, y + 20, C.seam)
-  for (let j = 0; j < 17; j++) for (let i = 2; i < w - 2; i++) {
-    if ((i === 2 || i === w - 3) && (j === 0 || j === 16)) continue
-    put(img, x + i, y + j, C.ink)
+  const clipped = (x0, y0, x1, y1, c) => {
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
+      if ((i === x0 || i === x1 - 1) && (j === y0 || j === y1 - 1)) continue
+      put(img, i, j, c)
+    }
   }
-  rect(img, x + 4, y + 2, x + w - 4, y + 11, C.lip)
-  rect(img, x + 4, y + 2, x + w - 4, y + 3, C.lipHi)
+  clipped(x, y, x + w, y + 20, C.rim)
+  clipped(x + 2, y + 2, x + w - 2, y + 18, C.ink)
+  rect(img, x + 4, y + 4, x + w - 4, y + 11, C.lip)
+  rect(img, x + 4, y + 4, x + w - 4, y + 5, C.lipHi)
   rect(img, x + 4, y + 11, x + w - 4, y + 13, C.lipDk)
-  rect(img, x + 4, y + 13, x + w - 4, y + 15, C.rimDk)
+  rect(img, x + 4, y + 13, x + w - 4, y + 16, C.rimDk)
 }
 
-/** The rail along an edge, across from the outside: ink, the light band (as wide as the front one), the floor's seam. */
-const RAIL = () => [C.ink, C.lipHi, ...Array(8).fill(C.lip), C.lipDk, C.seam]
+/** The rail along an edge, across from the outside: ink, the light band, the floor's seam. Wide enough to hold a newel. */
+const RAIL = (width = 20) => [C.ink, C.lipHi, ...Array(width - 4).fill(C.lip), C.lipDk, C.seam]
 
-function draw(bits, fh, { post = false, salt = 0, stain = false } = {}) {
+function draw(bits, fh, { post = false, salt = 0, stain = false, end = '' } = {}) {
   const has = (b) => bits.includes(b)
   const img = newImage(has('s') ? S : S + fh)
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) put(img, x, y, floorAt(x, y))
 
   // side and north rails
   const rail = (x, y, c, a, b) => put(img, x, y, c === C.lip && hash(a, b, 81) < 0.05 ? C.lipDk : c)
+  const solo = !has('w') && !has('e')
+  const w = solo ? 16 : 20
   if (!has('n')) RAIL().forEach((c, i) => { for (let x = 0; x < S; x++) rail(x, i, c, x, i) })
   for (const [open, at] of [[!has('w'), (i) => i], [!has('e'), (i) => S - 1 - i]]) {
-    if (open) RAIL().forEach((c, i) => { for (let y = 0; y < S; y++) rail(at(i), y, c, i, y) })
+    if (open) RAIL(w).forEach((c, i) => { for (let y = 0; y < S; y++) rail(at(i), y, c, i, y) })
   }
 
   // newels at the outer north corners and where the rails turn inwards at the top
-  const solo = !has('w') && !has('e')
-  const w = solo ? 16 : 20
   if (!has('n') && !has('w')) newel(img, 0, 0, w)
   if (!has('n') && !has('e')) newel(img, S - w, 0, w)
   if (has('n') && has('w') && !has('nw')) newel(img, 0, 0, w)
@@ -130,8 +132,8 @@ function draw(bits, fh, { post = false, salt = 0, stain = false } = {}) {
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y * 2 <= r * r && hash(cx + x, y, 91) < 0.6) put(img, cx + x, mid + y, C.stain)
     }
     const ends = []
-    if (!has('w')) ends.push([0, w])
-    if (!has('e')) ends.push([S - w, S])
+    if (!has('w') || end === 'w') ends.push([0, w])
+    if (!has('e') || end === 'e') ends.push([S - w, S])
     if (post && has('w') && has('e')) ends.push([6, 26])
     for (const [x0, x1] of ends) dropShadow(img, x0, x1, fh)
     for (const [x0, x1] of ends) {
@@ -190,94 +192,111 @@ function writeWall({ name, set, terrain, cells }) {
 }
 
 // ---- stairs ----------------------------------------------------------------------------------------------------------
-// A flight `cells` columns wide drops `cells` rows: two 16 px steps a column, a floor two cells deep, a face under it.
-const DEPTH = 52, FRONT = 6
+// A flight `cells` columns wide drops `cells` rows: two 16 px steps a column, as thick as a floor two cells deep, with a
+// face under it. Steps have no upright borders. A landing column (the floor's last one, with its pillar) goes beside it.
+const TOP = 20, DEPTH = 38, FRONT = 6
 
 function flight(cells) {
   const width = cells * S, height = (cells + 2) * S, base = height
   const img = newImage(height, width)
   for (let i = 0; i < cells * 2; i++) {
-    const x0 = i * 16, top = 8 + 16 * i, foot = top + DEPTH + FRONT
+    const x0 = i * 16, top = TOP + 16 * i, foot = top + DEPTH + FRONT
     for (let x = x0; x < x0 + 16; x++) {
       for (let y = top; y < top + DEPTH; y++) {
         const t = y - top
         let c = t < 1 ? C.ink : t < 7 ? C.treadTop : t < 9 ? C.treadDk : C.tread
-        if (t === 28) c = C.treadDk
-        else if (t === 9 || t === 29) c = C.treadLt
+        if (t === 22) c = C.treadDk
+        else if (t === 9 || t === 23) c = C.treadLt
         else if (t > 9 && hash(x, y, 93) < 0.04) c = C.treadDk
-        if (x === x0 + 2 && t >= 9 && t !== 28) c = C.treadLt
-        if (x === x0) c = C.ink
-        if (x === x0 + 15 && t >= 7) c = C.treadDk
         put(img, x, y, c)
       }
-      for (let y = top + DEPTH; y < foot; y++) put(img, x, y, x === x0 ? C.ink : y < top + DEPTH + 4 ? C.brown : C.brownDk)
-      // the side of the flight, down to the ground
+      for (let y = top + DEPTH; y < foot; y++) put(img, x, y, y < top + DEPTH + 4 ? C.brown : C.brownDk)
+      // the side of the flight, down to the ground; the brick rows carry on from the wall beside it
       for (let y = foot; y < base; y++) {
-        // the brick rows carry on from the wall beside it
         const v = y - foot, left = base - y
         let c = brick(x & 31, y - 2 * S, cells * S, 0)
         if (v < 2 || left <= 6) c = C.ink
-        else if (v < 14) c = C.under
+        else if (v < 10) c = C.under
         else if (left <= 11) c = C.base
-        if (x === x0) c = C.ink
         if (left <= 4) put(img, x, y, C.ink, left > 2 ? 110 : 45)
         else put(img, x, y, c)
       }
     }
     // the stacked ends under each step
-    ;[[C.blue, 3], [C.rust, 6]].forEach(([c, v]) => {
+    ;[[C.blue, 2], [C.rust, 5]].forEach(([c, v]) => {
       if (foot + v + 3 < base - 6) rect(img, x0 + 3, foot + v, x0 + 13, foot + v + 2, hash(i, v, 95) < 0.8 ? c : C.stain)
     })
-    for (let y = top; y < base - 4; y++) put(img, x0 + 15, y, y < foot ? (y < top + DEPTH ? C.ink : C.brownDk) : C.ink)
   }
   return img
 }
 const mirror = (img) => img.map((line) => [...line].reverse())
 
+/** The floor's last column beside a flight: the back rail, then the front rail with a pillar on the stairs' side. */
+function landing(cells, side) {
+  const fh = cells * S
+  const top = draw(['e', 'w', 's', 'sw', 'se'], fh)
+  return [...top, ...draw(STRAIGHT, fh, { end: side })]
+}
+
 function writeStairs() {
   const name = 'ledgestairs'
   const dir = path.join(REPO, 'project/tilesets/Outside')
   if (fs.existsSync(path.join(dir, `${name}.png`)) && !process.argv.includes('--force')) throw new Error(`${name} exists: pass --force`)
-  // tall flights at columns 0 and 5, short ones at columns 10 and 13; each block is stamped whole, or picked in Patterns
-  const blocks = [
-    { id: 'tall-right', name: 'Stairs tall, down right', col: 0, img: flight(4), left: false },
-    { id: 'tall-left', name: 'Stairs tall, down left', col: 5, img: mirror(flight(4)), left: true },
-    { id: 'short-right', name: 'Stairs short, down right', col: 10, img: flight(2), left: false },
-    { id: 'short-left', name: 'Stairs short, down left', col: 13, img: mirror(flight(2)), left: true },
-  ]
-  const width = 15 * S, height = 6 * S
+  // atlas columns: the flights (tall at 0 and 5, short at 10 and 13), then the landing columns at 15 to 18
+  const width = 19 * S, height = 6 * S
   const rgba = new Uint8Array(width * height * 4)
   const tiles = {}
-  for (const { col, img, left } of blocks) {
-    const cells = img[0].length / S
+  const add = (col, img, solid) => {
     img.forEach((line, y) => line.forEach((p, x) => p && rgba.set(p, (y * width + col * S + x) * 4)))
-    for (let ty = 0; ty < img.length / S; ty++) for (let tx = 0; tx < cells; tx++) {
-      // below the treads is solid
-      const column = left ? cells - 1 - tx : tx
-      const polygons = []
-      for (const half of [0, 1]) {
-        const i = column * 2 + (left ? 1 - half : half)
-        const from = Math.max(0, 8 + 16 * i + DEPTH - ty * S)
-        if (from < S) polygons.push(box(half * 16, from, half * 16 + 16, S))
-      }
-      if (polygons.length) tiles[`${col + tx},${ty}`] = { collision: { polygons } }
+    for (let ty = 0; ty < img.length / S; ty++) for (let tx = 0; tx < img[0].length / S; tx++) {
+      const polygons = solid(tx, ty)
+      // z 1: above a wall face the flight stands in front of
+      tiles[`${col + tx},${ty}`] = { z: 1, ...(polygons.length ? { collision: { polygons } } : {}) }
+    }
+  }
+  const under = (cells, left) => (tx, ty) => {
+    // below the treads is solid
+    const column = left ? cells - 1 - tx : tx
+    const out = []
+    for (const half of [0, 1]) {
+      const i = column * 2 + (left ? 1 - half : half)
+      const from = Math.max(0, TOP + 16 * i + DEPTH - ty * S)
+      if (from < S) out.push(box(half * 16, from, half * 16 + 16, S))
+    }
+    return out
+  }
+  const floorEnd = (tx, ty) => (ty === 0 ? [box(0, 0, 32, 7)] : ty === 1 ? [box(0, 24, 32, 32)] : [box(0, 0, 32, 32)])
+
+  const stamps = []
+  let spare = 15
+  for (const [size, cells, cols] of [['tall', 4, [0, 5]], ['short', 2, [10, 13]]]) {
+    for (const [way, left] of [['right', false], ['left', true]]) {
+      const steps = left ? mirror(flight(cells)) : flight(cells)
+      const end = landing(cells, left ? 'w' : 'e')
+      const col = cols[left ? 1 : 0], endCol = spare++
+      add(col, steps, under(cells, left))
+      add(endCol, end, floorEnd)
+      const parts = [{ dx: left ? cells : 0, col: endCol, img: end }, { dx: left ? 0 : 1, col, img: steps }]
+      stamps.push({ id: `${size}-${way}`, name: `Stairs ${size}, down ${way}`, w: cells + 1, h: cells + 2, parts })
     }
   }
   writePng(path.join(dir, `${name}.png`), width, height, rgba)
   fs.writeFileSync(path.join(dir, `${name}.json`), JSON.stringify({ name, ...cleanTilesetMeta({ tiles }) }, null, 2) + '\n')
   console.log(`${name}: ${width} x ${height}`)
-  writePatterns(name, blocks)
+  writePatterns(name, stamps)
 }
 
-/** Each flight as a saved pattern (the Patterns tab), replacing the ones this script made before. */
-function writePatterns(name, blocks) {
+/** Each flight with its landing column as a saved pattern (the Patterns tab), replacing the ones this script made before. */
+function writePatterns(name, stamps) {
   const file = path.join(REPO, 'project/tileset-settings.json')
   const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : { customData: [], patterns: [] }
-  const made = blocks.map(({ id, name: label, col, img }) => {
-    const w = img[0].length / S, h = img.length / S
+  const made = stamps.map(({ id, name: label, w, h, parts }) => {
     const cells = {}
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (img.slice(y * S, (y + 1) * S).some((line) => line.slice(x * S, (x + 1) * S).some(Boolean))) cells[`${x},${y}`] = { tilesetId: `${name}.png`, x: col + x, y }
+    for (const { dx, col, img } of parts) {
+      for (let y = 0; y < img.length / S; y++) for (let x = 0; x < img[0].length / S; x++) {
+        const drawn = img.slice(y * S, (y + 1) * S).some((line) => line.slice(x * S, (x + 1) * S).some(Boolean))
+        if (drawn) cells[`${dx + x},${y}`] = { tilesetId: `${name}.png`, x: col + x, y }
+      }
     }
     return { id: `ledge-stairs-${id}`, name: label, size: { w, h }, cells }
   })

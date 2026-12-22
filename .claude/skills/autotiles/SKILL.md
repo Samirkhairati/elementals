@@ -21,7 +21,7 @@ redraws the picture. If the user gives a different template image, read its bits
 | Kind | Example script | Layout | Notes |
 |---|---|---|---|
 | Cliff (tall, opaque) | `tilesets/rockcliff.mjs` | slots 32 x 64 | face hangs into the lower cell; `size {w:1,h:2}`, `origin {y:32}`, `z:1`, collision on rim and face |
-| Wall / raised floor | `tilesets/ledgewall.mjs` | slots 32 x 64 or 32 x 160 | painted cells are the floor, no side margin, face of 2 or 4 cells below; also writes the side stairs as stamp blocks and saved Patterns (diagonals cannot be a terrain) |
+| Wall / raised floor | `tilesets/ledgewall.mjs`, `tilesets/pipewall.mjs` (pipe railing, lamp posts) | slots 32 x 64 to 32 x 192 | painted cells are the floor, no side margin, face of 2 or 4 cells below; also writes the side stairs as stamp blocks and saved Patterns (diagonals cannot be a terrain) |
 | Surface overlay (grass) | `tilesets/sagegrass.mjs` | 32 x 32, variants in row 4 | transparent outside; its full tile is also the ground fill |
 | Soft overlay (mud) | `tilesets/mud.mjs` | same | see-through fringe (alpha) so it blends into anything below |
 | Half-grid overlay (path) | `tilesets/dirtpath16.mjs` | 16 x 16, variants in row 4 | painted on a TileMap of 16 px cells |

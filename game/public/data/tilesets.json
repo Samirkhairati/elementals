@@ -78,6 +78,10 @@
       "file": "graphics/tilesets/outside.png"
     },
     {
+      "name": "pipewall",
+      "file": "graphics/tilesets/pipewall.png"
+    },
+    {
       "name": "rockcliff",
       "file": "graphics/tilesets/rockcliff.png"
     },
