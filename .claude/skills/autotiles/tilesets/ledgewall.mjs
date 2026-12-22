@@ -1,4 +1,4 @@
-// Concrete walls with post caps, short (face 1 cell) and tall (face 4 cells), and their side stairs.
+// Concrete walls with post caps, short (face 2 cells) and tall (face 4 cells), and their side stairs.
 // The painted cells are the raised floor; the face hangs below its south edges.   node <this file> [--force]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -23,7 +23,7 @@ function floorAt(x, y) {
 
 /** How strongly the brickwork shows at depth v of a face fh tall: clear under the coping and at the foot, plaster between. */
 function courses(v, fh) {
-  if (fh <= S) return v < 11 ? 0.95 : v > 17 ? 0.85 : 0.2
+  if (fh <= 2 * S) return v < 14 || v > fh - 22 ? 0.95 : v < 22 || v > fh - 30 ? 0.45 : 0.08
   if (v < 13 || v > fh - 26) return 0.95
   return v < 24 || v > fh - 42 ? 0.45 : 0
 }
@@ -40,61 +40,86 @@ function brick(x, v, fh, salt) {
   return h < 0.02 ? C.faceDk : h > 0.985 ? C.faceLt : C.face
 }
 
-/** The face below the coping, image rows `S` to the bottom. */
+/** The face below the coping, image rows `S` to the bottom. It stops 4 px short, where its shadow lies on the ground. */
 function drawFace(img, x0, x1, fh, salt) {
   for (let v = 0; v < fh; v++) for (let x = x0; x < x1; x++) {
+    if (v >= fh - 4) { put(img, x, S + v, C.ink, v < fh - 2 ? 110 : 45); continue }
     let c = brick(x, v, fh, salt)
     if (v < 2) c = C.ink
     else if (v < 4) c = C.mortar
-    else if (v >= fh - 3) c = C.ink
-    else if (v >= fh - 8) c = hash(x >> 2, v >> 2, 71) < 0.3 ? C.mortar : C.base
-    put(img, x, S + v, c, v === fh - 1 ? 150 : 255)
+    else if (v >= fh - 6) c = C.ink
+    else if (v >= fh - 11) c = hash(x >> 2, v >> 2, 71) < 0.3 ? C.mortar : C.base
+    put(img, x, S + v, c)
   }
 }
 
-/** The pillar under a post cap, `x0` to `x1` across. */
+/** Darkens a pixel of the wall beside a pillar. */
+function darken(img, x, y, k) {
+  const p = img[y]?.[x]
+  if (!p) return
+  const to = hex('#1d1a22')
+  img[y][x] = p[3] < 255 ? [to[0], to[1], to[2], 130] : [0, 1, 2].map((i) => Math.round(p[i] + (to[i] - p[i]) * k)).concat(255)
+}
+/** The shadow a pillar (`x0` to `x1`) drops on the wall at each side of it: two hard steps. */
+function dropShadow(img, x0, x1, fh) {
+  for (let v = 6; v < fh; v++) [0.5, 0.5, 0.26, 0.26].forEach((k, i) => {
+    if (x0 - 1 - i >= 0) darken(img, x0 - 1 - i, S + v, k)
+    if (x1 + i < S) darken(img, x1 + i, S + v, k)
+  })
+}
+
+/** The pillar under a newel, `x0` to `x1` across. It stands forward: its bricks sit 3 px lower and its foot 4 px further down. */
 function pilaster(img, x0, x1, fh) {
   for (let v = 0; v < fh; v++) for (let x = x0; x < x1; x++) {
-    const course = v >> 2, shown = courses(v, fh) > 0.3
-    let c = x === x0 + 1 ? C.faceLt : C.face
-    if (shown && ((v & 3) === 3 || ((v & 3) < 3 && x === x0 + 4 + ((course & 1) * 8)))) c = C.mortar
-    if (v < 4) c = x < x0 + 2 || x >= x1 - 2 ? C.brownDk : C.brown
-    else if (v < 6) c = C.ink
-    else if (v >= fh - 8) c = C.base
+    const p = v - 3, course = p >> 2, shown = courses(Math.max(p, 0), fh) > 0.3
+    let c = x < x0 + 3 ? C.faceLt : C.face
+    if (shown && ((p & 3) === 3 || x === x0 + 5 + (course & 1) * 8)) c = C.mortar
+    if (v < 5) c = x < x0 + 2 || x >= x1 - 2 ? C.brownDk : C.brown
+    else if (v < 7) c = C.ink
+    else if (v >= fh - 7) c = C.base
     if (x === x0 || x === x1 - 1 || v >= fh - 2) c = C.ink
-    put(img, x, S + v, c, v === fh - 1 ? 150 : 255)
+    put(img, x, S + v, c)
   }
 }
 
-/** A square post cap with its top at (x, y). */
-function cap(img, x, y, w, h) {
-  rect(img, x, y, x + w, y + h, C.rim)
-  rect(img, x + 1, y + 1, x + w - 1, y + h - 1, C.ink)
-  rect(img, x + 3, y + 3, x + w - 3, y + h - 3, C.lip)
-  rect(img, x + 3, y + 3, x + w - 3, y + 4, C.lipHi)
-  if (h > 10) rect(img, x + 3, y + h - 5, x + w - 3, y + h - 3, C.rimDk)
+/** A newel: a raised square post (light top, short dark front) on a pale collar. 20 px tall, its top at (x, y). */
+function newel(img, x, y, w) {
+  rect(img, x, y + 4, x + w, y + 20, C.rim)
+  rect(img, x, y + 19, x + w, y + 20, C.seam)
+  for (let j = 0; j < 17; j++) for (let i = 2; i < w - 2; i++) {
+    if ((i === 2 || i === w - 3) && (j === 0 || j === 16)) continue
+    put(img, x + i, y + j, C.ink)
+  }
+  rect(img, x + 4, y + 2, x + w - 4, y + 11, C.lip)
+  rect(img, x + 4, y + 2, x + w - 4, y + 3, C.lipHi)
+  rect(img, x + 4, y + 11, x + w - 4, y + 13, C.lipDk)
+  rect(img, x + 4, y + 13, x + w - 4, y + 15, C.rimDk)
 }
 
-function draw(bits, fh, { seam = false, post = false, salt = 0, stain = false } = {}) {
+/** The rail along an edge, across from the outside: ink, the light band (as wide as the front one), the floor's seam. */
+const RAIL = () => [C.ink, C.lipHi, ...Array(8).fill(C.lip), C.lipDk, C.seam]
+
+function draw(bits, fh, { post = false, salt = 0, stain = false } = {}) {
   const has = (b) => bits.includes(b)
   const img = newImage(has('s') ? S : S + fh)
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) put(img, x, y, floorAt(x, y))
-  if (seam) {
-    rect(img, 0, 0, 1, S, C.seam); rect(img, 1, 0, 2, S, C.floorLt)
-    for (const y of [3, 27]) { rect(img, 3, y, 7, y + 1, C.seam); rect(img, 3, y === 3 ? 3 : 24, 4, y === 3 ? 7 : 28, C.seam) }
-  }
 
-  // side and north coping
-  if (!has('n')) {
-    rect(img, 0, 0, S, 1, C.ink); rect(img, 0, 1, S, 2, C.lipHi); rect(img, 0, 2, S, 5, C.lip)
-    rect(img, 0, 5, S, 6, C.lipDk); rect(img, 0, 6, S, 7, C.seam)
-  }
+  // side and north rails
+  const rail = (x, y, c, a, b) => put(img, x, y, c === C.lip && hash(a, b, 81) < 0.05 ? C.lipDk : c)
+  if (!has('n')) RAIL().forEach((c, i) => { for (let x = 0; x < S; x++) rail(x, i, c, x, i) })
   for (const [open, at] of [[!has('w'), (i) => i], [!has('e'), (i) => S - 1 - i]]) {
-    if (!open) continue
-    ;[C.ink, C.lip, C.lipHi, C.lip, C.lip, C.lip, C.lipDk, C.seam].forEach((c, i) => { for (let y = 0; y < S; y++) put(img, at(i), y, c) })
+    if (open) RAIL().forEach((c, i) => { for (let y = 0; y < S; y++) rail(at(i), y, c, i, y) })
   }
 
-  // the south coping and the face under it
+  // newels at the outer north corners and where the rails turn inwards at the top
+  const solo = !has('w') && !has('e')
+  const w = solo ? 16 : 20
+  if (!has('n') && !has('w')) newel(img, 0, 0, w)
+  if (!has('n') && !has('e')) newel(img, S - w, 0, w)
+  if (has('n') && has('w') && !has('nw')) newel(img, 0, 0, w)
+  if (has('n') && has('e') && !has('ne')) newel(img, S - w, 0, w)
+
+  // the front rail and the face under it
   if (!has('s')) {
     rect(img, 0, 15, S, 16, C.seam); rect(img, 0, 16, S, 17, C.lipHi); rect(img, 0, 17, S, 25, C.lip); rect(img, 0, 25, S, 26, C.lipDk)
     rect(img, 0, 26, S, 30, C.brown); rect(img, 0, 30, S, 32, C.brownDk)
@@ -105,29 +130,23 @@ function draw(bits, fh, { seam = false, post = false, salt = 0, stain = false } 
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y * 2 <= r * r && hash(cx + x, y, 91) < 0.6) put(img, cx + x, mid + y, C.stain)
     }
     const ends = []
-    if (!has('w')) ends.push([0, has('e') ? 18 : 13])
-    if (!has('e')) ends.push([has('w') ? 14 : 19, S])
-    if (post && has('w') && has('e')) ends.push([7, 25])
+    if (!has('w')) ends.push([0, w])
+    if (!has('e')) ends.push([S - w, S])
+    if (post && has('w') && has('e')) ends.push([6, 26])
+    for (const [x0, x1] of ends) dropShadow(img, x0, x1, fh)
     for (const [x0, x1] of ends) {
       pilaster(img, x0, x1, fh)
-      cap(img, x0, 13, x1 - x0, 18)
-      rect(img, x0, 31, x1, 32, C.brownDk)
+      newel(img, x0, 12, x1 - x0)
     }
   }
-
-  // small caps at the outer north corners and where the coping turns inwards
-  if (!has('n') && !has('w')) cap(img, 0, 0, 12, 11)
-  if (!has('n') && !has('e')) cap(img, 20, 0, 12, 11)
-  if (has('n') && has('w') && !has('nw')) cap(img, 0, 0, 10, 9)
-  if (has('n') && has('e') && !has('ne')) cap(img, 22, 0, 10, 9)
-  if (has('s') && has('w') && !has('sw')) cap(img, 0, 14, 14, 18)
-  if (has('s') && has('e') && !has('se')) cap(img, 18, 14, 14, 18)
+  if (has('s') && has('w') && !has('sw')) newel(img, 0, 12, w)
+  if (has('s') && has('e') && !has('se')) newel(img, S - w, 12, w)
   return img
 }
 
 const box = (x0, y0, x1, y1) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]
 
-/** The coping and the face block; the floor is walkable. */
+/** The rails and the face block; the floor is walkable. */
 function collision(bits, fh) {
   const has = (b) => bits.includes(b)
   const out = []
@@ -164,8 +183,8 @@ function writeWall({ name, set, terrain, cells }) {
     tile(0, row, STRAIGHT, { post: true }, 1.5),
     tile(1, row, STRAIGHT, { salt: 3 }, 2),
     tile(2, row, STRAIGHT, { salt: 5, stain: true }, 0.6),
-    tile(3, row, STRAIGHT, { seam: true, salt: 9 }, 1),
-    tile(4, row, FULL, { seam: true }, 0.8),
+    tile(3, row, STRAIGHT, { salt: 9 }, 1),
+    tile(4, row, FULL, {}, 0.8),
   )
   writeTileset({ name, terrain: { set, id: 'floor', name: terrain, color: '#989d6f' }, tiles })
 }
@@ -197,18 +216,19 @@ function flight(cells) {
         // the brick rows carry on from the wall beside it
         const v = y - foot, left = base - y
         let c = brick(x & 31, y - 2 * S, cells * S, 0)
-        if (v < 2 || left <= 3) c = C.ink
+        if (v < 2 || left <= 6) c = C.ink
         else if (v < 14) c = C.under
-        else if (left <= 8) c = C.base
+        else if (left <= 11) c = C.base
         if (x === x0) c = C.ink
-        put(img, x, y, c, left === 1 ? 150 : 255)
+        if (left <= 4) put(img, x, y, C.ink, left > 2 ? 110 : 45)
+        else put(img, x, y, c)
       }
     }
     // the stacked ends under each step
     ;[[C.blue, 3], [C.rust, 6]].forEach(([c, v]) => {
-      if (foot + v + 3 < base - 3) rect(img, x0 + 3, foot + v, x0 + 13, foot + v + 2, hash(i, v, 95) < 0.8 ? c : C.stain)
+      if (foot + v + 3 < base - 6) rect(img, x0 + 3, foot + v, x0 + 13, foot + v + 2, hash(i, v, 95) < 0.8 ? c : C.stain)
     })
-    for (let y = top; y < base - 1; y++) put(img, x0 + 15, y, y < foot ? (y < top + DEPTH ? C.ink : C.brownDk) : C.ink)
+    for (let y = top; y < base - 4; y++) put(img, x0 + 15, y, y < foot ? (y < top + DEPTH ? C.ink : C.brownDk) : C.ink)
   }
   return img
 }
@@ -218,12 +238,14 @@ function writeStairs() {
   const name = 'ledgestairs'
   const dir = path.join(REPO, 'project/tilesets/Outside')
   if (fs.existsSync(path.join(dir, `${name}.png`)) && !process.argv.includes('--force')) throw new Error(`${name} exists: pass --force`)
-  // tall flights at columns 0 and 5, short ones at columns 10 and 11; each block is stamped whole
+  // tall flights at columns 0 and 5, short ones at columns 10 and 13; each block is stamped whole, or picked in Patterns
   const blocks = [
-    { col: 0, img: flight(4), left: false }, { col: 5, img: mirror(flight(4)), left: true },
-    { col: 10, img: flight(1), left: false }, { col: 11, img: mirror(flight(1)), left: true },
+    { id: 'tall-right', name: 'Stairs tall, down right', col: 0, img: flight(4), left: false },
+    { id: 'tall-left', name: 'Stairs tall, down left', col: 5, img: mirror(flight(4)), left: true },
+    { id: 'short-right', name: 'Stairs short, down right', col: 10, img: flight(2), left: false },
+    { id: 'short-left', name: 'Stairs short, down left', col: 13, img: mirror(flight(2)), left: true },
   ]
-  const width = 12 * S, height = 6 * S
+  const width = 15 * S, height = 6 * S
   const rgba = new Uint8Array(width * height * 4)
   const tiles = {}
   for (const { col, img, left } of blocks) {
@@ -244,8 +266,25 @@ function writeStairs() {
   writePng(path.join(dir, `${name}.png`), width, height, rgba)
   fs.writeFileSync(path.join(dir, `${name}.json`), JSON.stringify({ name, ...cleanTilesetMeta({ tiles }) }, null, 2) + '\n')
   console.log(`${name}: ${width} x ${height}`)
+  writePatterns(name, blocks)
 }
 
-writeWall({ name: 'ledgewall-short', set: 'Ledge Walls (short)', terrain: 'Short Wall', cells: 1 })
+/** Each flight as a saved pattern (the Patterns tab), replacing the ones this script made before. */
+function writePatterns(name, blocks) {
+  const file = path.join(REPO, 'project/tileset-settings.json')
+  const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : { customData: [], patterns: [] }
+  const made = blocks.map(({ id, name: label, col, img }) => {
+    const w = img[0].length / S, h = img.length / S
+    const cells = {}
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (img.slice(y * S, (y + 1) * S).some((line) => line.slice(x * S, (x + 1) * S).some(Boolean))) cells[`${x},${y}`] = { tilesetId: `${name}.png`, x: col + x, y }
+    }
+    return { id: `ledge-stairs-${id}`, name: label, size: { w, h }, cells }
+  })
+  settings.patterns = [...(settings.patterns ?? []).filter((p) => !p.id.startsWith('ledge-stairs-')), ...made]
+  fs.writeFileSync(file, JSON.stringify(settings, null, 2) + '\n')
+}
+
+writeWall({ name: 'ledgewall-short', set: 'Ledge Walls (short)', terrain: 'Short Wall', cells: 2 })
 writeWall({ name: 'ledgewall-tall', set: 'Ledge Walls (tall)', terrain: 'Tall Wall', cells: 4 })
 writeStairs()
