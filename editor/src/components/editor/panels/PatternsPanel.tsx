@@ -78,7 +78,7 @@ export function PatternsPanel({ tilesets, brush, picked, onPick, scenes = [], pl
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-1 p-1 text-xs" data-testid="patterns-panel">
+    <div className="flex h-full min-h-0 flex-col gap-1 px-[var(--side-panel-pad)] py-3 text-xs" data-testid="patterns-panel">
       <EdButton size="sm" disabled={!canSave} onClick={save} title={canSave ? 'Save the tiles in the brush as a pattern' : 'Pick tiles in the Tiles tab, or right-drag over the map, then save them here'}>
         <Save /> Save brush as pattern
       </EdButton>

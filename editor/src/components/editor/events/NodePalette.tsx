@@ -177,7 +177,7 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
                 title={group}
                 aria-current={group === inView ? 'true' : undefined}
                 onClick={() => jumpTo(group)}
-                className={cn('shrink-0 truncate rounded px-2 py-1 text-left text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground', group === inView && 'bg-accent font-medium text-foreground')}
+                className={cn('shrink-0 truncate rounded px-2 py-1 text-left text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground', group === inView && 'bg-primary/15 text-foreground')}
               >
                 {group}
               </button>

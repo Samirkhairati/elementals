@@ -1,5 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router"
-import { Database, Gamepad2, Grid2x2, Home, Map, Puzzle, Settings, FileCode2 } from "lucide-react"
+import { Database, Gamepad2, Grid2x2, Home, Map, Puzzle, Settings, FileCode2, type LucideIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { viewSearch } from "@/lib/viewMemory"
 import {
   Sidebar,
@@ -24,8 +25,34 @@ const mainItems = [
   { title: "Scripts", url: "/scripts", icon: FileCode2 },
 ]
 
+/**
+ * One view of the bar. Its border is always there (transparent while it is not the shown view), so the icon keeps its place
+ * when the view is picked. The highlight follows the address, which changes on the click; the view itself is drawn after it
+ * (KeptViews in routes/__root.tsx).
+ */
+function ViewItem({ title, url, icon: Icon, active }: { title: string; url: string; icon: LucideIcon; active: boolean }) {
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        asChild
+        isActive={active}
+        tooltip={title}
+        className={cn(
+          'border px-3 py-4 font-medium',
+          active ? 'border-primary/50 !bg-primary/30 !text-foreground' : 'border-transparent text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
+        )}
+      >
+        <Link to={url} search={viewSearch(url) as never}>
+          <Icon className="h-4 w-4 opacity-80" />
+          <span className="text-xs">{title}</span>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  )
+}
+
 export function AppSidebar() {
-  const location = useLocation()
+  const pathname = useLocation({ select: (l) => l.pathname })
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar-background">
@@ -40,41 +67,19 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainItems.map((item) => {
-                const isActive = location.pathname === item.url
-                return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton 
-                      asChild 
-                      isActive={isActive}
-                      tooltip={item.title}
-                      className={`rounded-lg px-3 py-4 transition-colors ${isActive ? 'bg-primary/30 text-primary-foreground font-medium border border-primary/30' : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'}`}
-                    >
-                      <Link to={item.url} search={viewSearch(item.url) as never}>
-                        <item.icon className="h-4 w-4 opacity-80" />
-                        <span className="text-xs font-medium">{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
+              {mainItems.map((item) => (
+                <ViewItem key={item.url} {...item} active={pathname === item.url} />
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        
+
         {/* SETTINGS (Bottom) */}
         <SidebarGroup className="mt-auto pt-4 pb-2">
           <SidebarGroupContent>
-             <SidebarMenu>
-               <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip="Settings" className="rounded-lg px-3 py-4 text-sidebar-foreground hover:bg-sidebar-accent/50">
-                    <Link to="/settings" search={viewSearch("/settings") as never}>
-                      <Settings className="h-4 w-4 opacity-70" />
-                      <span className="text-xs font-medium">Settings</span>
-                    </Link>
-                  </SidebarMenuButton>
-               </SidebarMenuItem>
-             </SidebarMenu>
+            <SidebarMenu>
+              <ViewItem title="Settings" url="/settings" icon={Settings} active={pathname === '/settings'} />
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

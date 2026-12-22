@@ -38,7 +38,7 @@ export function TerrainsPanel({ tilesets, activeTileset, picked, onPick }: Terra
   const ordered = activeTileset && withSets.includes(activeTileset) ? [activeTileset, ...withSets.filter((t) => t !== activeTileset)] : withSets
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-1 p-1 text-xs" data-testid="terrains-panel">
+    <div className="flex h-full min-h-0 flex-col gap-1 px-[var(--side-panel-pad)] py-3 text-xs" data-testid="terrains-panel">
       {ordered.length === 0 ? (
         <div className="ed-empty gap-2">
           <p>No terrains yet.</p>

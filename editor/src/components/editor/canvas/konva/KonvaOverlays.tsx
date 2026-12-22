@@ -8,6 +8,11 @@ import { stageViewRect } from './KonvaTilemapLayer'
 import { useGridStore } from '@/store/gridStore'
 import { useValueStore, type ValueStore } from '@/lib/valueStore'
 
+/** The tile grid's lines: faint around the map, a dark and a light one side by side over it. */
+const GRID_OUTSIDE = 'rgba(255, 255, 255, 0.07)'
+const GRID_DARK = 'rgba(0, 0, 0, 0.32)'
+const GRID_LIGHT = 'rgba(255, 255, 255, 0.17)'
+
 interface KonvaOverlaysProps {
   activeMap: MapData
   activeTool: ActiveTool
@@ -59,28 +64,33 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
           if (!view) return
           const scale = view.w > 0 ? (shape.getStage()?.width() ?? 0) / view.w : 1
           if (scale * 32 < 4) return
-          const lines = (x0: number, y0: number, x1: number, y1: number) => {
+          // One screen pixel wide at every zoom: a line of one map pixel fades away when zoomed out.
+          const px = 1 / scale
+          const lines = (x0: number, y0: number, x1: number, y1: number, shift: number) => {
             ctx.beginPath()
             for (let x = Math.ceil(x0 / 32) * 32; x <= x1; x += 32) {
-              ctx.moveTo(x + 0.5, y0)
-              ctx.lineTo(x + 0.5, y1)
+              ctx.moveTo(x + shift, y0)
+              ctx.lineTo(x + shift, y1)
             }
             for (let y = Math.ceil(y0 / 32) * 32; y <= y1; y += 32) {
-              ctx.moveTo(x0, y + 0.5)
-              ctx.lineTo(x1, y + 0.5)
+              ctx.moveTo(x0, y + shift)
+              ctx.lineTo(x1, y + shift)
             }
             ctx.stroke()
           }
-          ctx.lineWidth = 1
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)'
-          lines(Math.floor(view.x / 32) * 32, Math.floor(view.y / 32) * 32, view.x + view.w, view.y + view.h)
+          ctx.lineWidth = px
+          ctx.strokeStyle = GRID_OUTSIDE
+          lines(Math.floor(view.x / 32) * 32, Math.floor(view.y / 32) * 32, view.x + view.w, view.y + view.h, px / 2)
           const x0 = Math.max(0, view.x)
           const y0 = Math.max(0, view.y)
           const x1 = Math.min(mapWidthPx, view.x + view.w)
           const y1 = Math.min(mapHeightPx, view.y + view.h)
           if (x1 <= x0 || y1 <= y0) return
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)'
-          lines(x0, y0, x1, y1)
+          // Over the map a dark line with a light one beside it: the light one shows on the empty dark map, the dark one on art.
+          ctx.strokeStyle = GRID_DARK
+          lines(x0, y0, x1, y1, -px / 2)
+          ctx.strokeStyle = GRID_LIGHT
+          lines(x0, y0, x1, y1, px / 2)
         }}
       />
       )}

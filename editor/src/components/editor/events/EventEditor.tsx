@@ -380,13 +380,13 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
 
       {/* inspector / problems */}
       <aside className="flex w-[340px] shrink-0 flex-col border-l border-border bg-muted/10">
-        <div role="tablist" aria-label="Inspector" className="flex shrink-0 items-center border-b border-border">
+        <div role="tablist" aria-label="Inspector" className="ed-tabs">
           <button
             type="button"
             role="tab"
             aria-selected={rightTab === 'node'}
             onClick={() => setRightTab('node')}
-            className={cn('-mb-px px-3.5 py-2 text-xs font-medium', rightTab === 'node' ? 'border-b-2 border-primary text-foreground' : 'border-b-2 border-transparent text-muted-foreground hover:text-foreground')}
+            className="ed-tab"
           >
             Node
           </button>
@@ -395,7 +395,7 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
             role="tab"
             aria-selected={rightTab === 'problems'}
             onClick={() => setRightTab('problems')}
-            className={cn('-mb-px flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium', rightTab === 'problems' ? 'border-b-2 border-primary text-foreground' : 'border-b-2 border-transparent text-muted-foreground hover:text-foreground')}
+            className="ed-tab"
           >
             Problems
             {counts.errors > 0 && (

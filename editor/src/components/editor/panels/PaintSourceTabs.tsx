@@ -7,7 +7,7 @@ import { Segmented } from '../ui/controls'
 
 export function PaintSourceTabs({ value, onChange }: { value: PaintSource; onChange: (source: PaintSource) => void }) {
   return (
-    <div className="shrink-0 px-1 pt-1" data-testid="paint-source-tabs">
+    <div className="shrink-0 px-[var(--side-panel-pad)] pt-3" data-testid="paint-source-tabs">
       <Segmented<PaintSource>
         aria-label="Paint with"
         className="w-full min-w-0 [&>button]:min-w-0 [&>button]:flex-1 [&>button]:justify-center"

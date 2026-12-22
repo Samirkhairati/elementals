@@ -420,7 +420,7 @@ export function GradingEditor({ grading, onChange }: GradingEditorProps) {
             aria-selected={tab === t.id}
             aria-label={t.label}
             title={t.label}
-            className={cn('flex flex-1 items-center justify-center rounded px-1 py-1 text-[11px]', tab === t.id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}
+            className={cn('flex flex-1 items-center justify-center rounded px-1 py-1 text-[11px]', tab === t.id ? 'bg-primary/25 text-foreground ring-1 ring-inset ring-primary/70' : 'text-muted-foreground hover:text-foreground')}
             onClick={() => setTab(t.id)}
           >
             <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-black/40" style={{ background: t.dot }} />

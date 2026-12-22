@@ -381,7 +381,8 @@ export function FieldRow({ label, help, required, unit, children, inline, classN
           {help && <InfoTip label={`About ${label}`}>{help}</InfoTip>}
           {extra}
         </div>
-        <div className={cn(inline && 'min-w-0 flex-1 flex justify-end')}>{children(id)}</div>
+        {/* A single-line input beside its label is as wide as a number needs, so the inputs line up and the labels keep the room. */}
+        <div className={cn(inline && 'min-w-0 flex-1 flex justify-end [&>input]:max-w-36')}>{children(id)}</div>
       </div>
     </div>
   )

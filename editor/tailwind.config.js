@@ -88,9 +88,12 @@ export default {
   			'ed-title': ['13px', '20px']
   		},
   		borderRadius: {
+  			// a little rounded, everywhere: 5 / 4 / 3 px (plain `rounded` = 3, `rounded-xl` = 7)
+  			DEFAULT: 'calc(var(--radius) - 2px)',
+  			xl: 'calc(var(--radius) + 2px)',
   			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
+  			md: 'calc(var(--radius) - 1px)',
+  			sm: 'calc(var(--radius) - 2px)'
   		},
   		keyframes: {
   			'accordion-down': {

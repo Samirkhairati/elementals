@@ -70,7 +70,7 @@ export function MapsWrapper(_props: IDockviewPanelProps) {
   return (
     <div
       onClick={() => ctx.setFocusedDomain('maps')}
-      className="flex-1 overflow-y-auto p-2 text-xs min-h-0 bg-sidebar-background h-full"
+      className="ed-panel-body h-full"
     >
       <MapsPanel
         maps={ctx.maps}
@@ -119,7 +119,7 @@ export function MapsWrapper(_props: IDockviewPanelProps) {
 export function LayersWrapper(_props: IDockviewPanelProps) {
   return (
     <div
-      className="flex-1 overflow-y-auto p-2 text-xs min-h-0 bg-sidebar-background h-full"
+      className="ed-panel-body h-full"
       data-testid="scene-panel"
     >
       <SceneTree />
@@ -135,8 +135,7 @@ function RetiredPanel(_props: IDockviewPanelProps) {
 /** The Properties panel: the top of the right sidebar, always shown (see useDockviewLayout). */
 export function InspectorWrapper(_props: IDockviewPanelProps) {
   return (
-    // A plain block that scrolls vertically: a flex column here let the inspector shrink instead of scroll.
-    <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-2 text-xs text-muted-foreground bg-card/40" data-testid="properties-scroll">
+    <div className="ed-side-body" data-testid="properties-scroll">
       <KeepScroll />
       <PropertiesPanel />
     </div>
@@ -152,7 +151,7 @@ export function EventsWrapper(_props: IDockviewPanelProps) {
 /** The right sidebar while a collision layer is active (see useDockviewLayout). */
 export function CollisionWrapper(_props: IDockviewPanelProps) {
   return (
-    <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-card/40 p-2 text-xs text-muted-foreground" data-testid="collision-scroll">
+    <div className="ed-side-body" data-testid="collision-scroll">
       <KeepScroll />
       <CollisionPanel />
     </div>
@@ -162,7 +161,7 @@ export function CollisionWrapper(_props: IDockviewPanelProps) {
 /** The right sidebar while an image layer is active (see useDockviewLayout). */
 export function ImagesWrapper(_props: IDockviewPanelProps) {
   return (
-    <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-card/40 p-2 text-xs text-muted-foreground" data-testid="images-scroll">
+    <div className="ed-side-body" data-testid="images-scroll">
       <KeepScroll />
       <ImagesPanel />
     </div>
@@ -377,7 +376,7 @@ export function TilesetsWrapper(_props: IDockviewPanelProps) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar-background">
       <PaintTabs />
-      <div className="min-h-0 flex-1 overflow-y-auto p-2 text-xs">
+      <div className="ed-side-body flex-1">
         <TilesetsPanel
           tilesets={ctx.tilesets}
           folders={ctx.folders}
@@ -535,7 +534,7 @@ export function DatabaseWrapper(_props: IDockviewPanelProps) {
   const scenes = useSceneDocuments();
   const documents = useMemo(() => [...scenes, ...ctx.maps], [scenes, ctx.maps]);
   return (
-    <div className="flex-1 overflow-y-auto p-2 text-xs min-h-0 bg-sidebar-background h-full">
+    <div className="ed-panel-body h-full">
       <KeepScroll />
       <DatabasePanel
         switches={ctx.switches}

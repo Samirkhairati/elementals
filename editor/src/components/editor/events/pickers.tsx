@@ -163,7 +163,7 @@ export function ListPicker({ items, value, onSelect, placeholder = 'Search…', 
               data-active={isActive}
               onMouseEnter={() => setActive(selectable.indexOf(row))}
               onClick={() => choose(row)}
-              className={cn('flex w-full items-start gap-2 px-3 py-1 text-left', isActive && 'bg-accent', item.id === value && 'font-semibold')}
+              className={cn('flex w-full items-start gap-2 px-3 py-1 text-left', isActive && 'bg-accent', item.id === value && 'text-primary')}
             >
               {item.leading}
               <span className="min-w-0 flex-1">

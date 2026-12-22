@@ -29,7 +29,7 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
+    --radius: 5px;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -94,10 +94,14 @@
     --panel-header-h: 32px;
     --toolbar-h: 40px;
 
-    /* radii (match Tailwind rounded-sm/md/lg) */
-    --radius-sm: 4px;
-    --radius-md: 6px;
-    --radius-lg: 8px;
+    /* radii (match Tailwind rounded-sm/md/lg, see tailwind.config.js); --radius above is the one to change */
+    --radius-sm: 3px;
+    --radius-md: 4px;
+    --radius-lg: 5px;
+
+    /* inset of the right sidebar's panels, and the tree's indent guide lines */
+    --side-panel-pad: 14px;
+    --tree-guide: hsl(var(--foreground) / 0.2);
 
     /* type scale */
     --text-label: 11px;
@@ -209,9 +213,15 @@
     color: hsl(var(--sidebar-foreground) / 0.75);
   }
 
-  /* Panel body padding: every panel content area uses the same inset */
+  /* The scrolling body of a dock panel. A plain block, not a flex column: that let its contents shrink instead of scroll.
+     `ed-side-body` = the panels of the right sidebar, with a wider inset. */
   .ed-panel-body {
-    @apply flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto bg-sidebar p-2;
+    @apply min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain bg-sidebar p-2;
+    font-size: var(--text-body);
+  }
+  .ed-side-body {
+    @apply h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-card/40 text-muted-foreground;
+    padding: var(--side-panel-pad);
     font-size: var(--text-body);
   }
 
@@ -220,6 +230,21 @@
     @apply relative flex w-full min-w-0 items-center gap-2 rounded-md border border-transparent px-2 text-sidebar-foreground select-none;
     height: var(--row-h);
     font-size: var(--text-body);
+  }
+  /* Indent guides of a tree row (ui/tree.tsx `treeIndent` sets --tree-depth): one line per level, under the chevrons of the
+     folders the row is in. It reaches over the 2px gap to the row above, so the lines of neighbouring rows join up. */
+  .ed-row::before,
+  .ed-tree-guides::before {
+    content: '';
+    @apply pointer-events-none absolute;
+    top: -3px;
+    bottom: -1px;
+    left: 15px;
+    width: calc(var(--tree-depth, 0) * 14px);
+    background: repeating-linear-gradient(to right, var(--tree-guide) 0 1px, transparent 1px 14px);
+  }
+  .ed-tree-guides {
+    @apply relative;
   }
   .ed-row:hover {
     @apply bg-sidebar-accent;
@@ -263,6 +288,13 @@
     margin-left: 16px;
     /* rows are w-full: without this an indented row runs 16px past the panel and its right-hand buttons touch the edge */
     width: calc(100% - 16px);
+  }
+
+  /* Pressed: every row and button answers on the press itself, before anything it does */
+  .ed-row:active:not([data-selected='true']),
+  .ed-iconbtn:active:not(:disabled):not([data-active='true']),
+  .ed-btn:active:not(:disabled):not([data-variant='primary']):not([data-variant='destructive']) {
+    background: hsl(var(--primary) / 0.18);
   }
 
   /* Icon button: 24x24 hit target inside 28px rows */
@@ -349,10 +381,11 @@
     @apply border-dashed text-muted-foreground;
   }
 
-  /* Form field: label column + control, always aligned */
+  /* Form field: label column + control, always aligned. The label column takes a share of the row (never under --label-w,
+     never over 176px), and a label that still does not fit wraps: it is never cut off. */
   .ed-field {
-    @apply grid items-center gap-x-2;
-    grid-template-columns: var(--label-w) minmax(0, 1fr);
+    @apply grid items-center gap-x-3;
+    grid-template-columns: clamp(var(--label-w), 42%, 176px) minmax(0, 1fr);
     min-height: var(--control-h);
   }
   .ed-field[data-stack='true'] {
@@ -360,8 +393,10 @@
     row-gap: var(--space-1);
   }
   .ed-label {
-    @apply truncate text-muted-foreground select-none;
+    @apply min-w-0 text-muted-foreground select-none;
     font-size: var(--text-label);
+    line-height: 14px;
+    overflow-wrap: break-word;
   }
   .ed-input {
     @apply w-full min-w-0 rounded-md border border-input bg-background/50 px-2 text-foreground outline-none;
@@ -388,6 +423,25 @@
   }
   .ed-input-wrap > .ed-input[data-unit='true'] {
     padding-right: 32px;
+  }
+
+  /* Tab strip inside a panel or a page: the picked tab is filled, brighter and underlined in the accent colour */
+  .ed-tabs {
+    @apply flex shrink-0 items-stretch border-b border-border;
+  }
+  .ed-tab {
+    @apply inline-flex items-center gap-1.5 px-3.5 py-2 text-muted-foreground;
+    font-size: var(--text-body);
+    font-weight: 500;
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+  .ed-tab:hover {
+    @apply text-foreground;
+  }
+  .ed-tab[aria-selected='true'] {
+    @apply text-foreground;
+    background: hsl(var(--primary) / 0.18);
+    box-shadow: inset 0 -2px 0 hsl(var(--primary));
   }
 
   /* Segmented control */
@@ -525,11 +579,20 @@
     image-rendering: pixelated;
   }
 
-  /* Tree indentation guide */
-  /* What an open folder holds in a hand-built list: one level in (14px), like ui/tree.tsx */
+  /* What an open folder holds in a hand-built list: one level in (14px), like ui/tree.tsx, with its indent guide */
   .ed-tree-children {
     @apply relative flex flex-col gap-0.5;
     margin-left: 14px;
+  }
+  .ed-tree-children::before {
+    content: '';
+    @apply pointer-events-none absolute;
+    top: -3px;
+    bottom: 0;
+    left: 2px;
+    width: 1px;
+    z-index: 1;
+    background: var(--tree-guide);
   }
 }
 
