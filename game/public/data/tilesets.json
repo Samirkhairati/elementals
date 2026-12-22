@@ -2,6 +2,10 @@
   "version": 1,
   "tilesets": [
     {
+      "name": "autocliff",
+      "file": "graphics/tilesets/autocliff.png"
+    },
+    {
       "name": "beach_caves",
       "file": "graphics/tilesets/beach_caves.png"
     },
@@ -26,6 +30,10 @@
       "file": "graphics/tilesets/dirtpath16.png"
     },
     {
+      "name": "earthcliff",
+      "file": "graphics/tilesets/earthcliff.png"
+    },
+    {
       "name": "garden16",
       "file": "graphics/tilesets/garden16.png"
     },
@@ -44,6 +52,10 @@
     {
       "name": "meadow",
       "file": "graphics/tilesets/meadow.png"
+    },
+    {
+      "name": "mossycliff",
+      "file": "graphics/tilesets/mossycliff.png"
     },
     {
       "name": "mud",

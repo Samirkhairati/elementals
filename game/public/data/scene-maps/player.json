@@ -58,7 +58,7 @@
           "width": 16,
           "height": 8,
           "offsetX": 0,
-          "offsetY": 0,
+          "offsetY": -2,
           "isSolid": true
         },
         "Camera": {

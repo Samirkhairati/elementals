@@ -1,0 +1,662 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "map",
+    "type": "group",
+    "name": "auto-tile-test",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "bb42be72-c2fe-408f-8974-0070b4a6eb83",
+        "type": "tile",
+        "name": "l4",
+        "children": [],
+        "data": {
+          "7,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 0
+          },
+          "7,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 2
+          },
+          "7,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 2
+          },
+          "7,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 2
+          },
+          "8,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "9,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "10,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "11,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "11,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "11,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "10,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "10,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "9,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "9,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "8,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "8,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "8,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "10,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "9,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "9,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "10,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "8,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "11,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "12,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "12,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "13,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 6,
+            "y": 2
+          },
+          "13,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "12,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "12,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "11,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 6,
+            "y": 4
+          },
+          "12,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "13,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 5,
+            "y": 4
+          },
+          "13,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "7,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 2
+          },
+          "8,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "9,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "13,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "14,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "15,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 6,
+            "y": 2
+          },
+          "14,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "15,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "16,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 6
+          },
+          "16,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "14,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 6,
+            "y": 2
+          },
+          "14,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "13,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 6
+          },
+          "15,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "10,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "11,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 6
+          },
+          "7,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 6
+          },
+          "14,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 4
+          },
+          "15,6": {
+            "tilesetId": "earthcliff.png",
+            "x": 8,
+            "y": 0
+          },
+          "16,7": {
+            "tilesetId": "earthcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "17,7": {
+            "tilesetId": "earthcliff.png",
+            "x": 7,
+            "y": 4
+          },
+          "17,8": {
+            "tilesetId": "earthcliff.png",
+            "x": 0,
+            "y": 4
+          },
+          "17,6": {
+            "tilesetId": "earthcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "16,6": {
+            "tilesetId": "earthcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "15,7": {
+            "tilesetId": "earthcliff.png",
+            "x": 8,
+            "y": 6
+          }
+        },
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "bf766320-0117-4078-9c8d-5b2b0a2f7bce",
+        "type": "tile",
+        "name": "Layer 1",
+        "children": [],
+        "data": {
+          "7,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 0
+          },
+          "8,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "9,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "10,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "11,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "12,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "13,6": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "15,6": {
+            "tilesetId": "sagegrass.png",
+            "x": 8,
+            "y": 0
+          },
+          "16,6": {
+            "tilesetId": "sagegrass.png",
+            "x": 10,
+            "y": 0
+          },
+          "17,6": {
+            "tilesetId": "sagegrass.png",
+            "x": 11,
+            "y": 0
+          },
+          "6,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 1,
+            "y": 6
+          },
+          "7,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 4
+          },
+          "8,7": {
+            "tilesetId": "mud.png",
+            "x": 8,
+            "y": 0
+          },
+          "9,7": {
+            "tilesetId": "mud.png",
+            "x": 10,
+            "y": 0
+          },
+          "10,7": {
+            "tilesetId": "mud.png",
+            "x": 10,
+            "y": 0
+          },
+          "11,7": {
+            "tilesetId": "mud.png",
+            "x": 11,
+            "y": 0
+          },
+          "12,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "13,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 6,
+            "y": 2
+          },
+          "14,7": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "15,7": {
+            "tilesetId": "sagegrass.png",
+            "x": 5,
+            "y": 3
+          },
+          "16,7": {
+            "tilesetId": "sagegrass.png",
+            "x": 9,
+            "y": 3
+          },
+          "17,7": {
+            "tilesetId": "sagegrass.png",
+            "x": 7,
+            "y": 2
+          },
+          "7,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 2
+          },
+          "8,8": {
+            "tilesetId": "mud.png",
+            "x": 8,
+            "y": 1
+          },
+          "9,8": {
+            "tilesetId": "mud.png",
+            "x": 0,
+            "y": 4
+          },
+          "10,8": {
+            "tilesetId": "mud.png",
+            "x": 9,
+            "y": 2
+          },
+          "11,8": {
+            "tilesetId": "mud.png",
+            "x": 6,
+            "y": 1
+          },
+          "12,8": {
+            "tilesetId": "mud.png",
+            "x": 11,
+            "y": 0
+          },
+          "13,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "14,8": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 4
+          },
+          "17,8": {
+            "tilesetId": "sagegrass.png",
+            "x": 0,
+            "y": 2
+          },
+          "7,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 2
+          },
+          "8,9": {
+            "tilesetId": "mud.png",
+            "x": 8,
+            "y": 3
+          },
+          "9,9": {
+            "tilesetId": "mud.png",
+            "x": 9,
+            "y": 3
+          },
+          "10,9": {
+            "tilesetId": "mud.png",
+            "x": 9,
+            "y": 3
+          },
+          "11,9": {
+            "tilesetId": "mud.png",
+            "x": 9,
+            "y": 3
+          },
+          "12,9": {
+            "tilesetId": "mud.png",
+            "x": 11,
+            "y": 3
+          },
+          "13,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "14,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 6,
+            "y": 2
+          },
+          "15,9": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "7,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 6
+          },
+          "8,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 5,
+            "y": 4
+          },
+          "9,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "10,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "11,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "12,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "13,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "14,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "15,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 6,
+            "y": 2
+          },
+          "16,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 10,
+            "y": 0
+          },
+          "17,10": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 0
+          },
+          "7,11": {
+            "tilesetId": "sagegrass.png",
+            "x": 8,
+            "y": 3
+          },
+          "8,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 6
+          },
+          "9,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "10,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "11,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "12,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 5,
+            "y": 4
+          },
+          "13,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "14,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 4
+          },
+          "15,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 6,
+            "y": 4
+          },
+          "16,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "17,11": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 6
+          },
+          "12,12": {
+            "tilesetId": "rockcliff.png",
+            "x": 8,
+            "y": 6
+          },
+          "13,12": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "14,12": {
+            "tilesetId": "rockcliff.png",
+            "x": 9,
+            "y": 6
+          },
+          "15,12": {
+            "tilesetId": "rockcliff.png",
+            "x": 11,
+            "y": 6
+          }
+        },
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "level": {
+    "width": 30,
+    "height": 20
+  },
+  "icon": "map"
+}

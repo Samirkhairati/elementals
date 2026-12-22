@@ -37,7 +37,8 @@
         "Transform": {
           "x": 336,
           "y": 256,
-          "depth": 20
+          "depth": 20,
+          "free": false
         },
         "Sprite": {
           "asset": "characters/npc-blue",
@@ -54,8 +55,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 32,
-          "height": 32,
+          "width": 16,
+          "height": 8,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true

@@ -3,7 +3,7 @@
     {
       "name": "name",
       "type": "string",
-      "value": "Route East"
+      "value": "maps/demo-route-east"
     }
   ],
   "compressionlevel": -1,

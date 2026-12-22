@@ -12,7 +12,7 @@
         "x": 0,
         "y": 0,
         "depth": 20,
-        "free": false
+        "free": true
       },
       "Camera": {
         "current": false,
@@ -62,7 +62,7 @@
               "width": 16,
               "height": 8,
               "offsetX": 0,
-              "offsetY": 0
+              "offsetY": -2
             }
           }
         ]

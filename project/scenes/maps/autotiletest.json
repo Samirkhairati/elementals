@@ -1,0 +1,947 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "map",
+    "type": "group",
+    "name": "autotiletest",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "15cbd04e-7092-4bc7-a976-0a08d5426dbe",
+        "type": "tile",
+        "name": "ground",
+        "z": 1,
+        "data": {
+          "6,6": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 1
+          },
+          "7,6": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "6,7": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 0
+          },
+          "7,7": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          },
+          "8,6": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "8,7": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "9,6": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "9,7": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "10,6": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "10,7": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 4
+          },
+          "11,6": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "11,7": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 4
+          },
+          "6,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "7,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          },
+          "8,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "9,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "10,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "11,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "6,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "7,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "8,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "9,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "10,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          },
+          "11,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "9,5": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "5,8": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 0
+          },
+          "11,5": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "10,5": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "8,5": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "7,5": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 4
+          },
+          "5,6": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "4,6": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "3,7": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 4
+          },
+          "3,8": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "3,9": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "4,10": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "5,10": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 1
+          },
+          "6,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "7,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "8,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          },
+          "12,7": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "12,6": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 0
+          },
+          "4,9": {
+            "tilesetId": "meadow.png",
+            "x": 5,
+            "y": 1
+          },
+          "5,11": {
+            "tilesetId": "meadow.png",
+            "x": 5,
+            "y": 1
+          },
+          "6,11": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "7,11": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "9,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "5,7": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 1
+          },
+          "4,7": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "4,8": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 1
+          },
+          "5,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 1
+          },
+          "8,11": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "9,11": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "10,10": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 4
+          },
+          "10,11": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "11,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "12,10": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 0
+          },
+          "12,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "12,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "11,11": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "12,11": {
+            "tilesetId": "meadow.png",
+            "x": 6,
+            "y": 1
+          },
+          "4,11": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "3,11": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 0
+          },
+          "3,10": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "3,6": {
+            "tilesetId": "meadow.png",
+            "x": 6,
+            "y": 1
+          },
+          "3,5": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 0
+          },
+          "4,5": {
+            "tilesetId": "meadow.png",
+            "x": 6,
+            "y": 1
+          },
+          "5,5": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "6,5": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "12,5": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 1
+          },
+          "13,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "13,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "13,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 1
+          },
+          "13,11": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 1
+          },
+          "12,12": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "11,12": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 4
+          },
+          "13,7": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "14,7": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "15,7": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "14,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "15,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "14,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "15,9": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 4
+          },
+          "14,10": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 4
+          },
+          "15,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "14,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "15,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "13,12": {
+            "tilesetId": "meadow.png",
+            "x": 5,
+            "y": 1
+          },
+          "14,12": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 1
+          },
+          "15,12": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "10,12": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 4
+          },
+          "10,13": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 0
+          },
+          "11,13": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "12,13": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "9,12": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "9,13": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "8,12": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "8,13": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "7,12": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "7,13": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "6,12": {
+            "tilesetId": "meadow.png",
+            "x": 7,
+            "y": 1
+          },
+          "6,13": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "5,12": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 4
+          },
+          "5,13": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "4,12": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 4
+          },
+          "4,13": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "3,12": {
+            "tilesetId": "meadow.png",
+            "x": 6,
+            "y": 0
+          },
+          "3,13": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 0
+          },
+          "2,9": {
+            "tilesetId": "meadow.png",
+            "x": 6,
+            "y": 0
+          },
+          "2,10": {
+            "tilesetId": "meadow.png",
+            "x": 6,
+            "y": 0
+          },
+          "2,11": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 0
+          },
+          "2,8": {
+            "tilesetId": "meadow.png",
+            "x": 6,
+            "y": 0
+          },
+          "2,7": {
+            "tilesetId": "meadow.png",
+            "x": 6,
+            "y": 0
+          },
+          "2,6": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 0
+          },
+          "4,4": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 0
+          },
+          "5,4": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "6,4": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "7,4": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "8,4": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "9,4": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "10,4": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "11,4": {
+            "tilesetId": "meadow.png",
+            "x": 4,
+            "y": 1
+          },
+          "12,4": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 1
+          },
+          "13,4": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "13,5": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 4
+          },
+          "13,6": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "16,7": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 4
+          },
+          "16,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "16,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "16,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "17,8": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "17,9": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "17,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "17,7": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          },
+          "16,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "16,12": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "13,13": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 1
+          },
+          "14,13": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 0
+          },
+          "11,14": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "12,14": {
+            "tilesetId": "meadow.png",
+            "x": 3,
+            "y": 0
+          },
+          "13,14": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 0
+          },
+          "10,14": {
+            "tilesetId": "meadow.png",
+            "x": 2,
+            "y": 0
+          },
+          "15,13": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "17,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "15,5": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "15,6": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "15,4": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "14,5": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          }
+        },
+        "children": [],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "cf8c79e0-3136-441e-a9e8-b656f25ac970",
+        "type": "tile",
+        "name": "building",
+        "z": 10,
+        "data": {
+          "9,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "9,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          },
+          "10,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "10,12": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "11,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "12,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "12,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "11,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "10,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "9,12": {
+            "tilesetId": "meadow.png",
+            "x": 1,
+            "y": 4
+          },
+          "9,13": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "9,14": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "10,14": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "11,13": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "12,13": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "12,12": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          },
+          "11,12": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "10,13": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "13,14": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "13,13": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 4
+          },
+          "14,12": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "14,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          },
+          "13,10": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "13,11": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 2
+          },
+          "13,12": {
+            "tilesetId": "meadow.png",
+            "x": 0,
+            "y": 0
+          }
+        },
+        "children": [],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        },
+        "visible": false
+      },
+      {
+        "id": "c418aee0-c1ea-483a-9882-6a6318d2074f",
+        "type": "tile",
+        "name": "decorations",
+        "z": 20,
+        "data": {},
+        "children": [],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "175b9a7d-5cbd-42cf-b390-e114f4001e96",
+        "type": "terrain",
+        "name": "terrain",
+        "data": {}
+      },
+      {
+        "id": "a6a9f159-ab9f-4701-927e-4feba59b4cb0",
+        "type": "collision",
+        "name": "collisions",
+        "data": {},
+        "children": [],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "4b8c1efd-7b3c-41d9-93f2-3874752ec2a6",
+        "type": "group",
+        "name": "Entities",
+        "children": [],
+        "x": -16,
+        "y": -32
+      }
+    ]
+  },
+  "level": {
+    "width": 50,
+    "height": 50
+  },
+  "icon": "map"
+}

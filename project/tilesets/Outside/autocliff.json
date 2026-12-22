@@ -1,0 +1,692 @@
+{
+  "name": "autocliff",
+  "tiles": {
+    "0,0": {
+      "collision": "full"
+    },
+    "1,0": {
+      "collision": "full"
+    },
+    "2,0": {
+      "collision": "full"
+    },
+    "3,0": {
+      "collision": "full"
+    },
+    "4,0": {
+      "collision": "full"
+    },
+    "5,0": {
+      "collision": "full"
+    },
+    "6,0": {
+      "collision": "full"
+    },
+    "7,0": {
+      "collision": "full"
+    },
+    "0,1": {
+      "collision": "full"
+    },
+    "1,1": {
+      "collision": "full"
+    },
+    "2,1": {
+      "collision": "full"
+    },
+    "3,1": {
+      "collision": "full"
+    },
+    "4,1": {
+      "collision": "full"
+    },
+    "5,1": {
+      "collision": "full"
+    },
+    "0,2": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "origin": {
+        "x": 0,
+        "y": -8
+      },
+      "collision": "full"
+    },
+    "1,2": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "2,2": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "3,2": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "4,3": {
+      "collision": "full"
+    },
+    "5,3": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "6,3": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "8,3": {
+      "size": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    "9,3": {
+      "size": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    "11,3": {
+      "size": {
+        "w": 1,
+        "h": 2
+      }
+    },
+    "0,4": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "1,4": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "2,4": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "3,4": {
+      "size": {
+        "w": 1,
+        "h": 2
+      },
+      "collision": "full"
+    },
+    "6,1": {
+      "collision": "full"
+    },
+    "7,1": {
+      "collision": "full"
+    },
+    "5,2": {
+      "collision": "full"
+    },
+    "4,2": {
+      "collision": "full",
+      "animation": {
+        "frames": 3,
+        "columns": 0,
+        "fps": 6,
+        "mode": "loop"
+      }
+    }
+  },
+  "autotiles": [
+    {
+      "id": "130abef8",
+      "name": "Terrain set",
+      "mode": "blob",
+      "terrains": [
+        {
+          "id": "grass",
+          "name": "Grass Cliff",
+          "color": "#4caf50"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "bits": {
+            "s": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "bits": {
+            "n": "grass",
+            "s": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "bits": {
+            "n": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "bits": {
+            "n": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "bits": {
+            "s": "grass",
+            "n": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "bits": {
+            "s": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "bits": {
+            "w": "grass",
+            "e": "grass",
+            "s": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "bits": {
+            "w": "grass",
+            "s": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "bits": {
+            "n": "grass",
+            "s": "grass",
+            "w": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "bits": {
+            "n": "grass",
+            "w": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "bits": {
+            "e": "grass",
+            "w": "grass",
+            "n": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "bits": {
+            "s": "grass",
+            "n": "grass",
+            "w": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "bits": {},
+          "center": "grass"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "bits": {
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "bits": {
+            "w": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "bits": {
+            "w": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "bits": {
+            "n": "grass",
+            "w": "grass",
+            "nw": "grass",
+            "s": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "bits": {
+            "n": "grass",
+            "s": "grass",
+            "e": "grass",
+            "se": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "bits": {
+            "n": "grass",
+            "s": "grass",
+            "ne": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "bits": {
+            "sw": "grass",
+            "w": "grass",
+            "n": "grass",
+            "s": "grass",
+            "ne": "grass",
+            "e": "grass",
+            "se": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "bits": {
+            "nw": "grass",
+            "w": "grass",
+            "s": "grass",
+            "e": "grass",
+            "se": "grass",
+            "ne": "grass",
+            "n": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "bits": {
+            "nw": "grass",
+            "n": "grass",
+            "ne": "grass",
+            "e": "grass",
+            "w": "grass",
+            "s": "grass",
+            "sw": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "bits": {
+            "nw": "grass",
+            "w": "grass",
+            "sw": "grass",
+            "n": "grass",
+            "s": "grass",
+            "e": "grass",
+            "se": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "bits": {
+            "w": "grass",
+            "n": "grass",
+            "s": "grass",
+            "sw": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "bits": {
+            "n": "grass",
+            "s": "grass",
+            "w": "grass",
+            "nw": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "bits": {
+            "n": "grass",
+            "e": "grass",
+            "s": "grass",
+            "sw": "grass",
+            "w": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "bits": {
+            "w": "grass",
+            "e": "grass",
+            "n": "grass",
+            "ne": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "bits": {
+            "nw": "grass",
+            "w": "grass",
+            "e": "grass",
+            "n": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "bits": {
+            "w": "grass",
+            "n": "grass",
+            "e": "grass",
+            "s": "grass",
+            "se": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "bits": {
+            "w": "grass",
+            "e": "grass",
+            "s": "grass",
+            "se": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "bits": {
+            "w": "grass",
+            "sw": "grass",
+            "s": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "bits": {
+            "w": "grass",
+            "n": "grass",
+            "ne": "grass",
+            "e": "grass",
+            "s": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "bits": {
+            "s": "grass",
+            "se": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "bits": {
+            "n": "grass",
+            "s": "grass",
+            "se": "grass",
+            "e": "grass",
+            "ne": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "bits": {
+            "w": "grass",
+            "n": "grass",
+            "e": "grass",
+            "se": "grass",
+            "ne": "grass",
+            "s": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "bits": {
+            "n": "grass",
+            "e": "grass",
+            "ne": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "bits": {
+            "w": "grass",
+            "e": "grass",
+            "ne": "grass",
+            "n": "grass",
+            "nw": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "bits": {
+            "w": "grass",
+            "nw": "grass",
+            "n": "grass",
+            "e": "grass",
+            "se": "grass",
+            "s": "grass",
+            "ne": "grass",
+            "sw": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "bits": {
+            "w": "grass",
+            "n": "grass",
+            "e": "grass",
+            "s": "grass",
+            "sw": "grass",
+            "ne": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "bits": {
+            "nw": "grass",
+            "w": "grass",
+            "s": "grass",
+            "se": "grass",
+            "e": "grass",
+            "n": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "bits": {
+            "nw": "grass",
+            "w": "grass",
+            "sw": "grass",
+            "s": "grass",
+            "n": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "bits": {
+            "s": "grass",
+            "w": "grass",
+            "nw": "grass",
+            "sw": "grass",
+            "n": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "bits": {
+            "w": "grass",
+            "sw": "grass",
+            "s": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "bits": {
+            "e": "grass",
+            "w": "grass",
+            "sw": "grass",
+            "s": "grass",
+            "se": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "bits": {
+            "e": "grass",
+            "w": "grass",
+            "sw": "grass",
+            "s": "grass",
+            "se": "grass",
+            "n": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "bits": {
+            "s": "grass",
+            "n": "grass",
+            "w": "grass",
+            "ne": "grass",
+            "nw": "grass",
+            "e": "grass"
+          },
+          "center": "grass"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "bits": {
+            "w": "grass",
+            "nw": "grass",
+            "n": "grass"
+          },
+          "center": "grass"
+        }
+      ]
+    }
+  ]
+}

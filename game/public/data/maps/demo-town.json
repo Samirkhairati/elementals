@@ -3,7 +3,7 @@
     {
       "name": "name",
       "type": "string",
-      "value": "Connected Town"
+      "value": "maps/demo-town"
     }
   ],
   "compressionlevel": -1,

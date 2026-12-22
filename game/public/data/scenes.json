@@ -7,6 +7,8 @@
     "demo/guard",
     "demo/hut",
     "demo/villager",
+    "maps/auto-tile-test",
+    "maps/autotiletest",
     "maps/city",
     "maps/demo-autotiles",
     "maps/demo-behaviours",

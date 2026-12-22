@@ -122,7 +122,8 @@
           "facing": "down"
         }
       }
-    }
+    },
+    "editable": true
   },
   "description": "A guard: inherits demo/villager (Scene Workshop demo)",
   "icon": "shield"
