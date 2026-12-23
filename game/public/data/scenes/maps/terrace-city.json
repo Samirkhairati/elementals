@@ -1,0 +1,1991 @@
+{
+  "version": 1,
+  "id": "maps/terrace-city",
+  "name": "Terrace City",
+  "entities": [
+    {
+      "id": "scene/3aa73fd3-56f7-44c4-9f51-665ea3d2ec5a",
+      "name": "House C Door",
+      "x": 147,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 147,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-c-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -11,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "7bd26fb4-98e9-4358-b5f8-27d26f78df61",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "8f5ffa6c-e276-441b-9789-7d993d38adb0",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "90e14fff-8fe0-48e3-ad2c-d40740d2690a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "90e14fff-8fe0-48e3-ad2c-d40740d2690a",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "2b008dcc-8e1e-4547-954c-c391de14b848"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "2b008dcc-8e1e-4547-954c-c391de14b848",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "b33e5541-af08-4a2b-ae61-7f0371ebdf13",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "90e14fff-8fe0-48e3-ad2c-d40740d2690a"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/5c6ba9ac-2a64-4009-8f78-ef890c996574",
+      "name": "House G Door",
+      "x": 283,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 283,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-g-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -7,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5ec6478a-3366-4595-8e10-9636e2a18c6e",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "bc336cbf-dac8-4880-ab99-be3aeb123fd9",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a06727f7-bc57-4a14-8e52-d08f397df1d9"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a06727f7-bc57-4a14-8e52-d08f397df1d9",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "fb6b5ac7-4734-4aed-9c09-0bc59411f886"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "fb6b5ac7-4734-4aed-9c09-0bc59411f886",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "c0dbc1b3-3a23-499f-8987-a3e8592e317e",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a06727f7-bc57-4a14-8e52-d08f397df1d9"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/7d77fc58-40ae-4bff-be90-2ba46531aac9",
+      "name": "Berry Shop Door",
+      "x": 475,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 475,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/berry-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -23,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5e3e2584-1324-4bcb-96b6-6b7eaeedfaa7",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "a258c151-4be6-46aa-a61f-1b0c5b4773e8",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1c979b14-7745-44e5-a60d-35a2c50856d6"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1c979b14-7745-44e5-a60d-35a2c50856d6",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "e70e2816-3350-4b66-ba6c-2d02c0f7f7ba"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "e70e2816-3350-4b66-ba6c-2d02c0f7f7ba",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "1b97d7bf-30fa-4551-8c16-ac92651203a6",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1c979b14-7745-44e5-a60d-35a2c50856d6"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/35264123-d32c-45be-9e97-f92a8ced2afd",
+      "name": "House H Door",
+      "x": 617,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 617,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-h-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -6,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 64,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 64,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "52fa74de-d323-478d-8b4a-d6332fcb67c3",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "55dee3d4-c2df-44f8-8e5a-2f8f367a9de7",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d1e7d5bd-c1ab-4e94-a133-8c67f75791d8"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "d1e7d5bd-c1ab-4e94-a133-8c67f75791d8",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "7be6dedf-424c-4f07-b7ef-2d3da187948e"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "7be6dedf-424c-4f07-b7ef-2d3da187948e",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "936da3e3-5027-45a3-925e-cf1c0defaefe",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d1e7d5bd-c1ab-4e94-a133-8c67f75791d8"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/9c921897-345c-4e1f-b245-cf2ead4f7c83",
+      "name": "House I Door",
+      "x": 732,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 732,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-i-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -11,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d5eadea4-ed89-4f2b-9b1c-d6f54df40721",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "d49bee4f-a54f-4a75-b2d9-aa7cd471a58e",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "3059f85d-4dbd-4a54-a270-7e3c0be035b7"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "3059f85d-4dbd-4a54-a270-7e3c0be035b7",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "e120feb2-5ae0-46be-858b-facca43a4d86"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "e120feb2-5ae0-46be-858b-facca43a4d86",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "22d436fb-f086-4132-94e0-55572d2a763c",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "3059f85d-4dbd-4a54-a270-7e3c0be035b7"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/5d3315f5-0c53-4851-9eb3-5d31d39609d2",
+      "name": "Poke Mart Door",
+      "x": 1040,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 1040,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/mart-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -13,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "c1a72a49-ddd7-46ec-9fe3-2f01fbba18c0",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "5f8959ca-858f-48d1-87e3-91b540a5b7a2",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "33789ccd-5c47-471e-a8aa-bbd1abeff174"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "33789ccd-5c47-471e-a8aa-bbd1abeff174",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "79f161ec-7dfc-4b18-82dc-8251601689e4"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "79f161ec-7dfc-4b18-82dc-8251601689e4",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "7d8b934c-d4ad-4c7c-bda3-5d7ab5888534",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "33789ccd-5c47-471e-a8aa-bbd1abeff174"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/256e7639-6a54-4c7c-bb00-d50118d5b0c4",
+      "name": "Lab Door",
+      "x": 1210,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 1210,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/lab-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -16,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "1baac61a-5ee6-493b-be63-730c6ed4ff49",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "7dc9851b-dc77-4856-b246-99a694fe32a4",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ae5d0462-30c1-4607-acc4-4f2939d2a67c"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ae5d0462-30c1-4607-acc4-4f2939d2a67c",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "0fd345e1-ef6a-4673-80ad-1bb414f124e3"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "0fd345e1-ef6a-4673-80ad-1bb414f124e3",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "cceaea4c-5ba9-4b28-970a-c01a3289f19c",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ae5d0462-30c1-4607-acc4-4f2939d2a67c"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/5d8e0e48-77eb-4059-9427-13e75d16f7ff",
+      "name": "House F Door",
+      "x": 1378,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 1378,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-f-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -4,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 58,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 58,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "80361caa-59c0-42b7-9e4a-f248f5754936",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "8d851225-ddd6-49d0-b569-2a9797113e22",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "b45c82ea-4651-47f0-a626-0847e50987ea"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "b45c82ea-4651-47f0-a626-0847e50987ea",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "bf646874-c8be-43b5-95a4-28f07d811a68"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "bf646874-c8be-43b5-95a4-28f07d811a68",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "9b901135-e66f-494a-aae1-e060e687e9aa",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "b45c82ea-4651-47f0-a626-0847e50987ea"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/8bf8d166-50f9-42be-bfd9-e293c2d90154",
+      "name": "House J Door",
+      "x": 1575,
+      "y": 290,
+      "components": {
+        "Transform": {
+          "x": 1575,
+          "y": 290,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-j-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -11,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 45,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 45,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "8f5a7a75-b70e-409c-94f3-ab5f4792bd28",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "9263f13e-8fb6-45a5-b5a7-79dfdac38f87",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "90a140cb-ad0f-4fe8-b708-b289098f8c62"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "90a140cb-ad0f-4fe8-b708-b289098f8c62",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "3e294c1a-6be4-41a3-964c-3f5d893c7cde"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "3e294c1a-6be4-41a3-964c-3f5d893c7cde",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "6b5b3806-39b0-4e55-a941-816553826fb6",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "90a140cb-ad0f-4fe8-b708-b289098f8c62"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/e8750337-a183-4ee7-b595-1c3ebc6e19e3",
+      "name": "House E Door",
+      "x": 63,
+      "y": 674,
+      "components": {
+        "Transform": {
+          "x": 63,
+          "y": 674,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-e-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -10,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 41,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 41,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5f28baef-07af-46c0-8771-5d2ca2d260b1",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "10517c2e-4426-410a-be19-5d3983914141",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "0676f90b-17c8-47eb-b1f9-44a0649a9d60"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "0676f90b-17c8-47eb-b1f9-44a0649a9d60",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "aa6c60a4-373d-41ea-8f96-d8d3802ce82f"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "aa6c60a4-373d-41ea-8f96-d8d3802ce82f",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "60906188-67a1-46a8-987b-51f4e4b325d2",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "0676f90b-17c8-47eb-b1f9-44a0649a9d60"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/7083498b-ef63-4679-baa9-fe9942e44e5b",
+      "name": "House B Door",
+      "x": 213,
+      "y": 674,
+      "components": {
+        "Transform": {
+          "x": 213,
+          "y": 674,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-b-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -9,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "f2ad4a9d-1e9a-4006-afac-698f06b7476d",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "9b559b45-7f66-4891-9c4f-9d2f35ca91c7",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "c78ff1eb-69b4-4b6b-a286-f317c4cdfa2c"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "c78ff1eb-69b4-4b6b-a286-f317c4cdfa2c",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "0c9e1027-327c-4790-8c40-c07116bc7a93"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "0c9e1027-327c-4790-8c40-c07116bc7a93",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "246a60e3-5072-4251-8d6e-a5f4120958a1",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "c78ff1eb-69b4-4b6b-a286-f317c4cdfa2c"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/5295d541-84ea-4971-ac30-f02bd2e018ae",
+      "name": "House A Door",
+      "x": 371,
+      "y": 674,
+      "components": {
+        "Transform": {
+          "x": 371,
+          "y": 674,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-a-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -9,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 41,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 41,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "8be91194-2adf-46cd-add2-e27f50397134",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "4d8f14dd-d02b-401b-be29-44afe266683a",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "219b6f5d-92b2-4dcf-8f0a-37d712b2a351"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "219b6f5d-92b2-4dcf-8f0a-37d712b2a351",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "934bacf3-06f0-4c1f-a1c1-388c7b980753"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "934bacf3-06f0-4c1f-a1c1-388c7b980753",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "8eb36dba-dbee-4a78-a581-65b4755cf78b",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "219b6f5d-92b2-4dcf-8f0a-37d712b2a351"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/2c85577a-3107-4f0e-b384-50985ce68b60",
+      "name": "Gym Door",
+      "x": 921,
+      "y": 706,
+      "components": {
+        "Transform": {
+          "x": 921,
+          "y": 706,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/gym-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -34,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 35,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 35,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "a175ca9e-d045-4c5b-af33-a3418d1c723a",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "0b224aa4-982e-4ec0-8610-074f7055a4af",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "12a6f78a-3066-4254-b288-d09a97a5f6db"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "12a6f78a-3066-4254-b288-d09a97a5f6db",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "c5b6d1c4-0230-4207-aaea-ade324b21b33"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "c5b6d1c4-0230-4207-aaea-ade324b21b33",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "b1207286-bb56-4eb5-a1a9-95cccfe78f1f",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "12a6f78a-3066-4254-b288-d09a97a5f6db"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/b86625f6-ef17-4dd9-a3f0-34370851f7e5",
+      "name": "Poke Centre Door",
+      "x": 1536,
+      "y": 706,
+      "components": {
+        "Transform": {
+          "x": 1536,
+          "y": 706,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/centre-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -17,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 35,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 35,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5769c00f-102c-419e-9394-178a9aa0822c",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "cd9690bd-aa56-4fb0-9db5-46b9dc592823",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "72241c63-08c2-4da5-bfd1-258a4040c317"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "72241c63-08c2-4da5-bfd1-258a4040c317",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "de8c25a0-97c8-4214-82a0-63794f9a0335"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "de8c25a0-97c8-4214-82a0-63794f9a0335",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "95e6d34d-8ee6-49ef-826d-2886db0448fb",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "72241c63-08c2-4da5-bfd1-258a4040c317"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/af11cafd-5740-4728-a5bb-fe9f6e07d573",
+      "name": "Day Care Door",
+      "x": 1706,
+      "y": 706,
+      "components": {
+        "Transform": {
+          "x": 1706,
+          "y": 706,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/care-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -27,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "590bdb1c-4ffb-447b-af49-329b1103f5aa",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "43b6f917-93db-40ac-8edf-84f14e8c3707",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "836ed6f3-063c-4487-bec5-9be6f3c7beee"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "836ed6f3-063c-4487-bec5-9be6f3c7beee",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "040fa5d7-a1bb-4b1b-a9c4-b11e20b2e049"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "040fa5d7-a1bb-4b1b-a9c4-b11e20b2e049",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "a971ddb7-c68d-4eef-8160-873c22d7a788",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "836ed6f3-063c-4487-bec5-9be6f3c7beee"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    },
+    {
+      "id": "scene/79a17a35-e118-492b-ae78-27db269629c8",
+      "name": "House D Door",
+      "x": 1890,
+      "y": 706,
+      "components": {
+        "Transform": {
+          "x": 1890,
+          "y": 706,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/building-d-door",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": -7,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "aa1d3280-7ea3-45e2-af4e-02cf6bb40dda",
+              "name": "State 1",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "4e01d8c9-6b43-437c-8caa-310b9c63e18e",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "357216c2-2c48-4e2c-a696-eac501a6bbf0"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "357216c2-2c48-4e2c-a696-eac501a6bbf0",
+                    "type": "playAnimation",
+                    "params": {
+                      "target": "self",
+                      "animation": "open",
+                      "speed": 3,
+                      "wait": true,
+                      "then": "hold"
+                    },
+                    "out": {
+                      "next": "450b5bf2-bf82-4045-ac38-11c5d84327f8"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "450b5bf2-bf82-4045-ac38-11c5d84327f8",
+                    "type": "warp",
+                    "params": {
+                      "map": "pokecentre",
+                      "x": 5,
+                      "y": 8,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "138a89ef-7da4-4478-a349-f9e5293ab52b",
+                    "type": "onBump",
+                    "params": {
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "357216c2-2c48-4e2c-a696-eac501a6bbf0"
+                    },
+                    "x": 0,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "door"
+      ]
+    }
+  ]
+}
