@@ -75,7 +75,7 @@ npm run assets:sync
   (`ring(): number { ... }`), or TypeScript cannot type the others.
 * A script error never stops the game. With `?debug=1` the HUD lists the last errors with the script's own line (`demo/elevator.ts:14:22`).
 * `this.game.log('anything', value)` writes to the console and to the last lines of the debug HUD.
-* The debug HUD also shows how long scripts take per frame: the total, then the three costliest (`demo/npc x12: 1.23 ms (peak 12.5)`).
+* The debug HUD also shows how long scripts take per frame: the total, then the three costliest (`demo/npc x12`, `1.23 (peak 12.50)`); the menu's Debug page picks what it lists.
 
 **Test it:** open a script, type a wrong call (`this.node.flyAway()`): Monaco underlines it, `npm run scripts:check` reports it. Throw an
 error in a method and run it in the game with `?debug=1`: the HUD shows it with the line.

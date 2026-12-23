@@ -35,6 +35,11 @@ export class HeldKeys {
     this.down.clear();
   }
 
+  /** The keys held, the first pressed first. */
+  public names(): string[] {
+    return [...this.down.keys()];
+  }
+
   public has(name: string): boolean {
     return this.down.has(name);
   }

@@ -1,0 +1,202 @@
+// The menu's own pages: Maps, Save, Settings and Debug. Each is made from the little it needs, so it is tested without the game;
+// the Game scene registers them (menu/registry.ts). A new page of the core goes here; a system's own page belongs to its plugin.
+
+import type { DebugSettings, SettingsStore } from "@/core/SettingsStore";
+import { COLLIDERS_KEY, type DebugView } from "@/core/debugView";
+import type { SaveSnapshot } from "@/core/saveGame";
+import { MENU_ICONS } from "./icons";
+import type { MenuItem, MenuOption, MenuPage, MenuToggle } from "./types";
+
+export interface MapInfo {
+  key: string;
+  name: string;
+  /** In tiles; null when the map did not load. */
+  size: { width: number; height: number } | null;
+}
+
+export function mapsPage(deps: { maps: readonly MapInfo[]; current(): string; go(key: string): void }): MenuPage {
+  const maps = [...deps.maps].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+  return {
+    id: "maps",
+    label: "Maps",
+    icon: MENU_ICONS.map,
+    order: 10,
+    description: `Go to any of the ${maps.length} maps`,
+    search: "Find a map",
+    empty: "No map with that name",
+    start: () => deps.current(),
+    items: () =>
+      maps.map((map) => ({
+        kind: "action",
+        id: map.key,
+        label: map.name,
+        detail: [map.key === map.name ? "" : map.key, map.size ? `${map.size.width} by ${map.size.height} tiles` : ""].filter(Boolean).join(", "),
+        ...(map.key === deps.current() ? { badge: "Here" } : {}),
+        closes: true,
+        run: () => deps.go(map.key),
+      })),
+  };
+}
+
+/** The slot the menu saves to: the one Save Game uses when it names none. */
+const SLOT = "main";
+
+export interface SavePageDeps {
+  saves: { save(slot: string): Promise<boolean>; load(slot: string): Promise<boolean>; peek(slot: string): SaveSnapshot | null };
+  mapName(id: string): string;
+  formatTime?(iso: string): string;
+}
+
+const localTime = (iso: string): string => {
+  const at = new Date(iso);
+  return Number.isNaN(at.getTime()) ? "" : at.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+};
+
+export function savePage({ saves, mapName, formatTime = localTime }: SavePageDeps): MenuPage {
+  return {
+    id: "save",
+    label: "Save",
+    icon: MENU_ICONS.save,
+    order: 20,
+    description: "Kept in this browser",
+    items: () => {
+      const last = saves.peek(SLOT);
+      const lastSave = last ? [mapName(last.map), formatTime(last.savedAt)].filter(Boolean).join(", ") : "";
+      return [
+        {
+          kind: "action",
+          id: "save",
+          label: "Save game",
+          detail: last ? "Replaces the last save" : "Where you are, your variables and your bag",
+          run: async () => ((await saves.save(SLOT)) ? "Game saved" : "The game could not be saved"),
+        },
+        {
+          kind: "action",
+          id: "load",
+          label: "Load game",
+          detail: last ? lastSave : "Nothing saved yet",
+          disabled: !last,
+          closes: true,
+          run: async () => void (await saves.load(SLOT)),
+        },
+      ];
+    },
+  };
+}
+
+/** `current` is listed too when it is none of the usual limits. */
+export function frameRateOptions(current: number): MenuOption[] {
+  const limits = [30, 60, 120, 144];
+  if (current > 0 && !limits.includes(current)) limits.push(current);
+  return [...limits.sort((a, b) => a - b).map((n) => ({ value: String(n), label: `${n} fps` })), { value: "0", label: "No limit" }];
+}
+
+export interface SettingsPageDeps {
+  store: SettingsStore;
+  /** Fits the view into the window again. */
+  refreshView(): void;
+  frameRate: { get(): number; set(maxFps: number): void };
+  /** null where the browser has no full screen. */
+  fullscreen: { get(): boolean; set(on: boolean): void } | null;
+}
+
+export function settingsPage({ store, refreshView, frameRate, fullscreen }: SettingsPageDeps): MenuPage {
+  return {
+    id: "settings",
+    label: "Settings",
+    icon: MENU_ICONS.settings,
+    order: 80,
+    description: "For this session; the project's own are in the editor",
+    items: () => [
+      ...(fullscreen ? [{ kind: "toggle", id: "fullscreen", label: "Full screen", get: fullscreen.get, set: fullscreen.set } satisfies MenuItem] : []),
+      {
+        kind: "choice",
+        id: "movement",
+        label: "Movement",
+        detail: "Tile by tile, or freely",
+        options: [
+          { value: "tile", label: "Tiles" },
+          { value: "free", label: "Free" },
+        ],
+        get: () => (store.tileBasedMovement ? "tile" : "free"),
+        set: (value) => {
+          store.tileBasedMovement = value === "tile";
+        },
+      },
+      {
+        kind: "toggle",
+        id: "integerScaling",
+        label: "Even pixels",
+        detail: "Zoom by whole numbers only, with a border",
+        get: () => store.display.integerScaling,
+        set: (on) => {
+          store.setDisplay({ integerScaling: on });
+          refreshView();
+        },
+      },
+      {
+        kind: "choice",
+        id: "frameRate",
+        label: "Frame rate limit",
+        options: frameRateOptions(frameRate.get()),
+        get: () => String(frameRate.get()),
+        set: (value) => frameRate.set(Number(value)),
+      },
+    ],
+  };
+}
+
+export interface DebugPageDeps {
+  available: boolean;
+  store: SettingsStore;
+  view: DebugView;
+  /** The look profiles (time of day, weather); null when looks are off. */
+  looks: { profiles: readonly { id: string; name: string }[]; get(): string | null; set(id: string): void } | null;
+  reloadMap(): void;
+}
+
+export function debugPage({ available, store, view, looks, reloadMap }: DebugPageDeps): MenuPage {
+  const part = (key: Exclude<keyof DebugSettings, "enabled">, label: string): MenuToggle => ({
+    kind: "toggle",
+    id: key,
+    label,
+    disabled: !store.debug.enabled,
+    get: () => store.debug[key],
+    set: (on) => store.setDebug({ [key]: on }),
+  });
+  return {
+    id: "debug",
+    label: "Debug",
+    icon: MENU_ICONS.debug,
+    order: 90,
+    description: "See what the game is doing",
+    visible: () => available,
+    items: () => [
+      { kind: "toggle", id: "enabled", label: "Debug mode", detail: "Shows everything that is on below", get: () => store.debug.enabled, set: (on) => store.setDebug({ enabled: on }) },
+      { kind: "heading", id: "h-map", label: "On the map" },
+      { ...part("showGrid", "Tile grid") },
+      { ...part("showEvents", "Events and areas") },
+      {
+        kind: "toggle",
+        id: "colliders",
+        label: "Colliders",
+        shortcut: COLLIDERS_KEY,
+        disabled: !store.debug.enabled,
+        get: () => view.colliders,
+        set: (on) => {
+          view.colliders = on;
+        },
+      },
+      { kind: "heading", id: "h-panel", label: "In the panel" },
+      part("showFPS", "Frame rate"),
+      part("showCoords", "Player position"),
+      part("showKeys", "Keys held"),
+      part("showScriptTimes", "Script times"),
+      { kind: "heading", id: "h-world", label: "World" },
+      ...(looks && looks.profiles.length > 0
+        ? [{ kind: "choice", id: "look", label: "Look", detail: "Time of day or weather", options: looks.profiles.map((p) => ({ value: p.id, label: p.name })), get: () => looks.get() ?? "", set: looks.set } satisfies MenuItem]
+        : []),
+      { kind: "action", id: "reload", label: "Restart this map", detail: "Everything on it starts over", closes: true, run: reloadMap },
+    ],
+  };
+}

@@ -12,12 +12,15 @@ How the game (`game/src`) runs the data the editor writes. The data contract is 
   from `tilesets.json`; maps stay glob based (`constants/assets.ts`, map id = file base name).
   The tileset/layer named `collision` is never drawn.
 * The only asset id the runtime names itself is `characters/player` (`PlayerPrefab`).
-* URL params (`core/bootParams.ts`): `?renderer=canvas|webgl|auto`, `?map=<id>`, `?debug=1` (debug HUD + `window.__game`,
+* URL params (`core/bootParams.ts`): `?renderer=canvas|webgl|auto`, `?map=<id>`, `?debug=1` (starts in debug mode + `window.__game`,
   which is also set on the Vite dev server: `{ scene, world, runtime, triggers, debug, spawn(defs), switchMap(id, {col,row,facing}) }`),
   `?fps=<n>` (frame-rate limit for this run, `0` = every screen refresh).
-* **Collider view** (debug mode): **F2** (`core/debugView.ts`, `COLLIDERS_KEY`; only while `?debug=1`) or `__game.debug.colliders = true`
-  draws everything that blocks or triggers, in map pixels above the map, following the camera and zoom; the debug HUD says
-  `Colliders: ON/OFF`. Off by default, and nothing is made or drawn while it is off. Red: the map's walls (collision tiles, merged
+* **Debug mode** (`settingsStore.debug`) is switched while the game runs, in the game menu's Debug page (or on from the start with `?debug=1`);
+  the page also picks its parts: the tile grid, outlines of entities with events, the colliders, and what the debug panel lists
+  (`components/DebugHUD.ts`, rows in `debugRows.ts`).
+* **Collider view** (debug mode): **F2** (`core/debugView.ts`, `COLLIDERS_KEY`), the Debug page's Colliders or `__game.debug.colliders = true`
+  draws everything that blocks or triggers, in map pixels above the map, following the camera and zoom.
+  Off by default, and nothing is made or drawn while it is off. Red: the map's walls (collision tiles, merged
   into runs per row, and collision shapes, polygons filled, lines thicker); grey: the map's edge; orange, filled: bodies (every
   entity's own Collider / StaticBody box or polygon, the player's included: from the player scene's StaticBody, 16 x 8 at the feet in
   the shipped scene, or the built-in player's; a non-solid Collider is dashed; a walking character collides by it); only for a
@@ -383,6 +386,33 @@ Every sprite has a character (`SpriteRegistry` holds v2 `CharacterDef`s; the v1 
 * **Modes**: `setMovementMode` {target, mode} sets `AnimatorComponent.mode`; the animator then prefers `<mode>.<activity>` bindings
   (`swim.walk`, ...) and falls back to the plain ones. A `changeSprite` between characters with different profiles logs a warning.
 
+## The game menu (`game/src/menu`)
+
+One menu for everything the player or the author can pick while the game runs: the menu key (Enter by default) or the button in the
+top right corner opens it, over anything but a dialogue or a choice. Pages down the left, the picked page's items on the right.
+
+| Page | Holds |
+|---|---|
+| Maps | every map by name, with a search; a picked one is entered from its start with a fade (no On Map Leave runs) |
+| Save | Save game / Load game, the slot `main` (the one Save Game uses when it names none) |
+| Settings | full screen, tile / free movement, whole-number zoom, frame rate limit; for this session, the project's settings stay |
+| Debug | debug mode and its parts, the look profile, restart the map; listed on the dev server or with `?debug=1` (`debugAvailable`) |
+
+* **Adding a page.** A page is plain data (`menu/types.ts`, `MenuPage`): `id`, `label`, an optional pixel `icon`, `order`, `search`, and
+  `items()`, read again whenever the menu is drawn (four times a second while it is open), so labels, values and `disabled` are
+  always current. Items are `action` (`run`; a returned text is shown at the bottom, `closes` closes the menu first), `toggle`,
+  `choice` and `heading`. The core's pages are `menu/pages.ts`, registered by `Game.addMenuPages` in `gameMenu`
+  (`menu/registry.ts`); a plugin returns its own as `menu` (docs/plugins.md). Nothing else has to change for a new page.
+* **Parts.** `MenuModel` (pure, tested) knows the place in the menu and what each key does; `GameMenu` feeds it keys and clicks and runs
+  the actions; `MenuView` draws it as HTML in the layer over the canvas (`ui/domLayer.ts`, `ui/ui.css`), in the dialogue box's
+  colours (`DIALOGUE_COLORS`, handed over as CSS variables) and font. The layer is inside `#game-container`, which is also what goes
+  full screen.
+* **Keys.** While it is open the menu has the keyboard (`input/keyCapture.ts`): the game, scripts and the player's movement get no key.
+  The arrows (or the Input Map's directions) move and change values, Enter or the action key picks, Escape or the cancel key goes back
+  and out, Tab goes to the next page, `/` to the search. The map goes on around the open menu; the player's input is locked (`menu`).
+* The dialogue box, choices and toasts stay in the canvas (`UIScene`). Their text size follows the window (`dialogueBoxMetrics`);
+  the picked option is highlighted with `drawSelection` (`components/dialoguePanel.ts`), which plugin scenes use too.
+
 ## Connected maps (`world/connectedMaps.ts`, docs/maps.md "Map groups and connections")
 
 The game loads `data/map-groups.json` in Boot (`MANIFEST_KEYS.mapGroups`). On entering a map of a group, `Game.enterConnectedMaps`:
@@ -420,5 +450,5 @@ The game loads `data/map-groups.json` in Boot (`MANIFEST_KEYS.mapGroups`). On en
   each, the action key with Space / Enter / E / Z beside it) into the map. The `InputManager` reads it on every key: `INPUT_KEY` with the
   key's name, then the events of its actions; every frame `readMoveInput` (`input/moveInput.ts`, pure) makes the movement snapshot from the
   held keys of up / down / left / right (the one pressed last is the direction, the hold time the turn delay compares) and run. T switches
-  tile / free movement unless the map gives T an action; F2 (debug) draws the colliders. Script tests (`elementals/testing`) read the
+  tile / free movement (also in the menu's Settings) unless the map gives T an action; F2 (debug) draws the colliders. Script tests (`elementals/testing`) read the
   project's map: `press('jump')` presses its first key.

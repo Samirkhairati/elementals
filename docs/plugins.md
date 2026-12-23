@@ -166,8 +166,10 @@ an event that walks up, talks and starts the battle when it spots the player or 
 2. calls each `activate(ctx)` (a throw leaves that plugin out with a warning);
 3. registers its command handlers and condition evaluators (only the ones its manifest declares), adds its systems to the world;
 4. calls `onMapLoaded` after each map is placed and `update` every frame (a throwing hook is reported once and the others run);
-5. `save()` / `load()` give each plugin its own slot `{ <id>: { version, state } }`;
-6. `destroy()` takes all of it down again (handlers, systems, bus listeners, scenes).
+5. adds the plugin's `menu` pages to the game menu (a bag, a party, a quest log; ids `<pluginId>.<name>`, docs/game-runtime.md "The
+   game menu");
+6. `save()` / `load()` give each plugin its own slot `{ <id>: { version, state } }`;
+7. `destroy()` takes all of it down again (handlers, systems, bus listeners, menu pages, scenes).
 
 `ctx` (see `GamePluginContext`) gives the settings, the plugin's records, the world, flags, inventory, `refreshStates()` (call it
 when something a condition reads changed), the event bus, services, `fireEventNode` and `run` (see "Events"), `walkable(col, row,

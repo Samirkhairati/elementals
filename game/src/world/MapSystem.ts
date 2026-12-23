@@ -106,12 +106,19 @@ export class MapSystem {
     this.scene.cameras.main.setBounds(b.x, b.y, b.width, b.height);
   }
 
-  private renderDebugGrid() {
-    if (this.gridGraphics) {
-      this.gridGraphics.destroy();
-    }
+  /** Draws the debug grid or takes it away when the debug settings changed since. */
+  public refreshDebugGrid() {
+    if (this.wantsDebugGrid() !== (this.gridGraphics !== null)) this.renderDebugGrid();
+  }
 
-    if (!settingsStore.debug.enabled || !settingsStore.debug.showGrid || !this.currentMap) return;
+  private wantsDebugGrid(): boolean {
+    return settingsStore.debug.enabled && settingsStore.debug.showGrid && this.currentMap !== null;
+  }
+
+  private renderDebugGrid() {
+    this.gridGraphics?.destroy();
+    this.gridGraphics = null;
+    if (!this.wantsDebugGrid() || !this.currentMap) return;
 
     this.gridGraphics = this.scene.add.graphics();
     this.gridGraphics.setDepth(100);

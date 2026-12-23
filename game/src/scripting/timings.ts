@@ -84,22 +84,5 @@ export class ScriptTimings {
   }
 }
 
-const ms = (n: number): string => (n >= 10 ? n.toFixed(1) : n.toFixed(2));
-
-/**
- * The debug HUD's lines: the total per frame and the `top` costliest scripts with their peak and instance count; nothing while
- * no script runs.
- */
-export function scriptTimingLines(timings: readonly ScriptTiming[], top: number): string[] {
-  if (timings.length === 0) return [];
-  const total = timings.reduce((sum, t) => sum + t.ms, 0);
-  const lines = [`Scripts: ${ms(total)} ms/frame`];
-  for (const t of timings.slice(0, top)) {
-    const count = t.instances > 1 ? ` x${t.instances}` : "";
-    lines.push(`  ${t.script}${count}: ${ms(t.ms)} ms (peak ${ms(t.peak)})`.slice(0, 72));
-  }
-  return lines;
-}
-
-/** The game's one set of script timings (shown by the debug HUD). */
+/** The game's one set of script timings (shown by the debug panel, components/debugRows.ts). */
 export const scriptTimings = new ScriptTimings();

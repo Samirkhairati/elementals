@@ -12,7 +12,7 @@ export class UIScene extends Scene {
     this.hudManager = new HUDManager(this);
   }
 
-  update(_time: number, _delta: number) {
-    this.hudManager?.update();
+  update(_time: number, delta: number) {
+    this.hudManager?.update(delta);
   }
 }

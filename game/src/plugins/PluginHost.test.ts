@@ -4,6 +4,7 @@ import { System } from '@/ecs/System';
 import { EventComponent } from '@/ecs/components/EventComponent';
 import { COMMAND_HANDLERS } from '@/events/commands';
 import { cmd, makeRig, state, type Rig } from '@/test/rig';
+import { MenuRegistry } from '@/menu/registry';
 import { PluginHost, type PluginHostPorts } from './PluginHost';
 import type { GamePlugin, GamePluginContext, PluginBus } from './types';
 
@@ -206,5 +207,16 @@ describe('PluginHost', () => {
     host!.connectScripts({ runHook: () => Promise.reject(new Error('down')) });
     expect(await scripts.notify('base.ask', 3)).toEqual([]);
     expect(warnings.some((w) => w.includes('hook "base.ask" failed: down'))).toBe(true);
+  });
+
+  it("adds a plugin's menu pages, refuses ids of others and takes them away again", () => {
+    const menu = new MenuRegistry();
+    ports.menu = menu;
+    const page = (id: string) => ({ id, label: id, items: () => [] });
+    const h = start(['base'], [{ id: 'base', activate: () => ({ menu: [page('base.bag'), page('maps')] }) }]);
+    expect(menu.pages().map((p) => p.id)).toEqual(['base.bag']);
+    expect(warnings.some((w) => w.includes('"maps"'))).toBe(true);
+    h.destroy();
+    expect(menu.pages()).toEqual([]);
   });
 });

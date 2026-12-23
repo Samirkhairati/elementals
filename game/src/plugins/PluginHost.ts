@@ -10,6 +10,7 @@ import type { CommandHandler } from "@/events/types";
 import { registerPluginComponent, unregisterPluginComponent, type PluginComponentExpander } from "@/ecs/pluginComponents";
 import { registerPluginController, unregisterPluginController, type PluginControllerExpander } from "@/ecs/pluginControllers";
 import type { Entity } from "@/ecs/Entity";
+import type { MenuRegistry } from "@/menu/registry";
 import type { ScriptDef } from "@shared/script/index.ts";
 import type { GamePlugin, GamePluginContext, GamePluginInstance, PluginBus, PluginGraphics, PluginNodeInstance, PluginScenes } from "./types";
 import { entitiesById } from "@/ecs/systems/ParentFollowSystem";
@@ -36,6 +37,8 @@ export interface PluginHostPorts {
   triggers?: Pick<TriggerSystem, "fire">;
   /** A new Graphics object for a plugin node to draw with; none = plugin nodes draw nothing (tests). */
   graphics?: () => PluginGraphics;
+  /** The game menu the plugins add their pages to; none = they are left out (tests). */
+  menu?: Pick<MenuRegistry, "register">;
 }
 
 /** The `pluginNodes` of an exported map (shared/mapExport.ts), the well-formed ones. */
@@ -349,6 +352,13 @@ export class PluginHost {
       }
       registerPluginController(id, expander);
       this.controllers.push({ id, expander });
+    }
+    for (const page of instance.menu ?? []) {
+      if (pluginOfName(page.id) !== manifest.id) {
+        this.warn(`[Plugins] "${manifest.id}" has a menu page "${page.id}", whose id does not start with "${manifest.id}."; ignored`);
+        continue;
+      }
+      if (ports.menu) this.disposers.push(ports.menu.register(page));
     }
     for (const system of instance.systems ?? []) {
       ports.world.addSystem(system);

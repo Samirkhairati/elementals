@@ -9,6 +9,7 @@ import { UIScene } from '@/scenes/UIScene';
 import { bootParams } from '@/core/bootParams';
 import { settingsStore } from '@/core/SettingsStore';
 import { frameLoopConfig } from '@/core/frameRate';
+import { GAME_CONTAINER_ID } from '@/ui/domLayer';
 
 // URL params: ?renderer=canvas (browsers where WebGL fails), ?map=<id>, ?debug=1
 if (bootParams.debug) settingsStore.setDebugEnabled(true);
@@ -17,7 +18,7 @@ if (bootParams.debug) settingsStore.setDebugEnabled(true);
 //  https://newdocs.phaser.io/docs/3.70.0/Phaser.Types.Core.GameConfig
 const config: Types.Core.GameConfig = {
     type: bootParams.renderer === 'canvas' ? Phaser.CANVAS : bootParams.renderer === 'webgl' ? Phaser.WEBGL : Phaser.AUTO,
-    parent: 'game-container',
+    parent: GAME_CONTAINER_ID,
     backgroundColor: GAME_CONSTANTS.DEFAULT_BG_COLOR,
     pixelArt: true,
     // the game settings' frame rate limit (applied by the Preloader, see core/frameRate.ts)
@@ -27,7 +28,9 @@ const config: Types.Core.GameConfig = {
         mode: Phaser.Scale.RESIZE,
         width: '100%',
         height: '100%',
-        autoCenter: Phaser.Scale.CENTER_BOTH
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        // what goes full screen holds the menu too, not only the canvas
+        fullscreenTarget: GAME_CONTAINER_ID
     },
     scene: [
         Boot,

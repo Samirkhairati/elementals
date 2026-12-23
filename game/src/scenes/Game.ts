@@ -49,7 +49,11 @@ import { EmoteBubbles } from "@/components/EmoteBubbles";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { EventComponent } from "@/ecs/components/EventComponent";
-import { debugView, type DebugView } from "@/core/debugView";
+import { debugAvailable, debugView, type DebugView } from "@/core/debugView";
+import { applyFrameRateLimit, type LimitableLoop } from "@/core/frameRate";
+import { debugPage, mapsPage, savePage, settingsPage } from "@/menu/pages";
+import { gameMenu } from "@/menu/registry";
+import { mapTitle, readMapProps } from "@/world/mapProps";
 import { dashes, entityColliderView, mapColliderView, rectCorners, type ColliderKind, type ColliderView } from "@/world/colliderView";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
@@ -139,6 +143,10 @@ export class Game extends Scene {
   private currentMapKey = "";
   private characters!: CharacterLoader;
   private debugGraphics?: Phaser.GameObjects.Graphics;
+  /** Takes down what `create` hooked up outside the scene (menu pages, listeners). */
+  private readonly disposers: Array<() => void> = [];
+  /** The menu is taking the player to another map (see travelTo). */
+  private travelling = false;
   /** The collider view (debug, F2): made the first time it is switched on. */
   private colliderGraphics?: Phaser.GameObjects.Graphics;
   /** The map's walls for the collider view, made once per map. */
@@ -251,7 +259,7 @@ export class Game extends Scene {
 
     // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.
     this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins) });
-    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem, spatial: this.spatialSystem, graphics: () => this.add.graphics() });
+    this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem, spatial: this.spatialSystem, graphics: () => this.add.graphics(), menu: gameMenu });
 
     // Scripts: after the plugins, before the first map, so the autoloads exist and the scripts of the map start with it.
     this.spatialSystem.setTerrain((col, row) => this.mapSystem.terrain.kindAt(col, row));
@@ -295,10 +303,10 @@ export class Game extends Scene {
     this.world.addSystem(this.scripts.system);
 
     // Wire up events
-    this.switchMap = this.switchMap.bind(this);
+    this.travelTo = this.travelTo.bind(this);
     this.handleResize = this.handleResize.bind(this);
 
-    EventBus.on(Events.MAP_SWITCH_REQUEST, this.switchMap);
+    EventBus.on(Events.MAP_SWITCH_REQUEST, this.travelTo);
     this.scale.on('resize', this.handleResize);
 
     // Calculate initial scale before loading map and spawning player
@@ -330,16 +338,56 @@ export class Game extends Scene {
       }
     });
 
-    // Launch UI Scene
+    // The menu's pages, then the UI scene that shows it
+    this.addMenuPages();
     this.scene.launch("UIScene");
 
-    if (settingsStore.debug.enabled) {
-      this.debugGraphics = this.add.graphics();
-      this.debugGraphics.setDepth(101);
-    }
+    // Debug mode is switched while the game runs (the menu's Debug page)
+    this.disposers.push(settingsStore.subscribe(() => this.mapSystem.refreshDebugGrid()));
 
     this.exposeDebugHandle();
     this.events.on('destroy', this.cleanup, this);
+  }
+
+  /** The core's pages of the game menu (menu/pages.ts); plugins add theirs through their `menu`. */
+  private addMenuPages() {
+    const raw = (key: string) => this.cache.tilemap.get(key)?.data;
+    const mapName = (id: string) => mapTitle(raw(this.mapKeyFor(id) ?? id), id);
+    const maps = MAPS.map(({ key }) => {
+      const data = raw(key);
+      const props = data ? readMapProps(data) : null;
+      const tiles = (pixels: number) => Math.ceil(pixels / GAME_CONSTANTS.TILE_SIZE);
+      return { key, name: mapName(key), size: props && { width: tiles(props.pixelWidth), height: tiles(props.pixelHeight) } };
+    });
+    const go = (key: string) => void EventBus.emit(Events.MAP_SWITCH_REQUEST, key);
+    let maxFps = bootParams.maxFps ?? settingsStore.display.maxFps;
+    const profiles = readLooksFile(this.cache.json.get(MANIFEST_KEYS.looks)).profiles;
+    const pages = [
+      mapsPage({ maps, current: () => this.currentMapKey, go }),
+      savePage({ saves: this.saves, mapName }),
+      settingsPage({
+        store: settingsStore,
+        refreshView: () => this.handleResize({ width: this.scale.width, height: this.scale.height }),
+        frameRate: {
+          get: () => maxFps,
+          set: (fps) => {
+            maxFps = fps;
+            applyFrameRateLimit(this.game.loop as unknown as LimitableLoop, fps);
+          },
+        },
+        fullscreen: this.scale.fullscreen.available
+          ? { get: () => this.scale.isFullscreen, set: (on) => (on ? this.scale.startFullscreen() : this.scale.stopFullscreen()) }
+          : null,
+      }),
+      debugPage({
+        available: debugAvailable(),
+        store: settingsStore,
+        view: debugView,
+        looks: this.looks ? { profiles, get: () => lookState.profile, set: (id) => void lookState.setProfile(id, 400) } : null,
+        reloadMap: () => go(this.currentMapKey),
+      }),
+    ];
+    for (const page of pages) this.disposers.push(gameMenu.register(page));
   }
 
   private handleResize(gameSize: { width: number; height: number }) {
@@ -365,7 +413,8 @@ export class Game extends Scene {
   }
 
   private cleanup() {
-      EventBus.off(Events.MAP_SWITCH_REQUEST, this.switchMap);
+      EventBus.off(Events.MAP_SWITCH_REQUEST, this.travelTo);
+      for (const dispose of this.disposers.splice(0)) dispose();
       this.scale.off('resize', this.handleResize);
       this.input.off('pointerdown');
       this.triggerSystem?.detach();
@@ -614,6 +663,23 @@ export class Game extends Scene {
     if (this.cameraEffects.faded) void this.cameraEffects.fade("in", FADE_MS, never);
   }
 
+  /** The menu's Maps page: the map from its start, faded like a warp. Whatever ran on the old one is cancelled (no On Map Leave). */
+  private async travelTo(mapKey: string): Promise<void> {
+    if (this.travelling || !MAPS.some((m) => m.key === mapKey)) return;
+    this.travelling = true;
+    const release = gameState.lockInput("travel");
+    const never = new AbortController().signal;
+    try {
+      await this.cameraEffects.fade("out", FADE_MS, never);
+      await this.characters.ensure(this.charactersOf(mapKey));
+      this.switchMap(mapKey, playStartOf(this.cache.tilemap.get(mapKey)?.data));
+      void this.cameraEffects.fade("in", FADE_MS, never);
+    } finally {
+      release();
+      this.travelling = false;
+    }
+  }
+
   /** A loaded game's map: faded like a warp, the player on the saved pixel facing as saved. */
   private async enterSavedMap(mapKey: string, at: { x: number; y: number; facing: string }): Promise<void> {
     const never = new AbortController().signal;
@@ -781,13 +847,13 @@ export class Game extends Scene {
 
   /**
    * Bodies and Areas of event entities, in the editor's colours: a solid body red, an Area blue (its painted tiles one by
-   * one), grey while the entity has no active state. Left out while the collider view (F2) is on.
+   * one), grey while the entity has no active state. Left out while the collider view (F2), which shows all of it, is on.
    */
   private redrawDebugOverlay() {
-    const g = this.debugGraphics;
-    if (!g) return;
-    g.clear();
-    if (debugView.colliders) return; // the collider view shows all of it
+    const { enabled, showEvents } = settingsStore.debug;
+    this.debugGraphics?.clear();
+    if (!enabled || !showEvents || debugView.colliders) return;
+    const g = (this.debugGraphics ??= this.add.graphics().setDepth(101));
     const ts = GAME_CONSTANTS.TILE_SIZE;
     const box = (t: TransformComponent, b: { width: number; height: number; offsetX: number; offsetY: number }) =>
       g.strokeRect(t.x + b.offsetX - b.width / 2, t.y + b.offsetY - b.height, b.width, b.height);

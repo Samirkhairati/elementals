@@ -12,6 +12,7 @@ import type { CommandHandler } from "@/events/types";
 import type { FireOptions } from "@/events/TriggerSystem";
 import type { PluginComponentExpander } from "@/ecs/pluginComponents";
 import type { PluginControllerExpander } from "@/ecs/pluginControllers";
+import type { MenuPage } from "@/menu/types";
 
 /**
  * The game side of a plugin (its data side is the manifest in shared/plugins). `activate` runs once when the Game scene
@@ -55,6 +56,11 @@ export interface GamePluginInstance {
    * is off.
    */
   nodes?: Record<string, PluginNodeMaker>;
+  /**
+   * The plugin's pages of the game menu (menu/types.ts): a bag, a party, a quest log. Ids are `<pluginId>.<name>`; one that is
+   * not is refused.
+   */
+  menu?: readonly MenuPage[];
   /** ECS systems added to the world (ordered by `priority` with the engine's). */
   systems?: System[];
   /** A map was loaded and its entities placed; `raw` is the exported map JSON (read it with world/tiledRaw.ts). */

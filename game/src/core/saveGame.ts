@@ -191,13 +191,18 @@ export class GameSaves {
     return this.store.write(slotName(slot), this.collect());
   }
 
+  /** What a slot holds, without loading it (null = nothing this game can load). */
+  public peek(slot: string): SaveSnapshot | null {
+    return readSnapshot(this.store.read(slotName(slot)));
+  }
+
   public exists(slot: string): boolean {
-    return readSnapshot(this.store.read(slotName(slot))) !== null;
+    return this.peek(slot) !== null;
   }
 
   /** Restores the slot: variables, bag, appearance, plugins and scripts first, then its map with the player where it stood. */
   public async load(slot: string): Promise<boolean> {
-    const snap = readSnapshot(this.store.read(slotName(slot)));
+    const snap = this.peek(slot);
     if (!snap) return false;
     const mapKey = this.parts.resolveMap(snap.map);
     if (!mapKey) return false;

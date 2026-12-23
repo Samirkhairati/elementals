@@ -30,3 +30,19 @@ describe('SettingsStore game settings', () => {
     expect(settingsStore.tileBasedMovement).toBe(true);
   });
 });
+
+describe('SettingsStore for this session (the game menu)', () => {
+  it('changes one part and tells the listeners', () => {
+    const before = { ...settingsStore.debug };
+    let told = 0;
+    const off = settingsStore.subscribe(() => told++);
+    settingsStore.setDebug({ enabled: true, showGrid: false });
+    settingsStore.setDisplay({ integerScaling: true });
+    off();
+    expect(settingsStore.debug).toEqual({ ...before, enabled: true, showGrid: false });
+    expect(settingsStore.display.integerScaling).toBe(true);
+    expect(settingsStore.display.visibleTilesX).toBe(32);
+    expect(told).toBe(2);
+    settingsStore.setDebug(before);
+  });
+});

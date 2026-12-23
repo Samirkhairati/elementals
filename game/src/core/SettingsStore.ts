@@ -14,11 +14,15 @@ import {
 
 export type { CameraSettings, ControlsSettings, DisplaySettings, MovementSettings, PlayerSettings };
 
+/** What debug mode shows (`?debug=1`, or the game menu's Debug page): nothing while `enabled` is off. */
 export interface DebugSettings {
   enabled: boolean;
   showKeys: boolean;
   showCoords: boolean;
+  /** The tile grid over the map. */
   showGrid: boolean;
+  /** Outlines of the bodies and Areas of entities with events. */
+  showEvents: boolean;
   showFPS: boolean;
   /** The scripts that take the most time per frame (scripting/timings.ts). */
   showScriptTimes: boolean;
@@ -50,6 +54,7 @@ export class SettingsStore {
       showKeys: true,
       showCoords: true,
       showGrid: true,
+      showEvents: true,
       showFPS: true,
       showScriptTimes: true,
     },
@@ -107,13 +112,23 @@ export class SettingsStore {
     return this._state.debug;
   }
 
-  public setDebugEnabled(enabled: boolean): void {
-    this._state.debug.enabled = enabled;
+  public setDebug(patch: Partial<DebugSettings>): void {
+    this._state.debug = { ...this._state.debug, ...patch };
     this.notify();
+  }
+
+  public setDebugEnabled(enabled: boolean): void {
+    this.setDebug({ enabled });
   }
 
   public get display(): Readonly<DisplaySettings> {
     return this._state.display;
+  }
+
+  /** Changes how the game is shown for this session (the menu's Settings page); the project's settings stay as they are. */
+  public setDisplay(patch: Partial<DisplaySettings>): void {
+    this._state.display = { ...this._state.display, ...patch };
+    this.notify();
   }
 
   public get camera(): Readonly<CameraSettings> {

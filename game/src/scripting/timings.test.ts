@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { defineScript } from "@shared/script/index.ts";
 import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
-import { ScriptTimings, scriptTimingLines } from "./timings";
+import { ScriptTimings } from "./timings";
 
 /** A clock the test moves: `work(ms)` advances it inside a measured call. */
 function clocked() {
@@ -56,19 +56,6 @@ describe("ScriptTimings", () => {
     ).toThrow("x");
     timings.endFrame();
     expect(timings.list()[0].ms).toBe(3);
-  });
-
-  it("the HUD lines: the total and the costliest, with instances and peaks", () => {
-    expect(scriptTimingLines([], 3)).toEqual([]);
-    const lines = scriptTimingLines(
-      [
-        { script: "demo/npc", ms: 1.234, peak: 12.5, instances: 12 },
-        { script: "autoload/clock", ms: 0.01, peak: 0.02, instances: 1 },
-        { script: "demo/door", ms: 0, peak: 0, instances: 2 },
-      ],
-      2,
-    );
-    expect(lines).toEqual(["Scripts: 1.24 ms/frame", "  demo/npc x12: 1.23 ms (peak 12.5)", "  autoload/clock: 0.01 ms (peak 0.02)"]);
   });
 });
 

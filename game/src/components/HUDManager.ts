@@ -1,11 +1,12 @@
 import { Scene } from 'phaser';
 import { DebugHUD } from '@/components/DebugHUD';
-import { MapSwitcherHUD } from '@/components/MapSwitcherHUD';
+import { GameMenu } from '@/menu/GameMenu';
+import { gameMenu } from '@/menu/registry';
+import { uiLayer } from '@/ui/domLayer';
 import { DialogueHUD } from '@/components/DialogueHUD';
 import { ChoiceMenuHUD } from '@/components/ChoiceMenuHUD';
 import { ScreenTextHUD } from '@/components/ScreenTextHUD';
 import type { DialoguePayload } from '@/components/dialogueText';
-import { settingsStore } from '@/core/SettingsStore';
 import { gameState } from '@/core/GameState';
 import { EventBus, Events } from '@/utils/EventBus';
 
@@ -17,8 +18,9 @@ export interface ShowChoicesRequest {
 
 export class HUDManager {
     private scene: Scene;
-    private debugHUD?: DebugHUD;
-    private mapSwitcherHUD!: MapSwitcherHUD;
+    private debugHUD!: DebugHUD;
+    /** The game menu (menu/): it takes the keys itself while it is open. */
+    private menu!: GameMenu;
     private dialogueHUD!: DialogueHUD;
     private choiceMenuHUD!: ChoiceMenuHUD;
     /** game.ui: toasts and screen texts of the scripts. */
@@ -61,32 +63,29 @@ export class HUDManager {
         EventBus.off(Events.SHOW_CHOICES, this.onShowChoices);
         EventBus.off(Events.HIDE_CHOICES, this.onHideChoices);
         this.screenText.destroy();
+        this.debugHUD.destroy();
+        this.menu.destroy();
     }
 
     private initializeHUDs() {
-        if (settingsStore.debug.enabled) {
-            this.debugHUD = new DebugHUD(this.scene);
-        }
-
-        this.mapSwitcherHUD = new MapSwitcherHUD(this.scene, (mapKey) => {
-            EventBus.emit(Events.MAP_SWITCH_REQUEST, mapKey);
-        });
+        const layer = uiLayer();
+        this.debugHUD = new DebugHUD(this.scene, layer);
+        this.menu = new GameMenu(layer, gameMenu);
 
         this.dialogueHUD = new DialogueHUD(this.scene);
         this.choiceMenuHUD = new ChoiceMenuHUD(this.scene, (index) => this.onChoiceResult(index));
         this.screenText = new ScreenTextHUD(this.scene);
     }
 
-    public update() {
-        this.debugHUD?.update();
+    public update(delta: number) {
+        this.debugHUD.update(delta);
+        this.menu.update(delta);
     }
 
     private onMenuToggled() {
-        // Don't open the map menu over a dialogue or a choice menu
+        // Don't open the menu over a dialogue or a choice menu
         if (this.dialogueHUD.isVisible || this.choiceMenuHUD.isVisible) return;
-        
-        this.mapSwitcherHUD.toggle();
-        gameState.setInputLocked(this.mapSwitcherHUD.isVisible, 'menu');
+        this.menu.toggle();
     }
 
     private onShowDialogue(payload: DialoguePayload) {
@@ -119,8 +118,7 @@ export class HUDManager {
     private onInputUIDirection(direction: string) {
         const delta = direction === 'up' ? -1 : direction === 'down' ? 1 : 0;
         if (delta === 0) return;
-        if (this.choiceMenuHUD.isVisible) return this.choiceMenuHUD.moveSelection(delta);
-        if (this.mapSwitcherHUD.isVisible) this.mapSwitcherHUD.moveSelection(delta);
+        if (this.choiceMenuHUD.isVisible) this.choiceMenuHUD.moveSelection(delta);
     }
     
     private onInputAction() {
@@ -129,16 +127,10 @@ export class HUDManager {
         } else if (this.dialogueHUD.isVisible) {
             // Next page, or close after the last one
             if (!this.dialogueHUD.advance()) EventBus.emit(Events.DIALOGUE_CLOSED);
-        } else if (this.mapSwitcherHUD.isVisible) {
-            this.mapSwitcherHUD.confirm();
         }
     }
 
     private onInputCancel() {
         this.choiceMenuHUD.cancel();
-    }
-
-    get isMapMenuOpen() {
-        return this.mapSwitcherHUD.isVisible;
     }
 }

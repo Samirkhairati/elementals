@@ -1,104 +1,66 @@
-import { Scene, GameObjects } from 'phaser';
+import type { Scene } from 'phaser';
 import { settingsStore } from '@/core/SettingsStore';
 import { gameState } from '@/core/GameState';
-import { formatLocation, scriptErrors, scriptLogs } from '@/scripting/errors';
-import { scriptTimingLines, scriptTimings } from '@/scripting/timings';
-import { COLLIDERS_KEY, debugView } from '@/core/debugView';
+import { heldKeys } from '@/input/keys';
+import { scriptErrors, scriptLogs } from '@/scripting/errors';
+import { scriptTimings } from '@/scripting/timings';
+import { el, setText } from '@/ui/domLayer';
+import { debugRows, type DebugRow } from '@/components/debugRows';
 
-// The debug text is kept small so it covers little of the view (the font's native line is 72).
-const FONT_SIZE = 16;
-const MARGIN = 4;
-const PADDING = 3;
+/** How often the panel is read again (ms): quick enough to follow the player, slow enough to read. */
+const UPDATE_MS = 100;
 
+/** The debug panel, shown while debug mode is on (`?debug=1` or the menu's Debug page, which also picks its parts). */
 export class DebugHUD {
-    private text: GameObjects.BitmapText;
-    private background: GameObjects.Graphics;
-    private scene: Scene;
-    private pressedKeys: Set<string> = new Set();
+    private readonly scene: Scene;
+    private readonly panel = el('div', 'debug-panel');
+    private rows: { root: HTMLElement; label: HTMLElement; value: HTMLElement }[] = [];
+    private sinceUpdate = UPDATE_MS;
 
-    constructor(scene: Scene) {
+    constructor(scene: Scene, parent: HTMLElement) {
         this.scene = scene;
-
-        this.background = scene.add.graphics();
-        this.background.setScrollFactor(0);
-        this.background.setDepth(1001);
-
-        this.text = scene.add.bitmapText(MARGIN + PADDING, MARGIN + PADDING, 'PokemonFont', '', FONT_SIZE);
-        this.text.setScrollFactor(0);
-        this.text.setDepth(1002);
-
-        const MODIFIERS = ['Meta', 'Shift', 'Control', 'Alt'];
-
-        // Track keys
-        this.scene.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
-            if (!MODIFIERS.includes(event.key)) {
-                this.pressedKeys.add(event.key);
-            }
-        });
-        this.scene.input.keyboard?.on('keyup', (event: KeyboardEvent) => {
-            this.pressedKeys.delete(event.key);
-        });
-
-        // Clear keys when switching back to the game to prevent "stuck" keys (like Meta)
-        this.scene.game.events.on('focus', () => this.pressedKeys.clear());
-        this.scene.events.on('resume', () => this.pressedKeys.clear());
-
-        // Initialize display immediately
-        this.update();
+        this.panel.hidden = true;
+        parent.append(this.panel);
     }
 
-    update() {
+    update(delta: number) {
         if (!settingsStore.debug.enabled) {
-            this.text.setVisible(false);
-            this.background.setVisible(false);
+            this.panel.hidden = true;
+            this.sinceUpdate = UPDATE_MS;
             return;
         }
+        this.sinceUpdate += delta;
+        if (this.sinceUpdate < UPDATE_MS) return;
+        this.sinceUpdate = 0;
+        this.draw(debugRows({
+            show: settingsStore.debug,
+            fps: this.scene.game.loop.actualFps,
+            position: gameState.playerPosition,
+            keys: heldKeys.names(),
+            timings: scriptTimings.list(),
+            errors: scriptErrors.list(),
+            logs: scriptLogs.list(),
+        }));
+    }
 
-        this.text.setVisible(true);
-        this.background.setVisible(true);
-        const lines: string[] = [];
+    destroy() {
+        this.panel.remove();
+    }
 
-        if (settingsStore.debug.showKeys) {
-            const keysString = Array.from(this.pressedKeys).join(', ') || 'None';
-            lines.push(`Keys: ${keysString}`);
+    private draw(rows: readonly DebugRow[]) {
+        this.panel.hidden = rows.length === 0;
+        while (this.rows.length > rows.length) this.rows.pop()?.root.remove();
+        while (this.rows.length < rows.length) {
+            const row = { root: el('div'), label: el('span', 'debug-label'), value: el('span', 'debug-value') };
+            row.root.append(row.label, row.value);
+            this.panel.append(row.root);
+            this.rows.push(row);
         }
-
-        if (settingsStore.debug.showCoords) {
-            const pos = gameState.playerPosition;
-            lines.push(`Pos: (${Math.round(pos.worldX)}, ${Math.round(pos.worldY)}) [${pos.gridX}, ${pos.gridY}]`);
-        }
-
-        if (settingsStore.debug.showGrid) {
-            lines.push(`Grid: ON`);
-        }
-
-        lines.push(`Colliders: ${debugView.colliders ? 'ON' : 'OFF'} (Press '${COLLIDERS_KEY}' to toggle)`);
-        lines.push(`Movement: ${settingsStore.tileBasedMovement ? 'Tile-Based' : 'Continuous'} (Press 'T' to toggle)`);
-
-        // What the scripts take per frame: the total and the costliest few
-        if (settingsStore.debug.showScriptTimes) lines.push(...scriptTimingLines(scriptTimings.list(), 3));
-
-        // Errors of project scripts (caught per call; the game goes on): the last few
-        const problems = scriptErrors.list();
-        if (problems.length > 0) {
-            lines.push(`Script errors: ${problems.length}`);
-            for (const p of problems.slice(-3)) {
-                lines.push(`${p.script}: ${p.where}: ${p.message}`.slice(0, 64) + (p.count > 1 ? ` x${p.count}` : ''));
-                if (p.at) lines.push(`  at ${formatLocation(p.at)}`);
-            }
-        }
-        // What scripts logged (game.log / this.log): the last few
-        const logged = scriptLogs.list();
-        if (logged.length > 0) {
-            lines.push('Script log:');
-            for (const l of logged.slice(-4)) lines.push(`  ${l.source}: ${l.text}`.slice(0, 72));
-        }
-
-        this.text.setText(lines.join('\n'));
-        
-        // Redraw background
-        this.background.clear();
-        this.background.fillStyle(0xffffff, 0.75);
-        this.background.fillRect(MARGIN, MARGIN, this.text.width + PADDING * 2, this.text.height + PADDING * 2);
+        rows.forEach((row, i) => {
+            const { root, label, value } = this.rows[i];
+            root.className = row.tone ? `debug-row is-${row.tone}` : 'debug-row';
+            setText(label, row.label);
+            setText(value, row.value ?? '');
+        });
     }
 }
