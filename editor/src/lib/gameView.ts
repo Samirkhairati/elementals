@@ -1,15 +1,23 @@
 // What the map editor and the event editor need from Game Settings: the size of the game's view in world pixels (Display >
 // Tiles across, for a Camera's view rectangle), the player scene (Player > Player scene: the event editor offers the player
 // to Set Current Camera when that scene gives it a Camera) and the Input Map (Controls: On Input offers its actions).
+// Also the sun (Sun and shadows): the shadows of Shadow Bodies on the map, at the settings' hour or the one being previewed.
 // The defaults until the settings were read (once, lazily) or saved.
 import { useEffect, useSyncExternalStore } from 'react'
-import { defaultGameSettings, normalizeGameSettings, viewSizeForTiles, type GameSettings } from '../../../shared/gameSettings'
+import { defaultGameSettings, normalizeGameSettings, viewSizeForTiles, type GameSettings, type SunSettings } from '../../../shared/gameSettings'
 import type { InputAction } from '../../../shared/inputMap'
 
 let view = viewSizeForTiles(defaultGameSettings().display.visibleTilesX)
 let playerScene = defaultGameSettings().player.scene
 /** null until the settings were read. */
 let inputMap: readonly InputAction[] | null = null
+/** The sun's settings and the hour the shadows are drawn for: the settings' own, or the one picked on a Shadow Body card. */
+export interface SunPreview {
+  settings: SunSettings
+  hour: number
+  previewing: boolean
+}
+let sun: SunPreview = { settings: defaultGameSettings().sun, hour: defaultGameSettings().sun.startHour, previewing: false }
 let loading: Promise<void> | null = null
 const listeners = new Set<() => void>()
 
@@ -31,7 +39,19 @@ export function noteGameSettings(settings: GameSettings): void {
     inputMap = settings.controls.actions
     changed = true
   }
+  if (JSON.stringify(settings.sun) !== JSON.stringify(sun.settings)) {
+    sun = { ...sun, settings: settings.sun, hour: sun.previewing ? sun.hour : settings.sun.startHour }
+    changed = true
+  }
   if (changed) for (const l of listeners) l()
+}
+
+export const sunPreview = (): SunPreview => sun
+
+/** Shows the map's shadows for another hour (null = the settings' hour again). Not saved. */
+export function setSunPreviewHour(hour: number | null): void {
+  sun = { settings: sun.settings, hour: hour ?? sun.settings.startHour, previewing: hour !== null }
+  for (const l of listeners) l()
 }
 
 /** The Input Map's actions (Game Settings › Controls); null until the settings were read. */
@@ -71,4 +91,12 @@ export function useGameInputMap(): readonly InputAction[] | null {
     void loadGameView()
   }, [])
   return useSyncExternalStore(subscribe, gameInputMap)
+}
+
+/** The sun the map's shadows are drawn by, kept current when the settings or the previewed hour change. */
+export function useSunPreview(): SunPreview {
+  useEffect(() => {
+    void loadGameView()
+  }, [])
+  return useSyncExternalStore(subscribe, sunPreview)
 }

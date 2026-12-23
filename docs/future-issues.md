@@ -27,6 +27,22 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
   `useMapManager`'s map files, the electron map store (`create-map`, unused by the editor now) and map index keys in the file format.
   The project has no map files left; once no other project needs Convert maps to scenes, these can go.
 
+- **Arrow keys in an open menu or dropdown also nudge the selected node**: with a context menu or a card's select open, the arrow keys
+  move its highlight and, behind it, the picked node or StaticBody on the map (`MapCanvas` nudge). Skip the nudge while the event comes
+  from a menu / listbox.
+
+## Sun and shadows (docs/lighting.md)
+
+- **Tiles have no height**: a house or cliff made of tiles needs an empty Node with a Shadow Body over it. Next step: Wall / Roof labels
+  on tiles (Database › Tilesets) and heights per terrain, turned into bodies at export.
+- **A picture has no body of its own**: every placed copy needs its component; a default per picture ("all copies of this house")
+  would save that. Until then save the house with its body as a scene.
+- **Connected maps' bodies cast nothing** until the player crosses into their map (the neighbours are scenery without entities).
+- **Characters are shaded by the ground behind them**: the overlay knows bodies, not sprites, so a character's upper half takes the
+  shade of the ground it covers. A pass with the characters' feet would fix it.
+- **The canvas renderer has no shadows**; the outline the editor draws would do as a fallback.
+- **Lamps**: the height map can serve light sources at night the same way (walk toward the lamp instead of the sun). Not built.
+
 ## Game runtime
 
 - **Every map's pictures load at boot**: `Preloader.loadPictures` queues the pictures of every map, not per map. Fine for a handful;

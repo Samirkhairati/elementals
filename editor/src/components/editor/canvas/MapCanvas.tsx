@@ -27,6 +27,7 @@ import { KonvaOverlays } from './konva/KonvaOverlays'
 import { KonvaEntities, type Visuals } from './konva/KonvaEntities'
 import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
+import { KonvaShadowBodies } from './konva/KonvaShadowBodies'
 import { KonvaSightHandles } from './konva/KonvaSightHandles'
 import { KonvaCameraLimitHandles } from './konva/KonvaCameraLimitHandles'
 import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
@@ -47,7 +48,7 @@ import { useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
 import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
-import type { CameraProps, SightProps } from '../../../../../shared/engine/types'
+import type { CameraProps, ShadowBodyProps, SightProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { contentRect } from '@/lib/canvasExtent'
 import { KonvaBoundsHandles } from './konva/KonvaBoundsHandles'
@@ -399,6 +400,16 @@ export function MapCanvas({
     (entityId: string, patch: Partial<CameraProps>) => updateComponentProps?.(entityId, 'Camera', patch as unknown as PropBag),
     [updateComponentProps]
   )
+  // And its Shadow Body: wall, roof, width and foot (KonvaShadowBodies, which draws every body's shadow on the ground too).
+  const shadowBodyEntity = useMemo(() => {
+    if (placingAnything || (activeTool !== 'move' && activeTool !== 'anchor') || !selectedEntityId || lockedNode(index, selectedEntityId)) return null
+    const entity = entities.find((e) => e.id === selectedEntityId)
+    return entity?.components.ShadowBody ? entity : null
+  }, [placingAnything, activeTool, entities, selectedEntityId, index])
+  const handleShadowBodyChange = useCallback(
+    (entityId: string, patch: Partial<ShadowBodyProps>) => updateComponentProps?.(entityId, 'ShadowBody', patch as unknown as PropBag),
+    [updateComponentProps]
+  )
 
   // The map's real size: pixels when it is not a whole number of tiles (the tile grid covers it).
   const mapPx = activeMap ? mapPixelSize(activeMap) : { width: 0, height: 0 }
@@ -564,6 +575,9 @@ export function MapCanvas({
 
               {/* The selected entity's area with its resize handles (above the entities' own handles, so a handle wins) */}
               <KonvaEntityResize entity={resizableEntity} snapToGrid={snapToGrid} onResize={handleResizeEntity} />
+
+              {/* The Shadow Bodies: the shadows on the ground, and the selected one's body with its handles */}
+              <KonvaShadowBodies entities={entities} editing={shadowBodyEntity} mapPx={mapPx} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleShadowBodyChange} />
 
               {/* The selected Sight's handles: range, spread, width and the eye (above everything else that can be grabbed) */}
               <KonvaSightHandles entity={sightEntity} snapToGrid={snapToGrid} onChange={handleSightChange} />

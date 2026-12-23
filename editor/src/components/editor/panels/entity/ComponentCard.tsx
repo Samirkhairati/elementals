@@ -5,6 +5,7 @@ import { COMPONENT_REGISTRY, isFieldVisible } from '@/lib/componentRegistry'
 import { normalizeSight } from '../../../../../../shared/engine/sight'
 import { ComponentFieldEditor } from './ComponentFieldEditor'
 import { CUSTOM_EDITORS } from '../../inspector/customEditors'
+import { ShadowPreviewHour } from './ShadowPreviewHour'
 import { TransformFields } from '../../inspector/TransformFields'
 import { Card, IconButton } from '../../ui/controls'
 import { joinSummary, overriddenSummary, type PropOverrides } from '@/lib/nodeOverrides'
@@ -43,6 +44,8 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       const s = normalizeSight(props)
       return `${s.range} tiles · ${s.spread > 0 ? `cone ${s.spread}°` : s.width > 1 ? `${s.width} wide` : 'beam'}`
     }
+    case 'ShadowBody':
+      return `${props.width ?? 64}×${props.height ?? 64} px, ${props.depth ?? 32} deep`
     case 'Transform':
       return `x ${props.x ?? 0}, y ${props.y ?? 0}`
     case 'Event': {
@@ -110,6 +113,7 @@ export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps,
             />
           ))
       )}
+      {type === 'ShadowBody' && <ShadowPreviewHour />}
     </Card>
   )
 }

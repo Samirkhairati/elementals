@@ -326,6 +326,10 @@ On the map, with the node tools (Move / Anchor) and one entity with a Sight sele
 corner (spread), a near corner (width) and the eye. They snap to half a tile (range, width), 5 degrees (spread) and 4 px (eye) while the magnet is on; the maths is `editor/src/lib/sightHandles.ts`.
 A release is one history step through `updateComponentProps(id, 'Sight', patch)`.
 
+## Shadow Body (`shared/engine/shadowBody.ts`)
+
+An invisible block on a node (also an empty one) that throws a shadow by the hour of the day: docs/lighting.md.
+
 ## Camera (`shared/engine/camera.ts`)
 
 The game's camera follows the node whose **Camera** component is `current` (the first one of the map; without one, the player), as Godot's
