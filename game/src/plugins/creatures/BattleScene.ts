@@ -6,6 +6,7 @@
 import { Scene, GameObjects } from "phaser";
 import { active, battleRandom, playTurn, type BattleData, type BattleState, type Battler } from "@shared/plugins/creatures/battle.ts";
 import { drawDialoguePanel, drawSelection } from "@/components/dialoguePanel";
+import { UI_FONT, sharpSize } from "@/ui/font";
 
 export interface BattleSceneData {
   state: BattleState;
@@ -16,7 +17,6 @@ export interface BattleSceneData {
   finish: (result: unknown) => void;
 }
 
-const FONT = "PokemonFont";
 /** How long a line stays before the next one (a key or a click goes on sooner). */
 const LINE_MS = 1100;
 
@@ -128,7 +128,7 @@ export class CreaturesBattleScene extends Scene {
 
   private layout() {
     const { width: w, height: h } = this.scale;
-    const size = Math.max(16, Math.round(Math.min(h / 16, w / 22)));
+    const size = sharpSize(Math.min(h / 14, w / 18));
     const box = { x: w * 0.04, y: h * 0.7, w: w * 0.92, h: h * 0.26 };
     return { w, h, size, box };
   }
@@ -141,10 +141,11 @@ export class CreaturesBattleScene extends Scene {
     return Array.from({ length: n }, (_, i) => ({ x: box.x + 24 + (i % 2) * cw, y: box.y + 24 + Math.floor(i / 2) * ch, w: cw, h: ch }));
   }
 
-  private text(x: number, y: number, value: string, size: number, color = 0x2b2b2b): void {
-    const t = this.add.bitmapText(x, y, FONT, value, size);
-    t.setTint(color);
+  /** The font's own ink is in its picture, so texts are not tinted. */
+  private text(x: number, y: number, value: string, size: number): GameObjects.BitmapText {
+    const t = this.add.bitmapText(x, y, UI_FONT, value, sharpSize(size));
     this.texts.push(t);
+    return t;
   }
 
   private draw(): void {
@@ -178,7 +179,7 @@ export class CreaturesBattleScene extends Scene {
         const picked = i === this.selected;
         const row = { y: r.y + (r.h - size * 1.3) / 2, h: size * 1.3 };
         if (picked) drawSelection(g, r.x, row.y, r.w - 12, row.h);
-        this.text(r.x + size * 0.8, row.y + size * 0.15, move.name, size, picked ? 0x111111 : 0x555555);
+        this.text(r.x + size * 0.8, row.y + size * 0.15, move.name, size);
       });
     }
   }
@@ -192,7 +193,7 @@ export class CreaturesBattleScene extends Scene {
     g.fillCircle(cx, cy, r);
     g.lineStyle(3, 0x333333, 0.8);
     g.strokeCircle(cx, cy, r);
-    this.text(cx - size * 0.3, cy - size * 0.5, (b.name[0] ?? "?").toUpperCase(), size * 1.2, 0xffffff);
+    this.text(cx, cy, (b.name[0] ?? "?").toUpperCase(), size).setOrigin(0.5);
     const pw = this.scale.width * 0.4;
     const ph = size * 2.6;
     drawDialoguePanel(g, panel.x, panel.y, pw, ph, { radius: 12 });

@@ -67,10 +67,11 @@ const PAGE_LINES = 3;
 
 /**
  * Geometry of the dialogue box for a screen size (shared by the dialogue box and the choice menu): `line` is the size of the text
- * and the height of a line. It grows with the window in steps, so three lines always fit in about a third of it.
+ * and the height of a line. It grows with the window in steps the
+ * font is sharp at (ui/font.ts), so three lines always fit in about a third of it.
  */
 export function dialogueBoxMetrics(width: number, height: number) {
-  const line = [64, 56, 48, 40, 32].find((size) => size * 14 <= height && size * 18 <= width) ?? 24;
+  const line = [64, 48].find((size) => size * 14 <= height && size * 18 <= width) ?? 32;
   const padding = Math.round(line * 0.55);
   const margin = Math.round(line * 0.4);
   const w = Math.min(line * 21, width - margin * 2);

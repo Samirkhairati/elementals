@@ -21,8 +21,8 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Renaming or deleting a shader does not update the looks that use it** (`lookStore.renameShader` / `deleteShader`): a look then shows
   "Missing: <id>" and the game skips it with a warning. Rewrite the looks the way `assetOps` rewrites maps on a picture rename.
 - **Deleting a Look profile leaves `look.profiles[id]` in every map** (ignored, never shown). Same cleanup across maps.
-- **A Pokémon name left in core**: the bitmap font key `PokemonFont` (`fonts/PokemonFont2.*`, Preloader and the HUDs). Cosmetic; rename
-  it together with the font files.
+- **Unused font files**: nothing loads `game/public/fonts/PokemonDS.ttf` and `PokemonFont*.{png,xml}` since the UI uses CyborgSister
+  (`game/src/ui/font.ts`). They still ship with the game; delete them once the new font is settled.
 - **The map-file paths stay for unconverted projects** (docs/scenes-and-maps-plan.md phase 5): `MapsPanel`'s map rows and folder menus,
   `useMapManager`'s map files, the electron map store (`create-map`, unused by the editor now) and map index keys in the file format.
   The project has no map files left; once no other project needs Convert maps to scenes, these can go.

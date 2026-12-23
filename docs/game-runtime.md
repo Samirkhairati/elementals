@@ -410,6 +410,9 @@ top right corner opens it, over anything but a dialogue or a choice. Pages down 
 * **Keys.** While it is open the menu has the keyboard (`input/keyCapture.ts`): the game, scripts and the player's movement get no key.
   The arrows (or the Input Map's directions) move and change values, Enter or the action key picks, Escape or the cancel key goes back
   and out, Tab goes to the next page, `/` to the search. The map goes on around the open menu; the player's input is locked (`menu`).
+* **The font** of all of it is `public/fonts/CyborgSister.ttf`: the CSS family `GameFont` (`style.css`), and for the canvas a bitmap font
+  drawn from it by the Preloader (`ui/font.ts`, `UI_FONT`; its ink and shadow are in the picture, so do not tint it). It is sharp only at
+  whole multiples of 16 px, so use 16, 32, 48 or 64 (`sharpSize`).
 * The dialogue box, choices and toasts stay in the canvas (`UIScene`). Their text size follows the window (`dialogueBoxMetrics`);
   the picked option is highlighted with `drawSelection` (`components/dialoguePanel.ts`), which plugin scenes use too.
 

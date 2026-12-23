@@ -5,11 +5,9 @@ import type { ScreenTextOptions } from "@shared/script/index.ts";
 import { EventBus, Events } from "@/utils/EventBus";
 import { screenTextLayout, toastTops } from "./screenText";
 import { drawDialoguePanel } from "./dialoguePanel";
+import { UI_FONT_CSS } from "@/ui/font";
 
-const FONT = "monospace";
-/** The game's own font (index.html loads it), with a fallback for what it has no letters for. */
-const TOAST_FONT = "PokemonDS, monospace";
-const TOAST_SIZE = 28;
+const TOAST_SIZE = 32;
 const TOAST_GAP = 8;
 const TOAST_PAD = { x: 20, y: 9 };
 
@@ -37,7 +35,7 @@ export class ScreenTextHUD {
 
   private onToast(payload: { text: string; ms: number }): void {
     const label = this.scene.add
-      .text(0, TOAST_PAD.y, payload.text, { fontFamily: TOAST_FONT, fontSize: `${TOAST_SIZE}px`, color: "#1f2433", align: "center", wordWrap: { width: this.scene.scale.width * 0.8 } })
+      .text(0, TOAST_PAD.y, payload.text, { fontFamily: UI_FONT_CSS, fontSize: `${TOAST_SIZE}px`, color: "#1f2433", align: "center", wordWrap: { width: this.scene.scale.width * 0.8 } })
       .setOrigin(0.5, 0);
     const w = label.width + TOAST_PAD.x * 2;
     const h = label.height + TOAST_PAD.y * 2;
@@ -71,7 +69,7 @@ export class ScreenTextHUD {
       existing.object.setText(payload.text);
       existing.options = payload.options;
     } else {
-      const object = this.scene.add.text(0, 0, payload.text, { fontFamily: FONT, stroke: "#000000", strokeThickness: 3 });
+      const object = this.scene.add.text(0, 0, payload.text, { fontFamily: UI_FONT_CSS, stroke: "#000000", strokeThickness: 3 });
       object.setScrollFactor(0).setDepth(1050);
       this.texts.set(payload.id, { object, options: payload.options });
     }

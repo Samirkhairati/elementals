@@ -13,6 +13,7 @@ import { imagePictureIds, pictureTextureKey, pictureUrl } from "@/world/imageLay
 import { bootParams } from "@/core/bootParams";
 import { settingsStore } from "@/core/SettingsStore";
 import { applyFrameRateLimit, type LimitableLoop } from "@/core/frameRate";
+import { addUiFont } from "@/ui/font";
 import { readShaderManifest, shaderTextKey } from "@/look/shaderManifest";
 
 export class Preloader extends Scene {
@@ -56,9 +57,6 @@ export class Preloader extends Scene {
     // What each scene spawns (Spawn Scene, game.spawn)
     for (const id of readSceneIndex(this.cache.json.get(MANIFEST_KEYS.scenes))) this.load.json(sceneKey(id), sceneUrl(id));
 
-    // Fonts
-    this.load.bitmapFont('PokemonFont', 'fonts/PokemonFont2.png', 'fonts/PokemonFont2.xml');
-
     // Maps
     this.load.setPath("");
     MAPS.forEach((map) => {
@@ -70,7 +68,7 @@ export class Preloader extends Scene {
     const wanted = startMapKey(MAPS, bootParams).key;
     const first = this.cache.tilemap.get(wanted) ? wanted : MAPS[0].key;
     const raw = this.cache.tilemap.get(first)?.data;
-    await this.loadPictures();
+    await Promise.all([this.loadPictures(), addUiFont(this)]);
     // The player scene's characters too (Game Settings › Player scene); the scenes are loaded by now.
     const player = pickedPlayerScene(settingsStore.player.scene, (id) => readSceneFile(this.cache.json.get(sceneKey(id)))?.entities);
     await new CharacterLoader(spriteRegistry, phaserLoaderPort(this)).ensure(charactersForMap(raw, playerSceneCharacters(player)));

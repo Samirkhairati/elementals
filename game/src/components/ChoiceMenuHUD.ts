@@ -1,6 +1,7 @@
 import { Scene, type GameObjects, type Geom } from "phaser";
 import { dialogueBoxMetrics, moveCursor } from "./dialogueText";
 import { drawDialoguePanel, drawSelection } from "./dialoguePanel";
+import { UI_FONT } from "@/ui/font";
 
 /**
  * Choice menu shown above the dialogue box: the picked row is highlighted, keyboard (up/down + action /
@@ -40,7 +41,7 @@ export class ChoiceMenuHUD {
     this.selected = 0;
     for (const item of this.items) item.destroy();
     this.items = this.labels.map((label, index) => {
-      const item = this.scene.add.bitmapText(0, 0, "PokemonFont", label);
+      const item = this.scene.add.bitmapText(0, 0, UI_FONT, label);
       item.setInteractive({ useHandCursor: true });
       item.on("pointerover", () => {
         this.selected = index;

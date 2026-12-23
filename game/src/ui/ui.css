@@ -12,7 +12,7 @@
   overflow: hidden;
   pointer-events: none;
   color: var(--ink);
-  font: 24px/1 "PokemonDS", ui-monospace, monospace;
+  font: 32px/1 GameFont, monospace;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -36,7 +36,7 @@
   border-radius: 5px;
   background: var(--ink);
   color: var(--paper);
-  font: 18px/1 "PokemonDS", ui-monospace, monospace;
+  font: 16px/1 GameFont, monospace;
   text-align: center;
 }
 
@@ -109,7 +109,7 @@
   gap: 12px;
   padding: 9px 12px 11px !important;
   border-radius: 10px;
-  font-size: 30px !important;
+  font-size: 32px !important;
   text-align: left;
 }
 
@@ -156,14 +156,14 @@
 }
 
 .menu-title {
-  font-size: 36px;
+  font-size: 32px;
   font-weight: normal;
 }
 
 .menu-description {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .menu-search {
@@ -210,7 +210,7 @@
 .menu-group {
   padding: 16px 12px 6px;
   color: var(--muted);
-  font-size: 20px;
+  font-size: 16px;
   font-weight: normal;
 }
 
@@ -245,7 +245,7 @@
 }
 
 .menu-label {
-  font-size: 28px;
+  font-size: 32px;
 }
 
 .menu-label,
@@ -257,7 +257,7 @@
 
 .menu-detail {
   color: var(--muted);
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .menu-item.is-selected.is-focused .menu-detail {
@@ -269,7 +269,7 @@
   border-radius: 8px;
   background: var(--ink);
   color: var(--paper);
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .menu-switch {
@@ -350,7 +350,7 @@
   padding: 9px 12px 11px 16px;
   border-top: var(--line) solid var(--ink);
   background: var(--paperEdge);
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .menu-hints {
@@ -403,9 +403,12 @@
   }
 
   .menu-page {
-    gap: 8px;
-    padding: 6px 10px 8px !important;
-    font-size: 24px !important;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+    padding: 8px 6px !important;
+    font-size: 16px !important;
   }
 
   .menu-header {
@@ -443,7 +446,7 @@
   border-radius: 10px;
   background: rgb(31 36 51 / 0.88);
   color: var(--paper);
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .debug-row {

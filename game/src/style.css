@@ -1,6 +1,7 @@
 @font-face {
-  font-family: 'PokemonDS';
-  src: url('/fonts/PokemonDS.ttf') format('truetype');
+  /* the UI's font; the canvas parts are drawn from it too (src/ui/font.ts) */
+  font-family: 'GameFont';
+  src: url('/fonts/CyborgSister.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
 }

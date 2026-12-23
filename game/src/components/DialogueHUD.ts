@@ -8,6 +8,7 @@ import {
   type DialoguePayload,
 } from "./dialogueText";
 import { DIALOGUE_COLORS, drawDialoguePanel } from "./dialoguePanel";
+import { UI_FONT } from "@/ui/font";
 
 /**
  * Dialogue box with an optional speaker plate. Long text is word-wrapped to the box (bitmap font) and
@@ -57,10 +58,10 @@ export class DialogueHUD {
     this.background = this.scene.add.graphics();
     this.container.add(this.background);
 
-    this.textObject = this.scene.add.bitmapText(0, 0, "PokemonFont", "", this.line);
+    this.textObject = this.scene.add.bitmapText(0, 0, UI_FONT, "", this.line);
     this.container.add(this.textObject);
 
-    this.speakerText = this.scene.add.bitmapText(0, 0, "PokemonFont", "", this.line);
+    this.speakerText = this.scene.add.bitmapText(0, 0, UI_FONT, "", this.line);
     this.container.add(this.speakerText);
 
     this.indicator = this.scene.add.graphics();
