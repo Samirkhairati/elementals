@@ -1,57 +1,60 @@
-// Garden grass and cobbles: chunky 2 px blocks with finer blades and grain over them. `gardengrass` (a plot lying on the
+// Garden grass and cobbles, made of 2 px blocks (the grass of nothing else; the stones have a finer grain). `gardengrass` (a plot lying on the
 // path) and `cobblepath` (a path cut into the grass) draw the border between the two with the same code, so either way
 // round looks alike. Every texture repeats after 32 px.
 import { S, hash, hex, mod, newImage, noise } from '../lib.mjs'
 
 const B = 2 // a block
 const G = {
-  base: ['#515a22', '#5a6223', '#646725', '#6c6d26', '#747228', '#7d792a'],
-  blade: ['#868029', '#968c2c', '#a89a30'], bladeDk: ['#3d4722', '#475023'], gold: ['#b59d31', '#c9ac36', '#dcbd42'], pit: ['#2f4022', '#374523'],
-  fringe: ['#222a20', '#273122', '#2e3924', '#394523'], fringeLt: ['#55602a', '#6d7029'],
-  rim: ['#2f3b21', '#3d4a22', '#4c5723'], tip: ['#8f862c', '#b39b31', '#cdb03a'],
+  base: ['#5f6625', '#656a25', '#6b6e26', '#717227'], dark: ['#4d5725', '#565f25'], soft: ['#7b7828', '#847d29'],
+  gold: ['#8a8129', '#a8942d', '#c4a634', '#d8b63c'], // from a lit blade to a bright one
+  fringe: ['#222a20', '#2a3422', '#344026', '#414e27'], fringeUp: ['#4a5626', '#566026'],
+  rim: ['#2f3b22', '#3d4a24', '#4b5725'],
 }
 const P = {
   gap: ['#8a6247', '#976b4b', '#a37450', '#b07f58'],
   stone: ['#d9a36f', '#dfa974', '#e4ae77', '#e8b27b'], hi: ['#efba82', '#f6c48d'], lo: ['#c59263', '#cf9a69'], grain: '#d39d6b',
 }
 const pick = (list, k) => list[Math.max(0, Math.min(list.length - 1, Math.floor(k * list.length)))]
-const inner = (x, y) => Math.min(x, y, S - 1 - x, S - 1 - y) // px to the tile's nearest edge
+const N = S / B // blocks across a tile
 
-/** A tile of grass. Variants (`seed` above 0) differ only away from the edges, so any two of them join. */
+// Lit blades, as the squares they are made of: [x, y, how many tall, how bright]. Squares touch at their corners.
+const BLADES = [
+  [[0, 1, 1, 2], [1, 0, 1, 3], [2, 1, 1, 2], [1, 2, 2, 1], [3, 2, 1, 1], [4, 0, 2, 3]],
+  [[0, 1, 1, 2], [1, 0, 1, 2], [2, 1, 2, 1]],
+  [[0, 1, 1, 1], [1, 0, 1, 2]],
+  [[0, 1, 1, 1], [1, 2, 1, 1], [2, 0, 2, 2], [3, 1, 2, 3], [4, 0, 1, 2], [5, 1, 1, 1], [6, 1, 2, 2]],
+  [[0, 0, 1, 2], [1, 1, 2, 3], [2, 0, 1, 2], [2, 3, 1, 1], [3, 2, 1, 1], [4, 0, 3, 3], [5, 3, 1, 1], [6, 2, 1, 2]],
+  [[0, 0, 2, 1], [1, 2, 1, 2], [2, 1, 1, 1]],
+  [[0, 2, 1, 1], [1, 1, 1, 2], [2, 0, 1, 1]],
+  [[0, 0, 1, 1], [1, 1, 1, 0], [2, 0, 2, 2], [3, 2, 1, 1]],
+]
+/** What grows where in each variant: [blade, x, y] in blocks, clear of the tile's edges. */
+const GROWTH = [
+  [[1, 3, 3], [2, 10, 5], [5, 7, 10]], [[0, 2, 3], [2, 10, 10], [6, 10, 3]], [[3, 6, 9], [1, 2, 4], [2, 11, 3]], [[5, 10, 3], [0, 3, 9], [2, 5, 3]],
+  [[4, 5, 3], [1, 2, 10], [2, 11, 11]], [[1, 10, 10], [7, 2, 4], [6, 5, 10], [2, 10, 4]], [[6, 4, 5], [0, 9, 9], [2, 11, 2]], [[0, 8, 7], [5, 2, 2], [1, 3, 11]],
+  [[7, 9, 3], [3, 2, 9], [2, 3, 3]], [[1, 2, 10], [6, 10, 7], [0, 4, 2]], [[4, 3, 8], [5, 10, 2], [2, 4, 3]], [[3, 4, 2], [0, 9, 9], [6, 2, 9]],
+]
+export const GRASS_VARIANTS = GROWTH.length
+
+/** A tile of grass, one colour to a block: a quiet green, a few darker blocks and lit blades. Variants join anywhere. */
 export function grassTexture(seed = 0) {
-  const px = Array.from({ length: S }, () => Array(S))
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const bx = x - (x % B), by = y - (y % B), w = seed ? Math.min(1, Math.max(0, (inner(bx, by) - 3) / 6)) : 0
-    const at = (salt) => noise(bx, by, 4, salt) * 0.2 + noise(bx, by, 8, salt + 1) * 0.4 + hash(bx, by, salt + 2) * 0.4
-    const v = at(301) * (1 - w) + (w ? at(301 + seed * 10) * w : 0)
-    px[y][x] = pick(G.base, (v - 0.22) * 1.75)
+  const grid = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => {
+    const own = seed ? Math.min(1, Math.max(0, (Math.min(x, y, N - 1 - x, N - 1 - y) - 1) / 3)) : 0
+    // small shifts of tone, in squares and upright pairs
+    const at = (salt) => noise(x * B, y * B, 8, salt) * 0.55 + hash(x, (y + (x & 1)) >> 1, salt + 1) * 0.45
+    return pick(G.base, (at(321) * (1 - own) + at(321 + seed * 10) * own - 0.2) * 1.65)
+  }))
+  // soft blades and the dark gaps between them, over the edges too: near an edge every variant has the same ones
+  for (const own of seed ? [0, seed] : [0]) for (let k = 0; k < 30; k++) {
+    const r = (n) => hash(k, n, 341 + own * 7), x = Math.floor(r(1) * N), y = Math.floor(r(2) * N), middle = Math.min(x, y, N - 1 - x, N - 1 - y) > 2
+    if (seed && middle !== own > 0) continue
+    const tones = k % 3 ? G.soft : G.dark, tone = pick(tones, r(3)), lean = r(4) < 0.5 ? 1 : -1
+    for (let j = 0; j < (k % 3 ? 2 : 1) + (r(5) < 0.4 ? 1 : 0); j++) grid[mod(y + j, N)][mod(x + (k % 3 && j ? lean * j : 0), N)] = tone
   }
-  const put = (x, y, c) => { px[mod(y, S)][mod(x, S)] = c }
-  // marks near the edge are the same in every variant; the rest are the variant's own
-  const marks = (count, salt, reach, draw) => {
-    for (const s of seed ? [0, seed] : [0]) for (let i = 0; i < count; i++) {
-      const r = (k) => hash(i, k, salt + s * 17), x = Math.floor(r(1) * S), y = Math.floor(r(2) * S)
-      const free = inner(x, y) > reach
-      if (seed ? free === (s > 0) : true) draw(x, y, r)
-    }
-  }
-  marks(34, 401, 7, (x, y, r) => { const n = 2 + Math.floor(r(3) * 3), lean = r(4) < 0.5 ? -1 : 1; for (let j = 0; j < n; j++) put(x + (j > n / 2 ? lean : 0), y - j, pick(G.bladeDk, r(5))) })
-  marks(76, 461, 7, (x, y, r) => { const n = 2 + Math.floor(r(3) * 4), lean = r(4) < 0.35 ? -1 : r(4) < 0.55 ? 0 : 1; for (let j = 0; j < n; j++) put(x + (j > n / 2 ? lean : 0), y - j, pick(G.blade, r(5) * 0.6 + (j / n) * 0.4)) })
-  // dark and gold blocks only in the middle, scattered singly and in loose clumps: what sits on an edge would repeat in every tile
-  const spot = (salt, k) => [6 + Math.floor(hash(k, salt, 501 + seed) * 10) * B, 6 + Math.floor(hash(k, salt, 531 + seed) * 10) * B]
-  const block = (x, y, h, colour) => { for (let j = 0; j < h; j++) for (let i = 0; i < B; i++) if (x + i > 3 && x + i < S - 4 && y + j > 3 && y + j < S - 4) put(x + i, y + j, colour(i, j)) }
-  for (let k = 0; k < 3 + (seed % 3); k++) { const [x, y] = spot(1, k); block(x, y, 2, () => pick(G.pit, hash(k, seed, 541))) }
-  for (let k = 0; k < [3, 2, 4, 1, 5, 3, 4, 2][seed % 8]; k++) {
-    const [cx, cy] = spot(2, k), n = 1 + Math.floor(hash(k, seed, 551) * 4)
-    for (let m = 0; m < n; m++) {
-      const x = cx + B * Math.round((hash(m, cx, 71) - 0.5) * 6), y = cy + B * Math.round((hash(m, cy, 72) - 0.5) * 5), tall = hash(m, cx + cy, 73) < 0.35 ? 4 : 2
-      block(x, y, tall, (i, j) => G.gold[j === 0 ? (i ? 1 : 2) : i && j === tall - 1 ? 0 : 1])
-    }
-  }
-  return px
+  for (const [b, x0, y0] of GROWTH[seed]) for (const [x, y, tall, bright] of BLADES[b]) for (let j = 0; j < tall; j++) grid[y0 + y + j][x0 + x] = G.gold[Math.max(0, bright - (j && j === tall - 1 ? 1 : 0))]
+  return Array.from({ length: S }, (_, y) => Array.from({ length: S }, (_, x) => grid[y >> 1][x >> 1]))
 }
 
-const N = S / B // blocks across a tile
 /** The way from a to b across the tile's edges, whichever is shorter. */
 const wrap = (d) => mod(d + N / 2, N) - N / 2
 const far = (dx, dy) => Math.hypot(wrap(dx) * 0.86, wrap(dy) * 1.1) // stones are a little wider than tall
@@ -97,7 +100,7 @@ export function cobbleTexture(seed = 0) {
 }
 
 /** The edge offsets of the grass, in whole blocks; blades hang to different lengths. */
-export const WOB_H = [0, 2, 0, 2, 2, 0, -2, 2, 0, 2, 0, 0, 2, -2, 2, 0].flatMap((v) => [v, v])
+export const WOB_H = [0, 2, 0, 2, 2, 0, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0].flatMap((v) => [v, v])
 export const WOB_V = [0, 0, 2, 0, 2, 2, 0, 0, 2, 0, 0, 2, 0, 2, 0, 0].flatMap((v) => [v, v])
 
 /**
@@ -111,22 +114,20 @@ export function drawGarden(isGrass, { grass = null, ground = null }) {
   // blocks to the border in a direction, up to `max` (0 = none that near)
   const reach = (x, y, dx, dy, max) => { for (let k = 1; k <= max; k++) if (on(x + dx * k * B, y + dy * k * B) !== on(x, y)) return k; return 0 }
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const bx = x >> 1, by = y >> 1, k = hash(bx, by, 811), col = hash(bx, 3, 812), fine = hash(x, y, 813)
-    if (on(x, y)) {
+    const bx = x >> 1, by = y >> 1, k = hash(bx, by, 811), col = hash(bx, 3, 812)
+    if (on(x, y)) { // whole blocks here too
       let c = grass?.[y][x] ?? null
-      const w = reach(x, y, -1, 0, 3), e = reach(x, y, 1, 0, 3), up = reach(x, y, 0, -1, 4), down = reach(x, y, 0, 1, 6)
+      const w = reach(x, y, -1, 0, 2), e = reach(x, y, 1, 0, 2), up = reach(x, y, 0, -1, 3), down = reach(x, y, 0, 1, 6)
       const side = Math.min(w || 9, e || 9)
-      if (side === 1) c = k < 0.72 ? pick(G.rim, k + (fine - 0.5) * 0.3) : pick(G.tip, fine * 0.4)
-      else if (side === 2) c = k < 0.4 ? pick(G.rim, 0.5 + fine * 0.5) : k < 0.72 ? pick(G.tip, k) : c ?? G.base[3]
-      else if (side === 3 && k > 0.8) c = G.tip[1]
-      if (up === 1) c = col < 0.45 ? pick(G.rim, k) : pick(G.tip, k * 0.6 + (x % B ? 0 : 0.3))
-      else if (up === 2) c = k < 0.3 ? pick(G.rim, 0.4 + fine * 0.6) : pick(G.tip, 0.2 + col * 0.8)
-      else if (up === 3 && k > 0.45) c = pick(G.tip, col * 0.8)
-      else if (up === 4 && k > 0.8) c = G.blade[2]
+      if (side === 1) c = k < 0.75 ? pick(G.rim, k * 1.3) : G.gold[0]
+      else if (side === 2) c = k < 0.3 ? G.rim[2] : k < 0.62 ? G.gold[k < 0.42 ? 2 : k < 0.52 ? 1 : 0] : c ?? G.base[2]
+      if (up === 1) c = col < 0.45 ? pick(G.rim, k) : G.gold[col < 0.75 ? 1 : 2]
+      else if (up === 2) c = k < 0.3 ? G.base[1] : G.gold[k < 0.55 ? 0 : k < 0.8 ? 2 : 1]
+      else if (up === 3 && k > 0.5) c = G.gold[k > 0.8 ? 2 : 0]
       if (down) {
-        const hang = [2, 5, 3, 4, 2, 4][Math.floor(col * 6)] // how high the dark reaches in this column
-        if (down <= hang) c = down > 1 && k > 0.84 ? pick(G.fringeLt, fine) : pick(G.fringe, (down - 1.2) / 4 + (fine - 0.5) * 0.3)
-        else if (down <= hang + 2 && col < 0.75) c = pick([...G.fringeLt, G.blade[0], G.tip[1]], (down - hang) * 0.25 + k * 0.5)
+        const hang = [1, 3, 2, 5, 1, 4, 3, 2][Math.floor(col * 8)] // how high the dark reaches in this column
+        if (down <= hang) c = down > 1 && k > 0.88 ? G.fringeUp[0] : G.fringe[Math.min(3, down - 1 + (k > 0.6 ? 1 : 0) - (down > 2 ? 1 : 0))]
+        else if (down <= 5) c = down <= 3 ? G.fringeUp[k < 0.5 ? 0 : 1] : k < 0.35 ? G.fringeUp[1] : k > 0.8 ? G.gold[1] : c ?? G.base[0]
       }
       if (c) img[y][x] = hex(c)
     } else {

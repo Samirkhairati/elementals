@@ -744,6 +744,66 @@
             "se": "garden"
           },
           "center": "garden"
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
         }
       ]
     }
