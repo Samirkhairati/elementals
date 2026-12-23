@@ -1,5 +1,5 @@
 // A clock autoload (list it in project/autoloads.json as "clock"): counts in-game minutes while the game runs (not during
-// cutscenes). Other scripts ask `this.game.autoload('clock').time()`, graphs use Call Script with the autoload "clock".
+// cutscenes) and moves the sun, so shadows follow the time. Other scripts ask `this.game.autoload('clock').time()`, graphs use Call Script with the autoload "clock".
 import { defineScript, prop } from 'elementals'
 
 export default defineScript({
@@ -14,6 +14,7 @@ export default defineScript({
       this.state.started = true
       this.state.minutes = this.props.startHour * 60
     }
+    this.moveSun()
   },
 
   process(dt) {
@@ -23,9 +24,14 @@ export default defineScript({
       this.state.carry -= whole * this.props.msPerMinute
       this.state.minutes += whole
     }
+    this.moveSun()
   },
 
   methods: {
+    /** The sun stands where the clock says (between two minutes too, so shadows glide). */
+    moveSun(): void {
+      this.game.sun.hour = (this.state.minutes + this.state.carry / this.props.msPerMinute) / 60
+    },
     /** The time of day as HH:MM. */
     time(): string {
       const day = ((this.state.minutes % 1440) + 1440) % 1440
@@ -38,6 +44,7 @@ export default defineScript({
     /** Sets the time of day. */
     set(hour: number, minute = 0): void {
       this.state.minutes = Math.floor(this.state.minutes / 1440) * 1440 + Math.max(0, Math.min(23, hour)) * 60 + Math.max(0, Math.min(59, minute))
+      this.moveSun()
     },
   },
 })

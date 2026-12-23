@@ -42,6 +42,7 @@ import { heldKeys, keysOf } from "@/input/keys";
 import { heldDirection } from "@/input/moveInput";
 import { settingsStore } from "@/core/SettingsStore";
 import { lookState } from "@/look/lookState";
+import { sunState } from "@/lighting/sunState";
 import { seededRandom } from "./random";
 import { platformCovers } from "@/ecs/systems/PlatformSystem";
 import { tileOfAnchor } from "@/ecs/systems/AIPathSystem";
@@ -797,6 +798,17 @@ export class ScriptHost {
           return lookState.profile;
         },
         setProfile: (profile, ms = 1000) => lookState.setProfile(profile === null ? null : String(profile), Math.max(0, Number(ms) || 0)),
+      },
+      sun: {
+        get hour() {
+          return sunState.hour;
+        },
+        set hour(hour: number) {
+          sunState.hour = hour;
+        },
+        get night() {
+          return sunState.light(settingsStore.sun).night;
+        },
       },
       random: this.random,
       ui: {

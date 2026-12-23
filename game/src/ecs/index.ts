@@ -17,6 +17,7 @@ export * from "./components/AIPatrolComponent";
 export * from "./components/AIFollowComponent";
 export * from "./components/SightComponent";
 export * from "./components/CameraComponent";
+export * from "./components/ShadowBodyComponent";
 export * from "./components/EmoteComponent";
 export * from "./components/PlatformComponent";
 export * from "./components/EntityInfoComponent";

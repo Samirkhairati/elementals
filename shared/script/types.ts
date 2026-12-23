@@ -211,6 +211,14 @@ export interface LookApi {
   setProfile(profile: string | null, ms?: number): Promise<void>;
 }
 
+/** The hour of the day the shadows of Shadow Bodies are drawn for (`game.sun`; docs/lighting.md). */
+export interface SunApi {
+  /** The hour, 0 to 24 (14.5 = half past two). Set it to move the sun: `this.game.sun.hour = 18`; past 24 it starts again. */
+  hour: number;
+  /** The moon is up (18 to 6). */
+  readonly night: boolean;
+}
+
 /**
  * An action of the Input Map (Game Settings › Controls): the built-in `action`, `cancel`, `menu`, `run` and the directions, or one
  * the project added (`'jump'`), pressed by any of its keys; or, when the map has no action of that name, a key of the keyboard
@@ -311,6 +319,8 @@ export interface GameApi {
   };
   readonly camera: CameraApi;
   readonly look: LookApi;
+  /** The sun: the hour of the day the shadows fall by. */
+  readonly sun: SunApi;
   readonly random: RandomApi;
   readonly ui: UiApi;
   /**

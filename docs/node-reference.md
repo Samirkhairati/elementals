@@ -132,6 +132,19 @@ The game's camera follows this node: where it looks, how close, how fast it catc
   - **Box width** (`limitW`)
   - **Box height** (`limitH`)
 
+### Shadow Body (`ShadowBody`)
+
+An invisible block the sun shines on: it throws a shadow by its size and the hour of the day. Give one to an empty Node to put a shadow under anything (a house made of tiles).
+
+  - **Casts** (`casts`): Off: it throws no shadow, but the shadows of other bodies still climb its wall and roof.
+  - **Width** (`width`): Left to right. With the node selected, drag the handles on the map.
+  - **Height** (`height`): How tall it is: from the foot to the top of the front wall. A taller body throws a longer shadow. On a picture of a house, the wall from the ground to where the roof starts.
+  - **Depth** (`depth`): How far back it reaches over the ground. On a picture of a house, how much roof you see above the wall.
+  - **Roof** (`roof`): Sloped: a ridge runs left to right across the middle, so the shadow gets a gable.
+  - **Rise** (`rise`): How far the ridge is above the top of the wall.
+  - **Foot X** (`offsetX`): Where the middle of its foot stands, in pixels from the node's anchor.
+  - **Foot Y** (`offsetY`): Up is negative.
+
 ### Event (`Event`)
 
 What happens when the player talks to, touches or approaches the entity (states and commands).

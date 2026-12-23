@@ -32,6 +32,21 @@ export interface MovementSettings {
   turnDelayMs: number
 }
 
+export interface SunSettings {
+  /** Shadow Bodies throw shadows. */
+  shadows: boolean
+  /** The hour of the day the game starts at (scripts move it with `game.sun.hour`). */
+  startHour: number
+  /** How dark a shadow is at midday, 0..1. */
+  darkness: number
+  /** The moon's shadows next to the sun's, 0..1. */
+  moon: number
+  /** The longest a shadow gets, times the height of what throws it. */
+  maxLength: number
+  /** How far shadows fall toward the viewer per pixel of height; negative = away, behind things. */
+  tilt: number
+}
+
 export interface PlayerSettings {
   /** The scene the player is made from (its id in project/scenes); '' or one the game does not have = the built-in player. */
   scene: string
@@ -47,6 +62,7 @@ export interface GameSettings {
   camera: CameraSettings
   movement: MovementSettings
   player: PlayerSettings
+  sun: SunSettings
   controls: ControlsSettings
 }
 
@@ -224,6 +240,72 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
         info: 'The scene the game makes the player from on every map: its root Node is the player (it gets the player controller and the "player" group); what the scene holds comes along. Edit the scene (Scenes list in the Maps panel) to change the player\'s sprite, collider, components or script. Built-in player (or a scene the game does not have): the classic one, characters/player with a 16x8 collider.',
         default: 'player',
         none: 'Built-in player',
+      },
+    ],
+  },
+  {
+    id: 'sun',
+    label: 'Sun and shadows',
+    description: 'The shadows of nodes with a Shadow Body. They turn and stretch with the hour of the day.',
+    fields: [
+      {
+        key: 'shadows',
+        kind: 'toggle',
+        label: 'Shadows',
+        info: 'Nodes with a Shadow Body (Properties > Add component) throw shadows. Needs WebGL: with the canvas renderer there are none.',
+        default: true,
+      },
+      {
+        key: 'startHour',
+        kind: 'number',
+        label: 'Hour of the day',
+        info: 'The hour the shadows are drawn for, in the editor and when the game starts. The sun is up from 6 to 18 (it rises on the right, so morning shadows fall to the left), the moon from 18 to 6. Scripts change it with game.sun.hour; the clock autoload does, so with it the shadows follow the clock.',
+        default: 15,
+        min: 0,
+        max: 23.75,
+        step: 0.25,
+        unit: 'h',
+      },
+      {
+        key: 'darkness',
+        kind: 'number',
+        label: 'Darkness',
+        info: 'How dark a shadow is while the sun is well up. 0 is invisible, 1 is black. Shadows fade out at sunrise and sunset.',
+        default: 0.4,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'moon',
+        kind: 'number',
+        label: 'Moon shadows',
+        info: 'How strong the shadows are at night next to the day. 0: none at night.',
+        default: 0.45,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'maxLength',
+        kind: 'number',
+        label: 'Longest shadow',
+        info: 'Shadows get longer as the sun goes down. This is the longest they get, times the height of what throws them.',
+        default: 1.6,
+        min: 0.2,
+        max: 4,
+        step: 0.1,
+        unit: 'x',
+      },
+      {
+        key: 'tilt',
+        kind: 'number',
+        label: 'Fall',
+        info: 'Which way shadows lean on top of left and right, per pixel of height. Negative: away from you, behind things, so front walls stay lit. Positive: toward you, in front of things; front walls are then in the shade.',
+        default: -0.35,
+        min: -1.5,
+        max: 1.5,
+        step: 0.05,
       },
     ],
   },

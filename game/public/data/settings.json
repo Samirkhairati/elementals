@@ -16,6 +16,14 @@
   "player": {
     "scene": "player"
   },
+  "sun": {
+    "shadows": true,
+    "startHour": 15,
+    "darkness": 0.4,
+    "moon": 0.45,
+    "maxLength": 1.6,
+    "tilt": -0.35
+  },
   "controls": {
     "actions": [
       {

@@ -26,6 +26,7 @@ import { EntityInfoComponent } from "./components/EntityInfoComponent";
 import { EventComponent } from "./components/EventComponent";
 import { ScriptComponent } from "./components/ScriptComponent";
 import { CameraComponent } from "./components/CameraComponent";
+import { ShadowBodyComponent } from "./components/ShadowBodyComponent";
 import { isOffGrid } from "@shared/engine/placement.ts";
 import { expanderOfPluginComponent, isPluginComponentKind } from "./pluginComponents";
 import { expanderOfPluginController } from "./pluginControllers";
@@ -168,6 +169,8 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
   }
 
   if (components.Camera !== undefined) out.push(new CameraComponent(normalizeProps("Camera", components.Camera)));
+
+  if (components.ShadowBody !== undefined) out.push(new ShadowBodyComponent(normalizeProps("ShadowBody", components.ShadowBody)));
 
   // Plugin components: the plugin that owns the kind (while it runs) makes their runtime components.
   for (const [type, props] of Object.entries(components)) {

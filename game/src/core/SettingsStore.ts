@@ -10,6 +10,7 @@ import {
   type GameSettings,
   type MovementSettings,
   type PlayerSettings,
+  type SunSettings,
 } from "@shared/gameSettings.ts";
 
 export type { CameraSettings, ControlsSettings, DisplaySettings, MovementSettings, PlayerSettings };
@@ -37,6 +38,8 @@ export interface GameSettingsState {
   camera: CameraSettings;
   movement: MovementSettings;
   player: PlayerSettings;
+  /** Sun and shadows (Game Settings › Sun and shadows). */
+  sun: SunSettings;
   /** The Input Map (Game Settings › Controls). */
   controls: ControlsSettings;
 }
@@ -62,6 +65,7 @@ export class SettingsStore {
     camera: defaultGameSettings().camera,
     movement: defaultGameSettings().movement,
     player: defaultGameSettings().player,
+    sun: defaultGameSettings().sun,
     controls: defaultGameSettings().controls,
   };
 
@@ -144,6 +148,10 @@ export class SettingsStore {
     return this._state.player;
   }
 
+  public get sun(): Readonly<SunSettings> {
+    return this._state.sun;
+  }
+
   /** The view in world pixels (16:9) for the current "tiles across" setting. */
   public get view(): { width: number; height: number; tilesX: number; tilesY: number } {
     const { width, height } = viewSizeForTiles(this._state.display.visibleTilesX, GAME_CONSTANTS.TILE_SIZE);
@@ -157,6 +165,7 @@ export class SettingsStore {
     this._state.camera = settings.camera;
     this._state.movement = settings.movement;
     this._state.player = settings.player;
+    this._state.sun = settings.sun;
     this._state.controls = settings.controls;
     this._state.tileBasedMovement = settings.movement.tileBased;
     this.notify();

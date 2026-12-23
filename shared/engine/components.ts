@@ -23,11 +23,12 @@ import { cloneJson, isRecord } from './util.ts';
 import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
 import { CAMERA_LAG_MAX, CAMERA_OFFSET_MAX, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, DEFAULT_CAMERA } from './camera.ts';
+import { DEFAULT_SHADOW_BODY, SHADOW_BODY_HEIGHT_MAX, SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_SIZE_MAX } from './shadowBody.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 import { isPluginController } from '../plugins/controllers.ts';
 
-export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera'] as const satisfies readonly ComponentType[];
+export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody'] as const satisfies readonly ComponentType[];
 
 export function isComponentType(value: unknown): value is ComponentType {
   return typeof value === 'string' && (COMPONENT_TYPES as readonly string[]).includes(value);
@@ -295,6 +296,35 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'limitY', label: 'Box row', kind: 'number', unit: 'tiles', min: -1000, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },
       { key: 'limitW', label: 'Box width', kind: 'number', unit: 'tiles', min: 0, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },
       { key: 'limitH', label: 'Box height', kind: 'number', unit: 'tiles', min: 0, max: 10000, step: 1, visibleWhen: { key: 'limit', in: ['box'] } },
+    ],
+  },
+  ShadowBody: {
+    type: 'ShadowBody',
+    label: 'Shadow Body',
+    description: 'An invisible block the sun shines on: it throws a shadow by its size and the hour of the day. Give one to an empty Node to put a shadow under anything (a house made of tiles).',
+    icon: 'sun',
+    accent: 'amber',
+    category: 'visual',
+    singleton: true,
+    defaultProps: { ...DEFAULT_SHADOW_BODY },
+    fields: [
+      { key: 'casts', label: 'Casts', kind: 'boolean', help: 'Off: it throws no shadow, but the shadows of other bodies still climb its wall and roof.' },
+      { key: 'width', label: 'Width', kind: 'number', unit: 'px', min: 1, max: SHADOW_BODY_SIZE_MAX, step: 1, help: 'Left to right. With the node selected, drag the handles on the map.' },
+      { key: 'height', label: 'Height', kind: 'number', unit: 'px', min: 0, max: SHADOW_BODY_HEIGHT_MAX, step: 1, help: 'How tall it is: from the foot to the top of the front wall. A taller body throws a longer shadow. On a picture of a house, the wall from the ground to where the roof starts.' },
+      { key: 'depth', label: 'Depth', kind: 'number', unit: 'px', min: 1, max: SHADOW_BODY_SIZE_MAX, step: 1, help: 'How far back it reaches over the ground. On a picture of a house, how much roof you see above the wall.' },
+      {
+        key: 'roof',
+        label: 'Roof',
+        kind: 'select',
+        options: [
+          { label: 'Flat', value: 'flat' },
+          { label: 'Sloped', value: 'slope' },
+        ],
+        help: 'Sloped: a ridge runs left to right across the middle, so the shadow gets a gable.',
+      },
+      { key: 'rise', label: 'Rise', kind: 'number', unit: 'px', min: 0, max: SHADOW_BODY_HEIGHT_MAX, step: 1, help: 'How far the ridge is above the top of the wall.', visibleWhen: { key: 'roof', in: ['slope'] } },
+      { key: 'offsetX', label: 'Foot X', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: "Where the middle of its foot stands, in pixels from the node's anchor." },
+      { key: 'offsetY', label: 'Foot Y', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: 'Up is negative.' },
     ],
   },
   Event: {

@@ -14,7 +14,7 @@ import type { VarCondition, VarDecl } from './variables.ts';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
 /** Component names used in maps (`entity.components[<name>]`). */
-export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera';
+export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera' | 'ShadowBody';
 
 /** Names that existed before schemaVersion 2; accepted on load and converted by `migrateEntity`. */
 export type LegacyComponentType =
@@ -192,6 +192,26 @@ export interface CameraProps {
   limitY: number;
   limitW: number;
   limitH: number;
+}
+
+/**
+ * ShadowBody: the invisible block the node stands for when the sun shines (docs/lighting.md, `shared/engine/shadowBody.ts`). In
+ * map pixels; its foot is bottom-centre on the node's anchor, moved by the offset.
+ */
+export interface ShadowBodyProps {
+  /** It throws a shadow; off = shadows of other bodies still climb its wall and roof. */
+  casts: boolean;
+  /** Left to right. */
+  width: number;
+  /** How tall its front wall is. */
+  height: number;
+  /** How far back it reaches over the ground. */
+  depth: number;
+  roof: 'flat' | 'slope';
+  /** Sloped roof only: how far the ridge rises above the wall. */
+  rise: number;
+  offsetX: number;
+  offsetY: number;
 }
 
 export type SightDirection = 'front' | 'back' | 'left' | 'right';
@@ -848,6 +868,7 @@ export interface EntityComponents {
   Event?: EventProps;
   Script?: ScriptProps;
   Camera?: CameraProps;
+  ShadowBody?: ShadowBodyProps;
 }
 
 export interface EngineEntity {

@@ -268,6 +268,15 @@ The colour grading profile every look follows (`game.look`; project/looks.json, 
 | `readonly profile: string \| null` | The profile shown, or being faded in (null = the default looks). |
 | `setProfile(profile: string \| null, ms?: number): Promise<void>` | Fades every look to another profile (null = the default looks) over `ms` (default 1000); resolves when the fade ends. |
 
+### `SunApi`
+
+The hour of the day the shadows of Shadow Bodies are drawn for (`game.sun`; docs/lighting.md).
+
+| Member | |
+|---|---|
+| `hour: number` | The hour, 0 to 24 (14.5 = half past two). Set it to move the sun: `this.game.sun.hour = 18`; past 24 it starts again. |
+| `readonly night: boolean` | The moon is up (18 to 6). |
+
 ### `KeyName`
 
 An action of the Input Map (Game Settings › Controls): the built-in `action`, `cancel`, `menu`, `run` and the directions, or one
@@ -366,6 +375,7 @@ How `game.run` runs a command.
 | `readonly input: { /** Runs 'fn' when the player presses the action (any of its keys) or the key (not while input is locked). Returns the way to stop. */ on(key: KeyName, fn: () => void): () => void; /** Whether a key of the action, or the key, is held down now. */ held(key: KeyName): boolean; /** The direction the player holds (the up / down / left / right action pressed last), or null. */ readonly direction: Facing \| null; readonly locked: boolean; }` |  |
 | `readonly camera: CameraApi` |  |
 | `readonly look: LookApi` |  |
+| `readonly sun: SunApi` | The sun: the hour of the day the shadows fall by. |
 | `readonly random: RandomApi` |  |
 | `readonly ui: UiApi` |  |
 | `spawn(scene: string, at: TileRef \| Point): Promise<NodeRef \| null>` | Puts a copy of a scene (`project/scenes/<id>.json`, e.g. `'demo/villager'`) on the map with its origin at a tile (its anchor) or at map pixels, and resolves with its root node (null: no such scene, or one with no entities: sprites and tiles of a scene are not spawned). The copy lives until it is destroyed or the map is left; its ids are `<scene>#<n>/<id>`. |
