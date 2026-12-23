@@ -221,7 +221,8 @@ function forestMap() {
             Area: { width: 72, height: 56, offsetX: -16, offsetY: 24 },
             Event: { states: [state('sign', 'Read', [['onInteract', { face: false }, say('East: the old road. West: over the bridge. North: home, before the light is gone.', 'Signpost')]])] },
           }),
-          kit.entity('way-out', 'Way out', 21, 0, {
+          // row 1: the game lets nobody stand in a map's top row
+          kit.entity('way-out', 'Way out', 21, 1, {
             Area: padArea(3, 1),
             Event: { states: [state('way-out', 'Leave', [['onEnter', { who: 'player' }, ['warp', { map: 'pokecentre', x: 5, y: 8, facing: 'up', fade: true }]]])] },
           }),

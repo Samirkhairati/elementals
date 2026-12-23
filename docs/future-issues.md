@@ -42,6 +42,8 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
   shade of the ground it covers. A pass with the characters' feet would fix it.
 - **Outlines are flat and upright**: a sprite turned with Rotation casts as if it were not, and a tree's shadow gets thin when the sun
   is straight above it from the side. Blocks do not fall on outlines softly (a block's shadow is sharp everywhere).
+- **An exit in a map's top row never fires**: `CollisionSystem.isWalkable` keeps walkers' feet out of row 0, so an Enter Area that lies only
+  there cannot be reached, and nothing in the editor says so (a validation warning would).
 - **The Golden Forest's ground is one painting**: its grass, path and stream are not tiles. Cutting the painter's grass and cobbles into
   a terrain set (skill `autotiles`) would let maps be painted in this style.
 - **The canvas renderer has no shadows**; the outline the editor draws would do as a fallback.

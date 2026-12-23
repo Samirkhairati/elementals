@@ -7821,11 +7821,11 @@
       "id": "scene/4ae5a807-fa36-4449-8425-15635e207274",
       "name": "Way out",
       "x": 672,
-      "y": 0,
+      "y": 32,
       "components": {
         "Transform": {
           "x": 672,
-          "y": 0,
+          "y": 32,
           "depth": 20,
           "free": true
         },
