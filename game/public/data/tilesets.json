@@ -22,6 +22,10 @@
       "file": "graphics/tilesets/cliffs.png"
     },
     {
+      "name": "cobblepath",
+      "file": "graphics/tilesets/cobblepath.png"
+    },
+    {
       "name": "collision",
       "file": "graphics/tilesets/collision.png"
     },
@@ -36,6 +40,10 @@
     {
       "name": "garden16",
       "file": "graphics/tilesets/garden16.png"
+    },
+    {
+      "name": "gardengrass",
+      "file": "graphics/tilesets/gardengrass.png"
     },
     {
       "name": "grass",

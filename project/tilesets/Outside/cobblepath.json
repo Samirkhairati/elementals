@@ -1,0 +1,640 @@
+{
+  "name": "cobblepath",
+  "atlas": {
+    "tileSize": {
+      "w": 32,
+      "h": 32
+    },
+    "margin": {
+      "x": 0,
+      "y": 0
+    },
+    "separation": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tiles": {},
+  "autotiles": [
+    {
+      "id": "cobblepath",
+      "name": "Cobble Path",
+      "mode": "blob",
+      "terrains": [
+        {
+          "id": "cobble",
+          "name": "Cobble Path",
+          "color": "#dfa974"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "bits": {
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "bits": {
+            "e": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "bits": {
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "bits": {
+            "w": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "bits": {
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "bits": {
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "bits": {
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "bits": {
+            "e": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "bits": {
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "bits": {
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "bits": {
+            "w": "cobble",
+            "sw": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "e": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "w": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "e": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "w": "cobble",
+            "sw": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "ne": "cobble",
+            "e": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "bits": {
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "bits": {
+            "n": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "bits": {
+            "n": "cobble",
+            "e": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "bits": {
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "bits": {
+            "n": "cobble",
+            "w": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "bits": {
+            "n": "cobble",
+            "ne": "cobble",
+            "e": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "w": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "bits": {
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "w": "cobble",
+            "sw": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "bits": {},
+          "center": "cobble"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "bits": {
+            "e": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "bits": {
+            "w": "cobble",
+            "e": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "bits": {
+            "w": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "bits": {
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "bits": {
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "bits": {
+            "n": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "bits": {
+            "n": "cobble",
+            "ne": "cobble",
+            "e": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "s": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "w": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "bits": {
+            "nw": "cobble",
+            "n": "cobble",
+            "ne": "cobble",
+            "w": "cobble",
+            "e": "cobble",
+            "sw": "cobble",
+            "s": "cobble",
+            "se": "cobble"
+          },
+          "center": "cobble"
+        }
+      ]
+    }
+  ]
+}

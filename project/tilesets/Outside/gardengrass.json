@@ -1,0 +1,751 @@
+{
+  "name": "gardengrass",
+  "atlas": {
+    "tileSize": {
+      "w": 32,
+      "h": 32
+    },
+    "margin": {
+      "x": 0,
+      "y": 0
+    },
+    "separation": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tiles": {},
+  "autotiles": [
+    {
+      "id": "gardengrass",
+      "name": "Garden Grass",
+      "mode": "blob",
+      "terrains": [
+        {
+          "id": "garden",
+          "name": "Garden Grass",
+          "color": "#7b782a"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "bits": {
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "bits": {
+            "e": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "bits": {
+            "w": "garden",
+            "e": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "bits": {
+            "w": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "w": "garden",
+            "e": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "bits": {
+            "w": "garden",
+            "e": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "bits": {
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "bits": {
+            "e": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "bits": {
+            "n": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "bits": {
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "bits": {
+            "w": "garden",
+            "sw": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "e": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "w": "garden",
+            "e": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "w": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "e": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "w": "garden",
+            "sw": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "e": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "bits": {
+            "n": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "bits": {
+            "n": "garden",
+            "e": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "bits": {
+            "n": "garden",
+            "w": "garden",
+            "e": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "bits": {
+            "n": "garden",
+            "w": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "e": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "w": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "w": "garden",
+            "e": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "w": "garden",
+            "sw": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "bits": {},
+          "center": "garden"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "bits": {
+            "e": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "bits": {
+            "w": "garden",
+            "e": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "bits": {
+            "w": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "bits": {
+            "n": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "w": "garden",
+            "e": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "bits": {
+            "n": "garden",
+            "w": "garden",
+            "e": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "e": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "w": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "bits": {
+            "e": "garden",
+            "se": "garden",
+            "s": "garden",
+            "sw": "garden",
+            "w": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "bits": {
+            "e": "garden",
+            "se": "garden",
+            "s": "garden",
+            "sw": "garden",
+            "w": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "e": "garden",
+            "w": "garden",
+            "nw": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "e": "garden",
+            "w": "garden",
+            "nw": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "e": "garden",
+            "se": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "bits": {
+            "n": "garden",
+            "ne": "garden",
+            "e": "garden",
+            "se": "garden",
+            "s": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "bits": {
+            "n": "garden",
+            "s": "garden",
+            "sw": "garden",
+            "w": "garden",
+            "nw": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "bits": {
+            "n": "garden",
+            "s": "garden",
+            "sw": "garden",
+            "w": "garden",
+            "nw": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "bits": {
+            "nw": "garden",
+            "n": "garden",
+            "ne": "garden",
+            "w": "garden",
+            "e": "garden",
+            "sw": "garden",
+            "s": "garden",
+            "se": "garden"
+          },
+          "center": "garden"
+        }
+      ]
+    }
+  ]
+}
