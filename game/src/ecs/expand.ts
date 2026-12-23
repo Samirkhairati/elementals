@@ -43,7 +43,7 @@ export function defaultExpandContext(): ExpandContext {
 
 /**
  * Runtime components for the Movement component (by controller). `facing` is the Sprite's initial facing. A plugin's
- * controller (`ambience.skittish`) gets the grid movement and what its plugin's `controllers` hook makes; while that plugin
+ * controller (`weather.windblown`) gets the grid movement and what its plugin's `controllers` hook makes; while that plugin
  * is off (no hook) the entity stands still and `ctx.warn` says so.
  */
 export function expandMovement(props: MovementProps, facing: SpriteProps["facing"], entity?: EngineEntity, ctx?: ExpandContext): unknown[] {

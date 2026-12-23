@@ -148,7 +148,7 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
       // A plugin's map layer (Encounters of the Creatures plugin...): painted tiles of one kind.
       return { id, type, name, kind: kind ?? '' }
     case 'pluginNode': {
-      // A node of a plugin's type (Fireflies of the Ambience plugin...): its box from the type, its values its defaults.
+      // A node of a plugin's type : its box from the type, its values its defaults.
       const def = pluginNodeType(kind ?? '')
       const size = def?.size ?? { width: 1, height: 1 }
       return { id, type, name, kind: kind ?? '', x: 0, y: 0, width: size.width * 32, height: size.height * 32, props: {} }

@@ -11,23 +11,30 @@ import type { EditorMap } from '../../../shared/mapTypes'
 import { makeNode } from './sceneOps'
 import { sceneIndex } from './sceneIndex'
 import { pluginNodeBoxes } from './pluginNodeView'
+import { INSTALLED_PLUGINS } from '../../../shared/plugins/installed'
+import { testingManifest } from '../../../shared/plugins/testing/manifest'
+import type { PluginManifest } from '../../../shared/plugins/types'
 
-const flies = (over: Partial<PluginNodeNode> = {}): PluginNodeNode => ({ id: 'ff', type: 'pluginNode', name: 'Fireflies', kind: 'ambience.fireflies', x: 160, y: 160, width: 128, height: 96, props: { count: 3 }, ...over })
+// The test-only plugin (shared/plugins/testing) is installed too: it has every extension point. The test setup already loaded
+// the registry, so it is added to the list instead of mocked.
+;(INSTALLED_PLUGINS as PluginManifest[]).push(testingManifest)
+
+const flies = (over: Partial<PluginNodeNode> = {}): PluginNodeNode => ({ id: 'ff', type: 'pluginNode', name: 'Sparks', kind: 'testing.sparks', x: 160, y: 160, width: 128, height: 96, props: { count: 3 }, ...over })
 
 describe('plugin node types', () => {
   it('come from the manifests with their defaults on the fields', () => {
-    const info = pluginNodeType('ambience.fireflies')!
-    expect(info.plugin).toBe('ambience')
+    const info = pluginNodeType('testing.sparks')!
+    expect(info.plugin).toBe('testing')
     expect(info.props.find((p) => p.key === 'count')?.default).toBe(10)
-    expect(pluginNodeTypes().map((t) => t.kind)).toContain('ambience.fireflies')
-    expect(pluginNodeValues('ambience.fireflies', { count: 3 })).toEqual({ count: 3, color: '#fde68a', speed: 18, nightOnly: true })
-    expect(pluginNodeValues('ambience.fireflies', 'junk')).toMatchObject({ count: 10 })
-    expect(pluginOfNodeKind('ambience.fireflies')).toBe('ambience')
-    expect(nodeInfoOf({ type: 'pluginNode', kind: 'ambience.fireflies' }).label).toBe('Fireflies')
+    expect(pluginNodeTypes().map((t) => t.kind)).toContain('testing.sparks')
+    expect(pluginNodeValues('testing.sparks', { count: 3 })).toEqual({ count: 3, color: '#fde68a', speed: 18, always: true })
+    expect(pluginNodeValues('testing.sparks', 'junk')).toMatchObject({ count: 10 })
+    expect(pluginOfNodeKind('testing.sparks')).toBe('testing')
+    expect(nodeInfoOf({ type: 'pluginNode', kind: 'testing.sparks' }).label).toBe('Sparks')
   })
 
   it('a new one gets the type size in pixels and no own values', () => {
-    expect(makeNode('pluginNode', 'n1', 'Fireflies', 'group', 'ambience.fireflies')).toMatchObject({ type: 'pluginNode', kind: 'ambience.fireflies', width: 128, height: 96, props: {} })
+    expect(makeNode('pluginNode', 'n1', 'Sparks', 'group', 'testing.sparks')).toMatchObject({ type: 'pluginNode', kind: 'testing.sparks', width: 128, height: 96, props: {} })
   })
 
   it('sits in the map root, a Node or an entity, and moves with what holds it', () => {
@@ -55,7 +62,7 @@ describe('the export of plugin nodes', () => {
   it('writes each with its values, its parent entity and whether it is shown; an off plugin is left out', () => {
     const nodes: SceneNode[] = [flies(), entity]
     expect(exportPluginNodes(nodes)).toEqual([
-      { id: 'ff', name: 'Fireflies', kind: 'ambience.fireflies', plugin: 'ambience', x: 160, y: 160, width: 128, height: 96, props: { count: 3, color: '#fde68a', speed: 18, nightOnly: true }, visible: true },
+      { id: 'ff', name: 'Sparks', kind: 'testing.sparks', plugin: 'testing', x: 160, y: 160, width: 128, height: 96, props: { count: 3, color: '#fde68a', speed: 18, always: true }, visible: true },
       expect.objectContaining({ id: 'inner', parent: 'cart', visible: false }),
     ])
     expect(exportPluginNodes(nodes, ['creatures'])).toEqual([])
@@ -64,7 +71,7 @@ describe('the export of plugin nodes', () => {
   it('a map has `pluginNodes` only when it holds one', () => {
     const base = { name: 'm', width: 4, height: 4, layers: [], schemaVersion: SCHEMA_VERSION } as unknown as EditorMap
     expect('pluginNodes' in convertEditorMapToTiled({ ...base, nodes: [] } as EditorMap, [])).toBe(false)
-    expect(convertEditorMapToTiled({ ...base, nodes: [flies()] } as EditorMap, [], undefined, { enabledPlugins: ['ambience'] }).pluginNodes).toHaveLength(1)
+    expect(convertEditorMapToTiled({ ...base, nodes: [flies()] } as EditorMap, [], undefined, { enabledPlugins: ['testing'] }).pluginNodes).toHaveLength(1)
     expect('pluginNodes' in convertEditorMapToTiled({ ...base, nodes: [flies()] } as EditorMap, [], undefined, { enabledPlugins: [] })).toBe(false)
   })
 })
@@ -72,7 +79,7 @@ describe('the export of plugin nodes', () => {
 describe('the canvas boxes', () => {
   it('are bottom-centred on the anchor, dim for an off plugin, left out when hidden', () => {
     const index = sceneIndex([flies(), flies({ id: 'hidden', visible: false })])
-    expect(pluginNodeBoxes(index)).toEqual([expect.objectContaining({ left: 96, top: 64, width: 128, height: 96, accent: '#fde68a', enabled: true, label: 'Fireflies' })])
+    expect(pluginNodeBoxes(index)).toEqual([expect.objectContaining({ left: 96, top: 64, width: 128, height: 96, accent: '#fde68a', enabled: true, label: 'Sparks' })])
     expect(pluginNodeBoxes(index, [])[0].enabled).toBe(false)
   })
 })
@@ -81,7 +88,7 @@ describe('help of node types (C1)', () => {
   it('every node type says how it works; a plugin type its own help', async () => {
     const { NODE_TYPES, pluginLayerInfo, pluginNodeInfo } = await import('../../../shared/nodeTypes')
     for (const info of Object.values(NODE_TYPES)) expect(info.help.length, info.type).toBeGreaterThan(20)
-    expect(pluginNodeInfo('ambience.fireflies').help).toMatch(/where they drift/)
+    expect(pluginNodeInfo('testing.sparks').help).toMatch(/where they are drawn/)
     expect(pluginLayerInfo('creatures.encounters').help).toBe(NODE_TYPES.pluginLayer.help)
   })
 })

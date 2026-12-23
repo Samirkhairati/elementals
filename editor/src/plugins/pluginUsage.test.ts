@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { INSTALLED_PLUGINS, findManifest } from '../../../shared/plugins'
 import { findPluginUsage, pluginThings } from './pluginUsage'
 
+// The test-only plugin stands in for one that has every extension point (shared/plugins/testing).
+vi.mock('../../../shared/plugins/installed', () => import('../../../shared/plugins/testing/installed'))
+
 const creatures = findManifest(INSTALLED_PLUGINS, 'creatures')!
-const ambience = findManifest(INSTALLED_PLUGINS, 'ambience')!
+const testing = findManifest(INSTALLED_PLUGINS, 'testing')!
 
 describe('pluginThings', () => {
   it('names every id the plugin brings', () => {
@@ -14,7 +17,7 @@ describe('pluginThings', () => {
     expect(things.get('creatures.trainerTeam')).toMatch(/component$/)
     expect(things.get('creatures.trainer')).toMatch(/prefab$/)
     expect(things.get('prefabs/creatures.trainer')).toMatch(/prefab$/)
-    expect(pluginThings(ambience, ['ambience:lantern']).get('ambience:lantern')).toBe('lantern script')
+    expect(pluginThings(testing, ['testing:lamp']).get('testing:lamp')).toBe('lamp script')
   })
 })
 
@@ -32,7 +35,7 @@ describe('findPluginUsage', () => {
   })
 
   it('does not count another plugin', () => {
-    expect(findPluginUsage(ambience, [{ place: 'Map a', data: { kind: 'creatures.encounters' } }])).toEqual([])
+    expect(findPluginUsage(testing, [{ place: 'Map a', data: { kind: 'creatures.encounters' } }])).toEqual([])
   })
 
   it('finds what the project itself uses', () => {

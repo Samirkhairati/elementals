@@ -210,42 +210,6 @@
           }
         ]
       }
-    },
-    {
-      "id": "ambience",
-      "version": "0.1.0",
-      "settings": {
-        "dayLength": 40,
-        "startAtNight": false,
-        "dayLook": "",
-        "nightLook": "",
-        "lookFade": 3000
-      },
-      "collections": {
-        "moods": [
-          {
-            "time": "night",
-            "text": "The crickets start up.",
-            "color": "#fde047",
-            "id": "crickets",
-            "name": "Crickets"
-          },
-          {
-            "time": "night",
-            "text": "An owl hoots somewhere.",
-            "color": "#a5f3fc",
-            "id": "owl-hoots",
-            "name": "Owl hoots"
-          },
-          {
-            "time": "day",
-            "text": "Birds greet the morning.",
-            "color": "#fde047",
-            "id": "birdsong",
-            "name": "Birdsong"
-          }
-        ]
-      }
     }
   ]
 }

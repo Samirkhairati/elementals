@@ -1,8 +1,7 @@
 {
   "version": 1,
   "enabled": [
-    "creatures",
-    "ambience"
+    "creatures"
   ],
   "settings": {
     "creatures": {

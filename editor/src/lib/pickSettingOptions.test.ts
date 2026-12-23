@@ -30,7 +30,7 @@ describe('pickSettingOptions', () => {
     expect(pickSettingOptions(sceneField, 'old/one', { scenes: [], scripts: {} }).at(-1)).toEqual({ value: 'old/one', label: 'old/one (missing)' })
   })
 
-  it('lists the look profiles by name (Ambience Day look / Night look)', () => {
+  it('lists the look profiles by name', () => {
     const field = { key: 'nightLook', kind: 'pick' as const, pick: 'lookProfile' as const, label: 'Night look', info: '', none: 'Leave the looks alone', default: '' }
     expect(pickSettingOptions(field, 'night', { scenes: [], scripts: {}, lookProfiles: [{ id: 'day', name: 'Day' }, { id: 'night', name: 'Night' }] })).toEqual([
       { value: '', label: 'Leave the looks alone' },

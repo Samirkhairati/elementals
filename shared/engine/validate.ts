@@ -159,7 +159,7 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
     if (type === 'Script') {
       const scriptPlugin = typeof props.script === 'string' ? pluginOfScript(props.script) : null;
       if (typeof props.script !== 'string' || props.script === '') add('warning', 'no-script', 'The Script component has no script picked', `${base}.script`);
-      // A script a plugin ships (`ambience:lantern`): it runs while its plugin is on.
+      // A script a plugin ships (`weather:lamp`): it runs while its plugin is on.
       else if (scriptPlugin && ctx.enabledPlugins && !ctx.enabledPlugins.includes(scriptPlugin)) add('warning', 'plugin-off', `Script "${props.script}" belongs to the plugin "${scriptPlugin}", which is off: it does not run`, `${base}.script`);
       else if (ctx.scriptIds && !ctx.scriptIds.includes(props.script)) add('error', 'missing-script', `Script "${props.script}" does not exist`, `${base}.script`);
       else {

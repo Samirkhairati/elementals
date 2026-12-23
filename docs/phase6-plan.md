@@ -1,5 +1,7 @@
 # Phase 6: plugins everywhere and polish
 
+> Later: the Ambience plugin described here was removed (docs/plugins.md "The test-only plugin").
+
 The work asked for on 2026-11-29: phase 6 of `docs/scenes-and-scripting-plan.md` (GitHub issue #57), on the branch
 `claude/phase6-plugins-polish-d22532`, cut from the phase 5 branch. This file is the checklist; items are ticked as they land
 (commit hash after the item).

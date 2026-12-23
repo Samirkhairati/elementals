@@ -6,6 +6,9 @@ import { MovementComponentEditor, PathEditor, WanderPreview } from './MovementCo
 import { resetPluginProjectForTests } from '@/plugins/pluginProject'
 import { INSTALLED_PLUGINS, normalizePluginProject } from '../../../../../shared/plugins'
 
+// The test-only plugin stands in for one that has every extension point (shared/plugins/testing).
+vi.mock('../../../../../shared/plugins/installed', () => import('../../../../../shared/plugins/testing/installed'))
+
 const mv = (over: Record<string, any> = {}) => ({ controller: 'none', speed: 100, canRun: true, wanderRadius: 3, wanderInterval: 4000, ...over })
 
 function setup(value = mv()) {
@@ -134,16 +137,16 @@ describe('plugin controllers (docs/phase6-plan.md A4)', () => {
   afterEach(() => resetPluginProjectForTests())
 
   it("offers the enabled plugins' controllers and builds their fields from the manifest", () => {
-    withPlugins(['ambience'])
+    withPlugins(['testing'])
     const { onChange } = setup()
-    fireEvent.click(screen.getByRole('radio', { name: /Skittish/ }))
-    expect(onChange).toHaveBeenCalledWith('controller', 'ambience.skittish')
+    fireEvent.click(screen.getByRole('radio', { name: /Runner/ }))
+    expect(onChange).toHaveBeenCalledWith('controller', 'testing.runner')
   })
 
   it('edits a plugin controller\'s values into controllerProps', () => {
-    withPlugins(['ambience'])
-    const { onChange } = setup(mv({ controller: 'ambience.skittish', controllerProps: { range: 4 } }))
-    expect(screen.getByRole('radio', { name: /Skittish/ })).toBeChecked()
+    withPlugins(['testing'])
+    const { onChange } = setup(mv({ controller: 'testing.runner', controllerProps: { range: 4 } }))
+    expect(screen.getByRole('radio', { name: /Runner/ })).toBeChecked()
     expect(screen.getByLabelText('Speed')).toBeInTheDocument()
     const runs = screen.getByRole('spinbutton', { name: /Runs/ })
     fireEvent.change(runs, { target: { value: '5' } })
@@ -153,9 +156,9 @@ describe('plugin controllers (docs/phase6-plan.md A4)', () => {
 
   it('flags a controller of an off plugin and one no plugin has', () => {
     withPlugins([])
-    setup(mv({ controller: 'ambience.skittish' }))
+    setup(mv({ controller: 'testing.runner' }))
     expect(screen.getByTestId('controller-plugin-off')).toHaveTextContent('plugin-off')
-    expect(screen.getByRole('radio', { name: /Skittish/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Runner/ })).toBeChecked()
   })
 
   it('names a controller no installed plugin has', () => {

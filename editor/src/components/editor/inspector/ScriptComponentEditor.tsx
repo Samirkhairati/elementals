@@ -27,7 +27,7 @@ export function ScriptCardBody({ entityId, value, onChange, onChangeMany, nodeNa
   const scriptId = typeof value.script === 'string' ? value.script : ''
   const stored = isRecord(value.props) ? value.props : {}
   const plugins = usePluginProject()
-  // A script a plugin ships (`ambience:lantern`) is known while that plugin is installed; it runs while the plugin is on.
+  // A script a plugin ships (`weather:lamp`) is known while that plugin is installed; it runs while the plugin is on.
   const scriptPlugin = scriptId ? pluginOfScript(scriptId) : null
   const pluginScript = scriptPlugin !== null && pluginScriptIds().includes(scriptId)
   const pluginOff = pluginScript && !plugins.project.enabled.includes(scriptPlugin)

@@ -29,7 +29,7 @@ export const pluginScriptsFile = (pluginId: string): string => `shared/plugins/$
 const nameOf = (id: string): string => id.slice(id.indexOf(':') + 1)
 const pluginName = (pluginId: string): string => INSTALLED_PLUGINS.find((p) => p.id === pluginId)?.name ?? pluginId
 
-/** The autoload of its plugin that runs a script, if one does (`ambience.daycycle`). */
+/** The autoload of its plugin that runs a script, if one does (`weather.clock`). */
 function autoloadOf(scriptId: string): string | undefined {
   const plugin = pluginOfScript(scriptId)
   return INSTALLED_PLUGINS.find((p) => p.id === plugin)?.autoloads?.find((a) => a.script === nameOf(scriptId))?.name

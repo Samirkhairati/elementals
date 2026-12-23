@@ -1,15 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { INSTALLED_PLUGINS, findManifest } from '../../../shared/plugins'
 import { pluginContents } from './pluginContents'
 
+// The test-only plugin stands in for one that has every extension point (shared/plugins/testing).
+vi.mock('../../../shared/plugins/installed', () => import('../../../shared/plugins/testing/installed'))
+
 describe('pluginContents', () => {
-  it('lists what the Ambience plugin adds, event nodes apart from commands, its scripts and autoloads', () => {
-    const rows = pluginContents(findManifest(INSTALLED_PLUGINS, 'ambience')!, ['ambience:daycycle', 'ambience:lantern'])
+  it('lists what the Testing plugin adds, event nodes apart from commands, its scripts and autoloads', () => {
+    const rows = pluginContents(findManifest(INSTALLED_PLUGINS, 'testing')!, ['testing:ticker', 'testing:lamp'])
     const byLabel = Object.fromEntries(rows.map((r) => [r.label, r.items]))
-    expect(byLabel['Event nodes']).toEqual(['On Nightfall', 'On Daybreak'])
-    expect(byLabel['Event commands']).toEqual(['Set Night'])
-    expect(byLabel.Scripts).toEqual(['daycycle', 'lantern'])
-    expect(byLabel.Autoloads).toEqual(['ambience.daycycle'])
+    expect(byLabel['Event nodes']).toEqual(['On Start', 'On Stop'])
+    expect(byLabel['Event commands']).toEqual(['Set On'])
+    expect(byLabel.Scripts).toEqual(['ticker', 'lamp'])
+    expect(byLabel.Autoloads).toEqual(['testing.ticker'])
     expect(byLabel['Map layers']).toBeUndefined()
   })
 

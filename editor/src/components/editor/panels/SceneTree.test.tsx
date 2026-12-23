@@ -12,6 +12,13 @@ import { OPEN_PICTURE_PICKER_EVENT } from '@/lib/picturePickerEvent'
 import { expandAll, getOpenIds, resetSceneOpen, sceneOpenKey } from '@/lib/sceneOpen'
 import { SceneTree, dropWhere } from './SceneTree'
 import { resetPluginProjectForTests } from '@/plugins/pluginProject'
+import { INSTALLED_PLUGINS } from '../../../../../shared/plugins/installed'
+import { testingManifest } from '../../../../../shared/plugins/testing/manifest'
+import type { PluginManifest } from '../../../../../shared/plugins/types'
+
+// The test-only plugin (shared/plugins/testing) is installed too: it has every extension point. The test setup already loaded
+// the registry, so it is added to the list instead of mocked.
+;(INSTALLED_PLUGINS as PluginManifest[]).push(testingManifest)
 
 // Draw order (the first node draws first, at the back). The panel lists it top first: Trees, Ground, Deco... see `order`.
 const town = (): SceneNode[] => [
@@ -332,17 +339,17 @@ describe('SceneTree: menus', () => {
   })
 
   it("lists the enabled plugins' node types and makes one with its type's box; an off plugin's are not offered", () => {
-    resetPluginProjectForTests({ project: { version: 1, enabled: ['ambience'], settings: {} } })
+    resetPluginProjectForTests({ project: { version: 1, enabled: ['testing'], settings: {} } })
     const { node } = setup()
     menu('town')
     fireEvent.click(item(/Add Child Node/))
-    fireEvent.click(screen.getByTestId('add-node-ambience.fireflies'))
+    fireEvent.click(screen.getByTestId('add-node-testing.sparks'))
     const made = node('town').children.find((c: SceneNode) => c.type === 'pluginNode')
-    expect(made).toMatchObject({ kind: 'ambience.fireflies', name: 'Fireflies', width: 128, height: 96, props: {} })
+    expect(made).toMatchObject({ kind: 'testing.sparks', name: 'Sparks', width: 128, height: 96, props: {} })
     resetPluginProjectForTests({ project: { version: 1, enabled: [], settings: {} } })
     menu('town')
     fireEvent.click(item(/Add Child Node/))
-    expect(screen.queryByTestId('add-node-ambience.fireflies')).toBeNull()
+    expect(screen.queryByTestId('add-node-testing.sparks')).toBeNull()
     resetPluginProjectForTests()
   })
 

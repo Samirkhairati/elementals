@@ -6,6 +6,10 @@ import { ScriptsPage } from './ScriptsPage'
 import { definitionLine } from './PluginScripts'
 import { scriptTemplate } from '../../../../../shared/script/templates'
 
+// The test-only plugin stands in for one that has every extension point (shared/plugins/testing).
+vi.mock('../../../../../shared/plugins/installed', () => import('../../../../../shared/plugins/testing/installed'))
+vi.mock('../../../../../shared/plugins/installedScripts', () => import('../../../../../shared/plugins/testing/installed'))
+
 const META = { script: true, props: [{ name: 'speed', kind: 'number', default: 2 }], signals: ['arrived'], methods: [{ name: 'goTo', params: ['floor'] }], commands: [], conditions: [], events: [], resources: [], processAlways: false }
 
 const PACK_META = {
@@ -95,17 +99,17 @@ describe('ScriptsPage', () => {
   it('lists the plugins\' scripts below the project\'s and shows one read-only: its plugin file at its definition, what it declares', async () => {
     await setup()
     const list = screen.getByRole('region', { name: 'Plugin scripts' })
-    expect(within(list).getByText('Ambience')).toBeInTheDocument()
-    expect(within(list).queryByRole('button', { name: /daycycle/ })).toBeNull() // closed like the project's folders
-    fireEvent.click(within(list).getByRole('button', { name: /Ambience/ }))
-    fireEvent.click(within(list).getByRole('button', { name: /daycycle/ }))
+    expect(within(list).getByText('Testing')).toBeInTheDocument()
+    expect(within(list).queryByRole('button', { name: /ticker/ })).toBeNull() // closed like the project's folders
+    fireEvent.click(within(list).getByRole('button', { name: /Testing/ }))
+    fireEvent.click(within(list).getByRole('button', { name: /ticker/ }))
     const view = await screen.findByTestId('plugin-script-view')
     expect(view).toHaveTextContent('read-only')
-    const source = within(view).getByRole('list', { name: /shared\/plugins\/ambience\/scripts\.ts/ })
-    expect(source).toHaveTextContent('export const daycycle = defineScript')
-    expect(within(view).getByTestId('script-meta')).toHaveTextContent('untilChange')
+    const source = within(view).getByRole('list', { name: /shared\/plugins\/testing\/scripts\.ts/ })
+    expect(source).toHaveTextContent('export const ticker = defineScript')
+    expect(within(view).getByTestId('script-meta')).toHaveTextContent('ticks')
     expect(screen.queryByRole('button', { name: /Save/ })).toBeNull()
-    expect(definitionLine('a\nexport const lantern = 1', 'lantern')).toBe(1)
+    expect(definitionLine('a\nexport const lamp = 1', 'lamp')).toBe(1)
   })
 
   it('shows the metadata of the picked script, and the error of one that does not load', async () => {

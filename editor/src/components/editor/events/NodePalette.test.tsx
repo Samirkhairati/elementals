@@ -4,6 +4,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { NodePalette, paletteEntries } from './NodePalette'
 import { getPluginProjectState } from '@/plugins/pluginProject'
 
+// The test-only plugin stands in for one that has every extension point (shared/plugins/testing).
+vi.mock('../../../../../shared/plugins/installed', () => import('../../../../../shared/plugins/testing/installed'))
+
 function setup() {
   const onPick = vi.fn()
   render(<NodePalette x={0} y={0} onPick={onPick} onClose={vi.fn()} />)
@@ -43,10 +46,10 @@ describe('NodePalette categories', () => {
     const firstPlugin = entries.findIndex((e) => e.plugin)
     expect(firstPlugin).toBeGreaterThan(0)
     expect(entries.slice(firstPlugin).every((e) => e.plugin)).toBe(true)
-    const ambience = entries.filter((e) => e.plugin === 'ambience')
-    expect(new Set(ambience.map((e) => e.group))).toEqual(new Set(['Ambience']))
-    expect(ambience.map((e) => e.type).slice(0, 2)).toEqual(['ambience.onNightfall', 'ambience.onDaybreak'])
-    expect(ambience.map((e) => e.type)).toContain('ambience.setNight')
+    const testing = entries.filter((e) => e.plugin === 'testing')
+    expect(new Set(testing.map((e) => e.group))).toEqual(new Set(['Testing']))
+    expect(testing.map((e) => e.type).slice(0, 2)).toEqual(['testing.onStart', 'testing.onStop'])
+    expect(testing.map((e) => e.type)).toContain('testing.setOn')
     // all of a plugin's entries stand together
     const groups = entries.map((e) => e.group)
     for (const g of new Set(groups)) expect(groups.lastIndexOf(g) - groups.indexOf(g) + 1).toBe(groups.filter((x) => x === g).length)

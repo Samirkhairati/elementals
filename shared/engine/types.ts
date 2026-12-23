@@ -132,7 +132,7 @@ export interface PathPoint {
 }
 
 export interface MovementProps {
-  /** Who drives this entity: a core controller or a plugin's (`ambience.skittish`, its values in `controllerProps`). */
+  /** Who drives this entity: a core controller or a plugin's (`weather.windblown`, its values in `controllerProps`). */
   controller: MovementController;
   /** A plugin controller's own values (its `props`); absent for the core controllers. */
   controllerProps?: Record<string, unknown>;

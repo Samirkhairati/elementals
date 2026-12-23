@@ -1,4 +1,4 @@
-// What the canvas draws of the plugin nodes (`pluginNode`, a plugin's node type such as Ambience's Fireflies): a box
+// What the canvas draws of the plugin nodes (`pluginNode`, a plugin's node type such as a rain cloud): a box
 // bottom-centred on the node's anchor in the type's accent, with its icon and name. Pure; KonvaPluginNodes draws it.
 
 import { isLocked, isVisible, type PluginNodeNode } from '../../../shared/sceneTree'

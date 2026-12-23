@@ -1,4 +1,4 @@
-// The node types plugins add to the scene tree (`PluginManifest.nodeTypes`): a `pluginNode` of a `kind` (`ambience.fireflies`),
+// The node types plugins add to the scene tree (`PluginManifest.nodeTypes`): a `pluginNode` of a `kind` (`weather.rain`),
 // a box on the map with props of its own. Pure helpers over the manifests; the tree type is `PluginNodeNode` in
 // shared/sceneTree.ts, the game part's `nodes` hook makes it in the game (docs/plugins.md "Node types").
 
@@ -33,7 +33,7 @@ export function pluginNodeValues(kind: string, stored: unknown, manifests: reado
   return JSON.parse(JSON.stringify({ ...defaults, ...own })) as Record<string, unknown>;
 }
 
-/** The plugin a node kind belongs to (`ambience` for `ambience.fireflies`). */
+/** The plugin a node kind belongs to (`weather` for `weather.rain`). */
 export function pluginOfNodeKind(kind: string): string | undefined {
   const dot = kind.indexOf('.');
   return dot > 0 ? kind.slice(0, dot) : undefined;

@@ -1,4 +1,4 @@
-// The plugin nodes on the canvas (`pluginNode`: a plugin's node type, such as Ambience's Fireflies): a dashed box in the
+// The plugin nodes on the canvas (`pluginNode`: a plugin's node type, such as a rain cloud): a dashed box in the
 // type's accent with its name, bottom-centred on the node's anchor. A click picks one; the picked one drags with Move
 // (snapped to the tile anchor with the magnet on). A node of an off plugin draws dim. The boxes come from `pluginNodeBoxes`.
 

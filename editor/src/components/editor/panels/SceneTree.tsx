@@ -567,7 +567,7 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
   // The map layers of the plugins switched on (Encounters of Creatures...), offered in place of the generic plugin layer.
   const pluginProject = usePluginProject().project
   const pluginLayers = pluginLayerTypes(enabledManifests(pluginProject))
-  // The node types of the plugins switched on (Fireflies of Ambience...), offered in place of the generic plugin node.
+  // The node types of the plugins switched on , offered in place of the generic plugin node.
   const pluginNodes = pluginNodeTypes(enabledManifests(pluginProject))
   // A scene document has no map cells: the map-only nodes are not offered in it.
   const isScene = useEditorSelector(selectIsScene)

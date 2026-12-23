@@ -7,7 +7,7 @@ sync, runtime, Call Script, script graph nodes, autoloads, resources, demo scrip
 page, the metadata in the palette). **Phase 5 implemented** (data wires and data nodes, position and list variables, functions,
 For Each / Repeat / Sequence / Parallel, the graph debugger; the checklist is docs/phase5-plan.md, the report docs/phase5-report.md, the
 demo the **Data Lab** `demo-data`). **Phase 6 implemented** (plugin node types, controllers, scripts, autoloads, resources and event
-nodes; the Ambience example plugin; Creatures battles, wild encounters and the Trainer prefab's battle; help for every node type and
+nodes; the Ambience example plugin (removed later); Creatures battles, wild encounters and the Trainer prefab's battle; help for every node type and
 `docs/node-reference.md`; `npm run starter`; the checklist is docs/phase6-plan.md, the report docs/phase6-report.md, the demo the
 **Plugin Grove** `demo-plugins`). Each phase has a GitHub issue (label `roadmap`), linked from the tracking issue "Scenes,
 signals, behaviours and scripts".

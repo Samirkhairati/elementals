@@ -507,7 +507,7 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
   // A Patrol path is a list of tile points (no schema field: the Movement card edits it).
   if (type === 'Movement') {
     out.path = cleanPath(input.path);
-    // A plugin's controller (`ambience.skittish`) is kept as it is, with its own values (its plugin cleans them).
+    // A plugin's controller (`weather.windblown`) is kept as it is, with its own values (its plugin cleans them).
     if (isPluginController(input.controller)) {
       out.controller = input.controller;
       out.controllerProps = isRecord(input.controllerProps) ? cloneJson(input.controllerProps) : {};

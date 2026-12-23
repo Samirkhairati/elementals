@@ -1,7 +1,7 @@
 import type { EngineEntity, MovementProps } from "@shared/engine/index.ts";
 
 /**
- * Turns a plugin's movement controller (`controller: 'ambience.skittish'`, shared/plugins/controllers.ts) into the runtime
+ * Turns a plugin's movement controller (`controller: 'weather.windblown'`, shared/plugins/controllers.ts) into the runtime
  * components its systems drive: it gets the controller's values (its defaults with the stored `controllerProps` over them),
  * the whole Movement and the entity. The grid movement every Movement has is added by `expandMovement` already.
  */

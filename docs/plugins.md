@@ -25,10 +25,10 @@ Installed lists: `shared/plugins/installed.ts` (`INSTALLED_PLUGINS`, every manif
 Everything a plugin adds is namespaced by its id (lower-case, `[a-z][a-z0-9-]*`):
 
 * commands `creatures.giveCreature`, condition kinds `creatures.partyHas` (stored `{ kind, ...params }`, `PluginCondition`);
-* entity components `creatures.trainerTeam` (see "Components" below), node types `ambience.fireflies`, movement controllers
-  `ambience.skittish`, event nodes `creatures.onWildEncounter`;
-* scripts `ambience:lantern` (a colon: a script id is a path in the project, `<pluginId>:<name>` cannot clash with one), autoloads
-  `ambience.daycycle`;
+* entity components `creatures.trainerTeam` (see "Components" below), node types `weather.rain`, movement controllers
+  `weather.windblown`, event nodes `creatures.onWildEncounter`;
+* scripts `weather:lamp` (a colon: a script id is a path in the project, `<pluginId>:<name>` cannot clash with one), autoloads
+  `weather.clock`;
 * collections `creatures.species` (a record field of kind `record` points at one with `collection: 'creatures.species'`);
 * services between plugins `creatures.party` (`ctx.provide('party', api)` / `ctx.use('creatures.party')`);
 * scene keys `creatures:battle`;
@@ -81,7 +81,7 @@ learnset) exist for plugin data.
 with its own `blocks` / `priority` params by convention. The game part starts it with `ctx.fireEventNode(type, { entity?, other?,
 data?, accept? })`: every listening node (or only `entity`'s), Other = `other`, and `data` is what the run's params read with
 `{ $signal: key }` (the same source a signal's data uses); it returns how many runs started, so a plugin can do something itself
-when nobody listens. Ambience fires On Nightfall / On Daybreak when the time changes; Creatures fires On Wild Encounter with
+when nobody listens. Creatures fires On Wild Encounter with
 `{ species, level, ground }` and starts the battle itself when it returns 0.
 
 **Running commands.** `ctx.run(type, params, { self?, other?, data?, blocking?, signal? })` runs any command of the catalog (core,
@@ -136,8 +136,7 @@ in tiles). `shared/plugins/pluginNodes.ts` has `pluginNodeTypes` / `pluginNodeTy
 * **Export**: the map's top-level `pluginNodes` array (`ExportedPluginNode`: kind, plugin, name, x, y, width, height, props,
   `parent` = the owning entity's id, `visible`); left out while the plugin is off.
 * **Game**: after the map loads, the plugin's `nodes` hook (by kind) gets a `PluginNodeContext` (the node, its parent entity, and
-  `graphics()` for a Phaser Graphics) and returns `{ update?, destroy? }`; they are destroyed with the map. Ambience's
-  **Fireflies** is one.
+  `graphics()` for a Phaser Graphics) and returns `{ update?, destroy? }`; they are destroyed with the map.
 
 ## Movement controllers
 
@@ -147,7 +146,6 @@ keeps `controller: '<pluginId>.<name>'` and its values in Movement's `controller
 plugins' controllers and builds the form from `props`. In the game the plugin's `controllers` hook turns them into runtime
 components (`ecs/pluginControllers.ts`, the entity gets grid movement as with any controller) that the plugin's own systems
 drive; `ctx.walkable(col, row, mover)` says whether a tile is free. Off plugin = the entity stands still (`plugin-off` warning).
-Ambience's **Skittish** is one.
 
 ## Prefabs
 
@@ -268,22 +266,15 @@ runs Start Battle (wild, the met creature) itself. Nothing in the map data is re
 
 Not there yet: catching, experience and evolution, prize money, creature sprites in battle (coloured discs with the initial).
 
-## Ambience (the example plugin)
+## The test-only plugin
 
-`shared/plugins/ambience/`, `game/src/plugins/ambience/`: a small plugin that uses the extension points Creatures does not need.
+Creatures does not use every extension point (scripts and autoloads a plugin ships, movement controllers, node types). The tests
+cover those with a tiny plugin that no project can switch on: `shared/plugins/testing/` (manifest, scripts, and `installed.ts` to
+swap in with `vi.mock`) and `game/src/test/testingPlugin.ts`. It is also the shortest example of each. The **Ambience** example
+plugin (day cycle, lanterns, fireflies, skittish animals) was removed; shadows and the time of day are core, see
+docs/lighting.md.
 
-* settings: Day length (seconds of a whole day), Start at night, Day look / Night look (a look profile, `pick: 'lookProfile'`: every
-  look fades to it as the time turns, at once at the start and after a load; none = the looks are left alone) and Look fade (ms);
-* collection: Moods (`ambience.moods`: when, what it says, a colour), read by the day cycle as a resource;
-* scripts: `ambience:daycycle` (run as the autoload `ambience.daycycle`: switches day and night every half day, toasts the next
-  mood; methods `untilChange()`, `skip()`) and `ambience:lantern` (a node script: pulses at night; props period and low);
-* event nodes: On Nightfall / On Daybreak; condition: Is night; command: Set Night;
-* controller: **Skittish** (runs a few tiles away from the player, then rests; props range, distance, rest);
-* node type: **Fireflies** (a swarm drifting in its box above the map; count, colour, speed, only at night);
-* game: `ctx.provide('time', ...)` for other plugins, `scriptApi` `{ isNight, setNight, dayLength }`, night saved with the game.
-
-The **Plugin Grove** demo (`demo-plugins`, `npm run demo:plugins`, the Pokécentre pad at (0, 8)) has a station per piece of both
-plugins; `docs/node-reference.md` (`npm run docs:nodes`) lists what every installed plugin adds.
+The **Plugin Grove** demo (`demo-plugins`, `npm run demo:plugins`, the Pokécentre pad at (0, 8)) shows what Creatures adds; `docs/node-reference.md` (`npm run docs:nodes`) lists what every installed plugin adds.
 
 ## Not there yet
 

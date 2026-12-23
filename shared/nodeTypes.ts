@@ -164,7 +164,7 @@ export function pluginLayerInfo(kind: string): NodeTypeInfo {
 
 const pluginNodeInfos = new Map<string, NodeTypeInfo>()
 
-/** The info of a plugin's node type (`ambience.fireflies`): its plugin's label, icon and colour; the generic entry when none is installed. */
+/** The info of a plugin's node type (`weather.rain`): its plugin's label, icon and colour; the generic entry when none is installed. */
 export function pluginNodeInfo(kind: string): NodeTypeInfo {
   let hit = pluginNodeInfos.get(kind)
   if (!hit) {

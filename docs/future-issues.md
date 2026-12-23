@@ -13,7 +13,7 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
   `neo` / `demo-scenes` their entities). Export to Game from the editor (or `node scripts/export-maps.mjs --write --only <map> --force`)
   once the levels are the ones wanted.
 - **The plugin store refuses text settings** (`editor/electron/ipc/pluginStore.ts` `validatePluginProject`): a plugin setting must be a
-  number or true/false, so a `pick` setting (Ambience's Day look / Night look) cannot be saved from the Plugins page. The game settings
+  number or true/false, so a `pick` setting cannot be saved from the Plugins page. The game settings
   store already accepts strings; do the same here.
 - **The older demo builders keep their own helpers** (`scripts/demos/{trigger-gallery,behaviours,scripts,scenes}.mjs`): they import only
   `levelOutput` / `pokecentreOutput` from `kit.mjs` and still define their own `anchor`, `idOf`, `state`, `say`, `emote`, `sprite`,
@@ -120,8 +120,7 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
   plugin reaches Phaser through `graphics()` and lazy `scenes.add({ load })` alone.
 - **Creatures is minimal**: encounters roll on every tile change with no repel or cooldown; no catching, experience or prize money; the
   battle scene draws coloured discs. Each is plugin work.
-- **Ambience's night has no look**: it would need a core way for a plugin to pick the active Look profile.
-- **Demo records sit in the project's tables** (`scripts/demos/plugins.mjs` adds species, moves, trainers... and switches Ambience on);
+- **Demo records sit in the project's tables** (`scripts/demos/plugins.mjs` adds species, moves, trainers...);
   `npm run starter` copies keep them. Delete them when starting a real game.
 - **Plugin prefab ids are not checked by `checkPlugins`** (it would need the `PrefabKit`); a test covers the installed ones.
 - **The plugin bundle is one file with every enabled plugin's records**: split per plugin or collection if a game ships thousands.

@@ -11,6 +11,13 @@ import { signalNodesOf } from '../../../../../shared/engine/signals'
 import { vi } from 'vitest'
 import * as eventEditor from '@/lib/openEventEditor'
 import { resetPluginProjectForTests } from '@/plugins/pluginProject'
+import { INSTALLED_PLUGINS } from '../../../../../shared/plugins/installed'
+import { testingManifest } from '../../../../../shared/plugins/testing/manifest'
+import type { PluginManifest } from '../../../../../shared/plugins/types'
+
+// The test-only plugin (shared/plugins/testing) is installed too: it has every extension point. The test setup already loaded
+// the registry, so it is added to the list instead of mocked.
+;(INSTALLED_PLUGINS as PluginManifest[]).push(testingManifest)
 
 // Cards start closed; most tests here look inside them (the last block checks the real default).
 beforeEach(() => openByDefaultInTests())
@@ -272,11 +279,11 @@ describe('PropertiesPanel: cards start closed', () => {
 })
 
 describe('PropertiesPanel: plugin nodes', () => {
-  const flies = (extra: Record<string, unknown> = {}) => ({ id: 'ff', type: 'pluginNode', name: 'Fireflies', kind: 'ambience.fireflies', x: 160, y: 160, width: 128, height: 96, props: {}, ...extra }) as unknown as SceneNode
+  const flies = (extra: Record<string, unknown> = {}) => ({ id: 'ff', type: 'pluginNode', name: 'Sparks', kind: 'testing.sparks', x: 160, y: 160, width: 128, height: 96, props: {}, ...extra }) as unknown as SceneNode
 
   it("edits its box and its plugin's fields (stored in props); its anchor is the Transform", () => {
     const { node } = setup([flies()], 'ff')
-    const card = screen.getByTestId('plugin-node-ambience.fireflies')
+    const card = screen.getByTestId('plugin-node-testing.sparks')
     expect(within(card).getByText(/128 × 96 px/)).toBeInTheDocument()
     commit('Width', '64')
     expect(node('ff').width).toBe(64)
@@ -290,7 +297,7 @@ describe('PropertiesPanel: plugin nodes', () => {
   it('says when its plugin is off', () => {
     resetPluginProjectForTests({ project: { version: 1, enabled: [], settings: {} } })
     setup([flies()], 'ff')
-    expect(screen.getByTestId('plugin-off')).toHaveTextContent(/ambience plugin is off/)
+    expect(screen.getByTestId('plugin-off')).toHaveTextContent(/testing plugin is off/)
     resetPluginProjectForTests()
   })
 })

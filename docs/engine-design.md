@@ -172,7 +172,7 @@ conditions all hold. A state has: conditions, optional appearance override, and 
   most a `priority` (several could start from one key press or one step: the highest wins, then the nearest).
   `AREA_EVENT_TYPES` are the ones about places; without an Area they never fire and validation warns `needs-area`.
   A state with no event node never runs (warning `no-event-node`). Plugins add their own (`entry: true` commands of their
-  manifest, e.g. Creatures' On Wild Encounter, Ambience's On Nightfall) and start them with `ctx.fireEventNode` (the
+  manifest, e.g. Creatures' On Wild Encounter) and start them with `ctx.fireEventNode` (the
   TriggerSystem's `fire`), optionally with data the run reads like a signal's. Plugins may also add Movement controllers (a
   `controller` of `<pluginId>.<name>`, its values in `controllerProps`) and node types (`pluginNode`); see docs/plugins.md.
 * Command targets: `'self'`, `'player'`, `'other'` (whoever started the run: the one who stepped in, bumped, or the player who

@@ -1,29 +1,23 @@
 #!/usr/bin/env node
-// Builds the Plugin Grove (the level scene project/scenes/maps/demo-plugins.json): one station per thing a plugin can add (docs/phase6-plan.md,
-// docs/plugins.md), with the two installed plugins, each with a sign that says how it is made.
+// Builds the Plugin Grove (the level scene project/scenes/maps/demo-plugins.json): what the Creatures plugin adds
+// (docs/plugins.md), each station with a sign that says how it is made.
 //
-//   1. Night post: the Ambience plugin's command Set Night, and its day cycle (a script autoload the plugin ships) skipped by
-//      Call Script on the autoload `ambience.daycycle`.
-//   2. Lantern: the plugin's node script `ambience:lantern` (Script component): it pulses at night.
-//   3. Fireflies: the plugin's node type (two swarms, one only at night).
-//   4. Owl: the plugin's event nodes On Nightfall / On Daybreak, and its condition Is night picking the owl's state.
-//   5. Rabbits: the plugin's movement controller Skittish.
-//   6. Ranger: the Creatures plugin's Trainer prefab, its Trainer Team (a trainer of the database) and Start Battle.
-//   7. Keeper: Give Creature and Heal Party (a partner to battle with; healing sets where a lost battle sends you).
-//   8. Meadow: encounter ground: a terrain kind ("grove grass") that an Encounter table names.
-//   9. Reeds: an Area with the Wild Encounters component and its own On Wild Encounter (the species from its data).
+//   1. Ranger: the Creatures plugin's Trainer prefab, its Trainer Team (a trainer of the database) and Start Battle.
+//   2. Keeper: Give Creature and Heal Party (a partner to battle with; healing sets where a lost battle sends you).
+//   3. Meadow: encounter ground: a terrain kind ("grove grass") that an Encounter table names.
+//   4. Reeds: an Area with the Wild Encounters component and its own On Wild Encounter (the species from its data).
 //
-//   node scripts/demos/plugins.mjs          writes the map, the demo records, switches Ambience on and puts the Pokécentre's pad
+//   node scripts/demos/plugins.mjs          writes the map, the demo records and the Pokécentre's pad
 //   node scripts/demos/plugins.mjs --check  only says whether they are up to date
 //
-// The records (elements, moves, species, a trainer, encounter tables, moods) are added only when the project has none of that
+// The records (elements, moves, species, a trainer, encounter tables) are added only when the project has none of that
 // id; existing records are left as they are. Run it with no editor open on project/. Then
 // `node scripts/export-maps.mjs --write --only demo-plugins --force` (and `--only pokecentre --force`) and `npm run assets:sync`
 // copy them to the game. `?map=demo-plugins` starts in the middle; the pad in the Pokécentre (0, 8) arrives at (15, 13).
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { demoKit, levelOutput, pokecentreOutput, PROJECT, T, SOLID_BOX, callScript, emote, json, movement, outline, padArea, rect, say, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
+import { demoKit, levelOutput, pokecentreOutput, PROJECT, T, SOLID_BOX, json, outline, padArea, rect, say, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
 import { PREFAB_KIT } from '../../shared/prefabs.ts'
 import { creaturesManifest } from '../../shared/plugins/creatures/manifest.ts'
 
@@ -39,109 +33,6 @@ const { idOf, state, choiceState, entity, sign, tileLayer, collisionLayer } = ki
 /** The terrain kind of the meadow's tufts: only this map has it, so no other demo meets wild creatures. */
 const GROVE_GRASS = 'grove grass'
 const TALL_GRASS = { tilesetId: 'grass.png', x: 0, y: 0 }
-
-// ── Ambience ────────────────────────────────────────────────────────────────────────────────────
-
-function nightPost() {
-  const post = entity('night/post', 'Night post', 3, ROW, {
-    Sprite: sprite('objects/sign'),
-    Collider: SOLID_BOX,
-    Area: padArea(),
-    Event: {
-      states: [
-        choiceState('night/post', 'Post', [
-          ['Make it night', ['ambience.setNight', { night: true }]],
-          ['Make it day', ['ambience.setNight', { night: false }]],
-          ['Skip to the next half of the day', callScript('skip', { target: 'self', autoload: 'ambience.daycycle' })],
-        ]),
-      ],
-    },
-  })
-  return [
-    post,
-    sign('night', 3, 11, 'Day and night', [
-      'The Ambience plugin (Plugins page) ships a day cycle: the autoload ambience.daycycle runs its script ambience:daycycle, which turns day into night every half Day length (a setting of the plugin).',
-      'The post uses the plugin\'s command Set Night, and Call Script on the autoload (method skip) to switch now. Night falling says a mood of the plugin\'s Moods table (Database), which the script reads as a resource.',
-    ]),
-  ]
-}
-
-function lantern() {
-  const lamp = entity('lantern/lamp', 'Lantern', 7, ROW, {
-    Sprite: sprite('objects/item-ball'),
-    Collider: SOLID_BOX,
-    Script: { script: 'ambience:lantern', props: { period: 1400, low: 0.3 } },
-  })
-  return [
-    lamp,
-    sign('lantern', 7, 11, 'A plugin script', [
-      'The lantern has the Script component with ambience:lantern, a script the plugin ships: it is picked like the project\'s own scripts and has the same properties (Pulse, Faintest).',
-      'At night it pulses softly; by day it stays dim. Make it night at the post to see it.',
-    ]),
-  ]
-}
-
-function fireflies() {
-  const swarm = (seed, name, col, row, props) => ({ id: idOf(seed), type: 'pluginNode', kind: 'ambience.fireflies', name, x: col * 32 + 16, y: (row + 1) * 32, width: 128, height: 96, props })
-  return [
-    swarm('fireflies/night', 'Fireflies (night)', 10, 7, { count: 14, color: '#fde68a', speed: 18, nightOnly: true }),
-    swarm('fireflies/always', 'Fireflies (always)', 13, 4, { count: 8, color: '#86efac', speed: 26, nightOnly: false }),
-    sign('fireflies', 11, 11, 'A plugin node type', [
-      'Fireflies is a node type of the Ambience plugin: Add Child Node lists it, its box is resized like an Area and the Properties panel edits its count, colour, speed and Only at night.',
-      'The green swarm always flies; the yellow one only at night. Plugin nodes of a plugin that is off are left out of the export.',
-    ]),
-  ]
-}
-
-function owl() {
-  const isNight = { kind: 'ambience.isNight', night: true }
-  const owlNode = entity('owl/owl', 'Owl', 15, ROW, {
-    Sprite: sprite('characters/npc-blue', { facing: 'down' }),
-    Collider: SOLID_BOX,
-    Area: padArea(),
-    Event: {
-      states: [
-        state('owl/day', 'Day', [
-          ['onInteract', { face: true }, say('Zzz... (the owl sleeps by day)', 'Owl')],
-          ['ambience.onNightfall', { blocks: false, priority: 0 }, emote('!', 'self', { ms: 700, wait: false })],
-        ]),
-        state(
-          'owl/night',
-          'Night',
-          [
-            ['onInteract', { face: true }, say('Hoo! The night is mine. (Is night holds: this state is the one that runs.)', 'Owl')],
-            ['ambience.onDaybreak', { blocks: false, priority: 0 }, emote('zZ', 'self', { ms: 700, wait: false })],
-          ],
-          { conditions: [isNight] },
-        ),
-      ],
-    },
-  })
-  return [
-    owlNode,
-    sign('owl', 15, 11, 'Plugin event nodes and conditions', [
-      'The owl\'s Night state has the plugin\'s condition Is night: it is the state that runs at night. Its Day state has On Nightfall (the "!" when night falls), its Night state On Daybreak.',
-      'On Nightfall and On Daybreak are event nodes the plugin adds; the plugin starts them with ctx.fireEventNode when the time changes.',
-    ]),
-  ]
-}
-
-function rabbits() {
-  const rabbit = (seed, col, row) =>
-    entity(`rabbit/${seed}`, 'Rabbit', col, row, {
-      Sprite: sprite('characters/npc-green', { facing: 'down' }),
-      Collider: SOLID_BOX,
-      Movement: movement({ controller: 'ambience.skittish', speed: 140, controllerProps: { range: 2, distance: 3, rest: 600 } }),
-    })
-  return [
-    rabbit('a', 19, 4),
-    rabbit('b', 21, 6),
-    sign('rabbits', 19, 11, 'A plugin controller', [
-      'The rabbits have Movement with the controller Skittish, which the Ambience plugin adds: when you come within Notices at tiles they run Runs tiles away, then rest.',
-      'Walk into the meadow above and chase them; they never run towards you and stop at the fence.',
-    ]),
-  ]
-}
 
 // ── Creatures ───────────────────────────────────────────────────────────────────────────────────
 
@@ -222,7 +113,7 @@ function reeds() {
 function middle() {
   return [
     sign('welcome', 14, 13, 'Plugin Grove', [
-      'Everything here comes from the two installed plugins (Plugins page): Ambience (day and night, lanterns, fireflies, rabbits) and Creatures (a trainer, wild encounters). Each sign says how its station is made.',
+      'Everything here comes from the Creatures plugin (Plugins page): a trainer, a partner to battle with and wild encounters. Each sign says how its station is made.',
       'docs/plugins.md tells how to write a plugin; docs/node-reference.md lists what each one adds.',
     ]),
     entity('way-out', 'Way out', 15, 18, { Area: padArea(), Event: { states: [state('way-out', 'Leave', [['onEnter', { who: 'player' }, ['warp', { map: 'pokecentre', x: PAD.x, y: PAD.y - 1, facing: 'down', fade: true }]]])] } }),
@@ -233,7 +124,6 @@ function middle() {
 
 function groveMap() {
   const border = outline(0, 0, W - 1, H - 1)
-  const fence = minusCells(outline(17, 2, 23, 7), [[20, 7]])
   const path = [...rect(1, 12, W - 2, 12), ...rect(15, 13, 15, 18)]
   const yard = rect(2, 8, 28, 10)
   const meadow = rect(2, 14, 7, 17)
@@ -257,7 +147,7 @@ function groveMap() {
           tileLayer('water', 'water', water.map(([c, r]) => [c, r, T.water]), W),
           tileLayer('reeds', 'reeds', reedCells.map(([c, r]) => [c, r, TALL_GRASS]), W),
           tileLayer('mats', 'mats', [[15, 18, T.mat]], W),
-          tileLayer('stones', 'stones', [...border, ...fence].map(([c, r]) => [c, r, T.stone]), W),
+          tileLayer('stones', 'stones', border.map(([c, r]) => [c, r, T.stone]), W),
         ],
       },
       { id: idOf('terrain'), type: 'terrain', name: 'Terrain', data: terrainData, kinds: { 'grass.png:0,0': GROVE_GRASS } },
@@ -265,16 +155,11 @@ function groveMap() {
         id: idOf('stations'),
         type: 'group',
         name: 'Stations',
-        children: [...middle(), ...nightPost(), ...lantern(), ...fireflies(), ...owl(), ...rabbits(), ...ranger(), ...keeper(), ...encounterSigns(), reeds()],
+        children: [...middle(), ...ranger(), ...keeper(), ...encounterSigns(), reeds()],
       },
-      collisionLayer('collision', [...border, ...fence, ...water], W),
+      collisionLayer('collision', [...border, ...water], W),
     ],
   }
-}
-
-function minusCells(cells, gone) {
-  const drop = new Set(gone.map(([c, r]) => `${c},${r}`))
-  return cells.filter(([c, r]) => !drop.has(`${c},${r}`))
 }
 
 // ── the demo records, added when the project has none of that id ────────────────────────────────
@@ -301,11 +186,6 @@ const RECORDS = {
     rec('grove-meadow', 'Grove meadow', { ground: GROVE_GRASS, rate: 15, entries: [{ species: 'sproutle', minLevel: 3, maxLevel: 5, weight: 2 }, { species: 'embercub', minLevel: 3, maxLevel: 4, weight: 1 }] }),
     rec('grove-reeds', 'Grove reeds', { ground: '', rate: 20, entries: [{ species: 'puddlit', minLevel: 4, maxLevel: 6, weight: 1 }] }),
   ],
-  'ambience/moods': [
-    rec('crickets', 'Crickets', { time: 'night', text: 'The crickets start up.', color: '#fde047' }),
-    rec('owl-hoots', 'Owl hoots', { time: 'night', text: 'An owl hoots somewhere.', color: '#a5f3fc' }),
-    rec('birdsong', 'Birdsong', { time: 'day', text: 'Birds greet the morning.', color: '#fde047' }),
-  ],
 }
 
 /** The records file with the demo records it lacks (by id), or null when it has them all. */
@@ -314,14 +194,6 @@ function withRecords(raw, records) {
   const have = Array.isArray(file.records) ? file.records : []
   const missing = records.filter((r) => !have.some((h) => h && h.id === r.id))
   return missing.length === 0 ? null : { ...file, version: file.version ?? 1, records: [...have, ...missing] }
-}
-
-/** plugins.json with Ambience switched on (once; switching it off again is the author's choice). */
-function withAmbience(raw) {
-  const file = raw && typeof raw === 'object' ? raw : { version: 1, enabled: [], settings: {} }
-  const enabled = Array.isArray(file.enabled) ? file.enabled : []
-  if (enabled.includes('ambience')) return null
-  return { ...file, enabled: [...enabled, 'ambience'] }
 }
 
 // ── write ───────────────────────────────────────────────────────────────────────────────────────
@@ -334,7 +206,4 @@ for (const [where, records] of Object.entries(RECORDS)) {
   const next = withRecords(readJson(file), records)
   if (next) outputs.push([file, json(next)])
 }
-const pluginsFile = path.join(PROJECT, 'plugins.json')
-const plugins = withAmbience(readJson(pluginsFile))
-if (plugins) outputs.push([pluginsFile, json(plugins)])
 writeOutputs(outputs)

@@ -241,7 +241,7 @@ function PluginComponentCard({ info, values, enabled, disabled, overrides, onCha
   )
 }
 
-/** A plugin's node type (`ambience.fireflies`): its box in pixels and its props, built from the plugin's schema. */
+/** A plugin's node type (`weather.rain`): its box in pixels and its props, built from the plugin's schema. */
 function PluginNodeCard({ node, enabled, disabled, onEdit }: { node: PluginNodeNode; enabled: boolean; disabled: boolean; onEdit: (patch: Partial<PluginNodeNode>) => void }) {
   const info = pluginNodeType(node.kind)
   const values = pluginNodeValues(node.kind, node.props)

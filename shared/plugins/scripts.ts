@@ -6,10 +6,10 @@
 import type { ScriptDef } from '../script/types.ts';
 import type { PluginManifest } from './types.ts';
 
-/** The id of a plugin's script: `ambience:lantern`. */
+/** The id of a plugin's script: `weather:lamp`. */
 export const pluginScriptId = (pluginId: string, name: string): string => `${pluginId}:${name}`;
 
-/** The plugin a script id belongs to (`ambience:lantern` -> `ambience`); null for a project script. */
+/** The plugin a script id belongs to (`weather:lamp` -> `weather`); null for a project script. */
 export function pluginOfScript(scriptId: string): string | null {
   const colon = scriptId.indexOf(':');
   return colon > 0 ? scriptId.slice(0, colon) : null;

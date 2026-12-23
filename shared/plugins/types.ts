@@ -117,7 +117,7 @@ export interface PluginLayerDef {
  * into the runtime components its systems drive (GamePluginInstance.controllers).
  */
 export interface PluginControllerDef {
-  /** `<pluginId>.<name>`, e.g. `ambience.skittish`. */
+  /** `<pluginId>.<name>`, e.g. `weather.windblown`. */
   id: string;
   label: string;
   /** One line for the Controller picker. */
@@ -138,7 +138,7 @@ export interface PluginControllerDef {
  * makes what it is in the game (GamePluginInstance.nodes).
  */
 export interface PluginNodeDef {
-  /** `<pluginId>.<name>`, e.g. `ambience.fireflies`. */
+  /** `<pluginId>.<name>`, e.g. `weather.rain`. */
   kind: string;
   label: string;
   /** One line for the Add Child Node menu. */
@@ -161,7 +161,7 @@ export interface PluginNodeDef {
  * (`game.autoload('<pluginId>.<name>')`).
  */
 export interface PluginAutoloadDef {
-  /** `<pluginId>.<name>`, e.g. `ambience.daycycle`. */
+  /** `<pluginId>.<name>`, e.g. `weather.clock`. */
   name: string;
   /** One of the plugin's own scripts, by its name (`daycycle` = the script `<pluginId>:daycycle`). */
   script: string;

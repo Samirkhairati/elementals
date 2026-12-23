@@ -3,8 +3,5 @@
 // scripts; the editor reads their metadata. A plugin that ships scripts adds its record here.
 
 import type { ScriptDef } from '../script/types.ts';
-import { AMBIENCE_SCRIPTS } from './ambience/scripts.ts';
 
-export const PLUGIN_SCRIPTS: Readonly<Record<string, Readonly<Record<string, ScriptDef>>>> = {
-  ambience: AMBIENCE_SCRIPTS as unknown as Record<string, ScriptDef>,
-};
+export const PLUGIN_SCRIPTS: Readonly<Record<string, Readonly<Record<string, ScriptDef>>>> = {};
