@@ -2,12 +2,12 @@
 // west edges (the north stays open), a lamp post where a side rail ends, a 4-cell face below. node <this file> [--force]
 import fs from 'node:fs'
 import path from 'node:path'
-import { REPO, S, TEMPLATE, hash, hex, newImage, noise, writeTileset } from '../lib.mjs'
+import { COLS, REPO, S, TEMPLATE, hash, hex, newImage, noise, writeTileset } from '../lib.mjs'
+import { FLOOR_VARIANTS, stoneAt, worn } from '../parts/pipeStone.mjs'
 
 const FH = 4 * S // the face
 const UP = S // room above the cell, for the lamp post
 const C = {
-  gold: '#98915d', goldLt: '#a09965', green: '#83876a', greenLt: '#8b8f70', seam: '#777a5e',
   ink: '#352e3b', line: '#48425a',
   cream: '#e2e39b', creamLt: '#eeeeb4', creamDk: '#c5c585', cap: '#968e5e', capDk: '#7d7753',
   body: '#7b7f69', bodyLt: '#91957a', leg: '#5d6267', legLt: '#6d7276', niche: '#4f5a5a', nicheDk: '#424a4d',
@@ -36,24 +36,8 @@ function rounded(img, x0, y0, x1, y1, c, r = 1, top = false) {
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const dither = (x, y, k) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 < k
 
-/** A few short level strokes, 2 to 4 px long: wear on an otherwise flat colour. Repeats every 32 px. */
-function worn(x, y, k, salt) {
-  for (let i = 0; i < 4; i++) {
-    const at = (x - i + 32) % 32
-    if (hash(at, y, salt) < k && i < 2 + hash(at, y, salt + 1) * 3) return true
-  }
-  return false
-}
-
 // ---- floor and curbs. Everything below is in cell coordinates; `o` is the image row of the cell's top ----------------
-function floor(img, o) {
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const gold = !(((x >> 4) + (y >> 4)) & 1), lit = (x & 15) === 0 || (y & 15) === 0 || worn(x, y, 0.012, 41)
-    let c = gold ? (lit ? C.goldLt : C.gold) : lit ? C.greenLt : C.green
-    if ((x & 15) === 15 || (y & 15) === 15) c = C.seam
-    put(img, x, o + y, c)
-  }
-}
+const floor = (img, o) => { for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) put(img, x, o + y, stoneAt(x, y)) }
 
 const olive = (x, y) => (worn(x, y, 0.012, 43) ? C.curbDk : worn(x, y, 0.01, 45) ? C.curbLt : C.curb)
 /** The nibbled edge where the olive curb turns down into slate; the same on every tile. */
@@ -427,125 +411,157 @@ function face(img, o, { look = 'clean', bay = '', part = 0, posted = false, west
 }
 
 // ---- tiles -----------------------------------------------------------------------------------------------------------
-function draw(bits, { posted = false, joint = false, ...look } = {}) {
+/** The curb of a railing one tile wide, over the whole tile: olive with the pipe's slate channel down the middle. */
+function laneCurb(img, o, y0 = 0, y1 = S, channel = y1) {
+  for (let y = y0; y < y1; y++) for (let x = 0; x < S; x++) {
+    const inside = x > 9 && x < 22 && y < channel
+    put(img, x, o + y, x === 0 || x === S - 1 ? C.ink : inside ? (x === 10 ? C.ink : x === 11 ? C.shade : C.strip) : x === 1 || x === 22 ? C.curbLt : x === S - 2 ? C.curbDk : olive(x, y))
+  }
+}
+/** The front rail and its curb on columns x0 to x1, beside a post. */
+function railSpan(img, o, x0, x1) {
+  for (let y = 9; y < S; y++) for (let x = x0; x < x1; x++) put(img, x, o + y, y < 10 ? C.ink : y < 12 ? C.tealHi : y < 15 ? C.teal : y < 16 ? C.tealLo : y < 18 ? C.line : y < 27 - nibble(x) ? olive(x, y) : y < 31 ? C.curbLo : C.slate)
+}
+
+/**
+ * Which rails meet in a tile. A rail down an open side runs along a wide floor (its pipe 12 px from the edge) or on a
+ * strip one tile wide (its pipe in the middle, 16). Which one, at the tile's upper and lower edge, follows from the
+ * corner on the far side, and the tile across that edge reads the same corner: so the pipes always meet.
+ */
+function shapeOf(bits) {
   const has = (b) => bits.includes(b)
-  const front = !has('s'), west = !has('w'), east = !has('e'), solo = west && east
+  const west = !has('w'), east = !has('e'), front = !has('s')
   const turnW = has('s') && has('w') && !has('sw'), turnE = has('s') && has('e') && !has('se')
-  // A walkway one tile wide that steps down: only the front rail turns there. Its open side gets no rail and no lamp,
-  // like the back edge.
-  const step = (west && turnE) || (east && turnW)
-  const lamps = !has('n') && (west || east) && !step
+  const [side, up, down] = west ? ['e', 'ne', 'se'] : ['w', 'nw', 'sw']
+  return {
+    n: has('n'), front, west, east, solo: west && east, open: west !== east, turnW, turnE,
+    wideUp: has('n') && has(side) && has(up), wideDown: has('s') && has(side) && has(down),
+    // rails that come down from the tile above and end here: at the north-west, the north-east, or a strip in the middle
+    endW: has('n') && has('w') && has('e') && !has('nw') && has('ne'), endE: has('n') && has('w') && has('e') && has('nw') && !has('ne'),
+    endMid: has('n') && has('w') && has('e') && !has('nw') && !has('ne'),
+  }
+}
+
+function draw(bits, { posted = false, joint = false, ...look } = {}) {
+  const { n, front, west, east, solo, open, turnW, turnE, wideUp, wideDown, endW, endE, endMid } = shapeOf(bits)
+  // a strip that turns along a front: the front rail drops through one post, and the open side has no rail of its own
+  const step = open && (turnW || turnE)
+  const lamps = !n && (west || east) && !step
   const stop = lamps && front // one tile deep: the lamp stands on the front curb, the rail runs into it
   const o = lamps ? UP : 0
   const img = newImage(o + S + (front ? FH : turnW || turnE ? S : 0))
-  const g = solo ? { w: 14, c: 8 } : { w: 24, c: 12 } // a side curb: its width, the middle of its pipe
-  const cw = g.c, ce = S - g.c
+  const wide = { w: 24, c: 12 }
+  const X = (x) => (east ? S - x : x) // a distance from the open side
   floor(img, o)
-  if (front) face(img, o, { ...look, posted: posted && !west && !east, west, east })
-  const sides = [[west, false, cw], [east, true, ce]].filter(([on]) => on && !step && !stop)
-  const from = lamps ? 9 : 0
-  for (const [, isEast] of sides) {
-    if (lamps) rect(img, isEast ? S - g.w : 0, o + 8, isEast ? S : g.w, o + 9, C.ink)
-    sideCurb(img, o, isEast, g, from)
-  }
-  if (front) {
-    frontCurb(img, o)
-    // under a bend the olive reaches up to the pipe
-    for (const [, isEast] of sides) for (let y = from; y < 27; y++) for (let i = 0; i < cw; i++) put(img, isEast ? S - 1 - i : i, o + y, i === 0 ? C.ink : i === 1 ? C.curbLt : olive(i, y))
-    if (stop) for (const [on, x] of [[west, 0], [east, S - 1]]) if (on) rect(img, x, o + 16, x + 1, o + S, C.ink)
-  }
+  if (front) face(img, o, { ...look, posted: (posted || endMid) && !west && !east, west, east })
 
   if (stop) {
+    frontCurb(img, o)
+    for (const [on, x] of [[west, 0], [east, S - 1]]) if (on) rect(img, x, o + 16, x + 1, o + S, C.ink)
     if (!solo) {
       pipe(img, o, west ? [[14, 13], [S + 5, 13]] : [[-5, 13], [18, 13]])
       sleeveH(img, o, west ? 22 : 5, 4)
     }
-    lamp(img, o, solo ? 16 : west ? 11 : S - 11, 24, 4)
+    lamp(img, o, solo ? 16 : X(11), 24, 4)
+  } else if (solo) {
+    // nothing beside the lamp's foot: the strip starts below it
+    if (lamps) { for (let y = 0; y < 8; y++) img[o + y].fill(null); rect(img, 0, o + 8, S, o + 9, C.ink) }
+    laneCurb(img, o, lamps ? 9 : 0)
+    if (front) frontCurb(img, o, 18)
+    if (front) for (const x of [0, S - 1]) rect(img, x, o, x + 1, o + S, C.ink)
+    pipe(img, o, [[16, lamps ? 3 : -5], [16, front ? 4 : S + 5]])
+    if (front) post(img, o, 6)
+    if (joint) smallPost(img, o, 16, 4)
+    if (lamps) lamp(img, o, 16, 18)
+  } else if (open && front) {
+    // the side rail bends into the front one
+    const c = wideUp ? 12 : 16
+    if (wideUp) sideCurb(img, o, east, wide)
+    else laneCurb(img, o, 0, 16, 7)
+    frontCurb(img, o)
+    for (let y = 0; y < 27; y++) for (let i = 0; i < (wideUp ? c : y < 7 ? 0 : 2); i++) put(img, east ? S - 1 - i : i, o + y, i === 0 ? C.ink : i === 1 ? C.curbLt : olive(i, y))
+    rect(img, X(0) - (east ? 1 : 0), o, X(0) + (east ? 0 : 1), o + S, C.ink)
+    const bend = arc(c + 10, 3, 10, Math.PI, Math.PI / 2)
+    pipe(img, o, [[c, -4], [c, 3], ...bend, [S + 5, 13]].map(([x, y]) => [X(x), y]))
+    glint(img, o, west ? c + 2 : S - c - 3, 8, west)
+  } else if (open && !step) {
+    // a rail down the side of a floor; at its top a lamp, or a small post where it takes over from a strip's
+    const c = X(12)
+    if (lamps) rect(img, east ? S - 24 : 0, o + 8, east ? S : 24, o + 9, C.ink)
+    sideCurb(img, o, east, wide, lamps ? 9 : 0)
+    if (n && !wideUp) pipe(img, o, [[16, -5], [16, 6]])
+    pipe(img, o, [[c, lamps ? 3 : wideUp ? -4 : 8], [c, S + 5]])
+    if (joint || (n && !wideUp)) smallPost(img, o, c, wideUp ? 4 : 2)
+    if (lamps) lamp(img, o, c, 18)
   } else if (front) {
-    const r = solo ? 7 : 10
-    const left = west ? [[cw, -4], [cw, 13 - r], ...arc(cw + r, 13 - r, r, Math.PI, Math.PI / 2)] : [[-5, 13]]
-    const right = east ? [...arc(ce - r, 13 - r, r, Math.PI / 2, 0), [ce, 13 - r], [ce, -4]] : [[S + 5, 13]]
-    pipe(img, o, [...left, ...right])
-    const b = Math.round(r * 0.7)
-    if (west) glint(img, o, cw + r - b - 1, 13 - r + b - 2, true)
-    if (east) glint(img, o, ce - r + b, 13 - r + b - 2, false)
-    if (solo) for (const c of [cw, ce]) sleeveV(img, o, c, 0, 3)
-    if (!west && !east) {
-      if (posted) { post(img, o, 6); sleeveH(img, o, 26, 5) } else baluster(img, o)
-    }
-  } else if (solo && lamps) {
-    // both rails meet under one lamp
-    pipe(img, o, [[cw, S + 5], [cw, 21], ...arc(cw + 7, 21, 7, Math.PI, 1.5 * Math.PI), ...arc(ce - 7, 21, 7, 1.5 * Math.PI, 2 * Math.PI), [ce, S + 5]])
-  } else {
-    for (const [, , c] of sides) {
-      pipe(img, o, [[c, lamps ? 3 : -4], [c, S + 5]])
-      if (joint) smallPost(img, o, c, 4)
-    }
-  }
-  // The rails of a one-tile lane are lengths of pipe with a sleeve at both ends: the tile next to it may carry no rail.
-  if (solo && !front) for (const c of [cw, ce]) { if (!lamps) sleeveV(img, o, c, 0, 3); sleeveV(img, o, c, 29, 32) }
-  // a side rail from above stops short of the post at a step
-  if (step && has('n')) {
-    const c = west ? 12 : S - 12
-    sideCurb(img, o, east, { w: 24, c: 12 }, 0, 9)
-    rect(img, east ? S - 24 : 0, o + 9, east ? S : 24, o + 10, C.ink)
-    pipe(img, o, [[c, -5], [c, 2]]); sleeveV(img, o, c, 2, 7); rect(img, c - 4, o + 7, c + 4, o + 8, C.ink)
+    if (endMid) laneCurb(img, o, 0, 10)
+    if (endW) sideCurb(img, o, false, wide, 0, 9)
+    if (endE) sideCurb(img, o, true, wide, 0, 9)
+    frontCurb(img, o)
+    pipe(img, o, [[-5, 13], [S + 5, 13]])
+    if (endMid) post(img, o, 6)
+    else if (posted) { post(img, o, 6); sleeveH(img, o, 26, 5) } else if (!endW && !endE) baluster(img, o)
   }
 
-  // where a side rail stops at an inner corner; only one that comes down from a wide floor, a lane's is finished already
-  for (const [on, isEast] of [[has('n') && has('w') && !has('nw') && has('e') && has('ne'), false], [has('n') && has('e') && !has('ne') && has('w') && has('nw'), true]]) {
+  // where a rail from above stops: a small post, unless the post of a turn stands there anyway
+  for (const [on, x0, x1, c] of [[endW && !turnW, 0, 24, 12], [endE && !turnE, S - 24, S, S - 12], [endMid && !front && !turnW && !turnE, 0, S, 16]]) {
     if (!on) continue
-    const c = isEast ? S - 12 : 12
+    if ((endW && turnE) || (endE && turnW)) { // the turn's post leaves no room for another: the pipe leans into it
+      sideCurb(img, o, c > 16, wide, 0, 7); pipe(img, o, [[c, -5], [c, 1], [c > 16 ? c - 5 : c + 5, 9]])
+      continue
+    }
     if (!front) {
-      sideCurb(img, o, isEast, { w: 24, c: 12 }, 0, 20)
-      rect(img, isEast ? S - 24 : 0, o + 20, isEast ? S : 24, o + 21, C.ink)
-    } else sideCurb(img, o, isEast, { w: 24, c: 12 }, 0, 9)
+      if (c === 16) laneCurb(img, o, 0, 20)
+      else sideCurb(img, o, c > 16, wide, 0, 20)
+      rect(img, x0, o + 20, x1, o + 21, C.ink)
+    }
     pipe(img, o, [[c, -5], [c, 6]])
     smallPost(img, o, c, front ? 4 : 1, true)
   }
+
   // where the front rail turns down: a post, its pipe coming out of the arch and over the cell below
-  const railEnd = (isEast) => {
-    for (let y = 9; y < S; y++) for (let i = 0; i < 2; i++) put(img, isEast ? S - 1 - i : i, o + y, y < 10 ? C.ink : y < 12 ? C.tealHi : y < 15 ? C.teal : y < 16 ? C.tealLo : y < 18 ? C.line : y < 27 ? C.curb : C.curbLo)
-  }
-  if (turnW && turnE) {
-    // a lane leaving a front: a small post on either side, the way between them open
-    for (const isEast of [false, true]) { railEnd(isEast); smallPost(img, o, isEast ? S - 8 : 8, 7); }
+  const turn = (x, drop = 26) => { post(img, o, x); sleeveV(img, o, x + 10, drop, 38) }
+  if (step || (turnW && turnE)) {
+    if (step && n) { if (wideUp) sideCurb(img, o, east, wide); else laneCurb(img, o) }
+    if (turnW) railSpan(img, o, 0, 7)
+    if (turnE) railSpan(img, o, 25, S)
+    turn(6)
   } else for (const [on, isEast] of [[turnW, false], [turnE, true]]) {
     if (!on) continue
-    const x = isEast ? S - 22 : 2
-    railEnd(isEast)
-    post(img, o, x)
-    sleeveV(img, o, x + 10, 26, 38)
+    railSpan(img, o, isEast ? S - 2 : 0, isEast ? S : 2)
+    turn(isEast ? S - 22 : 2)
   }
-  if (lamps && !stop) lamp(img, o, solo ? 16 : west ? cw : ce, solo ? 5 : 18)
   return { img, above: o }
 }
 
 const box = (x0, y0, x1, y1) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]
 
-/** The rails and the face block; the floor, and the open north, are walkable. */
+/** The rails and the face block; the floor, and the open north, are walkable. A strip one tile wide is all railing. */
 function collision(bits) {
-  const has = (b) => bits.includes(b)
+  const { n, front, west, east, solo, open, turnW, turnE, wideUp, endW, endE, endMid } = shapeOf(bits)
+  const step = open && (turnW || turnE)
   const out = []
-  if (!has('s')) out.push(box(0, 16, 32, 32 + FH))
-  const turnW = has('s') && has('w') && !has('sw'), turnE = has('s') && has('e') && !has('se')
-  if (!has('w') && !turnE) out.push(box(0, 0, 12, 32))
-  if (!has('e') && !turnW) out.push(box(20, 0, 32, 32))
-  if (has('n') && has('w') && !has('nw') && has('e') && has('ne')) out.push(box(0, 0, 12, 12))
-  if (has('n') && has('e') && !has('ne') && has('w') && has('nw')) out.push(box(20, 0, 32, 12))
-  const w = turnW && turnE ? 12 : 20
-  if (turnW) out.push(box(0, 16, w, 32))
-  if (turnE) out.push(box(32 - w, 16, 32, 32))
+  if (front) out.push(box(0, 16, 32, 32 + FH))
+  if (solo) out.push(box(0, 0, 32, 32))
+  else if (step) out.push(n && !wideUp ? box(0, 0, 32, 32) : west ? box(6, 8, 32, 32) : box(0, 8, 26, 32))
+  else if (open) { const w = front && n && !wideUp ? 22 : 12; out.push(west ? box(0, 0, w, 32) : box(32 - w, 0, 32, 32)) }
+  if (endW) out.push(box(0, 0, 12, 12))
+  if (endE) out.push(box(20, 0, 32, 12))
+  if (endMid) out.push(box(4, 0, 28, 20))
+  if (!step && turnW && turnE) out.push(box(0, 16, 32, 32))
+  else if (!step && turnW) out.push(box(0, 16, 20, 32))
+  else if (!step && turnE) out.push(box(12, 16, 32, 32))
   return out
 }
 
 const SLOT = 6 // cells a slot has in the picture: one above, the floor, the face
 const same = (a, b) => a.length === b.length && a.every((bit) => b.includes(bit))
 const STRAIGHT = ['n', 'e', 'w', 'nw', 'ne']
-const WEST = ['n', 'ne', 'e', 'se', 's'], EAST = ['n', 'nw', 'w', 'sw', 's']
+const WEST = ['n', 'ne', 'e', 'se', 's'], EAST = ['n', 'nw', 'w', 'sw', 's'], LANE = ['n', 's'], FULL = TEMPLATE.find((t) => t.bits.length === 8).bits
 
 function tile(col, row, bits, options, weight) {
   const { img, above } = draw(bits, options)
+  options.detail?.(img)
   const h = img.length / S, below = img.length - above - S
   const data = {}
   if (h > 1) {
@@ -564,7 +580,7 @@ writeTileset({
   name: 'pipewall',
   terrain: { set: 'Pipe Railing', id: 'walkway', name: 'Railed Walkway', color: '#49a09c' },
   tiles: [
-    ...TEMPLATE.map((t) => tile(t.x, t.y * SLOT, t.bits, {}, t === straight ? 2 : same(t.bits, WEST) || same(t.bits, EAST) ? 3 : undefined)),
+    ...TEMPLATE.map((t) => tile(t.x, t.y * SLOT, t.bits, {}, t === straight ? 2 : t.bits === FULL ? 24 : same(t.bits, WEST) || same(t.bits, EAST) || same(t.bits, LANE) ? 3 : undefined)),
     tile(0, row, STRAIGHT, { posted: true }, 1.5),
     tile(1, row, STRAIGHT, { look: 'girder' }, 2.5),
     tile(2, row, STRAIGHT, { look: 'girder', posted: true }, 1.5),
@@ -580,6 +596,10 @@ writeTileset({
     tile(11, row, STRAIGHT, { look: 'brace' }, 0.7),
     // whole bays for the ready-made fronts below: weight 0 too, their parts belong side by side
     ...['worn', 'patched', 'drain'].flatMap((bay, b) => [0, 1, 2].map((part) => tile(b * 3 + part, row + SLOT, STRAIGHT, { bay, part, posted: (b ? part + 1 : part) % 2 === 1 }, 0))),
+    // a small post on a strip one tile wide
+    tile(9, row + SLOT, LANE, { joint: true }, 0.8),
+    // the floor's variations
+    ...FLOOR_VARIANTS.map((v, i) => tile(i % COLS, row + 2 * SLOT + Math.floor(i / COLS), FULL, { detail: v.draw }, v.weight)),
   ],
 })
 

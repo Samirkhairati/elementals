@@ -1,0 +1,790 @@
+{
+  "name": "pipefloor",
+  "atlas": {
+    "tileSize": {
+      "w": 32,
+      "h": 32
+    },
+    "margin": {
+      "x": 0,
+      "y": 0
+    },
+    "separation": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tiles": {},
+  "autotiles": [
+    {
+      "id": "pipefloor",
+      "name": "Pipe Floor",
+      "mode": "blob",
+      "terrains": [
+        {
+          "id": "stone",
+          "name": "Walkway Stone",
+          "color": "#98915d"
+        }
+      ],
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "bits": {
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "bits": {
+            "e": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "bits": {
+            "w": "stone",
+            "e": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "bits": {
+            "w": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "w": "stone",
+            "e": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "bits": {
+            "w": "stone",
+            "e": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "bits": {
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "bits": {
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "bits": {
+            "e": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "bits": {
+            "n": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "bits": {
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "bits": {
+            "w": "stone",
+            "sw": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "e": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "w": "stone",
+            "e": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "w": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "e": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "w": "stone",
+            "sw": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "ne": "stone",
+            "e": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "bits": {
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "bits": {
+            "n": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "bits": {
+            "n": "stone",
+            "e": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "bits": {
+            "n": "stone",
+            "w": "stone",
+            "e": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "bits": {
+            "n": "stone",
+            "w": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "bits": {
+            "n": "stone",
+            "ne": "stone",
+            "e": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "w": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "bits": {
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 16
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "w": "stone",
+            "e": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "w": "stone",
+            "sw": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "bits": {},
+          "center": "stone"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "bits": {
+            "e": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "bits": {
+            "w": "stone",
+            "e": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "bits": {
+            "w": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "bits": {
+            "n": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "bits": {
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "w": "stone",
+            "e": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "bits": {
+            "n": "stone",
+            "w": "stone",
+            "e": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "bits": {
+            "n": "stone",
+            "ne": "stone",
+            "e": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "s": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "w": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 5
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 2
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 2
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 1.6
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 1.2
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 1.2
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 1.4
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone"
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 0.6
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 1.2
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 0.9
+        },
+        {
+          "x": 11,
+          "y": 4,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 0.7
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 0.9
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 0.5
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "bits": {
+            "nw": "stone",
+            "n": "stone",
+            "ne": "stone",
+            "w": "stone",
+            "e": "stone",
+            "sw": "stone",
+            "s": "stone",
+            "se": "stone"
+          },
+          "center": "stone",
+          "weight": 0.25
+        }
+      ]
+    }
+  ]
+}

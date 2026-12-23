@@ -25,6 +25,7 @@ redraws the picture. If the user gives a different template image, read its bits
 | Surface overlay (grass) | `tilesets/sagegrass.mjs` | 32 x 32, variants in row 4 | transparent outside; its full tile is also the ground fill |
 | Soft overlay (mud) | `tilesets/mud.mjs` | same | see-through fringe (alpha) so it blends into anything below |
 | Half-grid overlay (path) | `tilesets/dirtpath16.mjs` | 16 x 16, variants in row 4 | painted on a TileMap of 16 px cells |
+| Floor (stone) | `tilesets/pipefloor.mjs` | 32 x 32, variants in rows 4 and 5 | overlay with broken edges; stones and variants shared with `pipewall` through `parts/pipeStone.mjs`, so regenerate both |
 
 Default to **overlays**: one set per surface, painted on a layer above the ground or above the cliffs, not a set per
 pair of terrains. Draw an opaque two-terrain set only when the transition must be special.
