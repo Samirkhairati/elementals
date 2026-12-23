@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "11cdf2f8-bf2d-488e-a5b3-2ce5171ddea5",
+    "type": "entity",
+    "name": "Small bush",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "353100b9-2c67-44de-96e1-4c20f031316e",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/bush-small.png",
+        "x": 0,
+        "y": 4,
+        "children": []
+      },
+      {
+        "id": "11cdf2f8-bf2d-488e-a5b3-2ce5171ddea5:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "11cdf2f8-bf2d-488e-a5b3-2ce5171ddea5:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 30,
+              "height": 12,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Small bush: throws the shadow of its outline."
+}

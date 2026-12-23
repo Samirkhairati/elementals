@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "forest/oak-autumn",
+  "name": "Autumn oak",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "Autumn oak",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 28,
+          "height": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      }
+    }
+  ]
+}

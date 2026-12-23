@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "fea3b6e2-0da0-4657-8a5e-6d47b494772e",
+    "type": "entity",
+    "name": "Dry grass",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "1b12fa73-e0a7-4e4c-b974-dab59ef7207d",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/grass-dry.png",
+        "x": 0,
+        "y": 4,
+        "children": []
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Dry grass: throws the shadow of its outline."
+}

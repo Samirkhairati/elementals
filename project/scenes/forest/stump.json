@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "52516788-5625-40b3-8e00-7f8519850f20",
+    "type": "entity",
+    "name": "Stump",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "9af2d46f-4db6-4813-9a93-c2c3c8a6bd98",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/stump.png",
+        "x": 0,
+        "y": 5,
+        "children": []
+      },
+      {
+        "id": "52516788-5625-40b3-8e00-7f8519850f20:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "52516788-5625-40b3-8e00-7f8519850f20:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 28,
+              "height": 14,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Stump: throws the shadow of its outline."
+}

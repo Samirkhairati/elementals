@@ -1,0 +1,118 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Lantern post"
+    },
+    {
+      "name": "playStart",
+      "type": "string",
+      "value": "10,9"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [
+    {
+      "id": 1,
+      "name": "Lantern post",
+      "objects": [
+        {
+          "id": 1,
+          "name": "Sprite",
+          "type": "image",
+          "x": 336,
+          "y": 261,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/lamp.png"
+            },
+            {
+              "name": "originX",
+              "type": "float",
+              "value": 0.3522727272727273
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "40e97eaf-f2b4-4f9a-9b61-d6f68dc48ac4"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 20,
+      "height": 15,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 2,
+  "nextobjectid": 2,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 20,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "40e97eaf-f2b4-4f9a-9b61-d6f68dc48ac4",
+      "name": "Lantern post",
+      "x": 336,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 336,
+          "y": 256,
+          "depth": 20,
+          "free": false
+        },
+        "Collider": {
+          "width": 10,
+          "height": 8,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      }
+    }
+  ]
+}

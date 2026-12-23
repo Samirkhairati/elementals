@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "e2b944c3-8ad8-41f5-9477-ccf5c30532c0",
+    "type": "entity",
+    "name": "Fallen log",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "100a9726-def7-4ff6-b2c9-8367fa9a0f98",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/log.png",
+        "x": 0,
+        "y": 6,
+        "children": []
+      },
+      {
+        "id": "e2b944c3-8ad8-41f5-9477-ccf5c30532c0:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "e2b944c3-8ad8-41f5-9477-ccf5c30532c0:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 78,
+              "height": 18,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Fallen log: throws the shadow of its outline."
+}

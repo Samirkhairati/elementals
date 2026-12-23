@@ -36,6 +36,7 @@
     "demo:tiles": "node scripts/demos/tiles.mjs",
     "demo:cliffs": "node scripts/demos/cliffs.mjs",
     "demo:paths": "node scripts/demos/paths.mjs",
+    "demo:forest": "node scripts/demos/forest.mjs",
     "scripts:check": "node scripts/scripts-check.mjs",
     "scripts:docs": "node scripts/script-docs.mjs",
     "docs:nodes": "node scripts/node-docs.mjs",

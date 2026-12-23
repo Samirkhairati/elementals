@@ -2,6 +2,18 @@
   "version": 1,
   "shaders": [
     {
+      "id": "forest/mist",
+      "file": "shaders/forest/mist.frag"
+    },
+    {
+      "id": "forest/sunlight",
+      "file": "shaders/forest/sunlight.frag"
+    },
+    {
+      "id": "forest/water",
+      "file": "shaders/forest/water.frag"
+    },
+    {
       "id": "samples/bloom",
       "file": "shaders/samples/bloom.frag"
     },

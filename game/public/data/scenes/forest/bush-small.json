@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "forest/bush-small",
+  "name": "Small bush",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "Small bush",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 30,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      }
+    }
+  ]
+}

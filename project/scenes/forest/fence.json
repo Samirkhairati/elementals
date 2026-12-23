@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "985e22e4-a614-4426-9af8-72f0457cfd3d",
+    "type": "entity",
+    "name": "Fence",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "4c8a3b95-6029-46d6-929c-cb33232a172e",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/fence.png",
+        "x": 0,
+        "y": 5,
+        "children": []
+      },
+      {
+        "id": "985e22e4-a614-4426-9af8-72f0457cfd3d:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "985e22e4-a614-4426-9af8-72f0457cfd3d:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 66,
+              "height": 8,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Fence: throws the shadow of its outline."
+}

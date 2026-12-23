@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "2f3ef33f-926c-4312-af49-31805b5140db",
+    "type": "entity",
+    "name": "Oak",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "09d4e80e-9c15-4de6-b027-5c35e14eec83",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/oak.png",
+        "x": 0,
+        "y": 6,
+        "children": []
+      },
+      {
+        "id": "2f3ef33f-926c-4312-af49-31805b5140db:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "2f3ef33f-926c-4312-af49-31805b5140db:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 30,
+              "height": 16,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Oak: throws the shadow of its outline."
+}

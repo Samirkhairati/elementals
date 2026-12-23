@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "forest/fence",
+  "name": "Fence",
+  "entities": [
+    {
+      "id": "scene",
+      "name": "Fence",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 66,
+          "height": 8,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      }
+    }
+  ]
+}

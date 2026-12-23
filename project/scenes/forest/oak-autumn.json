@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "28778a33-ff5f-494a-bbc1-37dd5b039065",
+    "type": "entity",
+    "name": "Autumn oak",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "43b3e6c2-220c-4767-a52a-06a43a848fe8",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/oak-autumn.png",
+        "x": 0,
+        "y": 6,
+        "children": []
+      },
+      {
+        "id": "28778a33-ff5f-494a-bbc1-37dd5b039065:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "28778a33-ff5f-494a-bbc1-37dd5b039065:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 28,
+              "height": 16,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Autumn oak: throws the shadow of its outline."
+}

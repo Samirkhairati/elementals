@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "42ac8bc0-ee5b-4756-ab5f-6aaa24512ebf",
+    "type": "entity",
+    "name": "Fern",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "1a1725db-39e4-40f4-83a3-d49553518b4c",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/fern.png",
+        "x": 0,
+        "y": 4,
+        "children": []
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Fern: throws the shadow of its outline."
+}

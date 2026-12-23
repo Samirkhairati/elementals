@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "de567685-6d71-4531-bcfa-7e661f80a844",
+    "type": "entity",
+    "name": "Big rock",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "90c4b472-708a-4d8d-813b-5b605db18ce4",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/rock-big.png",
+        "x": 0,
+        "y": 5,
+        "children": []
+      },
+      {
+        "id": "de567685-6d71-4531-bcfa-7e661f80a844:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "de567685-6d71-4531-bcfa-7e661f80a844:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 56,
+              "height": 20,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Big rock: throws the shadow of its outline."
+}

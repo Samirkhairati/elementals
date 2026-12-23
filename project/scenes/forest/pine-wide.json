@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "11fb304f-b5f3-4f0e-9b35-cea8635fe790",
+    "type": "entity",
+    "name": "Wide pine",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "893e9d9f-d507-4db7-b76f-9af089c4dc7c",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/pine-wide.png",
+        "x": 0,
+        "y": 5,
+        "children": []
+      },
+      {
+        "id": "11fb304f-b5f3-4f0e-9b35-cea8635fe790:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "11fb304f-b5f3-4f0e-9b35-cea8635fe790:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 26,
+              "height": 14,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Wide pine: throws the shadow of its outline."
+}

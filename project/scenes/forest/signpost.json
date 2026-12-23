@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "d86bbc28-f2da-4c9d-aa2b-d3300999bf53",
+    "type": "entity",
+    "name": "Signpost",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "393d5c48-24bf-4526-b935-4e412e28ee05",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/signpost.png",
+        "x": 0,
+        "y": 5,
+        "children": []
+      },
+      {
+        "id": "d86bbc28-f2da-4c9d-aa2b-d3300999bf53:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "d86bbc28-f2da-4c9d-aa2b-d3300999bf53:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 12,
+              "height": 8,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Signpost: throws the shadow of its outline."
+}

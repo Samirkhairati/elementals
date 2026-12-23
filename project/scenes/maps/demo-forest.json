@@ -1,0 +1,5069 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "map",
+    "type": "group",
+    "name": "Golden Forest",
+    "x": 0,
+    "y": 0,
+    "children": [
+      {
+        "id": "46d55935-1929-4ba1-a707-e993d33e9b43",
+        "type": "group",
+        "name": "Ground",
+        "locked": true,
+        "children": [
+          {
+            "id": "e91b8d98-987f-44e3-8ed6-0292ff95ae36",
+            "type": "picture",
+            "name": "Forest floor",
+            "graphicId": "forest/ground/forest-floor.png",
+            "x": -16,
+            "y": -32,
+            "children": [],
+            "originX": 0,
+            "originY": 0
+          },
+          {
+            "id": "876f1823-44bb-4050-839b-666dde1b35ab",
+            "type": "picture",
+            "name": "Stream",
+            "graphicId": "forest/ground/forest-stream.png",
+            "x": -16,
+            "y": -32,
+            "children": [
+              {
+                "id": "e1fa8a8c-88c3-4467-8ffb-e3710986d0d2",
+                "type": "look",
+                "name": "Look",
+                "look": {
+                  "default": {
+                    "shaders": [
+                      {
+                        "id": "water",
+                        "shader": "forest/water"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "originX": 0,
+            "originY": 0
+          },
+          {
+            "id": "a2c8fbdc-d330-4ebc-8c3e-e3e470be7fb4",
+            "type": "picture",
+            "name": "Water lilies",
+            "graphicId": "forest/lilies.png",
+            "x": 76,
+            "y": 200,
+            "children": []
+          },
+          {
+            "id": "7905cce6-16a4-4ca6-83c7-9ff1213bfd82",
+            "type": "picture",
+            "name": "Water lilies",
+            "graphicId": "forest/lilies.png",
+            "x": 440,
+            "y": 698,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "0978004b-0175-4ac4-b50f-12d6ea1d5747",
+            "type": "picture",
+            "name": "Bridge",
+            "graphicId": "forest/bridge.png",
+            "x": 352,
+            "y": 533,
+            "children": []
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "56c775d7-47af-483a-9090-534580c99b2f",
+        "type": "group",
+        "name": "Flowers",
+        "children": [
+          {
+            "id": "0daf201e-88e9-44f7-a619-ac448d9dc6e4",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 806,
+            "y": 635,
+            "children": []
+          },
+          {
+            "id": "6c09b985-489d-447c-96f8-d1fc1c7bd6cb",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 402,
+            "y": 114,
+            "children": []
+          },
+          {
+            "id": "03911284-a929-4a8e-a56a-6ad6bb434af7",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 727,
+            "y": 418,
+            "children": []
+          },
+          {
+            "id": "63dae774-b8eb-4d14-93d2-4eeffb09a698",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 926,
+            "y": 744,
+            "children": []
+          },
+          {
+            "id": "bd5f2f1e-dd83-4298-b820-d8a3a9d81e90",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 910,
+            "y": 589,
+            "children": []
+          },
+          {
+            "id": "1c94f025-abe8-4650-bcb4-e597bfdf264d",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 1312,
+            "y": 48,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "8d944109-c61e-4953-80db-b6ceb1f12478",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 705,
+            "y": 508,
+            "children": []
+          },
+          {
+            "id": "57a71c8b-6cad-4e87-95fb-d2f93fb288f1",
+            "type": "picture",
+            "name": "Mushrooms",
+            "graphicId": "forest/mushrooms.png",
+            "x": 905,
+            "y": 665,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "96af5d7e-7452-45fa-97df-c26cd859f4be",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 1020,
+            "y": 215,
+            "children": []
+          },
+          {
+            "id": "df9c7503-daa9-4d45-97e6-654dd5340d45",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 225,
+            "y": 429,
+            "children": []
+          },
+          {
+            "id": "ee639c49-74d1-4958-9350-e7f15a964145",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 54,
+            "y": 448,
+            "children": []
+          },
+          {
+            "id": "12031d2c-087c-4f38-8446-b19a4521a15c",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 908,
+            "y": 176,
+            "children": []
+          },
+          {
+            "id": "f98480ef-37be-4afd-9695-28c3f5071663",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 1102,
+            "y": 627,
+            "children": []
+          },
+          {
+            "id": "3b080cbe-395f-436e-9ea4-9cdb402a94f1",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 510,
+            "y": 65,
+            "children": []
+          },
+          {
+            "id": "5217bee0-eb43-4640-ae01-7cc8b89af20e",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 150,
+            "y": 771,
+            "children": []
+          },
+          {
+            "id": "6c4dc9ed-f88d-45b6-85f2-3ad05f9a66dc",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 253,
+            "y": 93,
+            "children": []
+          },
+          {
+            "id": "aaeacbe2-29a3-4723-9d5c-30994a4dfab2",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 1037,
+            "y": 782,
+            "children": []
+          },
+          {
+            "id": "e7ea5325-29c6-4c0c-8d16-9c9a638b5581",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 300,
+            "y": 691,
+            "children": []
+          },
+          {
+            "id": "b1039fe2-5a16-4d99-b1f7-9c94e254f504",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 1293,
+            "y": 553,
+            "children": []
+          },
+          {
+            "id": "a15751be-7d46-4339-9d61-e9988ff5c8ee",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 1371,
+            "y": 194,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "b58ad1ef-04c5-44d4-9ef7-ce0ff70f75ad",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 848,
+            "y": 918,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "586d5b15-6671-4006-befa-516fec123bc8",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 509,
+            "y": 400,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "08f12843-b3be-4707-b08f-3c0c5a371909",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 570,
+            "y": 348,
+            "children": []
+          },
+          {
+            "id": "ad58337d-4b75-408c-a746-bf4a6f3ed27c",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 1152,
+            "y": 522,
+            "children": []
+          },
+          {
+            "id": "6d44cc4c-df50-4ec1-b324-90a123b2e345",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 249,
+            "y": 837,
+            "children": []
+          },
+          {
+            "id": "0384316b-5144-415e-878b-3272ccfbe75c",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 6,
+            "y": 361,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "2dff89da-f0b8-4638-bf89-1dd0c6cc05c4",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 134,
+            "y": 13,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "fd0ab91a-ff95-4c1c-a525-83bfca0e52f2",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 720,
+            "y": 701,
+            "children": []
+          },
+          {
+            "id": "f23db88d-a2ad-4214-bc7a-9cdf1ff15437",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 1085,
+            "y": 542,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "907f2514-b79d-4195-804d-15110e30e3a5",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 1354,
+            "y": 768,
+            "children": []
+          },
+          {
+            "id": "2f1993f4-643c-4ce6-bcf5-5fc2446abbdb",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 994,
+            "y": 99,
+            "children": []
+          },
+          {
+            "id": "3fe60d37-0a70-4c4f-9fe4-7d6d3cf08601",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 1116,
+            "y": 783,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "e660923f-73dc-414b-b764-735cfa092d4c",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 1054,
+            "y": 279,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "dc83c79e-2915-4a48-88cc-48f7f71e455c",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 776,
+            "y": 89,
+            "children": []
+          },
+          {
+            "id": "86007a3f-074e-4c71-a476-6dbd9f92ca6e",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 42,
+            "y": 809,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "32566e83-3a03-4503-977c-d10d20f1f6ab",
+            "type": "picture",
+            "name": "Mushrooms",
+            "graphicId": "forest/mushrooms.png",
+            "x": 23,
+            "y": 511,
+            "children": []
+          },
+          {
+            "id": "4213de98-7aa9-4d36-9a2a-caa450cea02b",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 211,
+            "y": 594,
+            "children": []
+          },
+          {
+            "id": "f6d86551-81ad-4175-851c-f45c891f8051",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 900,
+            "y": 27,
+            "children": []
+          },
+          {
+            "id": "f873ec8e-bb99-4ec8-8e30-cbf98a6c0461",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 464,
+            "y": 625,
+            "children": []
+          },
+          {
+            "id": "082fe8b0-6675-4767-a923-40690ecbda30",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 502,
+            "y": 791,
+            "children": []
+          },
+          {
+            "id": "37e44640-f94d-407e-94f4-1478b3401625",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-white.png",
+            "x": 207,
+            "y": 673,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "414931d5-753e-43d6-b520-5169f22c4984",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 477,
+            "y": 198,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "98d0346c-3cc2-498b-814a-12cb625a0a6a",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 1342,
+            "y": 858,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "712c2318-e209-4477-899f-7a87bf8c0d0f",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 1150,
+            "y": 145,
+            "children": []
+          },
+          {
+            "id": "2b36c2c7-5d71-4b70-97aa-9ea79c3289b8",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-orange.png",
+            "x": 833,
+            "y": 795,
+            "children": [],
+            "flipX": true
+          },
+          {
+            "id": "d3ed884e-2f10-4dcf-828d-c3ae107ad06a",
+            "type": "picture",
+            "name": "Flowers",
+            "graphicId": "forest/flowers-blue.png",
+            "x": 31,
+            "y": 737,
+            "children": [],
+            "flipX": true
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "aa2a5477-f775-48ed-815d-89cb6648483b",
+        "type": "group",
+        "name": "Forest",
+        "ySort": true,
+        "z": 20,
+        "children": [
+          {
+            "id": "04703449-54bf-4b2b-a4fd-fc9ffd387f3e",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1185,
+            "y": -7
+          },
+          {
+            "id": "8a7f9575-5754-43dc-96f4-5d7eaa7567f1",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 847,
+            "y": -4
+          },
+          {
+            "id": "334a1cff-9187-4f57-9c32-cee677486ecd",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 774,
+            "y": -1
+          },
+          {
+            "id": "38b737b2-5115-442d-9503-955b507e20cb",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 294,
+            "y": 0
+          },
+          {
+            "id": "7c4e7cf4-9881-445a-afa6-6faabe68e83f",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 607,
+            "y": 2
+          },
+          {
+            "id": "5d59d9fd-3d47-4e31-ac7b-37f73a7506af",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1107,
+            "y": 3
+          },
+          {
+            "id": "6d855778-5cb7-44c1-b991-1f3ff653c9f9",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 90,
+            "y": 8
+          },
+          {
+            "id": "8820ac2f-f79b-442c-bb2d-c674b604141a",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 210,
+            "y": 11
+          },
+          {
+            "id": "57f1390c-4325-45ff-b806-86e11a551f7f",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1041,
+            "y": 11
+          },
+          {
+            "id": "3485fcc1-3157-46c0-80aa-062e8daf4584",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 1281,
+            "y": 11
+          },
+          {
+            "id": "f1afdfcd-a888-470b-bb88-0d3a8de66b6b",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 997,
+            "y": 12
+          },
+          {
+            "id": "0493fb3f-096a-4121-9b64-156fe5d08af5",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 922,
+            "y": 13
+          },
+          {
+            "id": "cde5ee28-d7e0-41b6-a761-fb7addcdffbf",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 402,
+            "y": 17
+          },
+          {
+            "id": "22f180de-71c2-41dd-86fe-5563c46cf3e1",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": -8,
+            "y": 19
+          },
+          {
+            "id": "1f9a6814-f1eb-4a92-b61c-62592a684cf8",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 359,
+            "y": 20
+          },
+          {
+            "id": "550e6974-5602-4a8f-9431-e1dd09f51393",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 49,
+            "y": 25
+          },
+          {
+            "id": "2ad8318e-be82-441e-bab3-d848e1e65de0",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1335,
+            "y": 25
+          },
+          {
+            "id": "9dab6008-be70-4399-825f-0bcff85a9f1f",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1142,
+            "y": 27
+          },
+          {
+            "id": "80b5d4b2-78d6-40af-aeac-be475f7c4893",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 513,
+            "y": 30
+          },
+          {
+            "id": "6a3070a2-8022-4ca6-899f-6a2535f024e1",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 584,
+            "y": 33
+          },
+          {
+            "id": "0e41ad88-bb89-42ec-badd-086979ba9901",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1234,
+            "y": 35
+          },
+          {
+            "id": "2ae6b50b-5b22-46c5-834b-b298cfe52ef5",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 879,
+            "y": 41
+          },
+          {
+            "id": "7045b1a9-9853-4ac3-bae4-66005110d0c0",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 105,
+            "y": 42
+          },
+          {
+            "id": "9cf60d1b-2e80-47d7-8001-b57ab6c55dc7",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1084,
+            "y": 46
+          },
+          {
+            "id": "62edc972-fece-4dd1-b968-27205a888595",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 965,
+            "y": 51
+          },
+          {
+            "id": "612f7ed0-49f9-4a4d-a055-4d583a500516",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 745,
+            "y": 56
+          },
+          {
+            "id": "f6ceb52a-f046-466e-9a48-f822f4143a27",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 826,
+            "y": 57
+          },
+          {
+            "id": "9c099e1f-eaf3-43bc-97ae-aac0bb89a32c",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 25,
+            "y": 58
+          },
+          {
+            "id": "663fc5d6-9d41-4456-9df0-252af2311ede",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 320,
+            "y": 61
+          },
+          {
+            "id": "74eecdf6-3a3a-4f18-8300-6e68bea724fc",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 239,
+            "y": 63
+          },
+          {
+            "id": "0e462ca3-8483-4852-a986-c450339deb04",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 402,
+            "y": 64
+          },
+          {
+            "id": "e3074a46-ad98-4f0e-89dd-ccc405f29b14",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 172,
+            "y": 65
+          },
+          {
+            "id": "fba999cc-8ddc-46ad-b969-d8e8be9a0b6f",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 471,
+            "y": 65
+          },
+          {
+            "id": "f7b8d601-d072-45c9-8caf-3749536f057b",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1149,
+            "y": 72
+          },
+          {
+            "id": "bbf4f750-206a-4c0d-b3cc-e04a216d29ed",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 1207,
+            "y": 72
+          },
+          {
+            "id": "5d0d32e7-99cb-430e-8927-2045a9b38850",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 118,
+            "y": 75
+          },
+          {
+            "id": "cdd5fc81-638e-4467-b1c4-00941139d59a",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 25,
+            "y": 92
+          },
+          {
+            "id": "dcd54123-92c1-4d92-8007-a6052cb70907",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 743,
+            "y": 92
+          },
+          {
+            "id": "1be36caf-d97c-4238-9320-a0477a16c8ea",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 337,
+            "y": 93
+          },
+          {
+            "id": "eb255bad-3d3e-46fa-b57a-8de9336ae573",
+            "type": "instance",
+            "name": "Small bush",
+            "scene": "forest/bush-small",
+            "x": 804,
+            "y": 97
+          },
+          {
+            "id": "79665bc8-5f23-4592-93f7-18751347c889",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1314,
+            "y": 97
+          },
+          {
+            "id": "d70b0b6b-80de-4481-9c6a-58a5a3dfe3ba",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 937,
+            "y": 99
+          },
+          {
+            "id": "8dc6ff89-3e20-4d61-9e35-8b152800e2f1",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 76,
+            "y": 106
+          },
+          {
+            "id": "36589392-026a-4461-b582-80d3071ecfa3",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1376,
+            "y": 110
+          },
+          {
+            "id": "a4bfd201-d3d4-43e4-a89d-661cae7eff94",
+            "type": "instance",
+            "name": "Fence",
+            "scene": "forest/fence",
+            "x": 530,
+            "y": 124
+          },
+          {
+            "id": "1dcab9c6-89b7-4fa0-ad4e-b1c50328710c",
+            "type": "instance",
+            "name": "Fence",
+            "scene": "forest/fence",
+            "x": 596,
+            "y": 124
+          },
+          {
+            "id": "46e4d0f6-338e-4406-ac7b-5e54d6586be4",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 1186,
+            "y": 126
+          },
+          {
+            "id": "925870c6-6e91-4fcd-a217-84f65bb71876",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 429,
+            "y": 130
+          },
+          {
+            "id": "3ba371e5-ab70-44cf-931c-32b1a2b58612",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 906,
+            "y": 130
+          },
+          {
+            "id": "7f9ffe73-2383-432e-895c-8286800314c8",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1330,
+            "y": 132
+          },
+          {
+            "id": "0260bf20-50f5-48e3-a957-0fdfbecc4419",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 160,
+            "y": 138
+          },
+          {
+            "id": "0dbebeac-fca5-4c38-9bf8-a00eef224ede",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 1089,
+            "y": 138
+          },
+          {
+            "id": "a2ca6676-cdf0-4683-aaea-01bd0ae15a31",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 22,
+            "y": 143
+          },
+          {
+            "id": "30f0a12f-a2f5-4f06-9d3c-1eea6e93659d",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 319,
+            "y": 144
+          },
+          {
+            "id": "f850ba70-2155-4bc1-a64b-55be357c493d",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 1003,
+            "y": 147
+          },
+          {
+            "id": "9071779a-2f39-4266-891c-fa0a68fb8476",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 104,
+            "y": 148
+          },
+          {
+            "id": "7cc371d0-b0f3-4c0b-b766-9bf661e891fb",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 1188,
+            "y": 158
+          },
+          {
+            "id": "1d00bf43-b4ff-4cc3-b7ea-18429a4aebf1",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 220,
+            "y": 164
+          },
+          {
+            "id": "a365775a-b906-40b6-96a8-519500d5d92f",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 509,
+            "y": 169
+          },
+          {
+            "id": "fa145f11-2444-4e3d-b151-85f23d91a2b0",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 1147,
+            "y": 169
+          },
+          {
+            "id": "cc993422-e398-4a7c-bf85-d14ecaf35718",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1292,
+            "y": 170
+          },
+          {
+            "id": "973918a5-f657-48f0-ac32-eb7980ea504a",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1385,
+            "y": 175
+          },
+          {
+            "id": "dd884f9b-cd8f-40d0-9010-c8bf445e06f9",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 604,
+            "y": 178
+          },
+          {
+            "id": "38739dee-4fd6-45fd-9f07-a040b7f5fec0",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 1039,
+            "y": 181
+          },
+          {
+            "id": "db5119a3-f100-4f29-bb4b-77a677e65862",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 985,
+            "y": 192
+          },
+          {
+            "id": "852a056e-6ebc-425b-9cda-cbc1b3e2beed",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 1344,
+            "y": 192
+          },
+          {
+            "id": "c45fd2a0-d0f8-4309-955a-f366e551fbfe",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 296,
+            "y": 200
+          },
+          {
+            "id": "7eae9cc7-8219-4641-a11d-113084e86150",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 448,
+            "y": 208
+          },
+          {
+            "id": "ccaafea5-2449-40cf-b665-d6d2742ae026",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 360,
+            "y": 209
+          },
+          {
+            "id": "c9a3fdbf-0d08-4d81-9a75-6d063af7574b",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 591,
+            "y": 214
+          },
+          {
+            "id": "78c69787-2c8c-4df3-b973-358c77aeedb8",
+            "type": "instance",
+            "name": "Small bush",
+            "scene": "forest/bush-small",
+            "x": 405,
+            "y": 219
+          },
+          {
+            "id": "1712d3f7-11f7-45df-810e-b54189d54a91",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 1262,
+            "y": 221
+          },
+          {
+            "id": "fa08cf62-36c6-4c66-852f-4307c63dec7a",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1335,
+            "y": 226
+          },
+          {
+            "id": "6701ed80-a421-4f6c-b313-3bb75665d1d5",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 666,
+            "y": 227
+          },
+          {
+            "id": "60df45d1-4d35-4b24-a935-d25ee35a89cc",
+            "type": "instance",
+            "name": "Lantern post",
+            "scene": "forest/lamp",
+            "x": 868,
+            "y": 230
+          },
+          {
+            "id": "aa12a10c-f8b5-494a-970e-e5844bcf92bf",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1150,
+            "y": 232
+          },
+          {
+            "id": "fd92b423-25ec-4fc2-a180-5dd1189ba33f",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 265,
+            "y": 236
+          },
+          {
+            "id": "8ae15375-c66c-4ebb-a7db-6361ac77a413",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 132,
+            "y": 237
+          },
+          {
+            "id": "f57422cf-7802-4bb2-b2dc-45bdd3d47ef6",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 631,
+            "y": 246
+          },
+          {
+            "id": "4c33b296-2340-41b5-a34c-0dbb3b325fcd",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 30,
+            "y": 251
+          },
+          {
+            "id": "eb36d50f-c0a7-47a0-acba-d4170bc2970b",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 279,
+            "y": 253
+          },
+          {
+            "id": "df6d5c8e-fe33-4869-8b7c-cd474c531e8b",
+            "type": "instance",
+            "name": "Bench",
+            "scene": "forest/bench",
+            "x": 952,
+            "y": 254
+          },
+          {
+            "id": "211aff06-0ea0-4f2a-add3-528d82ccad3f",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 397,
+            "y": 261
+          },
+          {
+            "id": "0f73f06e-7050-4ab6-96ed-57d7d6b503a5",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 677,
+            "y": 264
+          },
+          {
+            "id": "5098e36e-9773-4ab8-ba36-62b52e5182ab",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1220,
+            "y": 268
+          },
+          {
+            "id": "6c8023ac-7c88-4e11-b8dc-168c74ce9192",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 70,
+            "y": 272
+          },
+          {
+            "id": "dff286c9-b480-4136-a3b1-997cb4e10897",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 120,
+            "y": 274
+          },
+          {
+            "id": "f80e88f4-fec7-45f1-bbcc-d46cdffbc549",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1374,
+            "y": 274
+          },
+          {
+            "id": "c6610349-ebb2-4ac9-a420-278465ae92f7",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 204,
+            "y": 276
+          },
+          {
+            "id": "8e2dd685-4783-4308-a0c8-2a29ba270d63",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 504,
+            "y": 276
+          },
+          {
+            "id": "7378f13a-7187-4c80-9460-e63e5a810e61",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 613,
+            "y": 293
+          },
+          {
+            "id": "3656b3d8-5435-4384-a1af-31b2c8f6abd1",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 1077,
+            "y": 294
+          },
+          {
+            "id": "4c45eafc-3e33-4d65-b0b4-dc46e6b35f2c",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 991,
+            "y": 303
+          },
+          {
+            "id": "ab1c3255-6df9-46f4-ba0d-9e627ded68c4",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 19,
+            "y": 305
+          },
+          {
+            "id": "bf7b275f-ad6b-4d9e-ab48-c492aeb350fb",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 331,
+            "y": 314
+          },
+          {
+            "id": "fa9969e8-d32b-42e6-b93e-037d544cf7e3",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 146,
+            "y": 320
+          },
+          {
+            "id": "3e9b966d-29ff-4f81-97ad-3949e131f3b8",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 96,
+            "y": 321
+          },
+          {
+            "id": "d57c6cc8-75e7-4109-8d54-358baa857f6d",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 224,
+            "y": 327
+          },
+          {
+            "id": "60a6653a-f73f-4aeb-b40d-bebb7b64d76a",
+            "type": "instance",
+            "name": "Signpost",
+            "scene": "forest/signpost",
+            "x": 624,
+            "y": 340
+          },
+          {
+            "id": "5a6abe07-7e4f-4845-8916-8e7ea9f75777",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 66,
+            "y": 342
+          },
+          {
+            "id": "31b30f53-c376-474c-93b5-2cf0f176ef55",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 836,
+            "y": 356
+          },
+          {
+            "id": "b8cd5d83-c918-4b2a-9577-17e4123bacc6",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 39,
+            "y": 387
+          },
+          {
+            "id": "80553f64-d522-46fd-a735-cce060ce01ed",
+            "type": "instance",
+            "name": "Big rock",
+            "scene": "forest/rock-big",
+            "x": 234,
+            "y": 388
+          },
+          {
+            "id": "8aa397b7-d969-47cc-a181-4b99b86944a2",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 374,
+            "y": 392
+          },
+          {
+            "id": "0575a3e4-6286-411d-9600-2436ac870100",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 151,
+            "y": 398
+          },
+          {
+            "id": "a7539f5d-10c8-4784-a92e-b92b6d9036f4",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 866,
+            "y": 405
+          },
+          {
+            "id": "2b27cd4d-4c8e-4cd2-9170-d7f47881cb73",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 992,
+            "y": 420
+          },
+          {
+            "id": "c77a67d6-f668-4c50-a2b5-5c7fdafbc24a",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 0,
+            "y": 426
+          },
+          {
+            "id": "10a7ba40-e3dd-4235-a152-6447c6c1c6d9",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1374,
+            "y": 426
+          },
+          {
+            "id": "d768401e-7d5b-4ce3-b2e8-4361beb1ca6a",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 826,
+            "y": 427
+          },
+          {
+            "id": "1f71620d-094c-4e32-9f21-681fff9a3272",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1290,
+            "y": 427
+          },
+          {
+            "id": "93ad307a-3dd9-4084-a6c4-9e5e2415ddd7",
+            "type": "instance",
+            "name": "Small bush",
+            "scene": "forest/bush-small",
+            "x": 166,
+            "y": 428
+          },
+          {
+            "id": "368d6d59-db0b-41ca-8c42-0df0bdaa48f8",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 68,
+            "y": 430
+          },
+          {
+            "id": "6ab7a9e1-e8d4-44a7-bf1e-d14825828710",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 933,
+            "y": 430
+          },
+          {
+            "id": "e439c698-2a63-4e94-b1f9-c9d5ffbda627",
+            "type": "instance",
+            "name": "Lantern post",
+            "scene": "forest/lamp",
+            "x": 446,
+            "y": 438
+          },
+          {
+            "id": "bc0fb91b-43da-48fb-96f2-73c927a3cded",
+            "type": "instance",
+            "name": "Lantern post",
+            "scene": "forest/lamp",
+            "x": 1124,
+            "y": 438
+          },
+          {
+            "id": "1755cdc3-efba-474b-a557-69a7b785bfa3",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 309,
+            "y": 445
+          },
+          {
+            "id": "11d9fb64-e5a8-49dd-a020-7fa435ac817c",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 706,
+            "y": 457
+          },
+          {
+            "id": "1387f324-9314-4aef-8e1d-f328a62e4a0c",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 1185,
+            "y": 458
+          },
+          {
+            "id": "941b2462-7491-48e2-8699-e78e8da7184b",
+            "type": "instance",
+            "name": "Small rock",
+            "scene": "forest/rock-small",
+            "x": 113,
+            "y": 470
+          },
+          {
+            "id": "07859505-691f-45c9-91f4-28bf7624d9fa",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 158,
+            "y": 471
+          },
+          {
+            "id": "000e726e-dc51-42e2-91a7-5081584b902a",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1318,
+            "y": 473
+          },
+          {
+            "id": "efded8d3-6a4c-4438-92df-7956565af084",
+            "type": "instance",
+            "name": "Small rock",
+            "scene": "forest/rock-small",
+            "x": 1243,
+            "y": 486
+          },
+          {
+            "id": "2d62647b-8f29-4810-8fe8-d68995d94504",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1368,
+            "y": 487
+          },
+          {
+            "id": "4abc26bb-1790-4bd0-ad6e-04c2f88206f0",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 1165,
+            "y": 502
+          },
+          {
+            "id": "d2ada21f-584e-445d-8667-a0bbb8ce74df",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 572,
+            "y": 508
+          },
+          {
+            "id": "081d8071-f119-4aed-80bb-7842d018fa07",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 55,
+            "y": 510
+          },
+          {
+            "id": "6a157b51-4809-4e68-b3ae-2dc2ee9ddc75",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 620,
+            "y": 516
+          },
+          {
+            "id": "144af4e1-83ee-4bad-aba8-076a100d8de1",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1360,
+            "y": 526
+          },
+          {
+            "id": "2f35ce93-ffc5-4124-b197-e56869c2987b",
+            "type": "instance",
+            "name": "Fallen log",
+            "scene": "forest/log",
+            "x": 790,
+            "y": 528
+          },
+          {
+            "id": "10e1ee2d-4c3c-446f-bfa4-61dfc393f4eb",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1291,
+            "y": 530
+          },
+          {
+            "id": "0768f6a0-370e-4133-b90b-354c1253460e",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 873,
+            "y": 531
+          },
+          {
+            "id": "522e4428-0239-4c96-ad7f-0d21ca525f91",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 533,
+            "y": 538
+          },
+          {
+            "id": "86188736-e273-4e90-acdc-23e8ab286434",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 1146,
+            "y": 542
+          },
+          {
+            "id": "8cf9675b-5195-4d1e-9fa4-22627797063d",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 12,
+            "y": 544
+          },
+          {
+            "id": "184cc79b-3832-4678-84b7-ac3f8f3877d8",
+            "type": "instance",
+            "name": "Autumn oak",
+            "scene": "forest/oak-autumn",
+            "x": 994,
+            "y": 554
+          },
+          {
+            "id": "dc50e9c4-48e7-4fe2-afc0-24e7dcdefcc7",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 328,
+            "y": 562
+          },
+          {
+            "id": "ff58352e-dcc6-448e-b4e4-594be7f62b9c",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 744,
+            "y": 564
+          },
+          {
+            "id": "805ad4dd-4a0e-4708-be80-136a855e10e3",
+            "type": "instance",
+            "name": "Stump",
+            "scene": "forest/stump",
+            "x": 700,
+            "y": 572
+          },
+          {
+            "id": "da52fd59-cd71-41c5-8d3d-d3ceeefc4613",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1332,
+            "y": 573
+          },
+          {
+            "id": "0c2fefd7-4bbe-4409-8631-87d1389e0f77",
+            "type": "instance",
+            "name": "Small rock",
+            "scene": "forest/rock-small",
+            "x": 454,
+            "y": 578
+          },
+          {
+            "id": "898e28e9-e3a1-4216-8894-7abaf5eec2c5",
+            "type": "instance",
+            "name": "Big rock",
+            "scene": "forest/rock-big",
+            "x": 1224,
+            "y": 580
+          },
+          {
+            "id": "e08fc2b7-08fc-478c-a644-ff36514f09a6",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 763,
+            "y": 596
+          },
+          {
+            "id": "5383257c-be3c-41e0-a2ea-4bbb8ef4838a",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 420,
+            "y": 600
+          },
+          {
+            "id": "c6c5431f-8242-4159-acf5-fe0960e05175",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 618,
+            "y": 603
+          },
+          {
+            "id": "ce85df5b-27e5-47dd-a046-f33376afe479",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": -7,
+            "y": 605
+          },
+          {
+            "id": "88dd4c8f-1e9a-47f6-adfe-951a6533bf48",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 245,
+            "y": 607
+          },
+          {
+            "id": "a9cc7578-8d61-4019-a0cc-5a376f0180ee",
+            "type": "instance",
+            "name": "Berry bush",
+            "scene": "forest/bush-berries",
+            "x": 864,
+            "y": 608
+          },
+          {
+            "id": "293febe4-44f6-44ff-a87c-79762040cdab",
+            "type": "instance",
+            "name": "Small rock",
+            "scene": "forest/rock-small",
+            "x": 1174,
+            "y": 608
+          },
+          {
+            "id": "35279072-22ad-49e3-b4ff-b98c61fef32c",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1311,
+            "y": 617
+          },
+          {
+            "id": "9c7d36fe-3e0a-4433-bc23-4f7e22e9c1c9",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 1075,
+            "y": 621
+          },
+          {
+            "id": "1f6a92bc-6de1-4faf-88c7-5f7ee8b4861e",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 726,
+            "y": 630
+          },
+          {
+            "id": "acb9be83-5603-4d41-b1f0-2c47ea6107c1",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 621,
+            "y": 633
+          },
+          {
+            "id": "ed386f99-53b7-4576-b839-bcd3d0302133",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 958,
+            "y": 634
+          },
+          {
+            "id": "26512ecf-b75d-4a8b-8e63-267f33eaa04f",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 130,
+            "y": 640
+          },
+          {
+            "id": "a0ab62ce-ce61-4810-8aac-d1fbd8f48340",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1386,
+            "y": 640
+          },
+          {
+            "id": "ca50d07e-14d4-47e1-9b50-3f8876521b1d",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 1202,
+            "y": 644
+          },
+          {
+            "id": "c5c49c9f-dad4-446b-a201-a14e321b3d7b",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 1277,
+            "y": 647
+          },
+          {
+            "id": "b621437b-19bf-4f88-be70-acf178c61584",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 325,
+            "y": 651
+          },
+          {
+            "id": "f3cb5e21-64ab-4021-b1a5-202934a19aca",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 1109,
+            "y": 661
+          },
+          {
+            "id": "42ef8250-c199-4543-b6ab-d3ec4da4ddac",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 979,
+            "y": 666
+          },
+          {
+            "id": "39314792-61ea-442d-ad8a-745f3b4cb94b",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 934,
+            "y": 672
+          },
+          {
+            "id": "13a12072-93ff-47b4-865b-ae74c20f440e",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 544,
+            "y": 674
+          },
+          {
+            "id": "4b163f80-3f2c-4b7c-bfbe-a82acff89fd7",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 97,
+            "y": 676
+          },
+          {
+            "id": "cd47bcae-1115-4819-8a38-5f0d62932155",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1289,
+            "y": 678
+          },
+          {
+            "id": "bf3e837d-cfe1-4365-95ed-ed6689dfaf46",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 365,
+            "y": 681
+          },
+          {
+            "id": "112d59d0-fa3c-401c-b330-f7df3c28cccf",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 684,
+            "y": 684
+          },
+          {
+            "id": "3bd0af99-92f5-404f-910f-af0054b38d13",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 879,
+            "y": 699
+          },
+          {
+            "id": "36cdda5f-65cd-4dc9-a1e4-65abb1213568",
+            "type": "instance",
+            "name": "Small rock",
+            "scene": "forest/rock-small",
+            "x": 1124,
+            "y": 699
+          },
+          {
+            "id": "7d3c6312-eeef-469b-857a-74bc785a3bcd",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1374,
+            "y": 706
+          },
+          {
+            "id": "44090ccf-3014-4790-935d-08c32b298619",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 624,
+            "y": 710
+          },
+          {
+            "id": "cebb2839-e5e1-48e0-821f-44fe0dc0a275",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 940,
+            "y": 712
+          },
+          {
+            "id": "d7723c6c-4ad1-4b41-aec3-7f25f12ea21a",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1301,
+            "y": 713
+          },
+          {
+            "id": "81f03fc6-70c6-41f8-b9c1-3f43617dca50",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 333,
+            "y": 714
+          },
+          {
+            "id": "c6199bb4-6b3c-443d-aacc-2c1f24119d07",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 112,
+            "y": 719
+          },
+          {
+            "id": "51ddb9ef-ee00-4a25-9181-fbba2f320fd8",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 1062,
+            "y": 719
+          },
+          {
+            "id": "0d136442-7f76-45f0-a3df-f30e812c9afb",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 14,
+            "y": 720
+          },
+          {
+            "id": "69ec1deb-ee0f-4ee0-b4a7-8c8e57c72939",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 185,
+            "y": 724
+          },
+          {
+            "id": "413db47f-6371-45a8-b289-6110a1f035d9",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 438,
+            "y": 726
+          },
+          {
+            "id": "13d3944e-a0fd-4bfa-8c8a-1a7fcaed1576",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 57,
+            "y": 727
+          },
+          {
+            "id": "5f8f5e39-99e3-4c22-bc1f-7d2a3d464e9a",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 973,
+            "y": 742
+          },
+          {
+            "id": "5b3b8167-93c2-4553-914f-0390e428c176",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1342,
+            "y": 746
+          },
+          {
+            "id": "cf38fa2c-81a3-4604-a584-3e68a11da121",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 319,
+            "y": 753
+          },
+          {
+            "id": "28743ac6-d6f9-40b6-a21d-785c27c63bbd",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 650,
+            "y": 756
+          },
+          {
+            "id": "fe0effe2-8956-4bad-9627-90bc044584f4",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 91,
+            "y": 759
+          },
+          {
+            "id": "b555b9fb-d155-4cfe-894f-b101b715bbbf",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 11,
+            "y": 762
+          },
+          {
+            "id": "c04805ab-29d9-45f2-b6b3-e4e4663a4135",
+            "type": "instance",
+            "name": "Small bush",
+            "scene": "forest/bush-small",
+            "x": 880,
+            "y": 769
+          },
+          {
+            "id": "1a68d560-cb36-4b87-9fad-84724bcd4b11",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 411,
+            "y": 772
+          },
+          {
+            "id": "73078b0b-e000-42ff-962d-6f4adc0bdd7d",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 672,
+            "y": 781
+          },
+          {
+            "id": "38029230-6aa2-4e78-98bf-93d341340cf5",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 1146,
+            "y": 782
+          },
+          {
+            "id": "aa3c1589-ce89-4af6-933c-bd191e1e2ff1",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1287,
+            "y": 786
+          },
+          {
+            "id": "6c137181-997b-4ed0-a25e-7f7e4ab5476c",
+            "type": "instance",
+            "name": "Small rock",
+            "scene": "forest/rock-small",
+            "x": 219,
+            "y": 787
+          },
+          {
+            "id": "5a67f06d-6674-4369-8be8-e2537b0dd2a2",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 1099,
+            "y": 798
+          },
+          {
+            "id": "92cb1ba7-6b54-4be6-bb98-89bed876328f",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1350,
+            "y": 800
+          },
+          {
+            "id": "17de54f6-66cf-41c4-bed7-274cbe7409b7",
+            "type": "instance",
+            "name": "Small bush",
+            "scene": "forest/bush-small",
+            "x": 1028,
+            "y": 801
+          },
+          {
+            "id": "f65d6988-6f4a-4248-8a47-db8c7de0edf1",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 133,
+            "y": 804
+          },
+          {
+            "id": "b021b070-2354-4c0b-bb50-c29c88b296da",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 695,
+            "y": 807
+          },
+          {
+            "id": "db25fdb0-b674-4be6-8411-b63b0372cd10",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 70,
+            "y": 811
+          },
+          {
+            "id": "bd367ea3-bac3-448f-8ed2-27d8bd40fda6",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 865,
+            "y": 818
+          },
+          {
+            "id": "edb146f4-a8c4-4fbf-9dec-c65ccf66e8cf",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1264,
+            "y": 819
+          },
+          {
+            "id": "b7dfcce9-cb1a-4e0e-9ba4-369fd5a03077",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 931,
+            "y": 825
+          },
+          {
+            "id": "a400aeef-49a8-4701-a97a-8e0fbe11babe",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 5,
+            "y": 826
+          },
+          {
+            "id": "d4dab3b3-d9eb-41a7-89df-827785993001",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 494,
+            "y": 827
+          },
+          {
+            "id": "b228ab67-778b-44af-a06b-7afbb3860ef9",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 733,
+            "y": 828
+          },
+          {
+            "id": "afcfa65f-1441-473c-8c3c-a9d7195b4899",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 590,
+            "y": 832
+          },
+          {
+            "id": "1ea449a3-b786-4e0e-ba6d-1b2d2c0b4361",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1146,
+            "y": 834
+          },
+          {
+            "id": "4c109cbf-13c8-49c6-8a2c-65feecdf1e8a",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 426,
+            "y": 837
+          },
+          {
+            "id": "918c6fb3-0026-49d4-8dfb-61582963f0d4",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 278,
+            "y": 839
+          },
+          {
+            "id": "856a3d8b-4169-4965-9837-8425f4a7499a",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1004,
+            "y": 843
+          },
+          {
+            "id": "a0b9e185-7634-4313-9184-1c9534b404cc",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1073,
+            "y": 846
+          },
+          {
+            "id": "e48be4da-7aad-44ac-848f-dde6278cdc5b",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 615,
+            "y": 849
+          },
+          {
+            "id": "b0c0a5cc-055d-4b18-b8fd-2dcfa270bfb2",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 547,
+            "y": 860
+          },
+          {
+            "id": "f5a20b6c-d87c-469b-bbd9-790bc784fb26",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 790,
+            "y": 860
+          },
+          {
+            "id": "852babbf-786b-469c-bb65-e9bbf529d4f7",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 964,
+            "y": 862
+          },
+          {
+            "id": "63b51b64-71ce-4bc2-9238-2b750ce0950e",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 401,
+            "y": 867
+          },
+          {
+            "id": "74fe8b60-d0ca-4de7-8255-47bfa2ce0ef7",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 249,
+            "y": 869
+          },
+          {
+            "id": "79b2f1dc-2601-42e8-bd7f-48d3e53fde38",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1234,
+            "y": 869
+          },
+          {
+            "id": "7fe64946-ad1d-4bff-824a-66e6403e2631",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 323,
+            "y": 871
+          },
+          {
+            "id": "131afaab-468f-4df4-a0d9-5f8ebe14e621",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1303,
+            "y": 871
+          },
+          {
+            "id": "102bf892-9456-4785-9601-4c934ae2941f",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 166,
+            "y": 872
+          },
+          {
+            "id": "948d55dc-3dc0-4406-b5a3-cb4e598a5a88",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1025,
+            "y": 872
+          },
+          {
+            "id": "003d5a6e-c885-4e0c-b83f-25042ff64337",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1171,
+            "y": 872
+          },
+          {
+            "id": "bc402f21-2c4a-4fcb-aafc-214f3baa2dcd",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1359,
+            "y": 875
+          },
+          {
+            "id": "b758335c-a322-4ddc-be22-03f43d9d8f93",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 208,
+            "y": 878
+          },
+          {
+            "id": "b51e50a0-b083-4884-a8f4-0f56ff9f5d05",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 364,
+            "y": 882
+          },
+          {
+            "id": "3013cb7b-669d-4149-819d-b02cc08d39dc",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 100,
+            "y": 883
+          },
+          {
+            "id": "6409c29e-0b4d-47e5-9234-554034fc6eb4",
+            "type": "instance",
+            "name": "Fern",
+            "scene": "forest/fern",
+            "x": 819,
+            "y": 883
+          },
+          {
+            "id": "e85da379-3174-4d1e-b3fb-e048a9b79c04",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 14,
+            "y": 888
+          },
+          {
+            "id": "ed913c28-2b87-40c3-8d68-4cff4f7c7f65",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 928,
+            "y": 888
+          },
+          {
+            "id": "a2779e76-ce5e-452e-9038-8bdcf24df51d",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1126,
+            "y": 888
+          },
+          {
+            "id": "3507b634-091c-4823-a2a8-c2fbd5d3aa17",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 729,
+            "y": 895
+          },
+          {
+            "id": "c1ba60d9-86ce-4128-a575-0a6e4d43ba7b",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 542,
+            "y": 900
+          },
+          {
+            "id": "2c397685-e05f-4322-93fc-c9c39dba547f",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 881,
+            "y": 900
+          },
+          {
+            "id": "004f481d-4b2b-41d9-9f2d-cf89f1fc9564",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 467,
+            "y": 901
+          },
+          {
+            "id": "6d4f7b3e-40b8-4360-aa8d-492e1bbee3d1",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 1075,
+            "y": 904
+          },
+          {
+            "id": "6b58592d-2587-48ba-8312-e657ed63b9ba",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1303,
+            "y": 909
+          },
+          {
+            "id": "f186f3e1-6cf7-4f36-9a23-5cb1cf78c7e1",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 382,
+            "y": 910
+          },
+          {
+            "id": "d4e22d3a-a429-401f-9960-357765b46451",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 794,
+            "y": 912
+          },
+          {
+            "id": "b063b6f5-b80c-4eb0-97a0-ce375b7a7f75",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 1384,
+            "y": 913
+          },
+          {
+            "id": "0fe054d7-42ea-41df-b068-21025e1692ff",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 286,
+            "y": 914
+          },
+          {
+            "id": "7faa3df9-f9c0-4333-b9b4-061be2098934",
+            "type": "instance",
+            "name": "Dry grass",
+            "scene": "forest/grass-dry",
+            "x": 160,
+            "y": 917
+          },
+          {
+            "id": "90bd937c-162b-4320-b424-75848b5c9cab",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 602,
+            "y": 917
+          },
+          {
+            "id": "266bbb4a-bdf0-4695-b8eb-0ce60be8ee06",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 215,
+            "y": 921
+          },
+          {
+            "id": "6b7fd37c-f68d-473c-94a3-1cee6ee49da3",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1178,
+            "y": 925
+          },
+          {
+            "id": "14444995-d46b-46bc-8deb-d5a5e4c582a7",
+            "type": "instance",
+            "name": "Reeds",
+            "scene": "forest/reeds",
+            "x": 739,
+            "y": 926
+          },
+          {
+            "id": "7fced212-f596-4fac-aa1a-00abc59b4193",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 114,
+            "y": 928
+          },
+          {
+            "id": "b45a2276-ea11-4ece-b075-b2baaf9b7006",
+            "type": "instance",
+            "name": "Oak",
+            "scene": "forest/oak",
+            "x": 963,
+            "y": 929
+          },
+          {
+            "id": "bf195e63-3f98-4220-8be1-f3db58d90901",
+            "type": "instance",
+            "name": "Tall grass",
+            "scene": "forest/grass-tall",
+            "x": 543,
+            "y": 931
+          },
+          {
+            "id": "0da17362-8739-47ab-87ee-314fdc3d4ed8",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 3,
+            "y": 934
+          },
+          {
+            "id": "77e041d0-4029-4d91-b747-9ef015a2e64d",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 1025,
+            "y": 938
+          },
+          {
+            "id": "583eb912-3320-4e4e-8b3c-43885a6bff16",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 876,
+            "y": 943
+          },
+          {
+            "id": "2035e8c5-ed84-4971-afbd-1e648394086e",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 436,
+            "y": 945
+          },
+          {
+            "id": "8232b05b-6322-4c8e-968c-263db72b7a29",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 1141,
+            "y": 945
+          },
+          {
+            "id": "fccce0b9-9dba-4e99-90b9-6bfdfa384e05",
+            "type": "instance",
+            "name": "Bush",
+            "scene": "forest/bush",
+            "x": 1067,
+            "y": 948
+          },
+          {
+            "id": "1f09e251-48ec-4079-9b16-e554fe779410",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 338,
+            "y": 949
+          },
+          {
+            "id": "ae9b8dec-16a7-4576-9ae2-23cfdacdc570",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 626,
+            "y": 950
+          },
+          {
+            "id": "4ad228dc-280b-4409-92ff-1134da489845",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 1253,
+            "y": 950
+          },
+          {
+            "id": "eddb7af3-cf76-4d1b-8b57-14f2e8ec0c11",
+            "type": "instance",
+            "name": "Pine",
+            "scene": "forest/pine",
+            "x": 1344,
+            "y": 951
+          },
+          {
+            "id": "f2766c66-f247-4c2f-aa1d-d9c26bbd7272",
+            "type": "instance",
+            "name": "Young pine",
+            "scene": "forest/pine-young",
+            "x": 64,
+            "y": 955
+          },
+          {
+            "id": "899eae32-5c45-4df1-a3ea-ce4c928341d9",
+            "type": "instance",
+            "name": "Tall pine",
+            "scene": "forest/pine-tall",
+            "x": 500,
+            "y": 956
+          },
+          {
+            "id": "578eac97-d3ea-4761-8a55-10514855b47a",
+            "type": "instance",
+            "name": "Wide pine",
+            "scene": "forest/pine-wide",
+            "x": 810,
+            "y": 957
+          },
+          {
+            "id": "5e22101e-834e-479b-9031-c0cb573d8950",
+            "type": "picture",
+            "name": "Bridge rail",
+            "graphicId": "forest/bridge-rail.png",
+            "x": 352,
+            "y": 533,
+            "children": []
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "5bb61cd1-c48b-4fa3-a215-551816e0a3e1",
+        "type": "group",
+        "name": "Events",
+        "children": [
+          {
+            "id": "290dbd7a-fc79-47da-9880-7b7d33c63f2b",
+            "type": "entity",
+            "name": "Traveller",
+            "x": 32,
+            "y": 64,
+            "components": {
+              "Transform": {
+                "x": 32,
+                "y": 64,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "c58cdf23-ff72-497d-9453-9cc6dca8ae28",
+                    "name": "Arrive",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "79ef7336-427e-49e7-9857-4b31fd2d0b54",
+                          "type": "onMapEnter",
+                          "params": {
+                            "blocks": true
+                          },
+                          "out": {
+                            "next": "0c947e32-2997-482f-85dc-d71077e83121"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "0c947e32-2997-482f-85dc-d71077e83121",
+                          "type": "changeSprite",
+                          "params": {
+                            "target": "player",
+                            "asset": "characters/traveller",
+                            "animation": "",
+                            "persist": "map"
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": []
+          },
+          {
+            "id": "6a1a00cd-99cf-4775-8b88-b1cbeb3281ca",
+            "type": "entity",
+            "name": "Signpost: read",
+            "x": 640,
+            "y": 352,
+            "components": {
+              "Transform": {
+                "x": 640,
+                "y": 352,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "ceff6446-9805-4947-9cd0-b0226a36b24f",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "36d90253-4871-447f-949f-8e52b7f66ec2",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "9fd792bf-a390-40d8-a826-a84f19aec771"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "9fd792bf-a390-40d8-a826-a84f19aec771",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Signpost",
+                            "text": "East: the old road. West: over the bridge. North: home, before the light is gone."
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "6a1a00cd-99cf-4775-8b88-b1cbeb3281ca:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "6a1a00cd-99cf-4775-8b88-b1cbeb3281ca:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 72,
+                      "height": 56,
+                      "offsetX": -16,
+                      "offsetY": 24
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "4ae5a807-fa36-4449-8425-15635e207274",
+            "type": "entity",
+            "name": "Way out",
+            "x": 672,
+            "y": 0,
+            "components": {
+              "Transform": {
+                "x": 672,
+                "y": 0,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "5cfc5da5-a7be-47c5-b933-9fe9d22842aa",
+                    "name": "Leave",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "a5a4c0c2-fa56-4b7f-ab3f-ee80983875e3",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "sides": [],
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "f0f0d267-b8d7-41ce-98ca-020f1fa89619"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "f0f0d267-b8d7-41ce-98ca-020f1fa89619",
+                          "type": "warp",
+                          "params": {
+                            "map": "pokecentre",
+                            "x": 5,
+                            "y": 8,
+                            "free": false,
+                            "facing": "up",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "4ae5a807-fa36-4449-8425-15635e207274:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "4ae5a807-fa36-4449-8425-15635e207274:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 96,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "x": -16,
+        "y": -32
+      },
+      {
+        "id": "23efef14-a867-4139-8177-0ced682d227c",
+        "type": "collision",
+        "name": "collision",
+        "data": {
+          "0,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "1,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "2,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "3,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "4,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "5,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "6,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "7,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "8,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "9,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "10,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "11,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "12,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "13,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "14,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "15,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "16,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "17,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "18,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "19,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "22,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "23,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "24,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "25,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "26,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "27,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "28,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "29,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "30,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "31,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "32,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "33,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "34,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "35,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "36,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "37,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "38,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "39,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "40,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "41,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "42,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,0": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,1": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,2": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,3": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,4": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,5": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,6": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,6": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,7": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,7": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,8": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,8": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,9": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,10": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,10": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,11": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,12": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,13": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,14": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,15": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,16": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,17": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,17": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,18": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,18": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,19": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,20": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,21": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,22": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,23": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,24": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,24": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,25": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,25": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,26": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,26": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,27": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,27": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,28": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,28": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "0,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "1,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "2,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "3,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "4,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "5,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "6,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "7,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "8,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "9,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "10,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "11,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "12,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "13,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "14,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "15,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "16,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "17,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "18,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "19,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "20,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "21,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "22,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "23,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "24,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "25,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "26,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "27,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "28,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "29,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "30,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "31,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "32,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "33,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "34,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "35,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "36,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "37,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "38,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "39,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "40,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "41,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "42,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          },
+          "43,29": {
+            "tilesetId": "__collision__",
+            "x": 0,
+            "y": 0,
+            "group": "a62f995f-ef91-4ea1-a6c7-72afffa3d325"
+          }
+        },
+        "children": [
+          {
+            "id": "a62f995f-ef91-4ea1-a6c7-72afffa3d325",
+            "type": "collisionTiles",
+            "name": "Tiles"
+          },
+          {
+            "id": "4d8f5fb8-5b6a-4f17-a3f2-35e24cbbb4fc",
+            "type": "collisionShape",
+            "name": "Stream above the bridge",
+            "points": [
+              {
+                "x": -78,
+                "y": 187
+              },
+              {
+                "x": -73,
+                "y": 188
+              },
+              {
+                "x": -66,
+                "y": 188
+              },
+              {
+                "x": -58,
+                "y": 189
+              },
+              {
+                "x": -50,
+                "y": 190
+              },
+              {
+                "x": -41,
+                "y": 191
+              },
+              {
+                "x": -31,
+                "y": 193
+              },
+              {
+                "x": -21,
+                "y": 194
+              },
+              {
+                "x": -10,
+                "y": 195
+              },
+              {
+                "x": 0,
+                "y": 197
+              },
+              {
+                "x": 11,
+                "y": 198
+              },
+              {
+                "x": 21,
+                "y": 200
+              },
+              {
+                "x": 31,
+                "y": 201
+              },
+              {
+                "x": 40,
+                "y": 203
+              },
+              {
+                "x": 48,
+                "y": 204
+              },
+              {
+                "x": 57,
+                "y": 206
+              },
+              {
+                "x": 66,
+                "y": 208
+              },
+              {
+                "x": 74,
+                "y": 210
+              },
+              {
+                "x": 83,
+                "y": 211
+              },
+              {
+                "x": 92,
+                "y": 213
+              },
+              {
+                "x": 100,
+                "y": 215
+              },
+              {
+                "x": 108,
+                "y": 217
+              },
+              {
+                "x": 117,
+                "y": 219
+              },
+              {
+                "x": 125,
+                "y": 221
+              },
+              {
+                "x": 133,
+                "y": 224
+              },
+              {
+                "x": 141,
+                "y": 226
+              },
+              {
+                "x": 149,
+                "y": 229
+              },
+              {
+                "x": 157,
+                "y": 233
+              },
+              {
+                "x": 164,
+                "y": 236
+              },
+              {
+                "x": 171,
+                "y": 241
+              },
+              {
+                "x": 179,
+                "y": 245
+              },
+              {
+                "x": 186,
+                "y": 250
+              },
+              {
+                "x": 194,
+                "y": 255
+              },
+              {
+                "x": 201,
+                "y": 260
+              },
+              {
+                "x": 208,
+                "y": 266
+              },
+              {
+                "x": 215,
+                "y": 272
+              },
+              {
+                "x": 222,
+                "y": 278
+              },
+              {
+                "x": 229,
+                "y": 284
+              },
+              {
+                "x": 235,
+                "y": 290
+              },
+              {
+                "x": 241,
+                "y": 296
+              },
+              {
+                "x": 247,
+                "y": 302
+              },
+              {
+                "x": 253,
+                "y": 308
+              },
+              {
+                "x": 258,
+                "y": 314
+              },
+              {
+                "x": 263,
+                "y": 320
+              },
+              {
+                "x": 268,
+                "y": 326
+              },
+              {
+                "x": 272,
+                "y": 332
+              },
+              {
+                "x": 277,
+                "y": 339
+              },
+              {
+                "x": 281,
+                "y": 345
+              },
+              {
+                "x": 285,
+                "y": 352
+              },
+              {
+                "x": 289,
+                "y": 359
+              },
+              {
+                "x": 293,
+                "y": 366
+              },
+              {
+                "x": 297,
+                "y": 373
+              },
+              {
+                "x": 300,
+                "y": 380
+              },
+              {
+                "x": 304,
+                "y": 386
+              },
+              {
+                "x": 307,
+                "y": 393
+              },
+              {
+                "x": 310,
+                "y": 400
+              },
+              {
+                "x": 313,
+                "y": 406
+              },
+              {
+                "x": 315,
+                "y": 412
+              },
+              {
+                "x": 317,
+                "y": 418
+              },
+              {
+                "x": 319,
+                "y": 424
+              },
+              {
+                "x": 320,
+                "y": 429
+              },
+              {
+                "x": 321,
+                "y": 435
+              },
+              {
+                "x": 323,
+                "y": 441
+              },
+              {
+                "x": 324,
+                "y": 447
+              },
+              {
+                "x": 325,
+                "y": 453
+              },
+              {
+                "x": 325,
+                "y": 459
+              },
+              {
+                "x": 326,
+                "y": 465
+              },
+              {
+                "x": 327,
+                "y": 472
+              },
+              {
+                "x": 328,
+                "y": 470
+              },
+              {
+                "x": 376,
+                "y": 470
+              },
+              {
+                "x": 371,
+                "y": 466
+              },
+              {
+                "x": 370,
+                "y": 460
+              },
+              {
+                "x": 369,
+                "y": 453
+              },
+              {
+                "x": 368,
+                "y": 447
+              },
+              {
+                "x": 368,
+                "y": 440
+              },
+              {
+                "x": 367,
+                "y": 434
+              },
+              {
+                "x": 366,
+                "y": 427
+              },
+              {
+                "x": 364,
+                "y": 419
+              },
+              {
+                "x": 363,
+                "y": 412
+              },
+              {
+                "x": 361,
+                "y": 405
+              },
+              {
+                "x": 358,
+                "y": 397
+              },
+              {
+                "x": 355,
+                "y": 390
+              },
+              {
+                "x": 353,
+                "y": 382
+              },
+              {
+                "x": 349,
+                "y": 375
+              },
+              {
+                "x": 346,
+                "y": 367
+              },
+              {
+                "x": 343,
+                "y": 360
+              },
+              {
+                "x": 339,
+                "y": 352
+              },
+              {
+                "x": 335,
+                "y": 344
+              },
+              {
+                "x": 331,
+                "y": 336
+              },
+              {
+                "x": 327,
+                "y": 328
+              },
+              {
+                "x": 322,
+                "y": 320
+              },
+              {
+                "x": 317,
+                "y": 312
+              },
+              {
+                "x": 312,
+                "y": 304
+              },
+              {
+                "x": 306,
+                "y": 297
+              },
+              {
+                "x": 300,
+                "y": 289
+              },
+              {
+                "x": 294,
+                "y": 282
+              },
+              {
+                "x": 287,
+                "y": 275
+              },
+              {
+                "x": 281,
+                "y": 268
+              },
+              {
+                "x": 274,
+                "y": 262
+              },
+              {
+                "x": 266,
+                "y": 255
+              },
+              {
+                "x": 258,
+                "y": 249
+              },
+              {
+                "x": 251,
+                "y": 243
+              },
+              {
+                "x": 243,
+                "y": 237
+              },
+              {
+                "x": 234,
+                "y": 231
+              },
+              {
+                "x": 226,
+                "y": 225
+              },
+              {
+                "x": 218,
+                "y": 220
+              },
+              {
+                "x": 209,
+                "y": 214
+              },
+              {
+                "x": 201,
+                "y": 209
+              },
+              {
+                "x": 192,
+                "y": 204
+              },
+              {
+                "x": 184,
+                "y": 200
+              },
+              {
+                "x": 175,
+                "y": 195
+              },
+              {
+                "x": 167,
+                "y": 190
+              },
+              {
+                "x": 158,
+                "y": 186
+              },
+              {
+                "x": 150,
+                "y": 182
+              },
+              {
+                "x": 141,
+                "y": 178
+              },
+              {
+                "x": 132,
+                "y": 174
+              },
+              {
+                "x": 123,
+                "y": 171
+              },
+              {
+                "x": 114,
+                "y": 168
+              },
+              {
+                "x": 105,
+                "y": 164
+              },
+              {
+                "x": 96,
+                "y": 161
+              },
+              {
+                "x": 87,
+                "y": 159
+              },
+              {
+                "x": 78,
+                "y": 156
+              },
+              {
+                "x": 69,
+                "y": 154
+              },
+              {
+                "x": 60,
+                "y": 152
+              },
+              {
+                "x": 50,
+                "y": 150
+              },
+              {
+                "x": 39,
+                "y": 148
+              },
+              {
+                "x": 28,
+                "y": 147
+              },
+              {
+                "x": 17,
+                "y": 145
+              },
+              {
+                "x": 6,
+                "y": 145
+              },
+              {
+                "x": -5,
+                "y": 144
+              },
+              {
+                "x": -16,
+                "y": 143
+              },
+              {
+                "x": -27,
+                "y": 143
+              },
+              {
+                "x": -37,
+                "y": 142
+              },
+              {
+                "x": -46,
+                "y": 142
+              },
+              {
+                "x": -55,
+                "y": 142
+              },
+              {
+                "x": -62,
+                "y": 142
+              },
+              {
+                "x": -69,
+                "y": 141
+              },
+              {
+                "x": -74,
+                "y": 141
+              }
+            ],
+            "closed": true
+          },
+          {
+            "id": "846a7bea-233a-45db-8649-901cc6450a45",
+            "type": "collisionShape",
+            "name": "Stream below the bridge",
+            "points": [
+              {
+                "x": 328,
+                "y": 512
+              },
+              {
+                "x": 333,
+                "y": 515
+              },
+              {
+                "x": 333,
+                "y": 522
+              },
+              {
+                "x": 334,
+                "y": 528
+              },
+              {
+                "x": 334,
+                "y": 535
+              },
+              {
+                "x": 335,
+                "y": 542
+              },
+              {
+                "x": 335,
+                "y": 549
+              },
+              {
+                "x": 337,
+                "y": 557
+              },
+              {
+                "x": 338,
+                "y": 564
+              },
+              {
+                "x": 340,
+                "y": 572
+              },
+              {
+                "x": 342,
+                "y": 580
+              },
+              {
+                "x": 345,
+                "y": 588
+              },
+              {
+                "x": 348,
+                "y": 596
+              },
+              {
+                "x": 352,
+                "y": 604
+              },
+              {
+                "x": 355,
+                "y": 612
+              },
+              {
+                "x": 359,
+                "y": 620
+              },
+              {
+                "x": 363,
+                "y": 628
+              },
+              {
+                "x": 367,
+                "y": 636
+              },
+              {
+                "x": 372,
+                "y": 644
+              },
+              {
+                "x": 377,
+                "y": 652
+              },
+              {
+                "x": 382,
+                "y": 660
+              },
+              {
+                "x": 388,
+                "y": 668
+              },
+              {
+                "x": 394,
+                "y": 676
+              },
+              {
+                "x": 400,
+                "y": 684
+              },
+              {
+                "x": 406,
+                "y": 691
+              },
+              {
+                "x": 413,
+                "y": 698
+              },
+              {
+                "x": 421,
+                "y": 705
+              },
+              {
+                "x": 429,
+                "y": 711
+              },
+              {
+                "x": 438,
+                "y": 717
+              },
+              {
+                "x": 446,
+                "y": 723
+              },
+              {
+                "x": 455,
+                "y": 728
+              },
+              {
+                "x": 464,
+                "y": 733
+              },
+              {
+                "x": 472,
+                "y": 737
+              },
+              {
+                "x": 481,
+                "y": 742
+              },
+              {
+                "x": 489,
+                "y": 746
+              },
+              {
+                "x": 498,
+                "y": 750
+              },
+              {
+                "x": 506,
+                "y": 755
+              },
+              {
+                "x": 513,
+                "y": 759
+              },
+              {
+                "x": 521,
+                "y": 763
+              },
+              {
+                "x": 528,
+                "y": 768
+              },
+              {
+                "x": 536,
+                "y": 773
+              },
+              {
+                "x": 544,
+                "y": 779
+              },
+              {
+                "x": 552,
+                "y": 783
+              },
+              {
+                "x": 560,
+                "y": 788
+              },
+              {
+                "x": 568,
+                "y": 792
+              },
+              {
+                "x": 575,
+                "y": 797
+              },
+              {
+                "x": 581,
+                "y": 801
+              },
+              {
+                "x": 588,
+                "y": 806
+              },
+              {
+                "x": 594,
+                "y": 810
+              },
+              {
+                "x": 599,
+                "y": 815
+              },
+              {
+                "x": 604,
+                "y": 820
+              },
+              {
+                "x": 608,
+                "y": 825
+              },
+              {
+                "x": 613,
+                "y": 830
+              },
+              {
+                "x": 616,
+                "y": 836
+              },
+              {
+                "x": 620,
+                "y": 843
+              },
+              {
+                "x": 624,
+                "y": 852
+              },
+              {
+                "x": 628,
+                "y": 863
+              },
+              {
+                "x": 632,
+                "y": 874
+              },
+              {
+                "x": 636,
+                "y": 887
+              },
+              {
+                "x": 639,
+                "y": 900
+              },
+              {
+                "x": 643,
+                "y": 913
+              },
+              {
+                "x": 646,
+                "y": 927
+              },
+              {
+                "x": 649,
+                "y": 940
+              },
+              {
+                "x": 652,
+                "y": 952
+              },
+              {
+                "x": 654,
+                "y": 963
+              },
+              {
+                "x": 657,
+                "y": 974
+              },
+              {
+                "x": 659,
+                "y": 983
+              },
+              {
+                "x": 661,
+                "y": 991
+              },
+              {
+                "x": 739,
+                "y": 965
+              },
+              {
+                "x": 737,
+                "y": 959
+              },
+              {
+                "x": 734,
+                "y": 952
+              },
+              {
+                "x": 731,
+                "y": 942
+              },
+              {
+                "x": 727,
+                "y": 931
+              },
+              {
+                "x": 723,
+                "y": 919
+              },
+              {
+                "x": 719,
+                "y": 906
+              },
+              {
+                "x": 714,
+                "y": 892
+              },
+              {
+                "x": 709,
+                "y": 878
+              },
+              {
+                "x": 704,
+                "y": 864
+              },
+              {
+                "x": 698,
+                "y": 850
+              },
+              {
+                "x": 692,
+                "y": 836
+              },
+              {
+                "x": 686,
+                "y": 823
+              },
+              {
+                "x": 679,
+                "y": 811
+              },
+              {
+                "x": 672,
+                "y": 800
+              },
+              {
+                "x": 664,
+                "y": 790
+              },
+              {
+                "x": 656,
+                "y": 781
+              },
+              {
+                "x": 647,
+                "y": 773
+              },
+              {
+                "x": 639,
+                "y": 766
+              },
+              {
+                "x": 630,
+                "y": 760
+              },
+              {
+                "x": 622,
+                "y": 755
+              },
+              {
+                "x": 613,
+                "y": 750
+              },
+              {
+                "x": 605,
+                "y": 745
+              },
+              {
+                "x": 597,
+                "y": 741
+              },
+              {
+                "x": 589,
+                "y": 737
+              },
+              {
+                "x": 581,
+                "y": 733
+              },
+              {
+                "x": 574,
+                "y": 729
+              },
+              {
+                "x": 567,
+                "y": 724
+              },
+              {
+                "x": 560,
+                "y": 720
+              },
+              {
+                "x": 552,
+                "y": 715
+              },
+              {
+                "x": 544,
+                "y": 709
+              },
+              {
+                "x": 536,
+                "y": 704
+              },
+              {
+                "x": 528,
+                "y": 699
+              },
+              {
+                "x": 519,
+                "y": 693
+              },
+              {
+                "x": 511,
+                "y": 688
+              },
+              {
+                "x": 504,
+                "y": 683
+              },
+              {
+                "x": 496,
+                "y": 678
+              },
+              {
+                "x": 489,
+                "y": 674
+              },
+              {
+                "x": 482,
+                "y": 669
+              },
+              {
+                "x": 476,
+                "y": 664
+              },
+              {
+                "x": 469,
+                "y": 659
+              },
+              {
+                "x": 464,
+                "y": 655
+              },
+              {
+                "x": 459,
+                "y": 650
+              },
+              {
+                "x": 453,
+                "y": 645
+              },
+              {
+                "x": 448,
+                "y": 640
+              },
+              {
+                "x": 442,
+                "y": 634
+              },
+              {
+                "x": 436,
+                "y": 628
+              },
+              {
+                "x": 431,
+                "y": 622
+              },
+              {
+                "x": 426,
+                "y": 617
+              },
+              {
+                "x": 420,
+                "y": 610
+              },
+              {
+                "x": 415,
+                "y": 604
+              },
+              {
+                "x": 411,
+                "y": 598
+              },
+              {
+                "x": 406,
+                "y": 592
+              },
+              {
+                "x": 402,
+                "y": 586
+              },
+              {
+                "x": 398,
+                "y": 580
+              },
+              {
+                "x": 394,
+                "y": 574
+              },
+              {
+                "x": 391,
+                "y": 568
+              },
+              {
+                "x": 388,
+                "y": 563
+              },
+              {
+                "x": 386,
+                "y": 558
+              },
+              {
+                "x": 384,
+                "y": 552
+              },
+              {
+                "x": 383,
+                "y": 547
+              },
+              {
+                "x": 382,
+                "y": 542
+              },
+              {
+                "x": 381,
+                "y": 536
+              },
+              {
+                "x": 380,
+                "y": 530
+              },
+              {
+                "x": 379,
+                "y": 524
+              },
+              {
+                "x": 378,
+                "y": 518
+              },
+              {
+                "x": 378,
+                "y": 512
+              },
+              {
+                "x": 376,
+                "y": 512
+              }
+            ],
+            "closed": true
+          },
+          {
+            "id": "ff2469b8-8015-4b63-ab4a-fc9cf889ef20",
+            "type": "collisionShape",
+            "name": "Bridge rail",
+            "points": [
+              {
+                "x": 278,
+                "y": 460
+              },
+              {
+                "x": 426,
+                "y": 460
+              },
+              {
+                "x": 426,
+                "y": 465
+              },
+              {
+                "x": 278,
+                "y": 465
+              }
+            ],
+            "closed": true
+          },
+          {
+            "id": "dfbfa61a-7161-474d-aef1-1de5eac42be4",
+            "type": "collisionShape",
+            "name": "Bridge rail",
+            "points": [
+              {
+                "x": 278,
+                "y": 512
+              },
+              {
+                "x": 426,
+                "y": 512
+              },
+              {
+                "x": 426,
+                "y": 517
+              },
+              {
+                "x": 278,
+                "y": 517
+              }
+            ],
+            "closed": true
+          }
+        ],
+        "cellAnchor": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "level": {
+    "width": 44,
+    "height": 30,
+    "settings": {
+      "sun": {
+        "hour": 16.5,
+        "darkness": 0.55,
+        "maxLength": 1,
+        "tilt": 0.45,
+        "softness": 1.2,
+        "characters": true
+      }
+    },
+    "look": {
+      "default": {
+        "adjust": {
+          "exposure": 0.42,
+          "contrast": 6,
+          "highlights": -6,
+          "shadows": 16,
+          "temperature": 27,
+          "saturation": -10,
+          "hsl": {
+            "green": {
+              "h": -34,
+              "s": -22,
+              "l": 4
+            },
+            "orange": {
+              "s": -14,
+              "l": 2
+            },
+            "aqua": {
+              "h": 10,
+              "s": -22,
+              "l": -6
+            },
+            "yellow": {
+              "h": -8,
+              "s": 4
+            },
+            "blue": {
+              "s": -25
+            }
+          },
+          "grading": {
+            "shadows": {
+              "hue": 34,
+              "sat": 20,
+              "lum": 2
+            },
+            "highlights": {
+              "hue": 44,
+              "sat": 30
+            },
+            "midtones": {
+              "hue": 42,
+              "sat": 10
+            },
+            "balance": -8
+          }
+        },
+        "masks": [
+          {
+            "id": "lantern-light",
+            "name": "Lantern light",
+            "components": [
+              {
+                "id": "pool-0",
+                "type": "radial",
+                "mode": "add",
+                "cx": 900,
+                "cy": 258,
+                "rx": 118,
+                "ry": 74,
+                "feather": 1,
+                "strength": 1
+              },
+              {
+                "id": "pool-1",
+                "type": "radial",
+                "mode": "add",
+                "cx": 478,
+                "cy": 466,
+                "rx": 118,
+                "ry": 74,
+                "feather": 1,
+                "strength": 1
+              },
+              {
+                "id": "pool-2",
+                "type": "radial",
+                "mode": "add",
+                "cx": 1156,
+                "cy": 466,
+                "rx": 118,
+                "ry": 74,
+                "feather": 1,
+                "strength": 1
+              }
+            ],
+            "adjust": {
+              "exposure": 0.95,
+              "temperature": 30,
+              "tint": 10,
+              "saturation": -12
+            }
+          },
+          {
+            "id": "lantern-flame",
+            "name": "Lantern flame",
+            "components": [
+              {
+                "id": "flame-0",
+                "type": "radial",
+                "mode": "add",
+                "cx": 900,
+                "cy": 206,
+                "rx": 34,
+                "ry": 34,
+                "feather": 1,
+                "strength": 1
+              },
+              {
+                "id": "flame-1",
+                "type": "radial",
+                "mode": "add",
+                "cx": 478,
+                "cy": 414,
+                "rx": 34,
+                "ry": 34,
+                "feather": 1,
+                "strength": 1
+              },
+              {
+                "id": "flame-2",
+                "type": "radial",
+                "mode": "add",
+                "cx": 1156,
+                "cy": 414,
+                "rx": 34,
+                "ry": 34,
+                "feather": 1,
+                "strength": 1
+              }
+            ],
+            "adjust": {
+              "exposure": 0.9,
+              "temperature": 20
+            }
+          }
+        ],
+        "vignette": {
+          "amount": -42,
+          "midpoint": 46,
+          "feather": 74,
+          "color": "#1a0f08"
+        },
+        "shaders": [
+          {
+            "id": "sunlight",
+            "shader": "forest/sunlight",
+            "params": {
+              "beams": 0.62,
+              "patches": 0.5
+            }
+          },
+          {
+            "id": "mist",
+            "shader": "forest/mist",
+            "params": {
+              "amount": 0.5
+            }
+          },
+          {
+            "id": "motes",
+            "shader": "samples/fireflies",
+            "params": {
+              "density": 0.42,
+              "size": 1.1,
+              "speed": 0.7,
+              "colour": [
+                1,
+                0.83,
+                0.5
+              ],
+              "glow": 0.75
+            }
+          },
+          {
+            "id": "bloom",
+            "shader": "samples/bloom",
+            "params": {
+              "threshold": 0.66,
+              "radius": 5,
+              "intensity": 0.7
+            }
+          }
+        ]
+      }
+    }
+  },
+  "icon": "map"
+}

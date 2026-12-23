@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "1f219b69-cc50-44b1-a406-9122c2b3ae74",
+    "type": "entity",
+    "name": "Pine",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "2d766ba8-02ee-481c-bb4c-5897f7150519",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/pine.png",
+        "x": 0,
+        "y": 5,
+        "children": []
+      },
+      {
+        "id": "1f219b69-cc50-44b1-a406-9122c2b3ae74:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "1f219b69-cc50-44b1-a406-9122c2b3ae74:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 20,
+              "height": 12,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Pine: throws the shadow of its outline."
+}

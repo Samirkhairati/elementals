@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "a1663166-fec4-4a23-904e-2a816928acc9",
+    "type": "entity",
+    "name": "Tall pine",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "a5855949-7b49-441e-ae13-2aa3a3b2b66d",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/pine-tall.png",
+        "x": 0,
+        "y": 5,
+        "children": []
+      },
+      {
+        "id": "a1663166-fec4-4a23-904e-2a816928acc9:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "a1663166-fec4-4a23-904e-2a816928acc9:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 26,
+              "height": 14,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Tall pine: throws the shadow of its outline."
+}

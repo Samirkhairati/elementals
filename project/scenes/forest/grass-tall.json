@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "f50fd822-a5a9-4347-930e-a54e8b42aade",
+    "type": "entity",
+    "name": "Tall grass",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "b668f80c-c67e-4294-b258-49aca399dee2",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/grass-tall.png",
+        "x": 0,
+        "y": 4,
+        "children": []
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Tall grass: throws the shadow of its outline."
+}

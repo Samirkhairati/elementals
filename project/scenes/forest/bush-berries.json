@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 12,
+  "kind": "node",
+  "root": {
+    "id": "a9d295f2-1de7-49ac-a891-df485028017b",
+    "type": "entity",
+    "name": "Berry bush",
+    "x": 0,
+    "y": 0,
+    "components": {
+      "Transform": {
+        "x": 0,
+        "y": 0,
+        "depth": 20,
+        "free": true
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "children": [
+      {
+        "id": "7bdf0059-86ed-4af2-8dca-196fc745fae7",
+        "type": "picture",
+        "name": "Sprite",
+        "graphicId": "forest/bush-berries.png",
+        "x": 0,
+        "y": 4,
+        "children": []
+      },
+      {
+        "id": "a9d295f2-1de7-49ac-a891-df485028017b:body",
+        "type": "body",
+        "name": "StaticBody",
+        "children": [
+          {
+            "id": "a9d295f2-1de7-49ac-a891-df485028017b:body-shape",
+            "type": "collisionShape",
+            "name": "",
+            "points": [],
+            "closed": true,
+            "box": {
+              "width": 34,
+              "height": 12,
+              "offsetX": 0,
+              "offsetY": 0
+            }
+          }
+        ]
+      }
+    ],
+    "ySort": true
+  },
+  "icon": "trees",
+  "description": "Berry bush: throws the shadow of its outline."
+}

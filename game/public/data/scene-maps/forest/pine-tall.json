@@ -1,0 +1,113 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "Tall pine"
+    },
+    {
+      "name": "playStart",
+      "type": "string",
+      "value": "10,9"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 15,
+  "infinite": false,
+  "layers": [
+    {
+      "id": 1,
+      "name": "Tall pine",
+      "objects": [
+        {
+          "id": 1,
+          "name": "Sprite",
+          "type": "image",
+          "x": 336,
+          "y": 261,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "a1663166-fec4-4a23-904e-2a816928acc9"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 20,
+      "height": 15,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 2,
+  "nextobjectid": 2,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 20,
+  "schemaVersion": 12,
+  "entities": [
+    {
+      "id": "a1663166-fec4-4a23-904e-2a816928acc9",
+      "name": "Tall pine",
+      "x": 336,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 336,
+          "y": 256,
+          "depth": 20,
+          "free": false
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      }
+    }
+  ]
+}
