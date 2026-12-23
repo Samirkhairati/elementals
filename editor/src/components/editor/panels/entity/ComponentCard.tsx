@@ -45,7 +45,7 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       return `${s.range} tiles · ${s.spread > 0 ? `cone ${s.spread}°` : s.width > 1 ? `${s.width} wide` : 'beam'}`
     }
     case 'ShadowBody':
-      return `${props.width ?? 64}×${props.height ?? 64} px, ${props.depth ?? 32} deep`
+      return props.shape === 'outline' ? 'sprite outline' : `${props.width ?? 64}×${props.height ?? 64} px, ${props.depth ?? 32} deep`
     case 'Transform':
       return `x ${props.x ?? 0}, y ${props.y ?? 0}`
     case 'Event': {

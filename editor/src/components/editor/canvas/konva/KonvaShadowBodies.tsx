@@ -2,10 +2,13 @@ import React, { useMemo, useRef, useState } from 'react'
 import { Group, Shape } from 'react-konva'
 import type Konva from 'konva'
 import type { EntityData } from '@/types/editor'
-import type { ShadowBodyProps } from '../../../../../../shared/engine/types'
+import type { ShadowBodyProps, SpriteAssetInfo } from '../../../../../../shared/engine/types'
 import { normalizeProps } from '../../../../../../shared/engine/components'
 import { shadowBox, shadowBoxOnScreen, shadowPolygon, type ShadowBox } from '../../../../../../shared/engine/shadowBody'
 import { sunAt } from '../../../../../../shared/sun'
+import { drawOutlineShadows, outlinePictures, type OutlinePicture } from '@/lib/outlineShadows'
+import type { SceneIndex } from '@/lib/sceneIndex'
+import { useSpriteImagesVersion } from '@/lib/spriteImages'
 import { useSunPreview } from '@/lib/gameView'
 import { SHADOW_BODY_HANDLES, dragShadowBodyHandle, shadowBodyHandleCursor, shadowBodyHandlePoints, shadowBodyPatchChanges, type ShadowBodyHandle } from '@/lib/shadowBodyHandles'
 import { setStageCursor } from '../canvasUtils'
@@ -83,6 +86,8 @@ function drawBody(ctx: CanvasRenderingContext2D, b: ShadowBox, scale: number) {
  * applies the change as one step (`onChange` = `updateComponentProps(id, 'ShadowBody', patch)`).
  */
 export function KonvaShadowBodies({
+  index,
+  spriteAssets,
   entities,
   editing,
   mapPx,
@@ -90,6 +95,9 @@ export function KonvaShadowBodies({
   visuals,
   onChange,
 }: {
+  /** The map's tree: the pictures inside a node whose body has the shape Sprite outline. */
+  index: SceneIndex
+  spriteAssets: Record<string, SpriteAssetInfo>
   /** The shown entities. */
   entities: readonly EntityData[]
   /** The selected entity while its body can be edited. */
@@ -108,11 +116,13 @@ export function KonvaShadowBodies({
     () => entities.flatMap((e) => (e.components.ShadowBody && e.components.Sprite?.visible !== false ? [{ entity: e, props: normalizeProps('ShadowBody', e.components.ShadowBody) as ShadowBodyProps }] : [])),
     [entities]
   )
+  const imagesVersion = useSpriteImagesVersion()
+  const outlines = useMemo(() => bodies.flatMap(({ entity, props }) => (props.shape === 'outline' ? outlinePictures(index, entity, props) : [])), [bodies, index])
   if (bodies.length === 0 && !editing?.components.ShadowBody) return null
 
   const sun = sunAt(hour, settings)
   const committed = editing?.components.ShadowBody ? (normalizeProps('ShadowBody', editing.components.ShadowBody) as ShadowBodyProps) : null
-  const current = committed && { ...committed, ...draft }
+  const current = committed && committed.shape === 'block' ? { ...committed, ...draft } : null
   const anchor = editing ? { x: editing.x, y: editing.y } : { x: 0, y: 0 }
   const places = current ? shadowBodyHandlePoints(current, anchor) : {}
 
@@ -131,15 +141,21 @@ export function KonvaShadowBodies({
   return (
     <Group name="shadow-bodies">
       <Shape
+        key={`ground-${imagesVersion}`}
         name="ground-shadows"
         listening={false}
         sceneFunc={(context) => {
           if (sun.strength <= 0) return
-          const boxes = bodies.map(({ entity, props }) => {
+          const ctx = context._context as CanvasRenderingContext2D
+          const blocks = bodies.filter(({ props }) => props.shape === 'block')
+          const at = (o: OutlinePicture) => drawnAnchor(visuals.current, o.entityId, o.x, o.y)
+          drawOutlineShadows(ctx, outlines, spriteAssets, at, sun, mapPx)
+          if (blocks.length === 0) return
+          const boxes = blocks.map(({ entity, props }) => {
             const at = drawnAnchor(visuals.current, entity.id, entity.x, entity.y)
             return shadowBox(entity.id === editing?.id && current ? current : props, at.x, at.y)
           })
-          drawGroundShadows(context._context as CanvasRenderingContext2D, boxes, sun, mapPx)
+          drawGroundShadows(ctx, boxes, sun, mapPx)
         }}
       />
       {editing && current && committed && (

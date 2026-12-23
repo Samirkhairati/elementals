@@ -22,7 +22,9 @@
     "darkness": 0.4,
     "moon": 0.45,
     "maxLength": 1.6,
-    "tilt": -0.35
+    "tilt": -0.35,
+    "softness": 1,
+    "characters": false
   },
   "controls": {
     "actions": [

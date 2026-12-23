@@ -9,6 +9,6 @@ import { shadowBox, type ShadowBox } from "@shared/engine/shadowBody.ts";
 export function shadowBoxesOf(world: World): ShadowBox[] {
   return world
     .view(TransformComponent, ShadowBodyComponent)
-    .filter(([entity]) => entityShown(world, entity))
+    .filter(([entity, , body]) => body.props.shape !== "outline" && entityShown(world, entity))
     .map(([, transform, body]) => shadowBox(body.props, transform.x, transform.y));
 }

@@ -45,6 +45,10 @@ export interface SunSettings {
   maxLength: number
   /** How far shadows fall toward the viewer per pixel of height; negative = away, behind things. */
   tilt: number
+  /** How soft the edge of an outline's shadow gets away from its foot; 0 = sharp. */
+  softness: number
+  /** Characters (every entity with a sprite) throw the shadow of their outline too. */
+  characters: boolean
 }
 
 export interface PlayerSettings {
@@ -306,6 +310,23 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
         min: -1.5,
         max: 1.5,
         step: 0.05,
+      },
+      {
+        key: 'softness',
+        kind: 'number',
+        label: 'Softness',
+        info: 'How soft the shadows of sprite outlines are: sharp at the foot, softer the higher the part that throws them. 0: sharp everywhere. The shadows of blocks are always sharp.',
+        default: 1,
+        min: 0,
+        max: 3,
+        step: 0.1,
+      },
+      {
+        key: 'characters',
+        kind: 'toggle',
+        label: 'Characters',
+        info: 'The player and every other entity with a sprite throw their own shadow, without a Shadow Body. Off is right for maps that are indoors; a script can switch it on for one map (game.sun.use).',
+        default: false,
       },
     ],
   },

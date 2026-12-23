@@ -50,6 +50,15 @@ describe('a map as a scene and back', () => {
     expect(nodeOf([file.root], 'terrain').data).toEqual({ 5: { kind: 'water' } })
   })
 
+  it('a light of its own survives the scene file and is exported cleaned, as the map property `sun`', () => {
+    const sun = { hour: 16.5, darkness: 7, characters: true }
+    const back = mapOfScene('levels/cave', cleanSceneFile(JSON.parse(JSON.stringify(sceneOfMap({ ...cave(), settings: { sun } }))))!)!
+    expect(back.settings).toEqual({ sun })
+    const prop = convertEditorMapToTiled(back, []).properties?.find((p) => p.name === 'sun')
+    expect(JSON.parse(String(prop?.value))).toEqual({ hour: 16.5, darkness: 1, characters: true })
+    expect(convertEditorMapToTiled(cave(), []).properties?.some((p) => p.name === 'sun')).toBe(false)
+  })
+
   it('reads back as the same map; the export is the same as the map\'s', () => {
     const map = cave()
     const back = mapOfScene('levels/cave', sceneOfMap(map))!

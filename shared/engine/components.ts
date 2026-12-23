@@ -301,7 +301,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
   ShadowBody: {
     type: 'ShadowBody',
     label: 'Shadow Body',
-    description: 'An invisible block the sun shines on: it throws a shadow by its size and the hour of the day. Give one to an empty Node to put a shadow under anything (a house made of tiles).',
+    description: 'Throws a shadow by the hour of the day: of an invisible block (also on an empty Node, over a house made of tiles), or of the outline of the node\'s own sprites (a tree, a lamp).',
     icon: 'sun',
     accent: 'amber',
     category: 'visual',
@@ -309,9 +309,19 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
     defaultProps: { ...DEFAULT_SHADOW_BODY },
     fields: [
       { key: 'casts', label: 'Casts', kind: 'boolean', help: 'Off: it throws no shadow, but the shadows of other bodies still climb its wall and roof.' },
-      { key: 'width', label: 'Width', kind: 'number', unit: 'px', min: 1, max: SHADOW_BODY_SIZE_MAX, step: 1, help: 'Left to right. With the node selected, drag the handles on the map.' },
-      { key: 'height', label: 'Height', kind: 'number', unit: 'px', min: 0, max: SHADOW_BODY_HEIGHT_MAX, step: 1, help: 'How tall it is: from the foot to the top of the front wall. A taller body throws a longer shadow. On a picture of a house, the wall from the ground to where the roof starts.' },
-      { key: 'depth', label: 'Depth', kind: 'number', unit: 'px', min: 1, max: SHADOW_BODY_SIZE_MAX, step: 1, help: 'How far back it reaches over the ground. On a picture of a house, how much roof you see above the wall.' },
+      {
+        key: 'shape',
+        label: 'Shape',
+        kind: 'select',
+        options: [
+          { label: 'Block', value: 'block' },
+          { label: 'Sprite outline', value: 'outline' },
+        ],
+        help: 'Block: a box of the sizes below (houses, cliffs). Sprite outline: the shadow has the shape of the sprites in this node, standing upright on the foot (trees, lamps, people).',
+      },
+      { key: 'width', label: 'Width', kind: 'number', unit: 'px', min: 1, max: SHADOW_BODY_SIZE_MAX, step: 1, help: 'Left to right. With the node selected, drag the handles on the map.', visibleWhen: { key: 'shape', in: ['block'] } },
+      { key: 'height', label: 'Height', kind: 'number', unit: 'px', min: 0, max: SHADOW_BODY_HEIGHT_MAX, step: 1, help: 'How tall it is: from the foot to the top of the front wall. A taller body throws a longer shadow. On a picture of a house, the wall from the ground to where the roof starts.', visibleWhen: { key: 'shape', in: ['block'] } },
+      { key: 'depth', label: 'Depth', kind: 'number', unit: 'px', min: 1, max: SHADOW_BODY_SIZE_MAX, step: 1, help: 'How far back it reaches over the ground. On a picture of a house, how much roof you see above the wall.', visibleWhen: { key: 'shape', in: ['block'] } },
       {
         key: 'roof',
         label: 'Roof',
@@ -321,8 +331,9 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
           { label: 'Sloped', value: 'slope' },
         ],
         help: 'Sloped: a ridge runs left to right across the middle, so the shadow gets a gable.',
+        visibleWhen: { key: 'shape', in: ['block'] },
       },
-      { key: 'rise', label: 'Rise', kind: 'number', unit: 'px', min: 0, max: SHADOW_BODY_HEIGHT_MAX, step: 1, help: 'How far the ridge is above the top of the wall.', visibleWhen: { key: 'roof', in: ['slope'] } },
+      { key: 'rise', label: 'Rise', kind: 'number', unit: 'px', min: 0, max: SHADOW_BODY_HEIGHT_MAX, step: 1, help: 'How far the ridge is above the top of the wall.', visibleWhen: { key: 'roof', in: ['slope'] }, hiddenWhen: { key: 'shape', in: ['outline'] } },
       { key: 'offsetX', label: 'Foot X', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: "Where the middle of its foot stands, in pixels from the node's anchor." },
       { key: 'offsetY', label: 'Foot Y', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: 'Up is negative.' },
     ],

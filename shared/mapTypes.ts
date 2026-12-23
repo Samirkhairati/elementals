@@ -1,6 +1,7 @@
 // Type-only definitions shared by the map pipeline (editor export hook, CLI, tests).
 // No runtime code lives here so it can be imported with `import type` everywhere.
 
+import type { SunOverride } from './script/types.ts'
 import type { EngineEntity } from './engine/types.ts'
 import type { VarDecl } from './engine/variables.ts'
 import type { CollisionShape, ShapePoint } from './collisionShapes.ts'
@@ -120,7 +121,7 @@ export interface EditorMap {
   pixelWidth?: number
   pixelHeight?: number
   /** Per-map settings for the game. */
-  settings?: { playerZ?: number }
+  settings?: { playerZ?: number; sun?: SunOverride }
   /** Colour grading, masks and shaders of the whole map (everything drawn, characters too), per profile. */
   look?: LookSet
   /** The map's variables (Map scope, docs/scenes-and-scripting-plan.md "Variables"): name, type, initial value. */
@@ -217,7 +218,7 @@ export interface TiledLayer {
 }
 
 export interface TiledMap {
-  /** Map properties: `pixelWidth` / `pixelHeight` (a map that is not whole tiles) and `playerZ` (map settings). */
+  /** Map properties: `pixelWidth` / `pixelHeight` (a map that is not whole tiles) and `playerZ`, `sun` (map settings; the map's own light as JSON). */
   properties?: TiledProperty[]
   compressionlevel: number
   height: number

@@ -14,6 +14,7 @@ export const SHADOW_BODY_OFFSET_MAX = 2048;
 
 export const DEFAULT_SHADOW_BODY: ShadowBodyProps = {
   casts: true,
+  shape: 'block',
   width: 64,
   height: 64,
   depth: 32,
@@ -57,6 +58,31 @@ export function shadowBox(props: ShadowBodyProps, x: number, y: number): ShadowB
     casts: props.casts,
   };
 }
+
+/**
+ * A picture that stands upright on its foot (`shape: 'outline'`): a pixel `z` rows above the foot is `z` px high, so the shadow is
+ * the picture itself, sheared along the ground. `left..right` x `top..bottom` is where it is drawn.
+ */
+export interface ShadowPicture {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  /** The map row it stands on. */
+  foot: number;
+  casts: boolean;
+}
+
+/** Where on the ground the shadow of the picture's point at (x, y) falls. */
+export const picturePointOnGround = (foot: number, x: number, y: number, sun: Pick<SunLight, 'x' | 'y'>): ShadowPoint => ({ x: x + sun.x * (foot - y), y: foot + sun.y * (foot - y) });
+
+/** The corners of a picture's shadow (above its foot): foot left, foot right, top right, top left. */
+export const pictureShadow = (p: Pick<ShadowPicture, 'left' | 'right' | 'top' | 'foot'>, sun: Pick<SunLight, 'x' | 'y'>): ShadowPoint[] => [
+  { x: p.left, y: p.foot },
+  { x: p.right, y: p.foot },
+  picturePointOnGround(p.foot, p.right, p.top, sun),
+  picturePointOnGround(p.foot, p.left, p.top, sun),
+];
 
 /** The highest point of a body. */
 export const shadowBoxTop = (b: ShadowBox): number => b.height + b.rise;

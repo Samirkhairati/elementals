@@ -9,6 +9,8 @@ import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { shadowBoxesOf } from "./shadowBoxes";
 import { buildShadowMesh, VERTEX_FLOATS } from "./shadowMesh";
+import { castMap, outlinesOf, SOFT_MARGIN, type DrawnPicture } from "./shadowPictures";
+import { readMapProps } from "@/world/mapProps";
 import { sunState } from "./sunState";
 
 let rig: ScriptRig;
@@ -95,5 +97,82 @@ describe("the sun of the running game", () => {
     expect(seen).toBe(9);
     expect(sunState.hour).toBe(2);
     expect(sunState.light(defaultGameSettings().sun).night).toBe(true);
+  });
+});
+
+describe("the shadows of sprite outlines", () => {
+  const drawn = (over: Partial<DrawnPicture> = {}): DrawnPicture => ({ x: 100, y: 205, originX: 0.5, originY: 1, displayWidth: 40, displayHeight: 105, flipX: false, flipY: false, depth: 20, visible: true, frame: {} as DrawnPicture["frame"], ...over });
+  const none = { pictures: [], spriteOf: () => undefined, characters: false };
+
+  it("are thrown by the pictures of a node whose body has that shape, standing on the node's anchor", () => {
+    rig = makeScriptRig();
+    rig.add({ id: "tree", col: 2, row: 5, sprite: false, collider: false, components: { ShadowBody: { shape: "outline" } } });
+    rig.add({ id: "house", col: 6, row: 5, sprite: false, collider: false, components: { ShadowBody: {} } });
+    const image = drawn();
+    const outlines = outlinesOf(rig.world, { ...none, pictures: [{ image, parent: "tree" }, { image: drawn(), parent: "house" }, { image: drawn() }] });
+    expect(outlines).toEqual([{ image, left: 80, right: 120, top: 100, bottom: 205, foot: 192, casts: true }]);
+    // and such a body is no block
+    expect(shadowBoxesOf(rig.world)).toHaveLength(1);
+  });
+
+  it("characters throw theirs only when the light says so", () => {
+    rig = makeScriptRig();
+    rig.add({ id: "npc", col: 2, row: 5 });
+    expect(outlinesOf(rig.world, { ...none, spriteOf: () => drawn() })).toEqual([]);
+    expect(outlinesOf(rig.world, { ...none, spriteOf: () => drawn(), characters: true })).toHaveLength(1);
+  });
+
+  it("the front ones are drawn last", () => {
+    rig = makeScriptRig();
+    rig.add({ id: "tree", col: 2, row: 5, sprite: false, collider: false, components: { ShadowBody: { shape: "outline" } } });
+    const outlines = outlinesOf(rig.world, { ...none, pictures: [{ image: drawn({ depth: 21 }), parent: "tree" }, { image: drawn({ depth: 20.5 }), parent: "tree" }] });
+    expect(outlines.map((o) => o.image.depth)).toEqual([20.5, 21]);
+  });
+
+  it("the map of them holds every place a shaded pixel looks up", () => {
+    const tree = { image: null, left: 700, right: 760, top: 200, bottom: 460, foot: 455, casts: true };
+    const cast = castMap([tree], { x: 1, y: 0.5 }, VIEW)!;
+    expect(cast.faces).toEqual([tree]);
+    expect(cast.top).toBe(255);
+    // the top right pixel of the tree looks 255 to the right and 127 down from its foot
+    expect(cast.region.x + cast.region.width).toBeGreaterThanOrEqual(760 + 255);
+    expect(cast.region.y + cast.region.height).toBeGreaterThanOrEqual(455 + 127);
+    expect(cast.region.x).toBeLessThanOrEqual(-SOFT_MARGIN);
+  });
+
+  it("one whose shadow is out of sight is left out, and none in sight is nothing to do", () => {
+    const far = { image: null, left: 2000, right: 2060, top: 200, bottom: 300, foot: 300, casts: true };
+    expect(castMap([far], EVENING, VIEW)).toBeNull();
+    expect(castMap([{ ...far, left: 100, right: 160, casts: false }], EVENING, VIEW)).toBeNull();
+  });
+});
+
+describe("a map's own light", () => {
+  const settings = defaultGameSettings().sun;
+  afterEach(() => sunState.enterMap(undefined));
+
+  it("wins over the game settings and holds the hour; leaving the map ends it", () => {
+    sunState.hour = 8;
+    sunState.enterMap(readMapProps({ properties: [{ name: "sun", type: "string", value: '{"hour":16.5,"tilt":0.45,"characters":true,"darkness":7,"odd":1}' }] }).sun);
+    expect(sunState.hour).toBe(16.5);
+    expect(sunState.settings(settings)).toEqual({ ...settings, tilt: 0.45, characters: true, darkness: 1 });
+    sunState.hour = 9;
+    expect(sunState.hour).toBe(16.5);
+    sunState.enterMap(undefined);
+    expect(sunState.hour).toBe(9);
+    expect(sunState.settings(settings)).toEqual(settings);
+  });
+
+  it("a script's light goes over the map's until null", () => {
+    sunState.enterMap({ hour: 16, tilt: 0.4 });
+    sunState.use({ hour: 6.5 });
+    expect(sunState.hour).toBe(6.5);
+    expect(sunState.settings(settings).tilt).toBe(0.4);
+    sunState.use(null);
+    expect(sunState.hour).toBe(16);
+  });
+
+  it("a broken property is no light", () => {
+    expect(readMapProps({ properties: [{ name: "sun", type: "string", value: "{" }] }).sun).toBeUndefined();
   });
 });

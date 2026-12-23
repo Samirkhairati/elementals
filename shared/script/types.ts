@@ -217,6 +217,27 @@ export interface SunApi {
   hour: number;
   /** The moon is up (18 to 6). */
   readonly night: boolean;
+  /**
+   * Another light: these values win over the map's own (Level › Settings… › Own light) and Game Settings › Sun and shadows until
+   * `use(null)` or the map is left, e.g.
+   * `this.game.sun.use({ tilt: 0.5, darkness: 0.6, characters: true })`. `hour` holds the sun there, whatever the clock says.
+   */
+  use(light: SunOverride | null): void;
+}
+
+/** A light of one's own (a map's, or `game.sun.use`'s); what is left out stays as in the game settings. */
+export interface SunOverride {
+  hour?: number;
+  /** How dark shadows are, 0 to 1. */
+  darkness?: number;
+  /** The longest a shadow gets, times the height of what throws it. */
+  maxLength?: number;
+  /** Shadows fall toward the viewer (positive) or away (negative), per pixel of height. */
+  tilt?: number;
+  /** How soft the shadows of sprite outlines are, 0 to 3. */
+  softness?: number;
+  /** Characters throw shadows. */
+  characters?: boolean;
 }
 
 /**

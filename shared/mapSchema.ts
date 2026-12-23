@@ -503,6 +503,7 @@ export function validateEditorMap(data: unknown, options: ValidateEditorMapOptio
   if (data.settings !== undefined) {
     if (!isRecord(data.settings)) errors.push('map.settings must be an object')
     else if (data.settings.playerZ !== undefined && (typeof data.settings.playerZ !== 'number' || !Number.isFinite(data.settings.playerZ))) errors.push('map.settings.playerZ must be a number')
+    if (isRecord(data.settings) && data.settings.sun !== undefined && !isRecord(data.settings.sun)) errors.push('map.settings.sun must be an object')
   }
   if (data.look !== undefined && !isRecord(data.look)) {
     errors.push('map.look must be an object')

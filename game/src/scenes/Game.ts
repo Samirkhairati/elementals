@@ -197,7 +197,10 @@ export class Game extends Scene {
 
     // The sun's shadows of the map's Shadow Bodies, at the settings' hour until a script (the clock) moves the sun
     sunState.hour = settingsStore.sun.startHour;
-    this.sunShadows = new SunShadows(this);
+    this.sunShadows = new SunShadows(this, {
+      pictures: () => this.imageLayers.items.map(({ image, def }) => ({ image: image as unknown as Phaser.GameObjects.Image, parent: def.parent })),
+      spriteOf: (entity) => this.renderBridgeSystem.getSprite(entity),
+    });
 
     // Event runtime: state/states/interpreters + the system that decides when they start
     const maps: MapService = {
@@ -458,6 +461,7 @@ export class Game extends Scene {
     // among the characters, at the player's depth.
     const mapProps = this.mapSystem.props;
     this.imageLayers.show(rawMapData, { ySortDepth: mapProps?.playerZ });
+    sunState.enterMap(mapProps?.sun);
     this.showLooks(map, rawMapData);
 
     this.spatialSystem.setMap(map);

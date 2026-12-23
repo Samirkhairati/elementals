@@ -4,6 +4,8 @@
 // Also the sun (Sun and shadows): the shadows of Shadow Bodies on the map, at the settings' hour or the one being previewed.
 // The defaults until the settings were read (once, lazily) or saved.
 import { useEffect, useSyncExternalStore } from 'react'
+import type { SunOverride } from '../../../shared/script/types'
+import { withOwnSun } from '../../../shared/sun'
 import { defaultGameSettings, normalizeGameSettings, viewSizeForTiles, type GameSettings, type SunSettings } from '../../../shared/gameSettings'
 import type { InputAction } from '../../../shared/inputMap'
 
@@ -17,7 +19,12 @@ export interface SunPreview {
   hour: number
   previewing: boolean
 }
-let sun: SunPreview = { settings: defaultGameSettings().sun, hour: defaultGameSettings().sun.startHour, previewing: false }
+let sunSettings = defaultGameSettings().sun
+/** The shown map's own light (its settings) and the previewed hour. */
+let mapSun: SunOverride | undefined
+let previewHour: number | null = null
+const sunNow = (): SunPreview => ({ settings: withOwnSun(sunSettings, mapSun), hour: previewHour ?? mapSun?.hour ?? sunSettings.startHour, previewing: previewHour !== null })
+let sun: SunPreview = sunNow()
 let loading: Promise<void> | null = null
 const listeners = new Set<() => void>()
 
@@ -39,8 +46,9 @@ export function noteGameSettings(settings: GameSettings): void {
     inputMap = settings.controls.actions
     changed = true
   }
-  if (JSON.stringify(settings.sun) !== JSON.stringify(sun.settings)) {
-    sun = { ...sun, settings: settings.sun, hour: sun.previewing ? sun.hour : settings.sun.startHour }
+  if (JSON.stringify(settings.sun) !== JSON.stringify(sunSettings)) {
+    sunSettings = settings.sun
+    sun = sunNow()
     changed = true
   }
   if (changed) for (const l of listeners) l()
@@ -50,7 +58,16 @@ export const sunPreview = (): SunPreview => sun
 
 /** Shows the map's shadows for another hour (null = the settings' hour again). Not saved. */
 export function setSunPreviewHour(hour: number | null): void {
-  sun = { settings: sun.settings, hour: hour ?? sun.settings.startHour, previewing: hour !== null }
+  previewHour = hour
+  sun = sunNow()
+  for (const l of listeners) l()
+}
+
+/** The light of the map on the canvas (undefined = the game settings'). */
+export function setMapSun(own: SunOverride | undefined): void {
+  if (own === mapSun) return
+  mapSun = own
+  sun = sunNow()
   for (const l of listeners) l()
 }
 

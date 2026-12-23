@@ -55,8 +55,11 @@ function strip(out: number[], b: ShadowBox, y0: number, z0: number, y1: number, 
   out.push(...a, ...c, ...d, ...d, ...c, ...e);
 }
 
-/** What to draw for the bodies in `view` (map pixels); null when no shadow is in sight. */
-export function buildShadowMesh(boxes: readonly ShadowBox[], sun: Pick<SunLight, "x" | "y">, view: Rect): ShadowMesh | null {
+/**
+ * What to draw for the bodies in `view` (map pixels); null when no shadow is in sight. `whole`: all of the view is shaded, whether
+ * a body's shadow is in it or not (pictures throw theirs there too).
+ */
+export function buildShadowMesh(boxes: readonly ShadowBox[], sun: Pick<SunLight, "x" | "y">, view: Rect, whole = false): ShadowMesh | null {
   if (view.width <= 0 || view.height <= 0) return null;
   // A shadow climbs as far as the tallest body it may meet: its ground part, and that much above it on the picture.
   const tallest = boxes.reduce((max, b) => Math.max(max, shadowBoxTop(b)), 0);
@@ -67,11 +70,11 @@ export function buildShadowMesh(boxes: readonly ShadowBox[], sun: Pick<SunLight,
     const area = { ...r, y: Math.floor(r.y - tallest), height: Math.ceil(r.height + tallest) + 1 };
     return overlaps(area, view) ? [{ box: b, area }] : [];
   });
-  if (reach.length === 0) return null;
+  if (reach.length === 0 && !whole) return null;
 
   const x = Math.max(Math.floor(view.x), Math.min(...reach.map((r) => r.area.x)));
   const y = Math.max(Math.floor(view.y), Math.min(...reach.map((r) => r.area.y)));
-  const shade: Rect = {
+  const shade: Rect = whole ? around([{ x: view.x, y: view.y }, { x: right(view), y: bottom(view) }]) : {
     x,
     y,
     width: Math.min(Math.ceil(right(view)), Math.max(...reach.map((r) => right(r.area)))) - x,
@@ -105,10 +108,10 @@ export function buildShadowMesh(boxes: readonly ShadowBox[], sun: Pick<SunLight,
   const steepest = [...casting, ...faced].reduce((max, b) => Math.max(max, b.rise > 0 ? (2 * b.rise) / (b.front - b.back) : 0), 0);
   return {
     shade,
-    ground: around(casting.flatMap((b) => [{ x: b.left, y: b.back }, { x: b.right, y: b.front }])),
+    ground: casting.length === 0 ? { x: shade.x, y: shade.y, width: 1, height: 1 } : around(casting.flatMap((b) => [{ x: b.left, y: b.back }, { x: b.right, y: b.front }])),
     casters: new Float32Array(casters),
     faces: new Float32Array(faces),
-    top: Math.max(...casting.map(shadowBoxTop)),
+    top: Math.max(0, ...casting.map(shadowBoxTop)),
     bias: 0.75 + 0.75 * Math.min(steepest, 8),
   };
 }

@@ -276,6 +276,20 @@ The hour of the day the shadows of Shadow Bodies are drawn for (`game.sun`; docs
 |---|---|
 | `hour: number` | The hour, 0 to 24 (14.5 = half past two). Set it to move the sun: `this.game.sun.hour = 18`; past 24 it starts again. |
 | `readonly night: boolean` | The moon is up (18 to 6). |
+| `use(light: SunOverride \| null): void` | Another light: these values win over the map's own (Level › Settings… › Own light) and Game Settings › Sun and shadows until `use(null)` or the map is left, e.g. `this.game.sun.use({ tilt: 0.5, darkness: 0.6, characters: true })`. `hour` holds the sun there, whatever the clock says. |
+
+### `SunOverride`
+
+A light of one's own (a map's, or `game.sun.use`'s); what is left out stays as in the game settings.
+
+| Member | |
+|---|---|
+| `hour?: number` |  |
+| `darkness?: number` | How dark shadows are, 0 to 1. |
+| `maxLength?: number` | The longest a shadow gets, times the height of what throws it. |
+| `tilt?: number` | Shadows fall toward the viewer (positive) or away (negative), per pixel of height. |
+| `softness?: number` | How soft the shadows of sprite outlines are, 0 to 3. |
+| `characters?: boolean` | Characters throw shadows. |
 
 ### `KeyName`
 

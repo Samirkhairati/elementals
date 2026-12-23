@@ -201,6 +201,8 @@ export interface CameraProps {
 export interface ShadowBodyProps {
   /** It throws a shadow; off = shadows of other bodies still climb its wall and roof. */
   casts: boolean;
+  /** What stands there: a block of the sizes below, or the node's own pictures, upright on the foot (docs/lighting.md). */
+  shape: 'block' | 'outline';
   /** Left to right. */
   width: number;
   /** How tall its front wall is. */

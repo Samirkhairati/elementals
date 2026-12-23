@@ -134,9 +134,10 @@ The game's camera follows this node: where it looks, how close, how fast it catc
 
 ### Shadow Body (`ShadowBody`)
 
-An invisible block the sun shines on: it throws a shadow by its size and the hour of the day. Give one to an empty Node to put a shadow under anything (a house made of tiles).
+Throws a shadow by the hour of the day: of an invisible block (also on an empty Node, over a house made of tiles), or of the outline of the node's own sprites (a tree, a lamp).
 
   - **Casts** (`casts`): Off: it throws no shadow, but the shadows of other bodies still climb its wall and roof.
+  - **Shape** (`shape`): Block: a box of the sizes below (houses, cliffs). Sprite outline: the shadow has the shape of the sprites in this node, standing upright on the foot (trees, lamps, people).
   - **Width** (`width`): Left to right. With the node selected, drag the handles on the map.
   - **Height** (`height`): How tall it is: from the foot to the top of the front wall. A taller body throws a longer shadow. On a picture of a house, the wall from the ground to where the roof starts.
   - **Depth** (`depth`): How far back it reaches over the ground. On a picture of a house, how much roof you see above the wall.

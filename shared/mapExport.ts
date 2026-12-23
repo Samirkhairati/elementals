@@ -9,6 +9,7 @@ import { migrateMap } from './engine/migrate.ts'
 import { mapPixelSize } from './mapSize.ts'
 import { isUsableShape } from './collisionShapes.ts'
 import { cleanLookSet } from './look/schema.ts'
+import { cleanMapSun } from './sun.ts'
 import type { LookSet } from './look/types.ts'
 import type { CollisionLayerNode, InstanceNode, LayerNode, SceneNode } from './sceneTree.ts'
 import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
@@ -435,6 +436,8 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   }
   const playerZ = map.settings?.playerZ
   if (typeof playerZ === 'number' && Number.isFinite(playerZ)) mapProps.push({ name: 'playerZ', type: 'int', value: Math.round(playerZ) })
+  const sun = cleanMapSun(map.settings?.sun)
+  if (sun) mapProps.push({ name: 'sun', type: 'string', value: JSON.stringify(sun) })
   mapProps.push(...lookProperty(map.look))
 
   return {

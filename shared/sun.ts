@@ -5,6 +5,8 @@
 // night, weaker. A shadow is given per pixel of height: the shadow of a point `h` px up falls at (x * h, y * h) from its foot.
 
 import type { SunSettings } from './gameSettings.ts';
+import type { SunOverride } from './script/types.ts';
+import { isRecord } from './engine/util.ts';
 
 export interface SunLight {
   /** Shadow offset per pixel of height, in map pixels (x: right is positive, y: down is positive). */
@@ -42,4 +44,31 @@ export function sunAt(hour: number, settings: SunSettings): SunLight {
   const fade = Math.min(1, up / 0.25);
   const strength = settings.shadows ? settings.darkness * fade * (night ? settings.moon : 1) : 0;
   return { x: x === 0 ? 0 : x, y: settings.tilt, strength, night };
+}
+
+const OWN_RANGES = { hour: [0, 24], darkness: [0, 1], maxLength: [0.2, 4], tilt: [-1.5, 1.5], softness: [0, 3] } as const;
+
+/** A map's own light (`settings.sun`, exported as the map property `sun`) from any value: what is no number or no switch is left out. */
+export function cleanMapSun(raw: unknown): SunOverride | undefined {
+  if (!isRecord(raw)) return undefined;
+  const out: SunOverride = {};
+  for (const key of ['hour', 'darkness', 'maxLength', 'tilt', 'softness'] as const) {
+    const v = raw[key];
+    if (typeof v === 'number' && Number.isFinite(v)) out[key] = Math.max(OWN_RANGES[key][0], Math.min(OWN_RANGES[key][1], v));
+  }
+  if (typeof raw.characters === 'boolean') out.characters = raw.characters;
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/** The game settings' sun with a map's (or a script's) own values over it. The hour is not one of them: it goes to `sunAt`. */
+export function withOwnSun(settings: SunSettings, own: SunOverride | null | undefined): SunSettings {
+  if (!own) return settings;
+  return {
+    ...settings,
+    darkness: own.darkness ?? settings.darkness,
+    maxLength: own.maxLength ?? settings.maxLength,
+    tilt: own.tilt ?? settings.tilt,
+    softness: own.softness ?? settings.softness,
+    characters: own.characters ?? settings.characters,
+  };
 }

@@ -28,6 +28,7 @@ import { KonvaEntities, type Visuals } from './konva/KonvaEntities'
 import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaShadowBodies } from './konva/KonvaShadowBodies'
+import { setMapSun } from '@/lib/gameView'
 import { KonvaSightHandles } from './konva/KonvaSightHandles'
 import { KonvaCameraLimitHandles } from './konva/KonvaCameraLimitHandles'
 import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
@@ -416,6 +417,10 @@ export function MapCanvas({
   const mapWidthPx = mapPx.width
   const mapHeightPx = mapPx.height
 
+  // Its own light (Level › Settings…) for the shadows on the canvas.
+  const ownSun = activeMap?.settings?.sun
+  useEffect(() => setMapSun(ownSun), [ownSun])
+
   // The map's look: graded after the content layer draws; redrawn when the look or the view of looks changes.
   const contentLayerRef = useRef<Konva.Layer>(null)
   useMapLookPass(contentLayerRef, activeMap?.look, mapWidthPx, mapHeightPx)
@@ -577,7 +582,7 @@ export function MapCanvas({
               <KonvaEntityResize entity={resizableEntity} snapToGrid={snapToGrid} onResize={handleResizeEntity} />
 
               {/* The Shadow Bodies: the shadows on the ground, and the selected one's body with its handles */}
-              <KonvaShadowBodies entities={entities} editing={shadowBodyEntity} mapPx={mapPx} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleShadowBodyChange} />
+              <KonvaShadowBodies index={index} spriteAssets={spriteAssets} entities={entities} editing={shadowBodyEntity} mapPx={mapPx} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleShadowBodyChange} />
 
               {/* The selected Sight's handles: range, spread, width and the eye (above everything else that can be grabbed) */}
               <KonvaSightHandles entity={sightEntity} snapToGrid={snapToGrid} onChange={handleSightChange} />

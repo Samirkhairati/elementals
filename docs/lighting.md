@@ -18,6 +18,7 @@ Tiles and tilesets have no height labels yet (docs/future-issues.md).
 
 | Field | What it is | On a picture of a house |
 |---|---|---|
+| Shape | Block (the sizes below) or Sprite outline (next section) | Block |
 | Casts | throws a shadow; off = only other shadows climb it | |
 | Width | left to right | the front wall's width |
 | Height | foot to top of the wall; a taller body throws a longer shadow | ground to where the roof starts |
@@ -27,6 +28,25 @@ Tiles and tilesets have no height labels yet (docs/future-issues.md).
 
 A body travels with its node, is part of a scene like any component, and has no shadow while the node's sprite (or its parent) is
 hidden. Turning a node does not turn its body.
+
+## Outlines
+
+With **Shape: Sprite outline** the node's own sprites throw the shadow: a tree's has its branches, a lamp's its hook. The sprites stand
+upright on the node's anchor (moved by Foot Y): a pixel 40 rows above the foot is 40 px high. Good for trees, bushes, rocks, posts and
+people; a house wants a block, because an outline has no depth. Put the sprite so that its foot is on the anchor; a soft dark spot
+painted under the foot is not part of the outline (only pixels more than three quarters opaque are).
+
+Outline shadows have soft edges: sharp at the foot, softer the higher the part that throws them (**Softness**). They fall on the
+ground and on other outlines. Set the node up once and save it as a scene: `project/scenes/forest/*` are trees, plants and props
+ready to place.
+
+**Characters** throw their outline without a component when the light says so (off by default: most maps are indoors).
+
+## A map's own light
+
+Level card › Settings… › **Own light** (`settings.sun`, exported as the map property `sun`): the hour, darkness, longest shadow, fall,
+softness and characters of this map only, on the canvas and in the game. The clock goes on, but the sun stands still here. A script
+can put another light over it: `this.game.sun.use({ hour: 6.5 })`, `use(null)` takes it away; leaving the map ends it too.
 
 ## The sun
 
@@ -49,9 +69,12 @@ the settings' hour only shows in the editor. Without the clock the hour stays th
 runs four small WebGL passes, at one texel per map pixel, only over the part of the view shadows can reach:
 
 1. **The height map**: the casting bodies seen from above, their height as the colour (two bytes, 1/32 px).
-2. **The faces**: every body's wall and roof where they are on the picture, with their height. The view is oblique: a point `z`
+2. **The faces**: every body's wall and roof, and every outline, where they are on the picture, with their height. The view is oblique: a point `z`
    above the ground at map row `y` is drawn at row `y - z`, so a pixel of a wall belongs to the ground at the wall's foot.
 3. **The walk**: from what each pixel shows, step toward the sun; if the height map is higher than the ray, the pixel is in shadow.
+   Outlines are looked up instead of walked to: their shadows are drawn on the ground into a map of their own that keeps the height
+   of what throws them (the higher wins); a pixel at height `z` over the ground point `p` looks at `p + sun * z` and is in shadow
+   when something higher than itself is there. 28 samples around it, spread by the height difference, make the soft edge.
 4. **The overlay**: the result in a dark blue over the view. The map's Look grades it with the rest.
 
 `shared/engine/shadowBody.ts` has the same rules without WebGL (`inShadow`, `heightAt`), for tests; the two agree but for pixels on
@@ -59,6 +82,15 @@ the edges. About 1 ms per frame on an Apple M3 with 60 bodies in view.
 
 The editor (`konva/KonvaShadowBodies.tsx`, `lib/shadowBodyHandles.ts`) draws the exact outline on flat ground (`shadowPolygon`) and
 leaves out the bodies themselves; it does not show a shadow climbing another body.
+
+## The Golden Forest
+
+`demo-forest` (`npm run demo:forest`; the game menu's Maps page, or `?map=demo-forest`) puts all of it together: outline shadows under
+an own light, and a map Look for the mood (a warm grade, masks where the lanterns shine, the shaders `forest/sunlight` = light
+patches and beams, `forest/mist`, fireflies and bloom; the stream's surface has `forest/water`). Its pictures are drawn by
+`scripts/tools/draw-forest.mjs`: single trees, plants and props in `project/graphics/forest`, and the ground as one painting
+(`ground/`), so its path and stream are changed in `scripts/tools/forest/layout.mjs`, not with tiles. About 6 ms per frame on an Apple
+M3 at 1600 x 900, 1.3 of them shadows.
 
 ## Limits
 

@@ -809,6 +809,9 @@ export class ScriptHost {
         get night() {
           return sunState.light(settingsStore.sun).night;
         },
+        use(light) {
+          sunState.use(light);
+        },
       },
       random: this.random,
       ui: {

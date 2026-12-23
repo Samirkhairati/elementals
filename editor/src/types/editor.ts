@@ -1,3 +1,4 @@
+import type { SunOverride } from '../../../shared/script/types'
 import type { ComponentSchema, ComponentType as EngineComponentType, FieldKind } from '../../../shared/engine/types'
 import type { LookSet } from '../../../shared/look/types'
 import type { EditorImageCrop, EditorMap } from '../../../shared/mapTypes'
@@ -129,6 +130,8 @@ export interface MapData {
 export interface MapSettings {
   /** Draw depth of the player (and of the y-sorted pictures, which sort among the characters). Default 20. */
   playerZ?: number
+  /** The map's own light: these values win over Game Settings › Sun and shadows while it is played (docs/lighting.md). */
+  sun?: SunOverride
 }
 
 export interface TilesetData {
