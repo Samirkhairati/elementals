@@ -1,4 +1,4 @@
-// The shared look of the poke buildings: palette, wear, and the parts they are put together from.
+// The shared look of the city's buildings (poke/ and street/): palette, wear, and the parts they are put together from.
 // One view for everything: from the front and above. A flat thing shows its top, depth goes up the picture, light comes from the
 // upper left. A shape that sticks out casts its shadow down and to the right.
 import { hash, painter, pipe } from '../pixelPicture.mjs'
@@ -27,6 +27,10 @@ export const C = {
   flameHi: '#f8cf98', flameL: '#ea8d56', flame: '#d4703f', flameD: '#b0532f', flameX: '#7a3a28',
   domeHi: '#e4ecea', domeL: '#bccccc', dome: '#9db2b5', domeD: '#778b92', domeX: '#4d5d67',
   slate: '#5a4e64', slateD: '#43384e', skin: '#fbdcb8', skinD: '#dfb08d',
+  paneHi: '#5a9a9a', pane: '#3d5a62', paneD: '#304852', paneX: '#263840',
+  fernHi: '#d9e04a', fernL: '#b0c432', fern: '#86a32b', fernD: '#58752a', fernX: '#344820',
+  mauveHi: '#a985a1', mauveL: '#8f6886', mauve: '#7c5771', mauveD: '#62435b', mauveX: '#432e40',
+  linenHi: '#fadb9f', linen: '#ecc07c', linenD: '#c8975a', indigoHi: '#7186b4', indigo: '#455a88', indigoD: '#35466c', aquaHi: '#7cc0b4', aqua: '#40908e', aquaD: '#2f7072', hazard: '#efab2e', hazardD: '#bb7d22',
   cherry: '#d8483f', cherryD: '#98302f', cherryHi: '#f59a80', grape: '#7a4f8c', grapeD: '#4f3261', grapeHi: '#b58cc4',
 }
 export const picture = painter(C)
@@ -148,15 +152,16 @@ export const RAMPS = {
   sand: ['sandHi', 'sandL', 'sand', 'sandD', 'sandDD', 'sandX'], char: ['charHi', 'charL', 'char', 'charD', 'charX'], brown: ['brownHi', 'brownL', 'brown', 'brownD', 'brownX'],
   tile: ['tileHi', 'tileL', 'tile', 'tileD', 'tileX'], navy: ['navyHi', 'navyL', 'navy', 'navyD', 'navyX'], cloth: ['clothHi', 'clothL', 'cloth', 'clothD', 'clothX'],
   teal: ['tealHi', 'tealL', 'teal', 'tealD', 'tealX'], plum: ['plumHi', 'plumL', 'plum', 'plumD', 'plumX'], sage: ['sageHi', 'sageL', 'sage', 'sageD', 'sageX'],
-  flame: ['flameHi', 'flameL', 'flame', 'flameD', 'flameX'], dome: ['domeHi', 'domeL', 'dome', 'domeD', 'domeX'], violet: ['violet', 'violetD'], slate: ['slate', 'slateD'],
+  flame: ['flameHi', 'flameL', 'flame', 'flameD', 'flameX'], dome: ['domeHi', 'domeL', 'dome', 'domeD', 'domeX'], mauve: ['mauveHi', 'mauveL', 'mauve', 'mauveD', 'mauveX'], violet: ['violet', 'violetD'], slate: ['slate', 'slateD'],
   // these take a shadow but do not wear
+  fern: ['fernHi', 'fernL', 'fern', 'fernD', 'fernX'], pane: ['paneHi', 'pane', 'paneD', 'paneX'], linen: ['linenHi', 'linen', 'linenD'], indigo: ['indigoHi', 'indigo', 'indigoD'], aqua: ['aquaHi', 'aqua', 'aquaD'], hazard: ['hazard', 'hazardD'],
   leaf: ['leafHi', 'leafL', 'leaf', 'leafD', 'leafX'], glass: ['glassHi', 'glassL', 'glass', 'glassD', 'glassX'], goods: ['glowL', 'goods', 'charD'],
 }
 /** How each material wears: the size of its blotches across and down, and how much of it is darker / lighter. */
 export const WEAR = {
   stone: [4, 3, 0.2, 0.1], metal: [2, 7, 0.12, 0.06], wood: [1.5, 8, 0.2, 0.12], red: [2.5, 7, 0.13, 0.05], blue: [2.5, 7, 0.15, 0.08], deck: [4, 3, 0.2, 0.12], sign: [7, 9, 0.05, 0],
   sand: [4, 3, 0.1, 0.06], char: [1.5, 8, 0.2, 0.12], brown: [5, 3, 0.18, 0.08], tile: [4, 5, 0.15, 0.08], navy: [3, 6, 0.1, 0.05], cloth: [3, 6, 0.08, 0.04],
-  teal: [7, 9, 0.06, 0], plum: [3, 6, 0.09, 0.03], sage: [2.5, 7, 0.08, 0.05], flame: [6, 9, 0, 0], dome: [4, 5, 0.07, 0.04], violet: [7, 9, 0.05, 0], slate: [7, 9, 0.05, 0],
+  teal: [7, 9, 0.06, 0], plum: [3, 6, 0.09, 0.03], sage: [2.5, 7, 0.08, 0.05], flame: [6, 9, 0, 0], dome: [4, 5, 0.07, 0.04], mauve: [2, 8, 0.12, 0.06], violet: [7, 9, 0.05, 0], slate: [7, 9, 0.05, 0],
 }
 export const TONE = new Map(Object.entries(RAMPS).flatMap(([kind, ramp]) => ramp.map((c, i) => [c, [kind, i]])))
 /** Moves a pixel `by` steps darker (or lighter when negative) within its material. */
