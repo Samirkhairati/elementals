@@ -1,6 +1,6 @@
 import type { GameObjects } from "phaser";
 
-/** Colours shared by every dialogue-style panel (dialogue box, name plate, choice menu). */
+/** Colours shared by every panel of the UI: the dialogue box, name plate, choices and toasts, and the game menu (ui/domLayer.ts). */
 export const DIALOGUE_COLORS = {
   ink: 0x1f2433,
   paper: 0xfffaf0,
@@ -8,6 +8,17 @@ export const DIALOGUE_COLORS = {
   plate: 0xffd978,
   shadow: 0x000000,
 } as const;
+
+/** The highlight behind the picked option, with a small arrow at its left edge: what the menu's yellow row is in the canvas. */
+export function drawSelection(g: GameObjects.Graphics, x: number, y: number, w: number, h: number) {
+  g.fillStyle(DIALOGUE_COLORS.plate, 1);
+  g.fillRoundedRect(x, y, w, h, Math.min(10, h / 4));
+  const s = Math.round(h * 0.17);
+  const ax = x + s * 1.5;
+  const cy = y + h / 2;
+  g.fillStyle(DIALOGUE_COLORS.ink, 1);
+  g.fillTriangle(ax, cy - s, ax, cy + s, ax + s * 1.4, cy);
+}
 
 interface PanelOptions {
   radius?: number;

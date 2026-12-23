@@ -26,5 +26,12 @@ export function screenTextLayout(options: ScreenTextOptions | undefined, width: 
   };
 }
 
-/** The top of the n-th toast shown (0 = the newest, at the top), each `lineHeight` below the one before. */
-export const toastTop = (index: number, height: number, lineHeight: number) => Math.round(height * 0.06) + index * lineHeight;
+/** The tops of the toasts shown (the newest first, at the top), each `gap` below the one before; `heights` are theirs. */
+export function toastTops(heights: readonly number[], height: number, gap: number): number[] {
+  let y = Math.round(height * 0.03);
+  return heights.map((h) => {
+    const top = y;
+    y += h + gap;
+    return top;
+  });
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { screenTextLayout, toastTop } from "./screenText";
+import { screenTextLayout, toastTops } from "./screenText";
 
 describe("screen texts (game.ui)", () => {
   it("fractions of the screen to pixels, top-left white 16 px by default, kept in range", () => {
@@ -8,7 +8,7 @@ describe("screen texts (game.ui)", () => {
     expect(screenTextLayout({ align: "right", x: -1 }, 1000, 500).originX).toBe(1);
   });
 
-  it("toasts stack down from near the top", () => {
-    expect([toastTop(0, 500, 30), toastTop(2, 500, 30)]).toEqual([30, 90]);
+  it("toasts stack down from near the top, each below the whole of the one before", () => {
+    expect(toastTops([40, 80, 40], 500, 8)).toEqual([15, 63, 151]);
   });
 });

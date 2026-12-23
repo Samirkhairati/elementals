@@ -1,8 +1,6 @@
 import { Scene, GameObjects, Tweens } from "phaser";
 import { EventBus, Events } from "@/utils/EventBus";
 import {
-  DIALOGUE_LINE_HEIGHT as LINE_HEIGHT,
-  DIALOGUE_PADDING as PADDING,
   breakLongWords,
   dialogueBoxMetrics,
   normalizeDialogue,
@@ -32,6 +30,8 @@ export class DialogueHUD {
   private speaker = "";
   private fullText = "";
   private maxLines = 3;
+  /** Text size and line height, from the window's size (dialogueBoxMetrics). */
+  private line = 48;
   private box = { x: 0, y: 0, w: 0, h: 0 };
 
   public isVisible: boolean = false;
@@ -57,10 +57,10 @@ export class DialogueHUD {
     this.background = this.scene.add.graphics();
     this.container.add(this.background);
 
-    this.textObject = this.scene.add.bitmapText(0, 0, "PokemonFont", "", LINE_HEIGHT);
+    this.textObject = this.scene.add.bitmapText(0, 0, "PokemonFont", "", this.line);
     this.container.add(this.textObject);
 
-    this.speakerText = this.scene.add.bitmapText(0, 0, "PokemonFont", "", LINE_HEIGHT);
+    this.speakerText = this.scene.add.bitmapText(0, 0, "PokemonFont", "", this.line);
     this.container.add(this.speakerText);
 
     this.indicator = this.scene.add.graphics();
@@ -132,6 +132,10 @@ export class DialogueHUD {
 
     const m = dialogueBoxMetrics(width, height);
     this.maxLines = m.maxLines;
+    this.line = m.line;
+    const inset = Math.round(m.padding * 1.3);
+    this.textObject.setFontSize(m.line);
+    this.speakerText.setFontSize(m.line);
     const { x: boxX, y: boxY, w: boxWidth, h: boxHeight } = m;
     this.box = { x: boxX, y: boxY, w: boxWidth, h: boxHeight };
 
@@ -140,18 +144,19 @@ export class DialogueHUD {
 
     if (this.speaker) {
       this.speakerText.setText(this.speaker);
-      const plateW = this.speakerText.width + 48;
-      const plateH = LINE_HEIGHT + 12;
+      const plateW = this.speakerText.width + inset * 1.4;
+      const plateH = m.line + 12;
       const plateY = boxY - plateH + 10;
       drawDialoguePanel(this.background, boxX + 20, plateY, plateW, plateH, { radius: 12, fill: DIALOGUE_COLORS.plate, alpha: 1 });
-      this.speakerText.setPosition(boxX + 44, plateY + 6);
+      this.speakerText.setPosition(boxX + 20 + inset * 0.7, plateY + 6);
       this.speakerText.setVisible(true);
     } else {
       this.speakerText.setVisible(false);
     }
 
-    this.textObject.setPosition(boxX + 32, boxY + PADDING);
-    const maxWidth = boxWidth - 64;
+    this.textObject.setPosition(boxX + inset, boxY + m.padding);
+    // the last stretch of the line is the arrow's
+    const maxWidth = boxWidth - inset * 2 - m.line * 0.6;
     this.textObject.setMaxWidth(maxWidth);
 
     if (paginate) {
@@ -172,8 +177,9 @@ export class DialogueHUD {
   private drawIndicator() {
     const { x, y, w, h } = this.box;
     const more = this.pageIndex < this.pages.length - 1;
-    const cx = x + w - 44;
-    const cy = y + h - 38;
+    const s = this.line / 5;
+    const cx = x + w - this.line * 0.75;
+    const cy = y + h - this.line * 0.7;
 
     this.indicatorTween?.stop();
     this.indicatorTween = undefined;
@@ -181,11 +187,11 @@ export class DialogueHUD {
     this.indicator.setPosition(0, 0);
     this.indicator.fillStyle(DIALOGUE_COLORS.ink, 1);
     if (more) {
-      this.indicator.fillTriangle(cx - 14, cy - 9, cx + 14, cy - 9, cx, cy + 10);
+      this.indicator.fillTriangle(cx - s, cy - s * 0.65, cx + s, cy - s * 0.65, cx, cy + s * 0.7);
       if (this.isVisible) {
         this.indicatorTween = this.scene.tweens.add({
           targets: this.indicator,
-          y: 7,
+          y: Math.round(s / 2),
           duration: 420,
           ease: "Sine.easeInOut",
           yoyo: true,
@@ -193,7 +199,7 @@ export class DialogueHUD {
         });
       }
     } else {
-      this.indicator.fillRoundedRect(cx - 9, cy - 9, 18, 18, 4);
+      this.indicator.fillRoundedRect(cx - s * 0.65, cy - s * 0.65, s * 1.3, s * 1.3, s * 0.3);
     }
   }
 }

@@ -252,9 +252,10 @@ describe('dialogue text helpers', () => {
     expect(moveCursor(2, 1, 3)).toBe(0);
     expect(moveCursor(0, 1, 0)).toBe(0);
   });
-  it('dialogue box fits small screens with fewer lines', () => {
-    expect(dialogueBoxMetrics(1200, 900).maxLines).toBe(3);
-    expect(dialogueBoxMetrics(400, 300).maxLines).toBe(1);
-    expect(dialogueBoxMetrics(400, 300).w).toBe(360);
+  it('dialogue box fits small screens with smaller text, not fewer lines', () => {
+    const small = dialogueBoxMetrics(400, 300);
+    expect(small.maxLines).toBe(3);
+    expect(small.line).toBeLessThan(dialogueBoxMetrics(1200, 900).line);
+    expect(small.w).toBeLessThan(400);
   });
 });

@@ -1,11 +1,10 @@
-import { Scene, GameObjects } from "phaser";
-import { DIALOGUE_LINE_HEIGHT as LINE_HEIGHT, dialogueBoxMetrics, moveCursor } from "./dialogueText";
-import { drawDialoguePanel } from "./dialoguePanel";
+import { Scene, type GameObjects, type Geom } from "phaser";
+import { dialogueBoxMetrics, moveCursor } from "./dialogueText";
+import { drawDialoguePanel, drawSelection } from "./dialoguePanel";
 
 /**
- * Choice menu shown above the dialogue box: a cursor row (`*` marks the selection, the font has no
- * `>`), keyboard (up/down + action / cancel) and touch (tap an option) driven. It reports a result
- * through `onResult(index)`; -1 means cancelled.
+ * Choice menu shown above the dialogue box: the picked row is highlighted, keyboard (up/down + action /
+ * cancel) and touch (tap an option) driven. It reports a result through `onResult(index)`; -1 means cancelled.
  */
 export class ChoiceMenuHUD {
   private scene: Scene;
@@ -41,11 +40,11 @@ export class ChoiceMenuHUD {
     this.selected = 0;
     for (const item of this.items) item.destroy();
     this.items = this.labels.map((label, index) => {
-      const item = this.scene.add.bitmapText(0, 0, "PokemonFont", label, LINE_HEIGHT);
+      const item = this.scene.add.bitmapText(0, 0, "PokemonFont", label);
       item.setInteractive({ useHandCursor: true });
       item.on("pointerover", () => {
         this.selected = index;
-        this.refresh();
+        this.layout();
       });
       item.on("pointerdown", () => {
         this.selected = index;
@@ -56,13 +55,13 @@ export class ChoiceMenuHUD {
     });
     this.isVisible = true;
     this.container.setVisible(true);
-    this.refresh();
+    this.layout();
   }
 
   public moveSelection(delta: number) {
     if (!this.isVisible) return;
     this.selected = moveCursor(this.selected, delta, this.labels.length);
-    this.refresh();
+    this.layout();
   }
 
   public confirm() {
@@ -91,25 +90,30 @@ export class ChoiceMenuHUD {
     this.onResult(index);
   }
 
-  private refresh() {
-    this.items.forEach((item, i) => item.setText(`${i === this.selected ? "* " : "  "}${this.labels[i]}`));
-    this.layout();
-  }
-
   private layout() {
     if (this.items.length === 0) return;
     const { width, height } = this.scene.scale;
-    const padding = 24;
-    let textWidth = 0;
-    for (const item of this.items) textWidth = Math.max(textWidth, item.width);
-    const w = textWidth + padding * 2;
-    const h = this.items.length * LINE_HEIGHT + padding * 2;
     const box = dialogueBoxMetrics(width, height);
+    const { line, padding } = box;
+    let textWidth = 0;
+    for (const item of this.items) textWidth = Math.max(textWidth, item.setFontSize(line).width);
+    // The arrow of the picked row sits left of the texts.
+    const arrow = Math.round(line * 0.8);
+    const row = Math.round(line * 1.15);
+    const edge = Math.round(padding * 0.7);
+    const w = arrow + textWidth + padding + edge * 2;
+    const h = this.items.length * row + edge * 2;
     const x = box.x + box.w - w;
-    const y = Math.max(10, box.y - h - 10);
+    const y = Math.max(10, box.y - h - 12);
 
     this.background.clear();
     drawDialoguePanel(this.background, x, y, w, h, { radius: 16, alpha: 0.98 });
-    this.items.forEach((item, i) => item.setPosition(x + padding, y + padding + i * LINE_HEIGHT));
+    drawSelection(this.background, x + edge, y + edge + this.selected * row, w - edge * 2, row);
+    const above = Math.round((row - line) / 2);
+    this.items.forEach((item, i) => {
+      item.setPosition(x + edge + arrow, y + edge + i * row + above);
+      // The whole row takes the pointer, not only its text.
+      (item.input?.hitArea as Geom.Rectangle | undefined)?.setTo(-arrow, -above, w - edge * 2, row);
+    });
   }
 }

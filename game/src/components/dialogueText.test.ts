@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breakLongWords } from "./dialogueText";
+import { breakLongWords, dialogueBoxMetrics } from "./dialogueText";
 
 /** Every character 10 px wide. */
 const measure = (s: string) => s.length * 10;
@@ -23,5 +23,22 @@ describe("breakLongWords", () => {
 
   it("does nothing without a width", () => {
     expect(breakLongWords("aaaaaaaaaaaaaaaaaaaaaaaaa", 0, measure)).toBe("aaaaaaaaaaaaaaaaaaaaaaaaa");
+  });
+});
+
+describe("dialogueBoxMetrics", () => {
+  it("keeps three lines and stays inside the lower half at any window size", () => {
+    for (const [w, h] of [[1920, 1080], [1280, 720], [1024, 768], [800, 450], [375, 812]]) {
+      const m = dialogueBoxMetrics(w, h);
+      expect(m.maxLines).toBe(3);
+      expect(m.h).toBeGreaterThanOrEqual(m.line * 3);
+      expect(m.y).toBeGreaterThan(h / 2);
+      expect(m.x).toBeGreaterThanOrEqual(0);
+      expect(m.x + m.w).toBeLessThanOrEqual(w);
+    }
+  });
+
+  it("the text grows with the window", () => {
+    expect(dialogueBoxMetrics(1920, 1080).line).toBeGreaterThan(dialogueBoxMetrics(1024, 576).line);
   });
 });

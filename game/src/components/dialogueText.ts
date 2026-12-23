@@ -62,13 +62,18 @@ export function moveCursor(current: number, delta: number, count: number): numbe
   return (((current + delta) % count) + count) % count;
 }
 
-export const DIALOGUE_LINE_HEIGHT = 72;
-export const DIALOGUE_PADDING = 20;
+/** Lines a page of the dialogue box shows. */
+const PAGE_LINES = 3;
 
-/** Geometry of the dialogue box for a screen size (shared by the dialogue box and the choice menu). */
+/**
+ * Geometry of the dialogue box for a screen size (shared by the dialogue box and the choice menu): `line` is the size of the text
+ * and the height of a line. It grows with the window in steps, so three lines always fit in about a third of it.
+ */
 export function dialogueBoxMetrics(width: number, height: number) {
-  const maxLines = Math.max(1, Math.min(3, Math.floor((height * 0.5 - DIALOGUE_PADDING * 2 - 64) / DIALOGUE_LINE_HEIGHT)));
-  const w = Math.min(1000, width - 40);
-  const h = DIALOGUE_PADDING * 2 + maxLines * DIALOGUE_LINE_HEIGHT + 64;
-  return { maxLines, x: (width - w) / 2, y: height - h - 20, w, h };
+  const line = [64, 56, 48, 40, 32].find((size) => size * 14 <= height && size * 18 <= width) ?? 24;
+  const padding = Math.round(line * 0.55);
+  const margin = Math.round(line * 0.4);
+  const w = Math.min(line * 21, width - margin * 2);
+  const h = padding * 2 + PAGE_LINES * line;
+  return { line, padding, maxLines: PAGE_LINES, x: Math.round((width - w) / 2), y: height - h - margin, w, h };
 }

@@ -5,7 +5,7 @@
 // reads the HP back from it, and calls `finish("won" | "lost")` after the last line.
 import { Scene, GameObjects } from "phaser";
 import { active, battleRandom, playTurn, type BattleData, type BattleState, type Battler } from "@shared/plugins/creatures/battle.ts";
-import { drawDialoguePanel } from "@/components/dialoguePanel";
+import { drawDialoguePanel, drawSelection } from "@/components/dialoguePanel";
 
 export interface BattleSceneData {
   state: BattleState;
@@ -128,7 +128,7 @@ export class CreaturesBattleScene extends Scene {
 
   private layout() {
     const { width: w, height: h } = this.scale;
-    const size = Math.max(16, Math.round(h / 16));
+    const size = Math.max(16, Math.round(Math.min(h / 16, w / 22)));
     const box = { x: w * 0.04, y: h * 0.7, w: w * 0.92, h: h * 0.26 };
     return { w, h, size, box };
   }
@@ -175,7 +175,10 @@ export class CreaturesBattleScene extends Scene {
     } else {
       this.menuRects().forEach((r, i) => {
         const move = this.moves()[i];
-        this.text(r.x + 8, r.y + 4, `${i === this.selected ? "*" : " "} ${move.name}`, size, i === this.selected ? 0x111111 : 0x555555);
+        const picked = i === this.selected;
+        const row = { y: r.y + (r.h - size * 1.3) / 2, h: size * 1.3 };
+        if (picked) drawSelection(g, r.x, row.y, r.w - 12, row.h);
+        this.text(r.x + size * 0.8, row.y + size * 0.15, move.name, size, picked ? 0x111111 : 0x555555);
       });
     }
   }
