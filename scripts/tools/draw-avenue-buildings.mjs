@@ -1,11 +1,9 @@
 // Draws the two avenue buildings (the fan house and the shutter shop) as transparent pictures.
 // node scripts/tools/draw-avenue-buildings.mjs [--out <dir>]   (default project/graphics/images/city-exports/buildings/left)
 // Both share one coordinate system (the street they stand in), so their parts line up when placed side by side.
-import fs from 'node:fs'
 import path from 'node:path'
-import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
-import { encodePng } from '../../shared/pngEncode.ts'
+import { hash, painter, pipe, savePicture } from './pixelPicture.mjs'
 
 const C = {
   ink: '#443a5d', deep: '#332f49', night: '#2b2c40', plum: '#5a4a70',
@@ -17,67 +15,8 @@ const C = {
   lav: '#8585a9', lavDk: '#66669a', royal: '#465a99', royalDk: '#3c4680', sky: '#86a0bf',
   olive: '#94854c', oliveDk: '#7b6e44', must: '#b4964a', mint: '#849d68', mintDk: '#6c8a5c', sign: '#3f8a60',
 }
-const rgb = Object.fromEntries(Object.entries(C).map(([k, v]) => [k, [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))]))
+const picture = painter(C)
 
-function hash(x, y, salt = 0) {
-  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(salt, 1442695041)) | 0
-  h = Math.imul(h ^ (h >>> 13), 1274126177)
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
-}
-
-/** A picture whose drawing calls take street coordinates; (ox, oy) is where the street's (0, 0) falls in it. */
-function picture(width, height, ox, oy) {
-  const data = new Uint8Array(width * height * 4)
-  let clip = null
-  const px = (x, y, c) => {
-    x = Math.round(x); y = Math.round(y)
-    const X = x + ox, Y = y + oy
-    if (X < 0 || Y < 0 || X >= width || Y >= height || (clip && !clip(x, y))) return
-    data.set([...rgb[c], 255], (Y * width + X) * 4)
-  }
-  const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px(x, y, c) }
-  const dither = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ((x + y) % 2 === 0) px(x, y, c) }
-  const frame = (x0, y0, x1, y1, c) => { rect(x0, y0, x1, y0, c); rect(x0, y1, x1, y1, c); rect(x0, y0, x0, y1, c); rect(x1, y0, x1, y1, c) }
-  const ellipse = (cx, cy, rx, ry, c) => {
-    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) px(x, y, c)
-  }
-  const poly = (pts, c) => {
-    const ys = pts.map((p) => p[1]), xs = pts.map((p) => p[0])
-    for (let y = Math.min(...ys); y <= Math.max(...ys); y++) for (let x = Math.min(...xs); x <= Math.max(...xs); x++) {
-      let inside = false
-      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-        const [xi, yi] = pts[i], [xj, yj] = pts[j]
-        if (yi > y + 0.5 !== yj > y + 0.5 && x + 0.5 < ((xj - xi) * (y + 0.5 - yi)) / (yj - yi) + xi) inside = !inside
-      }
-      if (inside) px(x, y, c)
-    }
-  }
-  const line = (x0, y0, x1, y1, c, w = 1) => {
-    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1
-    for (let i = 0; i <= n; i++) for (let k = 0; k < w; k++) px(x0 + ((x1 - x0) * i) / n + k, y0 + ((y1 - y0) * i) / n, c)
-  }
-  const strokes = (pts, c, w = 1) => { for (let i = 1; i < pts.length; i++) line(...pts[i - 1], ...pts[i], c, w) }
-  const art = (x, y, rows, legend) => rows.forEach((row, j) => [...row].forEach((ch, i) => legend[ch] && px(x + i, y + j, legend[ch])))
-  const clipped = (test, draw) => { clip = test; draw(); clip = null }
-  return { width, height, data, px, rect, dither, frame, ellipse, poly, line, strokes, art, clipped }
-}
-
-/** A curved pipe through `pts`: outline, body, a lit side (up-left) and a shaded one. */
-function pipe(g, pts, { r = 2.6, body = 'blue', lit = 'blueHi', dark = 'blueDk', out = 'ink' } = {}) {
-  const walk = []
-  for (let i = 1; i < pts.length; i++) {
-    const p = pts[i - 1], q = pts[i], a = pts[i - 2] ?? p, b = pts[i + 1] ?? q
-    for (let t = 0; t < 1; t += 0.04) {
-      const s = (k) => 0.5 * (2 * p[k] + (q[k] - a[k]) * t + (2 * a[k] - 5 * p[k] + 4 * q[k] - b[k]) * t * t + (3 * p[k] - a[k] - 3 * q[k] + b[k]) * t ** 3)
-      walk.push([s(0), s(1)])
-    }
-  }
-  walk.push(pts.at(-1))
-  for (const [x, y] of walk) g.ellipse(x, y, r + 1.2, r + 1.2, out)
-  for (const [x, y] of walk) g.ellipse(x, y, r, r, dark)
-  for (const [x, y] of walk) g.ellipse(x - 0.6, y - 0.6, r - 0.7, r - 0.7, body)
-  for (const [x, y] of walk) g.px(x - r * 0.55, y - r * 0.55, lit)
-}
 const bolt = (g, x, y) => { g.rect(x - 1, y, x + 2, y + 1, 'orange'); g.rect(x, y - 1, x + 1, y + 2, 'orange'); g.rect(x, y, x + 1, y + 1, 'hi') }
 
 /** A loudspeaker box, 10 x 20: a lit lid, a round speaker and a teal foot. */
@@ -455,8 +394,4 @@ function shutterShop() {
 const at = process.argv.indexOf('--out')
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const out = at > 0 ? path.resolve(process.argv[at + 1]) : path.join(repo, 'project/graphics/images/city-exports/buildings/left')
-fs.mkdirSync(out, { recursive: true })
-for (const [name, g] of [['fan-house', fanHouse()], ['shutter-shop', shutterShop()]]) {
-  fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from(encodePng(g.width, g.height, g.data, (d) => zlib.deflateSync(d, { level: 9 }))))
-  console.log(`${name}.png ${g.width} x ${g.height}`)
-}
+for (const [name, g] of [['fan-house', fanHouse()], ['shutter-shop', shutterShop()]]) savePicture(path.join(out, `${name}.png`), g)
