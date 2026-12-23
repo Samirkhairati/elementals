@@ -1,118 +1,10 @@
 // Draws the Poké Center as a transparent picture, 160 x 256 (5 x 8 tiles).
-// node scripts/tools/draw-poke-centre.mjs [--out <dir>]   (default project/graphics/images/city-exports/new-buildings/poke)
 // Coordinates are those of the older `centre.png`, so its door sprite (objects/centre-door, 35 x 36) fits the doorway: x 60..94, y 191..226.
 // One view for everything: from the front and above. A flat thing shows its top, depth goes up the picture, light comes from the upper left.
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { hash, painter, pipe, savePicture } from './pixelPicture.mjs'
+import { hash, pipe } from '../pixelPicture.mjs'
+import { BLUE, RED, STONE, STONE_MID, banner, block, collar, crack, cross, flake, fray, lantern, leanTo, leaves, moss, picture, rust, stain, upright, wear } from './kit.mjs'
 
-const C = {
-  out: '#1b161b', out2: '#332c33',
-  stoneHi: '#ebe0d0', stoneL: '#cbc0b3', stone: '#b3a698', stoneD: '#8f857e', stoneDD: '#6d6562', stoneX: '#4b474b',
-  deck: '#8b8683', deckL: '#9c9691', deckD: '#746f6e', deckX: '#57535a',
-  redHi: '#f6b98c', redL: '#ec8f70', red: '#df755d', redM: '#c95a50', redD: '#9c433d', redX: '#6c2f32',
-  sign: '#c9504b', signD: '#b04145', cream: '#fdf7e6', creamD: '#e8cfb8',
-  blueHi: '#b9c6d2', blueL: '#94a3b3', blue: '#7f8ea0', blueD: '#647184', blueX: '#444c5e',
-  metHi: '#dcdce0', metL: '#b0afb6', met: '#8c8b94', metD: '#66656f', metX: '#43424d',
-  woodHi: '#e0ab68', woodL: '#c5854b', wood: '#a66c40', woodD: '#744a30', woodX: '#4b3229',
-  glassHi: '#a5d2c8', glassL: '#80b6af', glass: '#619492', glassD: '#486b70', glassX: '#2f424b', goods: '#a08d66', lintel: '#a3917d',
-  leafHi: '#dcd94c', leafL: '#b3b730', leaf: '#878d2b', leafD: '#5c6428', leafX: '#363d21',
-  glow: '#fff3cf', glowL: '#ffcf74', glowD: '#ee8c3c',
-}
-const picture = painter(C)
 
-/** Filled box in an outline, lit on its top and left edges. */
-function block(g, x0, y0, x1, y1, [hi, mid, lo], out = 'out') {
-  if (out) g.rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, out)
-  g.rect(x0, y0, x1, y1, mid); g.rect(x1, y0, x1, y1, lo); g.rect(x0, y1, x1, y1, lo); g.rect(x0, y0, x1, y0, hi); g.rect(x0, y0, x0, y1, hi); g.px(x1, y0, mid); g.px(x0, y1, mid)
-}
-const STONE = ['stoneHi', 'stoneL', 'stoneD'], STONE_MID = ['stoneL', 'stone', 'stoneD'], WOOD = ['woodHi', 'woodL', 'woodD']
-
-/** An upright round pipe between two heights. */
-function upright(g, x, y0, y1, w = 6) {
-  g.rect(x - 1, y0, x + w, y1, 'out'); g.rect(x, y0, x + w - 1, y1, 'met'); g.rect(x, y0, x, y1, 'metD'); g.rect(x + 1, y0, x + 1, y1, 'metL'); if (w > 5) g.rect(x + 2, y0, x + 2, y1, 'metHi')
-  g.rect(x + w - 2, y0, x + w - 1, y1, 'metD'); g.rect(x + w - 1, y0, x + w - 1, y1, 'metX')
-}
-/** The wider ring where two pipes meet. */
-function collar(g, x0, y, x1, h = 3) {
-  g.rect(x0 - 1, y - 1, x1 + 1, y + h, 'out'); g.rect(x0, y, x1, y + h - 1, 'met'); g.rect(x0, y, x1, y, 'metL'); g.rect(x0 + 1, y, x0 + 2, y + h - 1, 'metHi'); g.rect(x1 - 1, y, x1, y + h - 1, 'metD')
-}
-
-/** A tuft of pointed leaves, 9 x 8: `h` lit, `l` light, `m` middle, `d` shade. The second and third are smaller. */
-const TUFTS = [
-  ['...l.l...', '.l.ll.l..', 'lhl.lhl.m', '.lhllllmm', 'llllhmmd.', '.mlmlmmmd', 'm.mdmmd..', '..d.dd...'],
-  ['..l..l.', 'l.hl.l.', '.lhllm.', 'llllmmm', '.mmlmd.', 'm.dmdd.', '...d...'],
-  ['.l.l.', 'lhll.', '.llmm', 'mlmd.', '..d..'],
-]
-const LEAF_TONES = { h: 'leafHi', l: 'leafL', m: 'leaf', d: 'leafD' }
-/** Leaves: tufts from the back to the front, each on a dark bed that parts it from the ones behind. `[x, y, tuft]`, x and y its middle. */
-function leaves(g, tufts, salt = 1) {
-  const cells = new Map()
-  const put = (x, y, c) => cells.set(`${x},${y}`, c)
-  for (const [cx, cy, kind] of tufts) {
-    const rows = TUFTS[kind], w = rows[0].length, h = rows.length, x0 = cx - (w >> 1), y0 = cy - (h >> 1)
-    const flip = hash(cx, cy, salt) > 0.5
-    for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) if (((x - (w - 1) / 2) / (w / 2)) ** 2 + ((y - (h - 1) / 2) / (h / 2)) ** 2 < 1.05) put(x0 + x, y0 + y, 'leafD')
-    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') put(x0 + (flip && y < 3 ? w - 1 - x : x), y0 + y, LEAF_TONES[ch]) }))
-  }
-  for (const key of cells.keys()) { const [x, y] = key.split(',').map(Number); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!cells.has(`${x + a},${y + b}`)) g.px(x + a, y + b, 'leafX') }
-  for (const [key, c] of cells) g.px(...key.split(',').map(Number), c)
-}
-/** A shadow's or a light's lower (`dir` 1) or upper (-1) edge: uneven, in clumps of a few pixels. */
-function fray(g, x0, x1, y, c, dir = 1, deep = 2) {
-  for (let x = x0; x <= x1; x++) { const d = Math.floor(hash(x >> 1, y, 13) * (deep + 1)); for (let i = 0; i < d; i++) g.px(x, y + i * dir, c) }
-}
-
-/**
- * A lean-to roof coming out of a wall towards us: boards run down from the wall (y0) to the eave (y1), then the eave's front
- * face. `ends` = how far the left and right ends slope out sideways (0 = cut straight). A sloping end is a face of its own: the
- * triangle between the ridge at the corner, the wall (which it meets `drop` lower) and the outer edge. The boards of the
- * front stay parallel and are cut by the corner ridges; those of an end run sideways and down.
- */
-function leanTo(g, { x0, x1, y0, y1, lip, ends: [el, er] = [0, 0], drop = 0, board = 8, salt = 1, tones: [hi, light, mid, dim, dark, edge] }) {
-  const { px, rect } = g
-  const inset = (d, y) => Math.round((d * (y1 - y)) / (y1 - y0))
-  const endTop = (d, i) => y0 + Math.round(drop * (1 - i / d)) // i = distance from the outer edge
-  // outline first, one pixel round everything
-  for (let y = y0 - 1; y <= y1; y++) rect(x0 + (el ? inset(el, Math.max(y, y0)) : 0) - 1, y, x1 - (er ? inset(er, Math.max(y, y0)) : 0) + 1, y, 'out')
-  for (let i = -1; i <= el && el; i++) rect(x0 + i, endTop(el, Math.max(i, 0)) - 1, x0 + i, y1, 'out')
-  for (let i = -1; i <= er && er; i++) rect(x1 - i, endTop(er, Math.max(i, 0)) - 1, x1 - i, y1, 'out')
-  // boards of uneven width
-  const joints = [x0]
-  while (joints.at(-1) < x1 - board * 0.7) joints.push(joints.at(-1) + board - 2 + Math.floor(hash(joints.length, salt, 21) * 5))
-  if (x1 - joints.at(-1) < 4) joints.pop()
-  joints.push(x1 + 1)
-  for (let k = 0; k + 1 < joints.length; k++) {
-    const a = joints[k], b = joints[k + 1] - 1, worn = hash(k, salt, 22), long = -(hash(k, salt, 23) > 0.6 ? 1 : 0)
-    for (let x = a; x <= b; x++) {
-      const glow = y1 - 3 - Math.floor(hash(x >> 1, k, salt) * 4), shade = y0 + 1 + Math.floor(hash(x >> 1, k, salt + 1) * 3)
-      for (let y = y0; y <= y1; y++) {
-        if (x < x0 + (el ? inset(el, y) : 0) || x > x1 - (er ? inset(er, y) : 0)) continue
-        px(x, y, y <= shade ? (y === y0 ? dark : dim) : y >= glow ? light : worn > 0.72 ? dim : mid)
-        if (x === a && k) px(x, y, hash(k, y >> 1, salt) > 0.12 ? dark : dim)
-        if (x === a + 1 && y > shade && hash(k, y >> 2, salt + 2) > 0.3) px(x, y, light)
-      }
-      // the eave: a lit edge, then the boards' ends, some a little longer
-      const end = y1 + lip + long
-      px(x, end + 1, 'out')
-      for (let y = y1 + 1; y <= end; y++) px(x, y, y === end ? dark : y === y1 + 1 ? dim : hash(x, y, salt) > 0.8 ? dark : dim)
-      px(x, y1, hash(x >> 1, salt, 31) > 0.16 ? hi : light)
-      if (x === a && k) { rect(x, y1 + 1, x, end, edge); px(x, y1, light) }
-    }
-  }
-  rect(x0 - 1, y1, x0 - 1, y1 + lip + 1, 'out'); rect(x1 + 1, y1, x1 + 1, y1 + lip + 1, 'out')
-  // the ends, the left one towards the light
-  for (const [d, left] of [[el, true], [er, false]]) for (let i = 0; i < d; i++) for (let y = endTop(d, i); y < y1; y++) {
-    if (i >= inset(d, y)) continue
-    const x = left ? x0 + i : x1 - i, run = (((y + Math.round((i * drop) / d) - y1) % 5) + 5) % 5
-    px(x, y, left ? (run === 0 ? mid : light) : run === 0 ? edge : dark)
-    if (y === endTop(d, i)) px(x, y, left ? mid : edge)
-  }
-  // the corner ridges: a cap that catches the light
-  if (el) for (let y = y0; y < y1; y++) { px(x0 + inset(el, y), y, hash(y >> 1, salt, 41) > 0.15 ? hi : light); px(x0 + inset(el, y) + 1, y, dark) }
-  if (er) for (let y = y0; y < y1; y++) { px(x1 - inset(er, y), y, edge); px(x1 - inset(er, y) - 1, y, hash(y >> 1, salt, 42) > 0.2 ? hi : light) }
-}
-const RED = ['redHi', 'redL', 'red', 'redM', 'redD', 'redX'], BLUE = ['blueHi', 'blueL', 'blue', 'blueD', 'blueX', 'blueX']
 
 const KANA = [
   ['..##......', '..##......', '..##..####', '#########.', '#.##...##.', '..##..##..', '..##......', '..##......', '...#######'],
@@ -120,22 +12,6 @@ const KANA = [
   ['...##.....', '..#######.', '..##...##.', '.##.#..##.', '##..####..', '.....##...', '....##....', '..###.....', '.##.......'],
   ['....##....', '....##....', '....##....', '....##....', '....##....', '....##....', '....##....', '....##....'],
 ]
-
-function cross(g, cx, cy, arm, half) {
-  const bar = (dx, dy, c) => { g.rect(cx - arm + dx, cy - half + dy, cx + arm - 1 + dx, cy + half - 1 + dy, c); g.rect(cx - half + dx, cy - arm + dy, cx + half - 1 + dx, cy + arm - 1 + dy, c) }
-  bar(1, 1, 'signD'); bar(0, 0, 'cream')
-}
-
-/** A hanging board: a rolled rail on top, a red field, a lit trim along the bottom. */
-function banner(g, x0, y0, x1, y1) {
-  g.rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, 'out'); g.rect(x0, y0 + 4, x1, y1, 'sign'); g.rect(x1 - 1, y0 + 4, x1, y1, 'signD')
-  g.rect(x0, y0, x1, y0 + 3, 'red'); g.rect(x0, y0, x1, y0, 'redL'); g.rect(x0 + 1, y0 + 1, x1 - 4, y0 + 1, 'redHi'); g.rect(x0, y0 + 3, x1, y0 + 3, 'redD'); g.rect(x0, y0 + 4, x1, y0 + 5, 'signD')
-  g.rect(x0, y0 + 5, x0, y1 - 2, 'redL'); g.rect(x0 + 2, y1 - 3, x1 - 2, y1 - 3, 'redHi'); g.rect(x0, y1 - 1, x1, y1, 'redD'); g.rect(x0, y1 - 1, x1 - 2, y1 - 1, 'redM')
-}
-
-function lantern(g, x, y) { // x = its middle
-  g.rect(x - 1, y - 4, x, y - 2, 'out'); g.rect(x - 3, y - 2, x + 2, y - 1, 'out'); g.rect(x - 3, y - 1, x + 2, y + 7, 'out'); g.rect(x - 2, y, x + 1, y + 5, 'glowL'); g.rect(x - 1, y + 1, x, y + 4, 'glow'); g.rect(x - 2, y + 5, x + 1, y + 5, 'glowD'); g.rect(x - 2, y, x - 2, y + 1, 'glowD'); g.rect(x - 1, y + 8, x, y + 8, 'out2')
-}
 
 function roofDeck(g) {
   const { rect, px, ellipse, line } = g
@@ -221,56 +97,6 @@ function roofDeck(g) {
   for (const [x, y] of [[101, 3], [123, 3], [101, 19], [123, 19]]) px(x, y, x > 110 ? 'metX' : 'metHi')
 }
 
-// --- wear: tones only ever move along the ramp of their own material
-const RAMPS = {
-  stone: ['stoneHi', 'stoneL', 'stone', 'stoneD', 'stoneDD', 'stoneX'], metal: ['metHi', 'metL', 'met', 'metD', 'metX'], wood: ['woodHi', 'woodL', 'wood', 'woodD', 'woodX'],
-  red: RED, blue: BLUE.slice(0, 5), deck: ['deckL', 'deck', 'deckD', 'deckX'], sign: ['sign', 'signD'],
-}
-/** How each material wears: the size of its blotches across and down, and how much of it is darker / lighter. */
-const WEAR = {
-  stone: [4, 3, 0.2, 0.1], metal: [2, 7, 0.12, 0.06], wood: [1.5, 8, 0.2, 0.12], red: [2.5, 7, 0.13, 0.05], blue: [2.5, 7, 0.15, 0.08], deck: [4, 3, 0.2, 0.12], sign: [7, 9, 0.05, 0],
-}
-const TONE = new Map(Object.entries(RAMPS).flatMap(([kind, ramp]) => ramp.map((c, i) => [c, [kind, i]])))
-/** Moves a pixel `by` steps darker (or lighter when negative) within its material. */
-function tone(g, x, y, by) {
-  const at = TONE.get(g.at(x, y))
-  if (at) { const ramp = RAMPS[at[0]]; g.px(x, y, ramp[Math.max(0, Math.min(ramp.length - 1, at[1] + by))]) }
-}
-/** Smooth noise, about even over 0..1. */
-function blot(x, y, w, h, salt) {
-  const X = Math.floor(x / w), Y = Math.floor(y / h), e = (t) => t * t * (3 - 2 * t), fx = e(x / w - X), fy = e(y / h - Y)
-  const row = (j) => hash(X, Y + j, salt) * (1 - fx) + hash(X + 1, Y + j, salt) * fx
-  return Math.max(0, Math.min(1, ((row(0) * (1 - fy) + row(1) * fy) - 0.5) * 1.5 + 0.5))
-}
-/** Dirt washed down a wall from a ledge or a bolt: `w` columns of uneven length. */
-const stain = (g, x, y, w, length, by = 1) => { for (let i = 0; i < w; i++) for (let k = 0, n = length * (0.4 + 0.6 * hash(x + i, y, 51)); k < n; k++) tone(g, x + i, y + k, by) }
-/** Rust run down metal. */
-const rust = (g, x, y, length) => { for (let k = 0; k < length; k++) if (TONE.get(g.at(x, y + k))) g.px(x, y + k, k < length / 3 ? 'woodD' : k % 3 ? 'wood' : 'woodD') }
-/** A crack: a dark line with a lit lower edge. */
-function crack(g, pts) {
-  const walk = []
-  for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let t = 0; t < n; t++) walk.push([Math.round(a + ((c - a) * t) / n), Math.round(b + ((d - b) * t) / n)]) }
-  for (const [x, y] of walk) tone(g, x + 1, y, -1)
-  for (const [x, y] of walk) if (TONE.get(g.at(x, y))) g.px(x, y, 'stoneX')
-}
-
-/** Blotches, broken highlights and specks over every material of a box (`only`: over one material). */
-function wear(g, x0, y0, x1, y1, only) {
-  const moves = []
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const at = TONE.get(g.at(x, y))
-    if (!at) continue
-    if (only && at[0] !== only) continue
-    const [kind, i] = at, [w, h, darker, lighter] = WEAR[kind]
-    const v = 0.7 * blot(x, y, w, h, 61) + 0.3 * blot(x, y, w * 2.7, h * 2.7, 62)
-    if (i === 0 && kind !== 'sign') { if (hash(x >> 1, y >> 1, 63) > 0.76) moves.push([x, y, 1]) }
-    else if (v > 1 - darker) moves.push([x, y, 1])
-    else if (v < lighter && i > 1) moves.push([x, y, -1])
-    else if (hash(x, y, 64) > 0.994) moves.push([x, y, 2])
-  }
-  for (const m of moves) tone(g, ...m)
-}
-
 function weather(g) {
   const { px, rect, art } = g
   wear(g, -g.ox, -g.oy, g.width - g.ox - 1, g.height - g.oy - 1)
@@ -280,8 +106,7 @@ function weather(g) {
   crack(g, [[111, 199], [109, 204], [111, 209], [110, 213]]); crack(g, [[35, 180], [33, 186], [35, 192]]); crack(g, [[124, 218], [126, 223], [125, 228]])
   crack(g, [[38, 44], [42, 47], [41, 50]]); crack(g, [[88, 140], [87, 143], [89, 145]]); crack(g, [[126, 81], [125, 84], [127, 88]])
   // plaster flaked off at the corners: the darker layer under it, with a lit lower edge
-  const flake = (x, y, rows) => art(x, y, rows, { d: 'stoneD', D: 'stoneDD', l: 'stoneHi' })
-  flake(52, 207, ['...dd', '.dDDd', 'dDDDd', '.ddDd', '..ldd']); flake(99, 196, ['dd..', 'dDd.', 'dDDd', 'dd.l', 'dl..']); flake(29, 203, ['dd.', 'dDd', 'dd.']); flake(119, 205, ['dd..', 'DDd.', 'DDDd', 'dDd.', 'ld..'])
+  flake(g, 52, 207, ['...dd', '.dDDd', 'dDDDd', '.ddDd', '..ldd']); flake(g, 99, 196, ['dd..', 'dDd.', 'dDDd', 'dd.l', 'dl..']); flake(g, 29, 203, ['dd.', 'dDd', 'dd.']); flake(g, 119, 205, ['dd..', 'DDd.', 'DDDd', 'dDd.', 'ld..'])
   // water stains under the ledges and the parapet, soot over the door
   for (const [x, y, w, n] of [[31, 146, 4, 9], [46, 146, 3, 7], [104, 146, 5, 10], [117, 146, 3, 8], [30, 174, 5, 20], [121, 174, 4, 24], [44, 187, 3, 14], [101, 187, 3, 12], [54, 134, 4, 4], [88, 134, 5, 4], [104, 134, 3, 4], [122, 82, 3, 7], [25, 70, 2, 26], [25, 171, 2, 16], [45, 222, 4, 11], [109, 222, 3, 11], [114, 98, 3, 22], [34, 26, 4, 7], [82, 45, 3, 9], [105, 45, 3, 8], [40, 62, 5, 4], [74, 62, 6, 4], [116, 62, 4, 4], [13, 197, 4, 14], [131, 219, 3, 16]]) stain(g, x, y, w, n)
   stain(g, 30, 98, 4, 30); stain(g, 41, 98, 5, 24); stain(g, 122, 119, 6, 14)
@@ -290,12 +115,11 @@ function weather(g) {
   // red paint worn through to the primer, a split board
   art(62, 81, ['..l.', '.ll.', 'llhl', '.l..'], { l: 'redL', h: 'redHi' }); art(44, 80, ['d.', 'd.', 'dd', '.d'], { d: 'redD' }); art(97, 79, ['.d', 'dd', 'd.'], { d: 'redD' })
   // moss in the damp corners
-  const moss = (x, y, rows) => art(x, y, rows, { m: 'leafD', l: 'leaf', h: 'leafL' })
-  moss(29, 57, ['.m...', 'mlm..', 'llmm.', 'lhllm']); moss(118, 58, ['...m.', '.mmlm', 'mllhl']); moss(24, 63, ['.lm.', 'mllm', '.m..']); moss(69, 60, ['m.mm.', '.mlm.'])
-  moss(29, 233, ['..m....', '.mlm.m.', 'mllhlml']); moss(100, 232, ['.m...', 'mlm..', 'llhlm', 'mllll']); moss(48, 231, ['...m.', '..mlm', '.mlhl', 'mllll', 'lhlll']); moss(129, 233, ['m...', 'lm.m', 'lhll']); moss(59, 230, ['mm.', 'lm.']); moss(95, 235, ['.m', 'ml']); moss(28, 144, ['.mm.', 'mlm.'])
+  moss(g, 29, 57, ['.m...', 'mlm..', 'llmm.', 'lhllm']); moss(g, 118, 58, ['...m.', '.mmlm', 'mllhl']); moss(g, 24, 63, ['.lm.', 'mllm', '.m..']); moss(g, 69, 60, ['m.mm.', '.mlm.'])
+  moss(g, 29, 233, ['..m....', '.mlm.m.', 'mllhlml']); moss(g, 100, 232, ['.m...', 'mlm..', 'llhlm', 'mllll']); moss(g, 48, 231, ['...m.', '..mlm', '.mlhl', 'mllll', 'lhlll']); moss(g, 129, 233, ['m...', 'lm.m', 'lhll']); moss(g, 59, 230, ['mm.', 'lm.']); moss(g, 95, 235, ['.m', 'ml']); moss(g, 28, 144, ['.mm.', 'mlm.'])
 }
 
-function pokeCentre() {
+export function centre() {
   const g = picture(160, 256, 2, 14)
   const { rect, px, art, poly } = g
 
@@ -415,7 +239,3 @@ function pokeCentre() {
   for (const x of [47, 98, 130]) art(x, 235, grass, { l: 'leafD', L: 'leafL' })
   return g
 }
-
-const at = process.argv.indexOf('--out')
-const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-savePicture(path.join(at > 0 ? path.resolve(process.argv[at + 1]) : path.join(repo, 'project/graphics/images/city-exports/new-buildings/poke'), 'centre-clean.png'), pokeCentre())
