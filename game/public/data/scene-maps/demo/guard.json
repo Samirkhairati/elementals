@@ -37,8 +37,7 @@
         "Transform": {
           "x": 336,
           "y": 256,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Sprite": {
           "asset": "characters/npc-red",
@@ -55,8 +54,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -79,6 +78,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Sight": {
@@ -151,7 +151,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0

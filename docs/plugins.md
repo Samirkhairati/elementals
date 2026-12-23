@@ -282,7 +282,7 @@ Not there yet: catching, experience and evolution, prize money, creature sprites
 * node type: **Fireflies** (a swarm drifting in its box above the map; count, colour, speed, only at night);
 * game: `ctx.provide('time', ...)` for other plugins, `scriptApi` `{ isNight, setNight, dayLength }`, night saved with the game.
 
-The **Plugin Grove** demo (`demo-plugins`, `npm run demo:plugins`, the Pokécentre pad at (0, 8)) has a station per piece of both
+The **Plugin Grove** demo (`demo-plugins`, `npm run demo:plugins`, docs/demo-maps.md) has a station per piece of both
 plugins; `docs/node-reference.md` (`npm run docs:nodes`) lists what every installed plugin adds.
 
 ## Not there yet

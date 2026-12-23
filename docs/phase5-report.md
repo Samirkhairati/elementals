@@ -1,5 +1,7 @@
 # Phase 5 report: visual scripting data
 
+> The demo maps named here were merged into one map per kind of feature later: docs/demo-maps.md says where each part is now.
+
 Phase 5 of `docs/scenes-and-scripting-plan.md` (GitHub issue #56), done on 2026-11-29 on the branch
 `claude/phase5-visual-scripting-01437a`. The checklist with a commit per item is `docs/phase5-plan.md`; the reference is
 `docs/event-graph-spec.md` §5.3a-e and §7 and `docs/game-runtime.md` "Data wires, flow nodes, functions" and "Graph debugger".

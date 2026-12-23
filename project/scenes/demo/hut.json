@@ -2,14 +2,14 @@
   "schemaVersion": 12,
   "kind": "node",
   "root": {
-    "id": "aaaf0011-a0f4-4a61-b8cc-5188956a0d2d",
+    "id": "0fb891f3-d7c9-4169-bf83-570027ce3919",
     "type": "group",
     "name": "Hut",
     "x": 0,
     "y": 0,
     "children": [
       {
-        "id": "0a9ef6e9-88f5-4e74-8644-8d40e95aa120",
+        "id": "f6d4a1a9-81b0-4f09-b4cc-b75e47fc913f",
         "type": "tile",
         "name": "Hut",
         "data": {
@@ -81,7 +81,7 @@
         "children": []
       },
       {
-        "id": "8dbd1f9a-28c1-4cd4-b6bc-d9d447049aac",
+        "id": "a597f9bd-e4bd-4b9a-99a7-486bca7a9227",
         "type": "collision",
         "name": "StaticBody",
         "data": {
@@ -89,73 +89,73 @@
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "0,-2": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "1,-2": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "2,-2": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "-1,-1": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "0,-1": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "1,-1": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "2,-1": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "-1,0": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "0,0": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "1,0": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           },
           "2,0": {
             "tilesetId": "__collision__",
             "x": 0,
             "y": 0,
-            "group": "e24a666c-969c-4b8b-be22-6f5d32287888"
+            "group": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c"
           }
         },
         "cellAnchor": {
@@ -164,14 +164,14 @@
         },
         "children": [
           {
-            "id": "e24a666c-969c-4b8b-be22-6f5d32287888",
+            "id": "a6b2766f-d9b6-4c2c-9f9f-1a10402c560c",
             "type": "collisionTiles",
             "name": "Walls"
           }
         ]
       },
       {
-        "id": "4ff725bb-d6d6-4026-848a-b9997eadcbbd",
+        "id": "8d004c73-63c7-420a-92dc-32896e555fdf",
         "type": "entity",
         "name": "Door",
         "x": 32,
@@ -185,44 +185,44 @@
           "Event": {
             "states": [
               {
-                "id": "123363c5-9562-414f-9028-719e5b7acfa6",
+                "id": "d9bdcfbf-8195-418d-ac33-3a255e8d1156",
                 "name": "Knock",
                 "conditions": [],
                 "graph": {
                   "nodes": [
                     {
-                      "id": "dd0413b4-1dae-4755-a6fc-506cc403064a",
+                      "id": "6fd601a8-cb78-4d7c-b54d-2d6385f5de70",
                       "type": "onInteract",
                       "params": {
                         "area": "",
                         "range": 1,
                         "mustFace": false,
-                        "side": "",
+                        "sides": [],
                         "face": false,
                         "blocks": true,
                         "priority": 0
                       },
                       "out": {
-                        "next": "035dd5c0-cd9e-4629-9c37-0c825786f91a"
+                        "next": "e6443b2d-dbc6-41a9-9cfc-62739c1c76a6"
                       },
                       "x": 0,
                       "y": 0
                     },
                     {
-                      "id": "035dd5c0-cd9e-4629-9c37-0c825786f91a",
+                      "id": "e6443b2d-dbc6-41a9-9cfc-62739c1c76a6",
                       "type": "showText",
                       "params": {
                         "speaker": "Door",
                         "text": "Knock knock... nobody is home."
                       },
                       "out": {
-                        "next": "5b116610-ae91-4678-a00d-ee4000e6d454"
+                        "next": "1d69e9d4-217f-4903-9fdc-05ea63ec235a"
                       },
                       "x": 280,
                       "y": 0
                     },
                     {
-                      "id": "5b116610-ae91-4678-a00d-ee4000e6d454",
+                      "id": "1d69e9d4-217f-4903-9fdc-05ea63ec235a",
                       "type": "showText",
                       "params": {
                         "speaker": "Door",
@@ -243,12 +243,12 @@
         },
         "children": [
           {
-            "id": "4ff725bb-d6d6-4026-848a-b9997eadcbbd:area",
+            "id": "8d004c73-63c7-420a-92dc-32896e555fdf:area",
             "type": "area",
             "name": "Area",
             "children": [
               {
-                "id": "4ff725bb-d6d6-4026-848a-b9997eadcbbd:area-shape",
+                "id": "8d004c73-63c7-420a-92dc-32896e555fdf:area-shape",
                 "type": "collisionShape",
                 "name": "",
                 "points": [],
@@ -266,6 +266,6 @@
       }
     ]
   },
-  "description": "A hut: tiles, walls and a door that travel together (Camera & Player demo)",
+  "description": "A hut: tiles, walls and a door that travel together (Scene Village)",
   "icon": "house"
 }

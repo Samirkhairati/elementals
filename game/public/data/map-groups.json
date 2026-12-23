@@ -2,29 +2,22 @@
   "version": 1,
   "groups": [
     {
-      "id": "demo-routes",
-      "name": "Connected Routes",
+      "id": "demo-valley",
+      "name": "Tile Valley and the Scene Village",
       "maps": [
         {
-          "id": "demo-route-east",
-          "x": 20,
-          "y": 4,
-          "width": 16,
-          "height": 24
+          "id": "demo-scenes",
+          "x": 60,
+          "y": 7,
+          "width": 36,
+          "height": 22
         },
         {
-          "id": "demo-route-north",
-          "x": 4,
-          "y": -10,
-          "width": 12,
-          "height": 10
-        },
-        {
-          "id": "demo-town",
+          "id": "demo-tiles",
           "x": 0,
           "y": 0,
-          "width": 20,
-          "height": 14
+          "width": 60,
+          "height": 36
         }
       ]
     }

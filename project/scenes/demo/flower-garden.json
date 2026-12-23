@@ -468,8 +468,7 @@
               "Transform": {
                 "x": 64,
                 "y": 64,
-                "depth": 20,
-                "free": true
+                "depth": 20
               }
             },
             "children": [
@@ -503,8 +502,7 @@
               "Transform": {
                 "x": 192,
                 "y": 64,
-                "depth": 20,
-                "free": true
+                "depth": 20
               }
             },
             "children": [
@@ -538,8 +536,7 @@
               "Transform": {
                 "x": 64,
                 "y": 96,
-                "depth": 20,
-                "free": true
+                "depth": 20
               }
             },
             "children": [
@@ -573,8 +570,7 @@
               "Transform": {
                 "x": 192,
                 "y": 96,
-                "depth": 20,
-                "free": true
+                "depth": 20
               }
             },
             "children": [
@@ -608,8 +604,7 @@
               "Transform": {
                 "x": 96,
                 "y": 128,
-                "depth": 20,
-                "free": true
+                "depth": 20
               }
             },
             "children": [
@@ -643,8 +638,7 @@
               "Transform": {
                 "x": 160,
                 "y": 128,
-                "depth": 20,
-                "free": true
+                "depth": 20
               }
             },
             "children": [
@@ -678,8 +672,7 @@
               "Transform": {
                 "x": 128,
                 "y": 64,
-                "depth": 20,
-                "free": true
+                "depth": 20
               },
               "Event": {
                 "states": [
@@ -696,7 +689,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": true,
                             "blocks": true,
                             "priority": 0
@@ -827,8 +820,7 @@
               "Transform": {
                 "x": 128,
                 "y": 160,
-                "depth": 20,
-                "free": true
+                "depth": 20
               },
               "Event": {
                 "states": [
@@ -845,6 +837,7 @@
                             "area": "",
                             "who": "player",
                             "group": "",
+                            "sides": [],
                             "blocks": true,
                             "priority": 0
                           },
@@ -858,7 +851,7 @@
                           "id": "10d1fd20-5020-41aa-a2a9-2d7ac7928ec4",
                           "type": "warp",
                           "params": {
-                            "map": "demo-camera",
+                            "map": "demo-scenes",
                             "x": 12,
                             "y": 17,
                             "free": false,
@@ -1075,10 +1068,10 @@
       }
     ]
   },
-  "map": {
+  "level": {
     "width": 9,
     "height": 6
   },
-  "description": "A small garden: a map scene (Camera & Player demo)",
+  "description": "A small garden: a map scene (Scene Village)",
   "icon": "map"
 }

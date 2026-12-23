@@ -290,7 +290,7 @@ called by `usePaintTools`). The game needs nothing: painted terrain is ordinary 
 
 ### Terrain demo
 
-`npm run demo:autotiles` (`scripts/demos/autotiles.mjs`) draws the tileset `project/tilesets/Outside/meadow.png` in code
+`npm run demo:tiles` (the drawing is `scripts/demos/art/meadow.mjs`) draws the tileset `project/tilesets/Outside/meadow.png` in code
 and writes its labelled sets to `meadow.json` (both only when missing, so your own labels survive):
 
 | Set | Joins by | Terrains | Tiles |
@@ -300,10 +300,9 @@ and writes its labelled sets to `meadow.json` (both only when missing, so your o
 | Tall grass | Corners and sides | Tall grass | rows 7–12, the 47 tiles on a clear background |
 
 Row 4 also has four loose decorations (red and yellow flowers, a rock, a mushroom) for the scatter brush. The builder then
-paints the **Autotile Meadow** level (`demo-autotiles`) with the same solver the brush uses (a seeded random, so the map is
-the same every run): a path and a pond on the ground layer, two side by side trails painted with Path and a cross painted
-with Connect, tall grass patches, scattered flowers, and a sign at each. The Pokécentre pad at (11, 8) leads there. Then
-`node scripts/export-maps.mjs --write --only demo-autotiles --force` and `npm run assets:sync` (`?map=demo-autotiles`).
+paints the Meadow yard of **Tile Valley** (`demo-tiles`) with the same solver the brush uses (a seeded random, so the map is
+the same every run): a path and a pond on the ground layer, trails painted with Path and with Connect, tall grass patches,
+scattered flowers, and a sign at each.
 
 ### Terrains: not done yet (see docs/future-issues.md)
 
@@ -313,18 +312,19 @@ with Connect, tall grass patches, scattered flowers, and a sign at each. The Pok
 
 ## Demos
 
-* **Tile Garden** (`demo-tiles`, `npm run demo:tiles`, the Pokécentre pad at (4, 8)): the tileset `Outside/garden16.png`,
-  16 px art with a 1 px margin and separation; 2 × 2 trees and a 3 × 3 house on a y-sorted TileMapLayer (walk behind them),
-  an arrow in all eight flips and turns, a fence of one corner flipped four ways and a turned rail, white flowers tinted by
-  alternatives, grass and scatter by probability, an animated pond and torches, full and polygon collision, `ground` and
-  `slow` custom data (On Terrain slows you on sand; the Ground reader uses the Tile Data node), the pattern "Flower bed"
-  stamped three times, and the scene `demo/garden-flower` placed as scene tiles.
-* **Cliff Valley** (`demo-cliffs`, `npm run demo:cliffs`, the pad at (7, 8)): the terrain set Cliffs (Match corners, Low
-  ground and High ground) of `Outside/cliffs.png` whose edge tiles are 1 × 2 with origin y + 32 and z 1, so the rock face
-  hangs below the plateau; collision on the faces; stairs; low ground and cliffs on two TileMapLayers.
-* **Autotile Meadow** (Terrain demo above): the three terrain modes, a multi-terrain set, Connect and Path.
-* **Half-Grid Trails** (`demo-paths`, `npm run demo:paths`, the pad at (9, 8)): 16 px trails (dirtpath16) over 32 px grass, mud and
-  a rock cliff, and the same terrain on 32, 16 and 8 px cells side by side.
+**Tile Valley** (`demo-tiles`, `npm run demo:tiles`, docs/demo-maps.md) has a yard for each part:
+
+* **Garden**: the tileset `Outside/garden16.png`, 16 px art with a 1 px margin and separation; 2 × 2 trees and a 3 × 3 house on
+  a y-sorted TileMapLayer (walk behind them), an arrow in all eight flips and turns, white flowers tinted by alternatives, grass
+  and scatter by probability, an animated pond, full and polygon collision, `ground` and `slow` custom data (On Terrain slows you
+  on sand; the Ground reader uses the Tile Data node), the pattern "Flower bed", and the scene `demo/garden-flower` placed as
+  scene tiles.
+* **Meadow** (Terrain demo above): the three terrain modes, a multi-terrain set, Connect and Path.
+* **Cliffs**: the terrain set Cliffs (Match corners, Low ground and High ground) of `Outside/cliffs.png` whose edge tiles are
+  1 × 2 with origin y + 32 and z 1, so the rock face hangs below the plateau; collision on the faces; stairs; low ground and
+  cliffs on two TileMapLayers; and two cliffs of 47-tile sets.
+* **Trails**: 16 px trails (dirtpath16) over 32 px ground, and the same terrain on 32, 16 and 8 px cells side by side.
+* **Works**: concrete walls and a pipe walkway, their stairs saved as patterns.
 
 ## Not ported (see docs/future-issues.md)
 

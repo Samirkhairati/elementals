@@ -1,4 +1,4 @@
-// A bell that rings (Script Lab 2, signals with data): each ring sends `rang` with how many times it rang, who rang it and a
+// A bell that rings (Script Lab, signals with data): each ring sends `rang` with how many times it rang, who rang it and a
 // message. The lamp beside it listens with an On Signal node and takes its values from the signal's data (no script of its own).
 import { defineScript } from 'elementals'
 

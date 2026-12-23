@@ -57,7 +57,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -135,6 +135,7 @@
                       "area": "",
                       "who": "player",
                       "group": "",
+                      "sides": [],
                       "blocks": true,
                       "priority": 0
                     },
@@ -149,8 +150,8 @@
                     "type": "warp",
                     "params": {
                       "map": "pokecentre",
-                      "x": 0,
-                      "y": 7,
+                      "x": 7,
+                      "y": 9,
                       "free": false,
                       "facing": "down",
                       "fade": true
@@ -223,7 +224,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -366,7 +367,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -507,7 +508,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -606,7 +607,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -705,7 +706,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -778,7 +779,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -891,7 +892,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -981,6 +982,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": [],
           "controllerProps": {
             "range": 2,
@@ -1035,6 +1037,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": [],
           "controllerProps": {
             "range": 2,
@@ -1098,7 +1101,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1194,6 +1197,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Sight": {
@@ -1225,7 +1229,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1376,7 +1380,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1469,7 +1473,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1568,7 +1572,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1716,7 +1720,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1732,7 +1736,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Encounter ground",
-                      "text": "The tufts to the left are the terrain kind \"grove grass\" (the Terrain node names its tiles). The Encounter table Grove meadow (Database > Encounter tables) has Ground \"grove grass\": every step in it may meet one of its creatures."
+                      "text": "The tall grass to the left is the terrain kind \"grove grass\" (the Terrain node names its tiles). The Encounter table Grove meadow (Database > Encounter tables) has Ground \"grove grass\": every step in it may meet one of its creatures."
                     },
                     "out": {
                       "next": "14a48f05-23c4-4ca2-a527-b1423db3e8f1"
@@ -1745,7 +1749,106 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Encounter ground",
-                      "text": "Nobody listens with On Wild Encounter here, so the battle starts by itself. The old Encounters layer still works: its cells are the ground \"encounters\"."
+                      "text": "Nobody listens with On Wild Encounter here, so the battle starts by itself."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/6597eff6-8871-4e6b-87bc-4481a71e8c57",
+      "name": "Sign: A plugin map layer",
+      "x": 256,
+      "y": 160,
+      "components": {
+        "Transform": {
+          "x": 256,
+          "y": 160,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "feb3116a-9bdf-47c9-bb59-00846067f52a",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "3e78b0f4-6fef-4ec0-8a3c-2e228992fce2",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "32c2807b-11b6-414f-b293-fe0d9e18ba7b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "32c2807b-11b6-414f-b293-fe0d9e18ba7b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A plugin map layer",
+                      "text": "The dark patch to the left is painted on the Encounters layer, a map layer the Creatures plugin adds (Add Child Node > Encounters). The game does not draw it: the tiles you see are a TileMap below."
+                    },
+                    "out": {
+                      "next": "a8059cb6-9d8f-45fa-84eb-b91d8fd076dd"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "a8059cb6-9d8f-45fa-84eb-b91d8fd076dd",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A plugin map layer",
+                      "text": "Its cells are the ground \"encounters\": the Encounter table Grove thicket names it."
                     },
                     "out": {},
                     "x": 560,
@@ -1815,7 +1918,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0

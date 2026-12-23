@@ -1,4 +1,4 @@
-// A telescope (Script Lab 2, the camera from a script): looking through it pans the camera to a node (prop `target`, by name or
+// A telescope (Script Lab, the camera from a script): looking through it pans the camera to a node (prop `target`, by name or
 // id), zooms in, waits and comes back to the player.
 import { defineScript, prop } from 'elementals'
 

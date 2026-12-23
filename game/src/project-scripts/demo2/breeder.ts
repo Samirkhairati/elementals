@@ -1,4 +1,4 @@
-// A breeder (Script Lab 2, plugin hooks): it answers two hooks of the Creatures plugin while it is on the map. `creatures.giveLevel`
+// A breeder (Script Lab, plugin hooks): it answers two hooks of the Creatures plugin while it is on the map. `creatures.giveLevel`
 // decides the level of a creature given here (`bonus` levels more), `creatures.creatureGiven` hears every creature given and says so.
 // `gift` gives one with a command run from the script, and reads the party through `game.plugin('creatures')`.
 import { defineScript, prop } from 'elementals'

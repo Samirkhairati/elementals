@@ -438,7 +438,7 @@ describe('characters collide by their bodies (their StaticBody boxes)', () => {
 
   for (const off of [3, -3, 7.5, -0.02, 0.02]) {
     it(`continuous movement slides into a one-tile gap between two bodies when ${off} px off its row (corner assist)`, () => {
-      // Script Lab 2: a sign above-right and one below-left leave exactly one row to walk along.
+      // Script Lab: a sign above-right and one below-left leave exactly one row to walk along.
       const { world, t, free } = scene(false);
       settingsStore.tileBasedMovement = false;
       const other = world.createEntity();

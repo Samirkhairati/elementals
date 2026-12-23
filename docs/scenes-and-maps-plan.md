@@ -1,5 +1,7 @@
 # Scenes and maps: one library, one canvas (plan; phases 1 to 5 implemented)
 
+> The demo maps named here were merged into one map per kind of feature later: docs/demo-maps.md says where each part is now.
+
 The request: stop keeping scenes and maps apart. Maps become a `maps` folder inside Scenes; every scene and map is edited on
 an infinite canvas; opening one is selecting it (a click highlights and shows it); and the gap between the two closes
 completely. Phases 1 to 5 are built (see each phase); the project's maps are level scenes now. Read the **Decisions** first: each has a recommendation.

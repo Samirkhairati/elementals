@@ -57,7 +57,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -73,7 +73,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Behaviour Park",
-                      "text": "Welcome to the Behaviour Park! Each station shows one behaviour node: Sight, Patrol, Follow, Platform, Area against Area, terrain kinds."
+                      "text": "Welcome to the Behaviour Park! Each station shows one behaviour: Sight, Patrol, Follow, Platform, Area against Area, terrain kinds; and, on the right, cameras."
                     },
                     "out": {
                       "next": "1f339aaa-eb85-4914-ab87-098e0a1cd753"
@@ -156,7 +156,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -185,7 +185,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Trainer alley",
-                      "text": "Walk into their view: On Spotted fires, they show \"!\" (Emote), walk up to you (Approach) and talk. Beaten (self switch A) they only chat."
+                      "text": "Walk into their view: On Spotted fires, they show \"!\" (Emote), walk up to you (Approach) and talk. Beaten (their variable A) they only chat."
                     },
                     "out": {},
                     "x": 560,
@@ -252,6 +252,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Sight": {
@@ -346,7 +347,15 @@
                       },
                       "op": "set",
                       "operand": "const",
-                      "value": true
+                      "value": true,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
                     },
                     "out": {},
                     "x": 1400,
@@ -359,7 +368,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -407,7 +416,15 @@
                       },
                       "op": "set",
                       "operand": "const",
-                      "value": true
+                      "value": true,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
                     },
                     "out": {},
                     "x": 840,
@@ -443,7 +460,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -530,6 +547,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Sight": {
@@ -624,7 +642,15 @@
                       },
                       "op": "set",
                       "operand": "const",
-                      "value": true
+                      "value": true,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
                     },
                     "out": {},
                     "x": 1400,
@@ -637,7 +663,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -685,7 +711,15 @@
                       },
                       "op": "set",
                       "operand": "const",
-                      "value": true
+                      "value": true,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
                     },
                     "out": {},
                     "x": 840,
@@ -721,7 +755,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -811,7 +845,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -907,6 +941,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": true,
           "path": [
             {
               "x": 5,
@@ -925,6 +960,19 @@
         "Sight": {
           "range": 2,
           "shape": "cone"
+        },
+        "Camera": {
+          "current": false,
+          "offsetX": 0,
+          "offsetY": -24,
+          "zoom": 2.5,
+          "ownLag": false,
+          "lag": 0.08,
+          "limit": "box",
+          "limitX": 13,
+          "limitY": 1,
+          "limitW": 10,
+          "limitH": 8
         },
         "Event": {
           "states": [
@@ -1012,7 +1060,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1102,7 +1150,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1204,7 +1252,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1300,6 +1348,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": [
             {
               "x": 4,
@@ -1330,7 +1379,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1416,6 +1465,7 @@
           "opensTiles": true,
           "followTarget": "scene/d07fa162-eeb1-4e2b-a407-7e95e311dcba",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Event": {
@@ -1433,7 +1483,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1522,7 +1572,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1611,6 +1661,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": [
             {
               "x": 6,
@@ -1750,7 +1801,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1839,7 +1890,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1935,6 +1986,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": [
             {
               "x": 7,
@@ -1956,6 +2008,7 @@
                     "params": {
                       "who": "player",
                       "group": "",
+                      "sides": [],
                       "blocks": false,
                       "priority": 0
                     },
@@ -2002,7 +2055,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -2091,7 +2144,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -2284,7 +2337,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -2373,6 +2426,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": [
             {
               "x": 3,
@@ -2436,7 +2490,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -2465,7 +2519,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Platform: elevator",
-                      "text": "Step on it from the bottom: its On Enter rides you up the shaft and turns self switch A on. Step on it at the top to ride down again."
+                      "text": "Step on it from the bottom: its On Enter rides you up the shaft and turns its variable A on. Step on it at the top to ride down again."
                     },
                     "out": {},
                     "x": 560,
@@ -2525,6 +2579,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Event": {
@@ -2542,6 +2597,7 @@
                       "area": "",
                       "who": "player",
                       "group": "",
+                      "sides": [],
                       "blocks": true,
                       "priority": 0
                     },
@@ -2604,7 +2660,15 @@
                       },
                       "op": "set",
                       "operand": "const",
-                      "value": true
+                      "value": true,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
                     },
                     "out": {},
                     "x": 840,
@@ -2640,6 +2704,7 @@
                       "area": "",
                       "who": "player",
                       "group": "",
+                      "sides": [],
                       "blocks": true,
                       "priority": 0
                     },
@@ -2702,10 +2767,381 @@
                       },
                       "op": "set",
                       "operand": "const",
-                      "value": false
+                      "value": false,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
                     },
                     "out": {},
                     "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/a572a38e-acf5-454b-9758-5959f7b8f03f",
+      "name": "Runner",
+      "x": 1056,
+      "y": 640,
+      "components": {
+        "Transform": {
+          "x": 1056,
+          "y": 640,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-runner",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "patrol",
+          "speed": 70,
+          "canRun": true,
+          "wanderRadius": 3,
+          "wanderInterval": 4000,
+          "pathMode": "pingpong",
+          "pathWait": 500,
+          "platformAuto": true,
+          "opensTiles": true,
+          "followTarget": "",
+          "followDistance": 1,
+          "duringEvents": false,
+          "path": [
+            {
+              "x": 6,
+              "y": 0
+            }
+          ]
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "790990ea-33f6-4d46-8a0c-bf493e021b01",
+              "name": "Walking",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "3dd5fd49-6fdb-44af-9308-f3b2eea69ed2",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "970da4c9-a1aa-46ad-84f4-6d6bf333c0d0"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "970da4c9-a1aa-46ad-84f4-6d6bf333c0d0",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Runner",
+                      "text": "Time to hurry!"
+                    },
+                    "out": {
+                      "next": "c18b2807-f460-434b-871f-28f89d804375"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "c18b2807-f460-434b-871f-28f89d804375",
+                    "type": "setMovementMode",
+                    "params": {
+                      "target": "self",
+                      "mode": "hurry"
+                    },
+                    "out": {
+                      "next": "c3c22c14-7888-4c1e-979a-aa9f2a3784f0"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "c3c22c14-7888-4c1e-979a-aa9f2a3784f0",
+                    "type": "setMoveSpeed",
+                    "params": {
+                      "target": "self",
+                      "speed": 150
+                    },
+                    "out": {
+                      "next": "c27b2071-f4cf-40da-80e7-05d781293a9e"
+                    },
+                    "x": 840,
+                    "y": 0
+                  },
+                  {
+                    "id": "c27b2071-f4cf-40da-80e7-05d781293a9e",
+                    "type": "setVar",
+                    "params": {
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "hurry"
+                      },
+                      "op": "set",
+                      "operand": "const",
+                      "value": true,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
+                    },
+                    "out": {},
+                    "x": 1120,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            },
+            {
+              "id": "f4bf28ab-7a3d-4232-9bf3-76cc9341fb5c",
+              "name": "Hurrying",
+              "conditions": [
+                {
+                  "kind": "var",
+                  "ref": {
+                    "scope": "node",
+                    "type": "bool",
+                    "name": "hurry"
+                  },
+                  "op": "==",
+                  "value": true
+                }
+              ],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "52ca5b2a-a0e3-42d6-ac80-0752e3e2c52a",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ba50e471-345b-41e7-bf98-6a32f9a3c970"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ba50e471-345b-41e7-bf98-6a32f9a3c970",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Runner",
+                      "text": "Phew. Slowly now."
+                    },
+                    "out": {
+                      "next": "193f95bd-9274-49b6-9e73-2344c84438e1"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "193f95bd-9274-49b6-9e73-2344c84438e1",
+                    "type": "setMovementMode",
+                    "params": {
+                      "target": "self",
+                      "mode": "normal"
+                    },
+                    "out": {
+                      "next": "51b493f9-8181-47b8-b7c4-4c2d00a7c6e3"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "51b493f9-8181-47b8-b7c4-4c2d00a7c6e3",
+                    "type": "setMoveSpeed",
+                    "params": {
+                      "target": "self",
+                      "speed": 70
+                    },
+                    "out": {
+                      "next": "52da3dba-b236-45df-826d-630eedb849bf"
+                    },
+                    "x": 840,
+                    "y": 0
+                  },
+                  {
+                    "id": "52da3dba-b236-45df-826d-630eedb849bf",
+                    "type": "setVar",
+                    "params": {
+                      "ref": {
+                        "scope": "node",
+                        "type": "bool",
+                        "name": "hurry"
+                      },
+                      "op": "set",
+                      "operand": "const",
+                      "value": false,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
+                    },
+                    "out": {},
+                    "x": 1120,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/33bbfd42-cc3c-4190-9a81-a2cc6c29dcbe",
+      "name": "Sign: Movement mode",
+      "x": 1024,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 1024,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "85fbab05-5c14-4f56-abc7-20e5e6efcdb1",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "42208ad4-6b4f-459e-a0ba-4e2d14a9744c",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "61efd644-5758-439b-80a0-e71793d8b988"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "61efd644-5758-439b-80a0-e71793d8b988",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Movement mode",
+                      "text": "Talk to the runner: Set Movement Mode \"hurry\" makes him walk with other clips, and Set Move Speed makes him faster. Talk again to calm him down."
+                    },
+                    "out": {
+                      "next": "c4ab48f6-8304-4688-90cd-62f5d22c5fd0"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "c4ab48f6-8304-4688-90cd-62f5d22c5fd0",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Movement mode",
+                      "text": "The modes are bindings of the character (Database › Characters › npc-runner: \"hurry.walk\"). A \"swim\" mode for a surfing player works the same way."
+                    },
+                    "out": {},
+                    "x": 560,
                     "y": 0
                   }
                 ],
@@ -2751,6 +3187,7 @@
                       "area": "",
                       "who": "player",
                       "group": "",
+                      "sides": [],
                       "blocks": true,
                       "priority": 0
                     },
@@ -2765,14 +3202,945 @@
                     "type": "warp",
                     "params": {
                       "map": "pokecentre",
-                      "x": 8,
-                      "y": 7,
+                      "x": 2,
+                      "y": 9,
                       "free": false,
                       "facing": "down",
                       "fade": true
                     },
                     "out": {},
                     "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/f0f11d98-bc82-40af-afe4-5bd449dcb86f",
+      "name": "Monitor",
+      "x": 736,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 736,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/item-ball",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "7c349d19-e63a-49ea-84a7-bdf863f5ce74",
+              "name": "Watch",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "89842f93-5bfe-494d-8e0a-5434603813b2",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "64bac7cd-78d2-4caa-8166-faecd2a23e8f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "64bac7cd-78d2-4caa-8166-faecd2a23e8f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Monitor",
+                      "text": "The monitor shows what the garden guard's camera sees."
+                    },
+                    "out": {
+                      "next": "439a3826-3512-4dfa-ac9d-0fb8275a1464"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "439a3826-3512-4dfa-ac9d-0fb8275a1464",
+                    "type": "cameraFollow",
+                    "params": {
+                      "target": {
+                        "entity": "scene/31768f72-049f-456e-98a4-a61a923b00b8"
+                      },
+                      "ms": 800,
+                      "wait": true
+                    },
+                    "out": {
+                      "next": "04791e5f-f104-40b4-83c2-62939c0b7500"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "04791e5f-f104-40b4-83c2-62939c0b7500",
+                    "type": "wait",
+                    "params": {
+                      "ms": 3500
+                    },
+                    "out": {
+                      "next": "b8c3fcde-046b-4511-9c7e-a1609a0d557d"
+                    },
+                    "x": 840,
+                    "y": 0
+                  },
+                  {
+                    "id": "b8c3fcde-046b-4511-9c7e-a1609a0d557d",
+                    "type": "cameraReset",
+                    "params": {
+                      "ms": 800,
+                      "wait": true
+                    },
+                    "out": {},
+                    "x": 1120,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/157a3ea6-d8e6-4a1b-9a93-41172067f43a",
+      "name": "Sign: A Camera that travels",
+      "x": 768,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 768,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b2f99b1c-75c1-4f88-9d20-a8b6afc71ad6",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "ae10baaf-d8de-42d1-94d6-19b92dbea581",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "56bf3976-d346-41d7-8dd3-a476618b0e2b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "56bf3976-d346-41d7-8dd3-a476618b0e2b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A Camera that travels",
+                      "text": "The garden guard has a Camera component of his own: zoom 2.5, Limits: a box of tiles (the garden). Followed, the view stays inside that box."
+                    },
+                    "out": {
+                      "next": "7953139c-b18f-479a-b9f7-0cf0eaf0a3db"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "7953139c-b18f-479a-b9f7-0cf0eaf0a3db",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A Camera that travels",
+                      "text": "NPCs stand still while an event locks the player; his Movement has \"Moves during events\" on, so he keeps walking while the monitor shows him."
+                    },
+                    "out": {
+                      "next": "0f601150-79fd-4188-961e-90c80b481acb"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "0f601150-79fd-4188-961e-90c80b481acb",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A Camera that travels",
+                      "text": "The monitor: Camera Follow (the guard), Wait 3.5 s, Camera Reset. A script does the same with this.game.camera.follow(node) and reset()."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/8990ba47-fbc8-412e-a548-1e4acd27cc5e",
+      "name": "Lookout",
+      "x": 1184,
+      "y": 96,
+      "components": {
+        "Transform": {
+          "x": 1184,
+          "y": 96,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/boulder",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Camera": {
+          "current": false,
+          "offsetX": 0,
+          "offsetY": 160,
+          "zoom": 0.5,
+          "ownLag": false,
+          "lag": 0.08,
+          "limit": "scene",
+          "limitX": 0,
+          "limitY": 0,
+          "limitW": 0,
+          "limitH": 0
+        }
+      }
+    },
+    {
+      "id": "scene/942d9fcf-5ebb-4688-b5f5-fae120e39e56",
+      "name": "Lookout step",
+      "x": 1184,
+      "y": 160,
+      "components": {
+        "Transform": {
+          "x": 1184,
+          "y": 160,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 96,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "558432dd-2c71-4135-beeb-7624c748b158",
+              "name": "Look",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "94034a81-a845-46d2-bce8-81211a89d670",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": false,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d32e8ba9-b28e-4826-a33c-5cc7a7cafd8b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "d32e8ba9-b28e-4826-a33c-5cc7a7cafd8b",
+                    "type": "cameraFollow",
+                    "params": {
+                      "target": {
+                        "entity": "scene/8990ba47-fbc8-412e-a548-1e4acd27cc5e"
+                      },
+                      "ms": 700,
+                      "wait": false
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "d0440cfc-b9b8-4f1e-8235-59c56bbca45d",
+                    "type": "onExit",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": false,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ed0ffe6c-24c7-4d3a-b742-97c7a1f2d475"
+                    },
+                    "x": 0,
+                    "y": 180
+                  },
+                  {
+                    "id": "ed0ffe6c-24c7-4d3a-b742-97c7a1f2d475",
+                    "type": "cameraReset",
+                    "params": {
+                      "ms": 700,
+                      "wait": false
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/817ebdc3-c05a-4818-b47e-7000eca533cc",
+      "name": "Sign: A Camera that is not current",
+      "x": 1120,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 1120,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "936f1d6d-766e-40ef-b051-d77800ad0cc7",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "765f16d1-bd16-4fd1-908b-e8e641a8701d",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "df6cf9c2-4491-45ea-be8d-9b9d49354959"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "df6cf9c2-4491-45ea-be8d-9b9d49354959",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A Camera that is not current",
+                      "text": "The Lookout rock has a Camera component: zoom 0.5, offset 160 px down, Current off. Off, it waits: the game follows the player (or the first current Camera of the map)."
+                    },
+                    "out": {
+                      "next": "7f136882-d907-4816-ace6-131ee88b5e78"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "7f136882-d907-4816-ace6-131ee88b5e78",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A Camera that is not current",
+                      "text": "Stand on the step below it: its On Enter runs Camera Follow on the rock, which takes the rock's Camera with its zoom; On Exit runs Camera Reset."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/4883f36d-2676-496a-9740-d9f18f9bb8fe",
+      "name": "Zoom patch",
+      "x": 1184,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 1184,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 160,
+          "height": 96,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "0605b3b2-8ac0-4aeb-8735-302208a04e91",
+              "name": "Zoom",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "292d697c-7634-460d-bd90-fc7692b0ae93",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": false,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "77e3e9ef-eb1a-4ea2-bfb8-82121c7c7a66"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "77e3e9ef-eb1a-4ea2-bfb8-82121c7c7a66",
+                    "type": "cameraZoom",
+                    "params": {
+                      "zoom": 2,
+                      "ms": 600,
+                      "wait": false
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "266128fa-f4f1-4348-86f8-1f6e55563069",
+                    "type": "onExit",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": false,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "582268c2-fe5b-4d8a-b60a-0e8f5f998fbc"
+                    },
+                    "x": 0,
+                    "y": 180
+                  },
+                  {
+                    "id": "582268c2-fe5b-4d8a-b60a-0e8f5f998fbc",
+                    "type": "cameraReset",
+                    "params": {
+                      "ms": 600,
+                      "wait": false
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 180
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/a4a5b7d7-8dd6-415d-96a5-cd980f3662d3",
+      "name": "Sign: Camera Zoom",
+      "x": 1088,
+      "y": 320,
+      "components": {
+        "Transform": {
+          "x": 1088,
+          "y": 320,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "47f2c921-afb4-4f3b-8b6e-9a4dad608142",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "28c63a6d-50c4-440f-95df-6be12d0675e9",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "4a16090d-4f49-490c-841d-5dd2c8ba0fae"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "4a16090d-4f49-490c-841d-5dd2c8ba0fae",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Camera Zoom",
+                      "text": "Walk onto the sand: the patch's On Enter runs Camera Zoom (2x, 0.6 s, without waiting, so you keep walking); On Exit runs Camera Reset."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/d5b3ce2f-83d2-4df1-872b-d9964e1d449d",
+      "name": "Director",
+      "x": 1216,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 1216,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-blue",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5908a46e-80de-46d8-b892-6d3b449f93e3",
+              "name": "Shots",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "9ef54d87-2aa4-4393-a9b9-a6f31616393a",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "4597eff6-036b-45c1-a411-c8820e58ee09"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "4597eff6-036b-45c1-a411-c8820e58ee09",
+                    "type": "showChoices",
+                    "params": {
+                      "options": [
+                        {
+                          "id": "o0",
+                          "label": "Show me the river"
+                        },
+                        {
+                          "id": "o1",
+                          "label": "Use the lookout's camera"
+                        },
+                        {
+                          "id": "o2",
+                          "label": "Back to me"
+                        },
+                        {
+                          "id": "none",
+                          "label": "Never mind"
+                        }
+                      ],
+                      "cancel": "last"
+                    },
+                    "out": {
+                      "o0": "81ac2f15-86fc-4a92-8dde-63a2152372cf",
+                      "o1": "ed5bddff-ad46-4074-9d1c-e7a01e3a3362",
+                      "o2": "5aef2146-9fcb-4f58-a2a8-f43dc01a35dc"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "81ac2f15-86fc-4a92-8dde-63a2152372cf",
+                    "type": "cameraPan",
+                    "params": {
+                      "x": 23,
+                      "y": 15,
+                      "free": false,
+                      "ms": 1200,
+                      "wait": true
+                    },
+                    "out": {
+                      "next": "c4f59ed2-e91a-41be-bb9c-fbfaa7bd8f9a"
+                    },
+                    "x": 600,
+                    "y": 0
+                  },
+                  {
+                    "id": "c4f59ed2-e91a-41be-bb9c-fbfaa7bd8f9a",
+                    "type": "wait",
+                    "params": {
+                      "ms": 1500
+                    },
+                    "out": {
+                      "next": "92241db0-1462-4bad-a9a5-df6f666be66d"
+                    },
+                    "x": 880,
+                    "y": 0
+                  },
+                  {
+                    "id": "92241db0-1462-4bad-a9a5-df6f666be66d",
+                    "type": "cameraReset",
+                    "params": {
+                      "ms": 900,
+                      "wait": true
+                    },
+                    "out": {},
+                    "x": 1160,
+                    "y": 0
+                  },
+                  {
+                    "id": "ed5bddff-ad46-4074-9d1c-e7a01e3a3362",
+                    "type": "cameraMakeCurrent",
+                    "params": {
+                      "target": {
+                        "entity": "scene/8990ba47-fbc8-412e-a548-1e4acd27cc5e"
+                      },
+                      "ms": 900,
+                      "wait": true
+                    },
+                    "out": {},
+                    "x": 600,
+                    "y": 160
+                  },
+                  {
+                    "id": "5aef2146-9fcb-4f58-a2a8-f43dc01a35dc",
+                    "type": "cameraMakeCurrent",
+                    "params": {
+                      "target": "player",
+                      "ms": 900,
+                      "wait": true
+                    },
+                    "out": {},
+                    "x": 600,
+                    "y": 320
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/4cd6f540-d4d4-4815-9cae-ff76476481a1",
+      "name": "Sign: Pan and Make Current",
+      "x": 1152,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 1152,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "0e9c8035-60a4-4fca-8265-844fcd789940",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e4e70424-a184-4691-887c-fa67d5d00d9c",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "65467ee4-712e-42f6-ae12-c10b673d4eb8"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "65467ee4-712e-42f6-ae12-c10b673d4eb8",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Pan and Make Current",
+                      "text": "Camera Pan glides to a tile and stays there until Camera Reset (the river, in the director's first shot)."
+                    },
+                    "out": {
+                      "next": "6b999b57-e079-4628-8a5d-d828507a1d73"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "6b999b57-e079-4628-8a5d-d828507a1d73",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Pan and Make Current",
+                      "text": "Set Current Camera makes another Camera the one the game goes by, until you choose again: Camera Reset comes back to it. \"Back to me\" picks the player's own."
+                    },
+                    "out": {},
+                    "x": 560,
                     "y": 0
                   }
                 ],

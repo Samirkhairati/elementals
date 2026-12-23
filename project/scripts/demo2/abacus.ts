@@ -1,4 +1,4 @@
-// An abacus (Script Lab 2): a method with declared parameters (Call Script shows a field for a and b and stores what it returns in
+// An abacus (Script Lab): a method with declared parameters (Call Script shows a field for a and b and stores what it returns in
 // a variable), and a method that says something through the event commands (`game.run`).
 import { defineScript } from 'elementals'
 

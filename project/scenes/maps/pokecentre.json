@@ -817,11 +817,6 @@
                 "x": 11,
                 "y": 7
               },
-              "1,6": {
-                "tilesetId": "interior.png",
-                "x": 3,
-                "y": 9
-              },
               "3,6": {
                 "tilesetId": "interior.png",
                 "x": 3,
@@ -842,11 +837,6 @@
                 "x": 11,
                 "y": 8
               },
-              "11,6": {
-                "tilesetId": "interior.png",
-                "x": 3,
-                "y": 9
-              },
               "8,7": {
                 "tilesetId": "interior.png",
                 "x": 9,
@@ -862,36 +852,6 @@
                 "x": 11,
                 "y": 9
               },
-              "0,8": {
-                "tilesetId": "interior.png",
-                "x": 3,
-                "y": 9
-              },
-              "1,8": {
-                "tilesetId": "interior.png",
-                "x": 3,
-                "y": 9
-              },
-              "3,8": {
-                "tilesetId": "interior.png",
-                "x": 3,
-                "y": 9
-              },
-              "6,8": {
-                "tilesetId": "interior.png",
-                "x": 3,
-                "y": 9
-              },
-              "8,8": {
-                "tilesetId": "interior.png",
-                "x": 3,
-                "y": 9
-              },
-              "10,8": {
-                "tilesetId": "interior.png",
-                "x": 3,
-                "y": 9
-              },
               "5,9": {
                 "tilesetId": "interior.png",
                 "x": 3,
@@ -902,17 +862,17 @@
                 "x": 3,
                 "y": 9
               },
-              "11,4": {
+              "0,8": {
                 "tilesetId": "interior.png",
                 "x": 3,
                 "y": 9
               },
-              "11,8": {
+              "2,8": {
                 "tilesetId": "interior.png",
                 "x": 3,
                 "y": 9
               },
-              "4,8": {
+              "1,6": {
                 "tilesetId": "interior.png",
                 "x": 3,
                 "y": 9
@@ -923,6 +883,11 @@
                 "y": 9
               },
               "9,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "11,8": {
                 "tilesetId": "interior.png",
                 "x": 3,
                 "y": 9
@@ -1030,50 +995,51 @@
             ]
           },
           {
-            "id": "4b3a1ead-4773-4561-8dde-f90d4a96962d",
+            "id": "357062c9-b487-4e0c-9ffc-876a4aa93a17",
             "type": "entity",
-            "name": "To the Trigger Gallery",
-            "x": 320,
+            "name": "To the Event Lab",
+            "x": 0,
             "y": 256,
             "components": {
               "Transform": {
-                "x": 320,
+                "x": 0,
                 "y": 256,
                 "depth": 20
               },
               "Event": {
                 "states": [
                   {
-                    "id": "e7ef72e5-4d6f-4727-a0b2-d28c8526ba1b",
+                    "id": "14394492-8851-4565-a605-9d7fc607c3e2",
                     "name": "Teleport",
                     "conditions": [],
                     "graph": {
                       "nodes": [
                         {
-                          "id": "963aad49-c5f5-4d6a-bd6d-aaa7876ae152",
+                          "id": "1d7edd2d-530d-4397-a10a-a00803a8aaed",
                           "type": "onEnter",
                           "params": {
                             "area": "",
                             "who": "player",
                             "group": "",
+                            "sides": [],
                             "blocks": true,
                             "priority": 0
                           },
                           "out": {
-                            "next": "b6c92698-6502-4258-b225-08f9d16c7978"
+                            "next": "4e588f02-b003-48b0-ae3e-04dfe8f54ed0"
                           },
                           "x": 0,
                           "y": 0
                         },
                         {
-                          "id": "b6c92698-6502-4258-b225-08f9d16c7978",
+                          "id": "4e588f02-b003-48b0-ae3e-04dfe8f54ed0",
                           "type": "warp",
                           "params": {
-                            "map": "demo-triggers",
-                            "x": 14,
-                            "y": 15,
+                            "map": "demo-events",
+                            "x": 16,
+                            "y": 28,
                             "free": false,
-                            "facing": "up",
+                            "facing": "down",
                             "fade": true
                           },
                           "out": {},
@@ -1091,12 +1057,12 @@
             },
             "children": [
               {
-                "id": "4b3a1ead-4773-4561-8dde-f90d4a96962d:area",
+                "id": "357062c9-b487-4e0c-9ffc-876a4aa93a17:area",
                 "type": "area",
                 "name": "Area",
                 "children": [
                   {
-                    "id": "4b3a1ead-4773-4561-8dde-f90d4a96962d:area-shape",
+                    "id": "357062c9-b487-4e0c-9ffc-876a4aa93a17:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],
@@ -1113,43 +1079,44 @@
             ]
           },
           {
-            "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3",
+            "id": "e87457cf-4b43-4784-89dd-836b5f914cbf",
             "type": "entity",
             "name": "To the Behaviour Park",
-            "x": 256,
+            "x": 64,
             "y": 256,
             "components": {
               "Transform": {
-                "x": 256,
+                "x": 64,
                 "y": 256,
                 "depth": 20
               },
               "Event": {
                 "states": [
                   {
-                    "id": "b2eab844-febd-49f9-90c4-6f91b8e0f3ed",
+                    "id": "389e3184-d0f8-4a7e-8604-5f4d14600aa0",
                     "name": "Teleport",
                     "conditions": [],
                     "graph": {
                       "nodes": [
                         {
-                          "id": "9b42e396-452d-4106-830e-8b1018619f1f",
+                          "id": "777194c5-b9d0-452f-9db8-6cb8b3976065",
                           "type": "onEnter",
                           "params": {
                             "area": "",
                             "who": "player",
                             "group": "",
+                            "sides": [],
                             "blocks": true,
                             "priority": 0
                           },
                           "out": {
-                            "next": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835"
+                            "next": "a9c879d9-a4ae-4edf-927e-8f83b16df911"
                           },
                           "x": 0,
                           "y": 0
                         },
                         {
-                          "id": "cc6f1acf-4462-4e84-bdbf-b6f8df3af835",
+                          "id": "a9c879d9-a4ae-4edf-927e-8f83b16df911",
                           "type": "warp",
                           "params": {
                             "map": "demo-behaviours",
@@ -1174,12 +1141,12 @@
             },
             "children": [
               {
-                "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3:area",
+                "id": "e87457cf-4b43-4784-89dd-836b5f914cbf:area",
                 "type": "area",
                 "name": "Area",
                 "children": [
                   {
-                    "id": "e52a4f27-4c86-4e46-b46d-90ab555e3de3:area-shape",
+                    "id": "e87457cf-4b43-4784-89dd-836b5f914cbf:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],
@@ -1196,43 +1163,44 @@
             ]
           },
           {
-            "id": "a3f6a42d-c355-4e68-a092-ae37dcbd7691",
+            "id": "b8de930f-158f-4e3f-b37b-f3ed1a2ca502",
             "type": "entity",
             "name": "To the Script Lab",
-            "x": 192,
-            "y": 256,
+            "x": 32,
+            "y": 192,
             "components": {
               "Transform": {
-                "x": 192,
-                "y": 256,
+                "x": 32,
+                "y": 192,
                 "depth": 20
               },
               "Event": {
                 "states": [
                   {
-                    "id": "f4c62d2a-eb66-4b0d-a321-491f6848919a",
+                    "id": "488f782b-7dba-460f-b6a0-0fb187400060",
                     "name": "Teleport",
                     "conditions": [],
                     "graph": {
                       "nodes": [
                         {
-                          "id": "bc2b425f-6808-4d81-b749-ee328212ca19",
+                          "id": "1de5cc4a-5ef0-45a3-92a2-fbee34f33406",
                           "type": "onEnter",
                           "params": {
                             "area": "",
                             "who": "player",
                             "group": "",
+                            "sides": [],
                             "blocks": true,
                             "priority": 0
                           },
                           "out": {
-                            "next": "1ac7350e-e0de-4eb8-a599-b0ee41984399"
+                            "next": "260eb551-b8cd-4796-b956-77c52d9902f4"
                           },
                           "x": 0,
                           "y": 0
                         },
                         {
-                          "id": "1ac7350e-e0de-4eb8-a599-b0ee41984399",
+                          "id": "260eb551-b8cd-4796-b956-77c52d9902f4",
                           "type": "warp",
                           "params": {
                             "map": "demo-scripts",
@@ -1257,12 +1225,12 @@
             },
             "children": [
               {
-                "id": "a3f6a42d-c355-4e68-a092-ae37dcbd7691:area",
+                "id": "b8de930f-158f-4e3f-b37b-f3ed1a2ca502:area",
                 "type": "area",
                 "name": "Area",
                 "children": [
                   {
-                    "id": "a3f6a42d-c355-4e68-a092-ae37dcbd7691:area-shape",
+                    "id": "b8de930f-158f-4e3f-b37b-f3ed1a2ca502:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],
@@ -1279,375 +1247,44 @@
             ]
           },
           {
-            "id": "c63f1195-225c-4340-9847-70f333032012",
-            "type": "entity",
-            "name": "To the Scene Workshop",
-            "x": 96,
-            "y": 256,
-            "components": {
-              "Transform": {
-                "x": 96,
-                "y": 256,
-                "depth": 20
-              },
-              "Event": {
-                "states": [
-                  {
-                    "id": "c53d57d6-94c9-46b1-a716-a6ee1ed87b02",
-                    "name": "Teleport",
-                    "conditions": [],
-                    "graph": {
-                      "nodes": [
-                        {
-                          "id": "e4c6027c-e3a5-425d-b026-13eee5622d91",
-                          "type": "onEnter",
-                          "params": {
-                            "area": "",
-                            "who": "player",
-                            "group": "",
-                            "blocks": true,
-                            "priority": 0
-                          },
-                          "out": {
-                            "next": "ae960d6c-42b9-498d-861b-34096d32b867"
-                          },
-                          "x": 0,
-                          "y": 0
-                        },
-                        {
-                          "id": "ae960d6c-42b9-498d-861b-34096d32b867",
-                          "type": "warp",
-                          "params": {
-                            "map": "demo-scenes",
-                            "x": 13,
-                            "y": 12,
-                            "free": false,
-                            "facing": "up",
-                            "fade": true
-                          },
-                          "out": {},
-                          "x": 280,
-                          "y": 0
-                        }
-                      ],
-                      "frames": []
-                    },
-                    "solid": null,
-                    "appearance": {}
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "c63f1195-225c-4340-9847-70f333032012:area",
-                "type": "area",
-                "name": "Area",
-                "children": [
-                  {
-                    "id": "c63f1195-225c-4340-9847-70f333032012:area-shape",
-                    "type": "collisionShape",
-                    "name": "",
-                    "points": [],
-                    "closed": true,
-                    "box": {
-                      "width": 32,
-                      "height": 32,
-                      "offsetX": 0,
-                      "offsetY": 0
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "a0f80875-7aea-4cd4-9e9b-8c33d5daf315",
-            "type": "entity",
-            "name": "To Script Lab 2",
-            "x": 32,
-            "y": 256,
-            "components": {
-              "Transform": {
-                "x": 32,
-                "y": 256,
-                "depth": 20
-              },
-              "Event": {
-                "states": [
-                  {
-                    "id": "9ca39ac0-86f2-4483-9b25-ee1cf391a53b",
-                    "name": "Teleport",
-                    "conditions": [],
-                    "graph": {
-                      "nodes": [
-                        {
-                          "id": "7ea0dbed-ffe7-4ad4-923a-06a89f0a4153",
-                          "type": "onEnter",
-                          "params": {
-                            "area": "",
-                            "who": "player",
-                            "group": "",
-                            "blocks": true,
-                            "priority": 0
-                          },
-                          "out": {
-                            "next": "24ffe3c3-64c4-492b-bbae-b99755999079"
-                          },
-                          "x": 0,
-                          "y": 0
-                        },
-                        {
-                          "id": "24ffe3c3-64c4-492b-bbae-b99755999079",
-                          "type": "warp",
-                          "params": {
-                            "map": "demo-scripts2",
-                            "x": 15,
-                            "y": 13,
-                            "free": false,
-                            "facing": "down",
-                            "fade": true
-                          },
-                          "out": {},
-                          "x": 280,
-                          "y": 0
-                        }
-                      ],
-                      "frames": []
-                    },
-                    "solid": null,
-                    "appearance": {}
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "a0f80875-7aea-4cd4-9e9b-8c33d5daf315:area",
-                "type": "area",
-                "name": "Area",
-                "children": [
-                  {
-                    "id": "a0f80875-7aea-4cd4-9e9b-8c33d5daf315:area-shape",
-                    "type": "collisionShape",
-                    "name": "",
-                    "points": [],
-                    "closed": true,
-                    "box": {
-                      "width": 32,
-                      "height": 32,
-                      "offsetX": 0,
-                      "offsetY": 0
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59",
-            "type": "entity",
-            "name": "To the Camera & Player demo",
-            "x": 32,
-            "y": 192,
-            "components": {
-              "Transform": {
-                "x": 32,
-                "y": 192,
-                "depth": 20
-              },
-              "Event": {
-                "states": [
-                  {
-                    "id": "7f64bba4-9019-46ee-a7df-7cf9a4a7d937",
-                    "name": "Teleport",
-                    "conditions": [],
-                    "graph": {
-                      "nodes": [
-                        {
-                          "id": "a551806c-e905-4bde-9582-07649100206e",
-                          "type": "onEnter",
-                          "params": {
-                            "area": "",
-                            "who": "player",
-                            "group": "",
-                            "blocks": true,
-                            "priority": 0
-                          },
-                          "out": {
-                            "next": "4f040b36-7851-410c-8717-4c5659c01eb0"
-                          },
-                          "x": 0,
-                          "y": 0
-                        },
-                        {
-                          "id": "4f040b36-7851-410c-8717-4c5659c01eb0",
-                          "type": "warp",
-                          "params": {
-                            "map": "demo-camera",
-                            "x": 18,
-                            "y": 17,
-                            "free": false,
-                            "facing": "down",
-                            "fade": true
-                          },
-                          "out": {},
-                          "x": 280,
-                          "y": 0
-                        }
-                      ],
-                      "frames": []
-                    },
-                    "solid": null,
-                    "appearance": {}
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59:area",
-                "type": "area",
-                "name": "Area",
-                "children": [
-                  {
-                    "id": "d8f08186-d3c8-4518-83f7-4a90e367ef59:area-shape",
-                    "type": "collisionShape",
-                    "name": "",
-                    "points": [],
-                    "closed": true,
-                    "box": {
-                      "width": 32,
-                      "height": 32,
-                      "offsetX": 0,
-                      "offsetY": 0
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "01dbd775-4de4-4704-b69b-798d7d8deadb",
-            "type": "entity",
-            "name": "To the Data Lab",
-            "x": 352,
-            "y": 192,
-            "components": {
-              "Transform": {
-                "x": 352,
-                "y": 192,
-                "depth": 20
-              },
-              "Event": {
-                "states": [
-                  {
-                    "id": "2ac9f843-e5ac-40ed-ba59-2cde6e886f28",
-                    "name": "Teleport",
-                    "conditions": [],
-                    "graph": {
-                      "nodes": [
-                        {
-                          "id": "c7586d55-be5f-4c58-900a-26632e7ca3f9",
-                          "type": "onEnter",
-                          "params": {
-                            "area": "",
-                            "who": "player",
-                            "group": "",
-                            "blocks": true,
-                            "priority": 0
-                          },
-                          "out": {
-                            "next": "69706712-ecc2-401f-bc68-1ed34661bd67"
-                          },
-                          "x": 0,
-                          "y": 0
-                        },
-                        {
-                          "id": "69706712-ecc2-401f-bc68-1ed34661bd67",
-                          "type": "warp",
-                          "params": {
-                            "map": "demo-data",
-                            "x": 15,
-                            "y": 10,
-                            "free": false,
-                            "facing": "down",
-                            "fade": true
-                          },
-                          "out": {},
-                          "x": 280,
-                          "y": 0
-                        }
-                      ],
-                      "frames": []
-                    },
-                    "solid": null,
-                    "appearance": {}
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "01dbd775-4de4-4704-b69b-798d7d8deadb:area",
-                "type": "area",
-                "name": "Area",
-                "children": [
-                  {
-                    "id": "01dbd775-4de4-4704-b69b-798d7d8deadb:area-shape",
-                    "type": "collisionShape",
-                    "name": "",
-                    "points": [],
-                    "closed": true,
-                    "box": {
-                      "width": 32,
-                      "height": 32,
-                      "offsetX": 0,
-                      "offsetY": 0
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4",
+            "id": "52173b14-fa32-4432-b779-c079da716f65",
             "type": "entity",
             "name": "To the Plugin Grove",
-            "x": 0,
+            "x": 224,
             "y": 256,
             "components": {
               "Transform": {
-                "x": 0,
+                "x": 224,
                 "y": 256,
                 "depth": 20
               },
               "Event": {
                 "states": [
                   {
-                    "id": "b3b4ae48-e5af-47dd-bdf0-7c8f546929ce",
+                    "id": "6a088a92-5ecd-4e66-9d67-54df5760af39",
                     "name": "Teleport",
                     "conditions": [],
                     "graph": {
                       "nodes": [
                         {
-                          "id": "040fce42-b719-4f9c-af2e-2abbcab79b06",
+                          "id": "cbaea050-c210-4036-b26f-5f2c4fec3ba2",
                           "type": "onEnter",
                           "params": {
                             "area": "",
                             "who": "player",
                             "group": "",
+                            "sides": [],
                             "blocks": true,
                             "priority": 0
                           },
                           "out": {
-                            "next": "3d260c71-0a53-43f5-85cc-a05cd8075fb4"
+                            "next": "04e291d7-8ef1-4593-befa-b76ec4fd8638"
                           },
                           "x": 0,
                           "y": 0
                         },
                         {
-                          "id": "3d260c71-0a53-43f5-85cc-a05cd8075fb4",
+                          "id": "04e291d7-8ef1-4593-befa-b76ec4fd8638",
                           "type": "warp",
                           "params": {
                             "map": "demo-plugins",
@@ -1672,12 +1309,12 @@
             },
             "children": [
               {
-                "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4:area",
+                "id": "52173b14-fa32-4432-b779-c079da716f65:area",
                 "type": "area",
                 "name": "Area",
                 "children": [
                   {
-                    "id": "91ca0219-fcc8-4933-bd07-48c5d9f195a4:area-shape",
+                    "id": "52173b14-fa32-4432-b779-c079da716f65:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],
@@ -1694,111 +1331,27 @@
             ]
           },
           {
-            "id": "56f9bf76-f543-431f-9d6a-390fcfb67f7c",
+            "id": "96828b30-b605-4203-ac28-3cb7c5d2c695",
             "type": "entity",
-            "name": "To Connected Routes",
-            "x": 352,
-            "y": 128,
-            "components": {
-              "Transform": {
-                "x": 352,
-                "y": 128,
-                "depth": 20
-              },
-              "Event": {
-                "states": [
-                  {
-                    "id": "0bf9df9e-0822-4db4-a128-739f916bf24d",
-                    "name": "Teleport",
-                    "conditions": [],
-                    "graph": {
-                      "nodes": [
-                        {
-                          "id": "7f6793fb-ff40-4cd7-8e53-c81bf0430a8b",
-                          "type": "onEnter",
-                          "params": {
-                            "area": "",
-                            "who": "player",
-                            "group": "",
-                            "sides": [],
-                            "blocks": true,
-                            "priority": 0
-                          },
-                          "out": {
-                            "next": "fd8ec29d-3a74-4c35-8ced-79f378747ca7"
-                          },
-                          "x": 0,
-                          "y": 0
-                        },
-                        {
-                          "id": "fd8ec29d-3a74-4c35-8ced-79f378747ca7",
-                          "type": "warp",
-                          "params": {
-                            "map": "demo-town",
-                            "x": 3,
-                            "y": 11,
-                            "free": false,
-                            "facing": "down",
-                            "fade": true
-                          },
-                          "out": {},
-                          "x": 280,
-                          "y": 0
-                        }
-                      ],
-                      "frames": []
-                    },
-                    "solid": null,
-                    "appearance": {}
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "56f9bf76-f543-431f-9d6a-390fcfb67f7c:area",
-                "type": "area",
-                "name": "Area",
-                "children": [
-                  {
-                    "id": "56f9bf76-f543-431f-9d6a-390fcfb67f7c:area-shape",
-                    "type": "collisionShape",
-                    "name": "",
-                    "points": [],
-                    "closed": true,
-                    "box": {
-                      "width": 32,
-                      "height": 32,
-                      "offsetX": 0,
-                      "offsetY": 0
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "cbf67f03-8f53-4ed5-8b44-b716577109e5",
-            "type": "entity",
-            "name": "To the Autotile Meadow",
-            "x": 352,
+            "name": "To Tile Valley",
+            "x": 288,
             "y": 256,
             "components": {
               "Transform": {
-                "x": 352,
+                "x": 288,
                 "y": 256,
                 "depth": 20
               },
               "Event": {
                 "states": [
                   {
-                    "id": "2d8499e2-eca2-4bf1-ae68-ab499165183b",
+                    "id": "ad32ac9e-1f2a-4a3a-8cdb-7595fa19b6b9",
                     "name": "Teleport",
                     "conditions": [],
                     "graph": {
                       "nodes": [
                         {
-                          "id": "1b4eb5d7-6bdb-4530-bb78-6cf3423f7443",
+                          "id": "236a8337-a200-42b6-867e-d1123d112651",
                           "type": "onEnter",
                           "params": {
                             "area": "",
@@ -1809,101 +1362,101 @@
                             "priority": 0
                           },
                           "out": {
-                            "next": "5774b78e-d54f-4a63-99b1-0181e22631c2"
+                            "next": "f1dac936-5ca4-4541-ae19-e6fbcc25bf3c"
                           },
                           "x": 0,
                           "y": 0
                         },
                         {
-                          "id": "5774b78e-d54f-4a63-99b1-0181e22631c2",
-                          "type": "warp",
-                          "params": {
-                            "map": "demo-autotiles",
-                            "x": 15,
-                            "y": 16,
-                            "free": false,
-                            "facing": "down",
-                            "fade": true
-                          },
-                          "out": {},
-                          "x": 280,
-                          "y": 0
-                        }
-                      ],
-                      "frames": []
-                    },
-                    "solid": null,
-                    "appearance": {}
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "cbf67f03-8f53-4ed5-8b44-b716577109e5:area",
-                "type": "area",
-                "name": "Area",
-                "children": [
-                  {
-                    "id": "cbf67f03-8f53-4ed5-8b44-b716577109e5:area-shape",
-                    "type": "collisionShape",
-                    "name": "",
-                    "points": [],
-                    "closed": true,
-                    "box": {
-                      "width": 32,
-                      "height": 32,
-                      "offsetX": 0,
-                      "offsetY": 0
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "c3af8d55-8a12-457e-b68e-65bcfd777921",
-            "type": "entity",
-            "name": "To the Tile Garden",
-            "x": 128,
-            "y": 256,
-            "components": {
-              "Transform": {
-                "x": 128,
-                "y": 256,
-                "depth": 20
-              },
-              "Event": {
-                "states": [
-                  {
-                    "id": "c711a982-6773-4eae-93c0-4f760d0153a7",
-                    "name": "Teleport",
-                    "conditions": [],
-                    "graph": {
-                      "nodes": [
-                        {
-                          "id": "857d9101-83aa-4d59-8f84-5dfe341ae8e1",
-                          "type": "onEnter",
-                          "params": {
-                            "area": "",
-                            "who": "player",
-                            "group": "",
-                            "sides": [],
-                            "blocks": true,
-                            "priority": 0
-                          },
-                          "out": {
-                            "next": "d37e733b-9f36-44e2-bc05-bcfa9d9682dc"
-                          },
-                          "x": 0,
-                          "y": 0
-                        },
-                        {
-                          "id": "d37e733b-9f36-44e2-bc05-bcfa9d9682dc",
+                          "id": "f1dac936-5ca4-4541-ae19-e6fbcc25bf3c",
                           "type": "warp",
                           "params": {
                             "map": "demo-tiles",
-                            "x": 15,
+                            "x": 2,
+                            "y": 17,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "96828b30-b605-4203-ac28-3cb7c5d2c695:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "96828b30-b605-4203-ac28-3cb7c5d2c695:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "45c3f49f-cc1d-408b-a326-3dc0d15c08c0",
+            "type": "entity",
+            "name": "To the Scene Village",
+            "x": 352,
+            "y": 256,
+            "components": {
+              "Transform": {
+                "x": 352,
+                "y": 256,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "388d2fba-78b2-4e58-a24d-571dd2a54ca8",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "f381cdae-b6ac-4032-890c-bc15b968ce08",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "sides": [],
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "72bde3ed-719d-47bd-9315-9bbb36f4a207"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "72bde3ed-719d-47bd-9315-9bbb36f4a207",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-scenes",
+                            "x": 18,
                             "y": 18,
                             "free": false,
                             "facing": "down",
@@ -1924,180 +1477,12 @@
             },
             "children": [
               {
-                "id": "c3af8d55-8a12-457e-b68e-65bcfd777921:area",
+                "id": "45c3f49f-cc1d-408b-a326-3dc0d15c08c0:area",
                 "type": "area",
                 "name": "Area",
                 "children": [
                   {
-                    "id": "c3af8d55-8a12-457e-b68e-65bcfd777921:area-shape",
-                    "type": "collisionShape",
-                    "name": "",
-                    "points": [],
-                    "closed": true,
-                    "box": {
-                      "width": 32,
-                      "height": 32,
-                      "offsetX": 0,
-                      "offsetY": 0
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "6bb212dd-f59d-4bde-b0cf-b435277dcd63",
-            "type": "entity",
-            "name": "To Cliff Valley",
-            "x": 224,
-            "y": 256,
-            "components": {
-              "Transform": {
-                "x": 224,
-                "y": 256,
-                "depth": 20
-              },
-              "Event": {
-                "states": [
-                  {
-                    "id": "cd9276c7-22ac-414c-9710-c27c9a0c3b82",
-                    "name": "Teleport",
-                    "conditions": [],
-                    "graph": {
-                      "nodes": [
-                        {
-                          "id": "0834ea20-da53-4510-8f80-ad9c531c4010",
-                          "type": "onEnter",
-                          "params": {
-                            "area": "",
-                            "who": "player",
-                            "group": "",
-                            "sides": [],
-                            "blocks": true,
-                            "priority": 0
-                          },
-                          "out": {
-                            "next": "99d1dd19-1be2-413c-830e-d736f188f680"
-                          },
-                          "x": 0,
-                          "y": 0
-                        },
-                        {
-                          "id": "99d1dd19-1be2-413c-830e-d736f188f680",
-                          "type": "warp",
-                          "params": {
-                            "map": "demo-cliffs",
-                            "x": 15,
-                            "y": 17,
-                            "free": false,
-                            "facing": "down",
-                            "fade": true
-                          },
-                          "out": {},
-                          "x": 280,
-                          "y": 0
-                        }
-                      ],
-                      "frames": []
-                    },
-                    "solid": null,
-                    "appearance": {}
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "6bb212dd-f59d-4bde-b0cf-b435277dcd63:area",
-                "type": "area",
-                "name": "Area",
-                "children": [
-                  {
-                    "id": "6bb212dd-f59d-4bde-b0cf-b435277dcd63:area-shape",
-                    "type": "collisionShape",
-                    "name": "",
-                    "points": [],
-                    "closed": true,
-                    "box": {
-                      "width": 32,
-                      "height": 32,
-                      "offsetX": 0,
-                      "offsetY": 0
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "56edc448-dad6-4b69-8c57-39a9863a4205",
-            "type": "entity",
-            "name": "To Half-Grid Trails",
-            "x": 288,
-            "y": 256,
-            "components": {
-              "Transform": {
-                "x": 288,
-                "y": 256,
-                "depth": 20
-              },
-              "Event": {
-                "states": [
-                  {
-                    "id": "5f0a50a1-a477-453c-9d88-be3458245501",
-                    "name": "Teleport",
-                    "conditions": [],
-                    "graph": {
-                      "nodes": [
-                        {
-                          "id": "217cae82-8f2a-4495-a162-6abea517f6cd",
-                          "type": "onEnter",
-                          "params": {
-                            "area": "",
-                            "who": "player",
-                            "group": "",
-                            "sides": [],
-                            "blocks": true,
-                            "priority": 0
-                          },
-                          "out": {
-                            "next": "28f1335c-dcd3-4a8a-9117-497251c2e658"
-                          },
-                          "x": 0,
-                          "y": 0
-                        },
-                        {
-                          "id": "28f1335c-dcd3-4a8a-9117-497251c2e658",
-                          "type": "warp",
-                          "params": {
-                            "map": "demo-paths",
-                            "x": 15,
-                            "y": 17,
-                            "free": false,
-                            "facing": "down",
-                            "fade": true
-                          },
-                          "out": {},
-                          "x": 280,
-                          "y": 0
-                        }
-                      ],
-                      "frames": []
-                    },
-                    "solid": null,
-                    "appearance": {}
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "56edc448-dad6-4b69-8c57-39a9863a4205:area",
-                "type": "area",
-                "name": "Area",
-                "children": [
-                  {
-                    "id": "56edc448-dad6-4b69-8c57-39a9863a4205:area-shape",
+                    "id": "45c3f49f-cc1d-408b-a326-3dc0d15c08c0:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],

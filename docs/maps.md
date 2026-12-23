@@ -262,14 +262,8 @@ Usage errors exit 2.
 
 ## Current state (`npm run maps:check`)
 
-```
-STATUS   MAP     SOURCE       GAME FILE
--------  ------  -----------  -----------
-DRIFTED  market  market.json  market.json
-```
+Every level is `IN SYNC`: `city`, the Pokécentre, the six demo maps (docs/demo-maps.md) and `flower-garden`.
 
-- `market` is the only map. It is DRIFTED because the editor copy has been edited since the last export; re-export with
-  `node scripts/export-maps.mjs --write --only market --force` when you want the game to pick the changes up.
 - The older game-only maps (`city`, `map1`..`map5`) were removed from `game/public/data/maps/`; every game map now has an editor source.
 
 Tests: `npm run test:scripts` (CLI and library), `cd editor && npm test` (shared module, incl. a golden test against the previous export implementation).
@@ -305,8 +299,8 @@ Brushes, the eraser and rectangles paint anywhere; a fill stays inside the bound
 With the map's top row selected in the Scene panel (nothing else) and Move, the frame gets corner and edge handles
 (`KonvaBoundsHandles`). Dragging one moves that side by whole tiles; letting go is one undo step, `applyResize(map, edges,
 { keepCells: true })`: unlike the Resize dialog nothing painted is cropped. The map always starts at (0, 0), so growing or shrinking
-on the left or the top moves its content (tiles, nodes, entities, a Camera's box) and the view follows it. Demo: the **Canvas Lab**
-(`demo-canvas`, `npm run demo:canvas`).
+on the left or the top moves its content (tiles, nodes, entities, a Camera's box) and the view follows it. Demo: the
+sketches left of and above **Tile Valley** (`demo-tiles`).
 
 ## Map groups and connections
 
@@ -346,8 +340,8 @@ Nothing else is stored: move a map and its connections follow.
     the asset sync; an open level takes its new group when the Map Editor is shown again (`takeLevelGroupsWrittenElsewhere`), so its
     autosave keeps it.
 * **Level card**: the level's **Group** (none, or a group: it joins right of the group's maps) and a button to its layout.
-* **Game**: docs/game-runtime.md "Connected maps". Demo: **Connected Routes** (`demo-town`, `demo-route-north`, `demo-route-east`,
-  `npm run demo:connections`, the Pokécentre pad at (11, 4)).
+* **Game**: docs/game-runtime.md "Connected maps". Demo: **Tile Valley** and the **Scene Village** (`demo-tiles`,
+  `demo-scenes`, the group `demo-valley`; docs/demo-maps.md).
 
 ## Map previews
 
@@ -432,8 +426,8 @@ An **Instance** node:
   name, `keepSceneRoot` is skipped); `maps:check` / `maps:export` write it as the game map `mapSceneMapId(id)` (the last part of the
   id, file-safe; one of the same name as a map is an error), and warp pickers list it. Instanced into another map it brings its
   tiles, collision, entities and pictures to the tile the instance stands on and leaves what only a map has behind (`withoutMapOnly`
-  in the expansion). The asset sync copies the pictures every scene file places, not only the maps'. Demo: the **Camera & Player** map
-  (`demo-camera`, `npm run demo:camera`): huts from the tile scene `demo/hut`, the map scene `demo/flower-garden` as a room and as its own map.
+  in the expansion). The asset sync copies the pictures every scene file places, not only the maps'. Demo: the **Scene Village**
+  (`demo-scenes`, `npm run demo:scenes`): huts from the tile scene `demo/hut`, the map scene `demo/flower-garden` as a room and as its own map.
 * **The Level card** (Properties, `panels/LevelCard.tsx`, while the map's top row is selected): the file, the game id, the bounds
   (width / height move the right / bottom edge without cropping), player z, Settings…, Resize…, Export to Game (a level scene's game
   map is named by `mapSceneMapId`, `gameFileNameOf` in `hooks/useExportMap.ts`), and **Convert to scene…** on a map file or **Remove

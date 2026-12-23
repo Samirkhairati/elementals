@@ -1,5 +1,7 @@
 # Map connections and map groups: the plan
 
+> The demo maps named here were merged into one map per kind of feature later: docs/demo-maps.md says where each part is now.
+
 Status: **implemented** (GitHub issue #24 "map connections"), with the recommended decisions. Where it went another way than
 planned: the camera box is every map one can walk to (the same from each, so a crossing never moves the view), not the current
 map plus its neighbours; the maps drawn around the current one are all reachable maps within a view's size (diagonal ones too); the

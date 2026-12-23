@@ -1,4 +1,4 @@
-// A summoning circle (Script Lab 2, scenes at runtime): `summon` puts a copy of a scene (prop `scene`, default the villager) on a
+// A summoning circle (Script Lab, scenes at runtime): `summon` puts a copy of a scene (prop `scene`, default the villager) on a
 // free tile around the circle, up to `max` at a time; `dismiss` takes them all away again.
 import { defineScript, prop, type NodeRef } from 'elementals'
 

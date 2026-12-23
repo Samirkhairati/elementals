@@ -29,7 +29,7 @@
   "schemaVersion": 12,
   "entities": [
     {
-      "id": "7ab8b2c9-61ef-4ad2-80b5-5854af09b322",
+      "id": "87f689e5-7163-4a7a-a74c-2295b7bed89a",
       "name": "Flower pot",
       "x": 336,
       "y": 256,
@@ -69,13 +69,13 @@
         "Event": {
           "states": [
             {
-              "id": "5e2029b5-1101-4bb1-b7ba-125b43e8a13e",
+              "id": "e5152498-4fa1-4aeb-b6d9-2c126f7ac352",
               "name": "Talk",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "96bf8bda-dfa1-4562-b217-7f18c877c976",
+                    "id": "5b701f90-fffa-4923-867d-0cd31ec9c985",
                     "type": "onInteract",
                     "params": {
                       "area": "",
@@ -87,13 +87,13 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a"
+                      "next": "aef382a1-ba14-4fad-908c-4cc59f043f07"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a",
+                    "id": "aef382a1-ba14-4fad-908c-4cc59f043f07",
                     "type": "showText",
                     "params": {
                       "speaker": "Flower pot",

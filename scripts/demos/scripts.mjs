@@ -1,96 +1,36 @@
 #!/usr/bin/env node
-// Builds the Script Lab demo map (the level scene project/scenes/maps/demo-scripts.json): one station per demo script of phase 4 of the scenes plan
-// (docs/scenes-and-scripting-plan.md, project/scripts/demo/*): an elevator with floors (a Platform driven by `demo/elevator`, floor
-// panels and call buttons using Call Script, `arrived` makes it show "!"), a surf station (a pond: terrain kind "water", the action key
-// at the shore asks to surf, `demo/surf`), a boulder puzzle (boulders that slide when bumped, `demo/boulder`; plates and
-// `demo/switchboard`; `solved` opens a door), the clock autoload read by a sign (`demo/clocksign`) and a quest board that reads the
-// resource table `demo.quests` (`demo/questboard`).
+// Builds the Script Lab (the level scene project/scenes/maps/demo-scripts.json): what TypeScript in project/scripts can do, one
+// station per piece, each with a sign (docs/game-runtime.md "Scripts", docs/scripting-v2-guide.md).
 //
-//   node scripts/demos/scripts.mjs          writes the map, the two sprites it needs (boulder, plate) and the Pokécentre's pad
+//   Small games made of scripts (project/scripts/demo): an elevator with floors, a surf ability on a pond, a boulder puzzle, a clock
+//     autoload read by a sign, a quest board that reads a resource table.
+//   One piece each (project/scripts/demo2): signals with data (Bell), typed Call Script (Abacus), scenes at runtime (Summoning
+//     circle, and the Stage door that does it with a graph), Save / Load Game, the camera from a script (Telescope), plugin hooks
+//     (Breeder), script packs (Pedometer).
+//
+//   node scripts/demos/scripts.mjs          writes the map, the sprites and the species it needs, and the Pokécentre's pads
 //   node scripts/demos/scripts.mjs --check  only says whether they are up to date
 //
-// Run it with no editor open on project/ (the editor autosaves the maps it has open). Then
-// `node scripts/export-maps.mjs --write --only demo-scripts --force` (and `--only pokecentre`) and `npm run assets:sync` copy them to the
-// game. It rewrites the whole map (edits made to it in the editor are lost) and only adds or replaces the pad in the Pokécentre.
-//
-// `?map=demo-scripts` puts the player on the map's centre tile (18, 13); the pad in the Pokécentre arrives at (17, 16), on the path
-// that runs across the lab.
+// Run it with no editor open on project/ (the editor autosaves the maps it has open). It rewrites the whole map (edits made to it in
+// the editor are lost). Then `node scripts/export-maps.mjs --write --only demo-scripts --force` and `npm run assets:sync` copy it to
+// the game (`?map=demo-scripts`).
 
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
-import { fileURLToPath } from 'node:url'
-import { entityWithComponents } from '../../shared/sceneEntity.ts'
-import { createGraphNode } from '../../shared/engine/graph.ts'
-import { createDefaultComponent } from '../../shared/engine/components.ts'
-import { deterministicId } from '../../shared/engine/ids.ts'
-import { migrateMap } from '../../shared/engine/migrate.ts'
-import { atomicWriteFile } from '../lib/atomicWrite.mjs'
-import { levelOutput, pokecentreOutput } from './kit.mjs'
+import { PROJECT, SOLID_BOX, T, callScript, demoKit, emote, flagOn, hubOutput, json, levelOutput, minus, movement, nodeVar, outline, padArea, rect, say, setFlag, sprite, writeOutputs } from './kit.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const PROJECT = path.join(ROOT, 'project')
 const MAP_ID = 'demo-scripts'
 const W = 36
 const H = 26
-const OUTSIDE = 'outside.png'
-/** Where the Pokécentre's pad puts the player. */
-const ARRIVAL = { x: 17, y: 16 }
-
-const anchor = (col, row) => ({ x: col * 32 + 16, y: (row + 1) * 32 })
-const idOf = (seed) => deterministicId(`script-lab/${seed}`)
-
-// ── event graphs ────────────────────────────────────────────────────────────────────────────────
-
-/** One state: `entries` are [event node type, params, ...commands]; each event node starts its own chain of commands. */
-function state(seed, name, entries, extra = {}) {
-  const nodes = []
-  entries.forEach(([type, params, ...commands], row) => {
-    const chain = [createGraphNode(type, { params, x: 0, y: row * 180, id: idOf(`${seed}/${row}/when`) })]
-    commands.forEach(([ctype, cparams], i) => chain.push(createGraphNode(ctype, { params: cparams, x: (i + 1) * 280, y: row * 180, id: idOf(`${seed}/${row}/${i}`) })))
-    for (let i = 0; i + 1 < chain.length; i++) chain[i].out = { next: chain[i + 1].id }
-    nodes.push(...chain)
-  })
-  return { id: idOf(`${seed}/state`), name, conditions: [], graph: { nodes, frames: [] }, solid: null, appearance: {}, ...extra }
-}
-
-const say = (text, speaker = '') => ['showText', { speaker, text }]
-const emote = (emoteName, target = 'self', extra = {}) => ['emote', { target, emote: emoteName, text: '', ms: 800, wait: true, ...extra }]
-const selfSwitch = (key, value) => ['setSelfSwitch', { key, value }]
-const isOn = (key) => ({ kind: 'selfSwitch', key, value: true })
-/** Call Script: the method of the script on `target` (a node id; default: this node) with arguments, and wait for it. */
-const callScript = (method, args = [], target = 'self') => ['callScript', { target: target === 'self' ? 'self' : { entity: target }, autoload: '', method, args: args.map((value) => ({ value: String(value) })), wait: true }]
-
-// ── entities ────────────────────────────────────────────────────────────────────────────────────
-
-const sprite = (asset, extra = {}) => createDefaultComponent('Sprite', { asset, ...extra })
-const movement = (props) => createDefaultComponent('Movement', props)
-const solidBox = { width: 32, height: 32, offsetX: 0, offsetY: 0, isSolid: true }
-/** An Area of `w` x `h` tiles whose bottom-centre is the anchor. */
-const padArea = (w = 1, h = 1, offsetX = 0) => ({ width: w * 32, height: h * 32, offsetX, offsetY: 0 })
-
-/** An entity node from a component bag, like the editor builds it. */
-function entity(seed, name, col, row, bag, extra = {}, depth = 20) {
-  const { x, y } = anchor(col, row)
-  const base = { id: idOf(seed), type: 'entity', name, x, y, components: {}, children: [], ...extra }
-  return entityWithComponents(base, { Transform: { x, y, depth }, ...bag })
-}
-
-/** A readable sign: talk to it to learn what the station next to it shows. */
-function sign(seed, col, row, title, lines) {
-  return entity(`${seed}/sign`, `Sign: ${title}`, col, row, {
-    Sprite: sprite('objects/sign'),
-    Collider: solidBox,
-    Area: padArea(),
-    Event: { states: [state(`${seed}/sign`, 'Read', [['onInteract', { face: false }, ...lines.map((l) => say(l, title))]])] },
-  })
-}
+const kit = demoKit('script-lab')
+const { idOf, state, choiceState, entity, sign, wayOut, tileLayer, collisionLayer } = kit
 
 /** A chest that says something when opened. */
 const chest = (seed, name, col, row, text) =>
   entity(seed, name, col, row, {
     Sprite: sprite('objects/chest'),
-    Collider: solidBox,
+    Collider: SOLID_BOX,
     Area: padArea(),
     Event: { states: [state(seed, 'Chest', [['onInteract', { face: false }, emote('♥', 'player', { wait: false }), say(text, name)]])] },
   })
@@ -108,33 +48,21 @@ const floorRow = (floor) => LIFT_BASE_ROW - floor * FLOOR_HEIGHT
 const FLOOR_NAMES = ['Ground floor', 'First floor', 'Second floor']
 
 /** The panel on the shaft wall at a landing: pick a floor, and Call Script asks the lift's script to go there. */
-function panel(floor) {
-  const seed = `lift/panel${floor}`
-  const when = createGraphNode('onInteract', { params: { face: false }, x: 0, y: 0, id: idOf(`${seed}/when`) })
-  const options = [...FLOOR_NAMES.slice(0, FLOORS).map((label, i) => ({ id: `f${i}`, label })), { id: 'none', label: 'Never mind' }]
-  const choices = createGraphNode('showChoices', { params: { options, cancel: 'last' }, x: 280, y: 0, id: idOf(`${seed}/choices`) })
-  when.out = { next: choices.id }
-  const calls = FLOOR_NAMES.slice(0, FLOORS).map((_, i) => {
-    const [type, params] = callScript('goTo', [i], LIFT)
-    return createGraphNode(type, { params, x: 600, y: i * 140, id: idOf(`${seed}/go${i}`) })
-  })
-  choices.out = Object.fromEntries(calls.map((c, i) => [`f${i}`, c.id]))
-  const graph = { nodes: [when, choices, ...calls], frames: [] }
-  return entity(seed, `Floor panel ${floor}`, LIFT_COL - 1, floorRow(floor), {
+const panel = (floor) =>
+  entity(`lift/panel${floor}`, `Floor panel ${floor}`, LIFT_COL - 1, floorRow(floor), {
     Sprite: sprite('objects/sign'),
-    Collider: solidBox,
+    Collider: SOLID_BOX,
     Area: padArea(),
-    Event: { states: [{ id: idOf(`${seed}/state`), name: 'Panel', conditions: [], graph, solid: null, appearance: {} }] },
+    Event: { states: [choiceState(`lift/panel${floor}`, 'Panel', FLOOR_NAMES.slice(0, FLOORS).map((label, i) => [label, callScript('goTo', { target: LIFT, args: [i] })]))] },
   })
-}
 
 /** A call button on a landing: Call Script sends the lift to this floor (and waits until it got there). */
 const callButton = (floor, col) =>
   entity(`lift/call${floor}`, `Call button ${floor}`, col, floorRow(floor), {
     Sprite: sprite('objects/sign'),
-    Collider: solidBox,
+    Collider: SOLID_BOX,
     Area: padArea(),
-    Event: { states: [state(`lift/call${floor}`, 'Call', [['onInteract', { face: false }, callScript('goTo', [floor], LIFT)]])] },
+    Event: { states: [state(`lift/call${floor}`, 'Call', [['onInteract', { face: false }, callScript('goTo', { target: LIFT, args: [floor] })]])] },
   })
 
 function elevator() {
@@ -175,7 +103,7 @@ function boulderRoom() {
   const rock = (n, col, row) =>
     entity(`boulders/rock${n}`, `Boulder ${n}`, col, row, {
       Sprite: sprite('objects/boulder'),
-      Collider: solidBox,
+      Collider: SOLID_BOX,
       Area: padArea(),
       Movement: movement({ controller: 'none', speed: 120 }),
       Script: { script: 'demo/boulder', props: {} },
@@ -185,29 +113,238 @@ function boulderRoom() {
   const plate = (n, col, row) => entity(`boulders/plate${n}`, `Plate ${n}`, col, row, { Sprite: sprite('objects/plate') }, { groups: ['switches'] }, 3)
   e.push(plate(1, 29, 6), plate(2, 29, 10))
   e.push(entity('boulders/board', 'Switchboard', 23, 3, { Script: { script: 'demo/switchboard', props: { boulders: 'boulders', switches: 'switches' } } }, { id: BOARD }))
-  const hears = (signal, key) => ['onSignal', { signal, from: BOARD, blocks: false, priority: 0 }, selfSwitch('A', key)]
+  const hears = (signal, key) => ['onSignal', { signal, from: BOARD, blocks: false, priority: 0 }, setFlag('A', key)]
   e.push(entity('boulders/door', 'Door', 31, 8, {
     Sprite: sprite('objects/door'),
-    Collider: solidBox,
+    Collider: SOLID_BOX,
     Area: padArea(),
     Event: { states: [
       state('boulders/door/closed', 'Closed', [hears('solved', true), ['onInteract', { face: false }, say('The door is shut tight. Something in this room controls it.', 'Door')]]),
-      state('boulders/door/open', 'Open', [hears('unsolved', false)], { conditions: [isOn('A')], solid: false, appearance: { visible: false } }),
+      state('boulders/door/open', 'Open', [hears('unsolved', false)], { conditions: [flagOn('A')], solid: false, appearance: { visible: false } }),
     ] },
   }))
   e.push(chest('boulders/chest', 'Vault chest', 33, 8, 'The door opened because every plate had a boulder on it (the switchboard sent "solved").'))
   return e
 }
 
+// ── one piece each ──────────────────────────────────────────────────────────────────────────────
+
+const BELL = idOf('bell/bell')
+
+function bellStation() {
+  const bell = entity('bell/bell', 'Bell', 11, 4, {
+    Sprite: sprite('objects/lift'),
+    Collider: SOLID_BOX,
+    Area: padArea(),
+    Script: { script: 'demo2/bell', props: {} },
+    Event: { states: [state('bell/bell', 'Ring', [['onInteract', { face: false }, callScript('ring')]])] },
+  })
+  // The lamp has no script: its On Signal hears the bell, and its commands read the signal's data.
+  const lamp = entity(
+    'bell/lamp',
+    'Lamp',
+    13,
+    4,
+    {
+      Sprite: sprite('objects/item-ball'),
+      Collider: SOLID_BOX,
+      Event: {
+        states: [
+          state('bell/lamp', 'Listen', [
+            [
+              'onSignal',
+              { signal: 'rang', from: BELL, blocks: true, priority: 0 },
+              ['setVar', { ref: nodeVar('rings'), op: 'set', operand: 'const', value: { $signal: 'count' } }],
+              emote('!', 'self', { ms: 600 }),
+              ['showText', { speaker: { $signal: 'who' }, text: { $signal: 'message' } }],
+            ],
+          ]),
+        ],
+      },
+    },
+    { vars: [{ name: 'rings', type: 'number', initial: 0 }] },
+  )
+  return [
+    bell,
+    lamp,
+    sign('bell', 12, 6, 'Signals with data', [
+      'The bell has the script demo2/bell: signals: { rang: { count, who, message } }, and ring() sends them: this.node.emit("rang", { count, ... }).',
+      'The lamp has no script. Its On Signal hears "rang" from the bell; Set Variable takes its value from the signal\'s data (count), Show Text its speaker (who) and its text (message).',
+      'In the editor: the {} button beside a field picks where its value comes from: a value, a variable, or the signal\'s data. Ring the bell!',
+    ]),
+  ]
+}
+
+function abacusStation() {
+  const abacus = entity(
+    'abacus/abacus',
+    'Abacus',
+    16,
+    4,
+    {
+      Sprite: sprite('objects/chest'),
+      Collider: SOLID_BOX,
+      Area: padArea(),
+      Script: { script: 'demo2/abacus', props: {} },
+      Event: {
+        states: [
+          state('abacus/abacus', 'Count', [
+            [
+              'onInteract',
+              { face: false },
+              callScript('add', { values: { a: 2, b: 40 }, result: nodeVar('sum') }),
+              callScript('tell', { values: { sum: { $var: nodeVar('sum') } } }),
+            ],
+          ]),
+        ],
+      },
+    },
+    { vars: [{ name: 'sum', type: 'number', initial: 0 }] },
+  )
+  return [
+    abacus,
+    sign('abacus', 16, 6, 'Typed Call Script', [
+      'demo2/abacus declares add with params a and b (methods: { add: { params: [...], run(values) { ... } } }): Call Script shows a field for each.',
+      'Its graph: Call Script add (a 2, b 40), the result stored in the Node variable "sum"; then Call Script tell, whose value sum comes from that variable ({ $var }).',
+      'tell speaks through the event commands from the script: await this.game.run("showText", { ... }).',
+    ]),
+  ]
+}
+
+function summonStation() {
+  const circle = entity('summon/circle', 'Summoning circle', 13, 10, {
+    Collider: SOLID_BOX,
+    Area: padArea(),
+    Sprite: sprite('objects/plate'),
+    Script: { script: 'demo2/summoner', props: { scene: 'demo/villager', max: 3 } },
+    Event: { states: [choiceState('summon/circle', 'Circle', [['Summon a villager', callScript('summon')], ['Send them back', callScript('dismiss')]])] },
+  })
+  return [
+    circle,
+    sign('summon', 13, 13, 'Scenes at runtime', [
+      'demo2/summoner: summon() puts a copy of the scene demo/villager on a tile around the circle (await this.game.spawn("demo/villager", { col, row })), three at most.',
+      'dismiss() takes them away again (node.destroy()). The stage door on the right does it with a graph.',
+    ]),
+  ]
+}
+
+/** Scenes at runtime with a graph: Spawn Scene remembers what it made in a Node variable, Destroy Node takes it away. */
+function stageDoor() {
+  const guest = nodeVar('guest', 'node')
+  return [
+    entity('stage/door', 'Stage door', 18, 10, {
+      Sprite: sprite('objects/door'),
+      Collider: SOLID_BOX,
+      Area: padArea(),
+      Event: {
+        states: [
+          state('stage/empty', 'Nobody here', [[
+            'onInteract', { face: false },
+            say('Guard, please!', 'Stage door'),
+            ['spawnScene', { scene: 'demo/guard', at: 'position', x: 20, y: 12, free: false, target: 'self', store: guest }],
+            setFlag('here', true),
+          ]]),
+          state('stage/full', 'Guard here', [[
+            'onInteract', { face: false },
+            say('Thank you, that is all.', 'Stage door'),
+            ['destroyNode', { target: { $var: guest } }],
+            setFlag('here', false),
+          ]], { conditions: [flagOn('here')] }),
+        ],
+      },
+    }, { vars: [{ name: 'guest', type: 'node', initial: '' }] }),
+    sign('stage', 18, 13, 'Scenes from a graph', [
+      'Knock on the door: Spawn Scene puts a copy of the scene demo/guard on the map and remembers it in the Node variable "guest"; knock again and Destroy Node takes the node in that variable away.',
+    ]),
+  ]
+}
+
+function saveStation() {
+  const crystal = entity('save/crystal', 'Save crystal', 19, 4, {
+    Sprite: sprite('objects/pokeball'),
+    Collider: SOLID_BOX,
+    Area: padArea(),
+    Event: {
+      states: [
+        choiceState('save/crystal', 'Crystal', [
+          ['Save the game', ['saveGame', { slot: 'lab2' }], say('Saved in slot "lab2".', 'Save crystal')],
+          ['Load the last save', ['loadGame', { slot: 'lab2' }]],
+        ]),
+      ],
+    },
+  })
+  return [
+    crystal,
+    sign('save', 19, 6, 'Save and load', [
+      'Save Game keeps the map, where you stand, every variable, the plugins (your party) and the scripts that keep state (persist: true, or save() / load()). The bell keeps its count.',
+      'Ring the bell, save, ring again, then load: the bell counts from where it was saved. Scripts call this.game.save("lab2") / this.game.load("lab2").',
+    ]),
+  ]
+}
+
+function telescopeStation() {
+  const scope = entity('scope/scope', 'Telescope', 22, 19, {
+    Sprite: sprite('objects/sign'),
+    Collider: SOLID_BOX,
+    Area: padArea(),
+    Script: { script: 'demo2/telescope', props: { target: 'Statue', zoom: 2 } },
+    Event: { states: [state('scope/scope', 'Look', [['onInteract', { face: false }, callScript('look')]])] },
+  })
+  const statue = entity('scope/statue', 'Statue', 20, 2, { Sprite: sprite('objects/boulder'), Collider: SOLID_BOX })
+  return [
+    scope,
+    statue,
+    sign('scope', 22, 21, 'The camera from a script', [
+      'demo2/telescope: look() pans the camera to the Statue (this.game.camera.panTo(node, 900)), zooms in (zoomTo(2)), waits and resets.',
+      'Graphs have the same moves as commands: Camera Follow, Camera Pan, Camera Zoom, Camera Reset. The Behaviour Park shows them, with the Camera component.',
+    ]),
+  ]
+}
+
+function breederStation() {
+  const breeder = entity('breeder/breeder', 'Breeder', 26, 19, {
+    Sprite: sprite('characters/npc-green', { facing: 'down' }),
+    Collider: SOLID_BOX,
+    Area: padArea(),
+    Script: { script: 'demo2/breeder', props: { species: 'sproutle', bonus: 10 } },
+    Event: { states: [state('breeder/breeder', 'Gift', [['onInteract', { face: true }, say('A Sproutle for you. Creatures given around me grow 10 levels!', 'Breeder'), callScript('gift')]])] },
+  })
+  return [
+    breeder,
+    sign('breeder', 26, 21, 'Plugin hooks', [
+      'The Creatures plugin declares hooks; scripts answer them. demo2/breeder has hooks: { "creatures.giveLevel"(input) { return input.level + 10 }, "creatures.creatureGiven"(...) { toast } }.',
+      'Its gift() runs the plugin\'s command from the script (game.run("creatures.giveCreature", ...)): the plugin asks the hook for the level (5 + 10) and tells every listener (the toast).',
+      'game.plugin("creatures") gives scripts the party, the storage, give and heal. A Level rule setting of the plugin can pick one script to decide levels everywhere.',
+    ]),
+  ]
+}
+
+function pedometerStation() {
+  const meter = entity('steps/meter', 'Pedometer', 30, 19, {
+    Sprite: sprite('objects/item-ball'),
+    Collider: SOLID_BOX,
+    Area: padArea(),
+    Script: { script: 'demo2/pedometer', props: {} },
+    Event: { states: [state('steps/meter', 'Read', [['onInteract', { face: false }, callScript('read')]])] },
+  })
+  return [
+    meter,
+    sign('steps', 30, 21, 'Script packs', [
+      'project/scripts/stepcounter is a script pack (pack.ts, definePack): the Scripts page switches it on and sets its goal; its autoload "steps" counts your steps.',
+      'demo2/pedometer reads it: this.game.pack<typeof StepCounter>("stepcounter").settings.goal and this.game.autoload<typeof Counter>("steps").count(), typed by their scripts.',
+    ]),
+  ]
+}
+
 function middle() {
   return [
     sign('welcome', 16, 15, 'Script Lab', [
-      'Welcome to the Script Lab! Every station here uses a script of project/scripts/demo (open them on the Scripts page): an elevator, surfing, a boulder puzzle, a clock and a quest board.',
-      'Elevator: top left. Surf: bottom left. Boulders: top right. The clock and the board are down the path. The mat at the bottom of the lab takes you back to the Pokécentre.',
+      'Every station here uses a script of project/scripts (open them on the Scripts page). Left: an elevator and a pond to surf. Right: a boulder puzzle. Top: a bell, an abacus, a save crystal, a summoning circle. Bottom right: a telescope, a breeder, a pedometer.',
+      'Each sign says how its station is made. The debug HUD (?debug=1) lists what the scripts log and how long they take; npm run scripts:test runs their tests.',
     ]),
     entity('clock', 'Clock sign', 15, 18, {
       Sprite: sprite('objects/sign'),
-      Collider: solidBox,
+      Collider: SOLID_BOX,
       Area: padArea(),
       Script: { script: 'demo/clocksign', props: { clock: 'clock' } },
       Event: { states: [state('clock', 'Read', [['onInteract', { face: false },
@@ -216,40 +353,23 @@ function middle() {
     }),
     entity('board', 'Quest board', 19, 18, {
       Sprite: sprite('objects/sign'),
-      Collider: solidBox,
+      Collider: SOLID_BOX,
       Area: padArea(),
       Script: { script: 'demo/questboard', props: { table: 'demo.quests' } },
       Event: { states: [state('board', 'Read', [['onInteract', { face: false },
         say('The board reads the resource table demo.quests (Database > Quests; the table is declared by demo/resources.ts) with game.resources("demo.quests").', 'Quest board'),
         ['script.demo/questboard.readQuests', {}]]])] },
     }),
-    entity('way-out', 'Way out', 17, 24, { Area: padArea(), Event: { states: [state('way-out', 'Leave', [['onEnter', { who: 'player' }, ['warp', { map: 'pokecentre', x: 6, y: 7, facing: 'down', fade: true }]]])] } }),
+    wayOut(MAP_ID, 17, 24),
   ]
 }
 
-// ── tiles ───────────────────────────────────────────────────────────────────────────────────────
+// ── the map ─────────────────────────────────────────────────────────────────────────────────────
 
-const outside = (x, y) => ({ tilesetId: OUTSIDE, x, y })
-const T = { grass: outside(6, 1), sand: outside(6, 0), water: outside(6, 2), void: outside(7, 2), mat: outside(7, 0), stone: outside(0, 1) }
-
-function tileLayer(seed, name, cells) {
-  const data = {}
-  for (const [col, row, t] of cells) data[String(row * W + col)] = t
-  return { id: idOf(`layer/${seed}`), type: 'tile', name, data }
-}
-const rect = (c0, r0, c1, r1) => {
-  const out = []
-  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push([c, r])
-  return out
-}
-const key = ([c, r]) => `${c},${r}`
-const minus = (cells, gone) => {
-  const drop = new Set(gone.map(key))
-  return cells.filter((c) => !drop.has(key(c)))
-}
+const at = (cells, t) => cells.map(([c, r]) => [c, r, t])
 
 function labMap() {
-  const border = rect(0, 0, W - 1, H - 1).filter(([c, r]) => c === 0 || r === 0 || c === W - 1 || r === H - 1)
+  const border = outline(0, 0, W - 1, H - 1)
 
   // The elevator: a stone cliff with the shaft (column 4, rows 7-14) cut into it and a balcony at each upper landing.
   const balconies = [...rect(5, 7, 8, 8), ...rect(5, 10, 8, 11)]
@@ -268,19 +388,11 @@ function labMap() {
   const roomFloor = [...rect(23, 3, 33, 13), [24, 14]]
 
   const path = [...rect(1, 16, 34, 16), ...rect(17, 17, 17, 23)]
-  const sand = [...path, ...balconies, ...roomFloor, [5, 14]]
-  const mats = [[17, 24, T.mat]]
+  const yards = [...rect(11, 3, 20, 7), ...rect(11, 9, 20, 14), ...rect(21, 18, 31, 22)]
   // The shaft shows through the cliff: its cells keep the dark void tile, only blocked by the collision layer.
-  const stoneCells = [...border, ...minus(cliff, shaft), ...roomWalls].map(([c, r]) => [c, r, T.stone])
-
+  const stones = [...border, ...minus(cliff, shaft), ...roomWalls]
   // Terrain: the pond is "water" (the Terrain node names the tiles; the surf script reads the kind).
-  const terrainData = {}
-  for (const [c, r] of pond) terrainData[String(r * W + c)] = T.water
-
-  const blocked = [...border, ...cliff, ...shaft, ...pond, ...roomWalls]
-  const collisionData = {}
-  for (const [c, r] of blocked) collisionData[String(r * W + c)] = { tilesetId: '__collision__', x: 0, y: 0, group: idOf('collision/tiles') }
-
+  const terrain = tileLayer('terrain', 'Terrain', at(pond, T.water), W)
   return {
     name: 'Script Lab',
     width: W,
@@ -292,41 +404,48 @@ function labMap() {
         type: 'group',
         name: 'Ground',
         children: [
-          tileLayer('ground', 'ground', rect(0, 0, W - 1, H - 1).map(([c, r]) => [c, r, T.grass])),
-          tileLayer('sand', 'sand', sand.map(([c, r]) => [c, r, T.sand])),
-          tileLayer('water', 'water', pond.map(([c, r]) => [c, r, T.water])),
-          tileLayer('shaft', 'shaft', shaft.map(([c, r]) => [c, r, T.void])),
-          tileLayer('mats', 'mats', mats),
-          tileLayer('stones', 'stones', stoneCells),
+          tileLayer('ground', 'ground', at(rect(0, 0, W - 1, H - 1), T.grass), W),
+          tileLayer('sand', 'sand', at([...path, ...yards, ...balconies, ...roomFloor, [5, 14]], T.sand), W),
+          tileLayer('water', 'water', at(pond, T.water), W),
+          tileLayer('shaft', 'shaft', at(shaft, T.void), W),
+          tileLayer('mats', 'mats', at([[17, 24], [13, 10]], T.mat), W),
+          tileLayer('stones', 'stones', at(stones, T.stone), W),
         ],
       },
-      { id: idOf('terrain'), type: 'terrain', name: 'Terrain', data: terrainData, kinds: { [`${OUTSIDE}:6,2`]: 'water' } },
-      { id: idOf('stations'), type: 'group', name: 'Stations', children: [...middle(), ...elevator(), ...surfStation(), ...boulderRoom()] },
-      { id: idOf('collision'), type: 'collision', name: 'collision', data: collisionData, children: [{ id: idOf('collision/tiles'), type: 'collisionTiles', name: 'Tiles' }] },
+      { id: idOf('terrain'), type: 'terrain', name: 'Terrain', data: terrain.data, kinds: { 'outside.png:6,2': 'water' } },
+      {
+        id: idOf('stations'),
+        type: 'group',
+        name: 'Stations',
+        children: [...middle(), ...elevator(), ...surfStation(), ...boulderRoom(), ...bellStation(), ...abacusStation(), ...summonStation(), ...stageDoor(), ...saveStation(), ...telescopeStation(), ...breederStation(), ...pedometerStation()],
+      },
+      collisionLayer('collision', [...border, ...cliff, ...shaft, ...pond, ...roomWalls], W),
     ],
   }
 }
 
-// ── the Pokécentre's pad ────────────────────────────────────────────────────────────────────────
+// ── the demo species (Creatures › Species), added when the project has none of that id ──────────────
 
-/** The pad replaced where it is, or added last: running the other demo scripts then leaves this pad's place alone. */
-const withPad = (children, padId, pad) => (children.some((c) => c.id === padId) ? children.map((c) => (c.id === padId ? pad : c)) : [...children, pad])
-
-function withLabPad(pokecentre) {
-  const map = migrateMap(pokecentre).value
-  const padId = idOf('pokecentre/pad')
-  const pad = entity('pokecentre/pad', 'To the Script Lab', 6, 8, {
-    Area: padArea(),
-    Event: { states: [state('pokecentre/pad', 'Teleport', [['onEnter', { who: 'player' }, ['warp', { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y, facing: 'down', fade: true }]]])] },
-  })
-  const nodes = map.nodes.map((n) => {
-    if (n.type === 'group' && n.name === 'Entities') return { ...n, children: withPad(n.children ?? [], padId, pad) }
-    if (n.type === 'group' && n.name === 'room') {
-      return { ...n, children: (n.children ?? []).map((c) => (c.type === 'tile' && c.name === 'furniture' ? { ...c, data: { ...c.data, [String(8 * map.width + 6)]: { tilesetId: 'interior.png', x: 3, y: 9 } } } : c)) }
-    }
-    return n
-  })
-  return { ...map, nodes }
+function withSproutle(raw) {
+  const file = raw && typeof raw === 'object' ? raw : { version: 1, records: [] }
+  const records = Array.isArray(file.records) ? file.records : []
+  if (records.some((r) => r && r.id === 'sproutle')) return null
+  const sproutle = {
+    id: 'sproutle',
+    name: 'Sproutle',
+    description: 'A demo creature: the breeder of the Script Lab gives it.',
+    elements: [],
+    sprite: '',
+    hp: 45,
+    attack: 49,
+    defense: 49,
+    speed: 45,
+    catchRate: 45,
+    learnset: [],
+    evolvesInto: '',
+    evolveLevel: 16,
+  }
+  return { ...file, version: file.version ?? 1, records: [...records, sproutle] }
 }
 
 // ── the two sprites (written when missing) ──────────────────────────────────────────────────────
@@ -396,32 +515,13 @@ const characterDef = (name, image) => ({
 
 // ── write ───────────────────────────────────────────────────────────────────────────────────────
 
-// No trailing newline: the files are written the way the editor writes them, so its next save changes nothing.
-const json = (v) => JSON.stringify(v, null, 2)
-const check = process.argv.includes('--check')
-const outputs = []
-outputs.push(levelOutput(MAP_ID, labMap()))
-outputs.push(pokecentreOutput((map) => withLabPad(map)))
+const outputs = [levelOutput(MAP_ID, labMap()), hubOutput()]
+// Written once: a picture or definition the author changed is left alone.
 for (const [id, name, paint] of [['boulder', 'Boulder', boulderPixel], ['plate', 'Pressure plate', platePixel]]) {
-  const picture = path.join(PROJECT, 'graphics', 'sprites', 'objects', id, 'sheet.png')
-  const def = path.join(PROJECT, 'database', 'characters', 'objects', `${id}.json`)
-  // Written once: a picture or definition the author changed is left alone.
-  if (!fs.existsSync(picture)) outputs.push([picture, png32(paint)])
-  if (!fs.existsSync(def)) outputs.push([def, json(characterDef(name, `sprites/objects/${id}/sheet.png`))])
+  outputs.push([path.join(PROJECT, 'graphics', 'sprites', 'objects', id, 'sheet.png'), png32(paint), { once: true }])
+  outputs.push([path.join(PROJECT, 'database', 'characters', 'objects', `${id}.json`), json(characterDef(name, `sprites/objects/${id}/sheet.png`)), { once: true }])
 }
-
-let stale = 0
-for (const [file, content] of outputs) {
-  const same = fs.existsSync(file) && (typeof content === 'string' ? fs.readFileSync(file, 'utf8') === content : fs.readFileSync(file).equals(content))
-  if (same) continue
-  stale++
-  if (check) console.log(`out of date: ${path.relative(ROOT, file)}`)
-  else {
-    fs.mkdirSync(path.dirname(file), { recursive: true })
-    if (typeof content === 'string') atomicWriteFile(file, content)
-    else fs.writeFileSync(file, content)
-    console.log(`wrote ${path.relative(ROOT, file)}`)
-  }
-}
-if (stale === 0) console.log('up to date')
-process.exitCode = check && stale > 0 ? 1 : 0
+const speciesFile = path.join(PROJECT, 'plugins', 'creatures', 'species.json')
+const species = withSproutle(fs.existsSync(speciesFile) ? JSON.parse(fs.readFileSync(speciesFile, 'utf8')) : null)
+if (species) outputs.push([speciesFile, json(species)])
+writeOutputs(outputs)

@@ -8,16 +8,9 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **The flag usage list skips what a map put on its scene instances**: `databaseUsage.ts` scans the entities of the maps and scenes, not an
   instance's `overrides` and `added` nodes (`shared/engine/references.ts` `treesOf` / `idsInOverrides` do it for tilesets, pictures and
   sprites). A renamed animation is also only followed into an override that names its sprite too (`rewriteClipName`).
-- **Six game maps have drifted from their levels**: `npm run maps:check` reports `city`, `demo-scenes`, `demo-scripts`, `market`,
-  `neo` and `test` as DRIFTED (mostly `schemaVersion` and map properties; `market` / `test` also the encounters layer, `market` /
-  `neo` / `demo-scenes` their entities). Export to Game from the editor (or `node scripts/export-maps.mjs --write --only <map> --force`)
-  once the levels are the ones wanted.
 - **The plugin store refuses text settings** (`editor/electron/ipc/pluginStore.ts` `validatePluginProject`): a plugin setting must be a
   number or true/false, so a `pick` setting (Ambience's Day look / Night look) cannot be saved from the Plugins page. The game settings
   store already accepts strings; do the same here.
-- **The older demo builders keep their own helpers** (`scripts/demos/{trigger-gallery,behaviours,scripts,scenes}.mjs`): they import only
-  `levelOutput` / `pokecentreOutput` from `kit.mjs` and still define their own `anchor`, `idOf`, `state`, `say`, `emote`, `sprite`,
-  `movement`, `padArea`, `entity`. Moving them onto the kit would shorten each by a third.
 - **Renaming or deleting a shader does not update the looks that use it** (`lookStore.renameShader` / `deleteShader`): a look then shows
   "Missing: <id>" and the game skips it with a warning. Rewrite the looks the way `assetOps` rewrites maps on a picture rename.
 - **Deleting a Look profile leaves `look.profiles[id]` in every map** (ignored, never shown). Same cleanup across maps.

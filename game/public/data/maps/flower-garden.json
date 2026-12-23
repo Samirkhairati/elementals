@@ -328,8 +328,7 @@
         "Transform": {
           "x": 80,
           "y": 96,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Sprite": {
           "asset": "objects/flower",
@@ -356,8 +355,7 @@
         "Transform": {
           "x": 208,
           "y": 96,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Sprite": {
           "asset": "objects/flower",
@@ -384,8 +382,7 @@
         "Transform": {
           "x": 80,
           "y": 128,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Sprite": {
           "asset": "objects/flower",
@@ -412,8 +409,7 @@
         "Transform": {
           "x": 208,
           "y": 128,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Sprite": {
           "asset": "objects/flower",
@@ -440,8 +436,7 @@
         "Transform": {
           "x": 112,
           "y": 160,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Sprite": {
           "asset": "objects/flower",
@@ -468,8 +463,7 @@
         "Transform": {
           "x": 176,
           "y": 160,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Sprite": {
           "asset": "objects/flower",
@@ -496,8 +490,7 @@
         "Transform": {
           "x": 144,
           "y": 96,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Sprite": {
           "asset": "characters/npc-green",
@@ -541,7 +534,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -611,8 +604,7 @@
         "Transform": {
           "x": 144,
           "y": 192,
-          "depth": 20,
-          "free": false
+          "depth": 20
         },
         "Area": {
           "width": 32,
@@ -635,6 +627,7 @@
                       "area": "",
                       "who": "player",
                       "group": "",
+                      "sides": [],
                       "blocks": true,
                       "priority": 0
                     },
@@ -648,7 +641,7 @@
                     "id": "10d1fd20-5020-41aa-a2a9-2d7ac7928ec4",
                     "type": "warp",
                     "params": {
-                      "map": "demo-camera",
+                      "map": "demo-scenes",
                       "x": 12,
                       "y": 17,
                       "free": false,

@@ -1,5 +1,7 @@
 # Phase 6 report: plugins everywhere and polish
 
+> The demo maps named here were merged into one map per kind of feature later: docs/demo-maps.md says where each part is now.
+
 Phase 6 of `docs/scenes-and-scripting-plan.md` (GitHub issue #57), done on 2026-11-30 on the branch
 `claude/phase6-plugins-polish-d22532`. The checklist with a commit per item is `docs/phase6-plan.md`; the reference is
 `docs/plugins.md` (every extension point, the Creatures and Ambience plugins) and the generated `docs/node-reference.md`.

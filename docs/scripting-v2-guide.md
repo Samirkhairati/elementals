@@ -17,7 +17,7 @@ hand and with the automated tests. The reference documents stay where they were:
 | Camera | a Camera component on any node, Camera Follow / Pan / Zoom / Reset commands, limits of the map or a box |
 | Player | the player is a scene (`project/scenes/player.json`), chosen in Game Settings |
 | Scenes and maps | tiles and walls inside scenes, map scenes (a scene that is a whole map), Play for any map or scene |
-| Demos | **Script Lab 2** (`demo-scripts2`) and **Camera & Player** (`demo-camera`), both reached from Pokécentre pads |
+| Demos | **Script Lab** (`demo-scripts`), the cameras of the **Behaviour Park** (`demo-behaviours`) and the **Scene Village** (`demo-scenes`), all reached from Pokécentre pads |
 
 ## Try it in five minutes
 
@@ -25,34 +25,15 @@ hand and with the automated tests. The reference documents stay where they were:
 npm run dev
 ```
 
-1. In the game, go into the Pokécentre (or start there with `?map=pokecentre`). The pads along its west wall lead to the demos: (1, 8) to
-   **Script Lab 2**, (1, 6) to **Camera & Player**. You can also go straight there with `?map=demo-scripts2` or `?map=demo-camera`.
+1. In the game, go into the Pokécentre (or start there with `?map=pokecentre`). The pads on its floor lead to the demos: (1, 6) to
+   the **Script Lab**, (2, 8) to the **Behaviour Park**, (11, 8) to the **Scene Village**. You can also go straight there with
+   `?map=demo-scripts`, `?map=demo-behaviours` or `?map=demo-scenes`. docs/demo-maps.md lists them all.
 2. Every station has a sign beside it that says what it shows and how it is made. Read the sign, then try the station.
 3. Add `&debug=1` to the URL to see the debug HUD (position, script logs, script errors, script timings) and `window.__game`.
 4. In the editor, open the same maps from the Maps panel to see their graphs (double-click an entity's event) and the scripts on the
    **Scripts** page (sidebar).
 
-The demos rebuild from their builders (run them with no editor open on `project/`):
-
-```bash
-npm run demo:scripts2
-```
-
-```bash
-npm run demo:camera
-```
-
-Then copy them to the game:
-
-```bash
-node scripts/export-maps.mjs --write --only demo-camera --force
-```
-
-```bash
-npm run assets:sync
-```
-
-(`--only demo-scripts2`, `--only flower-garden` and `--only pokecentre` the same way.)
+How to rebuild or change them: docs/demo-maps.md.
 
 ---
 
@@ -106,7 +87,7 @@ the target's script (`missing-method`) or a required value is missing. Plain met
 ### A param reads a variable or a signal's data
 
 Next to most command fields there is a **`{}`** button: *A value*, *A variable* (`{ $var }`), or *The signal's data* (a field of the signal
-that started the run, `{ $signal: 'count' }`). Example (Script Lab 2's lamp): On Signal `rang` › Set Variable `rings` = signal data `count`, Show Text with
+that started the run, `{ $signal: 'count' }`). Example (The Script Lab's lamp): On Signal `rang` › Set Variable `rings` = signal data `count`, Show Text with
 speaker = signal data `who` and text = signal data `message`.
 
 ### Signals with data
@@ -137,7 +118,7 @@ Variable conditions and Set Variable, kept by saved games.
 `await this.game.run('showText', { speaker: 'Abacus', text: 'Hi' })` runs any command of the catalog (core, an enabled plugin's, a script's)
 and resolves `true` when it completed. Missing params take the command's defaults.
 
-**Test it (Script Lab 2):** ring the **bell** (3, 8): the **lamp** beside it answers with the count. Use the **abacus** (8, 8): it says
+**Test it (Script Lab):** ring the **bell** (11, 3): the **lamp** beside it answers with the count. Use the **abacus** (16, 3): it says
 "the beads say 42" (Call Script add with a 2, b 40, stored in `sum`, handed to `tell`).
 
 ## 3. More of the script API
@@ -155,8 +136,8 @@ and resolves `true` when it completed. Missing params take the command's default
 | `node.tween({ x, y }, ms, { collide: true })` | a tween that stops at walls and bodies (a tweened Platform carries its riders) |
 | `game.autoload<typeof Clock>('clock')` | an autoload typed by its script: its methods and state |
 
-**Test it (Script Lab 2):** the **summoning circle** (12, 8) summons up to three villagers around it ("Villager appears (1 of 3)") and sends
-them back. The **telescope** (20, 8) pans to the Statue in the top right, zooms in and comes back.
+**Test it (Script Lab):** the **summoning circle** (13, 9) summons up to three villagers around it ("Villager appears (1 of 3)") and sends
+them back. The **telescope** (22, 18) pans to the Statue at the top, zooms in and comes back.
 
 ## 4. Scale: packs, modules, tests
 
@@ -176,7 +157,7 @@ export default definePack({
 On the Scripts page the folder is marked `pack`, and its `pack.ts` shows **Enabled** and the settings as fields (saved in
 `project/packs.json`). Scripts read it with `game.pack<typeof Pack>('stepcounter')?.settings.goal`. New script › **Script pack** makes one.
 
-**Test it (Script Lab 2):** walk a few tiles, then read the **pedometer** (27, 8): "You walked 6 steps. 44 more ...". Switch the pack off on
+**Test it (Script Lab):** walk a few tiles, then read the **pedometer** (30, 18): "You walked 6 steps. 44 more ...". Switch the pack off on
 the Scripts page, sync, reload: the pedometer says the pack is off.
 
 ### Testing project scripts
@@ -216,7 +197,7 @@ hooks: {
   A hook is `first` (one answer decides) or `all` (everyone hears it). A plugin setting of kind `pick` lets the author choose one script (or
   scene) for a rule: Plugins › Creatures › **Level rule**.
 
-**Test it (Script Lab 2):** talk to the **breeder** (23, 8). You get a Sproutle at level 15 (5 + the hook's bonus 10), and the toast
+**Test it (Script Lab):** talk to the **breeder** (26, 18). You get a Sproutle at level 15 (5 + the hook's bonus 10), and the toast
 "sproutle (level 15) went to the party." comes from the second hook. With Creatures switched off on the Plugins page, the breeder says so.
 
 ## 6. Saved games
@@ -226,7 +207,7 @@ hooks: {
   state: `persist: true` keeps `this.state`, or write `save()` / `load(data)` yourself.
 * Slots are in the browser's localStorage (`elementals:save:<slot>`).
 
-**Test it (Script Lab 2):** ring the bell twice, use the **save crystal** (16, 8) › Save, ring again, then › Load the last save: you are back
+**Test it (Script Lab):** ring the bell twice, use the **save crystal** (19, 3) › Save, ring again, then › Load the last save: you are back
 where you saved and the bell counts from 2.
 
 ## 7. The Camera component
@@ -249,11 +230,11 @@ scripts with `game.camera`.
 Ideas: a Camera on a fixed node is a room camera; on a Patrol or Platform node an auto-scroller; on the player scene the player's own zoom and
 limits.
 
-**Test it (Camera & Player):**
-* **Lookout** (top left): step on the carpet under the rock: the view widens to the whole map (the rock's Camera, zoom 0.5, not current). Step
+**Test it (Behaviour Park, right side):**
+* **Lookout** (top right): step on the carpet under the rock: the view widens (the rock's Camera, zoom 0.5, not current). Step
   off: it comes back.
-* **Ranger** (the fenced yard): use the **monitor** below it: the camera follows the patrolling ranger at zoom 2.5 and never leaves the yard
-  (his Camera's box limit), then comes back after 3.5 s.
+* **Monitor** (below the garden): the camera follows the patrolling garden guard at zoom 2.5 and never leaves the garden (his Camera's box
+  limit), then comes back.
 * **Zoom patch** (the sand square): walking onto it zooms in 2x, walking off zooms back.
 
 ## 8. The player is a scene
@@ -265,7 +246,7 @@ limits.
 * Empty, or a scene the game does not have: the built-in player.
 
 **Test it:** open the `player` scene, add a Camera with zoom 1.5 (or another sprite), save, run `npm run assets:sync`, reload the game: every
-map uses it. In Camera & Player, **Your reflection** (bottom right) is an Instance of the same scene that overrides make wander and talk.
+map uses it. In the Scene Village, **Your reflection** (bottom right) is an Instance of the same scene that overrides make wander and talk.
 
 ## 9. Tiles in scenes
 
@@ -273,7 +254,7 @@ A scene can hold **TileMaps** and a **StaticBody** with painted tiles. In a scen
 (`"col,row"`), so every Instance paints them where it stands, and moving the Instance moves its tiles and walls with it. **Save Branch as
 Scene** turns a map branch's tiles into offsets; opening a scene in its tab shows them on the stage.
 
-**Test it (Camera & Player):** the two **huts** (top right) are Instances of `demo/hut`: their walls block you, the door talks. In the
+**Test it (Scene Village):** the two **huts** (top right) are Instances of `demo/hut`: their walls block you, the door talks. In the
 editor, drag one hut: its tiles and walls go along. Open `demo/hut` from the Scenes list and repaint it: both huts change.
 
 ## 10. Map scenes
@@ -285,7 +266,7 @@ A scene file with `map` (its size and the map's settings, look and variables) is
 * Placed into another map as an Instance it is a **room**: its tiles, walls, entities and pictures come along, its terrain and plugin layers
   stay behind. Overrides change things in that copy only.
 
-**Test it (Camera & Player):** the **flower garden** (bottom left) is the map scene `demo/flower-garden` placed as a room; the gardener talks
+**Test it (Scene Village):** the **flower garden** (bottom left) is the map scene `demo/flower-garden` placed as a room; the gardener talks
 there. The pad beside it goes to the same scene played as its own map (`flower-garden`); its gate brings you back. In the room copy the gate is
 switched off by an override (its Event removed): standing on it does nothing.
 
@@ -308,7 +289,7 @@ maps (`game/public/data/scene-maps/`).
 
 Start `npm run dev`, open the game with `?map=pokecentre&debug=1`.
 
-**Script Lab 2** (pad at (1, 8)):
+**Script Lab** (pad at (1, 6)):
 
 - [ ] Bell → the lamp says "Bell: The bell has rung 1 time." (signals with data, param sources)
 - [ ] Abacus → "the beads say 42" (typed Call Script, result in a variable, `game.run`)
@@ -319,11 +300,15 @@ Start `npm run dev`, open the game with `?map=pokecentre&debug=1`.
 - [ ] Pedometer → the steps you walked and how many are left (script pack)
 - [ ] Way out (bottom) → back to the Pokécentre
 
-**Camera & Player** (pad at (1, 6)):
+**Behaviour Park**, right side (pad at (2, 8)):
 
-- [ ] Lookout step → the whole map; off the step → back
-- [ ] Monitor → follows the ranger inside his yard, then back
+- [ ] Lookout step → a wider view; off the step → back
+- [ ] Monitor → follows the garden guard inside the garden, then back
 - [ ] Zoom patch → 2x in, 2x out
+- [ ] Way out (bottom) → back to the Pokécentre
+
+**Scene Village** (pad at (11, 8)):
+
 - [ ] Hut doors talk, hut walls block
 - [ ] Garden room: gardener talks; its gate does nothing
 - [ ] Garden pad → the Flower Garden map; its gate → back beside the pad
@@ -332,7 +317,8 @@ Start `npm run dev`, open the game with `?map=pokecentre&debug=1`.
 
 **Editor** (best on a copy: `cp -R project /tmp/project-copy`, then the harness in `docs/editor-harness.md`):
 
-- [ ] Camera & Player draws its huts and garden room from their scenes; selecting the Ranger shows his camera's view and box
+- [ ] The Scene Village draws its huts and garden room from their scenes; selecting the Behaviour Park's Garden guard shows his camera's view
+  and box
 - [ ] Play on a map opens `?map=`; Play on a scene tab opens `?scene=`
 - [ ] Right-click a map › Save as Map Scene → a `maps/<name>` tab, full size
 - [ ] Scripts page: Monaco completion and underlines; New script lists the templates; the `stepcounter` pack shows Enabled and Goal
