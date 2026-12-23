@@ -135,15 +135,19 @@ function smallPost(img, o, c, y, ends = false) {
 }
 
 /** The big lamp post that ends a side rail: a red dome in a white bracket on a violet foot, on two legs `stem` px long. */
-function lamp(img, o, c, stem = 18) {
-  const t = o - 28, l = c - 11
+function lamp(img, o, c, stem = 18, drop = 0) {
+  const t = o - 28 + drop, l = c - 11
   // legs, with the pipe coming out between them
   rect(img, l + 1, t + 32, l + 21, t + 32 + stem, C.ink)
   for (const [x0, x1] of [[2, 7], [15, 20]]) {
     rect(img, l + x0, t + 32, l + x1, t + 31 + stem, C.leg)
     rect(img, l + x0, t + 32, l + x0 + 2, t + 31 + stem, C.body)
   }
-  if (stem > 8) {
+  if (drop) {
+    rect(img, l + 7, t + 32, l + 15, o + S - 2, C.body); rect(img, l + 7, t + 32, l + 15, t + 35, C.nicheDk)
+    rounded(img, l + 7, o + 17, l + 15, o + S, C.nicheDk, 2, true); rounded(img, l + 8, o + 18, l + 13, o + S, C.niche, 1, true)
+    rect(img, l + 7, o + S, l + 15, t + 32 + stem, P.dk)
+  } else if (stem > 8) {
     rect(img, l + 7, t + 32, l + 15, t + 32 + stem, C.ink)
     sleeveV(img, o, c, 5, 14)
     rect(img, c - 3, o + 14, c + 3, t + 32 + stem, C.teal); rect(img, c - 3, o + 14, c - 2, t + 32 + stem, C.tealHi); rect(img, c + 2, o + 14, c + 3, t + 32 + stem, C.tealLo)
@@ -339,7 +343,7 @@ const MARKS = {
 }
 
 /** A steel girder, 16 px wide from x: two lit flanges, the web sunk between them, bolted where it crosses the beams. */
-function girder({ at, fill }, x0) {
+function girder({ at, fill, w }, x0) {
   const r = (a, v0, b, v1, c) => fill(x0 + a, v0, x0 + b, v1, c)
   const steel = [P.ink, V.hi, V.lt, V.mid, V.deep, V.dk, V.mid, V.mid, V.mid, V.mid, V.dk, V.hi, V.lt, V.mid, V.deep, P.ink]
   const bare = [P.ink, G.hi, G.lt, G.lt, G.deep, G.dk, G.mid, G.mid, G.lt, G.mid, G.dk, G.hi, G.lt, G.mid, G.deep, P.ink]
@@ -369,8 +373,10 @@ function girder({ at, fill }, x0) {
   r(11, 43, 16, 45, P.ink); r(12, 45, 14, 46, G.hi)
   r(0, 75, 3, 79, P.ink); r(3, 76, 4, 78, V.ink)
   // the clip on its edge, with its own shade
-  r(12, 67, 19, 78, P.ink); r(13, 68, 18, 76, '#8b8f80'); r(13, 68, 18, 69, '#c0c3ae'); r(13, 68, 14, 76, '#b2b5a1'); r(17, 69, 18, 76, G.mid); r(13, 75, 18, 76, G.mid)
-  r(12, 78, 18, 80, V.ink)
+  if (x0 + 19 <= w) { // no room for it on a girder at the wall's right end
+    r(12, 67, 19, 78, P.ink); r(13, 68, 18, 76, '#8b8f80'); r(13, 68, 18, 69, '#c0c3ae'); r(13, 68, 14, 76, '#b2b5a1'); r(17, 69, 18, 76, G.mid); r(13, 75, 18, 76, G.mid)
+    r(12, 78, 18, 80, V.ink)
+  }
   // scratches and a belt of grime above the lower plate
   r(5, 84, 6, 98, V.ink); r(6, 86, 7, 95, V.lt); r(9, 94, 10, 104, V.ink)
   for (let v = 97; v < 108; v++) for (let i = 1; i < 15; i++) if (hash(i >> 1, v, 74) < 1.15 - Math.abs(v - 104) / 5) at(x0 + i, v, i > 3 && i < 11 ? V.ink : i === 1 || i === 11 ? G.dk : L.deep)
@@ -384,7 +390,7 @@ const LOOKS = {
   bricks: { marks: [['brick', [[5, 47, [8, -6]], [3, 52, [-5, 9]], [8, 91, [-6, 7]]]], ['scuff', 4, 24, 16], ['ghost', [[6, 101, 8], [17, 101, 6]]]] },
   mould: { marks: [['mould', 18, 11, 17, [[8, 57, 3], [15, 65, 3], [24, 62, 2]]], ['brick', [[8, 91, [7, -5]]]]] },
   girder: { girders: [8] },
-  brace: { girders: [8], marks: [['brick', [[2, 91, [4]]]], ['crack', 2, 7, 60, [4]]] },
+  brace: { girders: [8], marks: [['scuff', 2, 30, 15]] },
   hole: { marks: [['hole', 15, 70, 14]] },
 }
 // Three tiles wide, a girder first: the stretches of the ready-made fronts.
@@ -407,13 +413,15 @@ const wallOf = (key, w, spec) => { if (!walls.has(key)) walls.set(key, wall(w, s
 
 function face(img, o, { look = 'clean', bay = '', part = 0, posted = false, west = false, east = false }) {
   const top = o + S
-  const px = bay ? wallOf(bay, 3 * S, BAYS[bay]) : wallOf(`${look}${west}${east}`, S, { ...LOOKS[look], ...(west || east ? { marks: [] } : {}), west, east })
+  // a girder closes the wall at its ends; a wall one tile wide has one in the middle
+  const girders = bay ? (part ? [] : [8]) : west && east ? [8] : west ? [0] : east ? [S - 16] : (LOOKS[look].girders ?? [])
+  const px = bay ? wallOf(bay, 3 * S, BAYS[bay]) : wallOf(`${look}${west}${east}`, S, { ...LOOKS[look], ...(west || east ? { marks: [] } : {}), girders, west: west && east, east: west && east })
   for (let v = 0; v < FH; v++) for (let x = 0; x < S; x++) {
     if (v >= FH - 4) fade(img, x, top + v, P.ink, v < FH - 2 ? 130 : 60)
     else put(img, x, top + v, px[v][x + part * S])
   }
   // a girder stands on the ground, in front of the wall's foot
-  if ((bay && part === 0) || (!bay && LOOKS[look].girders)) for (let v = FH - 4; v < FH - 1; v++) for (let x = 8; x < 24; x++) put(img, x, top + v, px[v][x + part * S])
+  for (const g of girders) for (let v = FH - 4; v < FH - 1; v++) for (let x = g; x < g + 16; x++) put(img, x, top + v, px[v][x + part * S])
   // the shade of a railing post on the lip
   if (posted) { rect(img, 12, top, 20, top + 3, P.dk); for (const x of [7, 21]) { rect(img, x, top + 3, x + 6, top + 5, L.deep); rect(img, x + 1, top + 5, x + 5, top + 6, P.dk) } }
 }
@@ -422,32 +430,46 @@ function face(img, o, { look = 'clean', bay = '', part = 0, posted = false, west
 function draw(bits, { posted = false, joint = false, ...look } = {}) {
   const has = (b) => bits.includes(b)
   const front = !has('s'), west = !has('w'), east = !has('e'), solo = west && east
-  const lamps = !has('n') && (west || east)
   const turnW = has('s') && has('w') && !has('sw'), turnE = has('s') && has('e') && !has('se')
+  // A walkway one tile wide that steps down: only the front rail turns there. Its open side gets no rail and no lamp,
+  // like the back edge.
+  const step = (west && turnE) || (east && turnW)
+  const lamps = !has('n') && (west || east) && !step
+  const stop = lamps && front // one tile deep: the lamp stands on the front curb, the rail runs into it
   const o = lamps ? UP : 0
   const img = newImage(o + S + (front ? FH : turnW || turnE ? S : 0))
-  const g = solo ? { w: 16, c: 8 } : { w: 24, c: 12 } // a side curb: its width, the middle of its pipe
+  const g = solo ? { w: 14, c: 8 } : { w: 24, c: 12 } // a side curb: its width, the middle of its pipe
   const cw = g.c, ce = S - g.c
   floor(img, o)
   if (front) face(img, o, { ...look, posted: posted && !west && !east, west, east })
+  const sides = [[west, false, cw], [east, true, ce]].filter(([on]) => on && !step && !stop)
   const from = lamps ? 9 : 0
-  if (lamps) for (const [on, x0] of [[west, 0], [east, S - g.w]]) if (on) rect(img, x0, o + 8, x0 + g.w, o + 9, C.ink)
-  if (west) sideCurb(img, o, false, g, from)
-  if (east) sideCurb(img, o, true, g, from)
+  for (const [, isEast] of sides) {
+    if (lamps) rect(img, isEast ? S - g.w : 0, o + 8, isEast ? S : g.w, o + 9, C.ink)
+    sideCurb(img, o, isEast, g, from)
+  }
   if (front) {
     frontCurb(img, o)
     // under a bend the olive reaches up to the pipe
-    for (const [on, at] of [[west, (i) => i], [east, (i) => S - 1 - i]]) if (on) for (let y = from; y < 27; y++) { put(img, at(0), o + y, C.ink); for (let i = 1; i < cw; i++) put(img, at(i), o + y, i === 1 ? C.curbLt : olive(i, y)) }
+    for (const [, isEast] of sides) for (let y = from; y < 27; y++) for (let i = 0; i < cw; i++) put(img, isEast ? S - 1 - i : i, o + y, i === 0 ? C.ink : i === 1 ? C.curbLt : olive(i, y))
+    if (stop) for (const [on, x] of [[west, 0], [east, S - 1]]) if (on) rect(img, x, o + 16, x + 1, o + S, C.ink)
   }
 
-  const r = solo ? 7 : 10, y0 = lamps ? 3 : -4
-  if (front) {
-    const left = west ? [[cw, y0], [cw, 13 - r], ...arc(cw + r, 13 - r, r, Math.PI, Math.PI / 2)] : [[-5, 13]]
-    const right = east ? [...arc(ce - r, 13 - r, r, Math.PI / 2, 0), [ce, 13 - r], [ce, y0]] : [[S + 5, 13]]
+  if (stop) {
+    if (!solo) {
+      pipe(img, o, west ? [[14, 13], [S + 5, 13]] : [[-5, 13], [18, 13]])
+      sleeveH(img, o, west ? 22 : 5, 4)
+    }
+    lamp(img, o, solo ? 16 : west ? 11 : S - 11, 24, 4)
+  } else if (front) {
+    const r = solo ? 7 : 10
+    const left = west ? [[cw, -4], [cw, 13 - r], ...arc(cw + r, 13 - r, r, Math.PI, Math.PI / 2)] : [[-5, 13]]
+    const right = east ? [...arc(ce - r, 13 - r, r, Math.PI / 2, 0), [ce, 13 - r], [ce, -4]] : [[S + 5, 13]]
     pipe(img, o, [...left, ...right])
     const b = Math.round(r * 0.7)
     if (west) glint(img, o, cw + r - b - 1, 13 - r + b - 2, true)
     if (east) glint(img, o, ce - r + b, 13 - r + b - 2, false)
+    if (solo) for (const c of [cw, ce]) sleeveV(img, o, c, 0, 3)
     if (!west && !east) {
       if (posted) { post(img, o, 6); sleeveH(img, o, 26, 5) } else baluster(img, o)
     }
@@ -455,33 +477,47 @@ function draw(bits, { posted = false, joint = false, ...look } = {}) {
     // both rails meet under one lamp
     pipe(img, o, [[cw, S + 5], [cw, 21], ...arc(cw + 7, 21, 7, Math.PI, 1.5 * Math.PI), ...arc(ce - 7, 21, 7, 1.5 * Math.PI, 2 * Math.PI), [ce, S + 5]])
   } else {
-    if (west) pipe(img, o, [[cw, y0], [cw, S + 5]])
-    if (east) pipe(img, o, [[ce, y0], [ce, S + 5]])
-    if (joint) smallPost(img, o, west ? cw : ce, 4)
+    for (const [, , c] of sides) {
+      pipe(img, o, [[c, lamps ? 3 : -4], [c, S + 5]])
+      if (joint) smallPost(img, o, c, 4)
+    }
+  }
+  // The rails of a one-tile lane are lengths of pipe with a sleeve at both ends: the tile next to it may carry no rail.
+  if (solo && !front) for (const c of [cw, ce]) { if (!lamps) sleeveV(img, o, c, 0, 3); sleeveV(img, o, c, 29, 32) }
+  // a side rail from above stops short of the post at a step
+  if (step && has('n')) {
+    const c = west ? 12 : S - 12
+    sideCurb(img, o, east, { w: 24, c: 12 }, 0, 9)
+    rect(img, east ? S - 24 : 0, o + 9, east ? S : 24, o + 10, C.ink)
+    pipe(img, o, [[c, -5], [c, 2]]); sleeveV(img, o, c, 2, 7); rect(img, c - 4, o + 7, c + 4, o + 8, C.ink)
   }
 
-  // where a side rail stops at an inner corner
-  for (const [on, isEast] of [[has('n') && has('w') && !has('nw'), false], [has('n') && has('e') && !has('ne'), true]]) {
+  // where a side rail stops at an inner corner; only one that comes down from a wide floor, a lane's is finished already
+  for (const [on, isEast] of [[has('n') && has('w') && !has('nw') && has('e') && has('ne'), false], [has('n') && has('e') && !has('ne') && has('w') && has('nw'), true]]) {
     if (!on) continue
     const c = isEast ? S - 12 : 12
-    sideCurb(img, o, isEast, { w: 24, c: 12 }, 0, 20)
-    rect(img, isEast ? S - 24 : 0, o + 20, isEast ? S : 24, o + 21, C.ink)
+    if (!front) {
+      sideCurb(img, o, isEast, { w: 24, c: 12 }, 0, 20)
+      rect(img, isEast ? S - 24 : 0, o + 20, isEast ? S : 24, o + 21, C.ink)
+    } else sideCurb(img, o, isEast, { w: 24, c: 12 }, 0, 9)
     pipe(img, o, [[c, -5], [c, 6]])
-    smallPost(img, o, c, 1, true)
+    smallPost(img, o, c, front ? 4 : 1, true)
   }
   // where the front rail turns down: a post, its pipe coming out of the arch and over the cell below
-  for (const [on, isEast] of [[turnW, false], [turnE, true]]) {
+  const railEnd = (isEast) => {
+    for (let y = 9; y < S; y++) for (let i = 0; i < 2; i++) put(img, isEast ? S - 1 - i : i, o + y, y < 10 ? C.ink : y < 12 ? C.tealHi : y < 15 ? C.teal : y < 16 ? C.tealLo : y < 18 ? C.line : y < 27 ? C.curb : C.curbLo)
+  }
+  if (turnW && turnE) {
+    // a lane leaving a front: a small post on either side, the way between them open
+    for (const isEast of [false, true]) { railEnd(isEast); smallPost(img, o, isEast ? S - 8 : 8, 7); }
+  } else for (const [on, isEast] of [[turnW, false], [turnE, true]]) {
     if (!on) continue
     const x = isEast ? S - 22 : 2
-    for (let y = 9; y < S; y++) for (let i = 0; i < 2; i++) put(img, isEast ? S - 1 - i : i, o + y, y < 10 ? C.ink : y < 12 ? C.tealHi : y < 15 ? C.teal : y < 16 ? C.tealLo : y < 18 ? C.line : y < 27 ? C.curb : C.curbLo)
+    railEnd(isEast)
     post(img, o, x)
     sleeveV(img, o, x + 10, 26, 38)
   }
-  if (lamps) {
-    const stem = front ? 5 : 18
-    if (solo) lamp(img, o, 16, 5)
-    else lamp(img, o, west ? cw : ce, stem)
-  }
+  if (lamps && !stop) lamp(img, o, solo ? 16 : west ? cw : ce, solo ? 5 : 18)
   return { img, above: o }
 }
 
@@ -492,12 +528,14 @@ function collision(bits) {
   const has = (b) => bits.includes(b)
   const out = []
   if (!has('s')) out.push(box(0, 16, 32, 32 + FH))
-  if (!has('w')) out.push(box(0, 0, 12, 32))
-  if (!has('e')) out.push(box(20, 0, 32, 32))
-  if (has('n') && has('w') && !has('nw')) out.push(box(0, 0, 12, 12))
-  if (has('n') && has('e') && !has('ne')) out.push(box(20, 0, 32, 12))
-  if (has('s') && has('w') && !has('sw')) out.push(box(0, 16, 20, 32))
-  if (has('s') && has('e') && !has('se')) out.push(box(12, 16, 32, 32))
+  const turnW = has('s') && has('w') && !has('sw'), turnE = has('s') && has('e') && !has('se')
+  if (!has('w') && !turnE) out.push(box(0, 0, 12, 32))
+  if (!has('e') && !turnW) out.push(box(20, 0, 32, 32))
+  if (has('n') && has('w') && !has('nw') && has('e') && has('ne')) out.push(box(0, 0, 12, 12))
+  if (has('n') && has('e') && !has('ne') && has('w') && has('nw')) out.push(box(20, 0, 32, 12))
+  const w = turnW && turnE ? 12 : 20
+  if (turnW) out.push(box(0, 16, w, 32))
+  if (turnE) out.push(box(32 - w, 16, 32, 32))
   return out
 }
 
