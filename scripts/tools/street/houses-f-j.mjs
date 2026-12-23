@@ -78,10 +78,10 @@ export function g() {
   return g
 }
 
-/** Yellow and black bands across a bar. */
-const bands = (g, x0, y0, x1, y1) => { g.rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, 'out'); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const on = (((x + y) % 14) + 14) % 14 < 7; g.px(x, y, on ? (y === y1 || x === x1 ? 'hazardD' : 'hazard') : y === y0 || x === x0 ? 'metD' : 'metX') } }
+/** Yellow and black bands across a bar, leaning right, or left with `way` -1. */
+const bands = (g, x0, y0, x1, y1, way = 1) => { g.rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, 'out'); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const on = (((x * way + y) % 14) + 14) % 14 < 7; g.px(x, y, on ? (y === y1 || x === x1 ? 'hazardD' : 'hazard') : y === y0 || x === x0 ? 'metD' : 'metX') } }
 
-/** The workshop: a tin shed with a lean-to roof against the block behind it. Doorway (a roller shutter) 64 x 51 at (42, 183). */
+/** The workshop: a tin shed built against the block behind it, its one roof falling from the right down to the left. Doorway (a roller shutter) 64 x 51 at (42, 183). */
 export function h() {
   const g = picture(160, 256, 7, 18), { rect, px } = g
   riser(g, 14, 6, 90, 104, 2.4); riser(g, 14, 5, 116, 172); riser(g, 126, 135, 102, 124, 2.6); riser(g, 126, 137, 152, 176, 2.6); upright(g, 131, 122, 236, 5)
@@ -89,22 +89,32 @@ export function h() {
   castOnDeck(g, 36, 46, 74, 53); castOnDeck(g, 88, 47, 114, 53)
   bend(g, [[32, 33], [25, 33], [22, 36], [22, 51]], 2.6); bend(g, [[86, 20], [77, 20], [74, 23], [74, 46]], 2.6); bend(g, [[104, 26], [114, 26], [117, 29], [117, 50]], 2.8); for (const [x, y] of [[22, 51], [74, 46], [117, 50]]) { rect(x - 5, y - 2, x + 5, y + 3, 'out'); rect(x - 4, y - 1, x + 4, y + 2, 'metD'); rect(x - 4, y - 1, x + 4, y - 1, 'metL') }
   fanUnit(g, 30, 17, 67, 49, { top: 10, foot: 3, ramp: METALS }); vent(g, 82, 109, 16, 26, 47, 51, false); slab(g, 84, -9, 106, 3, 21, SANDS); for (const y of [8, 12, 16]) { rect(88, y, 102, y + 1, 'sandX'); rect(88, y + 2, 102, y + 2, 'sandL') }
-  brow(g, 7, 64, 129, 73, RAMPS.blue)
-  // the block behind, then the shed's roof: it leans on the block and falls towards us
-  wall(g, 10, 75, 128, 236, RAMPS.teal); shadow(g, 10, 128, 75, 4, 2); fanUnit(g, 18, 76, 40, 91, { top: 3 })
-  wall(g, 11, 118, 118, 236, RAMPS.mauve); for (let x = 13; x < 118; x += 5) { rect(x, 118, x, 236, 'mauveD'); rect(x + 1, 118, x + 1, 236, 'mauveL') } shadow(g, 11, 118, 118, 6, 2)
-  const top = 92, foot = 110, run = 5
-  for (let y = top - 1; y <= foot; y++) { const i = Math.round(((foot - y) / (foot - top)) * run); rect(6 + i, y, 123 - i, y, 'out') }
-  for (let y = top; y < foot; y++) { const i = Math.round(((foot - y) / (foot - top)) * run); rect(8 + i, y, 121 - i, y, 'metL'); px(8 + i, y, 'metHi'); px(121 - i, y, 'metD') }
-  for (let k = 0; k <= 16; k++) for (let y = top; y < foot; y++) { const t = (foot - y) / (foot - top), a = 8 + run * t, b = 121 - run * t, x = Math.round(a + ((b - a) * k) / 16); if (k > 0 && k < 16) { px(x, y, 'metD'); px(x + 1, y, 'metHi') } }
-  for (const y of [101]) for (let x = 12; x < 118; x++) if (g.at(x, y) === 'metL') px(x, y, 'met')
-  shadow(g, 13, 116, top, 3); rect(6, foot, 123, foot + 8, 'out'); rect(7, foot, 122, foot + 1, 'mauveHi'); rect(7, foot + 2, 122, foot + 6, 'mauve'); rect(7, foot + 6, 122, foot + 7, 'mauveD'); rect(7, foot + 1, 122, foot + 1, 'mauveL')
+  brow(g, 7, 64, 129, 73, ['blueL', 'blue', 'blueD', 'blueX', 'out2'])
+  // the block behind, slate blue, with a fan over the low end of the shed
+  wall(g, 10, 75, 128, 236, ['blueL', 'blue', 'blueD', 'blueX', 'out2']); shadow(g, 10, 128, 75, 4, 2); fanUnit(g, 14, 75, 37, 92, { top: 4 })
+  // the shed stands in front of the block. Its roof falls one row every three columns; we see `deep` rows of it from above, then
+  // the board along its front edge, then the tin wall cut off along the same slant.
+  const far = (x) => 104 - Math.floor((x - 8) / 3), deep = 10, board = 7
+  for (let x = 10; x <= 119; x++) rect(x, far(x) + deep, x, 236, 'out')
+  for (let x = 11; x <= 118; x++) {
+    const k = (x - 11) % 8, y = far(x) + deep + board + 1
+    rect(x, y, x, 236, x === 118 || k === 0 ? 'mauveX' : k === 1 ? 'mauveHi' : k === 2 ? 'mauveL' : k === 7 ? 'mauveD' : 'mauve')
+    shadow(g, x, x, y, 5); if ((x >> 1) % 2) shadow(g, x, x, y + 5, 2)
+  }
+  for (let x = 7; x <= 123; x++) rect(x, far(Math.max(8, Math.min(122, x))) - 1, x, far(Math.max(8, Math.min(122, x))) + deep + board + 1, 'out')
+  for (let x = 8; x <= 122; x++) {
+    const y = far(x)
+    rect(x, y, x, y + 1, 'metD'); rect(x, y + 2, x, y + deep - 3, 'met'); px(x, y + 5, 'metD'); px(x, y + 6, 'metL'); px(x, y + deep - 2, 'metL')
+    px(x, y + deep - 1, 'metHi'); rect(x, y + deep, x, y + deep + board - 1, 'mauve'); px(x, y + deep, 'mauveHi'); px(x, y + deep + 1, 'mauveL'); rect(x, y + deep + board - 2, x, y + deep + board - 1, 'mauveD')
+  }
+  rect(8, far(8), 8, far(8) + deep - 1, 'metHi'); rect(122, far(122), 122, far(122) + deep - 1, 'metD'); rect(122, far(122) + deep, 122, far(122) + deep + board - 1, 'mauveD')
   // a barred window, a lintel, the gate with its painted posts
-  casement(g, 63, 124, 74, 133, { w: 1, shine: false }); for (const x of [66, 70]) { rect(x, 124, x, 133, 'metL'); rect(x + 1, 124, x + 1, 133, 'metX') }
+  casement(g, 63, 108, 74, 120, { w: 1, shine: false }); for (const y of [110, 114, 118]) { rect(63, y, 74, y, 'metL'); rect(63, y + 1, 74, y + 1, 'metX') }
   rect(34, 152, 114, 236, 'out'); rect(35, 153, 113, 236, 'mauveD'); for (const x of [36, 106]) { rect(x, 153, x + 7, 168, 'redD'); rect(x, 153, x, 168, 'redM') }
-  slab(g, 29, 140, 120, 145, 151, RAMPS.blue); shutter(g, 42, 153, 105, 167, METALS, 5); shutter(g, 42, 178, 105, 233, METALS, 5); shadow(g, 42, 105, 153, 5)
-  steps(g, 42, 105, [234], 236, 0); bands(g, 35, 182, 41, 235); bands(g, 106, 182, 113, 235); bands(g, 35, 169, 113, 177)
-  rect(20, 156, 28, 183, 'out'); rect(22, 158, 26, 160, 'metL'); rect(21, 161, 27, 163, 'metD'); rect(21, 161, 27, 161, 'metL'); rect(21, 164, 27, 173, 'tileL'); rect(21, 164, 22, 173, 'domeHi'); rect(26, 164, 27, 173, 'tileD'); rect(23, 166, 25, 171, 'tileHi'); rect(22, 174, 26, 182, 'metD'); rect(22, 174, 22, 182, 'metL') // the lamp
+  slab(g, 29, 140, 120, 144, 151, ['metHi', 'metL', 'blueD', 'blueX', 'out2']); shutter(g, 42, 153, 105, 167, IRON, 5); shutter(g, 42, 178, 105, 233, IRON, 5); shadow(g, 42, 105, 153, 5)
+  steps(g, 42, 105, [234], 236, 0); bands(g, 35, 182, 41, 235); bands(g, 106, 182, 113, 235, -1); bands(g, 35, 169, 113, 177)
+  rect(22, 155, 26, 184, 'out'); rect(20, 159, 28, 174, 'out'); rect(21, 158, 27, 178, 'out'); rect(23, 156, 25, 158, 'metL'); rect(22, 159, 26, 160, 'metD'); rect(22, 159, 26, 159, 'metL')
+  rect(21, 162, 27, 172, 'tileL'); rect(22, 161, 26, 173, 'tileL'); rect(21, 162, 22, 172, 'tileHi'); rect(23, 164, 24, 169, 'domeHi'); rect(27, 162, 27, 172, 'tileD'); rect(22, 175, 26, 177, 'metD'); rect(22, 175, 26, 175, 'metL'); rect(23, 179, 25, 183, 'tileD'); rect(23, 179, 23, 183, 'tileL') // the lamp
   age(g, 81, { green: [31, 116], ground: 236 })
   for (const [x, y, n] of [[92, 130, 5], [24, 128, 7], [103, 124, 3], [80, 121, 3]]) { rect(x, y, x + 1, y + n, 'mauveHi'); px(x + 1, y + n + 1, 'mauveHi') }
   box(g, 3, 208, 29, 236)
