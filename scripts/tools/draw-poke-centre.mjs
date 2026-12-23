@@ -58,31 +58,59 @@ function leaves(g, tufts, salt = 1) {
   for (const key of cells.keys()) { const [x, y] = key.split(',').map(Number); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!cells.has(`${x + a},${y + b}`)) g.px(x + a, y + b, 'leafX') }
   for (const [key, c] of cells) g.px(...key.split(',').map(Number), c)
 }
+/** A shadow's or a light's lower (`dir` 1) or upper (-1) edge: uneven, in clumps of a few pixels. */
+function fray(g, x0, x1, y, c, dir = 1, deep = 2) {
+  for (let x = x0; x <= x1; x++) { const d = Math.floor(hash(x >> 1, y, 13) * (deep + 1)); for (let i = 0; i < d; i++) g.px(x, y + i * dir, c) }
+}
+
 /**
- * A sloping metal or tile roof seen from the front: the far edge is the top one, the plane comes down to a lit lip with a
- * front face under it. `hip` = how much wider the near edge is than the far one (its sloping ends).
+ * A lean-to roof coming out of a wall towards us: boards run down from the wall (y0) to the eave (y1), then the eave's front
+ * face. `ends` = how far the left and right ends slope out sideways (0 = cut straight). A sloping end is a face of its own: the
+ * triangle between the ridge at the corner, the wall (which it meets `drop` lower) and the outer edge. The boards of the
+ * front stay parallel and are cut by the corner ridges; those of an end run sideways and down.
  */
-function slope(g, { x0, x1, y0, y1, lip, hip = 0, seam, tones: [hi, light, mid, dim, dark, edge] }) {
-  const inset = (y) => (hip ? Math.round((hip * (y1 - y)) / (y1 - y0)) : 0)
-  for (let y = y0; y <= y1; y++) g.rect(x0 + inset(y) - 1, y, x1 - inset(y) + 1, y, 'out')
-  g.rect(x0 + inset(y0) - 1, y0 - 1, x1 - inset(y0) + 1, y0 - 1, 'out')
-  for (let y = y0; y <= y1; y++) {
-    const i = inset(y), l = x0 + i, r = x1 - i, t = (y - y0) / (y1 - y0)
-    g.rect(l, y, r, y, t < 0.12 ? dim : mid)
-    if (t > 0.72) for (let x = l; x <= r; x++) if (t > 0.86 || (x + y) % 2 === 0) g.px(x, y, light)
+function leanTo(g, { x0, x1, y0, y1, lip, ends: [el, er] = [0, 0], drop = 0, board = 8, salt = 1, tones: [hi, light, mid, dim, dark, edge] }) {
+  const { px, rect } = g
+  const inset = (d, y) => Math.round((d * (y1 - y)) / (y1 - y0))
+  const endTop = (d, i) => y0 + Math.round(drop * (1 - i / d)) // i = distance from the outer edge
+  // outline first, one pixel round everything
+  for (let y = y0 - 1; y <= y1; y++) rect(x0 + (el ? inset(el, Math.max(y, y0)) : 0) - 1, y, x1 - (er ? inset(er, Math.max(y, y0)) : 0) + 1, y, 'out')
+  for (let i = -1; i <= el && el; i++) rect(x0 + i, endTop(el, Math.max(i, 0)) - 1, x0 + i, y1, 'out')
+  for (let i = -1; i <= er && er; i++) rect(x1 - i, endTop(er, Math.max(i, 0)) - 1, x1 - i, y1, 'out')
+  // boards of uneven width
+  const joints = [x0]
+  while (joints.at(-1) < x1 - board * 0.7) joints.push(joints.at(-1) + board - 2 + Math.floor(hash(joints.length, salt, 21) * 5))
+  if (x1 - joints.at(-1) < 4) joints.pop()
+  joints.push(x1 + 1)
+  for (let k = 0; k + 1 < joints.length; k++) {
+    const a = joints[k], b = joints[k + 1] - 1, worn = hash(k, salt, 22), long = -(hash(k, salt, 23) > 0.6 ? 1 : 0)
+    for (let x = a; x <= b; x++) {
+      const glow = y1 - 3 - Math.floor(hash(x >> 1, k, salt) * 4), shade = y0 + 1 + Math.floor(hash(x >> 1, k, salt + 1) * 3)
+      for (let y = y0; y <= y1; y++) {
+        if (x < x0 + (el ? inset(el, y) : 0) || x > x1 - (er ? inset(er, y) : 0)) continue
+        px(x, y, y <= shade ? (y === y0 ? dark : dim) : y >= glow ? light : worn > 0.72 ? dim : mid)
+        if (x === a && k) px(x, y, hash(k, y >> 1, salt) > 0.12 ? dark : dim)
+        if (x === a + 1 && y > shade && hash(k, y >> 2, salt + 2) > 0.3) px(x, y, light)
+      }
+      // the eave: a lit edge, then the boards' ends, some a little longer
+      const end = y1 + lip + long
+      px(x, end + 1, 'out')
+      for (let y = y1 + 1; y <= end; y++) px(x, y, y === end ? dark : y === y1 + 1 ? dim : hash(x, y, salt) > 0.8 ? dark : dim)
+      px(x, y1, hash(x >> 1, salt, 31) > 0.16 ? hi : light)
+      if (x === a && k) { rect(x, y1 + 1, x, end, edge); px(x, y1, light) }
+    }
   }
-  // seams keep their place along the roof, fanning out a little with the hips
-  const n = Math.round((x1 - x0) / seam), cx = (x0 + x1) / 2
-  for (let k = 1; k < n; k++) for (let y = y0; y <= y1; y++) {
-    const w = (x1 - x0) / 2 - inset(y) * 0.8, x = Math.round(cx + w * ((2 * k) / n - 1))
-    g.px(x, y, dark); g.px(x + 1, y, y - y0 < 3 ? mid : light)
+  rect(x0 - 1, y1, x0 - 1, y1 + lip + 1, 'out'); rect(x1 + 1, y1, x1 + 1, y1 + lip + 1, 'out')
+  // the ends, the left one towards the light
+  for (const [d, left] of [[el, true], [er, false]]) for (let i = 0; i < d; i++) for (let y = endTop(d, i); y < y1; y++) {
+    if (i >= inset(d, y)) continue
+    const x = left ? x0 + i : x1 - i, run = (((y + Math.round((i * drop) / d) - y1) % 5) + 5) % 5
+    px(x, y, left ? (run === 0 ? mid : light) : run === 0 ? edge : dark)
+    if (y === endTop(d, i)) px(x, y, left ? mid : edge)
   }
-  if (hip) for (let y = y0; y <= y1; y++) { // the ends: lit on the left, in shade on the right
-    const i = inset(y), w = Math.round((hip * (y - y0)) / (y1 - y0))
-    g.rect(x0 + i, y, x0 + i + Math.min(w, 2), y, light); g.px(x0 + i + Math.min(w, 2) + 1, y, hi); g.rect(x1 - i - Math.min(w, 3), y, x1 - i, y, dark); g.px(x1 - i - Math.min(w, 3) - 1, y, dim)
-  }
-  g.rect(x0 - 1, y1, x1 + 1, y1 + lip + 1, 'out'); g.rect(x0, y1, x1, y1, hi); g.rect(x0, y1 + 1, x1, y1 + lip, dim); g.rect(x0, y1 + lip, x1, y1 + lip, dark); g.px(x1, y1, light)
-  for (let k = 1; k < n; k++) { const x = Math.round(x0 + ((x1 - x0) * k) / n); g.rect(x, y1 + 1, x, y1 + lip, edge); g.px(x + 1, y1 + 1, mid) }
+  // the corner ridges: a cap that catches the light
+  if (el) for (let y = y0; y < y1; y++) { px(x0 + inset(el, y), y, hash(y >> 1, salt, 41) > 0.15 ? hi : light); px(x0 + inset(el, y) + 1, y, dark) }
+  if (er) for (let y = y0; y < y1; y++) { px(x1 - inset(er, y), y, edge); px(x1 - inset(er, y) - 1, y, hash(y >> 1, salt, 42) > 0.2 ? hi : light) }
 }
 const RED = ['redHi', 'redL', 'red', 'redM', 'redD', 'redX'], BLUE = ['blueHi', 'blueL', 'blue', 'blueD', 'blueX', 'blueX']
 
@@ -125,7 +153,7 @@ function roofDeck(g) {
   for (const [y0, y1, off] of [[35, 41, 0], [44, 50, 9], [53, 61, 0]]) for (let x = 38 + off; x < 125; x += 18) rect(x, y0, x, y1, 'deckD')
   // near-side caps: left, right, front
   rect(24, 21, 28, 66, 'stoneL'); rect(24, 21, 24, 66, 'stoneHi'); rect(28, 25, 28, 62, 'stone'); rect(29, 25, 29, 61, 'out2')
-  rect(30, 35, 33, 61, 'deckX'); for (let y = 35; y < 62; y += 2) px(34, y, 'deckX') // its shadow on the deck
+  rect(30, 35, 33, 61, 'deckX'); for (let y = 35; y < 61; y++) if (hash(y >> 1, 34, 13) > 0.5) px(34, y, 'deckX') // its shadow on the deck
   rect(127, 21, 131, 66, 'stoneL'); rect(127, 25, 127, 62, 'stoneHi'); rect(131, 22, 131, 66, 'stoneD'); rect(126, 25, 126, 61, 'out2')
   rect(29, 61, 126, 61, 'out2'); rect(24, 62, 131, 66, 'stoneL'); rect(29, 62, 126, 62, 'stoneHi'); rect(24, 65, 131, 66, 'stone'); rect(24, 66, 131, 66, 'stoneD')
   for (const x of [44, 65, 86, 107]) { rect(x, 62, x, 66, 'stoneD'); px(x + 1, 62, 'cream') }
@@ -169,11 +197,11 @@ function roofDeck(g) {
   rect(69, 45, 76, 49, 'out'); rect(69, 46, 76, 48, 'met'); rect(69, 46, 76, 46, 'metHi'); rect(69, 48, 76, 48, 'metD')
 
   // the plant room: front wall under a sloping blue roof
-  rect(77, 56, 127, 59, 'deckX'); for (let x = 76; x < 126; x += 2) px(x, 60, 'deckX')
-  rect(75, 44, 125, 58, 'out'); rect(76, 45, 124, 57, 'stone'); rect(76, 45, 124, 48, 'stoneDD'); g.dither(76, 49, 124, 49, 'stoneDD'); rect(76, 56, 124, 57, 'stoneD'); rect(76, 49, 76, 55, 'stoneL')
+  rect(77, 56, 127, 59, 'deckX'); fray(g, 76, 126, 60, 'deckX', 1, 1)
+  rect(75, 44, 125, 58, 'out'); rect(76, 45, 124, 57, 'stone'); rect(76, 45, 124, 48, 'stoneDD'); fray(g, 76, 124, 49, 'stoneDD'); rect(76, 56, 124, 57, 'stoneD'); rect(76, 49, 76, 55, 'stoneL')
   rect(81, 48, 90, 57, 'out'); rect(82, 49, 89, 57, 'blueD'); rect(82, 49, 89, 50, 'blueX'); rect(82, 51, 82, 57, 'blue'); rect(87, 53, 88, 54, 'metHi') // its door
   for (const x of [96, 110]) { rect(x - 1, 49, x + 10, 55, 'out'); rect(x, 50, x + 9, 54, 'metX'); for (const y of [50, 52, 54]) rect(x, y, x + 9, y, 'metD'); rect(x - 1, 56, x + 10, 56, 'stoneL') }
-  slope(g, { x0: 74, x1: 125, y0: 16, y1: 41, lip: 3, seam: 7.4, tones: BLUE })
+  leanTo(g, { x0: 74, x1: 125, y0: 16, y1: 41, lip: 3, board: 7, salt: 8, tones: BLUE })
   rect(74, 15, 125, 17, 'blueD'); rect(73, 14, 126, 14, 'out'); rect(74, 15, 125, 15, 'blueHi') // ridge flashing
   for (let k = 0; k < 7; k++) px(77 + Math.round(k * 7.4), 30, 'blueHi')
   rect(125, 18, 125, 40, 'blueD')
@@ -193,9 +221,83 @@ function roofDeck(g) {
   for (const [x, y] of [[101, 3], [123, 3], [101, 19], [123, 19]]) px(x, y, x > 110 ? 'metX' : 'metHi')
 }
 
+// --- wear: tones only ever move along the ramp of their own material
+const RAMPS = {
+  stone: ['stoneHi', 'stoneL', 'stone', 'stoneD', 'stoneDD', 'stoneX'], metal: ['metHi', 'metL', 'met', 'metD', 'metX'], wood: ['woodHi', 'woodL', 'wood', 'woodD', 'woodX'],
+  red: RED, blue: BLUE.slice(0, 5), deck: ['deckL', 'deck', 'deckD', 'deckX'], sign: ['sign', 'signD'],
+}
+/** How each material wears: the size of its blotches across and down, and how much of it is darker / lighter. */
+const WEAR = {
+  stone: [4, 3, 0.2, 0.1], metal: [2, 7, 0.12, 0.06], wood: [1.5, 8, 0.2, 0.12], red: [2.5, 7, 0.13, 0.05], blue: [2.5, 7, 0.15, 0.08], deck: [4, 3, 0.2, 0.12], sign: [7, 9, 0.05, 0],
+}
+const TONE = new Map(Object.entries(RAMPS).flatMap(([kind, ramp]) => ramp.map((c, i) => [c, [kind, i]])))
+/** Moves a pixel `by` steps darker (or lighter when negative) within its material. */
+function tone(g, x, y, by) {
+  const at = TONE.get(g.at(x, y))
+  if (at) { const ramp = RAMPS[at[0]]; g.px(x, y, ramp[Math.max(0, Math.min(ramp.length - 1, at[1] + by))]) }
+}
+/** Smooth noise, about even over 0..1. */
+function blot(x, y, w, h, salt) {
+  const X = Math.floor(x / w), Y = Math.floor(y / h), e = (t) => t * t * (3 - 2 * t), fx = e(x / w - X), fy = e(y / h - Y)
+  const row = (j) => hash(X, Y + j, salt) * (1 - fx) + hash(X + 1, Y + j, salt) * fx
+  return Math.max(0, Math.min(1, ((row(0) * (1 - fy) + row(1) * fy) - 0.5) * 1.5 + 0.5))
+}
+/** Dirt washed down a wall from a ledge or a bolt: `w` columns of uneven length. */
+const stain = (g, x, y, w, length, by = 1) => { for (let i = 0; i < w; i++) for (let k = 0, n = length * (0.4 + 0.6 * hash(x + i, y, 51)); k < n; k++) tone(g, x + i, y + k, by) }
+/** Rust run down metal. */
+const rust = (g, x, y, length) => { for (let k = 0; k < length; k++) if (TONE.get(g.at(x, y + k))) g.px(x, y + k, k < length / 3 ? 'woodD' : k % 3 ? 'wood' : 'woodD') }
+/** A crack: a dark line with a lit lower edge. */
+function crack(g, pts) {
+  const walk = []
+  for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let t = 0; t < n; t++) walk.push([Math.round(a + ((c - a) * t) / n), Math.round(b + ((d - b) * t) / n)]) }
+  for (const [x, y] of walk) tone(g, x + 1, y, -1)
+  for (const [x, y] of walk) if (TONE.get(g.at(x, y))) g.px(x, y, 'stoneX')
+}
+
+/** Blotches, broken highlights and specks over every material of a box (`only`: over one material). */
+function wear(g, x0, y0, x1, y1, only) {
+  const moves = []
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const at = TONE.get(g.at(x, y))
+    if (!at) continue
+    if (only && at[0] !== only) continue
+    const [kind, i] = at, [w, h, darker, lighter] = WEAR[kind]
+    const v = 0.7 * blot(x, y, w, h, 61) + 0.3 * blot(x, y, w * 2.7, h * 2.7, 62)
+    if (i === 0 && kind !== 'sign') { if (hash(x >> 1, y >> 1, 63) > 0.76) moves.push([x, y, 1]) }
+    else if (v > 1 - darker) moves.push([x, y, 1])
+    else if (v < lighter && i > 1) moves.push([x, y, -1])
+    else if (hash(x, y, 64) > 0.994) moves.push([x, y, 2])
+  }
+  for (const m of moves) tone(g, ...m)
+}
+
+function weather(g) {
+  const { px, rect, art } = g
+  wear(g, -g.ox, -g.oy, g.width - g.ox - 1, g.height - g.oy - 1)
+  // chips out of the stone edges
+  for (const [x, y, w] of [[39, 21, 2], [57, 62, 2], [101, 62, 3], [24, 30, 1], [131, 47, 1], [52, 140, 3], [112, 140, 2], [31, 140, 1], [70, 228, 2], [90, 233, 3], [57, 233, 1], [61, 236, 2], [121, 80, 1], [103, 180, 2], [50, 180, 2]]) { rect(x, y, x + w - 1, y, 'stoneX'); if (w > 1) px(x, y + 1, 'stoneDD') }
+  // cracks
+  crack(g, [[111, 199], [109, 204], [111, 209], [110, 213]]); crack(g, [[35, 180], [33, 186], [35, 192]]); crack(g, [[124, 218], [126, 223], [125, 228]])
+  crack(g, [[38, 44], [42, 47], [41, 50]]); crack(g, [[88, 140], [87, 143], [89, 145]]); crack(g, [[126, 81], [125, 84], [127, 88]])
+  // plaster flaked off at the corners: the darker layer under it, with a lit lower edge
+  const flake = (x, y, rows) => art(x, y, rows, { d: 'stoneD', D: 'stoneDD', l: 'stoneHi' })
+  flake(52, 207, ['...dd', '.dDDd', 'dDDDd', '.ddDd', '..ldd']); flake(99, 196, ['dd..', 'dDd.', 'dDDd', 'dd.l', 'dl..']); flake(29, 203, ['dd.', 'dDd', 'dd.']); flake(119, 205, ['dd..', 'DDd.', 'DDDd', 'dDd.', 'ld..'])
+  // water stains under the ledges and the parapet, soot over the door
+  for (const [x, y, w, n] of [[31, 146, 4, 9], [46, 146, 3, 7], [104, 146, 5, 10], [117, 146, 3, 8], [30, 174, 5, 20], [121, 174, 4, 24], [44, 187, 3, 14], [101, 187, 3, 12], [54, 134, 4, 4], [88, 134, 5, 4], [104, 134, 3, 4], [122, 82, 3, 7], [25, 70, 2, 26], [25, 171, 2, 16], [45, 222, 4, 11], [109, 222, 3, 11], [114, 98, 3, 22], [34, 26, 4, 7], [82, 45, 3, 9], [105, 45, 3, 8], [40, 62, 5, 4], [74, 62, 6, 4], [116, 62, 4, 4], [13, 197, 4, 14], [131, 219, 3, 16]]) stain(g, x, y, w, n)
+  stain(g, 30, 98, 4, 30); stain(g, 41, 98, 5, 24); stain(g, 122, 119, 6, 14)
+  // rust: tank, vent, pipes, blue roof
+  for (const [x, y, n] of [[49, 24, 8], [50, 24, 4], [66, 41, 5], [123, 5, 9], [103, 24, 5], [14, 90, 7], [133, 95, 8], [134, 95, 4], [22, 172, 9], [133, 192, 10], [82, 20, 9], [83, 20, 5], [96, 28, 8]]) rust(g, x, y, n)
+  // red paint worn through to the primer, a split board
+  art(62, 81, ['..l.', '.ll.', 'llhl', '.l..'], { l: 'redL', h: 'redHi' }); art(44, 80, ['d.', 'd.', 'dd', '.d'], { d: 'redD' }); art(97, 79, ['.d', 'dd', 'd.'], { d: 'redD' })
+  // moss in the damp corners
+  const moss = (x, y, rows) => art(x, y, rows, { m: 'leafD', l: 'leaf', h: 'leafL' })
+  moss(29, 57, ['.m...', 'mlm..', 'llmm.', 'lhllm']); moss(118, 58, ['...m.', '.mmlm', 'mllhl']); moss(24, 63, ['.lm.', 'mllm', '.m..']); moss(69, 60, ['m.mm.', '.mlm.'])
+  moss(29, 233, ['..m....', '.mlm.m.', 'mllhlml']); moss(100, 232, ['.m...', 'mlm..', 'llhlm', 'mllll']); moss(48, 231, ['...m.', '..mlm', '.mlhl', 'mllll', 'lhlll']); moss(129, 233, ['m...', 'lm.m', 'lhll']); moss(59, 230, ['mm.', 'lm.']); moss(95, 235, ['.m', 'ml']); moss(28, 144, ['.mm.', 'mlm.'])
+}
+
 function pokeCentre() {
   const g = picture(160, 256, 2, 14)
-  const { rect, px, art, poly, dither } = g
+  const { rect, px, art, poly } = g
 
   // --- pipes and plinths behind the building
   rect(17, 60, 21, 78, 'out'); rect(18, 60, 20, 78, 'wood'); rect(18, 60, 18, 78, 'woodL')
@@ -211,7 +313,7 @@ function pokeCentre() {
   rect(24, 67, 131, 69, 'stoneDD'); rect(24, 67, 131, 67, 'stoneX')
   rect(23, 68, 28, 200, 'out'); rect(24, 68, 27, 200, 'stone'); rect(24, 68, 24, 200, 'stoneL'); rect(27, 68, 27, 200, 'stoneD'); rect(24, 68, 27, 69, 'stoneDD')
   for (const y of [84, 99, 178, 190]) { rect(24, y, 27, y, 'stoneDD'); rect(24, y + 1, 27, y + 1, 'stoneHi') }
-  rect(29, 70, 120, 95, 'stoneDD'); rect(120, 70, 120, 139, 'stoneX'); rect(121, 70, 130, 78, 'stoneD'); rect(121, 70, 130, 72, 'stoneDD'); rect(121, 72, 121, 78, 'stone'); block(g, 121, 80, 130, 89, STONE)
+  rect(120, 70, 120, 139, 'stoneX'); rect(121, 70, 130, 78, 'stoneD'); rect(121, 70, 130, 72, 'stoneDD'); rect(121, 72, 121, 78, 'stone'); block(g, 121, 80, 130, 89, STONE)
 
   // --- upper floor
   rect(28, 95, 120, 140, 'out')
@@ -231,29 +333,34 @@ function pokeCentre() {
   rect(121, 91, 130, 138, 'wood'); rect(121, 91, 121, 138, 'woodL'); rect(125, 91, 125, 138, 'woodD'); rect(129, 91, 130, 138, 'woodD'); rect(121, 91, 130, 93, 'woodX')
   rect(121, 101, 129, 118, 'out'); rect(122, 102, 128, 117, 'woodD'); rect(123, 103, 127, 116, 'glowL'); rect(124, 104, 126, 115, 'glow'); rect(127, 103, 127, 116, 'glowD'); rect(123, 116, 127, 116, 'glowD')
   // shadow of the big awning on what is under it
-  rect(29, 96, 47, 100, 'woodD'); rect(29, 96, 47, 97, 'woodX'); dither(29, 101, 47, 101, 'woodD'); for (const [a, b] of [[51, 61], [65, 91], [95, 108]]) { rect(a, 97, b, 99, 'glassX'); rect(a, 100, b, 102, 'glassD'); dither(a, 103, b, 103, 'glassD') } rect(113, 96, 118, 99, 'stoneDD'); dither(113, 100, 118, 100, 'stoneDD')
-  slope(g, { x0: 28, x1: 121, y0: 70, y1: 90, lip: 4, hip: 5, seam: 8.6, tones: RED })
-  rect(33, 70, 116, 71, 'redD'); dither(33, 72, 116, 72, 'redD') // shade of the parapet's cap
-  for (const [x, y, h] of [[40, 78, 5], [57, 80, 4], [75, 76, 6], [92, 79, 3], [106, 77, 5]]) { rect(x, y, x, y + h, 'redM'); px(x, y - 1, 'redL') }
-  for (let k = 0; k < 11; k++) { const x = 28 + Math.round(k * 8.5); rect(x + 1, 95, x + 6, 95, 'out'); px(x + 2, 88, 'redHi') }
+  rect(29, 96, 47, 100, 'woodD'); rect(29, 96, 47, 97, 'woodX'); fray(g, 29, 47, 101, 'woodD'); for (const [a, b] of [[51, 61], [65, 91], [95, 108]]) { rect(a, 97, b, 99, 'glassX'); rect(a, 100, b, 102, 'glassD'); fray(g, a, b, 103, 'glassD') } rect(113, 96, 118, 99, 'stoneDD'); fray(g, 113, 118, 100, 'stoneDD')
+  // the wall over the awning, in the shade of the parapet, and the strip that seals the awning to it
+  rect(29, 70, 120, 92, 'stone'); rect(29, 70, 120, 70, 'stoneDD'); fray(g, 29, 120, 71, 'stoneDD')
+  for (const [x, y0, y1] of [[36, 72, 76], [32, 78, 82], [115, 72, 76], [119, 78, 82]]) rect(x, y0, x, y1, 'stoneDD')
+  rect(29, 77, 36, 77, 'stoneDD'); rect(113, 77, 120, 77, 'stoneDD')
+  g.poly([[111, 70], [121, 78], [121, 88], [114, 88]], 'stoneDD') // its shadow on the wall, away from the light
+  leanTo(g, { x0: 26, x1: 123, y0: 73, y1: 91, lip: 4, ends: [12, 12], drop: 10, board: 9, salt: 3, tones: RED })
+  rect(37, 70, 112, 73, 'out'); rect(38, 71, 111, 71, 'metL'); rect(38, 72, 111, 72, 'metD'); for (let x = 44; x < 111; x += 12) px(x, 71, 'metX')
+  // brackets under the eave
+  for (const x of [30, 116]) { rect(x - 1, 97, x + 2, 104, 'out2'); rect(x, 97, x + 1, 103, 'wood'); rect(x, 99, x, 103, 'woodL'); rect(x, 97, x + 1, 98, 'woodX') }
 
   // --- ledge, the wall behind the signs and the low awnings
   rect(27, 139, 124, 147, 'out'); rect(28, 140, 123, 145, 'stone'); rect(28, 140, 123, 141, 'stoneL'); rect(28, 140, 123, 140, 'stoneHi'); rect(28, 145, 123, 145, 'stoneD'); for (const x of [45, 108]) rect(x, 141, x, 145, 'stoneDD'); px(36, 143, 'stoneD'); px(37, 143, 'stoneD'); px(116, 143, 'stoneD')
-  rect(28, 147, 124, 180, 'out')
+  rect(28, 147, 124, 180, 'out'); rect(29, 157, 123, 172, 'stoneDD')
   const bricks = (y0, y1, off, tone, lit) => { for (let x = 28 - off; x < 124; x += 13) { const a = Math.max(29, x), b = Math.min(123, x + 11); if (b >= a) { rect(a, y0, b, y1, tone); rect(a, y0, b, y0, lit) } } }
   rect(29, 147, 123, 156, 'stoneX'); bricks(147, 149, 0, 'stoneDD', 'stoneX'); bricks(151, 156, 6, 'stoneD', 'stone')
   rect(29, 172, 123, 179, 'out2'); bricks(174, 178, 3, 'stoneDD', 'stoneX')
-  slope(g, { x0: 28, x1: 62, y0: 158, y1: 167, lip: 3, seam: 9, tones: RED }); slope(g, { x0: 95, x1: 123, y0: 158, y1: 167, lip: 3, seam: 9, tones: RED })
-  rect(28, 158, 62, 158, 'redD'); rect(95, 158, 123, 158, 'redD'); rect(29, 172, 123, 173, 'out2')
+  leanTo(g, { x0: 28, x1: 62, y0: 158, y1: 167, lip: 3, ends: [5, 0], drop: 4, board: 8, salt: 5, tones: RED }); leanTo(g, { x0: 95, x1: 123, y0: 158, y1: 167, lip: 3, ends: [0, 5], drop: 4, board: 8, salt: 6, tones: RED })
+  rect(29, 173, 123, 173, 'out2')
 
   // --- ground floor walls
   rect(28, 180, 130, 238, 'out')
-  const pier = (x0, x1) => { rect(x0, 173, x1, 235, 'stone'); rect(x0, 173, x0 + 1, 235, 'stoneL'); rect(x0, 173, x0, 235, 'stoneHi'); rect(x1, 173, x1, 235, 'stoneD'); rect(x0, 173, x1, 175, 'stoneDD'); dither(x0, 176, x1, 176, 'stoneDD'); for (const y of [194, 214]) { rect(x0, y, x1, y, 'stoneD'); rect(x0, y + 1, x1, y + 1, 'stoneL') } }
+  const pier = (x0, x1) => { rect(x0, 173, x1, 235, 'stone'); rect(x0, 173, x0 + 1, 235, 'stoneL'); rect(x0, 173, x0, 235, 'stoneHi'); rect(x1, 173, x1, 235, 'stoneD'); rect(x0, 173, x1, 175, 'stoneDD'); fray(g, x0, x1, 176, 'stoneDD'); for (const y of [194, 214]) { rect(x0, y, x1, y, 'stoneD'); rect(x0, y + 1, x1, y + 1, 'stoneL') } }
   pier(29, 37); pier(119, 130); rect(38, 173, 38, 236, 'out'); rect(118, 173, 118, 236, 'out')
   for (const [a, b, post, w0, w1] of [[39, 56, 39, 44, 56], [99, 117, 114, 99, 112]]) {
     block(g, a, 180, b, 184, STONE_MID); rect(a, 184, b, 184, 'stoneD'); rect(a, 186, b, 236, 'out')
     rect(post, 186, post + 3, 236, 'woodL'); rect(post, 186, post, 236, 'woodHi'); rect(post + 3, 186, post + 3, 236, 'woodD'); rect(post, 186, post + 3, 188, 'woodD')
-    rect(w0, 186, w1, 215, 'stoneL'); rect(w0, 186, w1, 188, 'stoneD'); dither(w0, 189, w1, 189, 'stoneD'); rect(w1, 189, w1, 215, 'stone')
+    rect(w0, 186, w1, 215, 'stoneL'); rect(w0, 186, w1, 188, 'stoneD'); fray(g, w0, w1, 189, 'stoneD'); rect(w1, 189, w1, 215, 'stone')
     for (const [x, y] of [[3, 206], [8, 200], [5, 211], [10, 193]]) { px(w0 + x, y, 'stone'); px(w0 + x + 1, y, 'stone'); px(w0 + x + 1, y + 1, 'stone') }
     rect(w0, 216, w1, 219, 'stone'); rect(w0, 216, w1, 217, 'stoneHi'); rect(w0, 219, w1, 220, 'stoneDD'); rect(w0, 221, w1, 235, 'stone'); rect(w0, 221, w1, 221, 'stoneL'); rect(w0 + 5, 221, w0 + 5, 235, 'stoneD'); rect(w0, 233, w1, 235, 'stoneD')
   }
@@ -267,7 +374,7 @@ function pokeCentre() {
   for (const x of [57, 96]) { rect(x, 191, x + 2, 226, 'wood'); rect(x, 191, x, 226, 'woodL'); rect(x + 2, 191, x + 2, 226, 'woodD'); rect(x, 191, x + 2, 193, 'woodX') }
   rect(60, 191, 94, 226, 'out')
   for (const [a, b] of [[62, 76], [79, 93]]) {
-    rect(a, 192, b, 225, 'glassD'); rect(a, 192, b, 195, 'glassX'); dither(a, 196, b, 196, 'glassX'); rect(a, 192, a, 225, 'glassX'); rect(b, 192, b, 225, 'glassX')
+    rect(a, 192, b, 225, 'glassD'); rect(a, 192, b, 195, 'glassX'); fray(g, a, b, 196, 'glassX'); rect(a, 192, a, 225, 'glassX'); rect(b, 192, b, 225, 'glassX')
     for (let i = 0; i < 11; i++) { px(b - 2 - i, 200 + i, 'glass'); px(b - 1 - i, 200 + i, 'glass'); if (i < 9) px(b - 1 - i, 204 + i, 'glass') }
     rect(a + 1, 223, b - 1, 223, 'glass'); rect(a, 225, b, 225, 'glassX')
   }
@@ -277,7 +384,7 @@ function pokeCentre() {
   for (const [x, y] of [[66, 230], [85, 229], [73, 235], [90, 235], [63, 235]]) { px(x, y, 'stone'); px(x + 1, y, 'stone') }
 
   // --- the big sign: a board standing off the wall, chamfered corners
-  rect(57, 179, 98, 180, 'out2'); dither(57, 181, 98, 181, 'out2')
+  rect(57, 179, 98, 180, 'out2'); fray(g, 57, 98, 181, 'out2')
   const board = (d, c) => poly([[63 + d * 0.4, 143 + d], [93 - d * 0.4, 143 + d], [99 - d, 150 + d * 0.4], [99 - d, 178 - d], [57 + d, 178 - d], [57 + d, 150 + d * 0.4]].map(([x, y]) => [Math.round(x), Math.round(y)]), c)
   board(-1, 'out'); board(0, 'redM'); board(1, 'redL'); board(3, 'redD'); board(4, 'sign')
   rect(65, 144, 91, 144, 'redHi'); rect(58, 152, 58, 174, 'redHi'); rect(97, 152, 97, 176, 'redM'); rect(59, 175, 97, 176, 'redM'); rect(59, 175, 80, 175, 'redL'); rect(57, 177, 98, 177, 'redD'); rect(94, 154, 94, 173, 'signD'); rect(61, 173, 94, 173, 'signD')
@@ -289,8 +396,9 @@ function pokeCentre() {
   banner(g, 125, 140, 145, 184); cross(g, 135, 160, 7, 2)
   rect(24, 104, 28, 107, 'out'); rect(24, 105, 27, 106, 'metL'); rect(24, 162, 28, 165, 'out'); rect(24, 163, 27, 164, 'metL')
   banner(g, 2, 101, 23, 169); cross(g, 13, 115, 6, 2)
-  KANA.forEach((k, i) => { const y = [124, 136, 146, 157][i]; art(9, y + 1, k, { '#': 'signD' }); art(8, y, k, { '#': 'cream' }) })
 
+  weather(g)
+  KANA.forEach((k, i) => { const y = [124, 136, 146, 157][i]; art(9, y + 1, k, { '#': 'signD' }); art(8, y, k, { '#': 'cream' }) })
   // --- green things
   leaves(g, [[20, 34, 1], [27, 37, 1], [14, 39, 1], [22, 41, 0], [13, 46, 0], [21, 49, 1], [15, 54, 1], [20, 57, 2], [13, 60, 2], [17, 63, 2]], 3)
   const box = (x0, y0, x1, y1, slats) => { // a planter: soil seen from above, then its front
@@ -301,6 +409,7 @@ function pokeCentre() {
   box(12, 212, 22, 236, false); leaves(g, [[17, 200, 1], [24, 201, 1], [13, 205, 1], [21, 206, 0], [14, 211, 1], [24, 211, 1]], 11)
   box(21, 225, 44, 240, false); leaves(g, [[31, 210, 1], [37, 211, 1], [25, 213, 1], [42, 214, 1], [32, 215, 0], [22, 219, 1], [39, 219, 0], [28, 220, 0], [44, 222, 1], [34, 223, 0], [22, 225, 1], [40, 225, 1], [29, 226, 1]], 21)
   box(107, 220, 128, 239, true); leaves(g, [[115, 213, 1], [122, 214, 1], [110, 218, 1], [118, 218, 0], [126, 218, 1], [113, 221, 1], [122, 221, 1]], 31)
+  wear(g, 12, 212, 44, 240, 'wood'); wear(g, 107, 220, 128, 239, 'wood'); stain(g, 25, 230, 5, 9); stain(g, 38, 230, 4, 7)
   // grass at the foot of the wall
   const grass = ['.l...l..', 'lLl.lLl.', 'lLlLlLll']
   for (const x of [47, 98, 130]) art(x, 235, grass, { l: 'leafD', L: 'leafL' })

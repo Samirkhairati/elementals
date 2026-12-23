@@ -30,6 +30,12 @@ function makePicture(rgb, width, height, ox, oy) {
     if (!rgb[c]) throw new Error(`no colour "${c}" in the palette`)
     data.set([...rgb[c], 255], (Y * width + X) * 4)
   }
+  const names = new Map(Object.entries(rgb).map(([name, c]) => [c.join(), name]))
+  /** The palette name of the pixel at (x, y); null where nothing is drawn. */
+  const at = (x, y) => {
+    const X = x + ox, Y = y + oy, i = (Y * width + X) * 4
+    return X < 0 || Y < 0 || X >= width || Y >= height || !data[i + 3] ? null : names.get(data.slice(i, i + 3).join())
+  }
   const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px(x, y, c) }
   const dither = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ((x + y) % 2 === 0) px(x, y, c) }
   const frame = (x0, y0, x1, y1, c) => { rect(x0, y0, x1, y0, c); rect(x0, y1, x1, y1, c); rect(x0, y0, x0, y1, c); rect(x1, y0, x1, y1, c) }
@@ -54,7 +60,7 @@ function makePicture(rgb, width, height, ox, oy) {
   const strokes = (pts, c, w = 1) => { for (let i = 1; i < pts.length; i++) line(...pts[i - 1], ...pts[i], c, w) }
   const art = (x, y, rows, legend) => rows.forEach((row, j) => [...row].forEach((ch, i) => legend[ch] && px(x + i, y + j, legend[ch])))
   const clipped = (test, draw) => { clip = test; draw(); clip = null }
-  return { width, height, data, px, rect, dither, frame, ellipse, poly, line, strokes, art, clipped }
+  return { width, height, ox, oy, data, at, px, rect, dither, frame, ellipse, poly, line, strokes, art, clipped }
 }
 
 /** A curved pipe through `pts`: outline, body, a lit side (up-left) and a shaded one. */
