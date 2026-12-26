@@ -4,6 +4,7 @@ import { ActiveTool, TileSelection, Pos, MapData } from '@/types/editor'
 import { getBoundingBox } from '../canvasUtils'
 import { cellsOnLine } from '@/lib/paintOps'
 import { isDefaultGrid } from '@/lib/grid'
+import { drawGridLines } from '@/lib/gridLines'
 import { stageViewRect } from './KonvaTilemapLayer'
 import { useGridStore } from '@/store/gridStore'
 import { useValueStore, type ValueStore } from '@/lib/valueStore'
@@ -70,38 +71,15 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
           if (!view) return
           const scale = view.w > 0 ? (shape.getStage()?.width() ?? 0) / view.w : 1
           if (scale * 32 < 4) return
-          // One screen pixel wide at every zoom: a line of one map pixel fades away when zoomed out.
-          const px = 1 / scale
-          const lines = (x0: number, y0: number, x1: number, y1: number, shift: number, step = 32) => {
-            ctx.beginPath()
-            for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) {
-              ctx.moveTo(x + shift, y0)
-              ctx.lineTo(x + shift, y1)
-            }
-            for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) {
-              ctx.moveTo(x0, y + shift)
-              ctx.lineTo(x1, y + shift)
-            }
-            ctx.stroke()
-          }
-          ctx.lineWidth = px
-          ctx.strokeStyle = GRID_OUTSIDE
-          lines(Math.floor(view.x / 32) * 32, Math.floor(view.y / 32) * 32, view.x + view.w, view.y + view.h, px / 2)
-          const x0 = Math.max(0, view.x)
-          const y0 = Math.max(0, view.y)
-          const x1 = Math.min(mapWidthPx, view.x + view.w)
-          const y1 = Math.min(mapHeightPx, view.y + view.h)
-          if (x1 <= x0 || y1 <= y0) return
+          const ratio = context.getCanvas().getPixelRatio()
+          drawGridLines(ctx, { x0: view.x, y0: view.y, x1: view.x + view.w, y1: view.y + view.h, stepX: 32 }, { color: GRID_OUTSIDE, ratio })
+          const over = { x0: Math.max(0, view.x), y0: Math.max(0, view.y), x1: Math.min(mapWidthPx, view.x + view.w), y1: Math.min(mapHeightPx, view.y + view.h) }
+          if (over.x1 <= over.x0 || over.y1 <= over.y0) return
           // The active TileMap's finer cells, fainter than the tiles they divide.
-          if (cellSize < 32 && scale * cellSize >= 4) {
-            ctx.strokeStyle = GRID_CELLS
-            lines(x0, y0, x1, y1, px / 2, cellSize)
-          }
+          if (cellSize < 32 && scale * cellSize >= 4) drawGridLines(ctx, { ...over, stepX: cellSize }, { color: GRID_CELLS, ratio })
           // Over the map a dark line with a light one beside it: the light one shows on the empty dark map, the dark one on art.
-          ctx.strokeStyle = cellSize < 32 ? GRID_DARK_OVER_CELLS : GRID_DARK
-          lines(x0, y0, x1, y1, -px / 2)
-          ctx.strokeStyle = GRID_LIGHT
-          lines(x0, y0, x1, y1, px / 2)
+          drawGridLines(ctx, { ...over, stepX: 32 }, { color: cellSize < 32 ? GRID_DARK_OVER_CELLS : GRID_DARK, ratio, before: true })
+          drawGridLines(ctx, { ...over, stepX: 32 }, { color: GRID_LIGHT, ratio })
         }}
       />
       )}
@@ -114,29 +92,16 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
           shadowForStrokeEnabled={false}
           sceneFunc={(context, shape) => {
             const ctx = context._context as CanvasRenderingContext2D
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)'
-            ctx.lineWidth = 1
-            ctx.setLineDash([4, 3])
-            ctx.beginPath()
             const stage = shape.getStage()
             const view = stageViewRect(stage)
             if (!view) return
-            const left = view.x
-            const right = view.x + view.w
-            const top = view.y
-            const bottom = view.y + view.h
             const { sizeX, sizeY, offsetX, offsetY } = pictureGrid
             if ((stage?.scaleX() || 1) * Math.min(sizeX, sizeY) < 4) return
-            for (let x = Math.ceil((left - offsetX) / sizeX) * sizeX + offsetX; x <= right; x += sizeX) {
-              ctx.moveTo(x + 0.5, top)
-              ctx.lineTo(x + 0.5, bottom)
-            }
-            for (let y = Math.ceil((top - offsetY) / sizeY) * sizeY + offsetY; y <= bottom; y += sizeY) {
-              ctx.moveTo(left, y + 0.5)
-              ctx.lineTo(right, y + 0.5)
-            }
-            ctx.stroke()
-            ctx.setLineDash([])
+            drawGridLines(
+              ctx,
+              { x0: view.x, y0: view.y, x1: view.x + view.w, y1: view.y + view.h, stepX: sizeX, stepY: sizeY, offsetX, offsetY },
+              { color: 'rgba(250, 204, 21, 0.55)', ratio: context.getCanvas().getPixelRatio(), dash: [4, 3] }
+            )
           }}
         />
       )}

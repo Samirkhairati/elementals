@@ -1,9 +1,14 @@
 import { Scene } from "phaser";
 import { MANIFEST_KEYS, MANIFEST_URLS } from "@/data/gameData";
+import { closeTileSeams } from "@/world/tilemap/tileSeams";
 
 export class Boot extends Scene {
   constructor() {
     super("Boot");
+  }
+
+  init() {
+    if (this.renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) closeTileSeams(this.renderer);
   }
 
   preload() {

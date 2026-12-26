@@ -57,6 +57,7 @@ import { debugPage, mapsPage, savePage, settingsPage } from "@/menu/pages";
 import { gameMenu } from "@/menu/registry";
 import { mapTitle, readMapProps } from "@/world/mapProps";
 import { dashes, entityColliderView, mapColliderView, rectCorners, type ColliderKind, type ColliderView } from "@/world/colliderView";
+import { ToolView } from "@/world/toolView";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { setEntityFacing } from "@/sprites/spriteState";
@@ -144,6 +145,8 @@ export class Game extends Scene {
   private smoothScroll = { x: 0, y: 0 };
   private currentMapKey = "";
   private characters!: CharacterLoader;
+  /** What the debug mode draws, out of reach of the map's light and looks. */
+  private tools!: ToolView;
   private debugGraphics?: Phaser.GameObjects.Graphics;
   /** Takes down what `create` hooked up outside the scene (menu pages, listeners). */
   private readonly disposers: Array<() => void> = [];
@@ -170,6 +173,7 @@ export class Game extends Scene {
 
   create() {
     this.mapSystem = new MapSystem(this);
+    this.tools = new ToolView(this, GAME_CONSTANTS.TILE_SIZE);
     this.imageLayers = new ImageLayerRenderer(this, spriteRegistry);
     this.connected = new ConnectedMaps(this, this.mapSystem.tilesets, spriteRegistry);
     this.connected.setGroups(this.cache.json.get(MANIFEST_KEYS.mapGroups));
@@ -352,9 +356,6 @@ export class Game extends Scene {
     // The menu's pages, then the UI scene that shows it
     this.addMenuPages();
     this.scene.launch("UIScene");
-
-    // Debug mode is switched while the game runs (the menu's Debug page)
-    this.disposers.push(settingsStore.subscribe(() => this.mapSystem.refreshDebugGrid()));
 
     this.exposeDebugHandle();
     this.events.on('destroy', this.cleanup, this);
@@ -872,7 +873,7 @@ export class Game extends Scene {
     const { enabled, showEvents } = settingsStore.debug;
     this.debugGraphics?.clear();
     if (!enabled || !showEvents || debugView.colliders) return;
-    const g = (this.debugGraphics ??= this.add.graphics().setDepth(101));
+    const g = (this.debugGraphics ??= this.tools.drawing(1));
     const ts = GAME_CONSTANTS.TILE_SIZE;
     const box = (t: TransformComponent, b: { width: number; height: number; offsetX: number; offsetY: number }) =>
       g.strokeRect(t.x + b.offsetX - b.width / 2, t.y + b.offsetY - b.height, b.width, b.height);
@@ -913,7 +914,7 @@ export class Game extends Scene {
       if (this.colliderGraphics?.visible) this.colliderGraphics.clear().setVisible(false);
       return;
     }
-    const g = (this.colliderGraphics ??= this.add.graphics().setDepth(100_000));
+    const g = (this.colliderGraphics ??= this.tools.drawing(2));
     g.clear().setVisible(true);
     const ts = GAME_CONSTANTS.TILE_SIZE;
     if (this.mapColliders?.map !== this.currentMapKey) {
@@ -999,5 +1000,7 @@ export class Game extends Scene {
     if (this.world) this.lighting?.update(this.world, this.groundBox());
     this.redrawDebugOverlay();
     this.drawColliders();
+    const { enabled, showGrid } = settingsStore.debug;
+    this.tools.update(enabled && showGrid ? this.mapSystem.pixelSize() : null);
   }
 }
