@@ -89,21 +89,14 @@ describe('planLevelConversion', () => {
 })
 
 describe('newLevel', () => {
-  it('is an empty level of the given size under maps/, with the layers and the Entities Node a new map gets', () => {
+  it('is a level of the given size under maps/ with nothing in it', () => {
     const { id, file } = newLevel({ name: 'Deep Cave', width: 20, height: 15 }, ['maps/deep-cave'])
     expect(id).toBe('maps/deep-cave-2')
     expect(file.level).toEqual({ width: 20, height: 15 })
     expect(file.icon).toBe('map')
     expect(file.root.name).toBe('Deep Cave')
     const map = mapOfScene(id, cleanSceneFile(JSON.parse(JSON.stringify(file)))!)!
-    expect(map.nodes.map((n) => [n.type, n.name])).toEqual([
-      ['tile', 'ground'],
-      ['tile', 'building'],
-      ['tile', 'decorations'],
-      ['terrain', 'terrain'],
-      ['collision', 'collisions'],
-      ['group', 'Entities'],
-    ])
+    expect(map).toMatchObject({ name: 'Deep Cave', width: 20, height: 15, nodes: [] })
   })
 
   it('puts it in the folder it was made in and the folders typed before the name; keeps a resolution', () => {

@@ -448,7 +448,7 @@ An **Instance** node:
   project map exports the same after it (`levelConvert.shared.test.ts`); never run on load. The project's maps are converted
   (docs/scenes-and-maps-plan.md phase 5).
 * **New Map** (the Scenes list's +, the maps folder's menu, a level folder's menu) makes a level scene, `newLevel`
-  (`shared/levelConvert.ts`): the empty layers a new map gets, in `scenes/maps/<folder>/<name>`; folders typed before the name
+  (`shared/levelConvert.ts`): a map with nothing in it, in `scenes/maps/<folder>/<name>`; folders typed before the name
   (`caves/Deep Cave`) are made with it. A level has no play map: Play exports it and opens `?map=<game id>`.
 * **Export**: `convertEditorMapToTiled(map, tilesets, scenes)` expands instances first, so a map with an instance exports exactly like the
   same map with the instance replaced by its expansion (golden test `mapExport.instances.shared.test.ts`). `scripts/export-maps.mjs` and

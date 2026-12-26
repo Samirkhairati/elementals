@@ -117,7 +117,7 @@ Each phase ends with `npm run verify`, a look in the harness, and its own commit
 5. **Cleanup.** *Implemented:*
    * The project's 14 maps are level scenes in `project/scenes/maps/` (`npm run maps:convert -- --write`); `project/maps` is empty,
      every game id and `maps:check` status stayed.
-   * **New Map** makes a level scene (`newLevel`, `shared/levelConvert.ts`: the layers a new map always got) in `scenes/maps`, in
+   * **New Map** makes a level scene (`newLevel`, `shared/levelConvert.ts`: an empty one) in `scenes/maps`, in
      the folder it was asked on (a level folder's menu has New Map…) and the folders typed before the name (`caves/Deep Cave`);
      map folders of `project/maps` are not made any more (New Map Folder is gone; a level folder exists while it holds a level).
      The maps folder counts its levels, level rows are green like maps.

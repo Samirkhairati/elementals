@@ -9,7 +9,6 @@ import { mapSceneMapId, sceneOfMap } from './mapScene.ts'
 import { isValidSceneId, newSceneId, type SceneFile } from './scenes.ts'
 import { migrateMap } from './engine/migrate.ts'
 import { isRecord } from './engine/util.ts'
-import { newId } from './engine/ids.ts'
 
 /** The folder of project/scenes the levels go to. */
 export const LEVELS_FOLDER = 'maps'
@@ -86,23 +85,19 @@ export interface NewLevel {
 
 /**
  * A new level (New Map, docs/scenes-and-maps-plan.md phase 5): the scene id under `maps/` (below `folder`, then the folders typed
- * before the name), free among `takenSceneIds`, and its file: the empty layers every new map gets (the StaticBody, terrain,
- * decorations, building, ground) at the given size.
+ * before the name), free among `takenSceneIds`, and its file: a map of the given size with nothing in it.
  */
 export function newLevel(level: NewLevel, takenSceneIds: Iterable<string>, folder: string | null = null): { id: string; file: SceneFile } {
   const parts = level.name.split('/').map((p) => p.trim()).filter(Boolean)
   const name = parts.pop() ?? 'Map'
   const id = newSceneId([LEVELS_FOLDER, folder, ...parts].filter(Boolean).join('/'), name, takenSceneIds)
-  const layer = (layerName: string, type: string, extra: Record<string, unknown> = {}) => ({ id: newId(), name: layerName, type, visible: true, locked: false, ...extra, data: {} })
   const pixels = level.pixelWidth && level.pixelHeight && (level.pixelWidth !== level.width * 32 || level.pixelHeight !== level.height * 32) ? { pixelWidth: level.pixelWidth, pixelHeight: level.pixelHeight } : {}
   const raw = {
     name,
     width: level.width,
     height: level.height,
     ...pixels,
-    layers: [layer('collisions', 'collision'), layer('terrain', 'terrain'), layer('decorations', 'tile', { z: 20 }), layer('building', 'tile', { z: 10 }), layer('ground', 'tile', { z: 1 })],
-    entities: [],
+    nodes: [],
   }
-  const map = migrateMap(raw).value as Record<string, unknown>
-  return { id, file: sceneOfMap({ ...(map as object), name, width: level.width, height: level.height, nodes: map.nodes as SceneNode[] }, { icon: 'map' }) }
+  return { id, file: sceneOfMap(raw, { icon: 'map' }) }
 }
