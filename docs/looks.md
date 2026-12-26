@@ -56,7 +56,9 @@ camera (`game/src/look/pipelines.ts`).
 **Game** (`game/src/look/`): `LookRuntime` builds the subjects from the map's `look` properties
 (`readLooks.ts`). Pictures and tile layers are graded inline by `LookGradePipeline` (a SinglePipeline: no extra
 framebuffer); the map's look is one camera PostFX pass (`LookPassPipeline`), so it covers characters too; each user
-shader is its own PostFX pipeline. `lookState` holds the active profile and blends between profiles (`mixCompiled`).
+shader is its own PostFX pipeline. `lookState` holds the active profile and blends between profiles (`mixCompiled`). Walking into a
+connected map blends the old map's look into the new one's the same way (`LookRuntime.crossing`; `movedLook` keeps the old one's masks where they
+were).
 Event command **Set Look Profile** `{profile, ms, wait}` (the palette's Screen & look section) and the scripts' `game.look` (`profile`, `setProfile(id | null, ms)`); `?look=<profileId>` starts in a profile, `?look=off` turns looks
 off. The UI scene is never graded.
 
@@ -79,8 +81,10 @@ blur of the whole layer. Shadows fall on what is drawn below the subject; layers
 * **Look panel** (Alt+G, View › Look; `components/editor/look/LookPanel.tsx`): edits the map, the active layer or the
   picked picture (follows the selection; the pin keeps one). The **profiles** are a list (Default + profiles; the dot = this
   subject has its own look for that profile; + adds one, ⋯ renames, sets the start profile or deletes). Editing a profile without its
-  own look copies the default first ("= Default" badge). Below it the look is a **list of masks with Global on top**: Global is the
-  whole picture and cannot be deleted; each entry has the same two things, **colours** (a preset picked from a searchable menu, then the
+  own look copies the default first ("= Default" badge). Below it the look is a **list of masks with Global on top**, as in Lightroom
+  (`look/LookMasksEditor.tsx`): Global is the whole picture and cannot be deleted; every mask shows a small picture of what it selects
+  (`lib/look/maskThumbs.ts`, white = selected) and is made of parts: **Add**, **Subtract** and **Intersect** each offer every kind of part, a part or the whole
+  mask can be inverted, and the picked mask opens its parts. Each entry has the same two things, **colours** (a preset picked from a searchable menu, then the
   adjustment sections; any change turns the preset's name into Custom) and **shaders**. Vignette, grain and shadow belong to Global.
   Sliders have a number field beside them: type, or arrow keys for one step, Shift for ten. Every slider
   commits one undo step on release (`setLook(ref, set, commit)` in `routes/editor.tsx`).
@@ -90,10 +94,11 @@ blur of the whole layer. Shadows fall on what is drawn below the subject; layers
   switch it off.
 * **Masks on the canvas** (`konva/KonvaMaskEditor.tsx`): the selected component shows handles (linear: start / middle /
   end; radial: centre, width + rotation, height; marquee: corners + move); a brush component paints with left-drag (the
-  panel's size / feather / flow / erase). Overlay: off, red overlay, black and white. Colour range has an eyedropper
+  panel's size / feather / flow / erase). A drag listens on the whole window and ends where the button is let go; Esc puts the handles away,
+  and so does picking another node. **Show mask**: off, red, black and white. A Colour part has an eyedropper
   (looks are hidden while picking, so it samples the original colours).
-* **Top toolbar Look menu**: the profile the canvas shows (the same as the panel's tab), looks on / off, animate.
-  Animate redraws the canvas only while something shown moves (an animated shader or grain), at 30 fps at most, 8 while the window is not focused, and not at all while it is hidden (`editor/src/lib/frameLoop.ts`, also used by the sprite, GIF and shader previews).
+* **Top toolbar Look menu**: the profile the canvas shows (the same as the panel's tab), looks on / off, Preview animation
+  (also the toolbar's play button, `look/PreviewAnimation.tsx`: shaders, grain and everything in the light that moves). It redraws the canvas only while something shown moves (an animated shader or grain), at 30 fps at most, 8 while the window is not focused, and not at all while it is hidden (`editor/src/lib/frameLoop.ts`, also used by the sprite, GIF and shader previews).
 * **Database › Shaders** (`database/ShadersPage.tsx`): write, preview and check user shaders.
 
 ## User shaders (`project/shaders/<id>.frag`)

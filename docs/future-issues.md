@@ -37,7 +37,6 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
   on tiles (Database › Tilesets) and heights per terrain, turned into bodies at export.
 - **A picture has no body of its own**: every placed copy needs its component; a default per picture ("all copies of this house")
   would save that. Until then save the house with its body as a scene.
-- **Connected maps' bodies cast nothing** until the player crosses into their map (the neighbours are scenery without entities).
 - **Characters are shaded by the ground behind them**: the overlay knows bodies, not sprites, so a character's upper half takes the
   shade of the ground it covers. A pass with the characters' feet would fix it.
 - **Outlines are flat and upright**: a sprite turned with Rotation casts as if it were not, and a tree's shadow gets thin when the sun
@@ -96,8 +95,9 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
   the same; a "Merge into YSort" action could gather neighbours.
 
 - **Connected maps** (docs/maps.md "Map groups and connections"): the maps around the current one are destroyed and built again on every
-  crossing (their offsets change); keep them and move them instead if a big group stutters. Their NPCs pop in at the crossing and the
-  map look switches at the line (the plan's "later": show them standing still, blend looks). The Map Editor canvas does not draw the
+  crossing (their offsets change); keep them and move them instead if a big group stutters. Their NPCs stand at their start until you cross, so one
+  that wandered off jumps back when you leave its map and look at it from next door. Looks of a neighbour's tile layers and pictures, and
+  plugin nodes, show only once you are on it. The Map Editor canvas does not draw the
   connected neighbours faintly past the edges yet. Only the player crosses; an NPC walking to the edge stops there.
 
 ## Editor: nodes and pictures

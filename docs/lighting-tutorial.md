@@ -14,7 +14,7 @@ reference (every field, how the shadows are computed) is [lighting.md](lighting.
 | **Shadow Body**, shape Block | a house made of tiles throws the shadow of a building | 2 |
 | **Sun and shadows** in Game Settings | shadows turn and stretch with the hour | 4 |
 | **Sun** node | one map stays at a late afternoon, or has no sun at all (indoors) | 5 |
-| **God rays** of the sun | shafts of light that trees and people cut off | 6 |
+| **God rays**, **clouds**, **mist** and **dust** of the sun | shafts of light that trees and people cut off, shadows of clouds that drift over the map | 6 |
 | **Lamp** and **Spotlight** nodes | lights that shine and throw shadows | 7 |
 | **Look** with masks | colours and shaders for the whole map, or only in the rays, the shade, the lamp light | 8 |
 | Shaders of your own | your own effects | 9 |
@@ -47,12 +47,13 @@ Open the **Golden Forest** (`demo-forest`): in the game, press Enter and pick it
 
 ## Lesson 1: a tree with a shadow
 
-1. In the Scenes panel, press **+** › **New Map…**, give it a name (here `Light Lesson`), 40 × 26 tiles, and press **Create**.
-2. Select **ground** in the Scene panel, pick a grass tile and fill the map with the bucket. Then pick the brush again: the bucket
-   stays picked when you change to another layer.
-3. Select the **Entities** row. In Properties press **Add component** › **YSort**. Things further down now draw in front, so the
-   player can walk behind a tree.
-4. Right-click **Entities** › **Add Child Node** › **Instance Scene**, type `pine`, pick **Pine** and click the map.
+1. In the Scenes panel, press **+** › **New Map…**, give it a name (here `Light Lesson`), 40 × 26 tiles, and press **Create**. A new map
+   is empty.
+2. Right-click the map's top row in the Scene panel › **Add Child Node** › **TileMapLayer** › **32 px cells**. Pick a grass tile and fill the
+   map with the bucket.
+3. Right-click the top row again › **Add Child Node** › **Node**, and name it `Things`. In Properties press **Add component** › **YSort**.
+   Things further down now draw in front, so the player can walk behind a tree.
+4. Right-click **Things** › **Add Child Node** › **Instance Scene**, type `pine`, pick **Pine** and click the map.
 
 You should see the tree and its shadow at once. The scene brings its own Shadow Body and a collision at the trunk.
 
@@ -62,9 +63,9 @@ To place many of the same, use the place button on the scene's row in the Scenes
 
 Tiles are flat pictures and have no height. So you put an empty Node over them and tell it how big the house is.
 
-1. Select **building** and paint a house from your tileset.
-2. Right-click **Entities** › **Add Child Node** › **Node**. It appears in the map's **top left corner**.
-3. Drag it to the middle of the house's foot, the bottom edge of the front wall.
+1. Add another **TileMapLayer** as in lesson 1, name it `building`, and paint a house from your tileset.
+2. Right-click **Things** › **Add Child Node** › **Node**.
+3. Drag its anchor to the middle of the house's foot, the bottom edge of the front wall.
 4. **Add component** › **Shadow Body**. A yellow outline of a block appears.
 5. Drag the handles until the block fits the picture:
 
@@ -91,7 +92,7 @@ Shadows bend up walls and over roofs, on the canvas as in the game.
 A block is wrong for a tree, a lamp or a fence. Those use the shape of the picture itself.
 
 1. Import the PNG in **Database › Graphics**, or use one from the `forest` folder. Here it is `lamp`.
-2. Right-click **Entities** › **Add Child Node** › **Node**, and drag it to its place.
+2. Right-click **Things** › **Add Child Node** › **Node**, and drag it to its place.
 3. Right-click that Node › **Add Child Node** › **Sprite**, pick the picture and click the map so that its foot stands on the Node's
    anchor. Press **Esc** to stop placing.
 4. Select the Node (not the Sprite) › **Add component** › **Shadow Body** › **Shape: Sprite outline**.
@@ -101,7 +102,14 @@ If the shadow starts beside the thing instead of under it, the foot is not on th
 To use it again, right-click the Node › **Save Branch as Scene…**. Put the folder in the **Folder** field, not in the name.
 From then on you place it like the pine in lesson 1.
 
-**Which shape?** Block for houses, walls and crates. Sprite outline for anything thin or with an uneven edge.
+**Which shape?**
+
+| Shape | For |
+|---|---|
+| **Block** | houses, walls, crates |
+| **Sprite outline** | anything thin or with an uneven edge |
+| **Oval** | characters: a soft spot under the feet that looks the same in any light. **Width**, **Depth**, **Darkness** and **Softness** shape it |
+| **None** | no shadow at all, also when the sun or a lamp has **Characters** or **Shadows** on |
 
 ## Lesson 4: the sun and the hour
 
@@ -118,7 +126,8 @@ Open **Game Settings** in the sidebar › **Sun and shadows**. These values are 
 | **Softness** | how blurred the edges of shadows are |
 | **Characters** | the player and all entities with a sprite throw a shadow |
 
-If the player (or anyone) has a Shadow Body of their own, that one is used instead of the automatic shadow.
+If the player (or anyone) has a Shadow Body of their own, that one is used instead of the automatic shadow. With the shape **None** they
+throw none.
 
 The sun is up from **6 to 18**. Morning shadows fall to the left, afternoon ones to the right, and at noon they are shortest. At 6 and at
 18 they fade out, and from 18 to 6 the moon takes over.
@@ -131,7 +140,7 @@ start at the hour set here; that hour is then only what the editor shows.
 Your forest should always look like a late afternoon, even when the clock says noon.
 
 1. Right-click the map's top row › **Add Child Node** › **Light** › **Sun**. Where it stands does not matter.
-2. On the **Light** card switch **Follow the clock** off.
+2. On the **Light** card set **Hour** to **Fixed** (the other choice is **Follow the clock**).
 3. Drag the end of the **arrow** on the map. It is a shadow: shadows, and later the rays, fall the way it points. The arrow sets **Hour** and
    **Lean** together.
 4. Open **Light level** and pull **Light level** down to about `0.6`. Go darker than feels right: rays and lamps add light, and on a bright map
@@ -147,31 +156,46 @@ Your forest should always look like a late afternoon, even when the clock says n
 
 A map that had **Own light** in its settings before now has a Sun node with the same values.
 
-## Lesson 6: god rays
+## Lesson 6: god rays, clouds, mist and dust
 
 1. Select the Sun › **God rays** › **Shown**.
-2. Put a tree in a ray: it cuts the ray off, and its edge toward the light glows.
+2. Put a tree in a ray: it cuts the ray off.
 
 | Slider | What it does |
 |---|---|
-| **Rays**, **Thickness** | how many there are across a screen, and how wide each is |
-| **Softness**, **Brightness**, **Colour** | how they look |
-| **Length** | how high the lit air reaches; longer rays reach further over what stands in them |
+| **Count** | how many rays there are across a screen |
+| **Thickness** | how wide a ray is next to the gap: `0.1` thin threads, `1` they touch, more and they flow together |
+| **Softness** | how soft their edges are |
+| **Intensity** | how bright the rays are. The rest of the picture stays as it is |
+| **Height** | how high above the ground they begin: high for long shafts, low for short ones |
 | **Follow the sun** | on: they lean like the shadows and turn through the day. Off: **Slant** sets their direction |
-| **Breaks**, **Clouds** | holes along a ray, as if through leaves; rays that slowly open and close |
+| **Breaks** | cuts them into separate shafts, as if through leaves |
 | **Pools** | how bright the ground is where a ray lands |
-| **Haze** | a soft glow in all the lit air |
-| **Rim light**, **Rim width** | the bright edge on trees and people |
-| **Dust** | specks that glint only inside the rays |
+| **Glow** | a soft haze close around each ray |
+| **Animate**, **Speed** | they sway and pulse slowly |
 
-Switch **Animate shaders and grain** on in the Look menu of the top toolbar to see clouds and dust move on the canvas.
+The other sections of the Sun:
+
+* **Clouds**: raise **Cover** and soft shadows drift over the ground, up walls and trees, and cut the god rays off. **Sunny patches** lights up
+  the gaps between them.
+* **Mist and dust**: mist lies low, and tall things stand out of it. Dust shows in rays and lamp light and is gone in the shade.
+* **Edges**: **Rim light** is the bright edge toward the light, **Backlight** turns things dark when the light is behind them. Lamps have
+  them too.
+
+To see it move on the canvas, press the play button (**Preview animation**) in the top toolbar. Pause it when you want a still picture. The
+game always plays it.
 
 ## Lesson 7: lamps
 
 1. Right-click a Node, for example your lamp post, › **Add Child Node** › **Light** › **Lamp**. Or select the post and **Add component** ›
    **Light**.
 2. Drag the handles: the round one above is the bulb (**Height**), the square one the edge of the light (**Radius**).
-3. Stand a tree beside it: its shadow falls away from the lamp. A low lamp throws long shadows, a high one short ones.
+3. Stand a tree beside it: its shadow falls away from the lamp, and gets longer the further away the tree is. Put the lamp **behind** a tree:
+   the tree turns dark against the bright ground (**Backlight**) and gets a bright edge (**Rim light**).
+4. **Shadows › By height**: off, only the distance counts. On, the height of the lamp counts too, as in the real world: a low lamp throws
+   long shadows, a high one short ones.
+
+If the light shines somewhere else than the lamp stands, its foot was moved: set **Place › Foot X / Y** back to 0.
 
 A **Spotlight** (kind **Cone**) shines one way; its handles aim and open it. **Flicker** makes a flame, **Halo** the glow around the bulb, and
 **Lit: At night** switches it on at dusk.
@@ -186,8 +210,10 @@ The post itself throws no shadow from its own lamp, because it is in the same no
 ![The Look panel](images/lighting/look-panel.webp)
 
 * **Profile**: a list, for example Day and Night. Each can have a look of its own.
-* **Masks**: **Global** is the whole map and always there. **+** adds a mask, a part of the map.
+* **Masks**: **Global** is the whole map and always there. **New** adds a mask, a part of the map, with a small picture of what it selects.
 * What you pick there, Global or a mask, has the same two things below it: **Colour grading** and **Shaders**.
+* A mask is made of **parts**, as in Lightroom. Pick the mask and press **Add** (this too), **Subtract** (but not this) or **Intersect** (only
+  where both are). The half-filled circle turns a part, or the whole mask, inside out.
 
 2. With **Global** picked, choose a preset beside **Colour grading** (you can search the list), or open **Light** and **Color** and move the
    sliders. As soon as you change something, the preset's name turns to **Custom**. Every slider has a number field: type a value, or use the
@@ -196,15 +222,20 @@ The post itself throws no shadow from its own lamp, because it is in the same no
 
 **Colours only where the rays fall**
 
-4. **+** beside Masks › **God rays**. Pick the new mask and raise **Temp**: only the rays get warmer.
+4. **New** › **God rays**, and raise **Temp**: only the rays get warmer.
 5. Under its **Shaders** add **Fireflies**: they fly only in the rays.
+6. **Subtract** › **Linear gradient**, and drag it on the map from one side to the other: the effect now fades out toward that side.
 
 | Mask by | Selects | For example |
 |---|---|---|
 | **God rays**, **Lamp light** | what they light | warmer colours, dust |
 | **Shadow** | what lies in the shade | a colder tint |
 | **Height** | what stands tall | mist only on the ground (inverted), blur on the treetops |
+| **Colour**, **Brightness** | what has that colour, or is that bright | only the grass |
 | **Brush**, gradients, **Marquee** | the part you draw | **Blur** on the far edge of a map; **Water ripple** on open water, but not on the shore |
+
+A gradient or a marquee follows your mouse while the button is down and stays where you let go. **Esc** puts the handles away, and picking
+another node does too. **Show mask** paints what the mask selects red, or in black and white.
 
 **Three shaders made for this:** **Dust in the light** (specks and soft discs in rays and lamp light), **Blur** (put it on a mask), and
 **Tilt-shift** (the middle of the screen stays sharp, the edges blur).
@@ -329,13 +360,14 @@ export default defineScript({
 | One thing has no shadow | **Casts** is off, or the Node or its Sprite is hidden |
 | A Sprite outline shadow stays empty | the picture is not inside the Node with the Shadow Body, or it is see-through (only pixels at least three quarters solid count) |
 | The shadow floats beside the thing | its foot is not on the Node's anchor (lesson 3) |
-| It shows in the editor, but not in the game | it is drawn under the ground: a Node outside **Entities** has z 0 and the ground layer z 1. Drag it into **Entities**, or give it **Add component** › **YSort** |
+| It shows in the editor, but not in the game | the ground has a higher **z** than the Node it is in. Put it in a Node with **YSort**, or lower the ground's z |
 | The house's shadow is a thin strip | **Depth** is too small |
-| The player walks in front of a tree they stand behind | the **YSort** component is missing on Entities (lesson 1) |
+| The player walks in front of a tree they stand behind | the **YSort** component is missing on the Node they are in (lesson 1) |
 | God rays do not show | the map is too bright (lower **Light level**), the hour is close to 6 or 18, or the light bulb in the top toolbar is off |
 | A second Sun does nothing | a map has one sun: the first shown one from the top of the Scene panel |
 | A lamp does not show | the map is too bright, or it is set to **At night** |
-| Rays, dust and shaders do not move in the editor | switch **Animate shaders and grain** on (Look menu in the top toolbar) |
+| Rays, clouds, dust and shaders do not move in the editor | press **Preview animation** (the play button in the top toolbar) |
+| A lamp shines beside its post | **Place › Foot X / Y** is not 0 |
 | The game still shows the old map | press **Export to Game** again |
 | The sun jumps back after a script sets it | the clock did it; use `use({ hour })` or the clock's `set` (lesson 11) |
 

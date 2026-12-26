@@ -22,7 +22,7 @@ What shines is a component too: a **Light** on a Node is the map's sun or a lamp
 
 | Field | What it is | On a picture of a house |
 |---|---|---|
-| Shape | Block (the sizes below) or Sprite outline (next section) | Block |
+| Shape | Block (the sizes below), Sprite outline (next section), Oval (a soft spot under the foot, the same in any light, with its own Darkness and Softness) or None (no shadow, whatever the lights say) | Block |
 | Casts | throws a shadow; off = only other shadows climb it | |
 | Width | left to right | the front wall's width |
 | Height | foot to top of the wall; a taller body throws a longer shadow | ground to where the roof starts |
@@ -45,7 +45,7 @@ sharp everywhere). They fall on the ground, on other outlines and up the walls o
 ready to place.
 
 **Characters** throw their outline without a component when the light says so (off by default: most maps are indoors). A character with a
-Shadow Body anywhere inside it throws that one instead.
+Shadow Body anywhere inside it throws that one instead; the shape None = no shadow.
 
 ## Lights
 
@@ -61,22 +61,45 @@ Shadow Body anywhere inside it throws that one instead.
 * **One sun per map**: the first shown one in the tree. None = the Game Settings' sun. Where its node stands does not matter. **Follow the
   clock** off = it stands still at its own Hour. **Sun shines** off = indoors: no sun or moon, only the Light level and the lamps.
 * **To share a sun** between maps, save the node as a scene (Save Branch as Scene…) and place an instance in each; an instance may
-  override single fields. Neighbouring maps of a group are drawn under the sun of the map the player is in.
+  override single fields.
 * **The eye switches a light off**, on the canvas and in the game (a hidden light is not exported).
-* **Lamps show where the map is dark**: lower the sun's Light level. A lamp's shadows go away from it; a lower lamp throws longer ones.
-  What hangs in the same node as the lamp (its own post) throws none.
+* **Lamps show where the map is dark**: lower the sun's Light level. A lamp's shadows go away from it and grow with the distance (up to Shadow
+  length at the edge of its light); **By height** on = by the lamp's height too, as in the real world: a low lamp throws long ones. What hangs
+  in the same node as the lamp (its own post) throws none.
+* **Edges** (every kind of light): **Rim light** brightens the edge of things that faces the light, **Backlight** darkens what stands between
+  the light and the viewer, so a lamp behind a tree leaves the tree dark against bright ground.
+* A lamp shines where its foot is: the node's anchor moved by **Place › Foot X / Y** (0 for a new one), its bulb Height above that.
 * A map's old own light (`settings.sun`) becomes a Sun node when the editor loads it (`shared/ownSun.ts`); nothing is written until you
   edit. A map not opened since is exported with the old setting, which the game still reads.
 * The top toolbar's **light bulb** switches the light on the canvas off, to see the art as it is.
 
 A script puts another light over the sun's: `this.game.sun.use({ hour: 6.5 })`, `use(null)` takes it away; leaving the map ends it too.
 
-### God rays
+### God rays, clouds, mist and dust
 
-A Sun's own section. They are shafts in the air, not a picture over the map: what stands in them (every Shadow Body and character) cuts
-them off, they land as **Pools** on the ground and on things, and **Rim light** brightens the edge that faces the light. Rays (per 32 tiles),
-Thickness, Softness, Length, Brightness, Colour; Breaks (holes along a ray), Clouds (rays open and close), Haze (all lit air), Dust.
-**Follow the sun** leans them like the shadows; off = a Slant of their own. They want a dim map: Light level around 0.6.
+Sections of a Sun. All of them are in the map, not a picture over it: what stands there (every Shadow Body and character) cuts them off.
+
+* **God rays**: shafts in the air. **Count** (per 32 tiles), **Thickness** (a ray's width as a part of the way to the next one, so it means the
+  same for any count), Softness, **Intensity** (adds light in the rays only; the rest of the picture stays), **Height** (how far up they begin,
+  so how long they are), Breaks (holes along a ray), **Pools** (light where they land), **Glow** (a haze close around each ray), Animate and
+  Speed. **Follow the sun** leans them like the shadows; off = a Slant of their own. They want a dim map: Light level around 0.6.
+* **Clouds**: Cover, Darkness, Sunny patches (the gaps light up), Size, Softness, Speed, Drift to. Their shadows fall on the ground and up what
+  stands on it, and they cut the rays off.
+* **Mist and dust**: puffs of low fog with a height (tall things stand out of it, light and shadow show in it), and specks that are bright in
+  rays and lamp light and gone in the shade.
+
+**Preview animation** (the play button in the top toolbar, also on the cards: `lookView.animate`) moves all of it, shaders and flickering lamps
+on the canvas; the game always does.
+
+### Connected maps
+
+The maps of a group (docs/maps.md "Map groups and connections") are lit together, by the sun of the map the player is in. Lamps, Shadow Bodies and
+characters of the maps next door count before the player crosses (`game/src/world/stillMap.ts`); a lamp **Lit: At night** goes by the hour on
+its own map (`sunState.hourOn`). When the player walks across, the light goes over from one map's sun to the other's in 1.5 seconds
+(`shared/light/daylight.ts` `crossDaylight`, started by `MapLighting.crossing`): numbers blend; rays, clouds, mist and dust that lie or move
+differently fade out and then in, instead of sweeping over the screen. Clouds, rays, mist and dust count their places from the group's first
+tile (`LightFrame.origin`), so they do not jump at the edge, and no light falls beside the maps (`LightFrame.grounds`). A warp shows the new
+light at once.
 
 ### Looks that read the light
 
@@ -103,7 +126,8 @@ the settings' hour only shows in the editor. Without the clock the hour stays th
 
 `shared/light/` draws the light for the game and the editor alike, in plain WebGL, so the canvas shows what the game shows:
 
-* `frame.ts` (pure): a **`LightFrame`** = the area, the boxes and pictures that stand, the sun, the rays, the lamps, the light level, the time.
+* `frame.ts` (pure): a **`LightFrame`** = the area, the boxes, pictures and ovals that stand, the sun, the sky (clouds, mist, dust), the rays,
+  the lamps, the light level.
   The game fills it from its world (`game/src/lighting/`: `shadowBoxes.ts`, `shadowPictures.ts`, `lights.ts`, `MapLighting.ts`, one Phaser
   `Extern` at depth 99), the editor from the open tree (`editor/src/lib/look/mapLight.ts`, drawn by the map's look pass).
 * `mesh.ts` (pure): the triangles of the bodies, and which of them matter for an area (`castPlan`).

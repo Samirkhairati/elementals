@@ -17,7 +17,8 @@ How the game (`game/src`) runs the data the editor writes. The data contract is 
   `?fps=<n>` (frame-rate limit for this run, `0` = every screen refresh).
 * **Debug mode** (`settingsStore.debug`) is switched while the game runs, in the game menu's Debug page (or on from the start with `?debug=1`);
   the page also picks its parts: the tile grid, outlines of entities with events, the colliders, and what the debug panel lists
-  (`components/DebugHUD.ts`, rows in `debugRows.ts`).
+  (`components/DebugHUD.ts`, rows in `debugRows.ts`). The grid, the outlines and the colliders are drawn by a camera of their own over the main
+  one (`world/toolView.ts` `ToolView`), so looks, shaders and light never change them. A new debug drawing: `tools.drawing(depth)`.
 * **Collider view** (debug mode): **F2** (`core/debugView.ts`, `COLLIDERS_KEY`), the Debug page's Colliders or `__game.debug.colliders = true`
   draws everything that blocks or triggers, in map pixels above the map, following the camera and zoom.
   Off by default, and nothing is made or drawn while it is off. Red: the map's walls (collision tiles, merged
@@ -420,10 +421,15 @@ top right corner opens it, over anything but a dialogue or a choice. Pages down 
 
 The game loads `data/map-groups.json` in Boot (`MANIFEST_KEYS.mapGroups`). On entering a map of a group, `Game.enterConnectedMaps`:
 
-* **Draws the maps around it as scenery**: every map one can walk to from it (`reachableMaps`) whose box comes within a view's size of
+* **Draws the maps around it**: every map one can walk to from it (`reachableMaps`) whose box comes within a view's size of
   it (`mapsNear`, so diagonal neighbours show too) is built at its offset: its tile layers (a Phaser tilemap of its own; the collision
-  layer stays data) and its pictures (`ImageLayerRenderer.show` with `offset` and `still`: no parented pictures). No entities, events or
-  looks of its own: its people appear when you cross. Characters its pictures need are loaded, then it is built again.
+  layer stays data) and its pictures (`ImageLayerRenderer.show` with `offset`; `arrange` puts the y-sorted ones of all maps in one order, so
+  the player walks behind a tree next door too). Characters it needs are loaded, then it is built again.
+* **Its entities stand still** (`world/stillMap.ts`): each neighbour has a world of its own with the entities at the map's offset and only the
+  systems that draw them (parent, animation, sprites, attached pictures). They look as their event state says (`EventRuntime.statesOf`: an opened
+  chest is open; chosen again when a switch, variable or the bag changed, `EventRuntime.revision`), are solid for the player who steps over the
+  edge (`StillMap.blocks`), throw shadows and shine (docs/lighting.md "Connected maps"). No events, scripts, movement or looks of its own layers
+  until you cross.
 * **Camera.** While the map's limits are the whole map (no Camera with a box), the bounds are `connectedViewBox`: every reachable map,
   the same box seen from each of them, so the view never jumps on a crossing. The area between maps that is in no map shows the
   background.
@@ -434,7 +440,7 @@ The game loads `data/map-groups.json` in Boot (`MANIFEST_KEYS.mapGroups`). On en
 * **Crossing.** Every frame `checkCrossing` looks where the player stands (the tile a step started from while it moves): past a
   connected edge, `crossInto` runs: the old map's On Map Leave (it locks input only if the map has leave events), then `switchMap` to the
   neighbour without a fade, and the player's step (grid or free movement), facing, and the camera's scroll are carried over moved by the
-  offset between the two maps, so nothing on screen jumps. On Map Enter runs as on any arrival; touch events do not fire for the tile
+  offset between the two maps, so nothing on screen jumps; the light and the map's look go over in 1.5 s (`CROSS_FADE_MS`). On Map Enter runs as on any arrival; touch events do not fire for the tile
   you arrive on. Saving and loading are unchanged (the player is always on one map); a warp into a grouped map builds its neighbours.
 
 ## View, camera and smoothness

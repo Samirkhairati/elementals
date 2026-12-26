@@ -56,8 +56,8 @@ group, and a **Map Groups** view lays them out visually. Doors, caves and telepo
   maps that now touch are built or dropped. No fade, input stays on, the walk continues.
 * **Events.** On Map Leave of the old map and On Map Enter of the new one run as usual, without locking input (a warp
   locks it); On Map Enter's touch reset does not re-fire the tile the player stands on.
-* **What pops** (first version): the neighbour's NPCs and entities appear when you cross, like the GBA games; map looks
-  switch at the line. Later: show the neighbours' entities standing still, and blend looks across the edge.
+* **What pops**: nothing any more. The neighbours' entities stand still until you cross, their lamps and shadows count, and light and look
+  fade over at the edge (docs/lighting.md "Connected maps").
 * Saving and loading are unchanged (the player is always on one map); warps into a grouped map build its neighbours.
 
 ## Editor
