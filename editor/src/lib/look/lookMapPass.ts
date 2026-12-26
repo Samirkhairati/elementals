@@ -8,13 +8,24 @@ import { WORLD_SUBJECT } from '../../../../shared/look/shader'
 import { intersect } from '../../../../shared/light/mesh'
 import { lightsAnything } from '../../../../shared/light/frame'
 import type { LookSet } from '../../../../shared/look/types'
-import { lookGL, type LookGL } from './lookGL'
+import { lookGL, type LightMapRef, type LookGL } from './lookGL'
 import { compileCached, worldStack } from './lookSubjects'
 import { getLookView } from './lookView'
 import { lookTime, movesWithTime, noteAnimated, previewFor, shaderPasses } from './lookDraw'
 import { lightFrame, lightMoves, type LightView } from './mapLight'
 
 type MapSize = { w: number; h: number }
+
+/** The light the canvas was drawn with last. */
+let shown: { light: LightView; mapSize: MapSize } | null = null
+
+/** The light map of the whole open map, as the canvas shows it now. */
+export function mapLightNow(gl: LookGL): LightMapRef | null {
+  if (!shown) return null
+  const frame = lightFrame(shown.light, lookTime(), gl.imageTexture)
+  if (!lightsAnything(frame)) return null
+  return gl.wholeLight({ ...frame, area: { x: 0, y: 0, width: shown.mapSize.w, height: shown.mapSize.h } })
+}
 
 /** Lights and grades a Konva layer's canvas in place. `light` null = the map is shown without its light. */
 export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, mapSize: MapSize, light: LightView | null): void {
@@ -35,6 +46,7 @@ export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, map
 
 function lightCanvas(gl: LookGL, canvas: HTMLCanvasElement, view: [number, number, number, number], mapSize: MapSize, light: LightView | null): boolean {
   gl.light = null
+  shown = light && { light, mapSize }
   if (!light) return false
   const time = lookTime()
   const frame = lightFrame(light, time, gl.imageTexture)

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import { EditorTopToolbar } from './EditorTopToolbar'
 import { renderWithEditor } from '@/test/editorContext'
+import { getLookView } from '@/lib/look/lookView'
 import { getCanvasView, resetCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { useGridStore } from '@/store/gridStore'
 
@@ -62,10 +63,10 @@ describe('EditorTopToolbar', () => {
     expect(screen.getByRole('button', { name: /Brush Tool/ })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('has a View group that toggles sprites / labels / event badges / light (and Clip to map)', () => {
+  it('has a View group that toggles sprites / labels / event badges / light (and Clip to map, Preview animation)', () => {
     renderWithEditor(<EditorTopToolbar />, base() as any)
     const group = screen.getByRole('group', { name: 'View' })
-    expect(group.querySelectorAll('button')).toHaveLength(5)
+    expect(group.querySelectorAll('button')).toHaveLength(6)
     for (const key of ['sprites', 'labels', 'badges', 'light'] as const) {
       const btn = screen.getByRole('button', { name: `View ${key}` })
       expect(btn).toHaveAttribute('aria-pressed', 'true')
@@ -73,6 +74,16 @@ describe('EditorTopToolbar', () => {
       expect(getCanvasView()[key]).toBe(false)
       expect(btn).toHaveAttribute('aria-pressed', 'false')
     }
+  })
+
+  it('plays and pauses the preview of what moves', () => {
+    renderWithEditor(<EditorTopToolbar />, base() as any)
+    const btn = screen.getByRole('button', { name: 'Preview animation' })
+    const was = getLookView().animate
+    fireEvent.click(btn)
+    expect(getLookView().animate).toBe(!was)
+    fireEvent.click(btn)
+    expect(getLookView().animate).toBe(was)
   })
 
   it('Clip to map starts off, turns on and off, and is remembered in the view settings', () => {

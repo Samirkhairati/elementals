@@ -2,7 +2,7 @@
 // marquee, and painting for brush components (Lightroom's mask tools). Geometry is in the mask's space (a picture's own
 // pixels or map pixels) and mapped to the canvas through the subject mapping (shared/look/shader.ts).
 
-import React, { useRef, useState, useSyncExternalStore } from 'react'
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Circle, Ellipse, Group, Line, Rect } from 'react-konva'
 import type Konva from 'konva'
 import { subjectToWorld, worldToSubject, WORLD_SUBJECT, type LookPlacement } from '../../../../../../shared/look/shader'
@@ -13,11 +13,14 @@ import { findPicture } from '@/lib/look/lookEdit'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
 import { editLookSet, lookInView, moveComponent, updateComponent, updateMask } from '@/lib/look/lookEdit'
 import { getLookSet } from '@/lib/look/lookSubjects'
-import { parseSubjectKey, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
+import { parseSubjectKey, setLookView, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
 import { resolveImageItem } from '@/lib/imageItems'
 import { pictureBox } from '@/lib/look/pictureBox'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { useNudge } from '@/lib/nudgeTarget'
+import { isTypingTarget } from '@/lib/shortcuts'
+import { useViewActiveRef } from '@/lib/viewActive'
+import { trackWindowDrag } from '@/lib/windowDrag'
 
 type Subject = LookPlacement['subject']
 type Pt = { x: number; y: number }
@@ -82,7 +85,7 @@ export function KonvaMaskEditor({ map, nodes, spriteAssets, viewStore, setLook }
   const mask = look?.masks?.find((m) => m.id === editing.maskId)
   const comp = mask?.components.find((c) => c.id === editing.componentId)
   if (!mask || !comp) return null
-  return <MaskHandles key={comp.id} subjectRef={ref} s={s} set={set} profile={profile} maskId={mask.id} comp={comp} cam={cam} brush={view.brush} setLook={setLook} />
+  return <MaskHandles key={comp.id} subjectRef={ref} s={s} set={set} profile={profile} maskId={mask.id} comp={comp} cam={cam} brush={view.brush} drawing={!!editing.draw} setLook={setLook} />
 }
 
 interface HandlesProps {
@@ -94,10 +97,12 @@ interface HandlesProps {
   comp: MaskComponent
   cam: { scale: number; x: number; y: number }
   brush: ReturnType<typeof useLookView>['brush']
+  /** The next drag on the canvas lays the part out. */
+  drawing: boolean
   setLook: Props['setLook']
 }
 
-function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brush, setLook }: HandlesProps) {
+function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brush, drawing, setLook }: HandlesProps) {
   const [cursor, setCursor] = useState<Pt | null>(null)
   // The stroke being painted: in the mask's space, and in map pixels for the trail drawn while painting.
   const painting = useRef<{ stroke: BrushStroke; world: number[]; frame: number } | null>(null)
@@ -131,17 +136,46 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
     },
     true
   )
+  // Esc: a part about to be laid out stays as it is, else its handles go away.
+  const shownRef = useViewActiveRef()
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !shownRef.current || isTypingTarget(e.target)) return
+      setLookView((v) => ({ mask: v.mask && { ...v.mask, draw: undefined, componentId: v.mask.draw ? v.mask.componentId : null } }))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [shownRef])
   const r1 = (v: number) => Math.round(v * 10) / 10
-  const stagePoint = (e: Konva.KonvaEventObject<MouseEvent>): Pt | null => {
-    const st = e.target.getStage()
+  const pointIn = (st: Konva.Stage | null): Pt | null => {
     const p = st?.getPointerPosition()
-    if (!st || !p) return null
-    return st.getAbsoluteTransform().copy().invert().point(p)
+    return st && p ? st.getAbsoluteTransform().copy().invert().point(p) : null
   }
-  // A catcher over the visible area (behind the handles): a left-drag on the map draws the component anew, as with
-  // Lightroom's gradient and marquee tools, and keeps the drag from reaching the pictures and tiles below.
+  const stagePoint = (e: Konva.KonvaEventObject<MouseEvent>) => pointIn(e.target.getStage())
+  // A drag is followed on the window, so it ends wherever the button is let go: over a handle, a panel, or outside the window.
+  const stopDrag = useRef<(() => void) | null>(null)
+  useEffect(() => () => stopDrag.current?.(), [])
+  const follow = (stage: Konva.Stage | null, to: (p: Pt) => void, end: () => void) => {
+    const finish = () => {
+      stopDrag.current?.()
+      stopDrag.current = null
+      end()
+    }
+    stopDrag.current?.()
+    stopDrag.current = trackWindowDrag({
+      move: (e) => {
+        if (!(e.buttons & 1)) return finish()
+        stage?.setPointersPositions(e)
+        const p = pointIn(stage)
+        if (p) to(p)
+      },
+      up: finish,
+      endButton: 0,
+    })
+  }
+  // A catcher over the visible area (behind the handles): a left-drag on the map lays a new part out, as with Lightroom's gradient
+  // and marquee tools. After that the map is free again: only the handles change the part.
   const viewRect = { x: -cam.x / k - 1e4, y: -cam.y / k - 1e4, w: 1e5 + 2e4, h: 1e5 + 2e4 }
-  const drawFrom = useRef<Pt | null>(null)
   const drawTo = (a: Pt, b: Pt) => {
     const sa = toS(a)
     const sb = toS(b)
@@ -150,7 +184,7 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
     else if (comp.type === 'radial') move({ cx: r1(sa.x), cy: r1(sa.y), rx: r1(Math.max(1, Math.abs(sb.x - sa.x))), ry: r1(Math.max(1, Math.abs(sb.y - sa.y))), rotation: 0 })
   }
   const drawCatcher =
-    comp.type === 'linear' || comp.type === 'rect' || comp.type === 'radial' ? (
+    drawing ? (
       <Rect
         name="look-mask-draw"
         x={viewRect.x}
@@ -165,17 +199,22 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
           const p = stagePoint(e)
           if (!p) return
           e.cancelBubble = true
-          drawFrom.current = p
-        }}
-        onMouseMove={(e) => {
-          const a = drawFrom.current
-          const p = a ? stagePoint(e) : null
-          if (a && p && Math.hypot(p.x - a.x, p.y - a.y) * k > 3) drawTo(a, p)
-        }}
-        onMouseUp={() => {
-          if (!drawFrom.current) return
-          drawFrom.current = null
-          commit()
+          const stage = e.target.getStage()
+          let drawn = false
+          follow(
+            stage,
+            (q) => {
+              if (!drawn && Math.hypot(q.x - p.x, q.y - p.y) * k <= 3) return
+              drawn = true
+              drawTo(p, q)
+            },
+            () => {
+              if (!drawn) return
+              commit()
+              if (stage) stage.container().style.cursor = ''
+              setLookView((v) => ({ mask: v.mask && { ...v.mask, draw: undefined } }))
+            },
+          )
         }}
       />
     ) : null
@@ -363,17 +402,10 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
               e.cancelBubble = true
               painting.current = { stroke: { points: [], size: b.size, feather: b.feather, flow: b.flow, ...(b.erase ? { erase: true } : {}) }, world: [], frame: 0 }
               add(p)
+              follow(e.target.getStage(), add, finish)
             }}
-            onMouseMove={(e) => {
-              const p = stagePoint(e)
-              setCursor(p)
-              if (p && painting.current) add(p)
-            }}
-            onMouseUp={finish}
-            onMouseLeave={() => {
-              setCursor(null)
-              finish()
-            }}
+            onMouseMove={(e) => setCursor(stagePoint(e))}
+            onMouseLeave={() => setCursor(null)}
           />
           {trail && trail.length >= 2 ? (
             <Line

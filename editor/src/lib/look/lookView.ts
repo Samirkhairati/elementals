@@ -24,8 +24,11 @@ export interface LookViewState {
   enabled: boolean
   /** Animated shaders and grain move (the canvas redraws while on). */
   animate: boolean
-  /** The mask being edited (its handles show on the canvas), and the part of it. */
-  mask: { subject: string; maskId: string; componentId: string | null } | null
+  /**
+   * The mask being edited (its handles show on the canvas), and the part of it. `draw`: the next drag on the canvas lays the part
+   * out (one just added); after that only its handles change it.
+   */
+  mask: { subject: string; maskId: string; componentId: string | null; draw?: boolean } | null
   /** The mask's colours or shaders are being changed, not its shape: its overlay is put away so the result shows. */
   tuning: boolean
   /** How the edited mask is shown: not, as a red overlay, or black and white. */

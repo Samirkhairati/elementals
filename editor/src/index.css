@@ -403,6 +403,10 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
   }
+  /* A switch needs little room: its label gets the rest of the row. */
+  .ed-field:not([data-stack='true']):has(> div:last-child > [role='switch']:only-child) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
   /* A label, a slider and its number: the label takes what it needs up to half the row and wraps past that, the slider the rest. */
   .ed-slider-row {
     @apply grid items-center gap-x-2;

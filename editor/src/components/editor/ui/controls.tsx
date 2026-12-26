@@ -567,9 +567,9 @@ export function FieldRow({ children, className }: { children: React.ReactNode; c
 /** A slider and its number together (fps, speed, scale). */
 export function SliderNumber({ value, onCommit, min, max, step = 1, unit, label }: { value: number; onCommit: (v: number) => void; min: number; max: number; step?: number; unit?: string; label: string }) {
   return (
-    <div className="flex items-center gap-2">
-      <Slider aria-label={`${label} slider`} min={min} max={max} step={step} value={Math.min(max, Math.max(min, value))} onChange={onCommit} />
-      <NumberField aria-label={label} size="sm" value={value} min={min} step={step} unit={unit} onCommit={onCommit} />
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+      <Slider aria-label={`${label} slider`} className="min-w-8" min={min} max={max} step={step} value={Math.min(max, Math.max(min, value))} onChange={onCommit} />
+      <NumberField aria-label={label} className={unit ? 'w-[60px] shrink-0' : 'w-[50px] shrink-0'} value={value} min={min} step={step} unit={unit} onCommit={onCommit} />
     </div>
   )
 }

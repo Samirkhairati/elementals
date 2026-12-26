@@ -12,7 +12,9 @@ import { editLookSet, findPicture, lookInView, selectedSubject } from '@/lib/loo
 import { updateLooksFile, useLookLibrary } from '@/lib/look/lookLibrary'
 import { getLookSet, ownLook, subjectExists, withProfileLook } from '@/lib/look/lookSubjects'
 import { getCanvasViewRect, setLookView, subjectKey, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
+import { readsPicture, thumbScene } from '@/lib/look/maskThumbs'
 import { resolveImageItem } from '@/lib/imageItems'
+import { useTilesetImages } from '@/hooks/editor/useTilesetImages'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
@@ -34,8 +36,11 @@ const selectLook = (c: EditorContextValue) => ({
   activeLayerId: c.activeLayerId,
   selectedImageId: c.selectedImageId,
   spriteAssets: c.spriteAssets,
+  tilesets: c.tilesets,
   setLook: c.setLook,
 })
+
+const NO_TILESETS: never[] = []
 
 /** The look copied with "Copy look" (pasted onto any subject / profile). */
 let copiedLook: Look | null = null
@@ -59,12 +64,13 @@ const clearGrade = (look: Look): Look => {
   return rest
 }
 
-/** The canvas edits a mask only while the panel shows that mask's subject: picking another node puts its handles away. */
+/** The canvas edits a mask only while a panel shows that mask's subject: picking another node, or leaving the panel, puts its handles away. */
 function MaskFollowsSubject({ subject }: { subject: string | null }) {
   const mask = useLookView().mask
   useEffect(() => {
     if (mask && mask.subject !== subject) setLookView({ mask: null })
   }, [mask, subject])
+  useEffect(() => () => setLookView({ mask: null }), [])
   return null
 }
 
@@ -74,6 +80,7 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
   const view = useLookView()
   const lib = useLookLibrary()
   const [savingPreset, setSavingPreset] = useState(false)
+  const images = useTilesetImages(ctx.tilesets ?? NO_TILESETS)
   const map = ctx.activeMap
   if (!map) return <div className="ed-empty">No map open</div>
 
@@ -102,6 +109,7 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
   const masks = shown.masks ?? []
   // what is being edited below the list: a mask, or Global
   const mask = view.mask?.subject === subject ? masks.find((m) => m.id === view.mask!.maskId) : undefined
+  const part = mask?.components.find((c) => c.id === view.mask!.componentId)
   const setMask = (next: LookMask, done: boolean) => setMasks(masks.map((m) => (m.id === next.id ? next : m)), done)
   /** A change of what a mask does: its red overlay goes away, so the result shows. */
   const tuneMask = (next: LookMask, done: boolean) => {
@@ -161,7 +169,7 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
         }
       />
       <LookProfileList profile={profile} hasOwn={hasOwn} />
-      <LookMaskList masks={masks} subject={subject} scope={ref.kind} globalUsed={!!(shown.adjust || shown.vignette || shown.grain || shown.shaders?.length || shown.shadow)} box={box} onChange={setMasks} />
+      <LookMaskList masks={masks} subject={subject} scope={ref.kind} globalUsed={!!(shown.adjust || shown.vignette || shown.grain || shown.shaders?.length || shown.shadow)} box={box} scene={() => thumbScene(map, nodes, ref, ctx.spriteAssets, images, readsPicture(masks))} onChange={setMasks} />
 
       <div className={cn('flex flex-col gap-3', !enabled && 'opacity-60')} data-testid="look-entry">
         <div className="flex items-center gap-1.5 border-b border-border pb-1.5 pt-1 text-ed-body font-medium">
@@ -172,9 +180,8 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
           <>
             <LookMaskShape
               mask={mask}
-              masks={masks}
+              part={part}
               subject={subject}
-              box={box}
               spaceLabel={ref.kind === 'picture' ? "the picture's own pixels (before scaling and flipping)" : 'map pixels'}
               onChange={setMask}
             />

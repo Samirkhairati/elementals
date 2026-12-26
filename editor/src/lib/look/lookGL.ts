@@ -50,11 +50,15 @@ interface Program {
   uniforms: Map<string, WebGLUniformLocation | null>
 }
 
+/** The longest side of the light map of a whole map. */
+const WHOLE_LIGHT_PX = 512
+
 export class LookGL {
   readonly canvas: HTMLCanvasElement
   readonly gl: WebGLRenderingContext
   light: LightMapRef | null = null
   private lights: LightRenderer | null = null
+  private coarse: LightRenderer | null = null
   private lightFailed = false
   private readonly images = new WeakMap<object, WebGLTexture>()
   private readonly quad: WebGLBuffer
@@ -240,6 +244,14 @@ export class LookGL {
       console.error('[light] shadows and lights are not previewed:', e)
       return false
     }
+  }
+
+  /** The light map of a whole map, coarse (for the previews of masks); null when nothing is lit. */
+  wholeLight(frame: LightFrame): LightMapRef | null {
+    if (this.lightFailed || this.gl.isContextLost()) return null
+    this.coarse ??= new LightRenderer(this.gl, WHOLE_LIGHT_PX)
+    const map = this.coarse.prepare(frame) ? this.coarse.map : null
+    return map && { tex: map.texture, rect: map.rect }
   }
 
   /**
