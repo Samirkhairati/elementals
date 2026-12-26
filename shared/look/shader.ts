@@ -4,23 +4,115 @@
 // Coordinates: every host passes the map pixel (`world`) a fragment shows. Mask shapes of a `world` look are in map
 // pixels; those of a `subject` look (a picture's own) are in the picture's box, reached through uLookSubject.
 
-import { MAX_COMPONENTS, MAX_MASKS } from './schema.ts'
+import { LIGHT_HEIGHT_MAX, MAX_COMPONENTS, MAX_MASKS } from './schema.ts'
 import type { CompiledLook } from './compile.ts'
 
-export const LOOK_GLSL = /* glsl */ `
+/**
+ * The light map (docs/lighting.md): what the sun, the god rays and the lamps do at a map pixel, drawn by the light
+ * renderer before the looks. Channels: shadow, rays, height, lamps. Off (uLookLightRect.z = 0) = no light at all.
+ */
+export const LIGHT_MAP_GLSL = /* glsl */ `
+uniform sampler2D uLookLight;
+// map pixels -> uv: (world - xy) / zw
+uniform vec4 uLookLightRect;
+vec4 lightAt(vec2 world) {
+  if (uLookLightRect.z == 0.0) return vec4(0.0);
+  return texture2D(uLookLight, clamp((world - uLookLightRect.xy) / uLookLightRect.zw, 0.0, 1.0));
+}
+float lightShadow(vec2 world) { return lightAt(world).r; }
+float lightRays(vec2 world) { return lightAt(world).g; }
+float lightHeight(vec2 world) { return lightAt(world).b * ${LIGHT_HEIGHT_MAX}.0; }
+float lightLamps(vec2 world) { return lightAt(world).a; }
+`
+
+/** The masks: how much each one selects a map pixel. Needs LIGHT_MAP_GLSL before it. */
+export const LOOK_MASK_GLSL = /* glsl */ `
 #define LOOK_MAX_MASKS ${MAX_MASKS}
 #define LOOK_MAX_COMPONENTS ${MAX_COMPONENTS}
 #define LOOK_MAX_COMPONENT_VECS ${MAX_COMPONENTS * 3}
-
-uniform sampler2D uLookLut;
-// lut edge, atlas width, atlas height, global strip on (1/0)
-uniform vec4 uLookLutInfo;
 uniform float uLookMaskCount;
 uniform vec4 uLookMasks[LOOK_MAX_MASKS];
 uniform vec4 uLookComps[LOOK_MAX_COMPONENT_VECS];
 uniform sampler2D uLookBrush;
 // world -> subject: subject = (world - xy) * zw
 uniform vec4 uLookSubject;
+
+float lookLinear(float v) {
+  return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4);
+}
+
+vec3 lookLab(vec3 c) {
+  vec3 l = vec3(lookLinear(c.r), lookLinear(c.g), lookLinear(c.b));
+  vec3 xyz = vec3(
+    (0.4124 * l.r + 0.3576 * l.g + 0.1805 * l.b) / 0.95047,
+    0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b,
+    (0.0193 * l.r + 0.1192 * l.g + 0.9505 * l.b) / 1.08883);
+  vec3 f = vec3(
+    xyz.x > 0.008856 ? pow(xyz.x, 1.0 / 3.0) : 7.787 * xyz.x + 16.0 / 116.0,
+    xyz.y > 0.008856 ? pow(xyz.y, 1.0 / 3.0) : 7.787 * xyz.y + 16.0 / 116.0,
+    xyz.z > 0.008856 ? pow(xyz.z, 1.0 / 3.0) : 7.787 * xyz.z + 16.0 / 116.0);
+  return vec3(116.0 * f.y - 16.0, 500.0 * (f.x - f.y), 200.0 * (f.y - f.z));
+}
+
+// c0: the colour before the look; mk: one entry of uLookMasks. Its amount is not applied.
+float lookMaskValue(vec4 mk, vec3 c0, vec2 world) {
+  vec2 subject = (world - uLookSubject.xy) * uLookSubject.zw;
+  float m = 0.0;
+  for (int j = 0; j < LOOK_MAX_COMPONENTS; j++) {
+    float fj = float(j);
+    if (fj < mk.z) continue;
+    if (fj >= mk.z + mk.w) break;
+    vec4 h = uLookComps[j * 3];
+    vec4 p = uLookComps[j * 3 + 1];
+    vec4 q = uLookComps[j * 3 + 2];
+    vec2 pos = mod(h.z, 4.0) >= 2.0 ? world : subject;
+    float v = 1.0;
+    if (h.x < 0.5) {
+      v = 1.0;
+    } else if (h.x < 1.5) {
+      vec2 d = p.zw - p.xy;
+      float t = dot(pos - p.xy, d) / max(dot(d, d), 1e-6);
+      v = 1.0 - smoothstep(0.0, 1.0, t);
+    } else if (h.x < 2.5) {
+      vec2 o = pos - p.xy;
+      vec2 r = vec2(o.x * q.x + o.y * q.y, -o.x * q.y + o.y * q.x) / p.zw;
+      float d = length(r);
+      v = q.z < 0.001 ? (d <= 1.0 ? 1.0 : 0.0) : 1.0 - smoothstep(1.0 - q.z, 1.0, d);
+    } else if (h.x < 3.5) {
+      vec2 hs = p.zw * 0.5;
+      float rad = min(q.y, min(hs.x, hs.y));
+      vec2 d = abs(pos - (p.xy + hs)) - hs + rad;
+      float sd = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - rad;
+      v = q.x > 0.001 ? smoothstep(0.0, q.x, -sd) : (sd <= 0.0 ? 1.0 : 0.0);
+    } else if (h.x < 4.5) {
+      vec4 b = texture2D(uLookBrush, clamp(pos * q.xy, 0.0, 1.0));
+      vec4 sel = vec4(1.0) - step(vec4(0.5), abs(vec4(0.0, 1.0, 2.0, 3.0) - p.x));
+      v = dot(b, sel);
+    } else if (h.x < 5.5) {
+            v = 1.0 - smoothstep(p.w, p.w + max(q.x, 0.001), distance(lookLab(c0), p.xyz));
+    } else {
+      float lum0 = dot(c0, vec3(0.2126, 0.7152, 0.0722));
+      if (h.x > 6.5) {
+        vec4 light = lightAt(world);
+        lum0 = h.x < 7.5 ? light.g : h.x < 8.5 ? light.r : h.x < 9.5 ? light.a : light.b;
+      }
+      v = smoothstep(p.x - max(p.z, 0.0001), p.x, lum0) * (1.0 - smoothstep(p.y, p.y + max(p.w, 0.0001), lum0));
+    }
+    if (mod(h.z, 2.0) >= 1.0) v = 1.0 - v;
+    v *= h.w;
+    if (h.y < 0.5) m = max(m, v);
+    else if (h.y < 1.5) m = m * (1.0 - v);
+    else m = m * v;
+  }
+  return mk.y > 0.5 ? 1.0 - m : m;
+}
+`
+
+export const LOOK_GLSL = /* glsl */ `
+${LIGHT_MAP_GLSL}${LOOK_MASK_GLSL}
+uniform sampler2D uLookLut;
+// lut edge, atlas width, atlas height, global strip on (1/0)
+uniform vec4 uLookLutInfo;
 // the vignette's frame in map pixels: x, y, w, h
 uniform vec4 uLookFrame;
 uniform vec4 uLookVignette;
@@ -43,23 +135,6 @@ vec3 lookLut(vec3 c, float strip) {
   return mix(s0, s1, b - b0);
 }
 
-float lookLinear(float v) {
-  return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4);
-}
-
-vec3 lookLab(vec3 c) {
-  vec3 l = vec3(lookLinear(c.r), lookLinear(c.g), lookLinear(c.b));
-  vec3 xyz = vec3(
-    (0.4124 * l.r + 0.3576 * l.g + 0.1805 * l.b) / 0.95047,
-    0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b,
-    (0.0193 * l.r + 0.1192 * l.g + 0.9505 * l.b) / 1.08883);
-  vec3 f = vec3(
-    xyz.x > 0.008856 ? pow(xyz.x, 1.0 / 3.0) : 7.787 * xyz.x + 16.0 / 116.0,
-    xyz.y > 0.008856 ? pow(xyz.y, 1.0 / 3.0) : 7.787 * xyz.y + 16.0 / 116.0,
-    xyz.z > 0.008856 ? pow(xyz.z, 1.0 / 3.0) : 7.787 * xyz.z + 16.0 / 116.0);
-  return vec3(116.0 * f.y - 16.0, 500.0 * (f.x - f.y), 200.0 * (f.y - f.z));
-}
-
 float lookHash(vec2 p) {
   p = fract(p * vec2(0.1031, 0.1030));
   p += dot(p, p.yx + 33.33);
@@ -68,58 +143,11 @@ float lookHash(vec2 p) {
 
 vec3 lookGrade(vec3 c0, vec2 world) {
   vec3 c = uLookLutInfo.w > 0.5 ? lookLut(c0, 0.0) : c0;
-  vec2 subject = (world - uLookSubject.xy) * uLookSubject.zw;
-  float lum0 = dot(c0, vec3(0.2126, 0.7152, 0.0722));
-  bool needLab = false;
-  vec3 lab = vec3(0.0);
   float shown = 0.0;
   for (int k = 0; k < LOOK_MAX_MASKS; k++) {
     if (float(k) >= uLookMaskCount) break;
     vec4 mk = uLookMasks[k];
-    float m = 0.0;
-    for (int j = 0; j < LOOK_MAX_COMPONENTS; j++) {
-      float fj = float(j);
-      if (fj < mk.z) continue;
-      if (fj >= mk.z + mk.w) break;
-      vec4 h = uLookComps[j * 3];
-      vec4 p = uLookComps[j * 3 + 1];
-      vec4 q = uLookComps[j * 3 + 2];
-      vec2 pos = mod(h.z, 4.0) >= 2.0 ? world : subject;
-      float v = 1.0;
-      if (h.x < 0.5) {
-        v = 1.0;
-      } else if (h.x < 1.5) {
-        vec2 d = p.zw - p.xy;
-        float t = dot(pos - p.xy, d) / max(dot(d, d), 1e-6);
-        v = 1.0 - smoothstep(0.0, 1.0, t);
-      } else if (h.x < 2.5) {
-        vec2 o = pos - p.xy;
-        vec2 r = vec2(o.x * q.x + o.y * q.y, -o.x * q.y + o.y * q.x) / p.zw;
-        float d = length(r);
-        v = q.z < 0.001 ? (d <= 1.0 ? 1.0 : 0.0) : 1.0 - smoothstep(1.0 - q.z, 1.0, d);
-      } else if (h.x < 3.5) {
-        vec2 hs = p.zw * 0.5;
-        float rad = min(q.y, min(hs.x, hs.y));
-        vec2 d = abs(pos - (p.xy + hs)) - hs + rad;
-        float sd = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - rad;
-        v = q.x > 0.001 ? smoothstep(0.0, q.x, -sd) : (sd <= 0.0 ? 1.0 : 0.0);
-      } else if (h.x < 4.5) {
-        vec4 b = texture2D(uLookBrush, clamp(pos * q.xy, 0.0, 1.0));
-        vec4 sel = vec4(1.0) - step(vec4(0.5), abs(vec4(0.0, 1.0, 2.0, 3.0) - p.x));
-        v = dot(b, sel);
-      } else if (h.x < 5.5) {
-        if (!needLab) { lab = lookLab(c0); needLab = true; }
-        v = 1.0 - smoothstep(p.w, p.w + max(q.x, 0.001), distance(lab, p.xyz));
-      } else {
-        v = smoothstep(p.x - max(p.z, 0.0001), p.x, lum0) * (1.0 - smoothstep(p.y, p.y + max(p.w, 0.0001), lum0));
-      }
-      if (mod(h.z, 2.0) >= 1.0) v = 1.0 - v;
-      v *= h.w;
-      if (h.y < 0.5) m = max(m, v);
-      else if (h.y < 1.5) m = m * (1.0 - v);
-      else m = m * v;
-    }
-    if (mk.y > 0.5) m = 1.0 - m;
+    float m = lookMaskValue(mk, c0, world);
     if (abs(float(k) - uLookPreview.x) < 0.5) shown = m;
     m *= mk.x;
     if (m > 0.0) c = mix(c, lookLut(c, float(k + 1)), m);
@@ -301,15 +329,22 @@ export interface LookPlacement {
   preview?: { mask: number; mode: 'overlay' | 'bw'; opacity?: number } | null
 }
 
+/** The uniform values of LOOK_MASK_GLSL (the brush and light textures are bound by the host). */
+export function lookMaskUniforms(look: Pick<CompiledLook, 'maskCount' | 'masks' | 'comps'>, subject: LookPlacement['subject']): UniformValue[] {
+  return [
+    { name: 'uLookMaskCount', type: '1f', value: look.maskCount },
+    { name: 'uLookMasks', type: '4fv', value: look.masks },
+    { name: 'uLookComps', type: '4fv', value: look.comps },
+    { name: 'uLookSubject', type: '4f', value: [subject.ox, subject.oy, subject.sx, subject.sy] },
+  ]
+}
+
 /** Every uniform value of LOOK_GLSL for a compiled look (textures are bound by the host). */
 export function lookUniforms(look: CompiledLook, at: LookPlacement): UniformValue[] {
   const p = at.preview
   return [
     { name: 'uLookLutInfo', type: '4f', value: [look.lutSize, look.lutWidth, look.lutHeight, look.hasGlobal ? 1 : 0] },
-    { name: 'uLookMaskCount', type: '1f', value: look.maskCount },
-    { name: 'uLookMasks', type: '4fv', value: look.masks },
-    { name: 'uLookComps', type: '4fv', value: look.comps },
-    { name: 'uLookSubject', type: '4f', value: [at.subject.ox, at.subject.oy, at.subject.sx, at.subject.sy] },
+    ...lookMaskUniforms(look, at.subject),
     { name: 'uLookFrame', type: '4f', value: [at.frame.x, at.frame.y, Math.max(1, at.frame.w), Math.max(1, at.frame.h)] },
     { name: 'uLookVignette', type: '4f', value: look.vignette },
     { name: 'uLookVignetteColor', type: '3f', value: look.vignetteColor },

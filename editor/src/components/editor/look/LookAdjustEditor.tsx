@@ -68,7 +68,7 @@ export function LookAdjustEditor({ adjust, onChange, open = [], detail = true }:
       icon={SECTION_ICONS[s]}
       visible={!off[s]}
       onToggleVisible={() => toggle(s)}
-      onReset={() => reset(s)}
+      onReset={SECTION_KEYS[s].some((k) => adjust?.[k] !== undefined) ? () => reset(s) : undefined}
       defaultOpen={open.includes(s)}
       summary={sum}
     >
@@ -99,7 +99,7 @@ export function LookAdjustEditor({ adjust, onChange, open = [], detail = true }:
       {section('light', 'Light', sliders('light'), summary(adjust, 'light'))}
       {section('color', 'Color', sliders('color'), summary(adjust, 'color'))}
       {section('mixer', 'Color mixer', <HslMixer hsl={adjust?.hsl} onChange={(hsl, done) => set({ hsl }, done)} />, adjust?.hsl ? `${Object.keys(adjust.hsl).length} band(s)` : undefined)}
-      {section('grading', 'Color grading', <GradingEditor grading={adjust?.grading} onChange={(grading, done) => set({ grading }, done)} />, adjust?.grading ? 'Set' : undefined)}
+      {section('grading', 'Color wheels', <GradingEditor grading={adjust?.grading} onChange={(grading, done) => set({ grading }, done)} />, adjust?.grading ? 'Set' : undefined)}
       {section('curves', 'Curve', <CurveEditor curves={adjust?.curves} onChange={(curves, done) => set({ curves }, done)} />, adjust?.curves ? 'Set' : undefined)}
       {section(
         'effects',

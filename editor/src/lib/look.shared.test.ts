@@ -4,6 +4,7 @@ import {
   LUT_SIZE,
   MAX_MASKS,
   applyPreset,
+  cleanLook,
   cleanLookSet,
   cleanLooksFile,
   colorFunction,
@@ -235,5 +236,39 @@ describe('looks in maps', () => {
     // only the map's name, no look
     expect(tiled.properties).toEqual([{ name: 'name', type: 'string', value: plain.name }])
     expect(tiled.layers[0].properties).toBeUndefined()
+  })
+})
+
+describe('shaders of a mask', () => {
+  const all = { id: 'c', mode: 'add' as const, type: 'all' as const }
+  const sizes = { subjectSize: { w: 64, h: 64 }, mapSize: { w: 64, h: 64 } }
+  const look = {
+    shaders: [{ id: 's1', shader: 'a' }],
+    masks: [
+      { id: 'm1', name: 'Off', visible: false, components: [all], adjust: {}, shaders: [{ id: 's2', shader: 'b' }] },
+      { id: 'm2', name: 'On', components: [all], adjust: {}, shaders: [{ id: 's3', shader: 'c' }, { id: 's4', shader: 'd', visible: false }] },
+    ],
+  }
+
+  it('run after the look\'s own, each with the index of its mask', () => {
+    expect(compileLooks([{ look, space: 'world' }], sizes).shaders).toEqual([{ id: 's1', shader: 'a' }, { id: 's3', shader: 'c', mask: 0 }])
+  })
+
+  it('are kept by the cleaner and make a look do something', () => {
+    const clean = cleanLook(look)!
+    expect(clean.masks?.[1].shaders).toHaveLength(2)
+    expect(isNeutralLook({ masks: [clean.masks![1]] })).toBe(false)
+  })
+
+  it('a light mask is cleaned like a range and marks the look', () => {
+    const lit = cleanLook({ masks: [{ id: 'm', name: 'Rays', components: [{ id: 'c', mode: 'add', type: 'rays', low: 0.3, high: 1, featherLow: 9 }], adjust: {} }] })!
+    expect(lit.masks![0].components[0]).toMatchObject({ type: 'rays', low: 0.3, featherLow: 1 })
+    expect(compileLooks([{ look: lit, space: 'world' }], sizes).light).toBe(true)
+  })
+
+  it('keeps the mask of the look a blend is moving to', () => {
+    const a = compileLooks([{ look: { masks: [{ id: 'x', name: 'x', components: [all], adjust: {} }] }, space: 'world' }], sizes)
+    const b = compileLooks([{ look, space: 'world' }], sizes)
+    expect(mixCompiled(a, b, 0.8).shaders.find((s) => s.id === 's3')?.mask).toBe(1)
   })
 })

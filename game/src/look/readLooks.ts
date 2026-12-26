@@ -1,7 +1,7 @@
 // Reading looks out of an exported map (the `look` Tiled property of the map, its tile / image layers and its
 // pictures: a JSON string, see shared/mapExport.ts) and the looks file (data/looks.json). Pure, tested without Phaser.
 
-import { cleanLookSet, cleanLooksFile } from "@shared/look/schema.ts";
+import { cleanLookSet, cleanLooksFile, lookShaderUses } from "@shared/look/schema.ts";
 import type { LookSet, LooksFile } from "@shared/look/types.ts";
 import { isRecord, rawLayers, tiledProps } from "@/world/tiledRaw";
 
@@ -47,7 +47,7 @@ export function shaderIdsOf(sets: readonly (LookSet | undefined)[]): string[] {
   const ids = new Set<string>();
   for (const set of sets) {
     if (!set) continue;
-    for (const look of [set.default, ...Object.values(set.profiles ?? {})]) for (const s of look?.shaders ?? []) ids.add(s.shader);
+    for (const look of [set.default, ...Object.values(set.profiles ?? {})]) for (const s of lookShaderUses(look)) ids.add(s.shader);
   }
   return [...ids].sort();
 }

@@ -21,6 +21,7 @@ import {
   userShaderKey,
   userShaderPipeline,
   type LookBinding,
+  type ShaderMask,
 } from "./pipelines";
 
 type Wrapper = Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper;
@@ -77,7 +78,10 @@ export class LookRuntime {
       if (!pipes.has(LOOK_GRADE_PIPELINE)) pipes.add(LOOK_GRADE_PIPELINE, new LookGradePipeline(scene.game));
       if (!pipes.getPostPipeline(LOOK_PASS_PIPELINE)) pipes.addPostPipeline(LOOK_PASS_PIPELINE, LookPassPipeline);
       if (!pipes.getPostPipeline(LOOK_DETAIL_PIPELINE)) pipes.addPostPipeline(LOOK_DETAIL_PIPELINE, LookDetailPipeline);
-      for (const info of shaders) pipes.addPostPipeline(userShaderKey(info.id), userShaderPipeline(info));
+      for (const info of shaders) {
+        pipes.addPostPipeline(userShaderKey(info.id), userShaderPipeline(info));
+        pipes.addPostPipeline(userShaderKey(info.id, true), userShaderPipeline(info, true));
+      }
     } else {
       console.warn("[Looks] the canvas renderer cannot grade; looks are off (use WebGL)");
     }
@@ -156,17 +160,17 @@ export class LookRuntime {
     for (const s of this.subjects) {
       const to = this.compiledFor(s, b.to);
       const compiled = b.t >= 1 || b.from === b.to ? to : mixCompiled(this.compiledFor(s, b.from), to, b.t);
-      this.bind(s, compiled, b.t < 1 && b.from !== b.to);
-      this.setShaders(s, compiled);
+      const binding = this.bind(s, compiled, b.t < 1 && b.from !== b.to);
+      this.setShaders(s, compiled, binding);
     }
   }
 
-  private bind(s: Subject, compiled: CompiledLook, mixing: boolean): void {
+  private bind(s: Subject, compiled: CompiledLook, mixing: boolean): LookBinding | null {
     const target = s.target;
     if (compiled.neutral) {
       if (s.kind === "map") (target as Phaser.Cameras.Scene2D.Camera).removePostPipeline(LOOK_PASS_PIPELINE);
       else (target as unknown as Phaser.GameObjects.Components.Pipeline).resetPipeline();
-      return;
+      return null;
     }
     const tex = mixing ? this.mixTextures(s, compiled) : this.texturesFor(compiled);
     const binding: LookBinding = {
@@ -189,10 +193,11 @@ export class LookRuntime {
     } else {
       (target as unknown as Phaser.GameObjects.Components.Pipeline).setPipeline(LOOK_GRADE_PIPELINE, { look: binding });
     }
+    return binding;
   }
 
   /** The post pipelines of a subject: the detail pass first (when its look has texture, clarity or dehaze), then its user shaders. */
-  private setShaders(s: Subject, compiled: CompiledLook): void {
+  private setShaders(s: Subject, compiled: CompiledLook, binding: LookBinding | null): void {
     const target = s.target as unknown as Phaser.GameObjects.Components.PostPipeline;
     const detail = hasDetail(compiled);
     const wanted = compiled.shaders.filter((u) => {
@@ -201,7 +206,7 @@ export class LookRuntime {
       this.warnOnce(w);
       return false;
     });
-    const keys = [...(detail ? [LOOK_DETAIL_PIPELINE] : []), ...wanted.map((u) => userShaderKey(u.shader))];
+    const keys = [...(detail ? [LOOK_DETAIL_PIPELINE] : []), ...wanted.map((u) => userShaderKey(u.shader, u.mask !== undefined))];
     if (keys.join("|") !== s.shaderKeys.join("|")) {
       for (const k of s.shaderKeys) target.removePostPipeline(k);
       for (const k of keys) target.setPostPipeline(k);
@@ -214,12 +219,15 @@ export class LookRuntime {
     // Parameters: the n-th instance of a shader on the target gets the n-th use's values.
     const seen = new Map<string, number>();
     for (const u of wanted) {
-      const key = userShaderKey(u.shader);
-      const found = target.getPostPipeline(key) as unknown as { params?: unknown } | { params?: unknown }[];
+      const key = userShaderKey(u.shader, u.mask !== undefined);
+      type Instance = { params?: unknown; mask?: ShaderMask | null };
+      const found = target.getPostPipeline(key) as unknown as Instance | Instance[];
       const list = Array.isArray(found) ? found : found ? [found] : [];
       const i = seen.get(key) ?? 0;
       seen.set(key, i + 1);
-      if (list[i]) list[i].params = u.params;
+      if (!list[i]) continue;
+      list[i].params = u.params;
+      if (u.mask !== undefined) list[i].mask = binding ? { binding, index: u.mask } : null;
     }
   }
 

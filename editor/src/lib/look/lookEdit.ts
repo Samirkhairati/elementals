@@ -1,7 +1,7 @@
 // Pure helpers behind the Look panel: which subject the panel edits, editing one profile's look of it (a profile
 // without its own look starts from a copy of the default), and fresh masks / components with sensible geometry.
 
-import { lookId, MAX_COMPONENTS, MAX_MASKS } from '../../../../shared/look/schema'
+import { LIGHT_HEIGHT_MAX, lookId, MAX_COMPONENTS, MAX_MASKS } from '../../../../shared/look/schema'
 import type { Look, LookAdjust, LookMask, LookSet, LookShadow, MaskComponent, MaskComponentType, MaskMode } from '../../../../shared/look/types'
 import type { ImageItem } from '@/types/editor'
 import { isBranch, type SceneNode } from '../../../../shared/sceneTree'
@@ -103,10 +103,19 @@ export const COMPONENT_LABELS: Record<MaskComponentType, string> = {
   rect: 'Marquee',
   brush: 'Brush',
   color: 'Colour range',
-  luminance: 'Luminance range',
+  luminance: 'Brightness range',
+  rays: 'God rays',
+  shadow: 'Shadow',
+  lamps: 'Lamp light',
+  height: 'Height',
 }
 
-export const COMPONENT_ORDER: readonly MaskComponentType[] = ['brush', 'linear', 'radial', 'rect', 'color', 'luminance', 'all']
+/** The kinds of mask part as the add menus list them. */
+export const COMPONENT_GROUPS: readonly { label: string; types: readonly MaskComponentType[] }[] = [
+  { label: 'Shapes', types: ['brush', 'linear', 'radial', 'rect', 'all'] },
+  { label: 'Picture', types: ['color', 'luminance'] },
+  { label: 'Light', types: ['rays', 'shadow', 'lamps', 'height'] },
+]
 
 export const MODE_LABELS: Record<MaskMode, string> = { add: 'Add', subtract: 'Subtract', intersect: 'Intersect' }
 
@@ -130,6 +139,13 @@ export function newComponent(type: MaskComponentType, mode: MaskMode, box: Box):
       return { id, mode, type, color: '#808080', range: 30, softness: 50 }
     case 'luminance':
       return { id, mode, type, low: 0.5, high: 1, featherLow: 0.15, featherHigh: 0 }
+    case 'rays':
+      return { id, mode, type, low: 0.3, high: 1, featherLow: 0.25, featherHigh: 0 }
+    case 'shadow':
+    case 'lamps':
+      return { id, mode, type, low: 0.5, high: 1, featherLow: 0.45, featherHigh: 0 }
+    case 'height':
+      return { id, mode, type, low: 16 / LIGHT_HEIGHT_MAX, high: 1, featherLow: 8 / LIGHT_HEIGHT_MAX, featherHigh: 0 }
     case 'all':
       return { id, mode, type }
   }

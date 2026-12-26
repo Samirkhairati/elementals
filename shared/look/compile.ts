@@ -3,7 +3,7 @@
 // both upload exactly this, so a look renders the same in both.
 
 import type { BrushStroke, Look, LookMask, MaskComponent, ShaderUse } from './types.ts'
-import { LUT_SIZE, MAX_BRUSHES, MAX_COMPONENTS, MAX_MASKS, isNeutralAdjust } from './schema.ts'
+import { LUT_SIZE, MAX_BRUSHES, MAX_COMPONENTS, MAX_MASKS, isNeutralAdjust, usesLightMap } from './schema.ts'
 import type { LookAdjust } from './types.ts'
 import { IDENTITY, bakeStrip, chainColor, colorFunction, hexToRgb, rgbToLab, type ColorFn } from './bake.ts'
 
@@ -23,6 +23,9 @@ export interface CompileOptions {
   /** LUT edge (default LUT_SIZE); smaller during profile transitions. */
   lutSize?: number
 }
+
+/** A shader to run; `mask` = the index of the compiled mask it is kept to (absent = everywhere). */
+export type CompiledShader = ShaderUse & { mask?: number }
 
 export interface CompiledLook {
   /** Stable for equal inputs: a cache key. */
@@ -50,7 +53,10 @@ export interface CompiledLook {
   grain: [number, number, number, number]
   /** The look's mask id → its index in `masks` (the mask preview picks one). */
   maskIndex: Record<string, number>
-  shaders: ShaderUse[]
+  /** In order: each look's own, then its masks'. */
+  shaders: CompiledShader[]
+  /** A mask reads the light map. */
+  light: boolean
   warnings: string[]
   /** Texture, clarity, dehaze (-1..1 each), unused: the detail pass (LOOK_DETAIL_FRAG); all 0 = no detail pass. */
   detail: [number, number, number, number]
@@ -86,7 +92,7 @@ function detailOf(adjusts: readonly (LookAdjust | undefined)[]): CompiledLook['d
   return [clampUnit(texture), clampUnit(clarity), clampUnit(dehaze), 0]
 }
 
-export const COMP_TYPE = { all: 0, linear: 1, radial: 2, rect: 3, brush: 4, color: 5, luminance: 6 } as const
+export const COMP_TYPE = { all: 0, linear: 1, radial: 2, rect: 3, brush: 4, color: 5, luminance: 6, rays: 7, shadow: 8, lamps: 9, height: 10 } as const
 export const COMP_MODE = { add: 0, subtract: 1, intersect: 2 } as const
 
 // ── brush masks ────────────────────────────────────────────────────────────────────────────────────
@@ -196,6 +202,10 @@ function packComponent(c: MaskComponent, space: LookSpace, brushChannel: number,
       break
     }
     case 'luminance':
+    case 'rays':
+    case 'shadow':
+    case 'lamps':
+    case 'height':
       out.set([c.low, c.high, c.featherLow ?? 0.1, c.featherHigh ?? 0.1], o + 4)
       break
     default:
@@ -286,7 +296,10 @@ export function compileLooks(stack: readonly LookLayer[], options: CompileOption
   const vig = active.find((l) => l.look.vignette && l.look.vignette.amount !== 0)?.look.vignette
   const grain = active.find((l) => l.look.grain && l.look.grain.amount > 0)?.look.grain
   const vColor = vig?.color ? hexToRgb(vig.color) : vig && vig.amount > 0 ? ([1, 1, 1] as [number, number, number]) : ([0, 0, 0] as [number, number, number])
-  const shaders = active.flatMap((l) => (l.look.shaders ?? []).filter((s) => s.visible !== false))
+  const shaders = active.flatMap((l): CompiledShader[] => [
+    ...(l.look.shaders ?? []).filter((s) => s.visible !== false),
+    ...(l.look.masks ?? []).flatMap((m) => (usableMask(m) && maskIndex[m.id] !== undefined ? (m.shaders ?? []).filter((s) => s.visible !== false).map((s) => ({ ...s, mask: maskIndex[m.id] })) : [])),
+  ])
   const gradeNeutral = !hasGlobal && maskCount === 0 && !vig && !grain
   const detail = detailOf(active.map((l) => l.look.adjust))
   const neutral = gradeNeutral && !hasDetail({ detail })
@@ -309,6 +322,7 @@ export function compileLooks(stack: readonly LookLayer[], options: CompileOption
     grain: grain ? [grain.amount / 100, grain.size ?? 1, grain.animated ? 1 : 0, 0] : [0, 1, 0, 0],
     maskIndex,
     shaders,
+    light: active.some((l) => usesLightMap(l.look)),
     warnings,
     detail,
     gradeNeutral,
@@ -363,5 +377,7 @@ export function mixCompiled(a: CompiledLook, b: CompiledLook, t: number): Compil
     const strip = k < a.maskCount ? k : k - a.maskCount
     lut.set(src.lut.subarray(stripBytes * (strip + 1), stripBytes * (strip + 2)), stripBytes * (k + 1))
   }
-  return { ...base, masks, comps, maskCount: a.maskCount + b.maskCount, compCount: a.compCount + b.compCount, brush: a.brush ?? b.brush, brushSize: a.brush ? a.brushSize : b.brushSize, maskIndex: {} }
+  // the nearer look's shaders, their masks where they moved to
+  const shaders = near === b && a.maskCount > 0 ? near.shaders.map((s) => (s.mask === undefined ? s : { ...s, mask: s.mask + a.maskCount })) : near.shaders
+  return { ...base, light: a.light || b.light, shaders, masks, comps, maskCount: a.maskCount + b.maskCount, compCount: a.compCount + b.compCount, brush: a.brush ?? b.brush, brushSize: a.brush ? a.brushSize : b.brushSize, maskIndex: {} }
 }

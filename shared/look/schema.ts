@@ -10,6 +10,7 @@ import type {
   Grain,
   HslBand,
   HslShift,
+  LightMaskType,
   Look,
   LookAdjust,
   LookMask,
@@ -28,9 +29,11 @@ import type {
 /** Edge length of the 3D lookup tables (LUT_SIZE³ colours; the atlas is LUT_SIZE² wide). */
 export const LUT_SIZE = 32
 /** Masks with their own adjustments per compiled look (each is one LUT strip). */
-export const MAX_MASKS = 4
+export const MAX_MASKS = 8
 /** Mask components per compiled look, all masks together. */
-export const MAX_COMPONENTS = 16
+export const MAX_COMPONENTS = 24
+/** The height (map pixels) the light map stores as 1. */
+export const LIGHT_HEIGHT_MAX = 256
 /** Brush components per compiled look (one per channel of the brush texture). */
 export const MAX_BRUSHES = 4
 
@@ -213,16 +216,23 @@ export function cleanComponent(v: unknown): MaskComponent | undefined {
       if (!color) return undefined
       return compactComponent({ ...base, type: 'color', color, range: n('range', 0, 100), softness: n('softness', 0, 100) })
     }
-    case 'luminance': {
+    case 'luminance':
+    case 'rays':
+    case 'shadow':
+    case 'lamps':
+    case 'height': {
       const low = n('low', 0, 1)
       const high = n('high', 0, 1)
       if (low === undefined || high === undefined) return undefined
-      return compactComponent({ ...base, type: 'luminance', low: Math.min(low, high), high: Math.max(low, high), featherLow: n('featherLow', 0, 1), featherHigh: n('featherHigh', 0, 1) })
+      return compactComponent({ ...base, type: v.type, low: Math.min(low, high), high: Math.max(low, high), featherLow: n('featherLow', 0, 1), featherHigh: n('featherHigh', 0, 1) })
     }
     default:
       return undefined
   }
 }
+
+/** The mask parts read from the light map (docs/lighting.md). */
+export const LIGHT_MASKS: readonly LightMaskType[] = ['rays', 'shadow', 'lamps', 'height']
 
 const compactComponent = (c: Record<string, unknown>) => compact(c) as unknown as MaskComponent
 
@@ -236,6 +246,8 @@ function cleanMask(v: unknown): LookMask | undefined {
   const amount = num(v.amount, 0, 1)
   if (amount !== undefined && amount !== 1) m.amount = amount
   if (v.invert === true) m.invert = true
+  const shaders = cleanShaders(v.shaders)
+  if (shaders) m.shaders = shaders
   return m
 }
 
@@ -295,10 +307,15 @@ function cleanShaderUse(v: unknown): ShaderUse | undefined {
   return out
 }
 
+function cleanShaders(v: unknown): ShaderUse[] | undefined {
+  const list = Array.isArray(v) ? v.map(cleanShaderUse).filter((s): s is ShaderUse => !!s) : []
+  return list.length > 0 ? list : undefined
+}
+
 export function cleanLook(v: unknown): Look | undefined {
   if (!isRecord(v)) return undefined
   const masks = Array.isArray(v.masks) ? v.masks.map(cleanMask).filter((m): m is LookMask => !!m) : []
-  const shaders = Array.isArray(v.shaders) ? v.shaders.map(cleanShaderUse).filter((s): s is ShaderUse => !!s) : []
+  const shaders = cleanShaders(v.shaders)
   const look: Look = {}
   if (v.enabled === false) look.enabled = false
   const adjust = cleanAdjust(v.adjust)
@@ -310,7 +327,7 @@ export function cleanLook(v: unknown): Look | undefined {
   if (grain) look.grain = grain
   const shadow = cleanShadow(v.shadow)
   if (shadow) look.shadow = shadow
-  if (shaders.length > 0) look.shaders = shaders
+  if (shaders) look.shaders = shaders
   const preset = str(v.preset)
   if (preset) look.preset = preset
   return look
@@ -395,10 +412,11 @@ export function resolveLook(set: LookSet | undefined, profile: string | null): L
 export function isNeutralLook(look: Look | null | undefined): boolean {
   if (!look || look.enabled === false) return true
   if (!isNeutralAdjust(look.adjust)) return false
-  if ((look.masks ?? []).some((m) => m.visible !== false && (m.amount ?? 1) > 0 && m.components.some((c) => c.visible !== false) && !isNeutralAdjust(m.adjust))) return false
+  const on = (list: readonly ShaderUse[] | undefined) => (list ?? []).some((s) => s.visible !== false)
+  if ((look.masks ?? []).some((m) => m.visible !== false && (m.amount ?? 1) > 0 && m.components.some((c) => c.visible !== false) && (!isNeutralAdjust(m.adjust) || on(m.shaders)))) return false
   if (look.vignette && look.vignette.amount !== 0) return false
   if (look.grain && look.grain.amount > 0) return false
-  if ((look.shaders ?? []).some((s) => s.visible !== false)) return false
+  if (on(look.shaders)) return false
   return true
 }
 
@@ -423,6 +441,13 @@ export function isNeutralAdjust(a: LookAdjust | undefined): boolean {
   if (!off.effects && a.overlay && a.overlay.amount > 0) return false
   return true
 }
+
+/** Every shader use of a look: its own (the whole subject), then its masks'. */
+export const lookShaderUses = (look: Look | null | undefined): ShaderUse[] => [...(look?.shaders ?? []), ...(look?.masks ?? []).flatMap((m) => m.shaders ?? [])]
+
+/** Whether a look has a mask read from the light map (it follows the sun, the lamps and what moves). */
+export const usesLightMap = (look: Look | null | undefined): boolean =>
+  (look?.masks ?? []).some((m) => m.visible !== false && m.components.some((c) => c.visible !== false && (LIGHT_MASKS as readonly string[]).includes(c.type)))
 
 /** A fresh id for masks, components and shader uses. */
 export function lookId(prefix: string): string {

@@ -39,7 +39,7 @@ export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, map
     h,
     // snapped: masks and grain see whole map pixels, like the game at any zoom
     { compiled, uvToWorld, snap: true, placement: { subject: WORLD_SUBJECT, frame, time, preview: previewFor('map', compiled, view) } },
-    shaderPasses(compiled.shaders, uvToWorld, time)
+    shaderPasses(compiled, uvToWorld, time)
   )
   if (!ok) return false
   const ctx = canvas.getContext('2d')

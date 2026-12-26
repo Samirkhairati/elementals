@@ -8,9 +8,9 @@
 // Every grade calls `lookGrade` of shared/look/shader.ts, the code the editor draws its preview with.
 
 import Phaser from "phaser";
-import { LOOK_DETAIL_FRAG, LOOK_GLSL, LOOK_PASS_FRAG, LOOK_PRECISION, lookDetailUniforms, lookUniforms, type LookPlacement, type UniformValue } from "@shared/look/shader.ts";
+import { LOOK_DETAIL_FRAG, LOOK_GLSL, LOOK_PASS_FRAG, LOOK_PRECISION, lookDetailUniforms, lookMaskUniforms, lookUniforms, type LookPlacement, type UniformValue } from "@shared/look/shader.ts";
 import type { CompiledLook } from "@shared/look/compile.ts";
-import { shaderParamValues, shaderSource, type ShaderInfo } from "@shared/look/userShaders.ts";
+import { maskedShaderSource, shaderParamValues, shaderSource, type ShaderInfo } from "@shared/look/userShaders.ts";
 
 type Wrapper = Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper;
 
@@ -36,7 +36,20 @@ export const lookView = {
   screenToWorld: [0, 0, 1, 1] as [number, number, number, number],
   worldView: { x: 0, y: 0, w: 1, h: 1 },
   time: 0,
+  /** The light map of this frame (docs/lighting.md): its texture and map pixels -> uv (`(world - xy) / zw`). */
+  light: null as { tex: WebGLTexture; rect: [number, number, number, number] } | null,
 };
+
+/** The light map on texture unit 3 of the pipeline in use (raw GL: Phaser's own bindings only use the units it draws with). */
+function bindLight(p: Setter & { set1i(n: string, v: number): unknown }, gl: WebGLRenderingContext): void {
+  const l = lookView.light;
+  const r = l?.rect ?? [0, 0, 0, 0];
+  p.set4f("uLookLightRect", r[0], r[1], r[2], r[3]);
+  p.set1i("uLookLight", 3);
+  if (!l) return;
+  gl.activeTexture(gl.TEXTURE3);
+  gl.bindTexture(gl.TEXTURE_2D, l.tex);
+}
 
 type Setter = { set1f(n: string, v: number): unknown; set3f(n: string, a: number, b: number, c: number): unknown; set4f(n: string, a: number, b: number, c: number, d: number): unknown; set4fv(n: string, v: number[] | Float32Array): unknown };
 
@@ -163,6 +176,7 @@ export class LookGradePipeline extends Phaser.Renderer.WebGL.Pipelines.SinglePip
     applyUniforms(this, lookUniforms(binding.compiled, placementOf(binding)));
     this.bindTexture(binding.lut, 1);
     this.bindTexture(binding.brush ?? binding.lut, 2);
+    bindLight(this, this.gl);
     this.gl.activeTexture(this.gl.TEXTURE0);
   }
 }
@@ -193,6 +207,7 @@ export class LookPassPipeline extends Phaser.Renderer.WebGL.Pipelines.PostFXPipe
     applyUniforms(this, lookUniforms(binding.compiled, { subject: binding.subject, frame: binding.frame ?? { x: v.x, y: v.y, w: v.w, h: v.h }, time: lookView.time }));
     this.bindTexture(binding.lut, 1);
     this.bindTexture(binding.brush ?? binding.lut, 2);
+    bindLight(this, this.gl);
     this.gl.activeTexture(this.gl.TEXTURE0);
     this.bindAndDraw(renderTarget);
   }
@@ -225,13 +240,23 @@ export interface ShaderBinding {
   params?: Record<string, number | number[]>;
 }
 
-/** The post pipeline class of a user shader (`camera.setPostPipeline(key)`, `image.setPostPipeline(key)`). */
-export function userShaderPipeline(info: ShaderInfo): new (game: Phaser.Game) => Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
+/** What a masked shader needs of the look its mask is in. */
+export interface ShaderMask {
+  binding: Pick<LookBinding, "compiled" | "lut" | "brush" | "subject">;
+  index: number;
+}
+
+/**
+ * The post pipeline class of a user shader (`camera.setPostPipeline(key)`, `image.setPostPipeline(key)`); `masked` =
+ * the variant kept to a mask of its look.
+ */
+export function userShaderPipeline(info: ShaderInfo, masked = false): new (game: Phaser.Game) => Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
   return class UserShader extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
     params: Record<string, number | number[]> | undefined;
+    mask: ShaderMask | null = null;
 
     constructor(game: Phaser.Game) {
-      super({ game, name: userShaderKey(info.id), fragShader: shaderSource(info.source) });
+      super({ game, name: userShaderKey(info.id, masked), fragShader: masked ? maskedShaderSource(info.source) : shaderSource(info.source) });
     }
 
     override onDraw(renderTarget: Phaser.Renderer.WebGL.RenderTarget): void {
@@ -248,9 +273,20 @@ export function userShaderPipeline(info: ShaderInfo): new (game: Phaser.Game) =>
         else if (value.length === 3) this.set3f(name, value[0], value[1], value[2]);
         else this.set4f(name, value[0], value[1], value[2], value[3]);
       }
+      if (masked) {
+        this.set1f("uLookShaderMask", this.mask?.index ?? -1);
+        this.set1i("uLookBrush", 2);
+        if (this.mask) {
+          const b = this.mask.binding;
+          applyUniforms(this, lookMaskUniforms(b.compiled, b.subject));
+          this.bindTexture(b.brush ?? b.lut, 2);
+        }
+      }
+      bindLight(this, this.gl);
+      this.gl.activeTexture(this.gl.TEXTURE0);
       this.bindAndDraw(renderTarget);
     }
   };
 }
 
-export const userShaderKey = (id: string): string => `shader:${id}`;
+export const userShaderKey = (id: string, masked = false): string => `shader:${id}${masked ? "@mask" : ""}`;

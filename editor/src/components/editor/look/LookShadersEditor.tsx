@@ -1,7 +1,8 @@
-// The user shaders of a look, run in order after the grade: add one from the project's library, show / hide, reorder,
+// The user shaders of a look (the whole subject's, or those of one of its masks), run in order after the colours: add one from the project's library, show / hide, reorder,
 // and set its parameters (sliders and colour pickers from the shader's annotations).
 
 import { ArrowDown, ArrowUp, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { setRememberedOpen } from '@/lib/openState'
 import { lookId } from '../../../../../shared/look/schema'
 import { shaderParamValues, type ShaderInfo } from '../../../../../shared/look/userShaders'
 import type { ShaderUse } from '../../../../../shared/look/types'
@@ -10,9 +11,10 @@ import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { setLookView, useLookView } from '@/lib/look/lookView'
 import { colorParamValue, shaderLabel, vecToHex } from '@/lib/shaderEdit'
 import { cn } from '@/lib/utils'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Card, EdButton, Field, EyeButton, IconButton, InfoTip, Toggle } from '../ui/controls'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Card, EdButton, Field, EyeButton, IconButton, SectionTitle, Toggle } from '../ui/controls'
 import { ColorField } from '../ui/fields'
+import { SearchMenuItems } from '../ui/SearchMenu'
 import { LookSlider, type Change } from './lookControls'
 
 function ShaderParams({ info, use, onChange }: { info: ShaderInfo; use: ShaderUse; onChange: Change<ShaderUse> }) {
@@ -50,41 +52,53 @@ function ShaderParams({ info, use, onChange }: { info: ShaderInfo; use: ShaderUs
   )
 }
 
+const openKeyOf = (id: string) => `look.shader.${id}`
+/** The folder of a shader file, as the heading it is listed under. */
+const folderOf = (id: string) => (id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : 'Shaders')
+
 export function LookShadersEditor({ shaders, onChange }: { shaders: readonly ShaderUse[]; onChange: Change<ShaderUse[]> }) {
   const lib = useLookLibrary()
   const view = useLookView()
   const set = (id: string, next: ShaderUse | null, done = true) => onChange(shaders.flatMap((s) => (s.id !== id ? [s] : next ? [next] : [])), done)
-  const add = (info: ShaderInfo) => onChange([...shaders, { id: lookId('s'), shader: info.id }], true)
+  const add = (shader: string) => {
+    const id = lookId('s')
+    setRememberedOpen(openKeyOf(id), true)
+    onChange([...shaders, { id, shader }], true)
+  }
   const animated = shaders.some((s) => lib.shaders.find((i) => i.id === s.shader)?.animated)
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <EdButton size="sm" variant="primary" disabled={lib.shaders.length === 0} aria-label="Add shader">
-              <Plus /> Add shader
-            </EdButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="min-w-52 overflow-y-auto">
-            {lib.shaders.map((s) => (
-              <DropdownMenuItem key={s.id} onSelect={() => add(s)} className="flex-col items-start gap-0">
-                <span>{shaderLabel(s)}</span>
-                {s.description ? <span className="text-ed-label text-muted-foreground">{s.description}</span> : null}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <span className="flex-1" />
-        {animated ? (
-          <label className="flex items-center gap-1.5 text-ed-label text-muted-foreground">
-            Animate
-            <Toggle aria-label="Animate on the canvas" checked={view.animate} onChange={(animate) => setLookView({ animate })} />
-          </label>
-        ) : null}
-        <InfoTip>Shaders run after the colour grade, top to bottom, in the editor and in the game alike. Write or edit them in Database › Shaders (project/shaders/*.frag).</InfoTip>
-      </div>
-      {shaders.length === 0 ? <div className="ed-hint py-2 text-center">{lib.shaders.length ? 'No shaders' : 'No shaders in the project yet'}</div> : null}
+      <SectionTitle
+        info="Shaders run after the colours, top to bottom, in the editor and in the game alike. In a mask they only change what the mask selects. Write or edit them in Database › Shaders (project/shaders/*.frag)."
+        actions={
+          <span className="flex items-center gap-2">
+            {animated ? (
+              <label className="flex items-center gap-1.5 text-ed-label text-muted-foreground">
+                Animate
+                <Toggle aria-label="Animate on the canvas" checked={view.animate} onChange={(animate) => setLookView({ animate })} />
+              </label>
+            ) : null}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <EdButton size="sm" disabled={lib.shaders.length === 0} aria-label="Add shader">
+                  <Plus /> Add
+                </EdButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-60">
+                <SearchMenuItems
+                  items={lib.shaders.map((s) => ({ id: s.id, label: shaderLabel(s), group: folderOf(s.id), description: s.description || undefined }))}
+                  placeholder="Search shaders…"
+                  onPick={add}
+                />
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </span>
+        }
+      >
+        Shaders
+      </SectionTitle>
+      {shaders.length === 0 ? <div className="ed-hint py-1 text-center">{lib.shaders.length ? 'No shaders' : 'No shaders in the project yet'}</div> : null}
       {shaders.map((u, i) => {
         const info = lib.shaders.find((s) => s.id === u.shader)
         const hidden = u.visible === false
@@ -92,6 +106,8 @@ export function LookShadersEditor({ shaders, onChange }: { shaders: readonly Sha
         return (
           <Card
             key={u.id}
+            collapsible
+            openKey={openKeyOf(u.id)}
             icon={<Sparkles />}
             title={<span className={cn(!info && 'text-red-400')} title={u.shader}>{info ? name : `Missing: ${u.shader}`}</span>}
             dim={hidden}

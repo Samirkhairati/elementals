@@ -4,9 +4,9 @@
 // Texture convention: v = 0 is the image's top everywhere. Passes into an intermediate texture keep that order; the
 // last pass, into the canvas, flips (GL's canvas origin is bottom-left).
 
-import { LOOK_DETAIL_FRAG, LOOK_PASS_FRAG, lookDetailUniforms, lookUniforms, type LookPlacement } from '../../../../shared/look/shader'
+import { LOOK_DETAIL_FRAG, LOOK_PASS_FRAG, lookDetailUniforms, lookMaskUniforms, lookUniforms, type LookPlacement, type UniformValue } from '../../../../shared/look/shader'
 import { hasDetail, type CompiledLook } from '../../../../shared/look/compile'
-import { SHADER_HEADER_LINES, shaderParamValues, shaderSource, type ShaderInfo } from '../../../../shared/look/userShaders'
+import { maskedShaderSource, SHADER_HEADER_LINES, shaderParamValues, shaderSource, type ShaderInfo } from '../../../../shared/look/userShaders'
 
 const VERT = `
 attribute vec2 aPos;
@@ -32,6 +32,15 @@ export interface ShaderPass {
   params?: Record<string, number | number[]>
   uvToWorld: [number, number, number, number]
   time: number
+  /** Kept to one mask of a compiled look (its index) by the masked variant of the shader. */
+  mask?: { compiled: CompiledLook; index: number; subject: LookPlacement['subject'] }
+}
+
+/** The light map of the frame being drawn (docs/lighting.md): what the looks' light masks and shaders read. */
+export interface LightMapRef {
+  tex: WebGLTexture
+  /** Map pixels -> uv: (world - xy) / zw. */
+  rect: [number, number, number, number]
 }
 
 interface Program {
@@ -41,7 +50,8 @@ interface Program {
 
 export class LookGL {
   readonly canvas: HTMLCanvasElement
-  private readonly gl: WebGLRenderingContext
+  readonly gl: WebGLRenderingContext
+  light: LightMapRef | null = null
   private readonly quad: WebGLBuffer
   private readonly programs = new Map<string, Program | { error: string }>()
   private readonly srcTex: WebGLTexture
@@ -196,7 +206,7 @@ export class LookGL {
     let drawn = 0
     passes.forEach((pass, i) => {
       const last = i === passes.length - 1
-      const prog = pass.kind === 'grade' ? this.program('grade', LOOK_PASS_FRAG) : pass.kind === 'detail' ? this.program('detail', LOOK_DETAIL_FRAG) : this.program(userKey(pass.p.info), shaderSource(pass.p.info.source))
+      const prog = pass.kind === 'grade' ? this.program('grade', LOOK_PASS_FRAG) : pass.kind === 'detail' ? this.program('detail', LOOK_DETAIL_FRAG) : this.userProgram(pass.p)
       if ('error' in prog) {
         if (pass.kind !== 'shader') console.error(`[looks] ${pass.kind} shader failed:`, prog.error)
         if (!last) return
@@ -225,6 +235,33 @@ export class LookGL {
     return drawn > 0
   }
 
+  private userProgram(s: ShaderPass): Program | { error: string } {
+    return s.mask ? this.program(`${userKey(s.info)}@mask`, maskedShaderSource(s.info.source)) : this.program(userKey(s.info), shaderSource(s.info.source))
+  }
+
+  /** The light map on unit 3 (none = the shader is told there is no light). */
+  private setLight(p: Program): void {
+    const gl = this.gl
+    const l = this.light
+    gl.uniform4f(this.loc(p, 'uLookLightRect'), ...(l?.rect ?? ([0, 0, 0, 0] as const)))
+    if (!l) return
+    gl.activeTexture(gl.TEXTURE3)
+    gl.bindTexture(gl.TEXTURE_2D, l.tex)
+    gl.uniform1i(this.loc(p, 'uLookLight'), 3)
+  }
+
+  private setValues(p: Program, values: readonly UniformValue[]): void {
+    const gl = this.gl
+    for (const u of values) {
+      const l = this.loc(p, u.name)
+      const v = u.value as number[]
+      if (u.type === '1f') gl.uniform1f(l, u.value as number)
+      else if (u.type === '3f') gl.uniform3f(l, v[0], v[1], v[2])
+      else if (u.type === '4f') gl.uniform4f(l, v[0], v[1], v[2], v[3])
+      else gl.uniform4fv(l, u.value as Float32Array)
+    }
+  }
+
   private setGrade(p: Program, g: GradePass): void {
     const gl = this.gl
     // (creating the textures binds them to the active unit: never unit 0, which holds the input)
@@ -237,23 +274,14 @@ export class LookGL {
     gl.uniform1i(this.loc(p, 'uLookBrush'), 2)
     gl.uniform4f(this.loc(p, 'uLookUvToWorld'), ...g.uvToWorld)
     gl.uniform1f(this.loc(p, 'uLookSnap'), g.snap ? 1 : 0)
-    for (const u of lookUniforms(g.compiled, g.placement)) {
-      const l = this.loc(p, u.name)
-      const v = u.value as number[]
-      if (u.type === '1f') gl.uniform1f(l, u.value as number)
-      else if (u.type === '3f') gl.uniform3f(l, v[0], v[1], v[2])
-      else if (u.type === '4f') gl.uniform4f(l, v[0], v[1], v[2], v[3])
-      else gl.uniform4fv(l, u.value as Float32Array)
-    }
+    this.setLight(p)
+    this.setValues(p, lookUniforms(g.compiled, g.placement))
   }
 
   private setDetail(p: Program, g: GradePass): void {
     const gl = this.gl
     gl.uniform4f(this.loc(p, 'uLookUvToWorld'), ...g.uvToWorld)
-    for (const u of lookDetailUniforms(g.compiled)) {
-      const v = u.value as number[]
-      gl.uniform4f(this.loc(p, u.name), v[0], v[1], v[2], v[3])
-    }
+    this.setValues(p, lookDetailUniforms(g.compiled))
   }
 
   private setShader(p: Program, s: ShaderPass, w: number, h: number): void {
@@ -262,6 +290,15 @@ export class LookGL {
     gl.uniform2f(this.loc(p, 'uResolution'), w, h)
     gl.uniform4f(this.loc(p, 'uWorld'), ...s.uvToWorld)
     gl.uniform2f(this.loc(p, 'uWorldPixel'), 1 / s.uvToWorld[2], 1 / s.uvToWorld[3])
+    this.setLight(p)
+    if (s.mask) {
+      gl.activeTexture(gl.TEXTURE2)
+      const tex = this.lookTex(s.mask.compiled)
+      gl.bindTexture(gl.TEXTURE_2D, tex.brush ?? tex.lut)
+      gl.uniform1i(this.loc(p, 'uLookBrush'), 2)
+      gl.uniform1f(this.loc(p, 'uLookShaderMask'), s.mask.index)
+      this.setValues(p, lookMaskUniforms(s.mask.compiled, s.mask.subject))
+    }
     for (const [name, value] of Object.entries(shaderParamValues(s.info, s.params))) {
       const l = this.loc(p, name)
       if (typeof value === 'number') gl.uniform1f(l, value)

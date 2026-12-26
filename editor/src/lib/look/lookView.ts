@@ -26,6 +26,8 @@ export interface LookViewState {
   animate: boolean
   /** The mask being edited (its handles show on the canvas), and the part of it. */
   mask: { subject: string; maskId: string; componentId: string | null } | null
+  /** The mask's colours or shaders are being changed, not its shape: its overlay is put away so the result shows. */
+  tuning: boolean
   /** How the edited mask is shown: not, as a red overlay, or black and white. */
   overlay: 'off' | 'overlay' | 'bw'
   brush: BrushSettings
@@ -40,6 +42,7 @@ const DEFAULTS: LookViewState = {
   enabled: true,
   animate: false,
   mask: null,
+  tuning: false,
   overlay: 'overlay',
   brush: { size: 24, feather: 0.6, flow: 0.8, erase: false },
   pinned: null,

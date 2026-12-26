@@ -1,9 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tests build partial editor contexts */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { renderWithEditor } from '@/test/editorContext'
 import { resetLookLibrary } from '@/lib/look/lookLibrary'
 import { getLookView, resetLookView } from '@/lib/look/lookView'
+import { applyPreset, LOOK_PRESETS } from '../../../../../shared/look/presets'
+import { parseShader } from '../../../../../shared/look/userShaders'
 import { LookPanel } from './LookPanel'
 import { openByDefaultInTests } from '@/lib/openState'
 
@@ -47,11 +49,11 @@ describe('LookPanel', () => {
     expect(done).toBe(true)
   })
 
-  it('a profile tab edits that profile, copied from the default, not the default', () => {
+  it('a profile row edits that profile, copied from the default, not the default', () => {
     // (the TileMap's look is its Look child)
     const withDefault = [nodes[0], { ...nodes[1], children: [{ id: 't1:look', type: 'look', name: 'Look', look: { default: { adjust: { exposure: 1, contrast: 7 } } } }] }]
     const setLook = setup({ activeMap: mapWith(withDefault) })
-    fireEvent.click(screen.getByRole('radio', { name: 'Night' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Night' }))
     expect(getLookView().profile).toBe('night')
     expect(screen.getByText('= Default')).toBeInTheDocument()
     fireEvent.keyDown(exposure(), { key: 'ArrowRight' })
@@ -61,9 +63,8 @@ describe('LookPanel', () => {
     expect(set.profiles.night.adjust.exposure).toBeCloseTo(1.01)
   })
 
-  it('the Masks tab New mask menu adds a mask', () => {
+  it('the New mask menu adds a mask and picks it', () => {
     const setLook = setup()
-    fireEvent.click(screen.getByRole('radio', { name: /Masks/ }))
     fireEvent.pointerDown(screen.getByRole('button', { name: 'New mask' }), { button: 0, ctrlKey: false })
     fireEvent.click(screen.getByRole('menuitem', { name: 'Everything' }))
     const [ref, set, done] = setLook.mock.calls[0]
@@ -71,6 +72,7 @@ describe('LookPanel', () => {
     expect(set.default.masks).toHaveLength(1)
     expect(set.default.masks[0].name).toBe('Mask 1')
     expect(set.default.masks[0].components[0].type).toBe('all')
+    expect(getLookView().mask?.maskId).toBe(set.default.masks[0].id)
     expect(done).toBe(true)
   })
 
@@ -91,5 +93,51 @@ describe('LookPanel', () => {
     expect(screen.getByText('Look · Cloud')).toBeInTheDocument()
     fireEvent.keyDown(exposure(), { key: 'ArrowRight' })
     expect(setLook.mock.calls[0][0]).toEqual({ kind: 'picture', layerId: 'i1', imageId: 'pic' })
+  })
+
+  const withLook = (look: unknown) => ({ activeMap: { ...map, look: { default: look } }, activeLayerId: null })
+  const everywhere = { id: 'c1', mode: 'add', type: 'all' }
+
+  it('Global is always in the list and cannot be deleted; a picked mask gets the colours', () => {
+    const setLook = setup(withLook({ adjust: { exposure: 1 }, masks: [{ id: 'm1', name: 'Sky', components: [everywhere], adjust: {} }] }))
+    expect(screen.getByRole('option', { name: 'Global' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.queryByRole('button', { name: 'Global menu' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Sky' }))
+    expect(screen.getByRole('option', { name: 'Sky' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.keyDown(exposure(), { key: 'ArrowRight' })
+    const look = setLook.mock.calls[0][1].default
+    expect(look.adjust.exposure).toBe(1)
+    expect(look.masks[0].adjust.exposure).toBeCloseTo(0.01)
+    // the red overlay is out of the way while the colours change
+    expect(getLookView().tuning).toBe(true)
+  })
+
+  it('a shader added while a mask is picked belongs to the mask', () => {
+    resetLookLibrary({ loaded: true, file: { version: 1, profiles: [] }, shaders: [parseShader('fx/wave', '// @name Wave\nvoid main() {}')] })
+    resetLookView({ mask: { subject: 'map', maskId: 'm1', componentId: null } })
+    const setLook = setup(withLook({ masks: [{ id: 'm1', name: 'Pond', components: [everywhere], adjust: {} }] }))
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Add shader' }), { button: 0, ctrlKey: false })
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Wave' }))
+    const look = setLook.mock.calls[0][1].default
+    expect(look.shaders).toBeUndefined()
+    expect(look.masks[0].shaders).toMatchObject([{ shader: 'fx/wave' }])
+  })
+
+  it('the preset menu searches, and an edit turns the preset into Custom', () => {
+    const setLook = setup(withLook({}))
+    expect(screen.getByRole('button', { name: 'Preset' })).toHaveTextContent('None')
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Preset' }), { button: 0, ctrlKey: false })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search presets' }), { target: { value: 'suns' } })
+    fireEvent.click(screen.getByRole('menuitem', { name: /Sunset/ }))
+    expect(setLook.mock.calls[0][1].default.preset).toBe('sunset')
+  })
+
+  it('shows the name of the preset, or Custom once something differs', () => {
+    const sunset = applyPreset(undefined, LOOK_PRESETS.find((p) => p.id === 'sunset')!)
+    setup(withLook(sunset))
+    expect(screen.getByRole('button', { name: 'Preset' })).toHaveTextContent('Sunset')
+    cleanup()
+    setup(withLook({ ...sunset, adjust: { ...sunset.adjust, exposure: 2 } }))
+    expect(screen.getByRole('button', { name: 'Preset' })).toHaveTextContent('Custom')
   })
 })

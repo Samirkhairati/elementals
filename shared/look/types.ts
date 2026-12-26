@@ -126,7 +126,16 @@ export type MaskComponent = MaskComponentBase &
     | { type: 'color'; color: string; range?: number; softness?: number }
     /** Pixels in a brightness range of the original picture (0..1), softened by `featherLow` / `featherHigh`. */
     | { type: 'luminance'; low: number; high: number; featherLow?: number; featherHigh?: number }
+    /**
+     * What the light does there (docs/lighting.md), read from the light map: `rays` = how bright the god rays are,
+     * `shadow` = how much the sun is blocked (invert = in the sun), `lamps` = how much lamp light falls there,
+     * `height` = how high the thing drawn there reaches (0..1 of LIGHT_HEIGHT_MAX pixels). A range like luminance.
+     */
+    | { type: LightMaskType; low: number; high: number; featherLow?: number; featherHigh?: number }
   )
+
+/** The mask parts read from the light map. */
+export type LightMaskType = 'rays' | 'shadow' | 'lamps' | 'height'
 
 export type MaskComponentType = MaskComponent['type']
 
@@ -140,6 +149,8 @@ export interface LookMask {
   invert?: boolean
   components: MaskComponent[]
   adjust: LookAdjust
+  /** Shaders run on what the mask selects only: their result is blended with the picture by the mask. */
+  shaders?: ShaderUse[]
 }
 
 // ── effects and shaders ────────────────────────────────────────────────────────────────────────────

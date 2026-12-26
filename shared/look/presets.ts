@@ -1,7 +1,8 @@
 // Built-in looks offered in the editor's preset menu (the author's own presets are in project/looks.json).
 // Applying one replaces the look's adjustments, vignette and grain; masks and shaders are kept.
 
-import type { Look } from './types.ts'
+import type { Look, LookAdjust, LookMask } from './types.ts'
+import { DETAIL_KEYS } from './schema.ts'
 
 export interface LookPreset {
   id: string
@@ -66,4 +67,39 @@ export function applyPreset(look: Look | undefined, preset: { id: string; look: 
   delete base.vignette
   delete base.grain
   return { ...base, ...JSON.parse(JSON.stringify(preset.look)), ...(look?.masks ? { masks: look.masks } : {}), ...(look?.shaders ? { shaders: look.shaders } : {}), preset: preset.id }
+}
+
+/** What a preset sets: the colour adjustments, and on a whole look the vignette and the grain. */
+type Grade = Pick<Look, 'adjust' | 'vignette' | 'grain'>
+
+/** The part of a preset a mask can take: its colours (a mask has no vignette, grain or local contrast). */
+export function maskAdjustOf(preset: { look: Look }): LookAdjust {
+  const out: LookAdjust = JSON.parse(JSON.stringify(preset.look.adjust ?? {}))
+  for (const k of DETAIL_KEYS) delete out[k]
+  return out
+}
+
+export const applyPresetToMask = (mask: LookMask, preset: { look: Look }): LookMask => ({ ...mask, adjust: maskAdjustOf(preset) })
+
+/** Equal values, whatever the order of the keys; absent and undefined are the same. */
+function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
+  const x = a as Record<string, unknown>
+  const y = b as Record<string, unknown>
+  return [...new Set([...Object.keys(x), ...Object.keys(y)])].every((k) => same(x[k], y[k]))
+}
+
+const isBare = (v: object | undefined) => !v || Object.values(v).every((x) => x === undefined)
+
+/**
+ * The preset a grade is, by its values: an id, 'none' (nothing set) or 'custom' (edited since, or made by hand). Of two
+ * presets with the same values the one it was started from (`from`) wins. `mask` = compare what a mask can take.
+ */
+export function presetOf(grade: Grade, presets: readonly { id: string; look: Look }[], from?: string, mask = false): string {
+  if (isBare(grade.adjust) && !grade.vignette && !grade.grain) return 'none'
+  const fits = (p: { look: Look }) =>
+    mask ? same(grade.adjust ?? {}, maskAdjustOf(p)) : same(grade.adjust ?? {}, p.look.adjust ?? {}) && same(grade.vignette, p.look.vignette) && same(grade.grain, p.look.grain)
+  const own = presets.find((p) => p.id === from && fits(p))
+  return (own ?? presets.find(fits))?.id ?? 'custom'
 }

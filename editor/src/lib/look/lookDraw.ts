@@ -17,17 +17,17 @@ export const lookTime = (view: LookViewState = getLookView()): number => (view.a
 /** The mask preview of a subject, when its mask is the one being edited. */
 export function previewFor(subject: string, compiled: CompiledLook, view: LookViewState = getLookView()): LookPlacement['preview'] {
   const m = view.mask
-  if (!m || m.subject !== subject || view.overlay === 'off') return null
+  if (!m || m.subject !== subject || view.tuning || view.overlay === 'off') return null
   const index = compiled.maskIndex[m.maskId]
   return index === undefined ? null : { mask: index, mode: view.overlay === 'bw' ? 'bw' : 'overlay' }
 }
 
-/** The shader passes of a compiled look (shaders the library does not have are skipped). */
-export function shaderPasses(uses: readonly ShaderUse[], uvToWorld: [number, number, number, number], time: number): ShaderPass[] {
+/** The shader passes of a compiled look, each kept to its mask (shaders the library does not have are skipped). */
+export function shaderPasses(compiled: CompiledLook, uvToWorld: [number, number, number, number], time: number, subject: LookPlacement['subject'] = WORLD_SUBJECT): ShaderPass[] {
   const lib = getLookLibrary().shaders
-  return uses.flatMap((u) => {
+  return compiled.shaders.flatMap((u) => {
     const info: ShaderInfo | undefined = lib.find((s) => s.id === u.shader)
-    return info ? [{ info, params: u.params, uvToWorld, time }] : []
+    return info ? [{ info, params: u.params, uvToWorld, time, ...(u.mask === undefined ? {} : { mask: { compiled, index: u.mask, subject } }) }] : []
   })
 }
 
@@ -141,12 +141,13 @@ export function drawGradedPicture(ctx: CanvasRenderingContext2D, p: PictureDraw,
       p.mirrorY ? -padded.h : padded.h,
     ]
     const time = lookTime(view)
+    const at = pictureSubject(p.box, own, p.mirrorX, p.mirrorY)
     const ok = gl.render(
       scratch!,
       w,
       h,
-      { compiled, uvToWorld, snap: false, placement: { subject: pictureSubject(p.box, own, p.mirrorX, p.mirrorY), frame: p.box, time, preview } },
-      shaderPasses(compiled.shaders, uvToWorld, time)
+      { compiled, uvToWorld, snap: false, placement: { subject: at, frame: p.box, time, preview } },
+      shaderPasses(compiled, uvToWorld, time, at)
     )
     if (!ok) return false
     const canvas = document.createElement('canvas')
@@ -315,7 +316,7 @@ export function drawGradedArea(
     w,
     h,
     { compiled, uvToWorld, snap: true, placement: { subject: WORLD_SUBJECT, frame: view, time, preview } },
-    shaderPasses(compiled.shaders, uvToWorld, time)
+    shaderPasses(compiled, uvToWorld, time)
   )
   if (!ok) return false
   if (key) rememberArea(subject, cacheAs!.data, key, gl.canvas, w, h, box, k)

@@ -11,9 +11,10 @@
 //
 // Provided by the host (declared by the header, do not redeclare): uMainSampler, outTexCoord, uTime (seconds),
 // uResolution (target size in pixels), uWorld (uv -> map pixels: world = uWorld.xy + uv * uWorld.zw),
-// uWorldPixel (one map pixel in uv), and the helpers worldAt(uv) / uvAt(world).
+// uWorldPixel (one map pixel in uv), the helpers worldAt(uv) / uvAt(world), and what the light does at a map pixel:
+// lightShadow(world), lightRays(world), lightLamps(world) (0..1 each) and lightHeight(world) (map pixels).
 
-import { LOOK_PRECISION } from './shader.ts'
+import { LIGHT_MAP_GLSL, LOOK_MASK_GLSL, LOOK_PRECISION } from './shader.ts'
 
 export interface ShaderParam {
   name: string
@@ -46,7 +47,7 @@ uniform vec4 uWorld;
 uniform vec2 uWorldPixel;
 vec2 worldAt(vec2 uv) { return uWorld.xy + uv * uWorld.zw; }
 vec2 uvAt(vec2 world) { return (world - uWorld.xy) / uWorld.zw; }
-`
+${LIGHT_MAP_GLSL}`
 
 /** Lines the header adds before the user's code (to map compiler error lines back). */
 export const SHADER_HEADER_LINES = SHADER_HEADER.split('\n').length - 1
@@ -94,6 +95,27 @@ export function parseShader(id: string, source: string): ShaderInfo {
 /** The full fragment shader text (header + the user's code). The user's code must not declare the header's names. */
 export function shaderSource(source: string): string {
   return `${SHADER_HEADER}\n${source.replace(/^\s*precision\s+\w+\s+float\s*;\s*$/gm, '')}`
+}
+
+/**
+ * The same shader kept to a mask of its look: it runs on the whole picture, and what it draws is blended with what was
+ * there by the mask (`uLookShaderMask` = its index), so every shader can be masked without knowing about it.
+ */
+export function maskedShaderSource(source: string): string {
+  return `${shaderSource(source).replace(SHADER_HEADER, `${SHADER_HEADER}#define main shaderMain`)}
+#undef main
+uniform float uLookShaderMask;
+${LOOK_MASK_GLSL}
+void main() {
+  shaderMain();
+  vec4 before = texture2D(uMainSampler, outTexCoord);
+  float m = 0.0;
+  for (int k = 0; k < LOOK_MAX_MASKS; k++) {
+    if (abs(float(k) - uLookShaderMask) < 0.5) m = lookMaskValue(uLookMasks[k], before.rgb / max(before.a, 0.001), worldAt(outTexCoord)) * uLookMasks[k].x;
+  }
+  gl_FragColor = mix(before, gl_FragColor, clamp(m, 0.0, 1.0));
+}
+`
 }
 
 /** The value of each parameter: the stored one when it fits, else the default. */
