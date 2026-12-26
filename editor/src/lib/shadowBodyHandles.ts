@@ -15,11 +15,15 @@ export interface Point {
 /** Pixels everything snaps to while the magnet is on. */
 export const SNAP_BODY_PX = 4
 const MIN_SIZE = 4
+/** The foot handle of a sprite's outline sits this far beside the anchor. */
+export const FOOT_HANDLE_PX = 24
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
 /** Where each handle is, in map pixels (`rise` only with a sloped roof). */
 export function shadowBodyHandlePoints(props: ShadowBodyProps, anchor: Point): Partial<Record<ShadowBodyHandle, Point>> {
+  // A sprite's outline has no sizes of its own: only the line it stands on moves.
+  if (props.shape === 'outline') return { move: { x: anchor.x + FOOT_HANDLE_PX, y: anchor.y + props.offsetY } }
   const b = shadowBox(props, anchor.x, anchor.y)
   const middle = (b.left + b.right) / 2
   const wall = b.front - b.height / 2
@@ -39,6 +43,7 @@ export function dragShadowBodyHandle(handle: ShadowBodyHandle, props: ShadowBody
   const b = shadowBox(props, anchor.x, anchor.y)
   const step = snap ? SNAP_BODY_PX : 1
   const to = (n: number, lo: number, hi: number) => clamp(Math.round(n / step) * step, lo, hi)
+  if (props.shape === 'outline') return { offsetY: to(pointer.y - anchor.y, -SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_OFFSET_MAX) }
   switch (handle) {
     case 'height':
       return { height: to(b.front - pointer.y, 0, SHADOW_BODY_HEIGHT_MAX) }

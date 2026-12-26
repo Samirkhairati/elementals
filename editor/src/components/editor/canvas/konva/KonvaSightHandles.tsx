@@ -7,10 +7,13 @@ import { isFacing } from '../../../../../../shared/engine/constants'
 import { normalizeSight } from '../../../../../../shared/engine/sight'
 import { SIGHT_HANDLES, dragSightHandle, sightHandlePoints, sightHandleWay, sightPatchChanges, withSightPatch, type SightHandle } from '@/lib/sightHandles'
 import { sightHandleCursor } from '@/lib/toolCursors'
+import { pickHandle, useNudge, usePickedHandle } from '@/lib/nudgeTarget'
 import { setStageCursor } from '../canvasUtils'
 import { drawSightRange } from './entityDraw'
 
 const HANDLE_STROKE = '#facc15'
+/** The handle clicked last: the arrow keys move it (lib/nudgeTarget.ts). */
+const PICKED = '#38bdf8'
 /** Handle size on screen, whatever the zoom (px); the grab area is a little bigger. */
 const HANDLE_PX = 9
 const HANDLE_HIT_PX = 16
@@ -47,6 +50,17 @@ export function KonvaSightHandles({
   const [draft, setDraft] = useState<Partial<SightProps> | null>(null)
   const last = useRef<Partial<SightProps> | null>(null)
   const start = useRef<SightProps | null>(null)
+
+  const picked = usePickedHandle()
+  const pickedPart = SIGHT_HANDLES.find((h) => entity && picked === `sight:${entity.id}:${h}`)
+  useNudge(pickedPart ? picked : null, (dx, dy) => {
+    if (!entity?.components.Sight || !pickedPart) return
+    const now = normalizeSight(entity.components.Sight)
+    const look = sightHandleWay(now, isFacing(entity.components.Sprite?.facing) ? (entity.components.Sprite?.facing as Facing) : 'down')
+    const at = sightHandlePoints(now, entity, look)[pickedPart]
+    const patch = at ? dragSightHandle(pickedPart, now, entity, look, { x: at.x + dx, y: at.y + dy }, false) : {}
+    if (sightPatchChanges(now, patch)) onChange(entity.id, patch)
+  })
 
   if (!entity?.components.Sight) return null
   const committed = normalizeSight(entity.components.Sight)
@@ -91,7 +105,7 @@ export function KonvaSightHandles({
             x={at.x}
             y={at.y}
             draggable
-            fill={handle === 'eye' ? HANDLE_STROKE : '#ffffff'}
+            fill={handle === pickedPart ? PICKED : handle === 'eye' ? HANDLE_STROKE : '#ffffff'}
             stroke="rgba(15,23,42,0.9)"
             strokeWidth={1.5}
             strokeScaleEnabled={false}
@@ -99,6 +113,7 @@ export function KonvaSightHandles({
             hitFunc={HIT[handle]}
             onMouseDown={(e) => {
               e.cancelBubble = true
+              pickHandle(`sight:${entity.id}:${handle}`)
             }}
             onMouseEnter={(e) => setStageCursor(e.target.getStage(), sightHandleCursor(handle, way))}
             onMouseLeave={(e) => setStageCursor(e.target.getStage(), '')}

@@ -334,7 +334,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
         visibleWhen: { key: 'shape', in: ['block'] },
       },
       { key: 'rise', label: 'Rise', kind: 'number', unit: 'px', min: 0, max: SHADOW_BODY_HEIGHT_MAX, step: 1, help: 'How far the ridge is above the top of the wall.', visibleWhen: { key: 'roof', in: ['slope'] }, hiddenWhen: { key: 'shape', in: ['outline'] } },
-      { key: 'offsetX', label: 'Foot X', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: "Where the middle of its foot stands, in pixels from the node's anchor." },
+      { key: 'offsetX', label: 'Foot X', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: "Where the middle of its foot stands, in pixels from the node's anchor.", visibleWhen: { key: 'shape', in: ['block'] } },
       { key: 'offsetY', label: 'Foot Y', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: 'Up is negative.' },
     ],
   },

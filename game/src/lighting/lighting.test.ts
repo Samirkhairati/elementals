@@ -122,6 +122,16 @@ describe("the shadows of sprite outlines", () => {
     expect(outlinesOf(rig.world, { ...none, spriteOf: () => drawn(), characters: true })).toHaveLength(1);
   });
 
+  it("a Shadow Body on a character, or on a node of it, replaces the automatic one", () => {
+    rig = makeScriptRig();
+    rig.add({ id: "own", col: 2, row: 5, components: { ShadowBody: {} } });
+    rig.add({ id: "parent", col: 4, row: 5 });
+    rig.add({ id: "part", col: 4, row: 5, parent: "parent", sprite: false, collider: false, components: { ShadowBody: {} } });
+    rig.add({ id: "root", col: 6, row: 5, sprite: false, collider: false, components: { ShadowBody: { casts: false } } });
+    rig.add({ id: "body", col: 6, row: 5, parent: "root" });
+    expect(outlinesOf(rig.world, { ...none, spriteOf: () => drawn(), characters: true })).toEqual([]);
+  });
+
   it("the front ones are drawn last", () => {
     rig = makeScriptRig();
     rig.add({ id: "tree", col: 2, row: 5, sprite: false, collider: false, components: { ShadowBody: { shape: "outline" } } });

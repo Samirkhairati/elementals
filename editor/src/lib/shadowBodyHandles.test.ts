@@ -41,3 +41,13 @@ describe('the handles of a Shadow Body', () => {
     expect(dragShadowBodyHandle('move', flat, at, { x: 108, y: 160 }, true)).toEqual({ offsetX: 8, offsetY: -8 })
   })
 })
+
+describe('a sprite outline', () => {
+  it('has one handle: the line it stands on', () => {
+    const outline = { ...DEFAULT_SHADOW_BODY, shape: 'outline' as const, offsetY: -4 }
+    const points = shadowBodyHandlePoints(outline, { x: 100, y: 200 })
+    expect(Object.keys(points)).toEqual(['move'])
+    expect(points.move!.y).toBe(196)
+    expect(dragShadowBodyHandle('move', outline, { x: 100, y: 200 }, { x: 90, y: 207 }, false)).toEqual({ offsetY: 7 })
+  })
+})

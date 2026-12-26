@@ -159,6 +159,22 @@ export function updateComponent(mask: LookMask, componentId: string, change: (c:
   return { ...mask, components: mask.components.flatMap((c) => (c.id !== componentId ? [c] : (change(c) ?? []) as MaskComponent[])) }
 }
 
+/** A part of a mask moved in its space (a colour or luminance range has no place: the same part back). */
+export function moveComponent(c: MaskComponent, dx: number, dy: number): MaskComponent {
+  switch (c.type) {
+    case 'linear':
+      return { ...c, x1: r1(c.x1 + dx), y1: r1(c.y1 + dy), x2: r1(c.x2 + dx), y2: r1(c.y2 + dy) }
+    case 'radial':
+      return { ...c, cx: r1(c.cx + dx), cy: r1(c.cy + dy) }
+    case 'rect':
+      return { ...c, x: r1(c.x + dx), y: r1(c.y + dy) }
+    case 'brush':
+      return c.strokes.length === 0 ? c : { ...c, strokes: c.strokes.map((s) => ({ ...s, points: s.points.map((v, i) => r1(v + (i % 2 ? dy : dx))) })) }
+    default:
+      return c
+  }
+}
+
 /** Moves an item of a list by one place up (-1) or down (1). */
 export function moveBy<T extends { id: string }>(list: readonly T[], id: string, by: -1 | 1): T[] {
   const i = list.findIndex((x) => x.id === id)

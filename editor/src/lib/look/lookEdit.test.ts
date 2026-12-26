@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MAX_COMPONENTS, MAX_MASKS } from '../../../../shared/look/schema'
 import type { Look, LookMask, LookSet } from '../../../../shared/look/types'
 import type { SceneNode } from '../../../../shared/sceneTree'
-import { canAddComponent, canAddMask, editLookSet, hasShadow, withShadowEverywhere, lookInView, moveBy, newComponent, newMask, patchAdjust, selectedSubject, updateComponent, updateMask } from './lookEdit'
+import { canAddComponent, canAddMask, editLookSet, hasShadow, withShadowEverywhere, lookInView, moveBy, moveComponent, newComponent, newMask, patchAdjust, selectedSubject, updateComponent, updateMask } from './lookEdit'
 
 const layers = [
   { id: 't', type: 'tile', name: 'T' },
@@ -154,5 +154,14 @@ describe('limits', () => {
     expect(canAddComponent(undefined)).toBe(true)
     expect(canAddComponent({ masks: mk(MAX_MASKS, MAX_COMPONENTS / MAX_MASKS - 1) })).toBe(true)
     expect(canAddComponent({ masks: mk(MAX_MASKS, MAX_COMPONENTS / MAX_MASKS) })).toBe(false)
+  })
+})
+
+describe('moveComponent', () => {
+  it('moves what has a place and leaves the ranges alone', () => {
+    expect(moveComponent({ id: 'a', mode: 'add', type: 'linear', x1: 1, y1: 2, x2: 3, y2: 4 }, 10, -1)).toMatchObject({ x1: 11, y1: 1, x2: 13, y2: 3 })
+    expect(moveComponent({ id: 'a', mode: 'add', type: 'brush', strokes: [{ points: [1, 2, 3, 4], size: 5, feather: 0, flow: 1 }] }, 1, 2)).toMatchObject({ strokes: [{ points: [2, 4, 4, 6] }] })
+    const color = newComponent('color', 'add', { x: 0, y: 0, w: 10, h: 10 })
+    expect(moveComponent(color, 5, 5)).toBe(color)
   })
 })

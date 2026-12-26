@@ -48,6 +48,7 @@ import { PendingEntityPlacement } from '@/hooks/editor/useEntityPlacement'
 import { useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
 import { ARROW_DELTAS } from '@/lib/imageNudge'
+import { nudgePicked, pickHandle } from '@/lib/nudgeTarget'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
 import type { CameraProps, ShadowBodyProps, SightProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
@@ -329,8 +330,9 @@ export function MapCanvas({
   // Entity placement and image placement both need clicks to land on the map, not on pictures.
   const placingAnything = !!pendingImage || !!pendingPlacement
 
-  // Move + arrow keys: the selected entity or Node steps one pixel (Shift: a tile), carrying what it holds. A picked
-  // picture has its own nudge (useImageItems) and so do collision shapes and bodies (KonvaShapes, which stops the key).
+  // Arrow keys move the handle clicked last (a Shadow Body's foot, a lamp, a mask's part: lib/nudgeTarget.ts), else, with Move,
+  // the selected entity or Node: one pixel (Shift: a tile), carrying what it holds. A picked picture has its own nudge
+  // (useImageItems) and so do collision shapes and bodies (KonvaShapes, which stops the key).
   const nudge = useRef({ index, activeTool, selectedEntityId, activeLayer, selectedImageId, placingAnything, moveEntity })
   nudge.current = { index, activeTool, selectedEntityId, activeLayer, selectedImageId, placingAnything, moveEntity }
   const shownRef = useViewActiveRef()
@@ -339,21 +341,35 @@ export function MapCanvas({
       if (!shownRef.current) return
       const delta = ARROW_DELTAS[e.key]
       const n = nudge.current
-      if (!delta || e.ctrlKey || e.metaKey || e.altKey || n.activeTool !== 'move' || n.placingAnything || !n.moveEntity) return
+      if (!delta || e.ctrlKey || e.metaKey || e.altKey || n.placingAnything) return
       const target = e.target as HTMLElement | null
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="slider"]')) return
+      const step = e.shiftKey ? 32 : 1
+      if (nudgePicked(delta.dx * step, delta.dy * step)) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        return
+      }
+      if (n.activeTool !== 'move' || !n.moveEntity) return
       if (n.selectedImageId && n.index.byId.get(n.selectedImageId)?.node.type === 'picture') return
       const id = n.selectedEntityId ?? (n.activeLayer?.type === 'group' ? n.activeLayer.id : null)
       const node = id ? n.index.byId.get(id)?.node : undefined
       const at = node ? nodeAnchor(node) : null
       if (!node || !at || lockedNode(n.index, node.id)) return
       e.preventDefault()
-      const step = e.shiftKey ? 32 : 1
       n.moveEntity(node.id, at.x + delta.dx * step, at.y + delta.dy * step, true)
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    // Before the pictures' own nudge: a picked handle takes the key.
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [shownRef])
+  // A click on the map takes the keyboard away from a field or slider of a panel (Konva keeps the focus where it was), so the
+  // arrow keys move what was clicked; the handle picked before is let go, the one under the mouse picks itself.
+  const takeKeys = useCallback(() => {
+    const el = document.activeElement
+    if (el instanceof HTMLElement && el !== document.body && !containerRef.current?.contains(el)) el.blur()
+    pickHandle(null)
+  }, [containerRef])
   // Toolbar lock off: while no layer or an image layer is active (never a tile layer: painting wins) any image can be picked.
   const otherImageLayers = useMemo(
     () => (!view.lockImages && !placingAnything && (activeLayer === null || isImageLayerActive) ? outermostHosts(index.spriteHosts, index) : []),
@@ -430,6 +446,7 @@ export function MapCanvas({
       <div
         ref={containerRef}
         onContextMenu={(e) => e.preventDefault()}
+        onPointerDownCapture={takeKeys}
         className="flex-1 overflow-hidden relative min-w-0 min-h-0 bg-[#1a1a1a]"
         // The tool's cursor (lib/toolCursors); what is under the pointer can set its own on the stage (move, resize...).
         style={{ cursor: isPanning ? GRABBING_CURSOR : isSpaceDown || handTool ? HAND_CURSOR : pendingPlacement || pendingImage ? 'crosshair' : TOOL_CURSORS[activeTool] }}

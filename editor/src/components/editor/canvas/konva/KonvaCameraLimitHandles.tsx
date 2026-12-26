@@ -5,9 +5,13 @@ import type { EntityData } from '@/types/editor'
 import type { CameraProps } from '../../../../../../shared/engine/types'
 import { normalizeProps } from '../../../../../../shared/engine/components'
 import { LIMIT_HANDLES, dragLimitHandle, limitBoxOf, limitHandleCursor, limitHandlePoints, limitPatch, type LimitBox, type LimitHandle } from '@/lib/cameraLimitHandles'
+import { pickHandle, useNudge, usePickedHandle } from '@/lib/nudgeTarget'
 import { setStageCursor } from '../canvasUtils'
 
 const STROKE = 'rgba(56,189,248,0.95)'
+/** The handle clicked last: the arrow keys move it by tiles (lib/nudgeTarget.ts). */
+const PICKED = '#fbbf24'
+const TILE = 32
 /** Handle size on screen, whatever the zoom (px); the grab area is a little bigger. */
 const HANDLE_PX = 9
 const HANDLE_HIT_PX = 16
@@ -41,6 +45,17 @@ export function KonvaCameraLimitHandles({
 }) {
   const [draft, setDraft] = useState<LimitBox | null>(null)
   const start = useRef<LimitBox | null>(null)
+
+  const picked = usePickedHandle()
+  const pickedPart = LIMIT_HANDLES.find((h) => entity && picked === `camera:${entity.id}:${h}`)
+  useNudge(pickedPart ? picked : null, (dx, dy) => {
+    if (!entity?.components.Camera || !pickedPart) return
+    const now = normalizeProps('Camera', entity.components.Camera) as CameraProps
+    const from = limitBoxOf(now, mapPx)
+    const at = limitHandlePoints(from)[pickedPart]
+    const patch = limitPatch(now, dragLimitHandle(pickedPart, from, { x: at.x + Math.sign(dx) * TILE, y: at.y + Math.sign(dy) * TILE }))
+    if (patch) onChange(entity.id, patch)
+  })
 
   if (!entity?.components.Camera) return null
   const camera = normalizeProps('Camera', entity.components.Camera) as CameraProps
@@ -80,7 +95,7 @@ export function KonvaCameraLimitHandles({
           x={places[handle].x}
           y={places[handle].y}
           draggable
-          fill={handle === 'move' ? STROKE : '#ffffff'}
+          fill={handle === pickedPart ? PICKED : handle === 'move' ? STROKE : '#ffffff'}
           stroke="rgba(15,23,42,0.9)"
           strokeWidth={1.5}
           strokeScaleEnabled={false}
@@ -88,6 +103,7 @@ export function KonvaCameraLimitHandles({
           hitFunc={HIT[handle]}
           onMouseDown={(e) => {
             e.cancelBubble = true
+            pickHandle(`camera:${entity.id}:${handle}`)
           }}
           onMouseEnter={(e) => setStageCursor(e.target.getStage(), limitHandleCursor(handle))}
           onMouseLeave={(e) => setStageCursor(e.target.getStage(), '')}

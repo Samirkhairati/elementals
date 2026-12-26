@@ -10,11 +10,14 @@ import { drawOutlineShadows, outlinePictures, type OutlinePicture } from '@/lib/
 import type { SceneIndex } from '@/lib/sceneIndex'
 import { useSpriteImagesVersion } from '@/lib/spriteImages'
 import { useSunPreview } from '@/lib/gameView'
-import { SHADOW_BODY_HANDLES, dragShadowBodyHandle, shadowBodyHandleCursor, shadowBodyHandlePoints, shadowBodyPatchChanges, type ShadowBodyHandle } from '@/lib/shadowBodyHandles'
+import { FOOT_HANDLE_PX, SHADOW_BODY_HANDLES, dragShadowBodyHandle, shadowBodyHandleCursor, shadowBodyHandlePoints, shadowBodyPatchChanges, type ShadowBodyHandle } from '@/lib/shadowBodyHandles'
+import { pickHandle, useNudge, usePickedHandle } from '@/lib/nudgeTarget'
 import { setStageCursor } from '../canvasUtils'
 import { drawnAnchor, type Visuals } from './KonvaEntities'
 
 const STROKE = '#fbbf24'
+/** The handle clicked last: the arrow keys move it (lib/nudgeTarget.ts). */
+const PICKED = '#38bdf8'
 /** Handle size on screen, whatever the zoom (px); the grab area is a little bigger. */
 const HANDLE_PX = 9
 const HANDLE_HIT_PX = 16
@@ -51,6 +54,19 @@ function drawGroundShadows(ctx: CanvasRenderingContext2D, boxes: readonly Shadow
   }
   ctx.fillStyle = `rgba(10,13,31,${sun.strength})`
   ctx.fill()
+  ctx.restore()
+}
+
+/** The line the outline of the selected node's sprites stands on. */
+function drawFoot(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number) {
+  ctx.save()
+  ctx.lineWidth = 1.5 / scale
+  ctx.strokeStyle = STROKE
+  ctx.setLineDash([5 / scale, 3 / scale])
+  ctx.beginPath()
+  ctx.moveTo(x - FOOT_HANDLE_PX, y)
+  ctx.lineTo(x + FOOT_HANDLE_PX, y)
+  ctx.stroke()
   ctx.restore()
 }
 
@@ -116,13 +132,22 @@ export function KonvaShadowBodies({
     () => entities.flatMap((e) => (e.components.ShadowBody && e.components.Sprite?.visible !== false ? [{ entity: e, props: normalizeProps('ShadowBody', e.components.ShadowBody) as ShadowBodyProps }] : [])),
     [entities]
   )
+  const picked = usePickedHandle()
+  const pickedPart = SHADOW_BODY_HANDLES.find((h) => editing && picked === `shadow:${editing.id}:${h}`)
+  useNudge(pickedPart ? picked : null, (dx, dy) => {
+    const props = editing?.components.ShadowBody ? (normalizeProps('ShadowBody', editing.components.ShadowBody) as ShadowBodyProps) : null
+    const at = props && pickedPart ? shadowBodyHandlePoints(props, editing!)[pickedPart] : undefined
+    if (!props || !at || !pickedPart) return
+    const patch = dragShadowBodyHandle(pickedPart, props, editing!, { x: at.x + dx, y: at.y + dy }, false)
+    if (shadowBodyPatchChanges(props, patch)) onChange(editing!.id, patch)
+  })
   const imagesVersion = useSpriteImagesVersion()
   const outlines = useMemo(() => bodies.flatMap(({ entity, props }) => (props.shape === 'outline' ? outlinePictures(index, entity, props) : [])), [bodies, index])
   if (bodies.length === 0 && !editing?.components.ShadowBody) return null
 
   const sun = sunAt(hour, settings)
   const committed = editing?.components.ShadowBody ? (normalizeProps('ShadowBody', editing.components.ShadowBody) as ShadowBodyProps) : null
-  const current = committed && committed.shape === 'block' ? { ...committed, ...draft } : null
+  const current = committed ? { ...committed, ...draft } : null
   const anchor = editing ? { x: editing.x, y: editing.y } : { x: 0, y: 0 }
   const places = current ? shadowBodyHandlePoints(current, anchor) : {}
 
@@ -165,7 +190,10 @@ export function KonvaShadowBodies({
             listening={false}
             sceneFunc={(context, shape) => {
               const at = drawnAnchor(visuals.current, editing.id, editing.x, editing.y)
-              drawBody(context._context as CanvasRenderingContext2D, shadowBox(current, at.x, at.y), shape.getStage()?.scaleX() || 1)
+              const ctx = context._context as CanvasRenderingContext2D
+              const scale = shape.getStage()?.scaleX() || 1
+              if (current.shape === 'outline') drawFoot(ctx, at.x, at.y + current.offsetY, scale)
+              else drawBody(ctx, shadowBox(current, at.x, at.y), scale)
             }}
           />
           {SHADOW_BODY_HANDLES.map((handle) => {
@@ -178,7 +206,7 @@ export function KonvaShadowBodies({
                 x={at.x}
                 y={at.y}
                 draggable
-                fill={handle === 'move' ? STROKE : '#ffffff'}
+                fill={handle === pickedPart ? PICKED : handle === 'move' ? STROKE : '#ffffff'}
                 stroke="rgba(15,23,42,0.9)"
                 strokeWidth={1.5}
                 strokeScaleEnabled={false}
@@ -186,6 +214,7 @@ export function KonvaShadowBodies({
                 hitFunc={HIT[handle]}
                 onMouseDown={(e) => {
                   e.cancelBubble = true
+                  pickHandle(`shadow:${editing.id}:${handle}`)
                 }}
                 onMouseEnter={(e) => setStageCursor(e.target.getStage(), shadowBodyHandleCursor(handle))}
                 onMouseLeave={(e) => setStageCursor(e.target.getStage(), '')}

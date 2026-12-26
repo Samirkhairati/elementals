@@ -11,12 +11,13 @@ import type { MapData } from '@/types/editor'
 import type { SceneNode } from '../../../../../../shared/sceneTree'
 import { findPicture } from '@/lib/look/lookEdit'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
-import { editLookSet, lookInView, updateComponent, updateMask } from '@/lib/look/lookEdit'
+import { editLookSet, lookInView, moveComponent, updateComponent, updateMask } from '@/lib/look/lookEdit'
 import { getLookSet } from '@/lib/look/lookSubjects'
 import { parseSubjectKey, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
 import { resolveImageItem } from '@/lib/imageItems'
 import { pictureBox } from '@/lib/look/pictureBox'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
+import { useNudge } from '@/lib/nudgeTarget'
 
 type Subject = LookPlacement['subject']
 type Pt = { x: number; y: number }
@@ -117,6 +118,19 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
     latest.current = next
     write(next, false)
   }
+  // The arrow keys move the part being edited (not what it grades), in its own space.
+  useNudge(
+    comp.type === 'all' || comp.type === 'color' || comp.type === 'luminance' ? null : 'mask',
+    (dx, dy) => {
+      const from = toS({ x: 0, y: 0 })
+      const to = toS({ x: dx, y: dy })
+      const next = moveComponent(latest.current, to.x - from.x, to.y - from.y)
+      if (next === latest.current) return
+      latest.current = next
+      write(next, true)
+    },
+    true
+  )
   const r1 = (v: number) => Math.round(v * 10) / 10
   const stagePoint = (e: Konva.KonvaEventObject<MouseEvent>): Pt | null => {
     const st = e.target.getStage()

@@ -2,6 +2,7 @@
 // the shape `outline`, and the characters when the light says so. `castMap` works out the ground their shadows are drawn on. The
 // numbers only; SunShadows draws them.
 import type Phaser from "phaser";
+import { ParentComponent } from "@/ecs/components/ParentComponent";
 import { ShadowBodyComponent } from "@/ecs/components/ShadowBodyComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
@@ -25,9 +26,26 @@ const outlineOf = <T extends DrawnPicture>(image: T, foot: number, casts: boolea
   return { image, left, right: left + image.displayWidth, top, bottom: top + image.displayHeight, foot, casts };
 };
 
+/** The entities that have a Shadow Body, with every entity above and below them (nodes inside nodes). */
+function familiesWithBody(world: World, byId: ReadonlyMap<string, Entity>): Set<Entity> {
+  const parentOf = (entity: Entity) => {
+    const id = world.getComponent(entity, ParentComponent)?.parentId;
+    return id === undefined ? undefined : byId.get(id);
+  };
+  const bodies = new Set(world.view(ShadowBodyComponent).map(([entity]) => entity));
+  const out = new Set(bodies);
+  if (bodies.size === 0) return out;
+  for (const entity of bodies) for (let up = parentOf(entity), n = 0; up !== undefined && n < 32; up = parentOf(up), n++) out.add(up);
+  for (const [entity] of world.view(ParentComponent)) {
+    for (let up = parentOf(entity), n = 0; up !== undefined && n < 32; up = parentOf(up), n++) if (bodies.has(up)) out.add(entity);
+  }
+  return out;
+}
+
 /**
  * The outlines of the world, in the order they are drawn (the front ones last). `pictures`: the map's pictures with the entity
- * they sit in; `spriteOf`: an entity's own drawn sprite.
+ * they sit in; `spriteOf`: an entity's own drawn sprite. A character with a Shadow Body anywhere in it (on itself, on a node inside
+ * it or on the node it sits in) throws only that one, not the automatic shadow of its sprite.
  */
 export function outlinesOf<T extends DrawnPicture>(
   world: World,
@@ -46,9 +64,10 @@ export function outlinesOf<T extends DrawnPicture>(
     const foot = footOf(entity);
     if (foot !== undefined) out.push(outlineOf(image, foot, world.getComponent(entity, ShadowBodyComponent)!.props.casts));
   }
+  const own = options.characters ? familiesWithBody(world, byId) : new Set<Entity>();
   for (const [entity] of world.view(TransformComponent, SpriteComponent)) {
     const body = world.getComponent(entity, ShadowBodyComponent);
-    if (body ? body.props.shape !== "outline" : !options.characters) continue;
+    if (body ? body.props.shape !== "outline" : !options.characters || own.has(entity)) continue;
     const image = options.spriteOf(entity);
     const foot = footOf(entity);
     if (image && image.visible && foot !== undefined && entityShown(world, entity)) out.push(outlineOf(image, foot, body?.props.casts ?? true));
