@@ -86,3 +86,19 @@ export function lightFieldShown(key: keyof LightProps, p: LightProps): boolean {
   if (key.startsWith('ray') && key !== 'rays') return p.rays && (key !== 'raySlant' || !p.rayFollow) && (key !== 'rayRimWidth' || p.rayRim > 0);
   return true;
 }
+
+/** A Node with a Light ready made, as Add Child Node offers it. */
+export interface LightNode {
+  id: string;
+  label: string;
+  icon: string;
+  help: string;
+  props: Partial<LightProps>;
+}
+
+export const LIGHT_NODES: readonly LightNode[] = [
+  { id: 'sun', label: 'Sun', icon: 'sun', help: 'The sun of the map: which way shadows fall, how bright it is, god rays. It does not matter where it stands; save it as a scene to share it between maps', props: { type: 'sun' } },
+  { id: 'indoors', label: 'Indoor light', icon: 'house', help: 'No sun: the map is only as bright as its light level and its lamps', props: { type: 'sun', shines: false, level: 0.45, dayColor: '#c8d0ff' } },
+  { id: 'lamp', label: 'Lamp', icon: 'lightbulb', help: 'Shines all around and throws shadows', props: { type: 'point' } },
+  { id: 'spotlight', label: 'Spotlight', icon: 'flashlight', help: 'Shines one way and throws shadows: a torch, a window', props: { type: 'cone' } },
+];

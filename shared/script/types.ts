@@ -218,7 +218,7 @@ export interface SunApi {
   /** The moon is up (18 to 6). */
   readonly night: boolean;
   /**
-   * Another light: these values win over the map's own (Level › Settings… › Own light) and Game Settings › Sun and shadows until
+   * Another light: these values win over the map's own (its Sun node, docs/lighting.md) and Game Settings › Sun and shadows until
    * `use(null)` or the map is left, e.g.
    * `this.game.sun.use({ tilt: 0.5, darkness: 0.6, characters: true })`. `hour` holds the sun there, whatever the clock says.
    */

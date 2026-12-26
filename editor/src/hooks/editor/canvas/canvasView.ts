@@ -13,7 +13,6 @@ export type CanvasViewToggle = 'sprites' | 'labels' | 'badges' | 'light' | 'clip
 export interface CanvasViewSettings {
   /** Draw real sprites (off = only the nodes' anchors and areas). */
   sprites: boolean
-  /** Draw collider footprints for every entity (the selected one is always shown). */
   /** Draw name labels for every entity at high zoom (hover and selection always show one). */
   labels: boolean
   /** Event (lightning) badges on entities that have an Event. */
@@ -57,7 +56,7 @@ export function getCanvasView(): CanvasViewSettings {
 
 export function setCanvasView(patch: Partial<CanvasViewSettings>) {
   const next = { ...state, ...patch }
-  if (next.sprites === state.sprites && next.labels === state.labels && next.badges === state.badges && next.clip === state.clip && next.lockImages === state.lockImages) return
+  if ((Object.keys(next) as CanvasViewToggle[]).every((key) => next[key] === state[key])) return
   state = next
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))

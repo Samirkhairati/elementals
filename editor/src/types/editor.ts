@@ -130,7 +130,7 @@ export interface MapData {
 export interface MapSettings {
   /** Draw depth of the player (and of the y-sorted pictures, which sort among the characters). Default 20. */
   playerZ?: number
-  /** The map's own light: these values win over Game Settings › Sun and shadows while it is played (docs/lighting.md). */
+  /** Older maps: a light of the map's own; the editor makes it a Sun node on load (shared/ownSun.ts). */
   sun?: SunOverride
 }
 

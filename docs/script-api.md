@@ -276,7 +276,7 @@ The hour of the day the shadows of Shadow Bodies are drawn for (`game.sun`; docs
 |---|---|
 | `hour: number` | The hour, 0 to 24 (14.5 = half past two). Set it to move the sun: `this.game.sun.hour = 18`; past 24 it starts again. |
 | `readonly night: boolean` | The moon is up (18 to 6). |
-| `use(light: SunOverride \| null): void` | Another light: these values win over the map's own (Level › Settings… › Own light) and Game Settings › Sun and shadows until `use(null)` or the map is left, e.g. `this.game.sun.use({ tilt: 0.5, darkness: 0.6, characters: true })`. `hour` holds the sun there, whatever the clock says. |
+| `use(light: SunOverride \| null): void` | Another light: these values win over the map's own (its Sun node, docs/lighting.md) and Game Settings › Sun and shadows until `use(null)` or the map is left, e.g. `this.game.sun.use({ tilt: 0.5, darkness: 0.6, characters: true })`. `hour` holds the sun there, whatever the clock says. |
 
 ### `SunOverride`
 

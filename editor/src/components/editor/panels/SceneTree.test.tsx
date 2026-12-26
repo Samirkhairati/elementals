@@ -299,6 +299,16 @@ describe('SceneTree: menus', () => {
     for (const gone of [/^YSort/, /^Wander/, /^Patrol/, /^Follow/, /^Platform/, /^Mover/, /^PlayerController/, /^Sight/, /^Event/]) expect(screen.queryByRole('menuitem', { name: gone })).toBeNull()
   })
 
+  it('Add Child Node › Light makes a Node with that light', () => {
+    const { node } = setup()
+    menu('town')
+    fireEvent.click(item(/Add Child Node/))
+    fireEvent.click(screen.getByTestId('add-light'))
+    fireEvent.click(screen.getByTestId('add-light-sun'))
+    const made = node('town').children.at(-1)
+    expect(made).toMatchObject({ type: 'entity', name: 'Sun', components: { Light: { type: 'sun' } } })
+  })
+
   it('a row menu holds only what acts on nodes: no old Entity submenu, Add Sprite, Hide / Lock or y-sort entries', () => {
     setup()
     menu('trees')

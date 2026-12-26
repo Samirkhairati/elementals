@@ -39,7 +39,7 @@ import {
 } from '@/lib/sceneOps'
 import { sceneIndex } from '@/lib/sceneIndex'
 import { NO_SELECTION, pruneSelection, selectNode, type SelectMode } from '@/lib/sceneSelection'
-import { collisionLayerLike, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
+import { collisionLayerLike, entityFromGroup, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
 import { getCanvasViewRect } from '@/lib/look/lookView'
 import type { CellSize } from '../../../../shared/cellKeys'
 import { layerForCellSize, withCellSize } from '@/lib/cellSizeLayers'
@@ -195,7 +195,7 @@ export function useLayerManager(tree: SceneTreeApi) {
 
   /** Makes a node of `type` (inside `anchorId` when it holds that type, else next to it in the nearest place that does), opens its name for typing and selects it. */
   const createNode = useCallback(
-    (type: NewNodeType, anchorId?: string | null, { kind, cellSize = 32 }: NewNodeOptions = {}) => {
+    (type: NewNodeType, anchorId?: string | null, { kind, cellSize = 32, components, label }: NewNodeOptions = {}) => {
       let made: string | null = null
       commit(
         (prev) => {
@@ -212,11 +212,12 @@ export function useLayerManager(tree: SceneTreeApi) {
               ? (pluginLayerType(kind ?? '')?.label ?? 'Layer')
               : type === 'pluginNode'
                 ? newNodeName(siblingNames(prev, parent?.id ?? null), type, pluginNodeType(kind ?? '')?.label)
-                : newNodeName(siblingNames(prev, parent?.id ?? null), type)
+                : newNodeName(siblingNames(prev, parent?.id ?? null), type, label)
           let made0 = makeNode(type, id, name, parent?.type, kind)
           if (made0.type === 'tile') made0 = withCellSize(made0, cellSize)
           // A new Node gets an anchor: its parent's, else the middle of the map view (on a tile anchor), so it is on screen.
           if (made0.type === 'group' || made0.type === 'pluginNode') made0 = { ...made0, ...newNodeAnchor(parent) }
+          if (made0.type === 'group' && components) made0 = entityFromGroup(made0, components)
           const result = addNode(prev, made0, anchor)
           if (!result.node) return prev
           made = result.node.id

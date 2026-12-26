@@ -42,6 +42,7 @@ import {
   Leaf,
   ChevronsDownUp,
   ChevronsUpDown,
+  Lightbulb,
   Lock,
   Pentagon,
   Pencil,
@@ -85,6 +86,9 @@ import {
 import { CELL_SIZES, cellSizeOf } from '../../../../../shared/cellKeys'
 import { CELL_SIZE_TITLES, cellSizeLabel } from '@/lib/cellSizeLayers'
 import type { NewNodeOptions } from '@/lib/sceneOps'
+import type { PropBag } from '@/types/editor'
+import { createDefaultComponent } from '../../../../../shared/engine/components'
+import { LIGHT_NODES } from '../../../../../shared/engine/light'
 import { CellSizeBadge } from '../ui/cellSize'
 import { nodeInfoOf } from '../../../../../shared/nodeTypes'
 import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
@@ -631,6 +635,22 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
                 </ContextMenuItem>
               )
             })}
+          {category === 'scene' && types.includes('group') && (
+            <ContextMenuSub>
+              <ContextMenuSubTrigger data-testid="add-light">
+                <Lightbulb className="text-amber-400" />
+                Light
+              </ContextMenuSubTrigger>
+              <ContextMenuSubContent>
+                {LIGHT_NODES.map(({ id, label, icon, help, props }) => (
+                  <ContextMenuItem key={id} title={help} onClick={() => onPick('group', { label, components: { Light: createDefaultComponent('Light', props) as unknown as PropBag } })} data-testid={`add-light-${id}`}>
+                    <NamedIcon name={icon} className="text-muted-foreground" />
+                    {label}
+                  </ContextMenuItem>
+                ))}
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+          )}
           {category === 'scene' && types.includes('group') && (
             <ContextMenuSub>
               <ContextMenuSubTrigger data-testid="add-prefab">

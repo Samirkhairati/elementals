@@ -3,6 +3,7 @@
 // order. Each returns the very same array when it changes nothing, so a caller can skip the history step.
 // The primitives (insert, move, remove, update, the placement rules) are in shared/sceneTree.ts.
 
+import type { PropBag } from '@/types/editor'
 import type { CellSize } from '../../../shared/cellKeys'
 import {
   canHold,
@@ -112,6 +113,9 @@ export interface NewNodeOptions {
   kind?: string
   /** The cell size of a TileMap (32 px when absent). */
   cellSize?: CellSize
+  /** What a new Node carries (a Light), and the name it starts from. */
+  components?: Record<string, PropBag>
+  label?: string
 }
 
 const isComponentType = (type: SceneNodeType) => NODE_TYPES[type]?.category === 'component'
