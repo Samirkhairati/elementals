@@ -3,10 +3,11 @@
 // one list with their folder beside them. Works with the context-menu and the dropdown-menu parts alike.
 
 import { useMemo, useState, type ComponentType, type ReactNode } from 'react'
-import { Folder, Search } from 'lucide-react'
+import { Folder } from 'lucide-react'
 import { prefabTree, searchPrefabs, type NodePrefab, type PrefabFolder } from '../../../../../shared/prefabs'
 import { usePluginProject } from '@/plugins/pluginProject'
 import { NamedIcon } from './icons'
+import { MenuSearch } from './SearchMenu'
 
 interface ItemProps {
   children?: ReactNode
@@ -64,24 +65,7 @@ export function PrefabMenuItems({ prefabs: all, parts, onPick, footer }: { prefa
   const hits = query.trim() ? searchPrefabs(prefabs, query) : null
   return (
     <>
-      {prefabs.length > 0 && (
-        <div className="flex items-center gap-1.5 px-2 pb-1 pt-0.5">
-          <Search className="size-3.5 shrink-0 text-muted-foreground" />
-          <input
-            type="search"
-            className="ed-input h-6 min-w-0 flex-1"
-            placeholder="Search scenes…"
-            aria-label="Search scenes"
-            value={query}
-            autoFocus
-            onChange={(e) => setQuery(e.target.value)}
-            // Typing is for the field, not the menu's type-to-select; arrows and Esc still move in or close the menu.
-            onKeyDown={(e) => {
-              if (!['ArrowDown', 'ArrowUp', 'Escape', 'Tab'].includes(e.key)) e.stopPropagation()
-            }}
-          />
-        </div>
-      )}
+      {prefabs.length > 0 && <MenuSearch value={query} onChange={setQuery} placeholder="Search scenes…" />}
       {hits ? (
         <div className="max-h-[50vh] overflow-y-auto">
           {hits.map((prefab) => (

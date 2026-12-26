@@ -8,7 +8,6 @@ import {
   LookSection,
   LookSlider,
   cleanWheel,
-  formatLookValue,
   insertCurvePoint,
   moveCurvePoint,
   removeCurvePoint,
@@ -41,22 +40,20 @@ describe('LookSlider', () => {
     fireEvent.doubleClick(screen.getByText('Exposure'))
     expect(onChange).toHaveBeenCalledWith(0, true)
   })
-  it('commits a typed value on Enter, clamped, and cancels on Escape', () => {
-    const onChange = setup()
-    fireEvent.click(screen.getByRole('button', { name: 'Exposure value' }))
-    fireEvent.change(screen.getByLabelText('Exposure value input'), { target: { value: '9' } })
-    fireEvent.keyDown(screen.getByLabelText('Exposure value input'), { key: 'Enter' })
-    expect(onChange).toHaveBeenCalledWith(5, true)
+  it('its number is a field: typed values are clamped, Escape cancels, arrow keys step (Shift x10)', () => {
+    const onChange = setup(1)
+    const field = screen.getByRole('textbox', { name: 'Exposure value' })
+    fireEvent.change(field, { target: { value: '9' } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(onChange).toHaveBeenLastCalledWith(5, true)
     onChange.mockClear()
-    fireEvent.click(screen.getByRole('button', { name: 'Exposure value' }))
-    fireEvent.change(screen.getByLabelText('Exposure value input'), { target: { value: '1' } })
-    fireEvent.keyDown(screen.getByLabelText('Exposure value input'), { key: 'Escape' })
+    fireEvent.change(field, { target: { value: '2' } })
+    fireEvent.keyDown(field, { key: 'Escape' })
     expect(onChange).not.toHaveBeenCalled()
-  })
-  it('formats with a plus for bipolar sliders', () => {
-    expect(formatLookValue(1.5, 0.01, true)).toBe('+1.50')
-    expect(formatLookValue(-3, 1, true)).toBe('-3')
-    expect(formatLookValue(3, 1, false)).toBe('3')
+    fireEvent.keyDown(field, { key: 'ArrowUp' })
+    expect(onChange).toHaveBeenLastCalledWith(1.01, true)
+    fireEvent.keyDown(field, { key: 'ArrowDown', shiftKey: true })
+    expect(onChange).toHaveBeenLastCalledWith(0.9, true)
   })
 })
 

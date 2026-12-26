@@ -3,7 +3,7 @@
 // keyboard step or a reset; the caller commits an undo step only on done=true.
 import React, { useRef, useState } from 'react'
 import { Slider } from '../ui/fields'
-import { Card, EyeButton, ResetButton } from '../ui/controls'
+import { Card, EyeButton, NumberField, ResetButton } from '../ui/controls'
 import { cn } from '@/lib/utils'
 import { curveTable } from '../../../../../shared/look/bake'
 import { HSL_BANDS, HSL_BAND_COLORS, HSL_BAND_HUES } from '../../../../../shared/look/schema'
@@ -16,12 +16,6 @@ export type Change<T> = (next: T, done: boolean) => void
 const decimalsOf = (step: number) => (step < 0.1 ? 2 : step < 1 ? 1 : 0)
 const roundTo = (v: number, d: number) => Math.round(v * 10 ** d) / 10 ** d
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
-
-export function formatLookValue(v: number, step: number, bipolar: boolean, unit = ''): string {
-  const d = decimalsOf(step)
-  const s = roundTo(v, d).toFixed(d)
-  return `${bipolar && v > 0 ? '+' : ''}${s}${unit}`
-}
 
 export interface LookSliderProps {
   label: string
@@ -37,48 +31,19 @@ export interface LookSliderProps {
   onChange: Change<number>
 }
 
+/** One row: the name (double-click resets), the slider, and its number, a field to type in (arrow keys step it, Shift = x10). */
 export function LookSlider({ label, value, defaultValue = 0, min, max, step, track, unit, disabled, onChange }: LookSliderProps) {
-  const [editing, setEditing] = useState<string | null>(null)
   const bipolar = min < 0 && max > 0
   const isDefault = value === defaultValue
-  const reset = () => onChange(defaultValue, true)
-  const commitText = () => {
-    if (editing === null) return
-    const n = parseFloat(editing)
-    setEditing(null)
-    if (Number.isFinite(n)) onChange(roundTo(clamp(n, min, max), Math.max(decimalsOf(step), 2)), true)
-  }
-  const tone = isDefault ? 'text-muted-foreground' : 'text-foreground'
-
+  const reset = () => !isDefault && onChange(defaultValue, true)
+  // More digits than the slider's steps would only show rounding.
+  const digits = Math.max(decimalsOf(step), step < 1 ? 2 : 0)
   return (
-    <div className={cn('flex flex-col gap-0.5', disabled && 'pointer-events-none opacity-50')}>
-      <div className="flex h-4 items-center justify-between gap-2 text-ed-label">
-        <span className={cn('truncate select-none', tone)} onDoubleClick={reset} title="Double-click to reset">
-          {label}
-        </span>
-        {editing !== null ? (
-          <input
-            aria-label={`${label} value input`}
-            autoFocus
-            className="ed-input h-4 w-14 px-1 text-right text-ed-label"
-            value={editing}
-            onChange={(e) => setEditing(e.target.value)}
-            onBlur={commitText}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') commitText()
-              else if (e.key === 'Escape') {
-                e.stopPropagation()
-                setEditing(null)
-              }
-            }}
-          />
-        ) : (
-          <button type="button" aria-label={`${label} value`} className={cn('ed-mono tabular-nums', tone)} onClick={() => setEditing(String(roundTo(value, decimalsOf(step))))}>
-            {formatLookValue(value, step, bipolar, unit)}
-          </button>
-        )}
-      </div>
-      <div onDoubleClick={reset}>
+    <div className={cn('flex h-6 items-center gap-2', disabled && 'pointer-events-none opacity-50')}>
+      <span className={cn('w-[5.25rem] shrink-0 select-none truncate text-ed-label', isDefault ? 'text-muted-foreground' : 'text-foreground')} onDoubleClick={reset} title={`${label} (double-click to reset)`}>
+        {label}
+      </span>
+      <div className="flex min-w-0 flex-1" onDoubleClick={reset}>
         <Slider
           aria-label={label}
           value={clamp(value, min, max)}
@@ -92,6 +57,19 @@ export function LookSlider({ label, value, defaultValue = 0, min, max, step, tra
           onRelease={(v) => onChange(v, true)}
         />
       </div>
+      <NumberField
+        aria-label={`${label} value`}
+        className={cn('shrink-0', unit ? 'w-[3.9rem]' : 'w-[3.1rem]', isDefault && 'opacity-60 focus-within:opacity-100')}
+        align="right"
+        value={roundTo(value, digits)}
+        min={min}
+        max={max}
+        step={step}
+        integer={step >= 1}
+        unit={unit}
+        disabled={disabled}
+        onCommit={(v) => onChange(v, true)}
+      />
     </div>
   )
 }

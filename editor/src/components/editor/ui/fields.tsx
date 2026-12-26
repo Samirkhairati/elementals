@@ -517,20 +517,15 @@ export function Slider({ value, onChange, min, max, step = 1, disabled, classNam
       }}
     >
       <SliderPrimitive.Track
-        className="relative h-1.5 grow overflow-visible rounded-full bg-black/35 shadow-[inset_0_1px_1px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/[0.06]"
+        className={cn('relative grow overflow-visible rounded-full ring-1 ring-inset ring-white/[0.08]', track ? 'h-1.5' : 'h-1 bg-white/[0.09]')}
         style={track ? { background: track } : undefined}
       >
-        {from > 0 && from < 1 && <span className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 rounded-full bg-muted-foreground/70" style={{ left: `${from * 100}%` }} />}
-        {!track && (
-          <span
-            className="absolute inset-y-0 rounded-full bg-gradient-to-r from-foreground/45 to-foreground/85"
-            style={{ left: `${Math.min(from, ratio) * 100}%`, width: `${Math.abs(ratio - from) * 100}%` }}
-          />
-        )}
+        {!track && <span className="absolute inset-y-0 rounded-full bg-primary" style={{ left: `${Math.min(from, ratio) * 100}%`, width: `${Math.abs(ratio - from) * 100}%` }} />}
+        {from > 0 && from < 1 && <span className="absolute top-1/2 h-2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground" style={{ left: `${from * 100}%` }} />}
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         aria-label={rest['aria-label']}
-        className="block size-3.5 cursor-grab rounded-full border border-black/50 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-[transform,box-shadow] duration-100 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(255,255,255,0.14),0_1px_3px_rgba(0,0,0,0.6)] focus-visible:outline-none focus-visible:shadow-[0_0_0_4px_rgba(255,255,255,0.22),0_1px_3px_rgba(0,0,0,0.6)] active:scale-110 active:cursor-grabbing"
+        className="block size-3 cursor-grab rounded-full bg-white shadow-[0_0_0_2px_hsl(var(--card)),0_1px_4px_rgba(0,0,0,0.7)] transition-[box-shadow] duration-100 hover:shadow-[0_0_0_2px_hsl(var(--primary)),0_0_0_6px_rgba(255,255,255,0.1)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_hsl(var(--primary)),0_0_0_6px_rgba(255,255,255,0.14)] active:cursor-grabbing active:shadow-[0_0_0_3px_hsl(var(--primary)),0_0_0_7px_rgba(255,255,255,0.16)]"
       />
     </SliderPrimitive.Root>
   )
