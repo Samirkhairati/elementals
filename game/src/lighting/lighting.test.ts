@@ -8,8 +8,11 @@ import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { shadowBoxesOf } from "./shadowBoxes";
-import { buildShadowMesh, VERTEX_FLOATS } from "./shadowMesh";
-import { castMap, outlinesOf, SOFT_MARGIN, type DrawnPicture } from "./shadowPictures";
+import { castPlan, faceMesh, SOFT_MARGIN, solidMesh, VERTEX_FLOATS } from "@shared/light/mesh.ts";
+import { outlinesOf, type DrawnPicture } from "./shadowPictures";
+import { lampsOf, sunNodeOf } from "./lights";
+import { createDefaultComponent } from "@shared/engine/components.ts";
+import type { LightProps } from "@shared/engine/types.ts";
 import { readMapProps } from "@/world/mapProps";
 import { sunState } from "./sunState";
 
@@ -24,7 +27,7 @@ describe("the bodies of the map", () => {
   it("an empty node with a Shadow Body has one, and it moves with the node", () => {
     rig = makeScriptRig();
     const house = rig.add({ id: "house", col: 2, row: 5, sprite: false, collider: false, components: { ShadowBody: { width: 100, height: 80, depth: 40 } } });
-    expect(shadowBoxesOf(rig.world)).toEqual([{ left: 30, right: 130, back: 152, front: 192, height: 80, rise: 0, casts: true }]);
+    expect(shadowBoxesOf(rig.world)).toEqual([{ left: 30, right: 130, back: 152, front: 192, height: 80, rise: 0, casts: true, node: { id: "house" } }]);
     rig.world.getComponent(house, TransformComponent)!.x += 32;
     expect(shadowBoxesOf(rig.world)[0].left).toBe(62);
   });
@@ -38,47 +41,76 @@ describe("the bodies of the map", () => {
   });
 });
 
-describe("what the shadow pass draws", () => {
+describe("what the light passes draw", () => {
   it("shades only where shadows can fall, up to the height they can climb", () => {
-    const mesh = buildShadowMesh([box()], EVENING, VIEW)!;
+    const mesh = faceMesh([box()], EVENING, VIEW)!;
     expect(mesh.shade).toMatchObject({ x: 68, y: 168 - 64, width: 128 });
     expect(mesh.shade.y + mesh.shade.height).toBeGreaterThanOrEqual(200);
-    expect(mesh.ground).toEqual({ x: 68, y: 168, width: 64, height: 32 });
-    expect(mesh.top).toBe(64);
+    expect(faceMesh([box()], EVENING, VIEW, true)!.shade).toEqual(VIEW);
   });
 
   it("a body out of sight still throws its shadow into the view; one too far away does not", () => {
-    expect(buildShadowMesh([box({}, -50)], EVENING, VIEW)).not.toBeNull();
-    expect(buildShadowMesh([box({}, -200)], EVENING, VIEW)).toBeNull();
-    expect(buildShadowMesh([], EVENING, VIEW)).toBeNull();
-    expect(buildShadowMesh([box({ casts: false })], EVENING, VIEW)).toBeNull();
+    expect(faceMesh([box({}, -50)], EVENING, VIEW)).not.toBeNull();
+    expect(faceMesh([box({}, -200)], EVENING, VIEW)).toBeNull();
+    expect(faceMesh([], EVENING, VIEW)).toBeNull();
+    expect(faceMesh([box({ casts: false })], EVENING, VIEW)).toBeNull();
+    expect(castPlan([], [box({}, -50)], EVENING, VIEW)!.boxes).toHaveLength(1);
+    expect(castPlan([], [box({ casts: false })], EVENING, VIEW)).toBeNull();
   });
 
-  it("the taller body is drawn last among the casters, the nearer one last among the faces", () => {
-    const tall = box({ height: 100 }, 100, 200);
-    const near = box({ height: 40 }, 120, 230);
-    const mesh = buildShadowMesh([tall, near], EVENING, VIEW)!;
-    expect(mesh.casters[mesh.casters.length - 2]).toBe(100);
+  it("the nearer body is drawn last among the faces, and one that casts nothing is still climbed", () => {
+    const near = box({ height: 40, casts: false }, 120, 230);
+    const mesh = faceMesh([near, box({ height: 100 }, 100, 200)], EVENING, VIEW)!;
     expect(mesh.faces[mesh.faces.length - 3]).toBe(230);
-    // one roof strip each; roof and wall each
-    expect(mesh.casters.length).toBe(2 * 6 * VERTEX_FLOATS);
     expect(mesh.faces.length).toBe(4 * 6 * VERTEX_FLOATS);
   });
 
-  it("a body that casts nothing is still climbed", () => {
-    const mesh = buildShadowMesh([box(), box({ casts: false }, 170)], EVENING, VIEW)!;
-    expect(mesh.casters.length).toBe(6 * VERTEX_FLOATS);
-    expect(mesh.faces.length).toBe(4 * 6 * VERTEX_FLOATS);
-  });
-
-  it("a sloped roof has two sides seen from above; its far side shows on the picture only when flat enough", () => {
-    const low = buildShadowMesh([box({ roof: "slope", rise: 8 })], EVENING, VIEW)!;
-    const steep = buildShadowMesh([box({ roof: "slope", rise: 30 })], EVENING, VIEW)!;
-    expect(low.casters.length).toBe(2 * 6 * VERTEX_FLOATS);
+  it("the far side of a sloped roof shows on the picture only when flat enough", () => {
+    const low = faceMesh([box({ roof: "slope", rise: 8 })], EVENING, VIEW)!;
+    const steep = faceMesh([box({ roof: "slope", rise: 30 })], EVENING, VIEW)!;
     expect(low.faces.length).toBe(3 * 6 * VERTEX_FLOATS);
     expect(steep.faces.length).toBe(2 * 6 * VERTEX_FLOATS);
-    expect(steep.top).toBe(94);
     expect(steep.bias).toBeGreaterThan(low.bias);
+  });
+
+  it("what throws a shadow is the whole outside of a body, up to its ridge", () => {
+    const solid = solidMesh([box({ roof: "slope", rise: 30 }), box({ casts: false })]);
+    const heights = [...solid].filter((_, i) => i % VERTEX_FLOATS === 2);
+    expect(Math.max(...heights)).toBe(94);
+    expect(Math.min(...heights)).toBe(0);
+  });
+});
+
+describe("the lights of the running map", () => {
+  const light = (props: Partial<LightProps>) => ({ sprite: false, collider: false, components: { Light: props } }) as const;
+
+  it("the first shown sun is the map's; it sets where shadows fall and holds the hour unless it follows the clock", () => {
+    rig = makeScriptRig();
+    expect(sunNodeOf(rig.world)).toBeNull();
+    rig.add({ id: "sun", col: 1, row: 1, ...light({ type: "sun", clock: false, hour: 16, tilt: 0.7 }) });
+    rig.add({ id: "other", col: 2, row: 1, ...light({ type: "sun", tilt: -1 }) });
+    sunState.hour = 9;
+    sunState.node = sunNodeOf(rig.world);
+    const settings = defaultGameSettings().sun;
+    expect(sunState.hour).toBe(16);
+    expect(sunState.settings(settings).tilt).toBe(0.7);
+    sunState.use({ hour: 7 });
+    expect(sunState.hour).toBe(7);
+    sunState.use(null);
+    sunState.node = createDefaultComponent("Light", { type: "sun", shines: false }) as LightProps;
+    expect(sunState.hour).toBe(9);
+    expect(sunState.light(settings).strength).toBe(0);
+    sunState.enterMap(undefined);
+    expect(sunState.node).toBeNull();
+  });
+
+  it("lamps stand where their node stands and know what they hang on; one for the night is off by day", () => {
+    rig = makeScriptRig();
+    rig.add({ id: "post", col: 2, row: 5 });
+    rig.add({ id: "flame", col: 2, row: 5, parent: "post", ...light({ type: "point", offsetX: 4, height: 40 }) });
+    rig.add({ id: "street", col: 6, row: 5, ...light({ type: "cone", when: "night" }) });
+    expect(lampsOf(rig.world, 12, 0)).toMatchObject([{ x: 84, y: 192, height: 40, cone: null, node: { id: "flame", parent: "post" } }]);
+    expect(lampsOf(rig.world, 23, 0)).toHaveLength(2);
   });
 });
 
@@ -110,7 +142,7 @@ describe("the shadows of sprite outlines", () => {
     rig.add({ id: "house", col: 6, row: 5, sprite: false, collider: false, components: { ShadowBody: {} } });
     const image = drawn();
     const outlines = outlinesOf(rig.world, { ...none, pictures: [{ image, parent: "tree" }, { image: drawn(), parent: "house" }, { image: drawn() }] });
-    expect(outlines).toEqual([{ image, left: 80, right: 120, top: 100, bottom: 205, foot: 192, casts: true }]);
+    expect(outlines).toEqual([{ image, left: 80, right: 120, top: 100, bottom: 205, foot: 192, casts: true, node: { id: "tree" } }]);
     // and such a body is no block
     expect(shadowBoxesOf(rig.world)).toHaveLength(1);
   });
@@ -140,9 +172,9 @@ describe("the shadows of sprite outlines", () => {
   });
 
   it("the map of them holds every place a shaded pixel looks up", () => {
-    const tree = { image: null, left: 700, right: 760, top: 200, bottom: 460, foot: 455, casts: true };
-    const cast = castMap([tree], { x: 1, y: 0.5 }, VIEW)!;
-    expect(cast.faces).toEqual([tree]);
+    const tree = { left: 700, right: 760, top: 200, bottom: 460, foot: 455, casts: true };
+    const cast = castPlan([tree], [], { x: 1, y: 0.5 }, VIEW)!;
+    expect(cast.pictures).toEqual([tree]);
     expect(cast.top).toBe(255);
     // the top right pixel of the tree looks 255 to the right and 127 down from its foot
     expect(cast.region.x + cast.region.width).toBeGreaterThanOrEqual(760 + 255);
@@ -151,9 +183,9 @@ describe("the shadows of sprite outlines", () => {
   });
 
   it("one whose shadow is out of sight is left out, and none in sight is nothing to do", () => {
-    const far = { image: null, left: 2000, right: 2060, top: 200, bottom: 300, foot: 300, casts: true };
-    expect(castMap([far], EVENING, VIEW)).toBeNull();
-    expect(castMap([{ ...far, left: 100, right: 160, casts: false }], EVENING, VIEW)).toBeNull();
+    const far = { left: 2000, right: 2060, top: 200, bottom: 300, foot: 300, casts: true };
+    expect(castPlan([far], [], EVENING, VIEW)).toBeNull();
+    expect(castPlan([{ ...far, left: 100, right: 160, casts: false }], [], EVENING, VIEW)).toBeNull();
   });
 });
 

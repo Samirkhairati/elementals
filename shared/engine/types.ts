@@ -14,7 +14,7 @@ import type { VarCondition, VarDecl } from './variables.ts';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
 /** Component names used in maps (`entity.components[<name>]`). */
-export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera' | 'ShadowBody';
+export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera' | 'ShadowBody' | 'Light';
 
 /** Names that existed before schemaVersion 2; accepted on load and converted by `migrateEntity`. */
 export type LegacyComponentType =
@@ -214,6 +214,84 @@ export interface ShadowBodyProps {
   rise: number;
   offsetX: number;
   offsetY: number;
+}
+
+/**
+ * Light: the sun, or a lamp (docs/lighting.md, `shared/engine/light.ts`). One type for all three: a field says something only for
+ * the kinds it belongs to (LIGHT_SECTIONS). Amounts are 0..1 unless noted, sizes in map pixels.
+ */
+export interface LightProps {
+  type: 'sun' | 'point' | 'cone';
+  // ── lamps ──
+  color: string;
+  /** 0..3. */
+  strength: number;
+  radius: number;
+  /** How high the lamp hangs above its foot: a low one throws long shadows. */
+  height: number;
+  /** Where its foot stands, from the node's anchor. */
+  offsetX: number;
+  offsetY: number;
+  /** Cone: where it points, degrees clockwise from right (90 = down), and how wide it opens. */
+  direction: number;
+  spread: number;
+  shadows: boolean;
+  /** The glow around the bulb itself. */
+  halo: number;
+  flicker: number;
+  flickerSpeed: number;
+  when: 'always' | 'night';
+  // ── the sun ──
+  /** Off = indoors: no sun, no moon, only the light level. */
+  shines: boolean;
+  /** Its hour is the game's (`game.sun.hour`, the clock); off = `hour`, standing still. */
+  clock: boolean;
+  hour: number;
+  /** The longest a shadow gets, times the height of what throws it. */
+  maxLength: number;
+  /** How far shadows fall toward the viewer per pixel of height; negative = away. */
+  tilt: number;
+  /** Everything with a sprite of its own throws a shadow. */
+  characters: boolean;
+  /** How bright the map is without any lamp, by day and by night, and its tint. */
+  level: number;
+  dayColor: string;
+  nightLevel: number;
+  nightColor: string;
+  // ── both ──
+  /** How dark its shadows are. */
+  darkness: number;
+  /** How soft the edges of its shadows are, 0..3. */
+  softness: number;
+  // ── god rays (the sun) ──
+  rays: boolean;
+  /** Rays over 32 tiles (the default view). */
+  rayCount: number;
+  /** Pixels. */
+  rayWidth: number;
+  raySoftness: number;
+  /** How high the lit air reaches, in pixels. */
+  rayLength: number;
+  /** 0..2. */
+  rayBrightness: number;
+  rayColor: string;
+  /** Holes along a ray. */
+  rayBreaks: number;
+  /** Clouds that drift by and close some of them. */
+  rayClouds: number;
+  /** Light where a ray lands. */
+  rayPools: number;
+  /** A glow in all air the sun reaches. */
+  rayHaze: number;
+  /** They lean like the sun's shadows; off = `raySlant`. */
+  rayFollow: boolean;
+  /** Pixels sideways per pixel of height, -3..3. */
+  raySlant: number;
+  /** Bright edges on the things a ray meets, and how wide they are in pixels. */
+  rayRim: number;
+  rayRimWidth: number;
+  /** Dust that glints inside the rays. */
+  rayDust: number;
 }
 
 export type SightDirection = 'front' | 'back' | 'left' | 'right';
@@ -871,6 +949,7 @@ export interface EntityComponents {
   Script?: ScriptProps;
   Camera?: CameraProps;
   ShadowBody?: ShadowBodyProps;
+  Light?: LightProps;
 }
 
 export interface EngineEntity {

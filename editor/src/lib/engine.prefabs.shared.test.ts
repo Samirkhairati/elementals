@@ -21,8 +21,8 @@ const commandTypes = (entity: any): string[] => {
 
 describe('PREFABS', () => {
   it('provides the documented set with unique ids', () => {
-    expect(PREFABS.map((p) => p.id)).toEqual(['npc', 'sign', 'chest', 'door', 'building-door', 'trigger', 'item-ball'])
-    expect(PREFABS.map((p) => p.name)).toEqual(['NPC', 'Sign', 'Chest', 'Door / Warp', 'Building Door', 'Trigger Zone', 'Item Ball'])
+    expect(PREFABS.map((p) => p.id)).toEqual(['npc', 'sign', 'chest', 'door', 'building-door', 'trigger', 'item-ball', 'sun', 'indoors', 'lamp', 'spotlight'])
+    expect(PREFABS.map((p) => p.name)).toEqual(['NPC', 'Sign', 'Chest', 'Door / Warp', 'Building Door', 'Trigger Zone', 'Item Ball', 'Sun', 'Indoor light', 'Lamp', 'Spotlight'])
     for (const p of PREFABS) {
       expect(p.description.length).toBeGreaterThan(10)
       expect(p.icon).toMatch(/^[a-z][a-z-]*$/)

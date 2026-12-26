@@ -5,7 +5,7 @@
 // simply invisible until the author picks a sprite): characters/player, objects/sign, objects/chest,
 // objects/item-ball. The chest asset is expected to have frame 0 = closed and frame 1 = open.
 
-import type { EngineEntity, EntityComponents, Prefab } from './types.ts';
+import type { EngineEntity, EntityComponents, LightProps, Prefab } from './types.ts';
 import { cloneEntity, createDefaultComponent } from './components.ts';
 import { newId } from './ids.ts';
 import { prefabBuilder as builder } from './prefabBuilder.ts';
@@ -164,7 +164,24 @@ function buildItemBall(): Prefab {
   };
 }
 
-export const PREFABS: Prefab[] = [buildNpc(), buildSign(), buildChest(), buildDoor(), buildBuildingDoor(), buildTrigger(), buildItemBall()];
+/** A Light on a Node of its own. */
+function buildLight(id: string, name: string, description: string, icon: string, props: Partial<LightProps>): Prefab {
+  return {
+    id,
+    name,
+    description,
+    icon,
+    components: { Transform: createDefaultComponent('Transform', { depth: 20 }), Light: createDefaultComponent('Light', props) },
+  };
+}
+
+export const PREFABS: Prefab[] = [
+  buildNpc(), buildSign(), buildChest(), buildDoor(), buildBuildingDoor(), buildTrigger(), buildItemBall(),
+  buildLight('sun', 'Sun', 'The sun of the map: which way shadows fall, how bright it is, god rays. Put one in every outdoor map, or save it as a scene the maps share.', 'sun', { type: 'sun' }),
+  buildLight('indoors', 'Indoor light', 'No sun: the map is only as bright as its light level and its lamps.', 'house', { type: 'sun', shines: false, level: 0.45, dayColor: '#c8d0ff' }),
+  buildLight('lamp', 'Lamp', 'A light that shines all around and throws shadows.', 'lightbulb', { type: 'point' }),
+  buildLight('spotlight', 'Spotlight', 'A light that shines one way: a torch, a window.', 'flashlight', { type: 'cone' }),
+];
 
 export function getPrefab(id: string): Prefab | undefined {
   return PREFABS.find((p) => p.id === id);

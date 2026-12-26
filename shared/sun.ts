@@ -14,6 +14,8 @@ export interface SunLight {
   y: number;
   /** How dark the shadow is, 0..1 (0 = none). */
   strength: number;
+  /** How far it is up, 0..1: 0 at the horizon, soon 1. */
+  up: number;
   /** The moon is up instead of the sun. */
   night: boolean;
 }
@@ -43,7 +45,14 @@ export function sunAt(hour: number, settings: SunSettings): SunLight {
   // Near the horizon shadows fade out (and in again as the moon takes over), so nothing jumps from one side to the other.
   const fade = Math.min(1, up / 0.25);
   const strength = settings.shadows ? settings.darkness * fade * (night ? settings.moon : 1) : 0;
-  return { x: x === 0 ? 0 : x, y: settings.tilt, strength, night };
+  return { x: x === 0 ? 0 : x, y: settings.tilt, strength, up: fade, night };
+}
+
+/** How light the day is at an hour: 1 by day, 0 at night, dawn from 5 to 7 and dusk from 17 to 19 between them. */
+export function daylight(hour: number): number {
+  const h = normalizeHour(hour);
+  const t = Math.max(0, Math.min(1, h < 12 ? (h - 5) / 2 : (19 - h) / 2));
+  return t * t * (3 - 2 * t);
 }
 
 const OWN_RANGES = { hour: [0, 24], darkness: [0, 1], maxLength: [0.2, 4], tilt: [-1.5, 1.5], softness: [0, 3] } as const;

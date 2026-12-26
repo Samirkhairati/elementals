@@ -57,6 +57,8 @@ import {
   User,
   Video,
   Zap,
+  Flashlight,
+  Lightbulb,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -81,6 +83,8 @@ const ICONS: Record<string, LucideIcon> = {
   tag: TagIcon,
   user: User,
   sun: Sun,
+  lightbulb: Lightbulb,
+  flashlight: Flashlight,
   video: Video,
   zap: Zap,
   smile: Smile,

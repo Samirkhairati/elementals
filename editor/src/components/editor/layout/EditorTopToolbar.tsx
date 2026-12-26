@@ -17,6 +17,7 @@ import {
   Image as ImageIcon,
   Type,
   Zap,
+  Lightbulb,
   Lock,
   LockOpen,
   Move,
@@ -157,6 +158,7 @@ const VIEW_TOGGLES: { key: Exclude<CanvasViewToggle, 'lockImages'>; title: strin
   { key: 'sprites', title: 'Sprites: draw real graphics (off: placeholder tiles)', icon: <ImageIcon /> },
   { key: 'labels', title: 'Labels: names of all entities when zoomed in', icon: <Type /> },
   { key: 'badges', title: 'Event badges: lightning on entities with an Event', icon: <Zap /> },
+  { key: 'light', title: 'Light: shadows, lamps, god rays and how dark the map is, as in the game (view only)', icon: <Lightbulb /> },
   { key: 'clip', title: 'Clip to map: hide everything drawn outside the map (view only, nothing is changed)', icon: <ClipToMapIcon /> },
 ]
 

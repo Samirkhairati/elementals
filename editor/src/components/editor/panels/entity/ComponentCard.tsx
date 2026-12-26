@@ -2,9 +2,13 @@ import React from 'react'
 import { RotateCcw, Trash2 } from 'lucide-react'
 import { ComponentType, type PropBag } from '@/types/editor'
 import { COMPONENT_REGISTRY, isFieldVisible } from '@/lib/componentRegistry'
+import { normalizeProps } from '../../../../../../shared/engine/components'
 import { normalizeSight } from '../../../../../../shared/engine/sight'
+import type { LightProps } from '../../../../../../shared/engine/types'
+import { hourLabel } from '../../../../../../shared/sun'
 import { ComponentFieldEditor } from './ComponentFieldEditor'
 import { CUSTOM_EDITORS } from '../../inspector/customEditors'
+import { LightFields } from './LightFields'
 import { ShadowPreviewHour } from './ShadowPreviewHour'
 import { TransformFields } from '../../inspector/TransformFields'
 import { Card, IconButton } from '../../ui/controls'
@@ -46,6 +50,11 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
     }
     case 'ShadowBody':
       return props.shape === 'outline' ? 'sprite outline' : `${props.width ?? 64}×${props.height ?? 64} px, ${props.depth ?? 32} deep`
+    case 'Light': {
+      const p = normalizeProps('Light', props) as LightProps
+      if (p.type === 'sun') return !p.shines ? 'no sun' : p.clock ? 'sun, by the clock' : `sun at ${hourLabel(p.hour)}`
+      return `${p.type === 'cone' ? 'cone' : 'lamp'}, ${p.radius} px`
+    }
     case 'Transform':
       return `x ${props.x ?? 0}, y ${props.y ?? 0}`
     case 'Event': {
@@ -98,6 +107,8 @@ export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps,
     >
       {CustomEditor ? (
         <CustomEditor entityId={entityId} value={props} components={components} onChange={onUpdateProp} onChangeMany={changeMany} />
+      ) : type === 'Light' ? (
+        <LightFields props={normalizeProps('Light', props) as LightProps} onChange={changeMany} overrides={overrides} />
       ) : type === 'Transform' ? (
         <TransformFields value={props} onChange={onUpdateProp} onChangeMany={changeMany} />
       ) : (

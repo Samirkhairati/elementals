@@ -62,11 +62,11 @@ describe('EditorTopToolbar', () => {
     expect(screen.getByRole('button', { name: /Brush Tool/ })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('has a View group that toggles sprites / labels / event badges (and Clip to map)', () => {
+  it('has a View group that toggles sprites / labels / event badges / light (and Clip to map)', () => {
     renderWithEditor(<EditorTopToolbar />, base() as any)
     const group = screen.getByRole('group', { name: 'View' })
-    expect(group.querySelectorAll('button')).toHaveLength(4)
-    for (const key of ['sprites', 'labels', 'badges'] as const) {
+    expect(group.querySelectorAll('button')).toHaveLength(5)
+    for (const key of ['sprites', 'labels', 'badges', 'light'] as const) {
       const btn = screen.getByRole('button', { name: `View ${key}` })
       expect(btn).toHaveAttribute('aria-pressed', 'true')
       fireEvent.click(btn)

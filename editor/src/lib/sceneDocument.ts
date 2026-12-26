@@ -12,6 +12,7 @@ import { SCHEMA_VERSION } from '../../../shared/engine/types'
 import { newSceneId, sceneFromNode, splitSceneId, type SceneFile } from '../../../shared/scenes'
 import { cellsAsOffsets, withOffsetCells } from '../../../shared/sceneCells'
 import { mapOfScene, SCENE_STAGE, SCENE_STAGE_ORIGIN, sceneOfMap, withoutMapOnly } from '../../../shared/mapScene'
+import { withSunNode } from '../../../shared/ownSun'
 import type { SceneResolver } from '../../../shared/sceneInstance'
 import { TILE_SIZE } from '../../../shared/engine/constants'
 import { contentRect } from './canvasExtent'
@@ -47,7 +48,7 @@ export function sceneAsMap(id: string, file: SceneFile): MapData {
   if (asMap) {
     const { fileName: _f, folderPath: _p, ...rest } = asMap
     // Edited like an open map: offset cells (shared/sceneCells.ts `withOffsetCells`).
-    return { ...rest, nodes: withOffsetCells(rest.nodes, rest.width), name: id, fileName: id, folderPath: SCENE_DOC_FOLDER, scene: { ...scene, map: { rootId: file.root.id, name: asMap.name } } }
+    return { ...withSunNode({ ...rest, nodes: withOffsetCells(rest.nodes, rest.width) }), name: id, fileName: id, folderPath: SCENE_DOC_FOLDER, scene: { ...scene, map: { rootId: file.root.id, name: asMap.name } } }
   }
   // The scene's cells are offsets already: they move with the root to the middle of the canvas.
   const [root] = withOffsetCells([translateSubtree(file.root, SCENE_DOC_ORIGIN.x, SCENE_DOC_ORIGIN.y)], SCENE_DOC_WIDTH)

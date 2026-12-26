@@ -6,6 +6,8 @@
 
 import { LOOK_DETAIL_FRAG, LOOK_PASS_FRAG, lookDetailUniforms, lookMaskUniforms, lookUniforms, type LookPlacement, type UniformValue } from '../../../../shared/look/shader'
 import { hasDetail, type CompiledLook } from '../../../../shared/look/compile'
+import { LightRenderer } from '../../../../shared/light/renderer'
+import type { LightFrame } from '../../../../shared/light/frame'
 import { maskedShaderSource, SHADER_HEADER_LINES, shaderParamValues, shaderSource, type ShaderInfo } from '../../../../shared/look/userShaders'
 
 const VERT = `
@@ -52,6 +54,9 @@ export class LookGL {
   readonly canvas: HTMLCanvasElement
   readonly gl: WebGLRenderingContext
   light: LightMapRef | null = null
+  private lights: LightRenderer | null = null
+  private lightFailed = false
+  private readonly images = new WeakMap<object, WebGLTexture>()
   private readonly quad: WebGLBuffer
   private readonly programs = new Map<string, Program | { error: string }>()
   private readonly srcTex: WebGLTexture
@@ -173,6 +178,68 @@ export class LookGL {
       t.h = h
     }
     return t
+  }
+
+  /** The texture of a loaded picture (made once); null while it cannot be read. */
+  imageTexture = (img: TexImageSource & object): WebGLTexture | null => {
+    const known = this.images.get(img)
+    if (known) return known
+    const gl = this.gl
+    const t = this.texture(false)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+    } catch {
+      gl.deleteTexture(t)
+      return null
+    }
+    this.images.set(img, t)
+    return t
+  }
+
+  /**
+   * Lights `source` (w x h pixels that show `uvToWorld`) by a frame and leaves the picture on `this.canvas`, the light map in
+   * `this.light`. False when there is nothing to light (the light map is null then).
+   */
+  renderLight(source: TexImageSource, w: number, h: number, uvToWorld: readonly [number, number, number, number], frame: LightFrame): boolean {
+    this.light = null
+    const gl = this.gl
+    if (this.lightFailed || gl.isContextLost() || w < 1 || h < 1) return false
+    try {
+      this.lights ??= new LightRenderer(gl)
+      if (!this.lights.prepare(frame)) return false
+      const map = this.lights.map!
+      this.light = { tex: map.texture, rect: map.rect }
+      if (this.canvas.width !== w) this.canvas.width = w
+      if (this.canvas.height !== h) this.canvas.height = h
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, this.srcTex)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+      gl.disable(gl.BLEND)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, 0, w, h)
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quad)
+      gl.enableVertexAttribArray(0)
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+      const copy = this.program('copy', COPY_FRAG) as Program
+      gl.useProgram(copy.program)
+      gl.uniform1f(this.loc(copy, 'uFlipY'), 1)
+      gl.uniform1i(this.loc(copy, 'uMainSampler'), 0)
+      gl.drawArrays(gl.TRIANGLES, 0, 6)
+      const [x0, y0, ww, wh] = uvToWorld
+      this.lights.composite((x, y) => [((x - x0) / ww) * 2 - 1, 1 - ((y - y0) / wh) * 2], { x: x0 + ww / 2, y: y0 + wh / 2 })
+      gl.disable(gl.BLEND)
+      return true
+    } catch (e) {
+      // The map without its light rather than no map.
+      this.lightFailed = true
+      this.light = null
+      console.error('[light] shadows and lights are not previewed:', e)
+      return false
+    }
   }
 
   /**

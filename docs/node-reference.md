@@ -146,6 +146,53 @@ Throws a shadow by the hour of the day: of an invisible block (also on an empty 
   - **Foot X** (`offsetX`): Where the middle of its foot stands, in pixels from the node's anchor.
   - **Foot Y** (`offsetY`): Up is negative.
 
+### Light (`Light`)
+
+The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or a cone that shines and throws shadows.
+
+  - **Kind** (`type`): Sun: lights the whole map from far away, so it does not matter where its node stands; the first shown one of a map counts. Point: a lamp that shines all around. Cone: a lamp that shines one way (a torch, headlights).
+  - **Colour** (`color`): The colour of its light.
+  - **Strength** (`strength`): How bright it is. It shows best where the map is dark: lower the light level of the Sun node.
+  - **Radius** (`radius`): How far its light reaches over the ground.
+  - **Height** (`height`): How high it hangs above its foot. A low lamp throws long shadows, a high one short ones; what is taller than the lamp shades everything behind it.
+  - **Points at** (`direction`): Where the cone points: 0 right, 90 down, 180 left, 270 up.
+  - **Opening** (`spread`): How wide the cone opens.
+  - **Halo** (`halo`): The glow around the bulb itself.
+  - **Lit** (`when`): At night: it comes on at dusk and goes out at dawn, by the hour of the sun.
+  - **Flicker** (`flicker`): How much it flickers, like a flame. The editor shows it while looks animate.
+  - **Speed** (`flickerSpeed`): How fast it flickers.
+  - **Foot X** (`offsetX`): Where the foot of the lamp stands, in pixels from the node's anchor.
+  - **Foot Y** (`offsetY`): Up is negative.
+  - **Sun shines** (`shines`): Off for maps indoors and caves: no sun and no moon, only the light level below and the lamps.
+  - **Follow the clock** (`clock`): On: the sun stands where the hour of the game puts it (the clock, game.sun.hour). Off: it stands still at an hour of its own.
+  - **Hour** (`hour`): The hour it stands still at. Before noon shadows fall to the left, after it to the right.
+  - **Longest shadow** (`maxLength`): How long shadows get when the sun is low, times the height of what throws them.
+  - **Lean** (`tilt`): How far shadows fall toward you per pixel of height. Negative: away from you, behind things.
+  - **Characters** (`characters`): The player and every other entity with a sprite of its own throw a shadow, also without a Shadow Body.
+  - **Light level** (`level`): How bright the map is by day without any lamp. Lower it for a dim forest or a cave, so rays and lamps stand out.
+  - **Colour** (`dayColor`): The tint of the light level by day.
+  - **At night** (`nightLevel`): How bright the map is at night without any lamp.
+  - **Night colour** (`nightColor`): The tint of the light level at night.
+  - **Throws shadows** (`shadows`): Shadow Bodies and characters near it throw shadows away from it. What sits in the same node as the lamp (its own post) does not.
+  - **Darkness** (`darkness`): How dark the shadows are.
+  - **Softness** (`softness`): How soft the edges are: sharp at the foot, softer the further a shadow falls. 0: sharp everywhere.
+  - **God rays** (`rays`): Shafts of light in the air. Trees, houses and characters stand in them and cut them off; they lean and turn with the sun.
+  - **Rays** (`rayCount`): How many rays there are over 32 tiles (one screen).
+  - **Thickness** (`rayWidth`): How wide a ray is. Each one is a little wider or thinner.
+  - **Softness** (`raySoftness`): How soft the edges of a ray are.
+  - **Length** (`rayLength`): How high the lit air reaches. Longer rays reach further over what stands in them, and shadows cut longer gaps into them.
+  - **Brightness** (`rayBrightness`): How bright the rays are.
+  - **Colour** (`rayColor`): The colour of the rays, their pools and the dust.
+  - **Follow the sun** (`rayFollow`): On: the rays lean the way the shadows do, and turn through the day. Off: a slant of their own.
+  - **Slant** (`raySlant`): Pixels sideways per pixel of height: 0 straight down, positive to the right.
+  - **Breaks** (`rayBreaks`): Holes along a ray, as if through leaves.
+  - **Clouds** (`rayClouds`): Clouds drift by and close some rays while others open.
+  - **Pools** (`rayPools`): How much a ray brightens the ground and the things it lands on.
+  - **Haze** (`rayHaze`): A soft glow in all the air the sun reaches, between the rays too.
+  - **Rim light** (`rayRim`): Bright edges on trees and characters, on the side the light comes from.
+  - **Rim width** (`rayRimWidth`): How wide the bright edge is.
+  - **Dust** (`rayDust`): Specks that glint only inside the rays: most tiny and far, a few big and soft near you.
+
 ### Event (`Event`)
 
 What happens when the player talks to, touches or approaches the entity (states and commands).

@@ -33,6 +33,8 @@ export interface ShaderInfo {
   name: string
   description: string
   animated: boolean
+  /** Reads what the light does (lightAt, lightRays...): drawn again whenever the light changes. */
+  light: boolean
   pad: number
   params: ShaderParam[]
   source: string
@@ -86,6 +88,7 @@ export function parseShader(id: string, source: string): ShaderInfo {
     name: meta('name') ?? id.split('/').pop() ?? id,
     description: meta('description') ?? '',
     animated: /\/\/\s*@animated\b/.test(source),
+    light: /\blight(At|Shadow|Rays|Height|Lamps)\s*\(/.test(source),
     pad: Math.max(0, Math.min(256, Number(meta('pad') ?? 0) || 0)),
     params,
     source,

@@ -24,11 +24,12 @@ import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
 import { CAMERA_LAG_MAX, CAMERA_OFFSET_MAX, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, DEFAULT_CAMERA } from './camera.ts';
 import { DEFAULT_SHADOW_BODY, SHADOW_BODY_HEIGHT_MAX, SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_SIZE_MAX } from './shadowBody.ts';
+import { DEFAULT_LIGHT, LIGHT_HEIGHT_PX_MAX, LIGHT_OFFSET_MAX, LIGHT_RADIUS_MAX, RAY_COUNT_MAX, RAY_LENGTH_MAX, RAY_WIDTH_MAX } from './light.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 import { isPluginController } from '../plugins/controllers.ts';
 
-export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody'] as const satisfies readonly ComponentType[];
+export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light'] as const satisfies readonly ComponentType[];
 
 export function isComponentType(value: unknown): value is ComponentType {
   return typeof value === 'string' && (COMPONENT_TYPES as readonly string[]).includes(value);
@@ -336,6 +337,70 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'rise', label: 'Rise', kind: 'number', unit: 'px', min: 0, max: SHADOW_BODY_HEIGHT_MAX, step: 1, help: 'How far the ridge is above the top of the wall.', visibleWhen: { key: 'roof', in: ['slope'] }, hiddenWhen: { key: 'shape', in: ['outline'] } },
       { key: 'offsetX', label: 'Foot X', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: "Where the middle of its foot stands, in pixels from the node's anchor.", visibleWhen: { key: 'shape', in: ['block'] } },
       { key: 'offsetY', label: 'Foot Y', kind: 'number', unit: 'px', min: -SHADOW_BODY_OFFSET_MAX, max: SHADOW_BODY_OFFSET_MAX, step: 1, help: 'Up is negative.' },
+    ],
+  },
+  Light: {
+    type: 'Light',
+    label: 'Light',
+    description: 'The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or a cone that shines and throws shadows.',
+    icon: 'lightbulb',
+    accent: 'amber',
+    category: 'visual',
+    singleton: true,
+    defaultProps: { ...DEFAULT_LIGHT },
+    fields: [
+      {
+        key: 'type',
+        label: 'Kind',
+        kind: 'select',
+        options: [
+          { label: 'Sun', value: 'sun' },
+          { label: 'Point', value: 'point' },
+          { label: 'Cone', value: 'cone' },
+        ],
+        help: 'Sun: lights the whole map from far away, so it does not matter where its node stands; the first shown one of a map counts. Point: a lamp that shines all around. Cone: a lamp that shines one way (a torch, headlights).',
+      },
+      { key: 'color', label: 'Colour', kind: 'color', help: 'The colour of its light.' },
+      { key: 'strength', label: 'Strength', kind: 'number', min: 0, max: 3, step: 0.01, help: 'How bright it is. It shows best where the map is dark: lower the light level of the Sun node.' },
+      { key: 'radius', label: 'Radius', kind: 'number', unit: 'px', min: 8, max: LIGHT_RADIUS_MAX, step: 1, help: 'How far its light reaches over the ground.' },
+      { key: 'height', label: 'Height', kind: 'number', unit: 'px', min: 1, max: LIGHT_HEIGHT_PX_MAX, step: 1, help: 'How high it hangs above its foot. A low lamp throws long shadows, a high one short ones; what is taller than the lamp shades everything behind it.' },
+      { key: 'direction', label: 'Points at', kind: 'number', unit: '°', min: -360, max: 360, step: 1, help: 'Where the cone points: 0 right, 90 down, 180 left, 270 up.' },
+      { key: 'spread', label: 'Opening', kind: 'number', unit: '°', min: 5, max: 360, step: 1, help: 'How wide the cone opens.' },
+      { key: 'halo', label: 'Halo', kind: 'number', min: 0, max: 1, step: 0.01, help: 'The glow around the bulb itself.' },
+      { key: 'when', label: 'Lit', kind: 'select', options: [{ label: 'Always', value: 'always' }, { label: 'At night', value: 'night' }], help: 'At night: it comes on at dusk and goes out at dawn, by the hour of the sun.' },
+      { key: 'flicker', label: 'Flicker', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much it flickers, like a flame. The editor shows it while looks animate.' },
+      { key: 'flickerSpeed', label: 'Speed', kind: 'number', min: 0.1, max: 5, step: 0.1, help: 'How fast it flickers.' },
+      { key: 'offsetX', label: 'Foot X', kind: 'number', unit: 'px', min: -LIGHT_OFFSET_MAX, max: LIGHT_OFFSET_MAX, step: 1, help: "Where the foot of the lamp stands, in pixels from the node's anchor." },
+      { key: 'offsetY', label: 'Foot Y', kind: 'number', unit: 'px', min: -LIGHT_OFFSET_MAX, max: LIGHT_OFFSET_MAX, step: 1, help: 'Up is negative.' },
+      { key: 'shines', label: 'Sun shines', kind: 'boolean', help: 'Off for maps indoors and caves: no sun and no moon, only the light level below and the lamps.' },
+      { key: 'clock', label: 'Follow the clock', kind: 'boolean', help: 'On: the sun stands where the hour of the game puts it (the clock, game.sun.hour). Off: it stands still at an hour of its own.' },
+      { key: 'hour', label: 'Hour', kind: 'number', unit: 'h', min: 0, max: 24, step: 0.25, help: 'The hour it stands still at. Before noon shadows fall to the left, after it to the right.' },
+      { key: 'maxLength', label: 'Longest shadow', kind: 'number', min: 0.2, max: 4, step: 0.05, help: 'How long shadows get when the sun is low, times the height of what throws them.' },
+      { key: 'tilt', label: 'Lean', kind: 'number', min: -1.5, max: 1.5, step: 0.05, help: 'How far shadows fall toward you per pixel of height. Negative: away from you, behind things.' },
+      { key: 'characters', label: 'Characters', kind: 'boolean', help: 'The player and every other entity with a sprite of its own throw a shadow, also without a Shadow Body.' },
+      { key: 'level', label: 'Light level', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How bright the map is by day without any lamp. Lower it for a dim forest or a cave, so rays and lamps stand out.' },
+      { key: 'dayColor', label: 'Colour', kind: 'color', help: 'The tint of the light level by day.' },
+      { key: 'nightLevel', label: 'At night', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How bright the map is at night without any lamp.' },
+      { key: 'nightColor', label: 'Night colour', kind: 'color', help: 'The tint of the light level at night.' },
+      { key: 'shadows', label: 'Throws shadows', kind: 'boolean', help: 'Shadow Bodies and characters near it throw shadows away from it. What sits in the same node as the lamp (its own post) does not.' },
+      { key: 'darkness', label: 'Darkness', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How dark the shadows are.' },
+      { key: 'softness', label: 'Softness', kind: 'number', min: 0, max: 3, step: 0.05, help: 'How soft the edges are: sharp at the foot, softer the further a shadow falls. 0: sharp everywhere.' },
+      { key: 'rays', label: 'God rays', kind: 'boolean', help: 'Shafts of light in the air. Trees, houses and characters stand in them and cut them off; they lean and turn with the sun.' },
+      { key: 'rayCount', label: 'Rays', kind: 'number', min: 1, max: RAY_COUNT_MAX, step: 1, help: 'How many rays there are over 32 tiles (one screen).' },
+      { key: 'rayWidth', label: 'Thickness', kind: 'number', unit: 'px', min: 2, max: RAY_WIDTH_MAX, step: 1, help: 'How wide a ray is. Each one is a little wider or thinner.' },
+      { key: 'raySoftness', label: 'Softness', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How soft the edges of a ray are.' },
+      { key: 'rayLength', label: 'Length', kind: 'number', unit: 'px', min: 16, max: RAY_LENGTH_MAX, step: 1, help: 'How high the lit air reaches. Longer rays reach further over what stands in them, and shadows cut longer gaps into them.' },
+      { key: 'rayBrightness', label: 'Brightness', kind: 'number', min: 0, max: 2, step: 0.01, help: 'How bright the rays are.' },
+      { key: 'rayColor', label: 'Colour', kind: 'color', help: 'The colour of the rays, their pools and the dust.' },
+      { key: 'rayFollow', label: 'Follow the sun', kind: 'boolean', help: 'On: the rays lean the way the shadows do, and turn through the day. Off: a slant of their own.' },
+      { key: 'raySlant', label: 'Slant', kind: 'number', min: -3, max: 3, step: 0.05, help: 'Pixels sideways per pixel of height: 0 straight down, positive to the right.' },
+      { key: 'rayBreaks', label: 'Breaks', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Holes along a ray, as if through leaves.' },
+      { key: 'rayClouds', label: 'Clouds', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Clouds drift by and close some rays while others open.' },
+      { key: 'rayPools', label: 'Pools', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much a ray brightens the ground and the things it lands on.' },
+      { key: 'rayHaze', label: 'Haze', kind: 'number', min: 0, max: 1, step: 0.01, help: 'A soft glow in all the air the sun reaches, between the rays too.' },
+      { key: 'rayRim', label: 'Rim light', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Bright edges on trees and characters, on the side the light comes from.' },
+      { key: 'rayRimWidth', label: 'Rim width', kind: 'number', unit: 'px', min: 1, max: 8, step: 1, help: 'How wide the bright edge is.' },
+      { key: 'rayDust', label: 'Dust', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Specks that glint only inside the rays: most tiny and far, a few big and soft near you.' },
     ],
   },
   Event: {

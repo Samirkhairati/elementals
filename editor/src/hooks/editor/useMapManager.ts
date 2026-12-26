@@ -4,16 +4,17 @@ import { MapData } from '@/types/editor'
 import { mapKey, mapSaveQueue } from '@/lib/saveQueue'
 import { useSyncedState } from '@/hooks/useSyncedState'
 import { migrateMap } from '../../../../shared/engine/migrate'
+import { withSunNode } from '../../../../shared/ownSun'
 import { isSceneDoc, sceneAsMap } from '@/lib/sceneDocument'
 import { resolveScene } from '@/lib/sceneLibrary'
 import { toDiskMap, toEditorMap } from '@/lib/mapCells'
 
 /**
  * Old maps (SpriteView, Interactable, layers and entities of schema 5 ...) become canonical, as one scene tree
- * (schema 6), the moment the editor loads them. Nothing is written back until the author edits.
+ * (schema 6), and a map's old own light a Sun node, the moment the editor loads them. Nothing is written back until the author edits.
  */
 export function migrateLoadedMap(map: MapData): MapData {
-  return migrateMap(map).value
+  return withSunNode(migrateMap(map).value)
 }
 
 interface UseMapManagerOptions {

@@ -205,6 +205,11 @@ describe('user shaders', () => {
     expect(info.params[1]).toMatchObject({ name: 'tint', color: true, default: [1, 0, 0] })
     expect(shaderParamValues(info, { amount: 1.5, tint: [1] })).toEqual({ amount: 1.5, tint: [1, 0, 0] })
   })
+
+  it('knows a shader that reads the light', () => {
+    expect(parseShader('a', 'void main(){ float r = lightRays(worldAt(outTexCoord)); }').light).toBe(true)
+    expect(parseShader('b', 'uniform float light; void main(){ gl_FragColor = vec4(light); }').light).toBe(false)
+  })
 })
 
 describe('looks in maps', () => {

@@ -17,7 +17,7 @@ const entity = (components: Record<string, any>, extra: Record<string, any> = {}
 
 describe('validateEditorMap + engine validation', () => {
   it('shared lists', () => {
-    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody'])
+    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light'])
     expect([...LEGACY_COMPONENT_TYPES]).toContain('Interactable')
     // the Tag became the entity's groups (schema 10)
     expect([...LEGACY_COMPONENT_TYPES]).toContain('Tag')
@@ -105,6 +105,6 @@ describe('plain Node (no bundler)', () => {
       console.log(JSON.stringify({ v: t.schemaVersion, c: Object.keys(t.entities[0].components), ok: validateEditorMap(m).ok, p: PREFABS.length, issues: validateEntity(t.entities[0]).length, changed: migrateMap(m).changed }));
     `
     const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: REPO, encoding: 'utf8' })
-    expect(JSON.parse(out.trim())).toEqual({ v: SCHEMA_VERSION, c: ['Transform', 'Area', 'Event'], ok: true, p: 7, issues: 0, changed: true })
+    expect(JSON.parse(out.trim())).toEqual({ v: SCHEMA_VERSION, c: ['Transform', 'Area', 'Event'], ok: true, p: 11, issues: 0, changed: true })
   })
 })

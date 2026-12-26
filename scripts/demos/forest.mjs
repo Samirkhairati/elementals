@@ -42,7 +42,7 @@ const THINGS = {
   fern: { name: 'Fern', below: 4 },
   'rock-big': { name: 'Big rock', below: 5, solid: [56, 20] },
   'rock-small': { name: 'Small rock', below: 5, solid: [30, 12] },
-  lamp: { name: 'Lantern post', below: 5, solid: [10, 8], origin: 15.5 / 44 },
+  lamp: { name: 'Lantern post', below: 5, solid: [10, 8], origin: 15.5 / 44, light: { color: '#ffb45e', strength: 1.5, radius: 150, height: 56, offsetX: 16, flicker: 0.25, halo: 0.5, darkness: 0.7 } },
   bench: { name: 'Bench', below: 5, solid: [62, 14] },
   stump: { name: 'Stump', below: 5, solid: [28, 14] },
   log: { name: 'Fallen log', below: 6, solid: [78, 18] },
@@ -54,12 +54,13 @@ const FLAT = ['flowers-white', 'flowers-orange', 'flowers-blue', 'mushrooms']
 const picture = (seed, name, graphic, x, y, extra = {}) => ({ id: idOf(seed), type: 'picture', name, graphicId: `forest/${graphic}.png`, x, y, children: [], ...extra })
 
 function thingScene(key) {
-  const { name, below, solid, origin } = THINGS[key]
+  const { name, below, solid, origin, light } = THINGS[key]
   const node = entityWithComponents(
     { id: idOf(`scene/${key}`), type: 'entity', name, x: 0, y: 0, components: {}, children: [], ySort: true },
     {
       Transform: { x: 0, y: 0, depth: 20, free: true },
       ShadowBody: createDefaultComponent('ShadowBody', { shape: 'outline' }),
+      ...(light ? { Light: createDefaultComponent('Light', light) } : {}),
       ...(solid ? { Collider: { width: solid[0], height: solid[1], offsetX: 0, offsetY: 0, isSolid: true } } : {}),
     },
   )
@@ -156,13 +157,10 @@ function collision() {
   return { ...layer, children: [...layer.children, ...streamShapes(), rail('rail/back', BRIDGE.y - 30), rail('rail/front', BRIDGE.y + 22)] }
 }
 
-const lanterns = placed.filter((p) => p.key === 'lamp').map((p) => ({ x: p.x + 16, y: p.y - 56 }))
-const glow = (id, dx, dy, rx, ry, strength) => lanterns.map(({ x, y }, i) => ({ id: `${id}-${i}`, type: 'radial', mode: 'add', cx: x + dx, cy: y + dy, rx, ry, feather: 1, strength }))
-
 const LOOK = {
   default: {
     adjust: {
-      exposure: 0.42,
+      exposure: 0.3,
       contrast: 6,
       highlights: -6,
       shadows: 16,
@@ -171,18 +169,51 @@ const LOOK = {
       hsl: { green: { h: -34, s: -22, l: 4 }, orange: { s: -14, l: 2 }, aqua: { h: 10, s: -22, l: -6 }, yellow: { h: -8, s: 4 }, blue: { s: -25 } },
       grading: { shadows: { hue: 34, sat: 20, lum: 2 }, highlights: { hue: 44, sat: 30 }, midtones: { hue: 42, sat: 10 }, balance: -8 },
     },
+    // only where the sunbeams fall: a little warmer, with sparks drifting in them
     masks: [
-      { id: 'lantern-light', name: 'Lantern light', components: glow('pool', 0, 52, 118, 74, 1), adjust: { exposure: 0.95, temperature: 30, tint: 10, saturation: -12 } },
-      { id: 'lantern-flame', name: 'Lantern flame', components: glow('flame', 0, 0, 34, 34, 1), adjust: { exposure: 0.9, temperature: 20 } },
+      {
+        id: 'sunbeams',
+        name: 'In the sunbeams',
+        components: [{ id: 'sunbeams-rays', type: 'rays', mode: 'add', low: 0.25, high: 1, featherLow: 0.25 }],
+        adjust: { temperature: 10, saturation: 10 },
+        shaders: [{ id: 'motes', shader: 'samples/fireflies', params: { density: 0.42, size: 1.1, speed: 0.7, colour: [1, 0.83, 0.5], glow: 0.75 } }],
+      },
     ],
     vignette: { amount: -42, midpoint: 46, feather: 74, color: '#1a0f08' },
     shaders: [
-      { id: 'sunlight', shader: 'forest/sunlight', params: { beams: 0.62, patches: 0.5 } },
       { id: 'mist', shader: 'forest/mist', params: { amount: 0.5 } },
-      { id: 'motes', shader: 'samples/fireflies', params: { density: 0.42, size: 1.1, speed: 0.7, colour: [1, 0.83, 0.5], glow: 0.75 } },
+      { id: 'dust', shader: 'samples/dust', params: { amount: 0.5, size: 1, discs: 0.35, discSize: 8, intensity: 0.8 } },
+      { id: 'tilt', shader: 'samples/tilt-shift', params: { radius: 2.5, focus: 0.55, band: 0.6 } },
       { id: 'bloom', shader: 'samples/bloom', params: { threshold: 0.66, radius: 5, intensity: 0.7 } },
     ],
   },
+}
+
+const SUN = {
+  type: 'sun',
+  clock: false,
+  hour: 16.5,
+  darkness: 0.5,
+  maxLength: 1,
+  tilt: 0.45,
+  softness: 1.2,
+  characters: true,
+  level: 0.62,
+  dayColor: '#ffe6cc',
+  rays: true,
+  rayCount: 13,
+  rayWidth: 46,
+  raySoftness: 0.8,
+  rayLength: 260,
+  rayBrightness: 0.75,
+  rayColor: '#ffdf9e',
+  rayBreaks: 0.45,
+  rayClouds: 0.35,
+  rayPools: 0.7,
+  rayHaze: 0.15,
+  rayRim: 0.8,
+  rayRimWidth: 2,
+  rayDust: 0.6,
 }
 
 function forestMap() {
@@ -193,7 +224,6 @@ function forestMap() {
     height: ROWS,
     schemaVersion: 12,
     look: LOOK,
-    settings: { sun: { hour: 16.5, darkness: 0.55, maxLength: 1, tilt: 0.45, softness: 1.2, characters: true } },
     nodes: [
       {
         id: idOf('ground'),
@@ -215,6 +245,8 @@ function forestMap() {
         type: 'group',
         name: 'Events',
         children: [
+          // the late sun of the map: long shadows, a dim forest and the rays that fall into it
+          kit.entity('sun', 'Sun', 15, 2, { Light: createDefaultComponent('Light', SUN) }),
           // this map's player: the hooded traveller, until the map changes
           kit.entity('traveller', 'Traveller', 1, 2, { Event: { states: [state('traveller', 'Arrive', [['onMapEnter', {}, ['changeSprite', { target: 'player', asset: 'characters/traveller', persist: 'map' }]]])] } }),
           kit.entity('sign', 'Signpost: read', 20, 11, {

@@ -48,6 +48,11 @@ export const shadersAnimated = (uses: readonly ShaderUse[]): boolean => {
   return uses.some((u) => lib.find((s) => s.id === u.shader)?.animated)
 }
 
+const shadersReadLight = (uses: readonly ShaderUse[]): boolean => {
+  const lib = getLookLibrary().shaders
+  return uses.some((u) => lib.find((s) => s.id === u.shader)?.light)
+}
+
 let animatedDrawn = false
 
 /** The look changes with time on the canvas (animated shader or grain while the view animates); marks the draw. */
@@ -55,6 +60,27 @@ export function movesWithTime(compiled: CompiledLook, view: LookViewState = getL
   const moves = view.animate && (compiled.grain[2] > 0 || shadersAnimated(compiled.shaders))
   if (moves) animatedDrawn = true
   return moves
+}
+
+let lightRead = false
+
+/** The drawn look may not be kept for the next draw: it moves with time, or reads the light map (which changes on its own). */
+function drawnFresh(compiled: CompiledLook, view: LookViewState): boolean {
+  const light = compiled.light || shadersReadLight(compiled.shaders)
+  if (light) lightRead = true
+  return movesWithTime(compiled, view) || light
+}
+
+/** Whether a picture or layer drawn since the last call read the light map: it saw the one of the draw before. */
+export function takeLightRead(): boolean {
+  const read = lightRead
+  lightRead = false
+  return read
+}
+
+/** Something drawn moves with time by itself (the light of the map). */
+export function noteAnimated(): void {
+  animatedDrawn = true
 }
 
 /** Whether anything drawn since the last call moved with time (the canvas only redraws every frame while it did). */
@@ -123,7 +149,7 @@ export function drawGradedPicture(ctx: CanvasRenderingContext2D, p: PictureDraw,
   const kx = own.w / p.box.w
   const padOwn = Math.ceil(pad * kx)
   const padWorld = padOwn / kx
-  const animated = movesWithTime(compiled, view)
+  const animated = drawnFresh(compiled, view)
   const preview = previewFor(subject, compiled, view)
   const key = `${p.key}|${compiled.key}|${p.box.x},${p.box.y},${p.box.w},${p.box.h}|${p.mirrorX ? 1 : 0}${p.mirrorY ? 1 : 0}|${preview ? `${preview.mask}${preview.mode}` : ''}|${libVersion(lib)}`
   let entry = animated ? undefined : pictureCache.get(key)
@@ -279,7 +305,7 @@ export function drawGradedArea(
   if (!gl) return false
   const compiled = compileCached(stack, { subjectSize: mapSize, mapSize })
   if (compiled.neutral && compiled.shaders.length === 0) return false
-  const moves = movesWithTime(compiled, lv)
+  const moves = drawnFresh(compiled, lv)
   const preview = previewFor(subject, compiled, lv)
   // only a vignette is placed by the view frame; everything else is graded in map space
   const framed = compiled.vignette[0] !== 0

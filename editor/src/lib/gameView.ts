@@ -4,8 +4,8 @@
 // Also the sun (Sun and shadows): the shadows of Shadow Bodies on the map, at the settings' hour or the one being previewed.
 // The defaults until the settings were read (once, lazily) or saved.
 import { useEffect, useSyncExternalStore } from 'react'
-import type { SunOverride } from '../../../shared/script/types'
-import { withOwnSun } from '../../../shared/sun'
+import { sunSettingsOf } from '../../../shared/light/frame'
+import type { LightProps } from '../../../shared/engine/types'
 import { defaultGameSettings, normalizeGameSettings, viewSizeForTiles, type GameSettings, type SunSettings } from '../../../shared/gameSettings'
 import type { InputAction } from '../../../shared/inputMap'
 
@@ -20,10 +20,14 @@ export interface SunPreview {
   previewing: boolean
 }
 let sunSettings = defaultGameSettings().sun
-/** The shown map's own light (its settings) and the previewed hour. */
-let mapSun: SunOverride | undefined
+/** The shown map's Light of the kind Sun and the previewed hour. */
+let mapSun: LightProps | null = null
 let previewHour: number | null = null
-const sunNow = (): SunPreview => ({ settings: withOwnSun(sunSettings, mapSun), hour: previewHour ?? mapSun?.hour ?? sunSettings.startHour, previewing: previewHour !== null })
+const sunNow = (): SunPreview => ({
+  settings: mapSun ? sunSettingsOf(sunSettings, mapSun) : sunSettings,
+  hour: previewHour ?? (mapSun && !mapSun.clock ? mapSun.hour : sunSettings.startHour),
+  previewing: previewHour !== null,
+})
 let sun: SunPreview = sunNow()
 let loading: Promise<void> | null = null
 const listeners = new Set<() => void>()
@@ -63,9 +67,9 @@ export function setSunPreviewHour(hour: number | null): void {
   for (const l of listeners) l()
 }
 
-/** The light of the map on the canvas (undefined = the game settings'). */
-export function setMapSun(own: SunOverride | undefined): void {
-  if (own === mapSun) return
+/** The sun of the map on the canvas, as it is or as it is being dragged (null = none of its own: the game settings'). */
+export function setMapSun(own: LightProps | null): void {
+  if (JSON.stringify(own) === JSON.stringify(mapSun)) return
   mapSun = own
   sun = sunNow()
   for (const l of listeners) l()

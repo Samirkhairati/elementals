@@ -8,7 +8,7 @@ export const BODY_RGB = '248,113,113'
 export const AREA_RGB = '56,189,248'
 
 /** The on/off switches of the View group (everything in the settings except the overlay colour). */
-export type CanvasViewToggle = 'sprites' | 'labels' | 'badges' | 'clip' | 'lockImages'
+export type CanvasViewToggle = 'sprites' | 'labels' | 'badges' | 'light' | 'clip' | 'lockImages'
 
 export interface CanvasViewSettings {
   /** Draw real sprites (off = only the nodes' anchors and areas). */
@@ -18,13 +18,15 @@ export interface CanvasViewSettings {
   labels: boolean
   /** Event (lightning) badges on entities that have an Event. */
   badges: boolean
+  /** Shadows, lamps, god rays and the light level, as the game shows them. */
+  light: boolean
   /** Hide whatever is drawn outside the map (pictures and sprites that run past its edge). Off by default: the edge shows what is there. */
   clip: boolean
   /** Pictures can only be picked while their own layer is the selected one. Off: any picture can be picked while no layer (or an image layer) is selected. */
   lockImages: boolean
 }
 
-export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = { sprites: true, labels: true, badges: true, clip: false, lockImages: true }
+export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = { sprites: true, labels: true, badges: true, light: true, clip: false, lockImages: true }
 
 const STORAGE_KEY = 'elementals.canvasView'
 
@@ -37,6 +39,7 @@ function load(): CanvasViewSettings {
       sprites: parsed.sprites !== false,
       labels: parsed.labels !== false,
       badges: parsed.badges !== false,
+      light: parsed.light !== false,
       clip: parsed.clip === true,
       lockImages: parsed.lockImages !== false,
     }

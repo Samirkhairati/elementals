@@ -15,7 +15,7 @@ import { followLerp, snapToScreenPixel } from "@/world/cameraFollow";
 import { CameraController, cameraWorldOf, type CameraFrame } from "@/world/CameraController";
 import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
 import type { CameraProps } from "@shared/engine/types.ts";
-import { SunShadows } from "@/lighting/SunShadows";
+import { MapLighting } from "@/lighting/MapLighting";
 import { sunState } from "@/lighting/sunState";
 import { InputManager } from "@/components/InputManager";
 import { MAPS } from "@/constants/assets";
@@ -155,8 +155,8 @@ export class Game extends Scene {
   private mapColliders?: { map: string; view: ColliderView };
   /** Colour grading, masks and shaders of the map, its layers and pictures (null with `?look=off`). */
   private looks: LookRuntime | null = null;
-  /** The sun's shadows of the Shadow Bodies (lighting/). */
-  private sunShadows: SunShadows | null = null;
+  /** Shadows, lamps and god rays (lighting/). */
+  private lighting: MapLighting | null = null;
   /** The project's enabled plugins (game/src/plugins): their commands, conditions, systems and hooks. */
   private gamePlugins!: PluginHost;
   /** The project's scripts (game/src/scripting): one instance per node with a Script, and the autoloads. */
@@ -195,9 +195,9 @@ export class Game extends Scene {
       this.looks = new LookRuntime(this, loadedShaders(this.cache.json.get(MANIFEST_KEYS.shaders), (key) => this.cache.text.get(key)));
     }
 
-    // The sun's shadows of the map's Shadow Bodies, at the settings' hour until a script (the clock) moves the sun
+    // The light of the map, at the settings' hour until a script (the clock) moves the sun
     sunState.hour = settingsStore.sun.startHour;
-    this.sunShadows = new SunShadows(this, {
+    this.lighting = new MapLighting(this, {
       pictures: () => this.imageLayers.items.map(({ image, def }) => ({ image: image as unknown as Phaser.GameObjects.Image, parent: def.parent })),
       spriteOf: (entity) => this.renderBridgeSystem.getSprite(entity),
     });
@@ -434,7 +434,7 @@ export class Game extends Scene {
       this.runtime?.destroy();
       this.world?.destroy();
       this.looks?.destroy();
-      this.sunShadows?.destroy();
+      this.lighting?.destroy();
       this.connected?.clear();
       const w = window as unknown as { __game?: GameDebugHandle };
       if (w.__game?.scene === this) delete w.__game;
@@ -996,7 +996,7 @@ export class Game extends Scene {
     this.mapSystem?.update(delta);
     this.updateCameraLag(delta);
     this.looks?.update(delta);
-    if (this.world) this.sunShadows?.update(this.world, this.groundBox());
+    if (this.world) this.lighting?.update(this.world, this.groundBox());
     this.redrawDebugOverlay();
     this.drawColliders();
   }

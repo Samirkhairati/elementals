@@ -2637,6 +2637,65 @@
         "name": "Events",
         "children": [
           {
+            "id": "afae4666-71d2-4b8e-b68c-251a90ddb812",
+            "type": "entity",
+            "name": "Sun",
+            "x": 480,
+            "y": 64,
+            "components": {
+              "Transform": {
+                "x": 480,
+                "y": 64,
+                "depth": 20
+              },
+              "Light": {
+                "type": "sun",
+                "color": "#ffc877",
+                "strength": 1,
+                "radius": 160,
+                "height": 48,
+                "direction": 90,
+                "spread": 60,
+                "halo": 0.35,
+                "when": "always",
+                "flicker": 0,
+                "flickerSpeed": 1,
+                "offsetX": 0,
+                "offsetY": 0,
+                "shines": true,
+                "clock": false,
+                "hour": 16.5,
+                "maxLength": 1,
+                "tilt": 0.45,
+                "characters": true,
+                "level": 0.62,
+                "dayColor": "#ffe6cc",
+                "nightLevel": 0.5,
+                "nightColor": "#8fa6e8",
+                "shadows": true,
+                "darkness": 0.5,
+                "softness": 1.2,
+                "rays": true,
+                "rayCount": 13,
+                "rayWidth": 46,
+                "raySoftness": 0.8,
+                "rayLength": 260,
+                "rayBrightness": 0.75,
+                "rayColor": "#ffdf9e",
+                "rayFollow": true,
+                "raySlant": 0.6,
+                "rayBreaks": 0.45,
+                "rayClouds": 0.35,
+                "rayPools": 0.7,
+                "rayHaze": 0.15,
+                "rayRim": 0.8,
+                "rayRimWidth": 2,
+                "rayDust": 0.6
+              }
+            },
+            "children": []
+          },
+          {
             "id": "290dbd7a-fc79-47da-9880-7b7d33c63f2b",
             "type": "entity",
             "name": "Traveller",
@@ -4866,20 +4925,10 @@
   "level": {
     "width": 44,
     "height": 30,
-    "settings": {
-      "sun": {
-        "hour": 16.5,
-        "darkness": 0.55,
-        "maxLength": 1,
-        "tilt": 0.45,
-        "softness": 1.2,
-        "characters": true
-      }
-    },
     "look": {
       "default": {
         "adjust": {
-          "exposure": 0.42,
+          "exposure": 0.3,
           "contrast": 6,
           "highlights": -6,
           "shadows": 16,
@@ -4927,92 +4976,39 @@
         },
         "masks": [
           {
-            "id": "lantern-light",
-            "name": "Lantern light",
+            "id": "sunbeams",
+            "name": "In the sunbeams",
             "components": [
               {
-                "id": "pool-0",
-                "type": "radial",
+                "id": "sunbeams-rays",
+                "type": "rays",
                 "mode": "add",
-                "cx": 900,
-                "cy": 258,
-                "rx": 118,
-                "ry": 74,
-                "feather": 1,
-                "strength": 1
-              },
-              {
-                "id": "pool-1",
-                "type": "radial",
-                "mode": "add",
-                "cx": 478,
-                "cy": 466,
-                "rx": 118,
-                "ry": 74,
-                "feather": 1,
-                "strength": 1
-              },
-              {
-                "id": "pool-2",
-                "type": "radial",
-                "mode": "add",
-                "cx": 1156,
-                "cy": 466,
-                "rx": 118,
-                "ry": 74,
-                "feather": 1,
-                "strength": 1
+                "low": 0.25,
+                "high": 1,
+                "featherLow": 0.25
               }
             ],
             "adjust": {
-              "exposure": 0.95,
-              "temperature": 30,
-              "tint": 10,
-              "saturation": -12
-            }
-          },
-          {
-            "id": "lantern-flame",
-            "name": "Lantern flame",
-            "components": [
+              "temperature": 10,
+              "saturation": 10
+            },
+            "shaders": [
               {
-                "id": "flame-0",
-                "type": "radial",
-                "mode": "add",
-                "cx": 900,
-                "cy": 206,
-                "rx": 34,
-                "ry": 34,
-                "feather": 1,
-                "strength": 1
-              },
-              {
-                "id": "flame-1",
-                "type": "radial",
-                "mode": "add",
-                "cx": 478,
-                "cy": 414,
-                "rx": 34,
-                "ry": 34,
-                "feather": 1,
-                "strength": 1
-              },
-              {
-                "id": "flame-2",
-                "type": "radial",
-                "mode": "add",
-                "cx": 1156,
-                "cy": 414,
-                "rx": 34,
-                "ry": 34,
-                "feather": 1,
-                "strength": 1
+                "id": "motes",
+                "shader": "samples/fireflies",
+                "params": {
+                  "density": 0.42,
+                  "size": 1.1,
+                  "speed": 0.7,
+                  "colour": [
+                    1,
+                    0.83,
+                    0.5
+                  ],
+                  "glow": 0.75
+                }
               }
-            ],
-            "adjust": {
-              "exposure": 0.9,
-              "temperature": 20
-            }
+            ]
           }
         ],
         "vignette": {
@@ -5023,14 +5019,6 @@
         },
         "shaders": [
           {
-            "id": "sunlight",
-            "shader": "forest/sunlight",
-            "params": {
-              "beams": 0.62,
-              "patches": 0.5
-            }
-          },
-          {
             "id": "mist",
             "shader": "forest/mist",
             "params": {
@@ -5038,18 +5026,23 @@
             }
           },
           {
-            "id": "motes",
-            "shader": "samples/fireflies",
+            "id": "dust",
+            "shader": "samples/dust",
             "params": {
-              "density": 0.42,
-              "size": 1.1,
-              "speed": 0.7,
-              "colour": [
-                1,
-                0.83,
-                0.5
-              ],
-              "glow": 0.75
+              "amount": 0.5,
+              "size": 1,
+              "discs": 0.35,
+              "discSize": 8,
+              "intensity": 0.8
+            }
+          },
+          {
+            "id": "tilt",
+            "shader": "samples/tilt-shift",
+            "params": {
+              "radius": 2.5,
+              "focus": 0.55,
+              "band": 0.6
             }
           },
           {

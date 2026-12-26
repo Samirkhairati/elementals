@@ -11,7 +11,7 @@ import { canAddComponent, canAddMask, COMPONENT_GROUPS, COMPONENT_LABELS, MODE_L
 import { getLookView, setLookView, useLookView, type LookViewState } from '@/lib/look/lookView'
 import { cn } from '@/lib/utils'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Card, EdButton, EyeButton, Field, IconButton, InfoTip, NumberField, Segmented } from '../ui/controls'
+import { Card, EdButton, EyeButton, Field, IconButton, NumberField, Segmented } from '../ui/controls'
 import { ColorField } from '../ui/fields'
 import { RenameInput } from '../ui/RenameInput'
 import { TreeLeafRow } from '../ui/tree'

@@ -24,11 +24,12 @@ import { useCanvasViewport } from '@/hooks/editor/canvas/useCanvasViewport'
 import { useCanvasInteraction } from '@/hooks/editor/canvas/useCanvasInteraction'
 import { KonvaTilemapLayer } from './konva/KonvaTilemapLayer'
 import { KonvaOverlays } from './konva/KonvaOverlays'
-import { KonvaEntities, type Visuals } from './konva/KonvaEntities'
+import { drawnAnchor, KonvaEntities, type Visuals } from './konva/KonvaEntities'
 import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
+import { KonvaLights } from './konva/KonvaLights'
 import { KonvaShadowBodies } from './konva/KonvaShadowBodies'
-import { setMapSun } from '@/lib/gameView'
+import { useMapLight } from '@/lib/look/useMapLight'
 import { KonvaSightHandles } from './konva/KonvaSightHandles'
 import { KonvaCameraLimitHandles } from './konva/KonvaCameraLimitHandles'
 import { KonvaNodeAnchor } from './konva/KonvaNodeAnchor'
@@ -50,7 +51,7 @@ import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } 
 import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { nudgePicked, pickHandle } from '@/lib/nudgeTarget'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
-import type { CameraProps, ShadowBodyProps, SightProps } from '../../../../../shared/engine/types'
+import type { CameraProps, LightProps, ShadowBodyProps, SightProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { contentRect } from '@/lib/canvasExtent'
 import { KonvaBoundsHandles } from './konva/KonvaBoundsHandles'
@@ -428,18 +429,29 @@ export function MapCanvas({
     [updateComponentProps]
   )
 
+  // And its Light: a lamp's foot, bulb, reach and cone, or the sun's arrow (KonvaLights).
+  const lightEntity = useMemo(() => {
+    if (placingAnything || (activeTool !== 'move' && activeTool !== 'anchor') || !selectedEntityId || lockedNode(index, selectedEntityId)) return null
+    const entity = entities.find((e) => e.id === selectedEntityId)
+    return entity?.components.Light ? entity : null
+  }, [placingAnything, activeTool, entities, selectedEntityId, index])
+  const handleLightChange = useCallback(
+    (entityId: string, patch: Partial<LightProps>) => updateComponentProps?.(entityId, 'Light', patch as unknown as PropBag),
+    [updateComponentProps]
+  )
+
   // The map's real size: pixels when it is not a whole number of tiles (the tile grid covers it).
   const mapPx = activeMap ? mapPixelSize(activeMap) : { width: 0, height: 0 }
   const mapWidthPx = mapPx.width
   const mapHeightPx = mapPx.height
 
-  // Its own light (Level › Settings…) for the shadows on the canvas.
-  const ownSun = activeMap?.settings?.sun
-  useEffect(() => setMapSun(ownSun), [ownSun])
+  // The map's light: shadows, lamps, god rays (lib/look/mapLight.ts).
+  const drawnAt = useRef((e: EntityData) => drawnAnchor(entityVisuals.current, e.id, e.x, e.y))
+  const light = useMapLight(index, entities, spriteAssets, drawnAt, view.light)
 
   // The map's look: graded after the content layer draws; redrawn when the look or the view of looks changes.
   const contentLayerRef = useRef<Konva.Layer>(null)
-  useMapLookPass(contentLayerRef, activeMap?.look, mapWidthPx, mapHeightPx)
+  useMapLookPass(contentLayerRef, activeMap?.look, mapWidthPx, mapHeightPx, light)
 
   return (
     <>
@@ -598,8 +610,9 @@ export function MapCanvas({
               {/* The selected entity's area with its resize handles (above the entities' own handles, so a handle wins) */}
               <KonvaEntityResize entity={resizableEntity} snapToGrid={snapToGrid} onResize={handleResizeEntity} />
 
-              {/* The Shadow Bodies: the shadows on the ground, and the selected one's body with its handles */}
-              <KonvaShadowBodies index={index} spriteAssets={spriteAssets} entities={entities} editing={shadowBodyEntity} mapPx={mapPx} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleShadowBodyChange} />
+              {/* The selected Shadow Body and the selected Light with their handles (their shadows and light are drawn with the map) */}
+              <KonvaShadowBodies editing={shadowBodyEntity} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleShadowBodyChange} />
+              <KonvaLights editing={lightEntity} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleLightChange} />
 
               {/* The selected Sight's handles: range, spread, width and the eye (above everything else that can be grabbed) */}
               <KonvaSightHandles entity={sightEntity} snapToGrid={snapToGrid} onChange={handleSightChange} />

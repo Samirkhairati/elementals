@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest'
+import { createDefaultComponent } from '../../../shared/engine/components'
+import { DEFAULT_LIGHT, LIGHT_SECTIONS, lightFieldShown } from '../../../shared/engine/light'
+import type { LightProps } from '../../../shared/engine/types'
+import { defaultGameSettings } from '../../../shared/gameSettings'
+import { flickerAt, lampOf, lightLevel, lightsAnything, raysOf, sameNode, sunSettingsOf } from '../../../shared/light/frame'
+import { withSunNode } from '../../../shared/ownSun'
+import { daylight, sunAt } from '../../../shared/sun'
+import type { EntityNode, SceneNode } from '../../../shared/sceneTree'
+import { convertEditorMapToTiled } from '../../../shared/mapExport'
+import { dragLightHandle, lightHandlePoints, SUN_POLE_PX } from './lightHandles'
+import { sceneIndex } from './sceneIndex'
+import { collectLights } from './look/mapLight'
+
+const light = (over: Partial<LightProps> = {}): LightProps => ({ ...DEFAULT_LIGHT, ...over })
+const settings = defaultGameSettings().sun
+const entity = (id: string, components: EntityNode['components'] = {}, children: SceneNode[] = []): EntityNode => ({ id, type: 'entity', name: id, x: 100, y: 200, components: { Transform: { x: 100, y: 200 }, ...components }, children })
+
+describe('the Light component', () => {
+  it('has a field in a section for everything it holds', () => {
+    const inSections = new Set(LIGHT_SECTIONS.flatMap((s) => s.keys))
+    expect(Object.keys(DEFAULT_LIGHT).filter((k) => k !== 'type' && !inSections.has(k as keyof LightProps))).toEqual([])
+  })
+
+  it('shows only what says something', () => {
+    expect(lightFieldShown('spread', light({ type: 'point' }))).toBe(false)
+    expect(lightFieldShown('spread', light({ type: 'cone' }))).toBe(true)
+    expect(lightFieldShown('hour', light({ type: 'sun', clock: true }))).toBe(false)
+    expect(lightFieldShown('rayCount', light({ type: 'sun', rays: false }))).toBe(false)
+    expect(lightFieldShown('raySlant', light({ type: 'sun', rays: true, rayFollow: false }))).toBe(true)
+    expect(lightFieldShown('level', light({ type: 'sun', shines: false }))).toBe(true)
+    expect(lightFieldShown('rays', light({ type: 'sun', shines: false }))).toBe(false)
+  })
+})
+
+describe('what a light does', () => {
+  it('the light level goes from day to night with the sun up; indoors it stays', () => {
+    const sun = light({ type: 'sun', level: 0.8, nightLevel: 0.2, nightColor: '#ffffff' })
+    expect(lightLevel(sun, 12)[0]).toBeCloseTo(0.8)
+    expect(lightLevel(sun, 0)[0]).toBeCloseTo(0.2)
+    expect(lightLevel({ ...sun, shines: false }, 0)[0]).toBeCloseTo(0.8)
+    expect(daylight(18)).toBeCloseTo(0.5)
+  })
+
+  it('god rays lean like the shadows, or their own way, and go with the sun', () => {
+    const p = light({ type: 'sun', rays: true })
+    const own = sunSettingsOf(settings, p)
+    const sun = sunAt(8, own)
+    expect(raysOf(p, sun, own)).toMatchObject({ x: sun.x, count: 14 })
+    expect(raysOf({ ...p, rayFollow: false, raySlant: 1.2 }, sun, own)!.x).toBe(1.2)
+    // straight to the side nothing would stand in their way
+    expect(raysOf(p, { ...sun, y: 0 }, own)!.y).toBe(0.15)
+    expect(raysOf({ ...p, rays: false }, sun, own)).toBeNull()
+    expect(raysOf({ ...p, shines: false }, sun, own)).toBeNull()
+    expect(raysOf(p, sunAt(6, own), own)).toBeNull()
+  })
+
+  it('a lamp shines by its colour and strength; a cone knows its way; one for the night is off by day', () => {
+    const at = { hour: 12, time: 0 }
+    expect(lampOf(light({ color: '#ff0000', strength: 2, offsetY: -8 }), 10, 20, at)).toMatchObject({ x: 10, y: 12, color: [2, 0, 0], cone: null })
+    const cone = lampOf(light({ type: 'cone', direction: 90, spread: 120 }), 0, 0, at)!.cone!
+    expect(cone.y).toBeCloseTo(1)
+    expect(cone.cos).toBeCloseTo(0.5)
+    expect(lampOf(light({ when: 'night' }), 0, 0, at)).toBeNull()
+    expect(lampOf(light({ when: 'night' }), 0, 0, { hour: 1, time: 0 })).not.toBeNull()
+    expect(lampOf(light({ type: 'sun' }), 0, 0, at)).toBeNull()
+  })
+
+  it('flicker stays between dim and full, and a lamp without it is steady', () => {
+    const seen = Array.from({ length: 200 }, (_, i) => flickerAt(1, 1, i / 20, 3))
+    expect(Math.min(...seen)).toBeGreaterThanOrEqual(0.4)
+    expect(Math.max(...seen)).toBeLessThanOrEqual(1)
+    expect(Math.max(...seen) - Math.min(...seen)).toBeGreaterThan(0.1)
+    expect(flickerAt(0, 1, 5, 1)).toBe(1)
+  })
+
+  it('a lamp knows its own post', () => {
+    expect(sameNode({ id: 'flame', parent: 'post' }, { id: 'post' })).toBe(true)
+    expect(sameNode({ id: 'flame', parent: 'post' }, { id: 'arm', parent: 'post' })).toBe(true)
+    expect(sameNode({ id: 'a' }, { id: 'b' })).toBe(false)
+  })
+
+  it('a map with nothing lit draws nothing', () => {
+    const none = { boxes: [], pictures: [], sun: sunAt(9, settings), rays: null, lamps: [], level: [1, 1, 1] as const }
+    expect(lightsAnything(none)).toBe(false)
+    expect(lightsAnything({ ...none, level: [0.5, 0.5, 0.5] })).toBe(true)
+  })
+})
+
+describe('the old own light of a map', () => {
+  const map = { width: 20, height: 10, name: 'm', nodes: [entity('sun')] as SceneNode[], settings: { playerZ: 5, sun: { hour: 16.5, tilt: 0.45, characters: true } } }
+
+  it('becomes a Sun node on top of the tree, once', () => {
+    const made = withSunNode(map)
+    expect(made.settings).toEqual({ playerZ: 5 })
+    expect(made.nodes).toHaveLength(2)
+    const node = made.nodes[1] as EntityNode
+    expect(node).toMatchObject({ id: 'sun-2', name: 'Sun' })
+    expect(node.components.Light).toMatchObject({ type: 'sun', clock: false, hour: 16.5, tilt: 0.45, characters: true, level: 1 })
+    expect(withSunNode(made)).toBe(made)
+  })
+
+  it('without an hour it follows the clock', () => {
+    const made = withSunNode({ ...map, settings: { sun: { tilt: 0.2 } } })
+    expect(made).not.toHaveProperty('settings')
+    expect((made.nodes[1] as EntityNode).components.Light).toMatchObject({ clock: true })
+  })
+})
+
+describe('lights in the tree', () => {
+  const sun = createDefaultComponent('Light', { type: 'sun' }) as unknown as Record<string, unknown>
+  const lamp = createDefaultComponent('Light', { type: 'point' }) as unknown as Record<string, unknown>
+  const body = createDefaultComponent('ShadowBody', { shape: 'outline' }) as unknown as Record<string, unknown>
+
+  it('a hidden light is not in the game', () => {
+    const exported = (visible: boolean) => convertEditorMapToTiled({ name: 'm', width: 4, height: 4, schemaVersion: 12, nodes: [{ ...entity('lamp', { Light: lamp }), visible }] } as never, []).entities![0].components
+    expect(exported(true)).toHaveProperty('Light')
+    expect(exported(false)).not.toHaveProperty('Light')
+  })
+
+  it('the editor finds the sun, the lamps with what they hang on, and the pictures that stand', () => {
+    const picture = { id: 'crown', type: 'picture', name: 'crown', graphicId: 'x.png', x: 100, y: 190, children: [] } as unknown as SceneNode
+    const hero = entity('hero', { Sprite: { asset: 'characters/player' } })
+    const shaded = entity('shaded', { Sprite: { asset: 'characters/player' } }, [entity('part', { ShadowBody: body })])
+    const index = sceneIndex([entity('sky', { Light: sun }), entity('tree', { ShadowBody: body }, [picture, entity('flame', { Light: lamp })]), hero, shaded])
+    const found = collectLights(index, index.entities as never)
+    expect(found.sun?.id).toBe('sky')
+    expect(found.lamps.map((l) => l.place)).toEqual([{ id: 'flame', parent: 'tree' }])
+    expect(found.outlines.map((o) => o.picture?.id)).toEqual(['crown'])
+    // a body anywhere in a character replaces its automatic shadow
+    expect(found.characters.map((c) => c.entity.id)).toEqual(['hero'])
+  })
+})
+
+describe('the handles of a light', () => {
+  const anchor = { x: 100, y: 200 }
+  const now = { hour: 9, settings }
+
+  it('sit on the lamp and change it', () => {
+    const p = light({ type: 'point', radius: 90, height: 40, offsetX: 10 })
+    expect(lightHandlePoints(p, anchor, now)).toEqual({ foot: { x: 110, y: 200 }, bulb: { x: 110, y: 160 }, radius: { x: 200, y: 200 } })
+    expect(dragLightHandle('bulb', p, anchor, { x: 0, y: 130 }, now)).toEqual({ height: 70 })
+    expect(dragLightHandle('radius', p, anchor, { x: 110, y: 250 }, now)).toEqual({ radius: 50 })
+    expect(dragLightHandle('foot', p, anchor, { x: 90, y: 210 }, now)).toEqual({ offsetX: -10, offsetY: 10 })
+  })
+
+  it('aim and open a cone', () => {
+    const p = light({ type: 'cone', direction: 350, spread: 60 })
+    expect(dragLightHandle('aim', p, anchor, { x: 100, y: 100 }, now)).toEqual({ direction: 270 })
+    expect(dragLightHandle('spread', p, anchor, { x: 200, y: 200 }, now)).toEqual({ spread: 20 })
+  })
+
+  it('the sun goes to the hour whose shadow the arrow is', () => {
+    const p = light({ type: 'sun' })
+    for (const hour of [8, 10.5, 12, 15]) {
+      const own = sunSettingsOf(settings, p)
+      const tip = lightHandlePoints(p, anchor, { hour, settings: own }).sun!
+      const back = dragLightHandle('sun', p, anchor, tip, { hour })
+      expect(back).toMatchObject({ clock: false, tilt: p.tilt })
+      expect(sunAt(back.hour!, own).x).toBeCloseTo(sunAt(hour, own).x, 1)
+    }
+    expect(dragLightHandle('sun', p, anchor, { x: anchor.x, y: anchor.y - SUN_POLE_PX }, now)).toEqual({ clock: false, hour: 12, tilt: -1 })
+  })
+})

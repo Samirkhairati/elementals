@@ -42,25 +42,6 @@ describe('MapSettingsDialog', () => {
     expect(onSave).toHaveBeenCalledWith({}, undefined)
   })
 
-  it('Own light gives the map a sun of its own; off takes it away and keeps the rest', () => {
-    const onSave = vi.fn()
-    const { unmount } = render(<MapSettingsDialog map={map({ settings: { playerZ: 5 } })} onClose={vi.fn()} onSave={onSave} />)
-    expect(screen.queryByTestId('own-light')).toBeNull()
-    fireEvent.click(screen.getByRole('switch', { name: 'Own light' }))
-    const hour = screen.getByLabelText('Hour')
-    fireEvent.change(hour, { target: { value: '7' } })
-    fireEvent.blur(hour)
-    fireEvent.click(screen.getByRole('switch', { name: 'Characters throw shadows' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    const saved = onSave.mock.calls[0][0]
-    expect(saved).toMatchObject({ playerZ: 5, sun: { hour: 7, characters: false } })
-    unmount()
-    render(<MapSettingsDialog map={map({ settings: saved })} onClose={vi.fn()} onSave={onSave} />)
-    fireEvent.click(screen.getByRole('switch', { name: 'Own light' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(onSave).toHaveBeenLastCalledWith({ playerZ: 5 }, undefined)
-  })
-
   it('declares map variables: + Variable adds a number, and Save hands them over', () => {
     const onSave = vi.fn()
     render(<MapSettingsDialog map={map()} onClose={vi.fn()} onSave={onSave} />)
