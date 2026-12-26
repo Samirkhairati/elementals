@@ -7,6 +7,8 @@ the picture.
 The common use for now is an **empty Node** laid over something that has no size of its own: a house painted with tiles, a cliff.
 Tiles and tilesets have no height labels yet (docs/future-issues.md).
 
+New to it? [lighting-tutorial.md](lighting-tutorial.md) walks through every feature step by step, from the first shadow to sunbeams of your own.
+
 ## Using it
 
 1. Scene panel › Add Child Node › **Node**, and drag it to the foot of the thing (its anchor = the middle of the foot).
