@@ -9,10 +9,10 @@ import type { World } from "@/ecs/World";
 import { settingsStore } from "@/core/SettingsStore";
 import { lookView } from "@/look/pipelines";
 import { intersect, type Rect } from "@shared/light/mesh.ts";
-import { lightLevel, lightsAnything, raysOf, type LightFrame, type LightPicture } from "@shared/light/frame.ts";
+import { lightLevel, lightsAnything, raysOf, skyOf, type LightFrame, type LightPicture } from "@shared/light/frame.ts";
 import { LightRenderer } from "@shared/light/renderer.ts";
 import { lampsOf, sunNodeOf } from "./lights";
-import { shadowBoxesOf } from "./shadowBoxes";
+import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
 import { outlinesOf, type DrawnPicture, type Outline } from "./shadowPictures";
 import { sunState } from "./sunState";
 
@@ -62,12 +62,13 @@ export class MapLighting {
     this.frame = {
       sun,
       softness: settings.softness,
-      rays: node && raysOf(node, sun, settings),
+      sky: node && skyOf(node, sun, settings, time),
+      rays: node && raysOf(node, sun, settings, time),
       lamps: lampsOf(world, sunState.hour, time),
       level: node ? lightLevel(node, sunState.hour) : [1, 1, 1],
       boxes: shadowBoxesOf(world),
+      ovals: shadowOvalsOf(world),
       pictures: picturesOf(outlinesOf(world, { pictures: this.sources.pictures(), spriteOf: this.sources.spriteOf, characters: settings.characters })),
-      time,
     };
     const shown = !this.failed && lightsAnything(this.frame);
     this.object.setVisible(shown);
@@ -99,6 +100,7 @@ export class MapLighting {
     const framebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
     const viewport = gl.getParameter(gl.VIEWPORT) as Int32Array;
     const scissor = gl.isEnabled(gl.SCISSOR_TEST);
+    const clip = gl.getParameter(gl.SCISSOR_BOX) as Int32Array;
     const clear = gl.getParameter(gl.COLOR_CLEAR_VALUE) as Float32Array;
     const unit = gl.getParameter(gl.ACTIVE_TEXTURE) as number;
     const bound = TEXTURE_UNITS.map((i) => {
@@ -109,6 +111,7 @@ export class MapLighting {
     const home = () => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+      gl.scissor(clip[0], clip[1], clip[2], clip[3]);
       if (scissor) gl.enable(gl.SCISSOR_TEST);
     };
     try {

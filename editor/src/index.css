@@ -403,6 +403,12 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
   }
+  /* A label, a slider and its number: the label takes what it needs up to half the row and wraps past that, the slider the rest. */
+  .ed-slider-row {
+    @apply grid items-center gap-x-2;
+    grid-template-columns: clamp(76px, 38%, 150px) minmax(48px, 1fr) auto;
+    min-height: 24px;
+  }
   .ed-label {
     @apply min-w-0 text-muted-foreground select-none;
     font-size: var(--text-label);

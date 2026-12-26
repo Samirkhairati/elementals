@@ -5,8 +5,8 @@
 import type { EntityData } from '@/types/editor'
 import type { LightProps, ShadowBodyProps, SpriteAssetInfo } from '../../../../shared/engine/types'
 import { normalizeProps } from '../../../../shared/engine/components'
-import { shadowBox } from '../../../../shared/engine/shadowBody'
-import { lampOf, lightLevel, raysOf, type LightFrame, type LightPicture, type NodePlace } from '../../../../shared/light/frame'
+import { shadowBox, shadowOval } from '../../../../shared/engine/shadowBody'
+import { lampOf, lightAnimates, lightLevel, raysOf, skyOf, type LightFrame, type LightPicture, type NodePlace } from '../../../../shared/light/frame'
 import { owningEntity, type PictureNode, type SceneNode } from '../../../../shared/sceneTree'
 import { sunAt } from '../../../../shared/sun'
 import type { SunPreview } from '../gameView'
@@ -24,7 +24,8 @@ export interface MapLights {
   sun: { id: string; props: LightProps } | null
   lamps: (Standing & { props: LightProps })[]
   blocks: (Standing & { props: ShadowBodyProps })[]
-  /** Pictures that stand on their node's foot, with the Shadow Body that says so. */
+  ovals: (Standing & { props: ShadowBodyProps })[]
+  /** Pictures that stand on their node's foot, with the Shadow Body that says so (an oval's throw none, they only stand on it). */
   outlines: (Standing & { props: ShadowBodyProps; picture: PictureNode | null })[]
   /** Entities with a sprite and no Shadow Body anywhere in them: they throw one when the light says so. */
   characters: Standing[]
@@ -37,7 +38,7 @@ function picturesOf(nodes: readonly SceneNode[]): PictureNode[] {
 
 /** `entities`: the shown ones. */
 export function collectLights(index: SceneIndex, entities: readonly EntityData[]): MapLights {
-  const out: MapLights = { sun: null, lamps: [], blocks: [], outlines: [], characters: [] }
+  const out: MapLights = { sun: null, lamps: [], blocks: [], ovals: [], outlines: [], characters: [] }
   const chain = new Map<string, string[]>()
   const bodies: string[] = []
   const standing: { s: Standing; body: ShadowBodyProps | null }[] = []
@@ -57,7 +58,8 @@ export function collectLights(index: SceneIndex, entities: readonly EntityData[]
     if (body) bodies.push(entity.id)
     standing.push({ s, body })
     if (body?.shape === 'block' && entity.components.Sprite?.visible !== false) out.blocks.push({ ...s, props: body })
-    if (body?.shape === 'outline') {
+    if (body?.shape === 'oval') out.ovals.push({ ...s, props: body })
+    if (body?.shape === 'outline' || body?.shape === 'oval') {
       const node = entry?.node
       if (node && 'children' in node) for (const picture of picturesOf(node.children ?? [])) out.outlines.push({ ...s, props: body, picture })
       if (hasSprite(entity)) out.outlines.push({ ...s, props: body, picture: null })
@@ -129,7 +131,8 @@ export function lightFrame({ lights, assets, at, sun: preview }: LightView, time
     add(r, p.x, p.y, p.y + foot, casts, place, !!r?.flipX, false)
   }
   for (const { entity, place, props: saved, picture } of lights.outlines) {
-    const props = draftOf(entity.id, saved)
+    const body = draftOf(entity.id, saved)
+    const props = body.shape === 'oval' ? { casts: false, offsetY: 0 } : body
     if (!picture) {
       sprite(entity, props.offsetY, props.casts, place)
       continue
@@ -145,16 +148,17 @@ export function lightFrame({ lights, assets, at, sun: preview }: LightView, time
     pictures,
     sun,
     softness: settings.softness,
-    rays: node && raysOf(node, sun, settings),
+    ovals: lights.ovals.map(({ entity, props }) => shadowOval(draftOf(entity.id, props), at(entity).x, at(entity).y)),
+    sky: node && skyOf(node, sun, settings, time),
+    rays: node && raysOf(node, sun, settings, time),
     lamps: lights.lamps.flatMap(({ entity, place, props }, i) => {
       const p = at(entity)
       const lamp = lampOf(draftOf(entity.id, props), p.x, p.y, { hour, time, seed: i, node: place })
       return lamp ? [lamp] : []
     }),
     level: node ? lightLevel(node, hour) : [1, 1, 1],
-    time,
   }
 }
 
-/** Whether a frame changes by itself with time. */
-export const lightMoves = (lights: MapLights, frame: Pick<LightFrame, 'rays'>): boolean => frame.rays !== null || lights.lamps.some((l) => l.props.flicker > 0)
+/** Whether the light of a map changes by itself with time. */
+export const lightMoves = (lights: MapLights): boolean => (lights.sun !== null && lightAnimates(lights.sun.props)) || lights.lamps.some((l) => lightAnimates(l.props))

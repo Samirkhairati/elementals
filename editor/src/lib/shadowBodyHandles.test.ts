@@ -26,6 +26,15 @@ describe('the handles of a Shadow Body', () => {
     }
   })
 
+  it('an oval keeps its middle; None has none', () => {
+    const oval: ShadowBodyProps = { ...flat, shape: 'oval', width: 40, depth: 16 }
+    expect(shadowBodyHandlePoints(oval, at)).toEqual({ move: { x: 100, y: 200 }, left: { x: 80, y: 200 }, right: { x: 120, y: 200 }, depth: { x: 100, y: 192 } })
+    expect(dragShadowBodyHandle('right', oval, at, { x: 130, y: 0 }, true)).toEqual({ width: 60 })
+    expect(dragShadowBodyHandle('depth', oval, at, { x: 0, y: 180 }, true)).toEqual({ depth: 40 })
+    expect(dragShadowBodyHandle('move', oval, at, { x: 104, y: 196 }, true)).toEqual({ offsetX: 4, offsetY: -4 })
+    expect(shadowBodyHandlePoints({ ...flat, shape: 'none' }, at)).toEqual({})
+  })
+
   it('height, depth and rise follow the pointer, on 4 px steps with the magnet', () => {
     expect(dragShadowBodyHandle('height', flat, at, { x: 0, y: 99 }, true)).toEqual({ height: 100 })
     expect(dragShadowBodyHandle('height', flat, at, { x: 0, y: 99 }, false)).toEqual({ height: 101 })

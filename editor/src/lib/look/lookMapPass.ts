@@ -39,7 +39,7 @@ function lightCanvas(gl: LookGL, canvas: HTMLCanvasElement, view: [number, numbe
   const time = lookTime()
   const frame = lightFrame(light, time, gl.imageTexture)
   if (!lightsAnything(frame)) return false
-  if (time > 0 && lightMoves(light.lights, frame)) noteAnimated()
+  if (time > 0 && lightMoves(light.lights)) noteAnimated()
   const area = intersect({ x: view[0], y: view[1], width: view[2], height: view[3] }, { x: 0, y: 0, width: mapSize.w, height: mapSize.h })
   return gl.renderLight(canvas, canvas.width, canvas.height, view, { ...frame, area })
 }

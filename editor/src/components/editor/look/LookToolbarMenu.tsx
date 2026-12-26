@@ -45,7 +45,7 @@ export function LookToolbarMenu({ disabled, onOpenPanel }: { disabled?: boolean;
           Show looks
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem className="text-ed-body" checked={view.animate} onCheckedChange={(animate) => setLookView({ animate: animate === true })}>
-          Animate shaders and grain
+          Preview animation
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem className="text-ed-body" onSelect={onOpenPanel}>

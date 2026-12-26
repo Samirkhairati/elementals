@@ -9,6 +9,7 @@ import { entitiesById, entityShown } from "@/ecs/systems/ParentFollowSystem";
 import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
 import type { ShadowPicture } from "@shared/engine/shadowBody.ts";
+import type { ShadowBodyProps } from "@shared/engine/types.ts";
 import type { NodePlace } from "@shared/light/frame.ts";
 import { placeOf } from "./lights";
 
@@ -53,24 +54,29 @@ export function outlinesOf<T extends DrawnPicture>(
 ): Outline<T>[] {
   const out: Outline<T>[] = [];
   const byId = entitiesById(world);
+  const bodyOf = (entity: Entity) => world.getComponent(entity, ShadowBodyComponent)?.props;
   const footOf = (entity: Entity) => {
     const transform = world.getComponent(entity, TransformComponent);
-    return transform && transform.y + (world.getComponent(entity, ShadowBodyComponent)?.props.offsetY ?? 0);
+    const body = bodyOf(entity);
+    return transform && transform.y + (body && body.shape !== "oval" ? body.offsetY : 0);
   };
-  const upright = (entity: Entity) => world.getComponent(entity, ShadowBodyComponent)?.props.shape === "outline";
+  // What stands on an oval throws nothing, but it is there: the oval is on the ground behind it.
+  const upright = (body: ShadowBodyProps) => body.shape === "outline" || body.shape === "oval";
+  const casts = (body: ShadowBodyProps) => body.shape === "outline" && body.casts;
   for (const { image, parent } of options.pictures) {
     const entity = parent === undefined ? undefined : byId.get(parent);
-    if (entity === undefined || !image.visible || !upright(entity)) continue;
+    const body = entity === undefined ? undefined : bodyOf(entity);
+    if (entity === undefined || !image.visible || !body || !upright(body)) continue;
     const foot = footOf(entity);
-    if (foot !== undefined) out.push(outlineOf(image, foot, world.getComponent(entity, ShadowBodyComponent)!.props.casts, placeOf(world, entity)));
+    if (foot !== undefined) out.push(outlineOf(image, foot, casts(body), placeOf(world, entity)));
   }
   const own = options.characters ? familiesWithBody(world, byId) : new Set<Entity>();
   for (const [entity] of world.view(TransformComponent, SpriteComponent)) {
-    const body = world.getComponent(entity, ShadowBodyComponent);
-    if (body ? body.props.shape !== "outline" : !options.characters || own.has(entity)) continue;
+    const body = bodyOf(entity);
+    if (body ? !upright(body) : !options.characters || own.has(entity)) continue;
     const image = options.spriteOf(entity);
     const foot = footOf(entity);
-    if (image && image.visible && foot !== undefined && entityShown(world, entity)) out.push(outlineOf(image, foot, body?.props.casts ?? true, placeOf(world, entity)));
+    if (image && image.visible && foot !== undefined && entityShown(world, entity)) out.push(outlineOf(image, foot, body ? casts(body) : true, placeOf(world, entity)));
   }
   return out.sort((a, b) => a.image.depth - b.image.depth);
 }

@@ -49,6 +49,8 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       return `${s.range} tiles · ${s.spread > 0 ? `cone ${s.spread}°` : s.width > 1 ? `${s.width} wide` : 'beam'}`
     }
     case 'ShadowBody':
+      if (props.shape === 'none') return 'no shadow'
+      if (props.shape === 'oval') return `oval, ${props.width ?? 64}×${props.depth ?? 32} px`
       return props.shape === 'outline' ? 'sprite outline' : `${props.width ?? 64}×${props.height ?? 64} px, ${props.depth ?? 32} deep`
     case 'Light': {
       const p = normalizeProps('Light', props) as LightProps
@@ -124,7 +126,7 @@ export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps,
             />
           ))
       )}
-      {type === 'ShadowBody' && <ShadowPreviewHour />}
+      {type === 'ShadowBody' && props.shape !== 'none' && props.shape !== 'oval' && <ShadowPreviewHour />}
     </Card>
   )
 }

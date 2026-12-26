@@ -201,8 +201,11 @@ export interface CameraProps {
 export interface ShadowBodyProps {
   /** It throws a shadow; off = shadows of other bodies still climb its wall and roof. */
   casts: boolean;
-  /** What stands there: a block of the sizes below, or the node's own pictures, upright on the foot (docs/lighting.md). */
-  shape: 'block' | 'outline';
+  /**
+   * What stands there: a block of the sizes below, or the node's own pictures, upright on the foot (docs/lighting.md). `oval`: a soft
+   * spot under the foot that no light moves; `none`: no shadow at all, also not the automatic one of a character.
+   */
+  shape: 'block' | 'outline' | 'oval' | 'none';
   /** Left to right. */
   width: number;
   /** How tall its front wall is. */
@@ -214,6 +217,9 @@ export interface ShadowBodyProps {
   rise: number;
   offsetX: number;
   offsetY: number;
+  /** The oval's own, 0..1: a block and an outline are as dark and as soft as the light says. */
+  darkness: number;
+  softness: number;
 }
 
 /**
@@ -236,6 +242,8 @@ export interface LightProps {
   direction: number;
   spread: number;
   shadows: boolean;
+  /** How long its shadows are: by the lamp's height, as in the world; off = by the distance from it alone, up to `maxLength`. */
+  byHeight: boolean;
   /** The glow around the bulb itself. */
   halo: number;
   flicker: number;
@@ -247,12 +255,14 @@ export interface LightProps {
   /** Its hour is the game's (`game.sun.hour`, the clock); off = `hour`, standing still. */
   clock: boolean;
   hour: number;
-  /** The longest a shadow gets, times the height of what throws it. */
+  /** The longest a shadow gets, times the height of what throws it (a lamp's: at the edge of its light). */
   maxLength: number;
   /** How far shadows fall toward the viewer per pixel of height; negative = away. */
   tilt: number;
   /** Everything with a sprite of its own throws a shadow. */
   characters: boolean;
+  /** The colour of sunlight: of the rays, their pools, the sunny patches, the dust and the mist. */
+  sunColor: string;
   /** How bright the map is without any lamp, by day and by night, and its tint. */
   level: number;
   dayColor: string;
@@ -263,35 +273,56 @@ export interface LightProps {
   darkness: number;
   /** How soft the edges of its shadows are, 0..3. */
   softness: number;
+  /** How dark upright things turn when the light is behind them. */
+  backlight: number;
+  /** Bright edges on the side the light comes from, and how wide they are in pixels. */
+  rim: number;
+  rimWidth: number;
   // ── god rays (the sun) ──
   rays: boolean;
   /** Rays over 32 tiles (the default view). */
   rayCount: number;
-  /** Pixels. */
-  rayWidth: number;
+  /** Times the way from one ray to the next: 1 = they touch. */
+  rayThickness: number;
   raySoftness: number;
-  /** How high the lit air reaches, in pixels. */
-  rayLength: number;
-  /** 0..2. */
-  rayBrightness: number;
-  rayColor: string;
-  /** Holes along a ray. */
+  /** How high above the ground they begin, in pixels. */
+  rayHeight: number;
+  /** How bright the rays themselves are, 0..3. */
+  rayIntensity: number;
+  /** Cuts a ray into separate shafts. */
   rayBreaks: number;
-  /** Clouds that drift by and close some of them. */
-  rayClouds: number;
   /** Light where a ray lands. */
   rayPools: number;
-  /** A glow in all air the sun reaches. */
-  rayHaze: number;
+  /** A soft glow around each ray. */
+  rayGlow: number;
   /** They lean like the sun's shadows; off = `raySlant`. */
   rayFollow: boolean;
   /** Pixels sideways per pixel of height, -3..3. */
   raySlant: number;
-  /** Bright edges on the things a ray meets, and how wide they are in pixels. */
-  rayRim: number;
-  rayRimWidth: number;
-  /** Dust that glints inside the rays. */
-  rayDust: number;
+  /** They sway and pulse. */
+  rayAnimate: boolean;
+  raySpeed: number;
+  // ── the sky and the air (the sun) ──
+  /** How much of the sky is clouds: their shadows drift over the ground and what stands on it. */
+  clouds: number;
+  /** Next to the light's own darkness. */
+  cloudDark: number;
+  /** How much the gaps between them brighten. */
+  cloudSun: number;
+  /** Pixels across. */
+  cloudSize: number;
+  cloudSoftness: number;
+  cloudSpeed: number;
+  /** Which way they drift, degrees clockwise from right. */
+  cloudDirection: number;
+  /** Low fog, in pixels high: tall things stand out of it. */
+  mist: number;
+  mistHeight: number;
+  mistSpeed: number;
+  /** Specks in the light, their size (1 = a pixel or two) and how fast they float. */
+  dust: number;
+  dustSize: number;
+  dustSpeed: number;
 }
 
 export type SightDirection = 'front' | 'back' | 'left' | 'right';

@@ -8,14 +8,15 @@ import { shaderParamValues, type ShaderInfo } from '../../../../../shared/look/u
 import type { ShaderUse } from '../../../../../shared/look/types'
 import { moveBy } from '@/lib/look/lookEdit'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
-import { setLookView, useLookView } from '@/lib/look/lookView'
 import { colorParamValue, shaderLabel, vecToHex } from '@/lib/shaderEdit'
+import { splitLabel } from '@/lib/splitLabel'
 import { cn } from '@/lib/utils'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Card, EdButton, Field, EyeButton, IconButton, SectionTitle, Toggle } from '../ui/controls'
+import { Card, EdButton, Field, EyeButton, IconButton, SectionTitle } from '../ui/controls'
 import { ColorField } from '../ui/fields'
 import { SearchMenuItems } from '../ui/SearchMenu'
 import { LookSlider, type Change } from './lookControls'
+import { PreviewButton } from './PreviewAnimation'
 
 function ShaderParams({ info, use, onChange }: { info: ShaderInfo; use: ShaderUse; onChange: Change<ShaderUse> }) {
   const values = shaderParamValues(info, use.params)
@@ -25,10 +26,12 @@ function ShaderParams({ info, use, onChange }: { info: ShaderInfo; use: ShaderUs
     <>
       {info.params.map((p) => {
         const v = values[p.name]
+        // what stands in brackets (a unit, what 0 and 1 mean) goes behind the info icon
+        const { label, note } = splitLabel(p.label)
         if (p.color && Array.isArray(v)) {
           return (
-            <Field key={p.name} label={p.label}>
-              <ColorField aria-label={p.label} value={vecToHex(v)} onChange={(hex) => set(p.name, colorParamValue(v, hex), true)} />
+            <Field key={p.name} label={label} info={note}>
+              <ColorField aria-label={label} value={vecToHex(v)} onChange={(hex) => set(p.name, colorParamValue(v, hex), true)} />
             </Field>
           )
         }
@@ -36,7 +39,8 @@ function ShaderParams({ info, use, onChange }: { info: ShaderInfo; use: ShaderUs
           return v.map((x, i) => (
             <LookSlider
               key={`${p.name}${i}`}
-              label={`${p.label} ${'xyzw'[i]}`}
+              label={`${label} ${'xyzw'[i]}`}
+              info={note}
               value={x}
               defaultValue={Array.isArray(p.default) ? (p.default[i] ?? 0) : 0}
               min={p.min}
@@ -46,7 +50,7 @@ function ShaderParams({ info, use, onChange }: { info: ShaderInfo; use: ShaderUs
             />
           ))
         }
-        return <LookSlider key={p.name} label={p.label} value={v} defaultValue={typeof p.default === 'number' ? p.default : 0} min={p.min} max={p.max} step={p.step} onChange={(n, done) => set(p.name, n, done)} />
+        return <LookSlider key={p.name} label={label} info={note} value={v} defaultValue={typeof p.default === 'number' ? p.default : 0} min={p.min} max={p.max} step={p.step} onChange={(n, done) => set(p.name, n, done)} />
       })}
     </>
   )
@@ -58,7 +62,6 @@ const folderOf = (id: string) => (id.includes('/') ? id.slice(0, id.lastIndexOf(
 
 export function LookShadersEditor({ shaders, onChange }: { shaders: readonly ShaderUse[]; onChange: Change<ShaderUse[]> }) {
   const lib = useLookLibrary()
-  const view = useLookView()
   const set = (id: string, next: ShaderUse | null, done = true) => onChange(shaders.flatMap((s) => (s.id !== id ? [s] : next ? [next] : [])), done)
   const add = (shader: string) => {
     const id = lookId('s')
@@ -74,10 +77,7 @@ export function LookShadersEditor({ shaders, onChange }: { shaders: readonly Sha
         actions={
           <span className="flex items-center gap-2">
             {animated ? (
-              <label className="flex items-center gap-1.5 text-ed-label text-muted-foreground">
-                Animate
-                <Toggle aria-label="Animate on the canvas" checked={view.animate} onChange={(animate) => setLookView({ animate })} />
-              </label>
+              <PreviewButton />
             ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

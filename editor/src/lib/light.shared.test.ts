@@ -3,7 +3,7 @@ import { createDefaultComponent } from '../../../shared/engine/components'
 import { DEFAULT_LIGHT, LIGHT_SECTIONS, lightFieldShown } from '../../../shared/engine/light'
 import type { LightProps } from '../../../shared/engine/types'
 import { defaultGameSettings } from '../../../shared/gameSettings'
-import { flickerAt, lampOf, lightLevel, lightsAnything, raysOf, sameNode, sunSettingsOf } from '../../../shared/light/frame'
+import { flickerAt, lampOf, lightAnimates, lightLevel, lightsAnything, raysOf, sameNode, skyOf, sunSettingsOf } from '../../../shared/light/frame'
 import { withSunNode } from '../../../shared/ownSun'
 import { daylight, sunAt } from '../../../shared/sun'
 import type { EntityNode, SceneNode } from '../../../shared/sceneTree'
@@ -81,9 +81,39 @@ describe('what a light does', () => {
   })
 
   it('a map with nothing lit draws nothing', () => {
-    const none = { boxes: [], pictures: [], sun: sunAt(9, settings), rays: null, lamps: [], level: [1, 1, 1] as const }
+    const none = { boxes: [], pictures: [], ovals: [], sun: sunAt(9, settings), sky: null, rays: null, lamps: [], level: [1, 1, 1] as const }
     expect(lightsAnything(none)).toBe(false)
     expect(lightsAnything({ ...none, level: [0.5, 0.5, 0.5] })).toBe(true)
+    // an oval lies there whatever the sun does
+    expect(lightsAnything({ ...none, ovals: [{ x: 0, y: 0, rx: 8, ry: 4, darkness: 0.5, softness: 0.5 }] })).toBe(true)
+  })
+
+  it('clouds and rims need the sun up; mist and dust are there without it', () => {
+    const p = light({ type: 'sun', clouds: 0.5, mist: 0.5, dust: 0.5, rim: 0.5, cloudSpeed: 1, cloudDirection: 90 })
+    const own = sunSettingsOf(settings, p)
+    const noon = skyOf(p, sunAt(12, own), own, 10)!
+    expect(noon).toMatchObject({ up: 1, rim: 0.5, clouds: { cover: 0.5 }, mist: { amount: 0.5, time: 10 }, dust: { amount: 0.5 } })
+    expect(noon.clouds!.x).toBeCloseTo(0)
+    expect(noon.clouds!.y).toBeGreaterThan(0)
+    const indoors = skyOf({ ...p, shines: false }, { ...sunAt(12, own), strength: 0 }, own, 10)!
+    expect(indoors).toMatchObject({ up: 0, rim: 0, clouds: null, mist: { amount: 0.5 } })
+    expect(skyOf(light(), sunAt(12, own), own)).toBeNull()
+  })
+
+  it('rays stand still when they are not animated', () => {
+    const p = light({ type: 'sun', rays: true, raySpeed: 2 })
+    const own = sunSettingsOf(settings, p)
+    expect(raysOf(p, sunAt(12, own), own, 3)!.time).toBe(6)
+    expect(raysOf({ ...p, rayAnimate: false }, sunAt(12, own), own, 3)!.time).toBe(0)
+    expect(lightAnimates(p)).toBe(true)
+    expect(lightAnimates({ ...p, rayAnimate: false })).toBe(false)
+    expect(lightAnimates(light({ flicker: 0.5 }))).toBe(true)
+  })
+
+  it("a lamp's shadows grow with the way from it, or by its height", () => {
+    const at = { hour: 12, time: 0 }
+    expect(lampOf(light({ radius: 200, maxLength: 2, height: 60 }), 0, 0, at)).toMatchObject({ byHeight: false, reach: 100 })
+    expect(lampOf(light({ radius: 200, maxLength: 2, height: 60, byHeight: true }), 0, 0, at)).toMatchObject({ byHeight: true, reach: 60 })
   })
 })
 
@@ -129,6 +159,17 @@ describe('lights in the tree', () => {
     expect(found.outlines.map((o) => o.picture?.id)).toEqual(['crown'])
     // a body anywhere in a character replaces its automatic shadow
     expect(found.characters.map((c) => c.entity.id)).toEqual(['hero'])
+  })
+
+  it('a body None throws nothing, and an oval lies under the sprite, which throws nothing else', () => {
+    const of = (shape: string) => {
+      const e = entity('e', { Sprite: { asset: 'characters/player' }, ShadowBody: { ...body, shape } })
+      const { blocks, ovals, outlines, characters } = collectLights(sceneIndex([e]), sceneIndex([e]).entities as never)
+      return [blocks.length, ovals.length, outlines.length, characters.length]
+    }
+    expect(of('none')).toEqual([0, 0, 0, 0])
+    expect(of('oval')).toEqual([0, 1, 1, 0])
+    expect(of('block')).toEqual([1, 0, 0, 0])
   })
 })
 

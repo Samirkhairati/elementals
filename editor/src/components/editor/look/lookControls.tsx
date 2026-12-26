@@ -3,7 +3,7 @@
 // keyboard step or a reset; the caller commits an undo step only on done=true.
 import React, { useRef, useState } from 'react'
 import { Slider } from '../ui/fields'
-import { Card, EyeButton, NumberField, ResetButton } from '../ui/controls'
+import { Card, EyeButton, InfoTip, NumberField, ResetButton } from '../ui/controls'
 import { cn } from '@/lib/utils'
 import { curveTable } from '../../../../../shared/look/bake'
 import { HSL_BANDS, HSL_BAND_COLORS, HSL_BAND_HUES } from '../../../../../shared/look/schema'
@@ -19,6 +19,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 export interface LookSliderProps {
   label: string
+  /** Said behind an info icon beside the label. */
+  info?: React.ReactNode
   value: number
   defaultValue?: number
   min: number
@@ -32,17 +34,20 @@ export interface LookSliderProps {
 }
 
 /** One row: the name (double-click resets), the slider, and its number, a field to type in (arrow keys step it, Shift = x10). */
-export function LookSlider({ label, value, defaultValue = 0, min, max, step, track, unit, disabled, onChange }: LookSliderProps) {
+export function LookSlider({ label, info, value, defaultValue = 0, min, max, step, track, unit, disabled, onChange }: LookSliderProps) {
   const bipolar = min < 0 && max > 0
   const isDefault = value === defaultValue
   const reset = () => !isDefault && onChange(defaultValue, true)
   // More digits than the slider's steps would only show rounding.
   const digits = Math.max(decimalsOf(step), step < 1 ? 2 : 0)
   return (
-    <div className={cn('flex h-6 items-center gap-2', disabled && 'pointer-events-none opacity-50')}>
-      <span className={cn('w-[5.25rem] shrink-0 select-none truncate text-ed-label', isDefault ? 'text-muted-foreground' : 'text-foreground')} onDoubleClick={reset} title={`${label} (double-click to reset)`}>
-        {label}
-      </span>
+    <div className={cn('ed-slider-row', disabled && 'pointer-events-none opacity-50')}>
+      <div className="flex min-w-0 items-center gap-1">
+        <span className={cn('ed-label', !isDefault && 'text-foreground')} onDoubleClick={reset} title={`${label} (double-click to reset)`}>
+          {label}
+        </span>
+        {info ? <InfoTip label={`About ${label}`}>{info}</InfoTip> : null}
+      </div>
       <div className="flex min-w-0 flex-1" onDoubleClick={reset}>
         <Slider
           aria-label={label}
@@ -59,7 +64,7 @@ export function LookSlider({ label, value, defaultValue = 0, min, max, step, tra
       </div>
       <NumberField
         aria-label={`${label} value`}
-        className={cn('shrink-0', unit ? 'w-[3.9rem]' : 'w-[3.1rem]', isDefault && 'opacity-60 focus-within:opacity-100')}
+        className={cn(unit ? 'w-[3.7rem]' : 'w-[2.9rem]', isDefault && 'opacity-60 focus-within:opacity-100')}
         align="right"
         value={roundTo(value, digits)}
         min={min}

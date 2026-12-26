@@ -1,7 +1,7 @@
 // The handles of a selected Shadow Body on the map: the maths, apart from Konva. The body is drawn as the game sees it on the
 // picture: its front wall up from the foot, its roof above that (docs/lighting.md).
 import type { ShadowBodyProps } from '../../../shared/engine/types'
-import { SHADOW_BODY_HEIGHT_MAX, SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_SIZE_MAX, shadowBox } from '../../../shared/engine/shadowBody'
+import { SHADOW_BODY_HEIGHT_MAX, SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_SIZE_MAX, shadowBox, shadowOval } from '../../../shared/engine/shadowBody'
 
 export type ShadowBodyHandle = 'height' | 'depth' | 'rise' | 'left' | 'right' | 'move'
 /** In the order they are stacked: the last one wins where two sit on the same place. */
@@ -20,10 +20,15 @@ export const FOOT_HANDLE_PX = 24
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
-/** Where each handle is, in map pixels (`rise` only with a sloped roof). */
+/** Where each handle is, in map pixels (`rise` only with a sloped roof; the shape None has none). */
 export function shadowBodyHandlePoints(props: ShadowBodyProps, anchor: Point): Partial<Record<ShadowBodyHandle, Point>> {
   // A sprite's outline has no sizes of its own: only the line it stands on moves.
   if (props.shape === 'outline') return { move: { x: anchor.x + FOOT_HANDLE_PX, y: anchor.y + props.offsetY } }
+  if (props.shape === 'none') return {}
+  if (props.shape === 'oval') {
+    const o = shadowOval(props, anchor.x, anchor.y)
+    return { move: { x: o.x, y: o.y }, left: { x: o.x - o.rx, y: o.y }, right: { x: o.x + o.rx, y: o.y }, depth: { x: o.x, y: o.y - o.ry } }
+  }
   const b = shadowBox(props, anchor.x, anchor.y)
   const middle = (b.left + b.right) / 2
   const wall = b.front - b.height / 2
@@ -44,6 +49,13 @@ export function dragShadowBodyHandle(handle: ShadowBodyHandle, props: ShadowBody
   const step = snap ? SNAP_BODY_PX : 1
   const to = (n: number, lo: number, hi: number) => clamp(Math.round(n / step) * step, lo, hi)
   if (props.shape === 'outline') return { offsetY: to(pointer.y - anchor.y, -SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_OFFSET_MAX) }
+  if (props.shape === 'oval') {
+    // an oval is laid around its middle, so a side takes the other one along
+    const o = shadowOval(props, anchor.x, anchor.y)
+    if (handle === 'move') return { offsetX: to(pointer.x - anchor.x, -SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_OFFSET_MAX), offsetY: to(pointer.y - anchor.y, -SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_OFFSET_MAX) }
+    if (handle === 'depth') return { depth: to(2 * (o.y - pointer.y), MIN_SIZE, SHADOW_BODY_SIZE_MAX) }
+    return { width: to(2 * (handle === 'left' ? o.x - pointer.x : pointer.x - o.x), MIN_SIZE, SHADOW_BODY_SIZE_MAX) }
+  }
   switch (handle) {
     case 'height':
       return { height: to(b.front - pointer.y, 0, SHADOW_BODY_HEIGHT_MAX) }

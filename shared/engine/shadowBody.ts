@@ -22,6 +22,8 @@ export const DEFAULT_SHADOW_BODY: ShadowBodyProps = {
   rise: 16,
   offsetX: 0,
   offsetY: 0,
+  darkness: 0.45,
+  softness: 0.5,
 };
 
 export interface ShadowPoint {
@@ -58,6 +60,28 @@ export function shadowBox(props: ShadowBodyProps, x: number, y: number): ShadowB
     casts: props.casts,
   };
 }
+
+/** A soft spot on the ground under a thing (`shape: 'oval'`), in map pixels. */
+export interface ShadowOval {
+  x: number;
+  y: number;
+  /** Half its width and half its depth. */
+  rx: number;
+  ry: number;
+  darkness: number;
+  /** 0 = a sharp edge, 1 = it fades from the middle. */
+  softness: number;
+}
+
+/** The oval of a node whose anchor is at (x, y): the anchor (moved by the offset) is its middle. */
+export const shadowOval = (p: ShadowBodyProps, x: number, y: number): ShadowOval => ({
+  x: x + p.offsetX,
+  y: y + p.offsetY,
+  rx: p.width / 2,
+  ry: p.depth / 2,
+  darkness: p.darkness,
+  softness: p.softness,
+});
 
 /**
  * A picture that stands upright on its foot (`shape: 'outline'`): a pixel `z` rows above the foot is `z` px high, so the shadow is

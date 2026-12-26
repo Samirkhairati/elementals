@@ -17,7 +17,9 @@ import {
   Image as ImageIcon,
   Type,
   Zap,
+  CirclePlay,
   Lightbulb,
+  Pause,
   Lock,
   LockOpen,
   Move,
@@ -33,6 +35,7 @@ import {
   Blend,
   Route,
 } from 'lucide-react'
+import { setLookView, useLookView } from '@/lib/look/lookView'
 import type { ActiveTool } from '@/types/editor'
 import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
 import { describeBindings } from '@/lib/shortcuts'
@@ -153,6 +156,22 @@ const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
 
 /** Tools that sit together in the toolbar (a thin line between the runs): picking, shapes, painting, the view. */
 const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor', 'resize'], ['points', 'pen', 'rectShape'], ['brush', 'line', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
+
+/** Plays what moves by itself on the map: shaders, god rays, clouds, lamps. */
+function PreviewAnimationButton({ disabled }: { disabled: boolean }) {
+  const { animate } = useLookView()
+  return (
+    <ToolButton
+      title={`${animate ? 'Pause' : 'Play'} the preview: shaders, god rays, clouds, mist, dust and flickering lamps (view only, the game always plays them)`}
+      label="Preview animation"
+      disabled={disabled}
+      active={animate}
+      onClick={() => setLookView({ animate: !animate })}
+    >
+      {animate ? <Pause /> : <CirclePlay />}
+    </ToolButton>
+  )
+}
 
 const VIEW_TOGGLES: { key: Exclude<CanvasViewToggle, 'lockImages'>; title: string; icon: React.ReactNode }[] = [
   { key: 'sprites', title: 'Sprites: draw real graphics (off: placeholder tiles)', icon: <ImageIcon /> },
@@ -344,6 +363,7 @@ function MapToolbar() {
               {t.icon}
             </ToolButton>
           ))}
+          <PreviewAnimationButton disabled={!hasActiveMap} />
         </ToolGroup>
 
         {ctx.toolContext === 'node' && <Divider />}

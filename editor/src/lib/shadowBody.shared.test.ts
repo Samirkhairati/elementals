@@ -1,7 +1,7 @@
 // Shadow Bodies and the sun (shared/engine/shadowBody.ts, shared/sun.ts; docs/lighting.md).
 import { describe, expect, it } from 'vitest'
 import { createDefaultComponent, normalizeProps } from '../../../shared/engine/components'
-import { DEFAULT_SHADOW_BODY, heightAt, inShadow, shadowBox, shadowBoxOnScreen, shadowPolygon } from '../../../shared/engine/shadowBody'
+import { DEFAULT_SHADOW_BODY, heightAt, inShadow, shadowBox, shadowBoxOnScreen, shadowOval, shadowPolygon } from '../../../shared/engine/shadowBody'
 import type { ShadowBodyProps } from '../../../shared/engine/types'
 import { defaultGameSettings } from '../../../shared/gameSettings'
 import { hourLabel, normalizeHour, sunAt } from '../../../shared/sun'
@@ -27,6 +27,10 @@ describe('the Shadow Body component', () => {
     expect(heightAt(sloped, 100, 168)).toBe(64)
     expect(heightAt(box({ rise: 20 }), 100, 184)).toBe(64)
     expect(heightAt(sloped, 60, 184)).toBe(0)
+  })
+
+  it('an oval is laid around the foot', () => {
+    expect(shadowOval(body({ shape: 'oval', width: 40, depth: 16, offsetY: -2 }), 100, 200)).toMatchObject({ x: 100, y: 198, rx: 20, ry: 8, darkness: DEFAULT_SHADOW_BODY.darkness })
   })
 
   it('covers its wall and its roof on the picture', () => {

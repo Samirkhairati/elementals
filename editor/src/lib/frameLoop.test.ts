@@ -75,11 +75,17 @@ describe('startFrameLoop', () => {
     expect(calls).toBeLessThanOrEqual(31)
   })
 
-  it('slows down without focus and stops while hidden', () => {
+  it('keeps its rate for a while without focus, then slows down, and stops while hidden', () => {
     const d = fakeEnv()
     let calls = 0
-    startFrameLoop(() => calls++, { fps: 30, unfocusedFps: 5 }, d.env)
+    startFrameLoop(() => calls++, { fps: 30, unfocusedFps: 5, graceMs: 2000 }, d.env)
+    d.run(100, 120)
     d.state.focused = false
+    calls = 0
+    d.run(1000, 120)
+    expect(calls).toBeGreaterThanOrEqual(28)
+    d.run(1500, 120)
+    calls = 0
     d.run(1000, 120)
     expect(calls).toBeLessThanOrEqual(6)
     calls = 0
@@ -89,13 +95,16 @@ describe('startFrameLoop', () => {
     d.state.hidden = false
     d.state.focused = true
     d.run(1000, 120)
-    expect(calls).toBeGreaterThanOrEqual(28)
+    // a paused loop looks every quarter of a second whether it may go on
+    expect(calls).toBeGreaterThanOrEqual(21)
   })
 
   it('pauses without focus when unfocusedFps is 0', () => {
     const d = fakeEnv()
     let calls = 0
-    startFrameLoop(() => calls++, { unfocusedFps: 0 }, d.env)
+    startFrameLoop(() => calls++, { unfocusedFps: 0, graceMs: 0 }, d.env)
+    d.run(100, 60)
+    calls = 0
     d.state.focused = false
     d.run(1000, 60)
     expect(calls).toBe(0)

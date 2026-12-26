@@ -8,7 +8,7 @@
     {
       "name": "look",
       "type": "string",
-      "value": "{\"default\":{\"adjust\":{\"exposure\":0.3,\"contrast\":6,\"highlights\":-6,\"shadows\":16,\"temperature\":27,\"saturation\":-10,\"hsl\":{\"orange\":{\"s\":-14,\"l\":2},\"yellow\":{\"h\":-8,\"s\":4},\"green\":{\"h\":-34,\"s\":-22,\"l\":4},\"aqua\":{\"h\":10,\"s\":-22,\"l\":-6},\"blue\":{\"s\":-25}},\"grading\":{\"shadows\":{\"hue\":34,\"sat\":20,\"lum\":2},\"midtones\":{\"hue\":42,\"sat\":10},\"highlights\":{\"hue\":44,\"sat\":30},\"balance\":-8}},\"masks\":[{\"id\":\"sunbeams\",\"name\":\"In the sunbeams\",\"components\":[{\"id\":\"sunbeams-rays\",\"mode\":\"add\",\"type\":\"rays\",\"low\":0.25,\"high\":1,\"featherLow\":0.25}],\"adjust\":{\"temperature\":10,\"saturation\":10},\"shaders\":[{\"id\":\"motes\",\"shader\":\"samples/fireflies\",\"params\":{\"density\":0.42,\"size\":1.1,\"speed\":0.7,\"colour\":[1,0.83,0.5],\"glow\":0.75}}]}],\"vignette\":{\"amount\":-42,\"midpoint\":46,\"feather\":74,\"color\":\"#1a0f08\"},\"shaders\":[{\"id\":\"mist\",\"shader\":\"forest/mist\",\"params\":{\"amount\":0.5}},{\"id\":\"dust\",\"shader\":\"samples/dust\",\"params\":{\"amount\":0.5,\"size\":1,\"discs\":0.35,\"discSize\":8,\"intensity\":0.8}},{\"id\":\"tilt\",\"shader\":\"samples/tilt-shift\",\"params\":{\"radius\":2.5,\"focus\":0.55,\"band\":0.6}},{\"id\":\"bloom\",\"shader\":\"samples/bloom\",\"params\":{\"threshold\":0.66,\"radius\":5,\"intensity\":0.7}}]}}"
+      "value": "{\"default\":{\"adjust\":{\"exposure\":0.3,\"contrast\":6,\"highlights\":-6,\"shadows\":16,\"temperature\":27,\"saturation\":-10,\"hsl\":{\"orange\":{\"s\":-14,\"l\":2},\"yellow\":{\"h\":-8,\"s\":4},\"green\":{\"h\":-34,\"s\":-22,\"l\":4},\"aqua\":{\"h\":10,\"s\":-22,\"l\":-6},\"blue\":{\"s\":-25}},\"grading\":{\"shadows\":{\"hue\":34,\"sat\":20,\"lum\":2},\"midtones\":{\"hue\":42,\"sat\":10},\"highlights\":{\"hue\":44,\"sat\":30},\"balance\":-8}},\"masks\":[{\"id\":\"sunbeams\",\"name\":\"In the sunbeams\",\"components\":[{\"id\":\"sunbeams-rays\",\"mode\":\"add\",\"type\":\"rays\",\"low\":0.25,\"high\":1,\"featherLow\":0.25}],\"adjust\":{\"temperature\":10,\"saturation\":10},\"shaders\":[{\"id\":\"motes\",\"shader\":\"samples/fireflies\",\"params\":{\"density\":0.42,\"size\":1.1,\"speed\":0.7,\"colour\":[1,0.83,0.5],\"glow\":0.75}}]}],\"vignette\":{\"amount\":-42,\"midpoint\":46,\"feather\":74,\"color\":\"#1a0f08\"},\"shaders\":[{\"id\":\"tilt\",\"shader\":\"samples/tilt-shift\",\"params\":{\"radius\":2.5,\"focus\":0.55,\"band\":0.6}},{\"id\":\"bloom\",\"shader\":\"samples/bloom\",\"params\":{\"threshold\":0.66,\"radius\":5,\"intensity\":0.7}}]}}"
     }
   ],
   "compressionlevel": -1,
@@ -17568,7 +17568,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17600,7 +17602,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17632,7 +17636,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17664,7 +17670,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17696,7 +17704,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17728,7 +17738,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17760,7 +17772,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17792,7 +17806,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17824,7 +17840,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17856,7 +17874,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17881,7 +17901,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17913,7 +17935,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17945,7 +17969,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -17977,7 +18003,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18002,7 +18030,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18034,7 +18064,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18066,7 +18098,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18098,7 +18132,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18130,7 +18166,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18162,7 +18200,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18194,7 +18234,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18226,7 +18268,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18251,7 +18295,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18283,7 +18329,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18315,7 +18363,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18347,7 +18397,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18379,7 +18431,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18411,7 +18465,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18443,7 +18499,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18475,7 +18533,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18507,7 +18567,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18539,7 +18601,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18571,7 +18635,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18603,7 +18669,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18635,7 +18703,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18660,7 +18730,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18692,7 +18764,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18717,7 +18791,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18749,7 +18825,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18781,7 +18859,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18813,7 +18893,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18838,7 +18920,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18870,7 +18954,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18902,7 +18988,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18934,7 +19022,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18966,7 +19056,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -18991,7 +19083,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19016,7 +19110,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19041,7 +19137,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19073,7 +19171,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19105,7 +19205,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19130,7 +19232,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19155,7 +19259,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19180,7 +19286,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19212,7 +19320,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19237,7 +19347,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19262,7 +19374,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19294,7 +19408,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19319,7 +19435,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19344,7 +19462,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19376,7 +19496,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19408,7 +19530,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19433,7 +19557,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19458,7 +19584,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19483,7 +19611,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19515,7 +19645,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19547,7 +19679,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19572,7 +19706,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19597,7 +19733,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19622,7 +19760,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19654,7 +19794,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19686,7 +19828,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19718,7 +19862,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19743,7 +19889,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19775,7 +19923,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         },
         "Light": {
           "type": "point",
@@ -19797,29 +19947,44 @@
           "maxLength": 1.4,
           "tilt": 0.4,
           "characters": true,
+          "sunColor": "#ffe9b0",
           "level": 1,
           "dayColor": "#ffffff",
           "nightLevel": 0.5,
           "nightColor": "#8fa6e8",
           "shadows": true,
+          "byHeight": false,
           "darkness": 0.7,
           "softness": 1,
+          "backlight": 0.5,
+          "rim": 0.4,
+          "rimWidth": 2,
           "rays": false,
           "rayCount": 14,
-          "rayWidth": 40,
+          "rayThickness": 0.6,
           "raySoftness": 0.7,
-          "rayLength": 240,
-          "rayBrightness": 0.6,
-          "rayColor": "#ffe9b0",
+          "rayIntensity": 1,
+          "rayHeight": 320,
           "rayFollow": true,
           "raySlant": 0.6,
-          "rayBreaks": 0.4,
-          "rayClouds": 0.3,
+          "rayBreaks": 0.5,
           "rayPools": 0.5,
-          "rayHaze": 0.2,
-          "rayRim": 0.7,
-          "rayRimWidth": 2,
-          "rayDust": 0.4
+          "rayGlow": 0.3,
+          "rayAnimate": true,
+          "raySpeed": 1,
+          "clouds": 0,
+          "cloudDark": 0.8,
+          "cloudSun": 0.4,
+          "cloudSize": 420,
+          "cloudSoftness": 0.4,
+          "cloudSpeed": 1,
+          "cloudDirection": 20,
+          "mist": 0,
+          "mistHeight": 40,
+          "mistSpeed": 1,
+          "dust": 0,
+          "dustSize": 1,
+          "dustSpeed": 1
         }
       }
     },
@@ -19851,7 +20016,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19876,7 +20043,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19901,7 +20070,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19926,7 +20097,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19958,7 +20131,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -19983,7 +20158,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20015,7 +20192,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20040,7 +20219,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20065,7 +20246,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20097,7 +20280,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20129,7 +20314,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20154,7 +20341,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20186,7 +20375,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20211,7 +20402,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20243,7 +20436,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20268,7 +20463,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20293,7 +20490,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20318,7 +20517,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20350,7 +20551,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20375,7 +20578,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20400,7 +20605,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20432,7 +20639,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20457,7 +20666,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20489,7 +20700,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20514,7 +20727,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20539,7 +20754,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20571,7 +20788,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20603,7 +20822,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20628,7 +20849,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20653,7 +20876,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20678,7 +20903,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20710,7 +20937,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20742,7 +20971,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20774,7 +21005,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20799,7 +21032,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20831,7 +21066,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20863,7 +21100,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20895,7 +21134,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20920,7 +21161,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -20952,7 +21195,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         },
         "Light": {
           "type": "point",
@@ -20974,29 +21219,44 @@
           "maxLength": 1.4,
           "tilt": 0.4,
           "characters": true,
+          "sunColor": "#ffe9b0",
           "level": 1,
           "dayColor": "#ffffff",
           "nightLevel": 0.5,
           "nightColor": "#8fa6e8",
           "shadows": true,
+          "byHeight": false,
           "darkness": 0.7,
           "softness": 1,
+          "backlight": 0.5,
+          "rim": 0.4,
+          "rimWidth": 2,
           "rays": false,
           "rayCount": 14,
-          "rayWidth": 40,
+          "rayThickness": 0.6,
           "raySoftness": 0.7,
-          "rayLength": 240,
-          "rayBrightness": 0.6,
-          "rayColor": "#ffe9b0",
+          "rayIntensity": 1,
+          "rayHeight": 320,
           "rayFollow": true,
           "raySlant": 0.6,
-          "rayBreaks": 0.4,
-          "rayClouds": 0.3,
+          "rayBreaks": 0.5,
           "rayPools": 0.5,
-          "rayHaze": 0.2,
-          "rayRim": 0.7,
-          "rayRimWidth": 2,
-          "rayDust": 0.4
+          "rayGlow": 0.3,
+          "rayAnimate": true,
+          "raySpeed": 1,
+          "clouds": 0,
+          "cloudDark": 0.8,
+          "cloudSun": 0.4,
+          "cloudSize": 420,
+          "cloudSoftness": 0.4,
+          "cloudSpeed": 1,
+          "cloudDirection": 20,
+          "mist": 0,
+          "mistHeight": 40,
+          "mistSpeed": 1,
+          "dust": 0,
+          "dustSize": 1,
+          "dustSpeed": 1
         }
       }
     },
@@ -21028,7 +21288,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         },
         "Light": {
           "type": "point",
@@ -21050,29 +21312,44 @@
           "maxLength": 1.4,
           "tilt": 0.4,
           "characters": true,
+          "sunColor": "#ffe9b0",
           "level": 1,
           "dayColor": "#ffffff",
           "nightLevel": 0.5,
           "nightColor": "#8fa6e8",
           "shadows": true,
+          "byHeight": false,
           "darkness": 0.7,
           "softness": 1,
+          "backlight": 0.5,
+          "rim": 0.4,
+          "rimWidth": 2,
           "rays": false,
           "rayCount": 14,
-          "rayWidth": 40,
+          "rayThickness": 0.6,
           "raySoftness": 0.7,
-          "rayLength": 240,
-          "rayBrightness": 0.6,
-          "rayColor": "#ffe9b0",
+          "rayIntensity": 1,
+          "rayHeight": 320,
           "rayFollow": true,
           "raySlant": 0.6,
-          "rayBreaks": 0.4,
-          "rayClouds": 0.3,
+          "rayBreaks": 0.5,
           "rayPools": 0.5,
-          "rayHaze": 0.2,
-          "rayRim": 0.7,
-          "rayRimWidth": 2,
-          "rayDust": 0.4
+          "rayGlow": 0.3,
+          "rayAnimate": true,
+          "raySpeed": 1,
+          "clouds": 0,
+          "cloudDark": 0.8,
+          "cloudSun": 0.4,
+          "cloudSize": 420,
+          "cloudSoftness": 0.4,
+          "cloudSpeed": 1,
+          "cloudDirection": 20,
+          "mist": 0,
+          "mistHeight": 40,
+          "mistSpeed": 1,
+          "dust": 0,
+          "dustSize": 1,
+          "dustSpeed": 1
         }
       }
     },
@@ -21097,7 +21374,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21129,7 +21408,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21154,7 +21435,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21186,7 +21469,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21211,7 +21496,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21243,7 +21530,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21275,7 +21564,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21307,7 +21598,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21339,7 +21632,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21364,7 +21659,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21396,7 +21693,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21421,7 +21720,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21453,7 +21754,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21485,7 +21788,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21517,7 +21822,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21542,7 +21849,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21567,7 +21876,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21592,7 +21903,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21624,7 +21937,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21656,7 +21971,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21681,7 +21998,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21706,7 +22025,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21738,7 +22059,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21770,7 +22093,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21802,7 +22127,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21834,7 +22161,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21859,7 +22188,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21884,7 +22215,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21909,7 +22242,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21941,7 +22276,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21966,7 +22303,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -21998,7 +22337,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22030,7 +22371,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22062,7 +22405,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22087,7 +22432,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22112,7 +22459,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22137,7 +22486,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22162,7 +22513,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22187,7 +22540,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22219,7 +22574,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22244,7 +22601,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22269,7 +22628,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22294,7 +22655,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22319,7 +22682,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22344,7 +22709,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22369,7 +22736,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22401,7 +22770,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22433,7 +22804,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22465,7 +22838,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22490,7 +22865,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22522,7 +22899,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22547,7 +22926,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22579,7 +22960,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22611,7 +22994,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22643,7 +23028,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22668,7 +23055,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22700,7 +23089,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22725,7 +23116,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22757,7 +23150,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22782,7 +23177,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22814,7 +23211,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22839,7 +23238,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22864,7 +23265,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22896,7 +23299,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22921,7 +23326,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22953,7 +23360,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -22978,7 +23387,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23003,7 +23414,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23035,7 +23448,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23067,7 +23482,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23099,7 +23516,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23131,7 +23550,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23156,7 +23577,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23181,7 +23604,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23213,7 +23638,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23245,7 +23672,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23270,7 +23699,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23302,7 +23733,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23334,7 +23767,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23359,7 +23794,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23384,7 +23821,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23416,7 +23855,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23441,7 +23882,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23473,7 +23916,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23505,7 +23950,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23537,7 +23984,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23569,7 +24018,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23601,7 +24052,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23633,7 +24086,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23665,7 +24120,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23690,7 +24147,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23722,7 +24181,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23754,7 +24215,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23786,7 +24249,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23811,7 +24276,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23843,7 +24310,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23875,7 +24344,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23907,7 +24378,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23939,7 +24412,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -23971,7 +24446,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24003,7 +24480,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24035,7 +24514,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24067,7 +24548,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24099,7 +24582,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24131,7 +24616,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24163,7 +24650,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24195,7 +24684,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24220,7 +24711,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24245,7 +24738,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24277,7 +24772,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24302,7 +24799,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24334,7 +24833,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24366,7 +24867,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24398,7 +24901,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24423,7 +24928,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24455,7 +24962,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24487,7 +24996,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24519,7 +25030,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24551,7 +25064,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24583,7 +25098,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24615,7 +25132,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24647,7 +25166,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24679,7 +25200,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24711,7 +25234,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24736,7 +25261,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24768,7 +25295,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24800,7 +25329,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24832,7 +25363,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24857,7 +25390,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24889,7 +25424,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24921,7 +25458,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24946,7 +25485,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -24978,7 +25519,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25010,7 +25553,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25042,7 +25587,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25074,7 +25621,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25106,7 +25655,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25138,7 +25689,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25170,7 +25723,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25202,7 +25757,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25234,7 +25791,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25266,7 +25825,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25298,7 +25859,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25330,7 +25893,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25362,7 +25927,9 @@
           "roof": "flat",
           "rise": 16,
           "offsetX": 0,
-          "offsetY": 0
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
         }
       }
     },
@@ -25397,29 +25964,44 @@
           "maxLength": 1,
           "tilt": 0.45,
           "characters": true,
+          "sunColor": "#ffdf9e",
           "level": 0.62,
           "dayColor": "#ffe6cc",
           "nightLevel": 0.5,
           "nightColor": "#8fa6e8",
           "shadows": true,
+          "byHeight": false,
           "darkness": 0.5,
           "softness": 1.2,
+          "backlight": 0.5,
+          "rim": 0.45,
+          "rimWidth": 2,
           "rays": true,
-          "rayCount": 13,
-          "rayWidth": 46,
+          "rayCount": 14,
+          "rayThickness": 0.5,
           "raySoftness": 0.8,
-          "rayLength": 260,
-          "rayBrightness": 0.75,
-          "rayColor": "#ffdf9e",
+          "rayIntensity": 0.65,
+          "rayHeight": 380,
           "rayFollow": true,
           "raySlant": 0.6,
-          "rayBreaks": 0.45,
-          "rayClouds": 0.35,
-          "rayPools": 0.7,
-          "rayHaze": 0.15,
-          "rayRim": 0.8,
-          "rayRimWidth": 2,
-          "rayDust": 0.6
+          "rayBreaks": 0.5,
+          "rayPools": 0.4,
+          "rayGlow": 0.3,
+          "rayAnimate": true,
+          "raySpeed": 1,
+          "clouds": 0.3,
+          "cloudDark": 0.6,
+          "cloudSun": 0.3,
+          "cloudSize": 380,
+          "cloudSoftness": 0.4,
+          "cloudSpeed": 1,
+          "cloudDirection": 20,
+          "mist": 0.35,
+          "mistHeight": 36,
+          "mistSpeed": 1,
+          "dust": 0.6,
+          "dustSize": 1,
+          "dustSpeed": 1
         }
       }
     },

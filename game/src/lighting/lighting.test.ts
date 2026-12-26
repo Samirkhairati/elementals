@@ -7,7 +7,7 @@ import { defaultGameSettings } from "@shared/gameSettings.ts";
 import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
-import { shadowBoxesOf } from "./shadowBoxes";
+import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
 import { castPlan, faceMesh, SOFT_MARGIN, solidMesh, VERTEX_FLOATS } from "@shared/light/mesh.ts";
 import { outlinesOf, type DrawnPicture } from "./shadowPictures";
 import { lampsOf, sunNodeOf } from "./lights";
@@ -162,6 +162,16 @@ describe("the shadows of sprite outlines", () => {
     rig.add({ id: "root", col: 6, row: 5, sprite: false, collider: false, components: { ShadowBody: { casts: false } } });
     rig.add({ id: "body", col: 6, row: 5, parent: "root" });
     expect(outlinesOf(rig.world, { ...none, spriteOf: () => drawn(), characters: true })).toEqual([]);
+  });
+
+  it("None throws nothing even with characters on; an oval lies under the sprite, which stands on it", () => {
+    rig = makeScriptRig();
+    rig.add({ id: "none", col: 2, row: 5, components: { ShadowBody: { shape: "none" } } });
+    rig.add({ id: "oval", col: 6, row: 5, components: { ShadowBody: { shape: "oval", width: 30, depth: 12 } } });
+    const outlines = outlinesOf(rig.world, { ...none, spriteOf: () => drawn(), characters: true });
+    expect(outlines).toMatchObject([{ casts: false, node: { id: "oval" } }]);
+    expect(shadowBoxesOf(rig.world)).toEqual([]);
+    expect(shadowOvalsOf(rig.world)).toMatchObject([{ x: 208, y: 192, rx: 15, ry: 6 }]);
   });
 
   it("the front ones are drawn last", () => {

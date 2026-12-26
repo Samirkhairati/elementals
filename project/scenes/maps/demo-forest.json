@@ -2668,29 +2668,44 @@
                 "maxLength": 1,
                 "tilt": 0.45,
                 "characters": true,
+                "sunColor": "#ffdf9e",
                 "level": 0.62,
                 "dayColor": "#ffe6cc",
                 "nightLevel": 0.5,
                 "nightColor": "#8fa6e8",
                 "shadows": true,
+                "byHeight": false,
                 "darkness": 0.5,
                 "softness": 1.2,
+                "backlight": 0.5,
+                "rim": 0.45,
+                "rimWidth": 2,
                 "rays": true,
-                "rayCount": 13,
-                "rayWidth": 46,
+                "rayCount": 14,
+                "rayThickness": 0.5,
                 "raySoftness": 0.8,
-                "rayLength": 260,
-                "rayBrightness": 0.75,
-                "rayColor": "#ffdf9e",
+                "rayIntensity": 0.65,
+                "rayHeight": 380,
                 "rayFollow": true,
                 "raySlant": 0.6,
-                "rayBreaks": 0.45,
-                "rayClouds": 0.35,
-                "rayPools": 0.7,
-                "rayHaze": 0.15,
-                "rayRim": 0.8,
-                "rayRimWidth": 2,
-                "rayDust": 0.6
+                "rayBreaks": 0.5,
+                "rayPools": 0.4,
+                "rayGlow": 0.3,
+                "rayAnimate": true,
+                "raySpeed": 1,
+                "clouds": 0.3,
+                "cloudDark": 0.6,
+                "cloudSun": 0.3,
+                "cloudSize": 380,
+                "cloudSoftness": 0.4,
+                "cloudSpeed": 1,
+                "cloudDirection": 20,
+                "mist": 0.35,
+                "mistHeight": 36,
+                "mistSpeed": 1,
+                "dust": 0.6,
+                "dustSize": 1,
+                "dustSpeed": 1
               }
             },
             "children": []
@@ -5018,24 +5033,6 @@
           "color": "#1a0f08"
         },
         "shaders": [
-          {
-            "id": "mist",
-            "shader": "forest/mist",
-            "params": {
-              "amount": 0.5
-            }
-          },
-          {
-            "id": "dust",
-            "shader": "samples/dust",
-            "params": {
-              "amount": 0.5,
-              "size": 1,
-              "discs": 0.35,
-              "discSize": 8,
-              "intensity": 0.8
-            }
-          },
           {
             "id": "tilt",
             "shader": "samples/tilt-shift",

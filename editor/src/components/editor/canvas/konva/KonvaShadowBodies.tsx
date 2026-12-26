@@ -3,7 +3,7 @@ import { Group, Shape } from 'react-konva'
 import type { EntityData } from '@/types/editor'
 import type { ShadowBodyProps } from '../../../../../../shared/engine/types'
 import { normalizeProps } from '../../../../../../shared/engine/components'
-import { shadowBox, type ShadowBox } from '../../../../../../shared/engine/shadowBody'
+import { shadowBox, shadowOval, type ShadowBox, type ShadowOval } from '../../../../../../shared/engine/shadowBody'
 import { FOOT_HANDLE_PX, SHADOW_BODY_HANDLES, dragShadowBodyHandle, shadowBodyHandleCursor, shadowBodyHandlePoints, shadowBodyPatchChanges, type ShadowBodyHandle } from '@/lib/shadowBodyHandles'
 import { setLightDraft } from '@/lib/look/mapLight'
 import { useNudge, usePickedHandle } from '@/lib/nudgeTarget'
@@ -21,6 +21,16 @@ function drawFoot(ctx: CanvasRenderingContext2D, x: number, y: number, scale: nu
   ctx.beginPath()
   ctx.moveTo(x - FOOT_HANDLE_PX, y)
   ctx.lineTo(x + FOOT_HANDLE_PX, y)
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawOval(ctx: CanvasRenderingContext2D, o: ShadowOval, scale: number) {
+  ctx.save()
+  ctx.lineWidth = 1.5 / scale
+  ctx.strokeStyle = STROKE
+  ctx.beginPath()
+  ctx.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, Math.PI * 2)
   ctx.stroke()
   ctx.restore()
 }
@@ -94,7 +104,8 @@ export function KonvaShadowBodies({
           const ctx = context._context as CanvasRenderingContext2D
           const scale = shape.getStage()?.scaleX() || 1
           if (current.shape === 'outline') drawFoot(ctx, at.x, at.y + current.offsetY, scale)
-          else drawBody(ctx, shadowBox(current, at.x, at.y), scale)
+          else if (current.shape === 'oval') drawOval(ctx, shadowOval(current, at.x, at.y), scale)
+          else if (current.shape === 'block') drawBody(ctx, shadowBox(current, at.x, at.y), scale)
         }}
       />
       <KonvaHandles

@@ -11,14 +11,16 @@ import {
   BODY_FRAG,
   BODY_VERT,
   DRAW_HALO_FRAG,
+  DRAW_AIR_FRAG,
   DRAW_LIGHT_FRAG,
-  DRAW_RAYS_FRAG,
+  DRAW_OVAL_FRAG,
   DRAW_SHADOW_FRAG,
   DRAW_VERT,
   LAMP_FRAG,
   PICTURE_FRAG,
   PICTURE_VERT,
   QUAD_VERT,
+  RIM_FRAG,
   SHADE_FRAG,
   SOLID_FRAG,
   SOLID_VERT,
@@ -60,9 +62,11 @@ const PROGRAMS = {
   shade: [QUAD_VERT, SHADE_FRAG],
   beams: [QUAD_VERT, BEAMS_FRAG],
   lamp: [QUAD_VERT, LAMP_FRAG],
+  rim: [QUAD_VERT, RIM_FRAG],
   drawShadow: [DRAW_VERT, DRAW_SHADOW_FRAG],
   drawLight: [DRAW_VERT, DRAW_LIGHT_FRAG],
-  drawRays: [DRAW_VERT, DRAW_RAYS_FRAG],
+  drawOval: [DRAW_VERT, DRAW_OVAL_FRAG],
+  drawAir: [DRAW_VERT, DRAW_AIR_FRAG],
   drawHalo: [DRAW_VERT, DRAW_HALO_FRAG],
 } as const;
 
@@ -85,6 +89,10 @@ interface Prepared {
   shade: Rect;
   scale: number;
   lamps: Lamp[];
+  /** Which of the maps this frame has. */
+  beams: Target | null;
+  lit: Target | null;
+  rims: Target | null;
 }
 
 export class LightRenderer {
@@ -93,12 +101,15 @@ export class LightRenderer {
   private readonly targets = new Map<string, Target>();
   private readonly buffer: WebGLBuffer;
   private readonly max: number | null;
+  /** The largest side of a map: a bigger area gets coarser texels. */
+  private readonly size: number;
   private prepared: Prepared | null = null;
   /** What the last `prepare` worked out, null when it had nothing to light. */
   map: LightMap | null = null;
 
-  constructor(gl: WebGLRenderingContext) {
+  constructor(gl: WebGLRenderingContext, size = TEXTURE_MAX) {
     this.gl = gl;
+    this.size = size;
     this.buffer = made(gl.createBuffer(), 'buffer');
     // Keeps the higher of two overlapping shadows; without it the later one wins.
     this.max = gl.getExtension('EXT_blend_minmax')?.MAX_EXT ?? ('MAX' in gl ? (gl as unknown as WebGL2RenderingContext).MAX : null);
@@ -123,7 +134,7 @@ export class LightRenderer {
     const { gl } = this;
     this.prepared = null;
     this.map = null;
-    const { area, sun, rays } = frame;
+    const { area, sun, rays, sky } = frame;
     if (area.width <= 0 || area.height <= 0) return false;
     const tallest = Math.max(0, ...frame.boxes.map(shadowBoxTop), ...frame.pictures.map((p) => p.foot - p.top));
     const lamps = frame.lamps
@@ -132,8 +143,11 @@ export class LightRenderer {
       .slice(0, LAMPS_MAX);
     const level = frame.level.some((v) => v < 0.998);
     const shines = sun.strength > 0;
-    const sunCasts = shines ? castPlan(frame.pictures, frame.boxes, sun, area) : null;
-    const mesh = faceMesh(shines ? frame.boxes : frame.boxes.map((b) => ({ ...b, casts: false })), sun, area, whole || rays !== null || lamps.length > 0 || level || (sunCasts?.pictures.length ?? 0) > 0);
+    const sunRim = sky !== null && sky.rim > 0 && (frame.pictures.length > 0 || frame.boxes.length > 0);
+    const air = sky !== null && (sky.clouds !== null || sky.mist !== null || sky.dust !== null);
+    const sunCasts = shines || sunRim ? castPlan(frame.pictures, frame.boxes, sun, area) : null;
+    const everywhere = whole || rays !== null || air || sunRim || frame.ovals.length > 0 || lamps.length > 0 || level || (sunCasts?.pictures.length ?? 0) > 0;
+    const mesh = faceMesh(shines ? frame.boxes : frame.boxes.map((b) => ({ ...b, casts: false })), sun, area, everywhere);
     if (!mesh) return false;
 
     gl.disable(gl.SCISSOR_TEST);
@@ -142,7 +156,7 @@ export class LightRenderer {
     gl.disable(gl.CULL_FACE);
     gl.colorMask(true, true, true, true);
     const { shade } = mesh;
-    const scale = scaleOf(shade, TEXTURE_MAX);
+    const scale = scaleOf(shade, this.size);
     const seen: Rect = { ...shade, width: Math.ceil(shade.width / scale) * scale, height: Math.ceil(shade.height / scale) * scale };
     const faces = this.target('faces', shade.width / scale, shade.height / scale);
     this.begin(faces);
@@ -167,59 +181,106 @@ export class LightRenderer {
       gl.uniform1f(q.uniform('uTallest'), casts?.top ?? 0);
       return q;
     };
+    // Every map a pass reads beside the faces has their size, also the part that is not in use: one uv says the same place in all.
     const like = (name: string) => {
-      const t = this.target(name, faces.usedW, faces.usedH, true);
+      const t = this.target(name, faces.usedW, faces.usedH, true, faces);
       this.begin(t);
       return t;
+    };
+    const { clouds } = sky ?? { clouds: null };
+    const cloudy = (q: Program) => {
+      gl.uniform4f(q.uniform('uClouds'), clouds?.cover ?? 0, clouds?.softness ?? 0, clouds?.size ?? 1, clouds?.dark ?? 0);
+      gl.uniform2f(q.uniform('uDrift'), clouds?.x ?? 0, clouds?.y ?? 0);
+    };
+    /** Draws a pass over a map, added to what is there. */
+    const add = (t: Target) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.framebuffer);
+      gl.viewport(0, 0, t.usedW, t.usedH);
+      gl.enable(gl.BLEND);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      this.draw(FULL_QUAD);
+      gl.disable(gl.BLEND);
     };
 
     let beams: Target | null = null;
     if (rays) {
-      const casts = this.casts('rayCasts', castPlan(frame.pictures, frame.boxes, rays, area, rays.length), rays);
+      const casts = this.casts('rayCasts', castPlan(frame.pictures, frame.boxes, rays, area, rays.height), rays);
       beams = like('beams');
       p = receive('beams', casts);
+      cloudy(p);
       gl.uniform2f(p.uniform('uSun'), rays.x, rays.y);
-      gl.uniform1f(p.uniform('uTime'), frame.time);
-      gl.uniform4f(p.uniform('uRays'), rays.count, rays.width, rays.softness, rays.length);
-      gl.uniform3f(p.uniform('uAir'), rays.breaks, rays.clouds, rays.rim > 0 ? rays.rimWidth : 0);
+      gl.uniform1f(p.uniform('uTime'), rays.time);
+      gl.uniform4f(p.uniform('uRays'), 1024 / rays.count, rays.thickness, rays.softness, rays.height);
+      gl.uniform1f(p.uniform('uBreaks'), rays.breaks);
       this.draw(FULL_QUAD);
+    }
+
+    const shadows = this.casts('sunCasts', sunCasts, sun);
+    let rims: Target | null = null;
+    if (sunRim) {
+      rims = like('rims');
+      p = receive('rim', shadows);
+      cloudy(p);
+      gl.uniform2f(p.uniform('uSun'), sun.x, sun.y);
+      gl.uniform4f(p.uniform('uLamp'), 0, 0, 1, 0);
+      gl.uniform3f(p.uniform('uColor'), sky.color[0] * sky.rim, sky.color[1] * sky.rim, sky.color[2] * sky.rim);
+      gl.uniform1f(p.uniform('uRimWidth'), sky.rimWidth);
+      add(rims);
     }
 
     let lit: Target | null = null;
     if (lamps.length > 0) {
       lit = like('lamps');
-      const sum = lit;
+      if (!rims && lamps.some((l) => l.rim > 0)) rims = like('rims');
+      const lampPass = (name: 'lamp' | 'rim', l: Lamp, casts: Casts | null) => {
+        const q = receive(name, casts);
+        gl.uniform4f(q.uniform('uLamp'), l.x, l.y, l.reach, l.byHeight ? 1 : 2);
+        gl.uniform1f(q.uniform('uBulb'), l.height);
+        gl.uniform1f(q.uniform('uRadius'), l.radius);
+        gl.uniform4f(q.uniform('uCone'), l.cone?.x ?? 0, l.cone?.y ?? 0, l.cone?.cos ?? -1, l.cone ? 1 : 0);
+        gl.uniform1f(q.uniform('uSoftness'), l.softness);
+        return q;
+      };
       for (const l of lamps) {
         const casts = l.darkness > 0 ? this.lampCasts(l, frame) : null;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, sum.framebuffer);
-        gl.viewport(0, 0, sum.usedW, sum.usedH);
-        p = receive('lamp', casts);
-        gl.uniform4f(p.uniform('uLamp'), l.x, l.y, l.height, 1);
+        // only where its light can be: the ground around its foot, and what stands there up to its top
+        const x0 = Math.max(0, Math.floor((l.x - l.radius - shade.x) / scale));
+        const y0 = Math.max(0, Math.floor((l.y - l.radius - tallest - shade.y) / scale));
+        const x1 = Math.min(faces.usedW, Math.ceil((l.x + l.radius - shade.x) / scale));
+        const y1 = Math.min(faces.usedH, Math.ceil((l.y + l.radius - shade.y) / scale));
+        if (x1 <= x0 || y1 <= y0) continue;
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(x0, y0, x1 - x0, y1 - y0);
+        p = lampPass('lamp', l, casts);
         gl.uniform3f(p.uniform('uColor'), l.color[0], l.color[1], l.color[2]);
-        gl.uniform1f(p.uniform('uRadius'), l.radius);
-        gl.uniform4f(p.uniform('uCone'), l.cone?.x ?? 0, l.cone?.y ?? 0, l.cone?.cos ?? -1, l.cone ? 1 : 0);
         gl.uniform1f(p.uniform('uDark'), l.darkness);
-        gl.uniform1f(p.uniform('uSoftness'), l.softness);
-        gl.enable(gl.BLEND);
-        gl.blendEquation(gl.FUNC_ADD);
-        gl.blendFunc(gl.ONE, gl.ONE);
-        this.draw(FULL_QUAD);
-        gl.disable(gl.BLEND);
+        gl.uniform1f(p.uniform('uBacklight'), l.backlight);
+        add(lit);
+        if (rims && l.rim > 0) {
+          p = lampPass('rim', l, casts);
+          cloudy(p);
+          gl.uniform3f(p.uniform('uColor'), l.color[0] * l.rim, l.color[1] * l.rim, l.color[2] * l.rim);
+          gl.uniform1f(p.uniform('uRimWidth'), l.rimWidth);
+          add(rims);
+        }
+        gl.disable(gl.SCISSOR_TEST);
       }
     }
 
-    const shadows = this.casts('sunCasts', sunCasts, sun);
     const map = like('map');
-    p = receive('shade', shadows);
+    p = receive('shade', shines ? shadows : null);
+    cloudy(p);
     gl.uniform2f(p.uniform('uSun'), sun.x, sun.y);
     gl.uniform1f(p.uniform('uSoftness'), frame.softness);
+    gl.uniform1f(p.uniform('uBacklight'), sky?.backlight ?? 0);
     gl.uniform1f(p.uniform('uHeightMax'), LIGHT_HEIGHT_MAX);
     gl.uniform2f(p.uniform('uHas'), beams ? 1 : 0, lit ? 1 : 0);
     bind(gl, 2, (beams ?? faces).texture, p.uniform('uBeams'));
     bind(gl, 3, (lit ?? faces).texture, p.uniform('uLamps'));
     this.draw(FULL_QUAD);
 
-    this.prepared = { frame, shade, scale, lamps };
+    this.prepared = { frame, shade, scale, lamps, beams, lit, rims };
     this.map = { texture: map.texture, rect: [shade.x, shade.y, map.width * scale, map.height * scale] };
     return true;
   }
@@ -231,55 +292,83 @@ export class LightRenderer {
   composite(toClip: (x: number, y: number) => readonly [number, number], eye: { x: number; y: number }): void {
     const { gl, prepared, map } = this;
     if (!prepared || !map) return;
-    const { frame, shade, scale, lamps } = prepared;
-    const { sun, rays, level } = frame;
+    const { frame, shade, scale, lamps, beams, lit, rims } = prepared;
+    const { sun, sky, rays, level } = frame;
     const target = this.targets.get('map')!;
     const width = target.usedW * scale;
     const height = target.usedH * scale;
     const uv = [target.usedW / target.width, target.usedH / target.height] as const;
     const corner = (x: number, y: number) => [...toClip(shade.x + x * width, shade.y + y * height), x * uv[0], y * uv[1]];
     const quad = new Float32Array([...corner(0, 0), ...corner(1, 0), ...corner(0, 1), ...corner(0, 1), ...corner(1, 0), ...corner(1, 1)]);
+    /** A square of `rx` x `ry` around a place, with -1..1 across it. */
+    const around = (cx: number, cy: number, rx: number, ry: number) => {
+      const at = (x: number, y: number) => [...toClip(cx + x * rx, cy + y * ry), x, y];
+      return new Float32Array([...at(-1, -1), ...at(1, -1), ...at(-1, 1), ...at(-1, 1), ...at(1, -1), ...at(1, 1)]);
+    };
     const over = (name: keyof typeof PROGRAMS) => {
       const p = this.use(name);
       gl.uniform4f(p.uniform('uWorld'), ...map.rect);
       return p;
     };
-    const beams = this.targets.get('beams');
-    const lit = this.targets.get('lamps');
     gl.enable(gl.BLEND);
     gl.blendEquation(gl.FUNC_ADD);
 
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (sun.strength > 0) {
       const p = over('drawShadow');
       bind(gl, 0, map.texture, p.uniform('uMap'));
       const a = sun.strength;
       gl.uniform4f(p.uniform('uColor'), SHADOW_RGB[0] * a, SHADOW_RGB[1] * a, SHADOW_RGB[2] * a, a);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       this.draw(quad);
     }
+    const faces = this.targets.get('faces')!;
+    for (const o of frame.ovals) {
+      if (o.darkness <= 0 || o.x + o.rx < shade.x || o.x - o.rx > shade.x + width || o.y + o.ry < shade.y || o.y - o.ry > shade.y + height) continue;
+      const p = this.use('drawOval');
+      gl.uniform4f(p.uniform('uWorld'), o.x, o.y, o.rx, o.ry);
+      bind(gl, 0, faces.texture, p.uniform('uFaces'));
+      gl.uniform2f(p.uniform('uFacesSize'), faces.width, faces.height);
+      gl.uniform3f(p.uniform('uShade'), shade.x, shade.y, scale);
+      const a = o.darkness;
+      gl.uniform4f(p.uniform('uColor'), SHADOW_RGB[0] * a, SHADOW_RGB[1] * a, SHADOW_RGB[2] * a, a);
+      gl.uniform1f(p.uniform('uSoftness'), o.softness);
+      this.draw(around(o.x, o.y, o.rx, o.ry));
+    }
     // What is transparent stays so: only the colours change from here on.
-    gl.blendEquation(gl.FUNC_ADD);
-    const pool = rays && rays.pools > 0;
-    if (level.some((v) => v < 0.998) || lamps.length > 0 || pool) {
+    const pool = rays !== null && rays.pools > 0;
+    const patch = sky?.clouds ? sky.clouds.sun : 0;
+    const color = sky?.color ?? [0, 0, 0];
+    if (level.some((v) => v < 0.998) || lamps.length > 0 || pool || patch > 0) {
       const p = over('drawLight');
       bind(gl, 0, (lit ?? target).texture, p.uniform('uLamps'));
       bind(gl, 1, (beams ?? target).texture, p.uniform('uBeams'));
+      bind(gl, 2, map.texture, p.uniform('uMap'));
       gl.uniform3f(p.uniform('uLevel'), level[0], level[1], level[2]);
-      const k = pool ? rays.pools * rays.brightness * 1.3 : 0;
-      gl.uniform3f(p.uniform('uPool'), (rays?.color[0] ?? 0) * k, (rays?.color[1] ?? 0) * k, (rays?.color[2] ?? 0) * k);
-      gl.uniform2f(p.uniform('uHas'), pool ? 1 : 0, lamps.length > 0 ? 1 : 0);
+      const k = pool ? rays.pools * 0.9 : 0;
+      gl.uniform3f(p.uniform('uPool'), color[0] * k, color[1] * k, color[2] * k);
+      gl.uniform3f(p.uniform('uPatch'), color[0] * patch * 0.8, color[1] * patch * 0.8, color[2] * patch * 0.8);
+      gl.uniform2f(p.uniform('uHas'), pool ? 1 : 0, lit ? 1 : 0);
       gl.blendFuncSeparate(gl.DST_COLOR, gl.SRC_COLOR, gl.ZERO, gl.ONE);
       this.draw(quad);
     }
     // Light in the air is added, softly: it never burns out all at once.
     gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE);
-    if (rays && beams && rays.brightness > 0) {
-      const p = over('drawRays');
-      bind(gl, 0, beams.texture, p.uniform('uBeams'));
-      const k = rays.brightness;
-      gl.uniform3f(p.uniform('uColor'), rays.color[0] * k, rays.color[1] * k, rays.color[2] * k);
-      gl.uniform3f(p.uniform('uAmounts'), rays.haze, rays.rim, rays.dust);
-      gl.uniform1f(p.uniform('uTime'), frame.time);
+    const { mist, dust, up } = sky ?? { mist: null, dust: null, up: 0 };
+    if (beams || rims || mist || dust) {
+      const p = over('drawAir');
+      bind(gl, 0, map.texture, p.uniform('uMap'));
+      bind(gl, 1, (beams ?? target).texture, p.uniform('uBeams'));
+      bind(gl, 2, (lit ?? target).texture, p.uniform('uLamps'));
+      bind(gl, 3, (rims ?? target).texture, p.uniform('uRims'));
+      gl.uniform3f(p.uniform('uColor'), color[0], color[1], color[2]);
+      gl.uniform3f(p.uniform('uHas'), beams ? 1 : 0, rims ? 1 : 0, lit ? 1 : 0);
+      gl.uniform2f(p.uniform('uRays'), rays?.intensity ?? 0, (rays?.glow ?? 0) * (rays?.intensity ?? 0));
+      // mist is as bright as the map, and takes some of the colour of the sun
+      const m = (i: 0 | 1 | 2) => (mist?.amount ?? 0) * 0.62 * level[i] * (0.8 + 0.2 * color[i] * up);
+      gl.uniform4f(p.uniform('uMist'), m(0), m(1), m(2), mist?.height ?? 0);
+      gl.uniform1f(p.uniform('uMistTime'), mist?.time ?? 0);
+      gl.uniform4f(p.uniform('uDust'), dust?.amount ?? 0, dust?.size ?? 1, dust?.time ?? 0, 0.3 * up);
+      gl.uniform1f(p.uniform('uHeightMax'), LIGHT_HEIGHT_MAX);
       gl.uniform2f(p.uniform('uEye'), eye.x, eye.y);
       this.draw(quad);
     }
@@ -287,9 +376,8 @@ export class LightRenderer {
       if (l.halo <= 0) continue;
       const p = over('drawHalo');
       const r = 10 + l.radius * 0.4;
-      const at = (x: number, y: number) => [...toClip(l.x + x * r, l.y - l.height + y * r), x, y];
       gl.uniform3f(p.uniform('uColor'), l.color[0] * l.halo, l.color[1] * l.halo, l.color[2] * l.halo);
-      this.draw(new Float32Array([...at(-1, -1), ...at(1, -1), ...at(-1, 1), ...at(-1, 1), ...at(1, -1), ...at(1, 1)]));
+      this.draw(around(l.x, l.y - l.height, r, r));
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
@@ -297,7 +385,7 @@ export class LightRenderer {
   /** The cast map of light along a direction. */
   private casts(name: string, plan: CastPlan<LightPicture> | null, dir: { x: number; y: number }): Casts | null {
     if (!plan) return null;
-    const scale = scaleOf(plan.region, TEXTURE_MAX);
+    const scale = scaleOf(plan.region, this.size);
     const target = this.target(name, plan.region.width / scale, plan.region.height / scale);
     const region: Rect = { ...plan.region, width: target.usedW * scale, height: target.usedH * scale };
     this.cast(target, region, plan.pictures, solidMesh(plan.boxes), plan.top, [dir.x, dir.y], null);
@@ -373,16 +461,19 @@ export class LightRenderer {
     this.gl.drawArrays(this.gl.TRIANGLES, 0, vertices.length / VERTEX_FLOATS);
   }
 
-  /** A texture to draw into with `width` x `height` of it in use; it only ever grows, in steps, so a moving camera does not make it again each frame. */
-  private target(name: string, width: number, height: number, smooth = false): Target {
+  /**
+   * A texture to draw into with `width` x `height` of it in use; it only ever grows, in steps, so a moving camera does not make it again
+   * each frame. `same`: as big as that one in all.
+   */
+  private target(name: string, width: number, height: number, smooth = false, same?: Target): Target {
     const { gl } = this;
     let t = this.targets.get(name);
     if (!t) this.targets.set(name, (t = { smooth, texture: made(gl.createTexture(), 'texture'), framebuffer: made(gl.createFramebuffer(), 'framebuffer'), width: 0, height: 0, usedW: 0, usedH: 0 }));
     t.usedW = Math.max(1, Math.ceil(width));
     t.usedH = Math.max(1, Math.ceil(height));
-    if (t.usedW <= t.width && t.usedH <= t.height) return t;
-    t.width = Math.max(t.width, Math.ceil(t.usedW / 128) * 128);
-    t.height = Math.max(t.height, Math.ceil(t.usedH / 128) * 128);
+    if (same ? t.width === same.width && t.height === same.height : t.usedW <= t.width && t.usedH <= t.height) return t;
+    t.width = same?.width ?? Math.max(t.width, Math.ceil(t.usedW / 128) * 128);
+    t.height = same?.height ?? Math.max(t.height, Math.ceil(t.usedH / 128) * 128);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, t.texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, t.width, t.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -414,7 +505,7 @@ function region(gl: WebGLRenderingContext, p: Program, r: Rect): void {
 
 function light(gl: WebGLRenderingContext, p: Program, dir: readonly [number, number], lamp: Lamp | null): void {
   gl.uniform2f(p.uniform('uSun'), dir[0], dir[1]);
-  gl.uniform4f(p.uniform('uLamp'), lamp?.x ?? 0, lamp?.y ?? 0, lamp?.height ?? 1, lamp ? 1 : 0);
+  gl.uniform4f(p.uniform('uLamp'), lamp?.x ?? 0, lamp?.y ?? 0, lamp?.reach ?? 1, lamp ? (lamp.byHeight ? 1 : 2) : 0);
 }
 
 function bind(gl: WebGLRenderingContext, unit: number, texture: WebGLTexture, location: WebGLUniformLocation | null): void {
