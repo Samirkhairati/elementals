@@ -292,6 +292,7 @@ export default defineScript({
 | One thing has no shadow | **Casts** is off, or the Node or its Sprite is hidden |
 | A Sprite outline shadow stays empty | the picture is not inside the Node with the Shadow Body, or it is see-through (only pixels at least three quarters solid count) |
 | The shadow floats beside the thing | its foot is not on the Node's anchor (lesson 3) |
+| It shows in the editor, but not in the game | it is drawn under the ground: a Node outside **Entities** has z 0 and the ground layer z 1. Drag it into **Entities**, or give it **Add component** › **YSort** |
 | The house's shadow is a thin strip | **Depth** is too small |
 | The player walks in front of a tree they stand behind | the **YSort** component is missing on Entities (lesson 1) |
 | The beams cross the shadows | set **Direction** in Forest sunlight by hand |
