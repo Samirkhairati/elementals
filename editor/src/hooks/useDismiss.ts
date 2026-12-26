@@ -28,7 +28,10 @@ export function useDismiss(open: boolean, inside: ReadonlyArray<RefObject<Elemen
       if (!isInside(e.target)) close()
     }
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
+      if (e.key !== 'Escape') return
+      // (this was what Esc was for: a dialog around the popover stays open, the selection stays)
+      e.preventDefault()
+      close()
     }
     const scroll = (e: Event) => {
       if (onScroll === 'any' || !isInside(e.target)) close()

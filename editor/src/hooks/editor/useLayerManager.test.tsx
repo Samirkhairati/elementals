@@ -96,13 +96,13 @@ describe('useLayerManager on the scene tree (StrictMode)', () => {
     expect(result.current.tree.nodes.map((n) => n.id)).toEqual([copy.id, 'L1'])
   })
 
-  it('deleting the active layer re-selects the topmost remaining; deleting another keeps selection', () => {
+  it('deleting the active layer picks nothing else; deleting another keeps the selection', () => {
     const { result, onCommitHistory } = setup([makeLayer('A'), makeLayer('B'), makeLayer('C')])
     act(() => result.current.layers.setActiveLayerId('B'))
     act(() => result.current.layers.deleteNodes(['C']))
     expect(result.current.layers.activeLayerId).toBe('B')
     act(() => result.current.layers.deleteNodes(['B']))
-    expect(result.current.layers.activeLayerId).toBe('A')
+    expect(result.current.layers.activeLayerId).toBeNull()
     expect(onCommitHistory).toHaveBeenCalledTimes(2)
   })
 

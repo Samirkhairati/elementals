@@ -3,9 +3,10 @@ import { Group, Line, Rect, Shape } from 'react-konva'
 import type { ImageItem } from '@/types/editor'
 import { isBranch, nodeAnchor, walk, type BranchNode } from '../../../../../../shared/sceneTree'
 import { pictureIdsBelow } from '@/lib/sceneOps'
-import { lockedNode, pictureLocked, shown, visiblePictures, type SceneIndex } from '@/lib/sceneIndex'
+import { hostOf, lockedNode, pictureLocked, shown, visiblePictures, type SceneIndex } from '@/lib/sceneIndex'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
 import { drawResolvedSprite, useSpriteImagesVersion } from '@/lib/spriteImages'
+import { fillSilhouette } from '@/lib/silhouette'
 import { flippedItemBounds, resolveImageItem } from '@/lib/imageItems'
 import { snapPicture } from '@/lib/imageSnap'
 import type { ImagePick } from '@/lib/graphicAssets'
@@ -41,6 +42,8 @@ interface KonvaImageItemsProps {
   layer: BranchNode | null
   /** Other image layers whose images can be picked too (the toolbar lock is off); picking one makes its layer the active one. */
   otherLayers?: readonly BranchNode[]
+  /** A click on a sprite of another layer picks the Node it sits in, not the sprite itself (the toolbar lock is on). */
+  othersAsNodes?: boolean
   activateLayer?: (layerId: string) => void
   selectedImageId: string | null
   /** Everything picked (Ctrl/Cmd+click adds or removes a picture); falls back to `selectedImageId` alone. */
@@ -71,6 +74,14 @@ interface InstanceOwner {
   y: number
   /** Its sprites and StaticBodies: drawn moved along while it is dragged (the image layer reads them from the drag). */
   pictures: string[]
+  /** Only picked: a Node may hold a whole forest, which a drag on one tree must not move. */
+  pickOnly?: boolean
+}
+
+/** The Node a sprite sits in, picked by a click on the sprite. */
+function nodeOwner(index: SceneIndex, pictureId: string): InstanceOwner | null {
+  const node = hostOf(index, pictureId)
+  return node ? { id: node.id, x: 0, y: 0, pictures: [], pickOnly: true } : null
 }
 
 /**
@@ -98,6 +109,7 @@ export const KonvaImageItems = React.memo(function KonvaImageItems({
   index,
   layer,
   otherLayers = NO_LAYERS,
+  othersAsNodes = false,
   activateLayer,
   selectedImageId,
   pickedImageIds,
@@ -133,6 +145,7 @@ export const KonvaImageItems = React.memo(function KonvaImageItems({
           index={index}
           layer={l}
           active={l.id === layer?.id}
+          asNodes={othersAsNodes && l.id !== layer?.id}
           interactive={!lockedNode(index, l.id) && !placing}
           selectedImageId={selectedImageId}
           pickedImageIds={pickedImageIds}
@@ -157,6 +170,7 @@ function ImageLayerHandles({
   index,
   layer,
   active,
+  asNodes,
   interactive,
   selectedImageId,
   pickedImageIds,
@@ -175,6 +189,7 @@ function ImageLayerHandles({
   index: SceneIndex
   layer: BranchNode
   active: boolean
+  asNodes: boolean
   interactive: boolean
   selectedImageId: string | null
   pickedImageIds?: readonly string[]
@@ -215,7 +230,7 @@ function ImageLayerHandles({
           pick={pick}
           moveImage={moveImage}
           dragRef={dragRef}
-          owner={moveNode ? instanceOwner(index, item.id, picked) : null}
+          owner={(moveNode ? instanceOwner(index, item.id, picked) : null) ?? (asNodes ? nodeOwner(index, item.id) : null)}
           moveNode={moveNode}
           onCarry={onCarry}
         />
@@ -271,7 +286,7 @@ function ImageHandle({
       x={item.x}
       y={item.y}
       listening={interactive}
-      draggable={interactive}
+      draggable={interactive && !owner?.pickOnly}
       onMouseDown={(e) => {
         // Shift + left is the secondary button's gesture (see the canvas): it is left to the canvas.
         if (e.evt.button === 0 && !e.evt.shiftKey) {
@@ -320,7 +335,7 @@ function ImageHandle({
         if (owner) onCarry?.(null, 0, 0)
         if (dragRef) dragRef.current = null
       }}
-      onMouseEnter={(e) => interactive && setStageCursor(e.target.getStage(), MOVE_CURSOR)}
+      onMouseEnter={(e) => interactive && setStageCursor(e.target.getStage(), owner?.pickOnly ? 'pointer' : MOVE_CURSOR)}
       onMouseLeave={(e) => setStageCursor(e.target.getStage(), '')}
       onContextMenu={(e) => {
         e.evt.preventDefault()
@@ -337,6 +352,20 @@ function ImageHandle({
         strokeWidth={selected ? 1.5 : 0}
         strokeScaleEnabled={false}
         dash={selected ? [4, 3] : undefined}
+        // A click finds the picture where there is something in it; the picked one by its whole box.
+        hitFunc={
+          selected
+            ? undefined
+            : (context, shape) => {
+                const sprite = resolveImageItem(item, assets)
+                const ctx = context._context as CanvasRenderingContext2D
+                if (sprite) fillSilhouette(ctx, sprite, { x: -bounds.x, y: -bounds.y, mirrorX: item.flipX, mirrorY: item.flipY, rotation: item.rotation }, shape.colorKey)
+                else {
+                  ctx.fillStyle = shape.colorKey
+                  ctx.fillRect(0, 0, bounds.w, bounds.h)
+                }
+              }
+        }
       />
       {/* the picked sprite's anchor, in the one anchor design (lighter: the sprite itself is the grab area) */}
       {selected && (

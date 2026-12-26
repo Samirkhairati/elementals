@@ -4,7 +4,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { ExternalLink, FilePlus, FolderPlus, RefreshCw, Save, Search, TriangleAlert, X } from 'lucide-react'
+import { ExternalLink, FilePlus, FolderPlus, RefreshCw, Save, TriangleAlert } from 'lucide-react'
 import { useViewActive } from '@/lib/viewActive'
 import {
   ancestorFolders,
@@ -33,6 +33,7 @@ import {
   useScriptProject,
 } from '@/scripts/scriptProject'
 import { ScriptCodeEditor, preloadScriptEditor } from '@/scripts/ScriptCodeEditor'
+import { SearchField } from '../ui/SearchField'
 import { useViewSearch } from '@/hooks/useViewSearch'
 import { SCRIPT_TEMPLATES, scriptTemplate, templateFileId } from '../../../../../shared/script/templates'
 import { isScriptTestId } from '../../../../../shared/script'
@@ -256,12 +257,8 @@ export function ScriptsPage() {
           <EdButton size="sm" onClick={() => setPrompt({ kind: 'newScript', folder: selectedFolder })}><FilePlus />New script</EdButton>
           <EdButton size="sm" onClick={() => setPrompt({ kind: 'newFolder', folder: selectedFolder })} title="New folder"><FolderPlus />Folder</EdButton>
         </div>
-        <div className="relative shrink-0 border-b border-border p-2">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <input className="ed-input w-full pl-7" aria-label="Search scripts" placeholder="Search scripts…" value={query} onChange={(e) => setQuery(e.target.value)} />
-          {query && (
-            <button type="button" className="ed-iconbtn absolute right-4 top-1/2 -translate-y-1/2" title="Clear the search" aria-label="Clear search" onClick={() => setQuery('')}><X /></button>
-          )}
+        <div className="shrink-0 border-b border-border p-2">
+          <SearchField placeholder="Search scripts…" value={query} onChange={setQuery} />
         </div>
         {note && !current && <p role="alert" className="px-2 pt-2 text-destructive">{note}</p>}
         {confirmDelete && (

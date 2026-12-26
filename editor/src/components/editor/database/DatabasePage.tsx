@@ -1,11 +1,12 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Search, Sparkles, Swords, Table2, ToggleLeft, X, Zap, type LucideIcon } from 'lucide-react'
+import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Sparkles, Swords, Table2, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
 import { GROUP_LABELS, characterCounts, databaseTables, getTable, unusedGraphics, type DatabaseTable, type TableGroup } from '@/lib/databaseModel'
 import { collectionView } from '@/plugins/CollectionTable'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { clipboardHasFiles, pastedPngs } from '@/lib/droppedFiles'
 import { Badge, InfoTip } from '../ui/controls'
+import { SearchField } from '../ui/SearchField'
 import { useViewSearch } from '@/hooks/useViewSearch'
 import { useDatabaseData, type DatabaseData } from './useDatabaseData'
 import { CharacterDetail, CharactersBrowser, CharactersToolbar } from './CharactersTable'
@@ -196,10 +197,8 @@ export function DatabasePage() {
         ) : (
           <div className="flex min-h-0 flex-1">
             <div className="flex w-72 shrink-0 flex-col border-r border-sidebar-border" data-testid="list-pane">
-              <div className="relative flex shrink-0 items-center border-b border-sidebar-border p-2">
-                <Search className="pointer-events-none absolute left-4 h-3.5 w-3.5 text-muted-foreground" />
-                <input className="ed-input pl-7 pr-7" placeholder={`Search ${table.label.toLowerCase()}…`} aria-label="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
-                {query && <button type="button" className="ed-iconbtn absolute right-3" title="Clear the search" aria-label="Clear search" onClick={() => setQuery('')}><X /></button>}
+              <div className="shrink-0 border-b border-sidebar-border p-2">
+                <SearchField label="Search" placeholder={`Search ${table.label.toLowerCase()}…`} value={query} onChange={setQuery} />
               </div>
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                 {view.Toolbar && <view.Toolbar data={data} onSelect={select} library={library} />}

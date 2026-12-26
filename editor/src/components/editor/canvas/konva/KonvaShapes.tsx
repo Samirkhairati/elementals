@@ -156,6 +156,8 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   // How far a dragged tiles item has moved (whole tiles), shown until the drag ends.
   const [tileShift, setTileShift] = useState<{ dCol: number; dRow: number } | null>(null)
   const drag = useRef<Drag | null>(null)
+  // Something of the body is held: the whole map listens until it is let go.
+  const [holding, setHolding] = useState(false)
   // Space + drag pans the view (handled by the canvas), so it never places a point.
   const spaceDown = useRef(false)
 
@@ -395,12 +397,14 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     if (hit) {
       polygonEditStore.set({ selectedShapeId: hit })
       drag.current = { kind: 'shape', shapeId: hit, start: raw, moved: false }
+      setHolding(true)
       return
     }
     const group = tilesItemAt(raw)
     if (group) {
       polygonEditStore.set({ selectedShapeId: group })
       drag.current = { kind: 'tiles', groupId: group, start: raw, dCol: 0, dRow: 0, moved: false }
+      setHolding(true)
       return
     }
     polygonEditStore.set({ selectedShapeId: null })
@@ -462,6 +466,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     const up = () => {
       const d = drag.current
       drag.current = null
+      setHolding(false)
       if (d?.kind === 'rect') {
         setRectDraft(null)
         const r = rectDraft
@@ -589,6 +594,34 @@ export const KonvaShapes = React.memo(function KonvaShapes({
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [collisionLayer, pickedTiles, activeLocked, deleteItem, shownRef])
+  // What Move can grab: the shapes (a line with some room around it) and the painted tiles of the body being edited.
+  const ownHit = useCallback(
+    (context: Konva.Context, node: Konva.Shape) => {
+      const ctx = context._context as CanvasRenderingContext2D
+      ctx.save()
+      ctx.translate(-node.x(), -node.y())
+      ctx.fillStyle = ctx.strokeStyle = node.colorKey
+      ctx.lineWidth = 12 / (node.getStage()?.scaleX() || 1)
+      for (const shape of shapes) {
+        if (shape.points.length === 0) continue
+        ctx.beginPath()
+        shape.points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+        if (shape.closed) {
+          ctx.closePath()
+          ctx.fill()
+        }
+        ctx.stroke()
+      }
+      const cells = collisionLayer && mapWidth > 0 ? shownCollisionCells(collisionLayer) : null
+      if (collisionLayer && cells)
+        for (const key of Object.keys(cells)) {
+          const at = cellPos(collisionLayer, key, mapWidth)
+          if (at) ctx.fillRect(at.col * 32, at.row * 32, 32, 32)
+        }
+      ctx.restore()
+    },
+    [shapes, collisionLayer, mapWidth]
+  )
   const closable = draft.length >= 3 && pointer !== null && closesAt(draft, pointer, 8 / (groupRef.current?.getStage()?.scaleX() || 1))
 
   return (
@@ -804,10 +837,12 @@ export const KonvaShapes = React.memo(function KonvaShapes({
           }
         }}
       />
-      {/* Takes every click on the map while the shape editor is on (panning with the middle button / Space still works). */}
+      {/* Takes every click on the map while the shape editor is on (panning with the middle button / Space still works). With
+          Move only the body's own shapes and tiles are in the way: anywhere else a click picks what is under it. */}
       {active && (
         <Rect
           name="shape-editor"
+          hitFunc={tool === 'move' && !holding ? ownHit : undefined}
           x={-100000}
           y={-100000}
           width={200000}

@@ -44,7 +44,9 @@ import { MapSettingsDialog } from '@/components/editor/dialogs/MapSettingsDialog
 import type { VarDecl } from '../../../shared/engine/variables'
 import type { MapSettings } from '@/types/editor'
 import type { LookSet } from '../../../shared/look/types'
-import { setLookView, type LookSubjectRef } from '@/lib/look/lookView'
+import { getLookView, setLookView, type LookSubjectRef } from '@/lib/look/lookView'
+import { polygonEditStore } from '@/lib/polygonEditStore'
+import { useEscDeselect } from '@/hooks/useEscDeselect'
 import { selectedSubject } from '@/lib/look/lookEdit'
 import { lookNodeOf } from '../../../shared/sceneTree'
 import { cellSizeOf } from '../../../shared/cellKeys'
@@ -52,7 +54,7 @@ import { instanceOf } from '../../../shared/scenes'
 import { setMapLook, setNodeLook } from '@/lib/look/lookSubjects'
 import { countWithin, topLevelIds, type NewNodeOptions, type NewNodeType } from '@/lib/sceneOps'
 import { sceneIndex, pictureLocked } from '@/lib/sceneIndex'
-import { NO_SELECTION, selectNode as selectNodeOf, type SelectMode } from '@/lib/sceneSelection'
+import { NO_SELECTION, type SelectMode } from '@/lib/sceneSelection'
 
 // Layout
 import {
@@ -77,10 +79,8 @@ export function EditorPage() {
   // closure), so the managers' own callbacks - and therefore the context value - stay stable too.
   // They may reference managers declared further down: they only run in event handlers.
   const handleMapSelected = useStableCallback((map: MapData) => {
-    // Opening a map picks its topmost layer, like it always did.
-    const idx = sceneIndex(map.nodes)
-    const first = idx.layersTopFirst[0]
-    tree.setSelection(first ? selectNodeOf(NO_SELECTION, idx, first.id) : NO_SELECTION)
+    // Opening a map picks nothing: the map itself.
+    tree.setSelection(NO_SELECTION)
     historyState.resetHistory({ nodes: map.nodes, size: { width: map.width, height: map.height }, look: map.look ?? null })
   })
 
@@ -251,7 +251,7 @@ export function EditorPage() {
     const fresh = scene ?? (onDisk ? migrateLoadedMap(onDisk) : undefined)
     if (fresh) {
       if (!scene) mapManager.setActiveMap(fresh)
-      tree.pruneToTree(true)
+      tree.pruneToTree()
       historyState.resetHistory({ nodes: fresh.nodes, size: { width: fresh.width, height: fresh.height }, look: fresh.look ?? null })
     }
   })
@@ -302,7 +302,7 @@ export function EditorPage() {
       const { look: _old, ...rest } = next
       return snapshot.look ? { ...rest, look: snapshot.look } : rest
     })
-    tree.pruneToTree(true)
+    tree.pruneToTree()
   })
 
   const boundHandleUndo = useStableCallback(() => {
@@ -423,17 +423,39 @@ export function EditorPage() {
   })
 
   // ── Selection handlers (they also move the focus to the Scene panel) ──────
+  /** Picking another node ends what was being done with the one before: placing, drawing a collider, editing a mask. */
+  const endActivities = useStableCallback(() => {
+    layerManager.cancelImagePlacement()
+    entityPlacement.cancelPlacement()
+    if (polygonEditStore.get().colliderEntityId) polygonEditStore.set({ colliderEntityId: null })
+    if (getLookView().mask) setLookView({ mask: null })
+  })
+  const deselect = useStableCallback(() => {
+    endActivities()
+    tree.clearSelection()
+  })
+  useEscDeselect({
+    busy: () => {
+      const editing = polygonEditStore.get()
+      return !!layerManager.pendingImage || !!entityPlacement.pendingPlacement || !!layerManager.resizingImageId || !!getLookView().mask?.componentId || !!editing.colliderEntityId || !!editing.selectedShapeId || editing.drawing
+    },
+    deselect,
+  })
+
   const handleSelectLayer = useStableCallback((layerId: string | null) => {
+    if (layerId !== tree.view.primaryId) endActivities()
     layerManager.setActiveLayerId(layerId)
     setFocusedDomain('layers')
   })
 
   const handleSelectNode = useStableCallback((id: string, mode: SelectMode = 'replace') => {
+    if (id !== tree.view.primaryId) endActivities()
     tree.select(id, mode)
     setFocusedDomain('layers')
   })
 
   const handleSelectEntity = useStableCallback((entityId: string | null) => {
+    if (entityId !== tree.view.primaryId) endActivities()
     entityManager.setSelectedEntityId(entityId)
     if (entityId) {
       setFocusedDomain('entities')
@@ -717,7 +739,7 @@ export function EditorPage() {
     activeLayerId: layerManager.activeLayerId,
     setActiveLayerId: handleSelectLayer,
     selectNode: handleSelectNode,
-    clearSelection: tree.clearSelection,
+    clearSelection: deselect,
     selectedLayerIds: layerManager.selectedLayerIds,
     justCreatedLayer: layerManager.justCreatedLayer,
     pinSelection: layerManager.pinSelection,

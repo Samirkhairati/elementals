@@ -45,6 +45,10 @@ import {
 import { snapEntityAnchor } from '@/lib/entitySnap'
 import { redrawStage, setStageCursor } from '../canvasUtils'
 import { GRABBING_CURSOR, MOVE_CURSOR } from '@/lib/toolCursors'
+import { fillSilhouette, type SilhouetteAt } from '@/lib/silhouette'
+import { resolveImageItem } from '@/lib/imageItems'
+import { lockedNode, visiblePictures, type SceneIndex } from '@/lib/sceneIndex'
+import type { ResolvedSprite } from '@/lib/spriteImages'
 
 const EMPTY_ASSETS: Record<string, SpriteAssetInfo> = {}
 
@@ -79,6 +83,35 @@ interface KonvaEntitiesProps {
    */
   part?: 'all' | 'sprites' | 'hits' | 'overlays'
   visuals?: React.MutableRefObject<Visuals>
+  /** `hits`: the tree, so the Sprites an entity holds pick and drag it too. */
+  index?: SceneIndex
+  /** `hits`: the picked Sprite; the entity holding it leaves its Sprites to their own handles. */
+  selectedImageId?: string | null
+}
+
+/** A Sprite an entity holds, placed from the entity's anchor. */
+interface HeldSprite {
+  sprite: ResolvedSprite
+  at: SilhouetteAt
+}
+const NO_SPRITES: readonly HeldSprite[] = []
+
+/** The shown Sprites every entity holds itself (one inside another entity belongs to that one). */
+function heldSprites(index: SceneIndex, entities: readonly EntityData[], assets: Record<string, SpriteAssetInfo>, picked: string | null): Map<string, HeldSprite[]> {
+  const out = new Map<string, HeldSprite[]>()
+  const ownerOf = (id: string) => index.byId.get(id)?.ancestors.findLast((a) => a.type === 'entity')?.id
+  const pickedIn = picked ? ownerOf(picked) : undefined
+  for (const e of entities) {
+    const node = index.byId.get(e.id)?.node
+    if (node?.type !== 'entity' || node.children.length === 0 || e.id === pickedIn) continue
+    const held = visiblePictures(node).flatMap((p) => {
+      if (ownerOf(p.id) !== e.id || lockedNode(index, p.id)) return []
+      const sprite = resolveImageItem(p, assets)
+      return sprite ? [{ sprite, at: { x: p.x - e.x, y: p.y - e.y, mirrorX: p.flipX, mirrorY: p.flipY, rotation: p.rotation } }] : []
+    })
+    if (held.length > 0) out.set(e.id, held)
+  }
+  return out
 }
 
 /** Per-entity geometry, derived once per entities/assets change. All rects are relative to the anchor. */
@@ -179,6 +212,8 @@ interface KonvaEntityNodeProps {
   onCarry?: (id: string | null, dx: number, dy: number) => void
   /** Drags move only the anchor (the Move anchor tool), as with Alt held. */
   anchorOnly?: boolean
+  /** The Sprites it holds: grabbed like the entity itself. */
+  held?: readonly HeldSprite[]
 }
 
 const KonvaEntityNode = React.memo(function KonvaEntityNode({
@@ -196,6 +231,7 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
   onOpenEvent,
   onCarry,
   anchorOnly = false,
+  held = NO_SPRITES,
 }: KonvaEntityNodeProps) {
   const { entity, bounds } = info
   const sprite = entity.components.Sprite
@@ -289,6 +325,17 @@ const KonvaEntityNode = React.memo(function KonvaEntityNode({
     >
       {/* grab area: the sprite frame united with the collider, or the square around the anchor */}
       {mode !== 'draw' && <Rect x={bounds.x} y={bounds.y} width={bounds.w} height={bounds.h} fill="rgba(0,0,0,0.001)" />}
+      {mode !== 'draw' && held.length > 0 && (
+        <Shape
+          name="entity-held-sprites"
+          perfectDrawEnabled={false}
+          shadowForStrokeEnabled={false}
+          sceneFunc={() => {}}
+          hitFunc={(context, shape) => {
+            for (const h of held) fillSilhouette(context._context as CanvasRenderingContext2D, h.sprite, h.at, shape.colorKey)
+          }}
+        />
+      )}
 
       {mode !== 'hit' && <Shape
         name="entity-sprite"
@@ -352,6 +399,8 @@ export const KonvaEntities = React.memo(function KonvaEntities({
   visuals: sharedVisuals,
   onCarry,
   anchorOnly = false,
+  index,
+  selectedImageId = null,
 }: KonvaEntitiesProps) {
   const imagesVersion = useSpriteImagesVersion()
   const ownVisuals = useRef<Visuals>({ hoverId: null, dragId: null, dragX: 0, dragY: 0 })
@@ -362,6 +411,11 @@ export const KonvaEntities = React.memo(function KonvaEntities({
 
   // Per-entity geometry, once per entities / assets change. Entities of a part are all shown ones (hidden ones are left out upstream).
   const infos = useMemo(() => sortByDepth(entities).map((e) => buildInfo(e, spriteAssets)), [entities, spriteAssets])
+
+  const held = useMemo(() => {
+    void imagesVersion
+    return index && view.sprites ? heldSprites(index, entities, spriteAssets, selectedImageId) : null
+  }, [index, entities, spriteAssets, selectedImageId, imagesVersion, view.sprites])
 
   const selected = useMemo(() => infos.find((i) => i.id === selectedEntityId) ?? null, [infos, selectedEntityId])
   // A selected Camera draws the game's view: read its size from the game settings once.
@@ -390,6 +444,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             onOpenEvent={onOpenEvent}
             onCarry={onCarry}
             anchorOnly={anchorOnly}
+            held={held?.get(info.id)}
           />
         )
       })}

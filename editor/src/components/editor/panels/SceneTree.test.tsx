@@ -69,6 +69,21 @@ afterEach(() => {
   useEditorClipboard.setState({ content: null } as never)
 })
 
+describe('the search', () => {
+  it('looks in closed nodes too, shows what it finds with its parents, and Enter picks the first', () => {
+    const { view } = setup(town(), { closed: true })
+    expect(order()).toEqual(['trees', 'town', 'ground', 'deco'])
+    const field = screen.getByRole('textbox', { name: 'Search nodes' })
+    fireEvent.change(field, { target: { value: 'oak' } })
+    expect(order()).toEqual(['trees', 'oak'])
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(view().primaryId).toBe('oak')
+    fireEvent.keyDown(field, { key: 'Escape' })
+    expect(field).toHaveValue('')
+    expect(order()).toContain('ground')
+  })
+})
+
 describe('SceneTree: what it lists', () => {
   it('lists the tree top first (the top row draws on top), a container\'s children under it, indented', () => {
     setup()
@@ -275,7 +290,7 @@ describe('SceneTree: eye, lock and rename', () => {
       fireEvent.click(item(/Add Child Node/))
       fireEvent.click(item(/^Node/))
       act(() => vi.advanceTimersByTime(100))
-      const input = screen.getByRole('textbox') as HTMLInputElement
+      const input = screen.getByRole('textbox', { name: 'Node name' }) as HTMLInputElement
       expect(input.value).toBe('Node')
       fireEvent.change(input, { target: { value: 'Scenery' } })
       fireEvent.keyDown(input, { key: 'Enter' })

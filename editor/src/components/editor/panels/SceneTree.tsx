@@ -7,7 +7,7 @@
 // Shift+click picks a range), double-click renames, drag moves between any places the placement rules allow (the lower half
 // of a container's row drops inside it) and right-click opens the menu of that kind of node.
 
-import React, { memo, useEffect, useMemo, useState } from 'react'
+import React, { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownWideNarrow,
   Box,
@@ -101,7 +101,7 @@ import { describeBindings } from '@/lib/shortcuts'
 import { useBindings } from '@/store/shortcutStore'
 import { imagePickKey, imagePickName } from '@/lib/graphicAssets'
 import { collapseAll, expandAll, sceneOpenKey, toggleNodeOpen, useSceneOpen } from '@/lib/sceneOpen'
-import { SCENE_ROW_ICONS, setSceneTreeView, toggleSceneTypes, typesInTree, useSceneTreeView, visibleEntries, type SceneRowIcon } from '@/lib/sceneTreeView'
+import { matchesSearch, SCENE_ROW_ICONS, searchedEntries, setSceneTreeView, toggleSceneTypes, typesInTree, useSceneTreeView, visibleEntries, type SceneRowIcon } from '@/lib/sceneTreeView'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -128,6 +128,7 @@ import { YSortBadge } from '../ui/YSortBadge'
 import { Badge, IconButton, InfoTip } from '../ui/controls'
 import { NamedIcon, hasIcon, iconByName } from '../ui/icons'
 import { RenameInput } from '../ui/RenameInput'
+import { SearchField } from '../ui/SearchField'
 import { SpriteThumb } from '../sprites/SpriteThumb'
 import {
   ContextMenu,
@@ -1145,10 +1146,14 @@ export function SceneTree() {
   const index = sceneIndex(nodes)
   const panelNodes = useMemo(() => (index.instances.size === 0 ? nodes : mapTree(nodes, (n) => (n.type === 'instance' && n.editable ? index.expansions.get(n.id) ?? n : n))), [nodes, index])
   const openIds = useSceneOpen(ctx.openKey)
-  const rows = useMemo(
-    () => (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(visibleEntries(walkPanel(panelNodes, { open: openIds }), treeView.hidden), index))),
-    [panelNodes, index, treeView.hidden, openIds]
-  )
+  // A search looks everywhere, also in closed nodes, and shows what it finds with everything above it.
+  const [query, setQuery] = useState('')
+  const search = useDeferredValue(query.trim())
+  useEffect(() => setQuery(''), [ctx.openKey])
+  const rows = useMemo(() => {
+    const listed = visibleEntries(walkPanel(panelNodes, search ? {} : { open: openIds }), treeView.hidden)
+    return (prevRows.current = reuseRowInfos(prevRows.current, rowInfos(search ? searchedEntries(listed, search) : listed, index)))
+  }, [panelNodes, index, treeView.hidden, openIds, search])
   const { shown: shownView, pick } = usePick(view)
   const { selectNode, clearSelection, openKey, toggleNodeLock, toggleNodeVisibility, renameNode, moveNodes } = ctx
   const viewRef = React.useRef(view)
@@ -1237,6 +1242,17 @@ export function SceneTree() {
     <ContextMenu>
       <ContextMenuTrigger className="block min-h-full h-full w-full">
         <div className="flex min-h-full w-full flex-col" data-testid="scene-tree" onClick={() => ctx.setFocusedDomain('layers')}>
+          <div className="sticky -top-2 z-40 -mx-2 -mt-2 bg-sidebar px-2 pb-1.5 pt-2" onClick={(e) => e.stopPropagation()}>
+            <SearchField
+              placeholder="Search nodes…"
+              value={query}
+              onChange={setQuery}
+              onEnter={() => {
+                const first = search ? rows.find((r) => matchesSearch(r.node, search)) : undefined
+                if (first) selectNode(first.node.id)
+              }}
+            />
+          </div>
           <RootRow
             nodes={nodes}
             name={ctx.mapName}
@@ -1266,7 +1282,7 @@ export function SceneTree() {
               endDrag()
             }}
           />
-          {rootOpen && ctx.mapHasLook && (
+          {rootOpen && ctx.mapHasLook && 'look'.includes(search.toLowerCase()) && (
             <MapLookRow
               selected={mapLookOpen && shownView.ids.length === 0}
               last={rows.length === 0}
@@ -1291,11 +1307,11 @@ export function SceneTree() {
                 dragging={draggedSet.has(info.node.id)}
                 drop={dropAt?.id === info.node.id ? dropAt.where : null}
                 picked={pickedItem === info.node.id && isCollisionItem(info.node.type)}
-                open={openIds.has(info.node.id)}
+                open={search !== '' || openIds.has(info.node.id)}
                 handlers={handlers}
               />
             ))}
-          {rows.length === 0 && <div className="ed-empty">{ctx.isScene ? 'Nothing in this scene yet.' : 'Nothing in this map yet: right-click the map to add a node.'}</div>}
+          {rows.length === 0 && <div className="ed-empty">{search ? `Nothing called "${search}".` : ctx.isScene ? 'Nothing in this scene yet.' : 'Nothing in this map yet: right-click the map to add a node.'}</div>}
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent>

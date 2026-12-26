@@ -12,7 +12,7 @@ import { withCharacterDepth } from '@/lib/entityDepth'
 import { addEntity, deleteNodes, duplicateNodes, patchNode, renameNode, setVisible } from '@/lib/sceneOps'
 import { entityView, sceneIndex } from '@/lib/sceneIndex'
 import { pruneSelection } from '@/lib/sceneSelection'
-import { entityFromGroup, updateNode, type EntityNode, type SceneNode } from '../../../../shared/sceneTree'
+import { entityFromGroup, isCellLayer, updateNode, type EntityNode, type SceneNode } from '../../../../shared/sceneTree'
 import { entityNodeFrom, entityWithComponents, type ComponentBag } from '../../../../shared/sceneEntity'
 import { useStableArray } from '@/hooks/useShallowStable'
 import type { SceneTreeApi } from './useSceneTree'
@@ -36,7 +36,7 @@ export function useEntityManager(tree: SceneTreeApi) {
   const entities = useStableArray(index.entities) as unknown as EntityData[]
   const selectedEntityId = view.selectedEntityId
 
-  /** Picks an entity; `null` lets go of it (the layer that was active before comes back). */
+  /** Picks an entity; `null` lets go of it (the TileMap that was being painted comes back, anything else does not). */
   const setSelectedEntityId = useCallback(
     (id: string | null) => {
       if (id) {
@@ -45,8 +45,8 @@ export function useEntityManager(tree: SceneTreeApi) {
       }
       const sel = getSelection()
       if (getIndex().byId.get(sel.primary ?? '')?.node.type !== 'entity') return
-      const back = sel.lastLayerId && getIndex().byId.has(sel.lastLayerId) ? sel.lastLayerId : null
-      if (back) select(back)
+      const back = getIndex().byId.get(sel.lastLayerId ?? '')?.node
+      if (back && isCellLayer(back)) select(back.id)
       else setSelection((s) => ({ ...s, ids: [], primary: null, anchor: null, openGroupId: null }))
     },
     [select, getSelection, getIndex, setSelection]

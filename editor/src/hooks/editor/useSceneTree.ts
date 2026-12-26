@@ -142,21 +142,8 @@ export function useSceneTree({ activeMap, getActiveMap, setActiveMap, onCommitHi
 
   const clearSelection = useCallback(() => setSelection((sel) => clearSel(sel)), [setSelection])
 
-  /**
-   * Drops selected ids that are no longer in the tree (after undo, delete, resize). With `fallback`, a selection that
-   * emptied because of it goes to the topmost layer, like the active layer always did after an undo.
-   */
-  const pruneToTree = useCallback(
-    (fallback = false) =>
-      setSelection((sel) => {
-        const idx = getIndex()
-        const kept = pruneSelection(sel, idx)
-        if (!fallback || kept.primary !== null || sel.primary === null) return kept
-        const first = idx.layersTopFirst[0]
-        return first ? selectNode(kept, idx, first.id) : kept
-      }),
-    [getIndex, setSelection]
-  )
+  /** Drops selected ids that are no longer in the tree (after undo, delete, resize); nothing else is picked for them. */
+  const pruneToTree = useCallback(() => setSelection((sel) => pruneSelection(sel, getIndex())), [getIndex, setSelection])
 
   /** The map's size in tiles (moving painted collision cells needs it). */
   const getGrid = useCallback(() => {

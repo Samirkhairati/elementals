@@ -38,7 +38,7 @@ import {
   type NewNodeType,
 } from '@/lib/sceneOps'
 import { sceneIndex } from '@/lib/sceneIndex'
-import { NO_SELECTION, pruneSelection, selectNode, type SelectMode } from '@/lib/sceneSelection'
+import { pruneSelection, type SelectMode } from '@/lib/sceneSelection'
 import { collisionLayerLike, entityFromGroup, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
 import { getCanvasViewRect } from '@/lib/look/lookView'
 import type { CellSize } from '../../../../shared/cellKeys'
@@ -346,26 +346,9 @@ export function useLayerManager(tree: SceneTreeApi) {
   /** Deletes nodes and what is inside them in one undo step; selection ids that are gone are dropped. */
   const deleteNodesById = useCallback(
     (ids: readonly string[]) => {
-      let removedLayerLike = false
       commit(
-        (prev) => {
-          const idx = sceneIndex(prev)
-          removedLayerLike = ids.some((id) => {
-            const t = idx.byId.get(id)?.node.type
-            return t !== undefined && t !== 'entity' && t !== 'picture' && t !== 'collisionTiles' && t !== 'collisionShape'
-          })
-          return deleteNodes(prev, ids)
-        },
-        (next) => {
-          const idx = sceneIndex(next)
-          setSelection((sel) => {
-            const kept = pruneSelection(sel, idx)
-            if (kept.primary !== null || !removedLayerLike) return kept
-            // Like deleting a layer always did: the topmost layer left becomes the active one.
-            const first = idx.layersTopFirst[0]
-            return first ? selectNode(NO_SELECTION, idx, first.id) : kept
-          })
-        }
+        (prev) => deleteNodes(prev, ids),
+        (next) => setSelection((sel) => pruneSelection(sel, sceneIndex(next)))
       )
     },
     [commit, setSelection]

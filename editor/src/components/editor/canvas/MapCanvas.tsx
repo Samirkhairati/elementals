@@ -371,10 +371,11 @@ export function MapCanvas({
     if (el instanceof HTMLElement && el !== document.body && !containerRef.current?.contains(el)) el.blur()
     pickHandle(null)
   }, [containerRef])
-  // Toolbar lock off: while no layer or an image layer is active (never a tile layer: painting wins) any image can be picked.
+  // With Move every sprite can be picked: a click takes the Node it sits in, or the sprite itself with the toolbar lock off
+  // (never while painting: the brush wins).
   const otherImageLayers = useMemo(
-    () => (!view.lockImages && !placingAnything && (activeLayer === null || isImageLayerActive) ? outermostHosts(index.spriteHosts, index) : []),
-    [view.lockImages, placingAnything, activeLayer, isImageLayerActive, index]
+    () => (!placingAnything && activeTool === 'move' ? outermostHosts(index.spriteHosts, index) : []),
+    [placingAnything, activeTool, index]
   )
 
   // The selected node's box gets resize handles (see KonvaEntityResize) once it has one: its StaticBody's, else (a
@@ -551,6 +552,7 @@ export function MapCanvas({
                 index={index}
                 layer={activeImageLayer}
                 otherLayers={otherImageLayers}
+                othersAsNodes={view.lockImages}
                 activateLayer={activateLayer}
                 selectedImageId={selectedImageId}
                 pickedImageIds={pickedImageIds}
@@ -570,6 +572,8 @@ export function MapCanvas({
               {/* What the entities listen to (picking, dragging, right-click): above the picture handles, so an entity over a picture is the one you get */}
               <KonvaEntities
                 part="hits"
+                index={index}
+                selectedImageId={selectedImageId}
                 visuals={entityVisuals}
                 onCarry={onCarry}
                 anchorOnly={anchorOnly}

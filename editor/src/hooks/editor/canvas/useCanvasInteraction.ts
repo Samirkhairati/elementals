@@ -28,6 +28,7 @@ import {
   CanvasContextMenuState,
 } from '@/components/editor/canvas/CanvasContextMenu'
 import { useViewActiveRef } from '@/lib/viewActive'
+import { polygonEditStore } from '@/lib/polygonEditStore'
 import { cellAt, cellSizeOf } from '../../../../../shared/cellKeys'
 
 /** Tools that paint between the cell pressed and the cell let go (the rectangle fill and Godot's Line). */
@@ -457,6 +458,8 @@ export function useCanvasInteraction({
       // alone (on a collision layer the shape editor, KonvaShapes, takes their clicks).
       if (!isPaintTool(activeToolRef.current)) {
         if (button === 0 && activeToolRef.current === 'picker' && isInside) sampleSingleTile(x, y)
+        // An empty place: the picked collision shape is let go (KonvaShapes sees only the clicks on its own things).
+        else if (button === 0 && activeToolRef.current === 'move') polygonEditStore.set({ selectedShapeId: null })
         return
       }
 

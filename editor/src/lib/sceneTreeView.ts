@@ -2,7 +2,7 @@
 // and what the icon of a Node row shows. `visibleEntries` is the pure filter the panel applies to the walked rows.
 
 import { useSyncExternalStore } from 'react'
-import { NODE_TYPES, type SceneNodeType, type WalkEntry } from '../../../shared/sceneTree'
+import { NODE_TYPES, type SceneNode, type SceneNodeType, type WalkEntry } from '../../../shared/sceneTree'
 
 /** What a Node row's icon shows: its type icon, its picture (an AnimatedSprite's frame, a Sprite's picture), or both. */
 export type SceneRowIcon = 'type' | 'picture' | 'both'
@@ -87,7 +87,24 @@ export function useSceneTreeView(): SceneTreeView {
 export function visibleEntries(entries: readonly WalkEntry[], hidden: readonly SceneNodeType[]): WalkEntry[] {
   if (hidden.length === 0) return entries as WalkEntry[]
   const hide = new Set(hidden)
-  const kept = entries.filter((e) => !hide.has(e.node.type) && !e.ancestors.some((a) => hide.has(a.type)))
+  return renumbered(entries.filter((e) => !hide.has(e.node.type) && !e.ancestors.some((a) => hide.has(a.type))))
+}
+
+/** Whether a node answers a search: every word is in its name, its type's label, one of its groups or its components. */
+export function matchesSearch(node: SceneNode, query: string): boolean {
+  const { groups, components } = node as { groups?: readonly string[]; components?: object }
+  const text = [node.name ?? '', NODE_TYPES[node.type].label, ...(groups ?? []), ...Object.keys(components ?? {})].join(' ').toLowerCase()
+  return query.toLowerCase().split(/\s+/).every((word) => text.includes(word))
+}
+
+/** The walked rows a search leaves: the nodes that match and what they sit in. */
+export function searchedEntries(entries: readonly WalkEntry[], query: string): WalkEntry[] {
+  const keep = new Set<string>()
+  for (const e of entries) if (matchesSearch(e.node, query)) for (const n of [e.node, ...e.ancestors]) keep.add(n.id)
+  return renumbered(entries.filter((e) => keep.has(e.node.id)))
+}
+
+function renumbered(kept: readonly WalkEntry[]): WalkEntry[] {
   // Siblings that stay, by parent: their new index is their rank by the old one.
   const parentOf = (e: WalkEntry) => e.ancestors[e.ancestors.length - 1]?.id ?? ''
   const byParent = new Map<string, number[]>()
