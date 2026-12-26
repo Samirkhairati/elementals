@@ -41,13 +41,14 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Characters are shaded by the ground behind them**: the overlay knows bodies, not sprites, so a character's upper half takes the
   shade of the ground it covers. A pass with the characters' feet would fix it.
 - **Outlines are flat and upright**: a sprite turned with Rotation casts as if it were not, and a tree's shadow gets thin when the sun
-  is straight above it from the side. Blocks do not fall on outlines softly (a block's shadow is sharp everywhere).
+  is straight above it from the side.
 - **An exit in a map's top row never fires**: `CollisionSystem.isWalkable` keeps walkers' feet out of row 0, so an Enter Area that lies only
   there cannot be reached, and nothing in the editor says so (a validation warning would).
 - **The Golden Forest's ground is one painting**: its grass, path and stream are not tiles. Cutting the painter's grass and cobbles into
   a terrain set (skill `autotiles`) would let maps be painted in this style.
-- **The canvas renderer has no shadows**; the outline the editor draws would do as a fallback.
-- **Lamps**: the height map can serve light sources at night the same way (walk toward the lamp instead of the sun). Not built.
+- **The canvas renderer has no lights or shadows**.
+- **Lamps are drawn one by one**: each has a cast map of its own. Three cost about 1 ms; a town with dozens in view would want the still ones kept.
+- **Neighbour maps** (map groups) are lit by the current map's sun, and their own lamps are not lit until the player crosses over.
 
 ## Game runtime
 

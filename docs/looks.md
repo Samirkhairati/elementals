@@ -9,7 +9,7 @@ code (`shared/look/`) and the same GLSL, so what the editor's canvas shows is wh
   (`EditorImageItem.look`). It holds a `default` look and `profiles: { [profileId]: Look }`. While a profile is active,
   its look replaces the default; a subject without one uses its default (`resolveLook`). A look with `enabled: false` is kept
   but not applied.
-* A **`Look`** has global adjustments (`adjust`), up to 4 **masks** (each with its own `adjust`), `vignette`, `grain` and
+* A **`Look`** has global adjustments (`adjust`), up to 4 **masks** (each with its own `adjust` and `shaders`), `vignette`, `grain` and
   user **shaders**. Every number is optional (absent = neutral).
 * **Adjustments** (`LookAdjust`): Light (exposure, contrast, highlights, shadows, whites, blacks), Color (temperature, tint,
   vibrance, saturation), the 8-band **colour mixer** (`hsl`), **colour grading** wheels (shadows / midtones / highlights /
@@ -19,7 +19,8 @@ code (`shared/look/`) and the same GLSL, so what the editor's canvas shows is wh
 * **Masks**: components combine top to bottom: `add` (max), `subtract` (m·(1−v)), `intersect` (m·v); each has invert,
   visibility and strength; the mask has amount, invert and visibility. Types: `all`, `linear`, `radial`, `rect`
   (marquee, corner radius + soft edge), `brush` (strokes with size / feather / flow / erase), `color` (Lab ΔE of the
-  original pixel, range + softness) and `luminance` (a brightness range). Limits: 4 masks, 16 components, 4 brush
+  original pixel, range + softness) `luminance` (a brightness range), and four read from the light map (docs/lighting.md): `rays`, `shadow`, `lamps`, `height`.
+  A mask's shaders run on the whole picture and are blended in by the mask (`maskedShaderSource`), so any shader can be masked. Limits: 4 masks, 16 components, 4 brush
   components per look (one per channel of the brush texture). `compileLooks` drops what does not fit and warns.
 * **Mask space**: a picture's own look is in the picture's own pixels (unscaled, unflipped; `pictureSubject`); a layer's
   or the map's look is in map pixels.
@@ -76,10 +77,12 @@ blur of the whole layer. Shadows fall on what is drawn below the subject; layers
 ## Editor UI
 
 * **Look panel** (Alt+G, View › Look; `components/editor/look/LookPanel.tsx`): edits the map, the active layer or the
-  picked picture (follows the selection; the pin keeps one). Profile switch (Default + profiles; the dot = this subject has
-  its own look for that profile; + adds one, ⋯ renames, sets the start profile or deletes). Editing a profile without its
-  own look copies the default first ("= Default" badge). Presets (built-in groups + project presets), copy / paste look,
-  save as preset. Tabs: **Edit** (Shadow, the adjustment sections, Vignette, Grain), **Masks**, **Shaders**. Every slider
+  picked picture (follows the selection; the pin keeps one). The **profiles** are a list (Default + profiles; the dot = this
+  subject has its own look for that profile; + adds one, ⋯ renames, sets the start profile or deletes). Editing a profile without its
+  own look copies the default first ("= Default" badge). Below it the look is a **list of masks with Global on top**: Global is the
+  whole picture and cannot be deleted; each entry has the same two things, **colours** (a preset picked from a searchable menu, then the
+  adjustment sections; any change turns the preset's name into Custom) and **shaders**. Vignette, grain and shadow belong to Global.
+  Sliders have a number field beside them: type, or arrow keys for one step, Shift for ten. Every slider
   commits one undo step on release (`setLook(ref, set, commit)` in `routes/editor.tsx`).
 * **Drop shadow**: right-click a tile or image layer, a picture in the Scene panel or a picture on the canvas › **Add
   drop shadow** (in every profile; then the Look panel opens on it, pinned). The Look panel's **Shadow** section sets
@@ -96,7 +99,8 @@ blur of the whole layer. Shadows fall on what is drawn below the subject; layers
 ## User shaders (`project/shaders/<id>.frag`)
 
 Fragment shaders with a prepended header (`SHADER_HEADER`): `uMainSampler`, `outTexCoord`, `uTime`, `uResolution`,
-`uWorld` (uv → map pixels), `uWorldPixel`, `worldAt(uv)`, `uvAt(world)`. Annotations: `// @name`, `// @description`,
+`uWorld` (uv → map pixels), `uWorldPixel`, `worldAt(uv)`, `uvAt(world)`, and the light at a map pixel: `lightRays(world)`,
+`lightShadow(world)`, `lightLamps(world)`, `lightHeight(world)`. Annotations: `// @name`, `// @description`,
 `// @animated`, `// @pad N` (room around a picture for glows / outlines), `uniform float x; // @param min max default Label`,
 `uniform vec3 c; // @color #hex Label`. The asset sync copies them to `game/public/shaders/` with `data/shaders.json`.
 15 samples are in `project/shaders/samples/`.

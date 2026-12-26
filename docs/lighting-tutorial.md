@@ -1,7 +1,7 @@
 # Lighting tutorial: from a flat map to a lit forest
 
-This walks through everything that came with the Shadow Body work, in the order you would use it: shadows, the sun, a light for
-one map, a warm Look, sunbeams, the forest art and the script calls. Each lesson says where to click and what you should see. The
+This walks through shadows and light in the order you would use them: shadows, the sun, a sun of its own for a map, god rays, lamps,
+a Look with masks, shaders of your own, the forest art and the script calls. Each lesson says where to click and what you should see. The
 reference (every field, how the shadows are computed) is [lighting.md](lighting.md); colour grading and masks are in [looks.md](looks.md).
 
 ![The Golden Forest in the game](images/lighting/golden-forest.webp)
@@ -13,15 +13,16 @@ reference (every field, how the shadows are computed) is [lighting.md](lighting.
 | **Shadow Body**, shape Sprite outline | a tree or a lamp throws a shadow of its own shape | 1, 3 |
 | **Shadow Body**, shape Block | a house made of tiles throws the shadow of a building | 2 |
 | **Sun and shadows** in Game Settings | shadows turn and stretch with the hour | 4 |
-| **Own light** of a map | one map stays at a late afternoon, whatever the clock says | 5 |
-| **Characters** | the player and everyone else throw a shadow | 5 |
-| **Forest sunlight, Forest mist, Stream** | sunbeams, light patches, mist, moving water | 6, 8 |
-| Shaders of your own | your own sunbeams | 7 |
-| **Forest art** | 21 ready scenes (trees, bushes, props) and a traveller | 1, 8 |
-| `game.sun` | scripts move the sun | 9 |
+| **Sun** node | one map stays at a late afternoon, or has no sun at all (indoors) | 5 |
+| **God rays** of the sun | shafts of light that trees and people cut off | 6 |
+| **Lamp** and **Spotlight** nodes | lights that shine and throw shadows | 7 |
+| **Look** with masks | colours and shaders for the whole map, or only in the rays, the shade, the lamp light | 8 |
+| Shaders of your own | your own effects | 9 |
+| **Forest art** | 21 ready scenes (trees, bushes, props) and a traveller | 1, 10 |
+| `game.sun` | scripts move the sun | 11 |
 | **Golden Forest** | a demo map with all of it | below |
 
-One thing was taken out: the **Ambience plugin**. For fireflies, use the shader **Fireflies** (lesson 6).
+One thing was taken out: the **Ambience plugin**. For fireflies, use the shader **Fireflies** (lesson 8).
 
 ## Words used below
 
@@ -29,17 +30,18 @@ One thing was taken out: the **Ambience plugin**. For fireflies, use the shader 
 * **Shadow Body**: a component of a Node that says "something solid stands here". You never see it, only its shadow.
 * **Foot**: the line where a thing touches the ground. A shadow starts there.
 * **Look**: a node that changes how the picture is drawn: colours, masks, shaders.
-* **Mask**: a part of the map with its own adjustments, such as the glow around a lamp.
-* **Shader**: a small program run for every pixel. The sunbeams are one.
+* **Light**: a component that shines: the sun of a map, or a lamp.
+* **Mask**: a part of the map with colours and shaders of its own.
+* **Shader**: a small program run for every pixel, such as mist or blur.
 * **Hour**: the time of day from 0 to 24. 16.5 is half past four.
 
-**Shadows and sunbeams are two separate things.** Shadows come from Shadow Bodies and the sun's hour. Sunbeams are a shader laid over
-the picture; they do not know where your trees are. You make them agree yourself, in lesson 6.
+**Everything hangs together.** Shadow Bodies say what stands where and how tall it is. The sun, its god rays and the lamps all use them, so a
+tree you set up once throws a shadow, cuts a ray and blocks a lamp.
 
 ## Before you start: look at the demo
 
 Open the **Golden Forest** (`demo-forest`): in the game, press Enter and pick it on the menu's **Maps** page, or open the game with
-`?map=demo-forest`. In the editor it is in the Scenes list under `maps`. Select its **Look** row to see the values it uses.
+`?map=demo-forest`. In the editor it is in the Scenes list under `maps`. Select the **Sun** under **Events**, or its **Look** row, to see the values it uses.
 
 `npm run demo:forest` builds the map again from code. That replaces your own changes to it, so try things out on a map of your own.
 
@@ -82,7 +84,7 @@ reaches; without it the house would be a thin board.
 Move **Preview hour** on the card to see another time of day. It is only a preview and is not saved. With **Casts** off, the body throws
 no shadow of its own, but other shadows still climb its wall.
 
-The editor shows shadows on the ground only. In the game they also bend up walls and over roofs.
+Shadows bend up walls and over roofs, on the canvas as in the game.
 
 ## Lesson 3: a picture of your own with a shadow
 
@@ -103,7 +105,7 @@ From then on you place it like the pine in lesson 1.
 
 ## Lesson 4: the sun and the hour
 
-Open **Game Settings** in the sidebar › **Sun and shadows**. These values are for every map without a light of its own.
+Open **Game Settings** in the sidebar › **Sun and shadows**. These values are for every map without a Sun node.
 
 | Setting | What it does |
 |---|---|
@@ -113,8 +115,10 @@ Open **Game Settings** in the sidebar › **Sun and shadows**. These values are 
 | **Moon shadows** | how strong shadows are at night, next to the day's |
 | **Longest shadow** | how long they may get, times the height of the thing |
 | **Fall** | above 0 leans shadows toward the viewer, below 0 away from the viewer |
-| **Softness** | how blurred the edges of outline shadows are |
+| **Softness** | how blurred the edges of shadows are |
 | **Characters** | the player and all entities with a sprite throw a shadow |
+
+If the player (or anyone) has a Shadow Body of their own, that one is used instead of the automatic shadow.
 
 The sun is up from **6 to 18**. Morning shadows fall to the left, afternoon ones to the right, and at noon they are shortest. At 6 and at
 18 they fade out, and from 18 to 6 the moon takes over.
@@ -122,69 +126,98 @@ The sun is up from **6 to 18**. Morning shadows fall to the left, afternoon ones
 In this project the **clock** script moves the sun: the game starts at 8:00 and a minute passes every second. So the game does not
 start at the hour set here; that hour is then only what the editor shows.
 
-## Lesson 5: a light for one map
+## Lesson 5: a sun of its own for a map
 
 Your forest should always look like a late afternoon, even when the clock says noon.
 
-1. Select the map's top row in the Scene panel.
-2. In the **Level** card press **Settings…** and switch **Own light** on.
-3. Set the values and click **Save**. (Click it: right after using the switch, Enter would press the switch again.)
+1. Right-click the map's top row › **Add Child Node** › **Light** › **Sun**. Where it stands does not matter.
+2. On the **Light** card switch **Follow the clock** off.
+3. Drag the end of the **arrow** on the map. It is a shadow: shadows, and later the rays, fall the way it points. The arrow sets **Hour** and
+   **Lean** together.
+4. Open **Light level** and pull **Light level** down to about `0.6`. Go darker than feels right: rays and lamps add light, and on a bright map
+   they wash everything out.
 
-![Own light in the level's settings](images/lighting/own-light.webp)
+![The Sun node with its arrow and its card](images/lighting/sun-node.webp)
 
-All shadows on the canvas turn at once. The starting values are the Golden Forest's:
+* **Off for a moment**: the eye of the node. A hidden light is off in the game too.
+* **Indoors**: add **Indoor light** instead of Sun. It is a Sun with **Sun shines** off: no sun shadows, a dim light level, and lamps do the rest.
+* **The same sun in many maps**: right-click the node › **Save Branch as Scene…**, and place that scene in each map. Change the scene and
+  every map follows.
+* **Without a Sun node** a map uses the Game Settings of lesson 4.
 
-* **Hour** 16.5: the shadows fall to the right.
-* **Fall** 0.45: they lean toward the viewer, as if the light came from behind the trees.
-* **Characters** on: the player gets a shadow too. The editor does not draw that one, the game does.
+A map that had **Own light** in its settings before now has a Sun node with the same values.
 
-The clock goes on meanwhile. Only the light of this map stands still.
+## Lesson 6: god rays
 
-## Lesson 6: a warm Look with sunbeams
-
-**The colours**
-
-1. Right-click the map's top row › **Add Look**. A **Look** row appears; its settings are in Properties.
-2. On the tab **Edit**, open **Light** and lower **Exposure** a little, then open **Color** and move **Temp** to the right.
-
-Go darker than feels right. Beams add light, and on a bright map they wash everything out.
-
-**The beams**
-
-3. On the tab **Shaders**, press **Add shader** › **Forest sunlight**.
-4. Turn **Direction** until the beams run along the shadows. With the light of lesson 5 that is about **24**.
-5. Add **Forest mist** the same way. The Golden Forest also has **Fireflies** and **Bloom**, in that order.
-
-![Forest sunlight with its sliders](images/lighting/sunbeams.webp)
+1. Select the Sun › **God rays** › **Shown**.
+2. Put a tree in a ray: it cuts the ray off, and its edge toward the light glows.
 
 | Slider | What it does |
 |---|---|
-| **Direction** | the angle the light comes in at |
-| **Light patches** | how strong the bright and dark areas on the ground are |
-| **Patch size** | how big they are |
-| **Beams** | how strong the shafts in the air are |
-| **Beam width** | thin rays or broad ones |
-| **Speed** | how fast it all shifts; 0 stands still |
-| **Colour** | the colour of the light |
+| **Rays**, **Thickness** | how many there are across a screen, and how wide each is |
+| **Softness**, **Brightness**, **Colour** | how they look |
+| **Length** | how high the lit air reaches; longer rays reach further over what stands in them |
+| **Follow the sun** | on: they lean like the shadows and turn through the day. Off: **Slant** sets their direction |
+| **Breaks**, **Clouds** | holes along a ray, as if through leaves; rays that slowly open and close |
+| **Pools** | how bright the ground is where a ray lands |
+| **Haze** | a soft glow in all the lit air |
+| **Rim light**, **Rim width** | the bright edge on trees and people |
+| **Dust** | specks that glint only inside the rays |
 
-Switch **Animate** on to see it move on the canvas. Shaders run from top to bottom, after the colours, and the arrows on a card change the
-order. Keep **Bloom** last, so that it makes everything above it glow.
+Switch **Animate shaders and grain** on in the Look menu of the top toolbar to see clouds and dust move on the canvas.
 
-**The glow of a lamp**
+## Lesson 7: lamps
 
-6. On the tab **Masks**, press **New mask** › **Radial gradient**. Red shows what the mask covers.
-7. Drag its middle to the lamp, and the two round handles to make it smaller. Raise **Feather** for a soft edge.
-8. Under **Mask adjustments**, raise **Exposure**, and **Temp** for a warm light. Set the overlay to **Off** to see the result.
+1. Right-click a Node, for example your lamp post, › **Add Child Node** › **Light** › **Lamp**. Or select the post and **Add component** ›
+   **Light**.
+2. Drag the handles: the round one above is the bulb (**Height**), the square one the edge of the light (**Radius**).
+3. Stand a tree beside it: its shadow falls away from the lamp. A low lamp throws long shadows, a high one short ones.
 
-Now press **Export to Game** in the Level card and open the game with `?map=light-lesson`. This is the map of these lessons:
+A **Spotlight** (kind **Cone**) shines one way; its handles aim and open it. **Flicker** makes a flame, **Halo** the glow around the bulb, and
+**Lit: At night** switches it on at dusk.
 
-![The lesson map in the game](images/lighting/lesson-in-game.webp)
+The post itself throws no shadow from its own lamp, because it is in the same node. A lamp is hard to see on a bright map: lower the Sun's
+**Light level**.
 
-## Lesson 7: sunbeams of your own
+## Lesson 8: a Look with masks
 
-There are three ways, from easy to free:
+1. Right-click the map's top row › **Add Look**. Its settings are in Properties.
 
-1. **Other values.** Add **Forest sunlight** or the sample **God rays** and move the sliders.
+![The Look panel](images/lighting/look-panel.webp)
+
+* **Profile**: a list, for example Day and Night. Each can have a look of its own.
+* **Masks**: **Global** is the whole map and always there. **+** adds a mask, a part of the map.
+* What you pick there, Global or a mask, has the same two things below it: **Colour grading** and **Shaders**.
+
+2. With **Global** picked, choose a preset beside **Colour grading** (you can search the list), or open **Light** and **Color** and move the
+   sliders. As soon as you change something, the preset's name turns to **Custom**. Every slider has a number field: type a value, or use the
+   up and down keys, with Shift for bigger steps.
+3. Under **Shaders** press **Add** and pick **Forest mist**.
+
+**Colours only where the rays fall**
+
+4. **+** beside Masks › **God rays**. Pick the new mask and raise **Temp**: only the rays get warmer.
+5. Under its **Shaders** add **Fireflies**: they fly only in the rays.
+
+| Mask by | Selects | For example |
+|---|---|---|
+| **God rays**, **Lamp light** | what they light | warmer colours, dust |
+| **Shadow** | what lies in the shade | a colder tint |
+| **Height** | what stands tall | mist only on the ground (inverted), blur on the treetops |
+| **Brush**, gradients, **Marquee** | the part you draw | **Blur** on the far edge of a map; **Water ripple** on open water, but not on the shore |
+
+**Three shaders made for this:** **Dust in the light** (specks and soft discs in rays and lamp light), **Blur** (put it on a mask), and
+**Tilt-shift** (the middle of the screen stays sharp, the edges blur).
+
+Shaders run from top to bottom; keep **Bloom** last, so that it makes everything above it glow.
+
+Now press **Export to Game** in the Level card and open the game with `?map=light-lesson`.
+
+## Lesson 9: a shader of your own
+
+The rays of the Sun node know what stands in them. A shader draws freely over the picture. There are three ways, from easy to free:
+
+1. **Other values.** Add one of the shaders in the list and move its sliders.
 2. **A changed copy.** In **Database › Shaders**, pick one and press **Duplicate**. Change the code; the preview shows it as you type.
 3. **From nothing.** Press **New shader**, replace the code with this, and press **Save**:
 
@@ -210,7 +243,7 @@ void main() {
 
 ![The shader page with this shader](images/lighting/shader-page.webp)
 
-It is then in the **Add shader** list of every Look.
+It is then in the **Add** list under Shaders of every Look.
 
 How it works: `across` measures how far a pixel lies from a line that runs in the light's direction. All pixels at the same distance get
 the same brightness, and that makes a stripe. `sin` repeats the stripes, and `uTime` slides them slowly.
@@ -226,10 +259,14 @@ The comments are not decoration, they build the sliders:
 
 Use `worldAt(outTexCoord)` for positions. It is a place on the map, so the beams stay where they are when the camera moves.
 
+A shader can also ask what the light does at a place on the map: `lightRays(p)`, `lightShadow(p)` and `lightLamps(p)` give 0 to 1,
+`lightHeight(p)` the height in pixels. Put `* (1.0 - lightShadow(p))` behind `strength` above and the beams stay out of the shade.
+`project/shaders/samples/dust.frag` is a full example.
+
 These beams are perfectly even. **Forest sunlight** uses random noise instead of `sin`, so no two of its beams are alike; read
 `project/shaders/forest/sunlight.frag` when you want that.
 
-## Lesson 8: the forest art
+## Lesson 10: the forest art
 
 * **Scenes** (`project/scenes/forest`): Pine, Tall pine, Wide pine, Young pine, Oak, Autumn oak, bushes, grasses, fern, reeds, rocks, a log,
   a stump, a bench, a lamp, a signpost and a fence. Each has its shadow set up. Place them as in lesson 1.
@@ -242,7 +279,7 @@ These beams are perfectly even. **Forest sunlight** uses random noise instead of
 **Stream** there. A Look on a
 Sprite changes only that Sprite.
 
-## Lesson 9: moving the sun from a script
+## Lesson 11: moving the sun from a script
 
 Make a script on the **Scripts** page and add it to a Node with **Add component** › **Script**. This one gives a map a dim early morning for
 as long as the player is on it:
@@ -265,7 +302,7 @@ export default defineScript({
 
 | Call | What it does |
 |---|---|
-| `this.game.sun.use({ … })` | puts a light over the map's: `hour`, `darkness`, `maxLength`, `tilt` (Fall), `softness`, `characters` |
+| `this.game.sun.use({ … })` | puts values over the map's sun: `hour`, `darkness`, `maxLength`, `tilt` (Lean), `softness`, `characters` |
 | `this.game.sun.use(null)` | takes it away again; leaving the map does too |
 | `this.game.sun.night` | true while the moon is up |
 | `this.game.sun.hour` | the hour; you can set it, **but the clock sets it again every frame** |
@@ -288,25 +325,27 @@ export default defineScript({
 
 | What you see | Why |
 |---|---|
-| No shadows at all | **Shadows** is off, the hour is close to 6 or 18, or the game runs with `?renderer=canvas` (shadows need WebGL) |
+| No shadows at all | **Shadows** is off, the Sun's **Sun shines** is off, the hour is close to 6 or 18, or the game runs with `?renderer=canvas` (shadows need WebGL) |
 | One thing has no shadow | **Casts** is off, or the Node or its Sprite is hidden |
 | A Sprite outline shadow stays empty | the picture is not inside the Node with the Shadow Body, or it is see-through (only pixels at least three quarters solid count) |
 | The shadow floats beside the thing | its foot is not on the Node's anchor (lesson 3) |
 | It shows in the editor, but not in the game | it is drawn under the ground: a Node outside **Entities** has z 0 and the ground layer z 1. Drag it into **Entities**, or give it **Add component** › **YSort** |
 | The house's shadow is a thin strip | **Depth** is too small |
 | The player walks in front of a tree they stand behind | the **YSort** component is missing on Entities (lesson 1) |
-| The beams cross the shadows | set **Direction** in Forest sunlight by hand |
-| The beams go through trees | they are drawn over the picture and are not blocked by anything |
-| The beams do not move in the editor | switch **Animate** on |
+| God rays do not show | the map is too bright (lower **Light level**), the hour is close to 6 or 18, or the light bulb in the top toolbar is off |
+| A second Sun does nothing | a map has one sun: the first shown one from the top of the Scene panel |
+| A lamp does not show | the map is too bright, or it is set to **At night** |
+| Rays, dust and shaders do not move in the editor | switch **Animate shaders and grain** on (Look menu in the top toolbar) |
 | The game still shows the old map | press **Export to Game** again |
-| The sun jumps back after a script sets it | the clock did it; use `use({ hour })` or the clock's `set` (lesson 9) |
+| The sun jumps back after a script sets it | the clock did it; use `use({ hour })` or the clock's `set` (lesson 11) |
 
 ## How it works, in short
 
 1. For every frame the sun's hour becomes one number pair: how far a shadow reaches per pixel of height.
-2. The game draws a hidden **height map** of all Shadow Bodies: how tall is what stands here?
-3. For every pixel it walks from there toward the sun. Is something on the way higher than the light's path, the pixel is in shadow.
-   Outlines are looked up in a map of their own, which also gives them their soft edge.
-4. The shadows are drawn over the map, and the Look (colours, masks, then shaders such as the beams) over all of it.
+2. Everything with a Shadow Body is laid on the ground along that direction, into a hidden map that remembers how tall it was. Every lamp
+   gets such a map too.
+3. A pixel is in shadow when something taller than itself lies on its spot. A ray is asked the same all the way up through the air, which
+   is how trees cut it.
+4. Shadows, light level, lamps and rays are drawn over the map, then the Look (colours, masks, shaders) over all of it.
 
-The long version is in [lighting.md](lighting.md) "How the game draws it".
+The long version is in [lighting.md](lighting.md) "How it is drawn".

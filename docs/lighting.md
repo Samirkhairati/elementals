@@ -1,4 +1,4 @@
-# Sun and shadows
+# Lights and shadows
 
 Any Node can carry a **Shadow Body**: an invisible block the sun shines on. The game works out where its shadow falls for the hour
 of the day, also on the walls and roofs of other bodies. The art is flat pictures, so the height comes from the author, not from
@@ -7,9 +7,11 @@ the picture.
 The common use for now is an **empty Node** laid over something that has no size of its own: a house painted with tiles, a cliff.
 Tiles and tilesets have no height labels yet (docs/future-issues.md).
 
-New to it? [lighting-tutorial.md](lighting-tutorial.md) walks through every feature step by step, from the first shadow to sunbeams of your own.
+New to it? [lighting-tutorial.md](lighting-tutorial.md) walks through every feature step by step.
 
-## Using it
+What shines is a component too: a **Light** on a Node is the map's sun or a lamp ("Lights" below).
+
+## Shadow Bodies
 
 1. Scene panel › Add Child Node › **Node**, and drag it to the foot of the thing (its anchor = the middle of the foot).
 2. Properties › Add component › **Shadow Body**.
@@ -38,19 +40,52 @@ upright on the node's anchor (moved by Foot Y): a pixel 40 rows above the foot i
 people; a house wants a block, because an outline has no depth. Put the sprite so that its foot is on the anchor; a soft dark spot
 painted under the foot is not part of the outline (only pixels more than three quarters opaque are).
 
-Outline shadows have soft edges: sharp at the foot, softer the higher the part that throws them (**Softness**). They fall on the
-ground and on other outlines. Set the node up once and save it as a scene: `project/scenes/forest/*` are trees, plants and props
+Shadows (of blocks too) have soft edges: sharp at the foot, softer the higher the part that throws them (**Softness** of the light; 0 =
+sharp everywhere). They fall on the ground, on other outlines and up the walls of blocks. Set the node up once and save it as a scene: `project/scenes/forest/*` are trees, plants and props
 ready to place.
 
-**Characters** throw their outline without a component when the light says so (off by default: most maps are indoors).
+**Characters** throw their outline without a component when the light says so (off by default: most maps are indoors). A character with a
+Shadow Body anywhere inside it throws that one instead.
 
-## A map's own light
+## Lights
 
-Level card › Settings… › **Own light** (`settings.sun`, exported as the map property `sun`): the hour, darkness, longest shadow, fall,
-softness and characters of this map only, on the canvas and in the game. The clock goes on, but the sun stands still here. A script
-can put another light over it: `this.game.sun.use({ hour: 6.5 })`, `use(null)` takes it away; leaving the map ends it too.
+**Add Child Node › Light** offers four ready ones (`LIGHT_NODES`: Sun, Indoor light, Lamp, Spotlight); any Node can take a **Light** from Add component. The fields are in
+[node-reference.md](node-reference.md) "Light", their sections in `shared/engine/light.ts`.
 
-## The sun
+| Kind | What it is | On the map |
+|---|---|---|
+| **Sun** | the light of the whole map: shadows, light level by day and at night, god rays | an arrow: the way shadows fall. Dragging it sets the hour and the lean |
+| **Point** | a lamp that shines all around (Colour, Strength, Radius, Height, Halo, Flicker, Lit always / at night) | the bulb (Height), the edge (Radius), the foot |
+| **Cone** | a lamp that shines one way | the same, and where it points and how wide it opens |
+
+* **One sun per map**: the first shown one in the tree. None = the Game Settings' sun. Where its node stands does not matter. **Follow the
+  clock** off = it stands still at its own Hour. **Sun shines** off = indoors: no sun or moon, only the Light level and the lamps.
+* **To share a sun** between maps, save the node as a scene (Save Branch as Scene…) and place an instance in each; an instance may
+  override single fields. Neighbouring maps of a group are drawn under the sun of the map the player is in.
+* **The eye switches a light off**, on the canvas and in the game (a hidden light is not exported).
+* **Lamps show where the map is dark**: lower the sun's Light level. A lamp's shadows go away from it; a lower lamp throws longer ones.
+  What hangs in the same node as the lamp (its own post) throws none.
+* A map's old own light (`settings.sun`) becomes a Sun node when the editor loads it (`shared/ownSun.ts`); nothing is written until you
+  edit. A map not opened since is exported with the old setting, which the game still reads.
+* The top toolbar's **light bulb** switches the light on the canvas off, to see the art as it is.
+
+A script puts another light over the sun's: `this.game.sun.use({ hour: 6.5 })`, `use(null)` takes it away; leaving the map ends it too.
+
+### God rays
+
+A Sun's own section. They are shafts in the air, not a picture over the map: what stands in them (every Shadow Body and character) cuts
+them off, they land as **Pools** on the ground and on things, and **Rim light** brightens the edge that faces the light. Rays (per 32 tiles),
+Thickness, Softness, Length, Brightness, Colour; Breaks (holes along a ray), Clouds (rays open and close), Haze (all lit air), Dust.
+**Follow the sun** leans them like the shadows; off = a Slant of their own. They want a dim map: Light level around 0.6.
+
+### Looks that read the light
+
+The renderer leaves a **light map** behind: shadow, rays, height and lamp light of every map pixel. Masks of a Look can select by it
+(New mask › Light: **God rays, Shadow, Lamp light, Height**, each a range), so colours *and shaders* apply only there; shaders read it with
+`lightRays(world)`, `lightShadow(world)`, `lightLamps(world)` (0 to 1) and `lightHeight(world)` (map pixels). `samples/dust` does. A map's own
+look sees this frame's light, a layer's or picture's the frame before.
+
+## The sun's hour
 
 `shared/sun.ts` `sunAt(hour, settings)` is the one source: the shadow's offset per pixel of height and its strength. The sun is up
 from 6 to 18: it rises on the right (morning shadows fall left), stands highest at 12 and sets on the left; the moon does the same
@@ -64,37 +99,36 @@ negative = away from the viewer, so front walls stay lit; positive = toward the 
 (`project/scripts/autoload/clock.ts`) sets it every frame, so with it the shadows follow the in-game time (it starts at 8:00) and
 the settings' hour only shows in the editor. Without the clock the hour stays the settings' one.
 
-## How the game draws it
+## How it is drawn
 
-`game/src/lighting/`: `shadowBoxes.ts` reads the bodies from the world every frame, `shadowMesh.ts` turns them into triangles (pure),
-`SunShadows.ts` is one Phaser `Extern` object (depth 99: over every layer and character, under the debug grid, emotes and UI) that
-runs four small WebGL passes, at one texel per map pixel, only over the part of the view shadows can reach:
+`shared/light/` draws the light for the game and the editor alike, in plain WebGL, so the canvas shows what the game shows:
 
-1. **The height map**: the casting bodies seen from above, their height as the colour (two bytes, 1/32 px).
-2. **The faces**: every body's wall and roof, and every outline, where they are on the picture, with their height. The view is oblique: a point `z`
-   above the ground at map row `y` is drawn at row `y - z`, so a pixel of a wall belongs to the ground at the wall's foot.
-3. **The walk**: from what each pixel shows, step toward the sun; if the height map is higher than the ray, the pixel is in shadow.
-   Outlines are looked up instead of walked to: their shadows are drawn on the ground into a map of their own that keeps the height
-   of what throws them (the higher wins); a pixel at height `z` over the ground point `p` looks at `p + sun * z` and is in shadow
-   when something higher than itself is there. 28 samples around it, spread by the height difference, make the soft edge.
-4. **The overlay**: the result in a dark blue over the view. The map's Look grades it with the rest.
+* `frame.ts` (pure): a **`LightFrame`** = the area, the boxes and pictures that stand, the sun, the rays, the lamps, the light level, the time.
+  The game fills it from its world (`game/src/lighting/`: `shadowBoxes.ts`, `shadowPictures.ts`, `lights.ts`, `MapLighting.ts`, one Phaser
+  `Extern` at depth 99), the editor from the open tree (`editor/src/lib/look/mapLight.ts`, drawn by the map's look pass).
+* `mesh.ts` (pure): the triangles of the bodies, and which of them matter for an area (`castPlan`).
+* `shaders.ts`, `renderer.ts`: the passes, one texel per map pixel, only where light can change something.
 
-`shared/engine/shadowBody.ts` has the same rules without WebGL (`inShadow`, `heightAt`), for tests; the two agree but for pixels on
-the edges. About 1 ms per frame on an Apple M3 with 60 bodies in view.
+1. **Faces**: every wall, roof and outline where it is on the picture, with its height. The view is oblique: a point `z` above the ground at
+   map row `y` is drawn at row `y - z`, so a pixel of a wall belongs to the ground at the wall's foot.
+2. **A cast map per light**: everything that throws, drawn on the ground along that light, keeping the height of what throws (the higher
+   wins). A pixel at height `z` over the ground point `p` looks at `p + sun * z` and is in shadow when something higher than itself is there;
+   samples around it, spread by the height difference, make the soft edge. A lamp's map is the same with its perspective.
+3. **Rays**: 20 steps up through the air over each pixel ask the cast map whether the light gets there.
+4. **The light map** (above), then the picture: shadows as a dark blue, the light level times lamps and pools, the rays added on top.
 
-The editor (`konva/KonvaShadowBodies.tsx`, `lib/shadowBodyHandles.ts`) draws the exact outline on flat ground (`shadowPolygon`) and
-leaves out the bodies themselves; it does not show a shadow climbing another body.
+`shared/engine/shadowBody.ts` has the shadow rules without WebGL (`inShadow`, `heightAt`), for tests. In the Golden Forest (262 outlines, 3
+lamps, rays) all of it takes about 3.5 ms per frame on an Apple M3, 1.5 of them the sun's shadows and 1.8 the rays.
 
 ## The Golden Forest
 
-`demo-forest` (`npm run demo:forest`; the game menu's Maps page, or `?map=demo-forest`) puts all of it together: outline shadows under
-an own light, and a map Look for the mood (a warm grade, masks where the lanterns shine, the shaders `forest/sunlight` = light
-patches and beams, `forest/mist`, fireflies and bloom; the stream's surface has `forest/water`). Its pictures are drawn by
+`demo-forest` (`npm run demo:forest`; the game menu's Maps page, or `?map=demo-forest`) puts all of it together: a Sun node with god rays
+over a dim forest, lantern posts with a Light in their scene, and a map Look for the mood (a warm grade, a mask on the god rays with
+fireflies in it, `forest/mist`, dust, a slight tilt-shift, bloom; the stream's surface has `forest/water`). Its pictures are drawn by
 `scripts/tools/draw-forest.mjs`: single trees, plants and props in `project/graphics/forest`, and the ground as one painting
-(`ground/`), so its path and stream are changed in `scripts/tools/forest/layout.mjs`, not with tiles. About 6 ms per frame on an Apple
-M3 at 1600 x 900, 1.3 of them shadows.
+(`ground/`), so its path and stream are changed in `scripts/tools/forest/layout.mjs`, not with tiles.
 
 ## Limits
 
-WebGL only (`?renderer=canvas` has no shadows). A character standing in front of a shaded piece of ground is darkened with it. More
+WebGL only (`?renderer=canvas` has no lights or shadows). A character standing in front of a shaded piece of ground is darkened with it. More
 in docs/future-issues.md "Sun and shadows".
