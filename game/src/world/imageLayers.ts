@@ -169,6 +169,9 @@ export class ImageLayerRenderer {
   private shown: ImageObject[] = [];
   /** Every drawn image with what it was made from (the looks read these). */
   private drawn: { image: ImageObject; def: ImageObjectDef }[] = [];
+  /** The y-sorted ones, with the box they cover. */
+  private standing: { image: ImageObject; def: ImageObjectDef; box: DepthRect }[] = [];
+  private ySortDepth = 20;
   private readonly scene: ImageSceneLike;
   private readonly sprites: SpriteRegistry;
   private readonly warn: (message: string) => void;
@@ -192,6 +195,7 @@ export class ImageLayerRenderer {
     for (const image of this.shown) image.destroy();
     this.shown = [];
     this.drawn = [];
+    this.standing = [];
     this.ySort.clear();
   }
 
@@ -205,16 +209,12 @@ export class ImageLayerRenderer {
    * picture, whether a character is in front of it or behind it, by comparing the character's y with that picture's
    * anchor y (see `YSortField`).
    */
-  show(raw: unknown, options: { ySortDepth?: number; offset?: { x: number; y: number }; still?: boolean } = {}): void {
+  show(raw: unknown, options: { ySortDepth?: number; offset?: { x: number; y: number } } = {}): void {
     this.clear();
-    const ySortDepth = options.ySortDepth ?? 20;
-    const sorted: { image: ImageObject; def: ImageObjectDef; box: DepthRect }[] = [];
+    this.ySortDepth = options.ySortDepth ?? 20;
     const ox = options.offset?.x ?? 0;
     const oy = options.offset?.y ?? 0;
     for (const read of readImageObjects(raw)) {
-      // `still` (a connected map drawn as scenery): no entities, so no pictures inside one; y-sorted ones stand just
-      // behind the characters' band instead of among them.
-      if (options.still && read.parent) continue;
       const def = ox || oy ? { ...read, x: read.x + ox, y: read.y + oy } : read;
       const image = def.graphic || def.tileset ? this.picture(def) : this.sprite(def);
       if (!image) continue;
@@ -232,21 +232,26 @@ export class ImageLayerRenderer {
         h = size.h;
       }
       // A picture inside an entity draws with it (attachedImages), not at a fixed place among the characters.
-      if (def.ySort && !def.parent && options.still) image.setDepth(ySortDepth - 0.5);
-      else if (def.ySort && !def.parent) {
+      if (def.ySort && !def.parent) {
         const left = def.x - (image.originX ?? 0.5) * w;
         const top = def.y - (image.originY ?? 1) * h;
-        sorted.push({ image, def, box: { left, top, right: left + w, bottom: top + h } });
+        this.standing.push({ image, def, box: { left, top, right: left + w, bottom: top + h } });
       }
       this.shown.push(image);
       this.drawn.push({ image, def });
     }
-    // The y-sorted pictures in the order the layers draw them (`depth`: z, then the editor's order), where they overlap;
-    // the ones that do not overlap go by anchor y (`ySortDrawOrder`). Each gets a fixed depth in the characters' band,
-    // so only the characters move between them.
-    sorted.sort((a, b) => a.def.depth - b.def.depth);
+    this.arrange();
+  }
+
+  /**
+   * The y-sorted pictures (`others`: those of the connected maps, which stand among the same characters) in the order the layers
+   * draw them (`depth`: z, then the editor's order), where they overlap; the ones that do not overlap go by anchor y
+   * (`ySortDrawOrder`). Each gets a fixed depth in the characters' band, so only the characters move between them.
+   */
+  arrange(others: readonly ImageLayerRenderer[] = []): void {
+    const sorted = [this, ...others].flatMap((r) => r.standing).sort((a, b) => a.def.depth - b.def.depth);
     const order = ySortDrawOrder(sorted.map((s) => s.def.y), sorted.map((s) => s.box)).map((k) => sorted[k]);
-    this.ySort.set(ySortDepth, order.map((s) => s.def.y), order.map((s) => s.box));
+    this.ySort.set(this.ySortDepth, order.map((s) => s.def.y), order.map((s) => s.box));
     order.forEach((s, i) => s.image.setDepth(this.ySort.pictureDepth(i)));
   }
 

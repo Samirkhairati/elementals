@@ -50,7 +50,7 @@ function familiesWithBody(world: World, byId: ReadonlyMap<string, Entity>): Set<
  */
 export function outlinesOf<T extends DrawnPicture>(
   world: World,
-  options: { pictures: readonly { image: T; parent?: string }[]; spriteOf: (entity: Entity) => T | undefined; characters: boolean },
+  options: { pictures: readonly { image: T; parent?: string }[]; spriteOf: (entity: Entity) => T | undefined; characters: boolean; map?: string },
 ): Outline<T>[] {
   const out: Outline<T>[] = [];
   const byId = entitiesById(world);
@@ -68,7 +68,7 @@ export function outlinesOf<T extends DrawnPicture>(
     const body = entity === undefined ? undefined : bodyOf(entity);
     if (entity === undefined || !image.visible || !body || !upright(body)) continue;
     const foot = footOf(entity);
-    if (foot !== undefined) out.push(outlineOf(image, foot, casts(body), placeOf(world, entity)));
+    if (foot !== undefined) out.push(outlineOf(image, foot, casts(body), placeOf(world, entity, options.map)));
   }
   const own = options.characters ? familiesWithBody(world, byId) : new Set<Entity>();
   for (const [entity] of world.view(TransformComponent, SpriteComponent)) {
@@ -76,7 +76,7 @@ export function outlinesOf<T extends DrawnPicture>(
     if (body ? !upright(body) : !options.characters || own.has(entity)) continue;
     const image = options.spriteOf(entity);
     const foot = footOf(entity);
-    if (image && image.visible && foot !== undefined && entityShown(world, entity)) out.push(outlineOf(image, foot, body ? casts(body) : true, placeOf(world, entity)));
+    if (image && image.visible && foot !== undefined && entityShown(world, entity)) out.push(outlineOf(image, foot, body ? casts(body) : true, placeOf(world, entity, options.map)));
   }
   return out.sort((a, b) => a.image.depth - b.image.depth);
 }

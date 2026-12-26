@@ -58,6 +58,7 @@ import { gameMenu } from "@/menu/registry";
 import { mapTitle, readMapProps } from "@/world/mapProps";
 import { dashes, entityColliderView, mapColliderView, rectCorners, type ColliderKind, type ColliderView } from "@/world/colliderView";
 import { ToolView } from "@/world/toolView";
+import { shadowPicturesOf } from "@/world/stillMap";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { setEntityFacing } from "@/sprites/spriteState";
@@ -83,6 +84,8 @@ import { GameSaves } from "@/core/saveGame";
 import { getEntityFacing } from "@/sprites/spriteState";
 
 const FADE_MS = 250;
+/** How long the light and the look of a connected map take to come in once the player is on it. */
+const CROSS_FADE_MS = 1500;
 
 /** Handle exposed on `window.__game` (dev server or `?debug=1`) for console experiments and browser tests. */
 export interface GameDebugHandle {
@@ -114,6 +117,8 @@ export class Game extends Scene {
   private connected!: ConnectedMaps;
   /** A crossing into a connected map is under way (see crossInto). */
   private crossing = false;
+  /** The runtime's `revision` the maps around were last drawn for. */
+  private shownRevision = 0;
   private inputManager!: InputManager;
   private world!: World;
   private spatialSystem!: SpatialSystem;
@@ -175,7 +180,15 @@ export class Game extends Scene {
     this.mapSystem = new MapSystem(this);
     this.tools = new ToolView(this, GAME_CONSTANTS.TILE_SIZE);
     this.imageLayers = new ImageLayerRenderer(this, spriteRegistry);
-    this.connected = new ConnectedMaps(this, this.mapSystem.tilesets, spriteRegistry);
+    this.connected = new ConnectedMaps(this, {
+      tilesets: this.mapSystem.tilesets,
+      sprites: spriteRegistry,
+      pictures: this.imageLayers,
+      states: (key, raw, world) => {
+        this.declareVars(key, raw);
+        return this.runtime.statesOf(world, key);
+      },
+    });
     this.connected.setGroups(this.cache.json.get(MANIFEST_KEYS.mapGroups));
     this.inputManager = new InputManager(this);
     this.cameraEffects = new CameraEffects(this);
@@ -202,7 +215,7 @@ export class Game extends Scene {
     // The light of the map, at the settings' hour until a script (the clock) moves the sun
     sunState.hour = settingsStore.sun.startHour;
     this.lighting = new MapLighting(this, {
-      pictures: () => this.imageLayers.items.map(({ image, def }) => ({ image: image as unknown as Phaser.GameObjects.Image, parent: def.parent })),
+      pictures: () => shadowPicturesOf(this.imageLayers),
       spriteOf: (entity) => this.renderBridgeSystem.getSprite(entity),
     });
 
@@ -463,6 +476,7 @@ export class Game extends Scene {
     const mapProps = this.mapSystem.props;
     this.imageLayers.show(rawMapData, { ySortDepth: mapProps?.playerZ });
     sunState.enterMap(mapProps?.sun);
+    this.lighting?.mapEntered();
     this.showLooks(map, rawMapData);
 
     this.spatialSystem.setMap(map);
@@ -485,10 +499,7 @@ export class Game extends Scene {
     hydrateMapEntities(this.world, entityDefs);
     this.enterConnectedMaps(mapKey, mapProps?.playerZ);
     // The variables the map and its nodes declare start at their initial values (values already set keep theirs).
-    this.runtime.flags.declare(mapKey, null, normalizeVarDecls(rawMapData?.vars));
-    for (const def of [...spawned.defs, ...entityDefs]) {
-      if (isRecord(def) && typeof def.id === "string") this.runtime.flags.declare(mapKey, def.id, normalizeVarDecls((def as { vars?: unknown }).vars));
-    }
+    this.declareVars(mapKey, { vars: rawMapData?.vars, entities: [...spawned.defs, ...entityDefs] });
 
     // Events of the new map: states, then no touch event fires for the tile we arrive on.
     this.runtime.onMapLoaded(mapKey);
@@ -539,6 +550,22 @@ export class Game extends Scene {
     });
   }
 
+  /** The variables a map and its nodes declare start at their initial values (values already set keep theirs). */
+  private declareVars(mapKey: string, raw: unknown): void {
+    const map = isRecord(raw) ? raw : {};
+    this.runtime.flags.declare(mapKey, null, normalizeVarDecls(map.vars));
+    for (const def of Array.isArray(map.entities) ? map.entities : []) {
+      if (isRecord(def) && typeof def.id === "string") this.runtime.flags.declare(mapKey, def.id, normalizeVarDecls(def.vars));
+    }
+  }
+
+  /** The entities of the maps around: they stand still, but look as the game's state says. */
+  private updateConnectedMaps(delta: number): void {
+    const { revision } = this.runtime;
+    this.connected?.update(delta, revision !== this.shownRevision);
+    this.shownRevision = revision;
+  }
+
   /** Where the player stands (the tile it is stepping from while it moves), to tell whether it is past the map's edge. */
   private playerFooting(): { x: number; y: number } | null {
     const player = this.playerEntity;
@@ -584,6 +611,9 @@ export class Game extends Scene {
       const view = { scrollX: cam.scrollX, scrollY: cam.scrollY, smooth: { ...this.smoothScroll }, follow: { ...this.followPoint } };
       const facing = (freeNow?.isMoving ? freeNow.direction : step?.direction) ?? gameState.playerPosition.direction;
 
+      // The light and the look of the map come in over the ones shown now.
+      this.lighting?.crossing(CROSS_FADE_MS);
+      this.looks?.crossing(ox, oy, CROSS_FADE_MS);
       this.switchMap(mapKey, { ...anchorToTile(crossing.x, crossing.y), anchor: { x: crossing.x, y: crossing.y }, facing });
 
       // The player goes on as it was, in the new map's pixels.
@@ -619,10 +649,10 @@ export class Game extends Scene {
     }
   }
 
-  /** Where there is ground, in map pixels: the map and its connected neighbours. */
-  private groundBox(): { x: number; y: number; width: number; height: number } | null {
+  /** Where there is ground, in map pixels: the map and the ones connected to it. */
+  private grounds(): { x: number; y: number; width: number; height: number }[] {
     const size = this.mapSystem.pixelSize();
-    return this.connected?.viewBox() ?? (size && { x: 0, y: 0, width: size.width, height: size.height });
+    return [...(size ? [{ x: 0, y: 0, width: size.width, height: size.height }] : []), ...this.connected.grounds];
   }
 
   /** The looks of the map just loaded: its own, its tile layers' and its pictures'. */
@@ -993,11 +1023,12 @@ export class Game extends Scene {
     }
     this.world?.update(delta);
     if (this.connected) this.checkCrossing();
+    this.updateConnectedMaps(delta);
     this.gamePlugins?.update(delta);
     this.mapSystem?.update(delta);
     this.updateCameraLag(delta);
     this.looks?.update(delta);
-    if (this.world) this.lighting?.update(this.world, this.groundBox());
+    if (this.world) this.lighting?.update(this.world, { grounds: this.grounds(), maps: this.connected.still.map((m) => ({ key: m.key, world: m.world, ...m.drawn })), origin: this.connected.origin });
     this.redrawDebugOverlay();
     this.drawColliders();
     const { enabled, showGrid } = settingsStore.debug;

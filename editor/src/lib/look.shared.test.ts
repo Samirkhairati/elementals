@@ -15,6 +15,7 @@ import {
   isNeutralLook,
   lookUniforms,
   mixCompiled,
+  movedLook,
   parseShader,
   rasterizeStrokes,
   resolveLook,
@@ -275,5 +276,24 @@ describe('shaders of a mask', () => {
     const a = compileLooks([{ look: { masks: [{ id: 'x', name: 'x', components: [all], adjust: {} }] }, space: 'world' }], sizes)
     const b = compileLooks([{ look, space: 'world' }], sizes)
     expect(mixCompiled(a, b, 0.8).shaders.find((s) => s.id === 's3')?.mask).toBe(1)
+  })
+})
+
+describe('movedLook', () => {
+  const size = { subjectSize: { w: 100, h: 100 }, mapSize: { w: 100, h: 100 } }
+  const look = (component: object): Look => ({ masks: [{ id: 'm', name: 'M', components: [{ id: 'c', mode: 'add', ...component }], adjust: { exposure: 1 } }] }) as unknown as Look
+
+  it('moves where its masks lie, and nothing else', () => {
+    const linear = compileLooks([{ look: look({ type: 'linear', x1: 1, y1: 2, x2: 3, y2: 4 }), space: 'world' }], size)
+    const moved = movedLook(linear, 10, 20)
+    expect([...moved.comps.subarray(4, 8)]).toEqual([11, 22, 13, 24])
+    expect([...linear.comps.subarray(4, 8)]).toEqual([1, 2, 3, 4])
+    const radial = movedLook(compileLooks([{ look: look({ type: 'radial', cx: 5, cy: 6, rx: 7, ry: 8 }), space: 'world' }], size), 10, 20)
+    expect([...radial.comps.subarray(4, 8)]).toEqual([15, 26, 7, 8])
+  })
+
+  it('leaves out a mask with a brush, which is a picture of its map', () => {
+    const brush = compileLooks([{ look: look({ type: 'brush', strokes: [{ size: 10, points: [[5, 5]] }] }), space: 'world' }], size)
+    expect(movedLook(brush, 10, 0).masks[0]).toBe(0)
   })
 })

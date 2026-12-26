@@ -33,6 +33,14 @@ export function intersect(a: Rect, b: Rect): Rect {
   return { x, y, width: Math.max(0, Math.min(right(a), right(b)) - x), height: Math.max(0, Math.min(bottom(a), bottom(b)) - y) };
 }
 
+/** The box around some boxes; null around none. */
+export function boxAround(boxes: readonly Rect[]): Rect | null {
+  if (boxes.length === 0) return null;
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  return { x, y, width: Math.max(...boxes.map(right)) - x, height: Math.max(...boxes.map(bottom)) - y };
+}
+
 /** The smallest whole-pixel rectangle around some corners. */
 function around(points: readonly { x: number; y: number }[]): Rect {
   const x = Math.floor(Math.min(...points.map((p) => p.x)));

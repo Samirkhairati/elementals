@@ -334,6 +334,28 @@ export function compileLooks(stack: readonly LookLayer[], options: CompileOption
  * A blend of two compiled looks for profile transitions: the global strips mix entry by entry, the masks of both
  * apply (faded out / in) when they fit together, else the nearer look's masks are used.
  */
+/** A look whose masks lie elsewhere (the map walked out of, in the pixels of the next one). A brush cannot be moved: masks with one are left out. */
+export function movedLook(look: CompiledLook, dx: number, dy: number): CompiledLook {
+  if (look.maskCount === 0) return look
+  const masks = look.masks.slice()
+  const comps = look.comps.slice()
+  for (let k = 0; k < look.maskCount; k++) {
+    for (let c = masks[k * 4 + 2]; c < masks[k * 4 + 2] + masks[k * 4 + 3]; c++) {
+      const o = c * 12
+      const type = comps[o]
+      if (type === COMP_TYPE.brush) masks[k * 4] = 0
+      if (type !== COMP_TYPE.linear && type !== COMP_TYPE.radial && type !== COMP_TYPE.rect) continue
+      comps[o + 4] += dx
+      comps[o + 5] += dy
+      if (type === COMP_TYPE.linear) {
+        comps[o + 6] += dx
+        comps[o + 7] += dy
+      }
+    }
+  }
+  return { ...look, key: `${look.key}>${dx},${dy}`, masks, comps }
+}
+
 export function mixCompiled(a: CompiledLook, b: CompiledLook, t: number): CompiledLook {
   if (t <= 0) return a
   if (t >= 1) return b

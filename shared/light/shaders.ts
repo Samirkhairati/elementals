@@ -177,9 +177,10 @@ const CLOUDS = `
 // cover (0 = none), softness, size, how dark
 uniform vec4 uClouds;
 uniform vec2 uDrift;
+uniform vec2 uOrigin;
 float cloudAt (vec2 ground) {
   if (uClouds.x <= 0.0) return 0.0;
-  vec2 c = (ground - uDrift) / uClouds.z * vec2(1.0, 1.35);
+  vec2 c = (ground + uOrigin - uDrift) / uClouds.z * vec2(1.0, 1.35);
   float n = noise2(c) * 0.55 + noise2(c * 2.17 + uDrift / uClouds.z * 0.3 + 7.0) * 0.29 + noise2(c * 4.7 + 3.0) * 0.16;
   float at = mix(0.78, 0.24, uClouds.x);
   float soft = 0.015 + 0.17 * uClouds.y;
@@ -280,7 +281,7 @@ void main () {
   // Seen from above a ray's way is a line, and it keeps its place across it all the way up.
   vec2 rise = vec2(0.0, 1.0) + uSun;
   along = normalize(rise + vec2(0.0, 0.001));
-  float s = dot(px, vec2(along.y, -along.x));
+  float s = dot(px + uOrigin, vec2(along.y, -along.x));
   float k = floor(s / uRays.x);
   float near = 0.0;
   for (int i = 0; i < 5; i++) {
@@ -303,7 +304,7 @@ void main () {
   float glow = 0.0;
   float pool = 0.0;
   float top = uRays.w;
-  float t0 = dot(px, along);
+  float t0 = dot(px + uOrigin, along);
   float climb = dot(rise, along);
   if (near > 0.0 && z < top) {
     // each pixel starts elsewhere in its first step, so the steps do not show as bands
@@ -331,7 +332,7 @@ void main () {
   vec2 q = foot + uSun * z;
   float lit = 1.0 - smoothstep(0.0, 3.0, castAt(q) - z - uBias);
   if (lit > 0.0 && near > 0.0) {
-    float t = dot(q, along);
+    float t = dot(q + uOrigin, along);
     for (int j = 0; j < 5; j++) if (edges[j] > 0.0) pool += edges[j] * shaft(t, seeds[j]);
     pool = min(pool, 1.0) * lit * (1.0 - cloudAt(q));
   }
@@ -516,6 +517,7 @@ uniform vec4 uDust;
 uniform float uHeightMax;
 // the middle of the view: what floats near the viewer moves past faster
 uniform vec2 uEye;
+uniform vec2 uOrigin;
 varying vec2 vUv;
 varying vec2 vWorld;
 float specks (vec2 w, float cell, float size, float soft, float seed) {
@@ -539,10 +541,11 @@ void main () {
   vec3 sum = uColor * (b.r * uRays.x + b.b * uRays.y);
   if (uHas.y > 0.5) sum += texture2D(uRims, vUv).rgb;
   float sunny = 1.0 - map.r;
+  vec2 at0 = vWorld + uOrigin;
   if (uMist.w > 0.0) {
     // it lies on the ground: a pixel high up on a tree stands out of it
     float high = map.b * uHeightMax;
-    vec2 at = (vWorld + vec2(0.0, high)) / vec2(150.0, 84.0);
+    vec2 at = (at0 + vec2(0.0, high)) / vec2(150.0, 84.0);
     float n = noise2(at + vec2(uMistTime * 0.05, uMistTime * 0.012)) * 0.6 + noise2(at * 2.3 - vec2(uMistTime * 0.035, 0.0) + 9.0) * 0.4;
     float thick = smoothstep(0.42, 0.78, n) * exp(-high / uMist.w);
     sum += thick * (uMist.rgb * (0.35 + 0.65 * sunny) + lamps.rgb * 0.7 + uColor * b.r * 0.25);
@@ -551,9 +554,9 @@ void main () {
     float lit = min(1.4, b.r * 2.4 + sunny * uDust.w) ;
     vec3 shine = uColor * lit + lamps.rgb * 1.6;
     float t = uDust.z;
-    float dust = specks(vWorld + vec2(5.0, -3.0) * t, 22.0, 1.1, 0.7, 1.0);
-    dust += specks(vWorld + uEye * 0.12 + vec2(8.0, -4.0) * t, 47.0, 1.9, 0.7, 23.0);
-    dust += specks(vWorld + uEye * 0.4 + vec2(15.0, -7.0) * t, 150.0, 8.0, 0.4, 57.0) * 0.3;
+    float dust = specks(at0 + vec2(5.0, -3.0) * t, 22.0, 1.1, 0.7, 1.0);
+    dust += specks(at0 + uEye * 0.12 + vec2(8.0, -4.0) * t, 47.0, 1.9, 0.7, 23.0);
+    dust += specks(at0 + uEye * 0.4 + vec2(15.0, -7.0) * t, 150.0, 8.0, 0.4, 57.0) * 0.3;
     sum += shine * dust;
   }
   gl_FragColor = vec4(min(sum, 1.0), 1.0);

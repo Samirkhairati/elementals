@@ -3,7 +3,7 @@
 // transition runs. See docs/looks.md.
 
 import Phaser from "phaser";
-import { compileLooks, hasDetail, mixCompiled, type CompiledLook, type LookLayer } from "@shared/look/compile.ts";
+import { compileLooks, hasDetail, mixCompiled, movedLook, type CompiledLook, type LookLayer } from "@shared/look/compile.ts";
 import { resolveLook, LUT_SIZE } from "@shared/look/schema.ts";
 import { pictureSubject, WORLD_SUBJECT, type LookPlacement } from "@shared/look/shader.ts";
 import type { ShaderInfo } from "@shared/look/userShaders.ts";
@@ -60,6 +60,9 @@ export class LookRuntime {
   private unsubscribe: () => void;
   private warned = new Set<string>();
   private readonly shadows: LookShadows;
+  /** The map's look as it was drawn last (null = none), and the one that is fading into the next map's. */
+  private mapLook: CompiledLook | null = null;
+  private leaving: { look: CompiledLook | null; elapsed: number; ms: number } | null = null;
 
   private warnOnce(w: string): void {
     if (this.warned.has(w)) return;
@@ -96,6 +99,11 @@ export class LookRuntime {
     this.textures.clear();
   }
 
+  /** The player walks into a connected map, whose first pixel is at (dx, dy) on this one: its look comes in over the one shown now. */
+  crossing(dx: number, dy: number, ms: number): void {
+    this.leaving = { look: this.mapLook && movedLook(this.mapLook, -dx, -dy), elapsed: 0, ms };
+  }
+
   /** Shows a map's looks: its own (camera), its tile layers' and its pictures', and their drop shadows. */
   showMap(map: { look?: LookSet; size: { w: number; h: number }; tileLayers: { layer: Phaser.Tilemaps.TilemapLayer; look: LookSet }[]; pictures: PictureItem[] }): void {
     this.clear();
@@ -104,7 +112,9 @@ export class LookRuntime {
     if (!this.renderer) return;
     this.mapSize = map.size;
     const camera = this.scene.cameras.main;
-    if (map.look) this.subjects.push(this.subject("map", [{ set: map.look, space: "world" }], map.size, camera));
+    if (this.leaving && this.leaving.elapsed > 0) this.leaving = null;
+    this.mapLook = null;
+    if (map.look || this.leaving?.look) this.subjects.push(this.subject("map", map.look ? [{ set: map.look, space: "world" }] : [], map.size, camera));
     for (const { layer, look } of map.tileLayers) this.subjects.push(this.subject("tile", [{ set: look, space: "world" }], map.size, layer));
     for (const p of map.pictures) {
       const sets = [...(p.look ? [{ set: p.look, space: "subject" as const }] : []), ...(p.layerLook ? [{ set: p.layerLook, space: "world" as const }] : [])];
@@ -133,6 +143,11 @@ export class LookRuntime {
     lookView.worldView = { x: v.x, y: v.y, w: v.width, h: v.height };
     lookView.screenToWorld = [v.x - cam.x / cam.zoom, v.y - cam.y / cam.zoom, 1 / cam.zoom, 1 / cam.zoom];
     lookView.time = this.scene.time.now / 1000;
+    if (this.leaving) {
+      this.leaving.elapsed += Math.min(100, dtMs);
+      if (this.leaving.elapsed >= this.leaving.ms) this.leaving = null;
+      this.applyBlend(lookState.blend);
+    }
     lookState.update(dtMs);
   }
 
@@ -159,8 +174,17 @@ export class LookRuntime {
     this.shadows.apply(b);
     for (const s of this.subjects) {
       const to = this.compiledFor(s, b.to);
-      const compiled = b.t >= 1 || b.from === b.to ? to : mixCompiled(this.compiledFor(s, b.from), to, b.t);
-      const binding = this.bind(s, compiled, b.t < 1 && b.from !== b.to);
+      const settled = b.t >= 1 || b.from === b.to;
+      let compiled = settled ? to : mixCompiled(this.compiledFor(s, b.from), to, b.t);
+      const { leaving } = this;
+      if (s.kind === "map") {
+        if (leaving) {
+          const t = leaving.elapsed / leaving.ms;
+          compiled = mixCompiled(leaving.look ?? compileLooks([], { subjectSize: s.own, mapSize: this.mapSize, lutSize: compiled.lutSize }), compiled, t * t * (3 - 2 * t));
+        }
+        this.mapLook = compiled;
+      }
+      const binding = this.bind(s, compiled, !settled || (s.kind === "map" && leaving !== null));
       this.setShaders(s, compiled, binding);
     }
   }

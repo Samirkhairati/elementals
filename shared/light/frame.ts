@@ -108,6 +108,10 @@ export interface Sky extends Edges {
 export interface LightFrame {
   /** The part of the map to light, map pixels. */
   area: Rect;
+  /** Where there is a map in it: beside the maps of a group the screen stays black (absent = everywhere). */
+  grounds?: readonly Rect[];
+  /** What lies on the ground or in the air without a node (clouds, rays, mist, dust) counts its places from here: connected maps go on in each other. */
+  origin?: { x: number; y: number };
   boxes: readonly LightBox[];
   /** In the order they are drawn, the front ones last. */
   pictures: readonly LightPicture[];

@@ -8,11 +8,11 @@ import { placeOf } from "./lights";
 import { shadowBox, shadowOval, type ShadowOval } from "@shared/engine/shadowBody.ts";
 
 /** The bodies of the world, where they stand now; one whose sprite (or parent) is hidden has no shadow. */
-export function shadowBoxesOf(world: World): LightBox[] {
+export function shadowBoxesOf(world: World, map = ""): LightBox[] {
   return world
     .view(TransformComponent, ShadowBodyComponent)
     .filter(([entity, , body]) => body.props.shape === "block" && entityShown(world, entity))
-    .map(([entity, transform, body]) => ({ ...shadowBox(body.props, transform.x, transform.y), node: placeOf(world, entity) }));
+    .map(([entity, transform, body]) => ({ ...shadowBox(body.props, transform.x, transform.y), node: placeOf(world, entity, map) }));
 }
 
 /** The soft spots under things (`shape: "oval"`), where they are now. */

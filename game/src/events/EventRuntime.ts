@@ -109,6 +109,7 @@ export class EventRuntime {
   public readonly maps: MapService;
   public mapId = "";
 
+  private readonly options: EventRuntimeOptions;
   private readonly world: World;
   private readonly lockInput: (reason: string) => () => void;
   private readonly emitEvent: (event: string, payload: unknown) => void;
@@ -123,6 +124,8 @@ export class EventRuntime {
   /** Signals sent since the TriggerSystem last took them (Emit Signal, an Area's body_entered / body_exited). */
   private signals: SentSignal[] = [];
   private dirty = true;
+  /** Counts how often the states were selected again: something they depend on changed. */
+  public revision = 0;
   private readonly finishListeners = new Set<(run: RunningEvent, result: RunResult) => void>();
   private readonly disposers: Array<() => void> = [];
   /** Set by the plugin host (game/src/plugins): evaluates the conditions plugins add. */
@@ -148,6 +151,7 @@ export class EventRuntime {
   public debugger: GraphDebugger | null = null;
 
   constructor(options: EventRuntimeOptions) {
+    this.options = options;
     this.world = options.world;
     this.ui = options.ui;
     this.maps = options.maps;
@@ -308,8 +312,25 @@ export class EventRuntime {
     this.clock.tick(delta);
     if (this.dirty) {
       this.dirty = false;
+      this.revision++;
       this.states.refreshAll();
     }
+  }
+
+  /** The states of another map's entities in a world of their own (a connected map seen from this one): how they look now. */
+  public statesOf(world: World, mapId: string): StateSelector {
+    const { sprites, ensureCharacter } = this.options;
+    const ops = new WorldEntityOps(world, sprites, (m) => this.warn(m), this.appearance, () => mapId, ensureCharacter);
+    return new StateSelector({
+      world,
+      flags: this.flags,
+      inventory: this.inventory,
+      sprites,
+      getMapId: () => mapId,
+      warn: (m) => this.warn(m),
+      afterApply: (entity) => void ops.applyStoredAppearance(entity),
+      pluginCondition: this.pluginCondition,
+    });
   }
 
   /** A map was (re)built: events of the old one are gone, states are selected for the new entities. */

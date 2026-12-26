@@ -1,8 +1,8 @@
 // The maps connected to the one being played (docs/map-connections-plan.md): the maps of the current map's group that can
-// be walked to and are near enough to be on screen are drawn as scenery at their offsets (tile layers and pictures, no
-// entities, events or looks of their own); the ones that touch it answer, with their collision, whether the player may
-// step past the current map's edge onto them. Game.crossInto swaps the
-// current map for the neighbour when a step ends there.
+// be walked to and are near enough to be on screen are drawn at their offsets: tile layers and pictures, and their entities
+// standing still (world/stillMap.ts; their lamps shine and they throw shadows, no events, no looks of their own). The ones
+// that touch it answer, with their collision, whether the player may step past the current map's edge onto them.
+// Game.crossInto swaps the current map for the neighbour when a step ends there.
 
 import type { Scene } from "phaser";
 import { GAME_CONSTANTS } from "@/constants/game";
@@ -15,6 +15,8 @@ import { applyTileTints, type TileLayerLike } from "@/world/tileLayers";
 import { MapParser, type TilesetManager } from "@/world/tilemap";
 import { MapTilemaps } from "@/world/tilemap/fineMaps";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
+import type { World } from "@/ecs/World";
+import { StillMap, type StateSource } from "@/world/stillMap";
 import { connectedViewBox, connectionAt, connectionsOf, mapsNear, reachableMaps, readGameMapGroups, type MapConnection, type MapSide, type PlacedMap } from "@shared/mapGroups.ts";
 
 /** Where a point past the current map's edge leads: the neighbour's map key and the point in the neighbour's pixels. */
@@ -43,6 +45,16 @@ interface Neighbour {
   tilemaps: MapTilemaps;
   pictures: ImageLayerRenderer;
   collision: CollisionSystem;
+  still: StillMap;
+}
+
+export interface ConnectedMapsOptions {
+  tilesets: TilesetManager;
+  sprites: SpriteRegistry;
+  /** The current map's pictures: the neighbours' y-sorted ones are put in order with them. */
+  pictures: ImageLayerRenderer;
+  /** The event states of a neighbour's entities (EventRuntime.statesOf). */
+  states: (key: string, raw: unknown, world: World) => StateSource;
 }
 
 export class ConnectedMaps {
@@ -54,13 +66,11 @@ export class ConnectedMaps {
   private neighbours = new Map<string, Neighbour>();
 
   private readonly scene: Scene;
-  private readonly tilesets: TilesetManager;
-  private readonly sprites: SpriteRegistry;
+  private readonly options: ConnectedMapsOptions;
 
-  constructor(scene: Scene, tilesets: TilesetManager, sprites: SpriteRegistry) {
+  constructor(scene: Scene, options: ConnectedMapsOptions) {
     this.scene = scene;
-    this.tilesets = tilesets;
-    this.sprites = sprites;
+    this.options = options;
   }
 
   /** The game's map groups (`data/map-groups.json`). */
@@ -71,6 +81,35 @@ export class ConnectedMaps {
   /** The connections of the current map (none when it is in no group). */
   get connections(): readonly MapConnection[] {
     return this.links;
+  }
+
+  /** The entities of the maps drawn around the current one. */
+  get still(): StillMap[] {
+    return [...this.neighbours.values()].map((n) => n.still);
+  }
+
+  /** Where the maps drawn around the current one lie (current map pixels). */
+  get grounds(): { x: number; y: number; width: number; height: number }[] {
+    const { here } = this;
+    const tile = GAME_CONSTANTS.TILE_SIZE;
+    if (!here) return [];
+    return this.reachable
+      .filter((m) => this.neighbours.has(m.map))
+      .map((m) => ({ x: (m.x - here.x) * tile, y: (m.y - here.y) * tile, width: m.width * tile, height: m.height * tile }));
+  }
+
+  /** Where the current map's first pixel is in its group: what goes on past an edge (clouds, god rays) counts from there. */
+  get origin(): { x: number; y: number } {
+    const tile = GAME_CONSTANTS.TILE_SIZE;
+    return this.here && this.links.length > 0 ? { x: this.here.x * tile, y: this.here.y * tile } : { x: 0, y: 0 };
+  }
+
+  /** Every frame. `changed`: a switch, a variable or the bag did, so entities may look different. */
+  update(delta: number, changed: boolean): void {
+    for (const { still } of this.neighbours.values()) {
+      if (changed) still.refresh();
+      still.update(delta);
+    }
   }
 
   /** The map keys drawn around the current map. */
@@ -97,6 +136,8 @@ export class ConnectedMaps {
       const built = this.build(m.map, (m.x - here.x) * tile, (m.y - here.y) * tile, ySortDepth);
       if (built) this.neighbours.set(m.map, built);
     }
+    this.options.pictures.arrange([...this.neighbours.values()].map((n) => n.pictures));
+    this.update(0, false);
   }
 
   /** The box the camera may show (current map pixels): every map it connects to, or null when it connects to none. */
@@ -121,7 +162,7 @@ export class ConnectedMaps {
     if (crossing) {
       const n = this.neighbours.get(crossing.map);
       // Below the current map: a point in the neighbour's top band is on its first row (its body reaching up into this map).
-      return !!n && n.collision.isWalkable(crossing.x, crossing.side === "down" ? Math.max(crossing.y, tile) : crossing.y);
+      return !!n && n.collision.isWalkable(crossing.x, crossing.side === "down" ? Math.max(crossing.y, tile) : crossing.y) && !n.still.blocks(x, y);
     }
     if (!this.here || y <= 0 || y >= tile || x < 0 || x > this.here.width * tile) return false;
     return connectionAt(this.links, Math.floor(x / tile), -1, this.here.width, this.here.height)?.side === "up" && own(x, tile);
@@ -140,7 +181,7 @@ export class ConnectedMaps {
     const raw = this.scene.cache.tilemap.get(key)?.data;
     if (!raw) return null;
     const parsed = MapParser.parse(raw);
-    const tilemaps = new MapTilemaps(this.scene, key, parsed, this.tilesets);
+    const tilemaps = new MapTilemaps(this.scene, key, parsed, this.options.tilesets);
     parsed.layers.forEach((layer, topIndex) => {
       // The collision layer stays data (no TilemapLayer, so its tiles are read in the neighbour's own pixels).
       if (layer.type !== "tilelayer" || layer.name === "collision" || layer.visible === false) return;
@@ -151,16 +192,18 @@ export class ConnectedMaps {
       made.setDepth(layerDepth(typeof z === "number" ? z : 0, topIndex));
       applyTileTints(made as unknown as TileLayerLike, layer.properties, layer.width ?? 0);
     });
-    const pictures = new ImageLayerRenderer(this.scene as never, this.sprites);
-    pictures.show(raw, { ySortDepth, offset: { x: ox, y: oy }, still: true });
+    const pictures = new ImageLayerRenderer(this.scene as never, this.options.sprites);
+    pictures.show(raw, { ySortDepth, offset: { x: ox, y: oy } });
+    const still = new StillMap(this.scene, key, raw, { x: ox, y: oy, pictures, ySort: this.options.pictures.ySort, states: (world) => this.options.states(key, raw, world) });
     const collision = new CollisionSystem();
     const props = readMapProps(raw);
     collision.setMap(tilemaps.main, { width: props.pixelWidth, height: props.pixelHeight });
     collision.setShapes(readCollisionShapes(raw));
-    return { key, tilemaps, pictures, collision };
+    return { key, tilemaps, pictures, collision, still };
   }
 
   private destroy(n: Neighbour): void {
+    n.still.destroy();
     n.pictures.clear();
     n.tilemaps.destroy();
   }

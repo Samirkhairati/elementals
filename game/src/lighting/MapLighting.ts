@@ -8,8 +8,9 @@ import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
 import { settingsStore } from "@/core/SettingsStore";
 import { lookView } from "@/look/pipelines";
-import { intersect, type Rect } from "@shared/light/mesh.ts";
-import { lightLevel, lightsAnything, raysOf, skyOf, type LightFrame, type LightPicture } from "@shared/light/frame.ts";
+import { boxAround, intersect, type Rect } from "@shared/light/mesh.ts";
+import { crossDaylight, daylightOf, type Daylight } from "@shared/light/daylight.ts";
+import { lightsAnything, type LightFrame, type LightPicture } from "@shared/light/frame.ts";
 import { LightRenderer } from "@shared/light/renderer.ts";
 import { lampsOf, sunNodeOf } from "./lights";
 import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
@@ -28,6 +29,21 @@ export interface LightSources {
   spriteOf: (entity: Entity) => DrawnPicture | undefined;
 }
 
+/** A connected map's entities, at its place beside the current one. */
+export interface MapBeside extends LightSources {
+  key: string;
+  world: World;
+}
+
+/** What is around the map being played. */
+export interface Surroundings {
+  /** Where there is ground (the map and its connected ones); no light falls beside it. */
+  grounds: readonly Rect[];
+  maps: readonly MapBeside[];
+  /** Where the map lies in its group, so clouds and rays go on across an edge. */
+  origin: { x: number; y: number };
+}
+
 export class MapLighting {
   private readonly scene: Phaser.Scene;
   private readonly renderer: Phaser.Renderer.WebGL.WebGLRenderer | null;
@@ -35,7 +51,11 @@ export class MapLighting {
   private readonly sources: LightSources;
   private lights: LightRenderer | null = null;
   private frame: Omit<LightFrame, "area"> | null = null;
+  /** The box around the ground. */
   private limits: Rect | null = null;
+  /** The light of a map as it is at a time, for the one shown now and the one just left. */
+  private daylight: ((time: number) => Daylight) | null = null;
+  private fade: { from: (time: number) => Daylight; start: number; ms: number } | null = null;
   private failed = false;
 
   constructor(scene: Phaser.Scene, sources: LightSources) {
@@ -50,25 +70,49 @@ export class MapLighting {
     this.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.forget);
   }
 
-  /** Every frame, after the world moved. `limits`: where there is ground (the map and its connected ones); no light falls past it. */
-  update(world: World, limits: Rect | null): void {
+  /** The player walks into a connected map: its light comes in over the one shown now, instead of at once. */
+  crossing(ms: number): void {
+    if (this.daylight) this.fade = { from: this.now(this.daylight), start: this.scene.time.now, ms };
+  }
+
+  /** Another map is shown: unless it was walked into just now, its light is there at once. */
+  mapEntered(): void {
+    if (this.fade?.start !== this.scene.time.now) this.fade = null;
+  }
+
+  /** `light` with what is left of the fade that goes on now. */
+  private now(light: (time: number) => Daylight): (time: number) => Daylight {
+    const { fade } = this;
+    if (!fade) return light;
+    const t = Math.min(1, (this.scene.time.now - fade.start) / fade.ms);
+    const eased = t * t * (3 - 2 * t);
+    return (time) => crossDaylight(fade.from(time), light(time), eased);
+  }
+
+  /** Every frame, after the world moved. */
+  update(world: World, around: Surroundings): void {
     const node = sunNodeOf(world);
     sunState.node = node;
     if (!this.object) return;
-    this.limits = limits;
+    this.limits = boxAround(around.grounds);
     const settings = sunState.settings(settingsStore.sun);
-    const sun = sunState.light(settingsStore.sun);
+    const { hour } = sunState;
     const time = this.scene.time.now / 1000;
+    this.daylight = (at) => daylightOf(node, settings, hour, at);
+    if (this.fade && this.scene.time.now >= this.fade.start + this.fade.ms) this.fade = null;
+    const maps: MapBeside[] = [{ key: "", world, ...this.sources }, ...around.maps];
     this.frame = {
-      sun,
-      softness: settings.softness,
-      sky: node && skyOf(node, sun, settings, time),
-      rays: node && raysOf(node, sun, settings, time),
-      lamps: lampsOf(world, sunState.hour, time),
-      level: node ? lightLevel(node, sunState.hour) : [1, 1, 1],
-      boxes: shadowBoxesOf(world),
-      ovals: shadowOvalsOf(world),
-      pictures: picturesOf(outlinesOf(world, { pictures: this.sources.pictures(), spriteOf: this.sources.spriteOf, characters: settings.characters })),
+      ...this.now(this.daylight)(time),
+      ...(this.limits ? { grounds: around.grounds } : {}),
+      origin: around.origin,
+      lamps: maps.flatMap((m) => lampsOf(m.world, m.key === "" ? hour : sunState.hourOn(sunNodeOf(m.world)), time, m.key)),
+      boxes: maps.flatMap((m) => shadowBoxesOf(m.world, m.key)),
+      ovals: maps.flatMap((m) => shadowOvalsOf(m.world)),
+      pictures: picturesOf(
+        maps
+          .flatMap((m) => outlinesOf(m.world, { pictures: m.pictures(), spriteOf: m.spriteOf, characters: settings.characters, map: m.key }))
+          .sort((a, b) => a.image.depth - b.image.depth),
+      ),
     };
     const shown = !this.failed && lightsAnything(this.frame);
     this.object.setVisible(shown);

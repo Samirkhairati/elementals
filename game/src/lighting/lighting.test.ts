@@ -8,7 +8,7 @@ import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
-import { castPlan, faceMesh, SOFT_MARGIN, solidMesh, VERTEX_FLOATS } from "@shared/light/mesh.ts";
+import { boxAround, castPlan, faceMesh, SOFT_MARGIN, solidMesh, VERTEX_FLOATS } from "@shared/light/mesh.ts";
 import { outlinesOf, type DrawnPicture } from "./shadowPictures";
 import { lampsOf, sunNodeOf } from "./lights";
 import { createDefaultComponent } from "@shared/engine/components.ts";
@@ -42,6 +42,11 @@ describe("the bodies of the map", () => {
 });
 
 describe("what the light passes draw", () => {
+  it("reaches over every map there is", () => {
+    expect(boxAround([])).toBeNull();
+    expect(boxAround([{ x: 0, y: 0, width: 640, height: 448 }, { x: 128, y: -320, width: 384, height: 320 }])).toEqual({ x: 0, y: -320, width: 640, height: 768 });
+  });
+
   it("shades only where shadows can fall, up to the height they can climb", () => {
     const mesh = faceMesh([box()], EVENING, VIEW)!;
     expect(mesh.shade).toMatchObject({ x: 68, y: 168 - 64, width: 128 });

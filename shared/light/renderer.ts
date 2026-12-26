@@ -191,6 +191,7 @@ export class LightRenderer {
     const cloudy = (q: Program) => {
       gl.uniform4f(q.uniform('uClouds'), clouds?.cover ?? 0, clouds?.softness ?? 0, clouds?.size ?? 1, clouds?.dark ?? 0);
       gl.uniform2f(q.uniform('uDrift'), clouds?.x ?? 0, clouds?.y ?? 0);
+      gl.uniform2f(q.uniform('uOrigin'), frame.origin?.x ?? 0, frame.origin?.y ?? 0);
     };
     /** Draws a pass over a map, added to what is there. */
     const add = (t: Target) => {
@@ -299,7 +300,14 @@ export class LightRenderer {
     const height = target.usedH * scale;
     const uv = [target.usedW / target.width, target.usedH / target.height] as const;
     const corner = (x: number, y: number) => [...toClip(shade.x + x * width, shade.y + y * height), x * uv[0], y * uv[1]];
-    const quad = new Float32Array([...corner(0, 0), ...corner(1, 0), ...corner(0, 1), ...corner(0, 1), ...corner(1, 0), ...corner(1, 1)]);
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const quad = new Float32Array(
+      (frame.grounds ?? [{ x: shade.x, y: shade.y, width, height }]).flatMap((g) => {
+        const [x0, x1] = [clamp((g.x - shade.x) / width), clamp((g.x + g.width - shade.x) / width)];
+        const [y0, y1] = [clamp((g.y - shade.y) / height), clamp((g.y + g.height - shade.y) / height)];
+        return x1 > x0 && y1 > y0 ? [...corner(x0, y0), ...corner(x1, y0), ...corner(x0, y1), ...corner(x0, y1), ...corner(x1, y0), ...corner(x1, y1)] : [];
+      }),
+    );
     /** A square of `rx` x `ry` around a place, with -1..1 across it. */
     const around = (cx: number, cy: number, rx: number, ry: number) => {
       const at = (x: number, y: number) => [...toClip(cx + x * rx, cy + y * ry), x, y];
@@ -369,7 +377,9 @@ export class LightRenderer {
       gl.uniform1f(p.uniform('uMistTime'), mist?.time ?? 0);
       gl.uniform4f(p.uniform('uDust'), dust?.amount ?? 0, dust?.size ?? 1, dust?.time ?? 0, 0.3 * up);
       gl.uniform1f(p.uniform('uHeightMax'), LIGHT_HEIGHT_MAX);
-      gl.uniform2f(p.uniform('uEye'), eye.x, eye.y);
+      const from = frame.origin ?? { x: 0, y: 0 };
+      gl.uniform2f(p.uniform('uOrigin'), from.x, from.y);
+      gl.uniform2f(p.uniform('uEye'), eye.x + from.x, eye.y + from.y);
       this.draw(quad);
     }
     for (const l of lamps) {

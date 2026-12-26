@@ -24,6 +24,11 @@ export class SunState {
     this.current = normalizeHour(hour);
   }
 
+  /** The hour on a map with this sun: its own while it holds one, else the clock's. */
+  hourOn(node: LightProps | null): number {
+    return normalizeHour(node && !node.clock ? node.hour : this.current);
+  }
+
   /** A map was entered: its own light (none = the game settings'), without what the last map's scripts said. */
   enterMap(light: SunOverride | undefined): void {
     this.map = light ?? null;
