@@ -278,6 +278,8 @@ export interface LightProps {
   /** Bright edges on the side the light comes from, and how wide they are in pixels. */
   rim: number;
   rimWidth: number;
+  /** 0..1: how much the bright edges glow past themselves. */
+  rimBloom: number;
   // ── god rays (the sun) ──
   rays: boolean;
   /** Rays over 32 tiles (the default view). */

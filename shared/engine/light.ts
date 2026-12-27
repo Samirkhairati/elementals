@@ -9,6 +9,8 @@ export const LIGHT_HEIGHT_PX_MAX = 1024;
 export const LIGHT_OFFSET_MAX = 2048;
 export const RAY_COUNT_MAX = 100;
 export const RAY_THICKNESS_MAX = 4;
+/** Lower than this there would be no air for the rays to show in, or for anything to cut them off. */
+export const RAY_HEIGHT_MIN = 60;
 export const RAY_HEIGHT_MAX = 1200;
 export const CLOUD_SIZE_MAX = 2000;
 
@@ -47,6 +49,7 @@ export const DEFAULT_LIGHT: LightProps = {
   backlight: 0.5,
   rim: 0.4,
   rimWidth: 2,
+  rimBloom: 0.5,
   // god rays
   rays: false,
   rayCount: 14,
@@ -83,7 +86,7 @@ export const LIGHT_SECTIONS: readonly { id: string; label: string; types: readon
   { id: 'lamp', label: 'Lamp', types: ['point', 'cone'], keys: ['color', 'strength', 'radius', 'height', 'direction', 'spread', 'halo', 'when'] },
   { id: 'shadows', label: 'Shadows', types: ['point', 'cone'], keys: ['shadows', 'darkness', 'softness', 'byHeight', 'maxLength'] },
   { id: 'shadows', label: 'Shadows', types: ['sun'], keys: ['darkness', 'softness', 'characters'] },
-  { id: 'edges', label: 'Edges', types: ['sun', 'point', 'cone'], keys: ['rim', 'rimWidth', 'backlight'] },
+  { id: 'edges', label: 'Edges', types: ['sun', 'point', 'cone'], keys: ['rim', 'rimWidth', 'rimBloom', 'backlight'] },
   { id: 'level', label: 'Light level', types: ['sun'], keys: ['level', 'dayColor', 'nightLevel', 'nightColor'] },
   {
     id: 'rays',
@@ -101,6 +104,7 @@ export const LIGHT_SECTIONS: readonly { id: string; label: string; types: readon
 const NEEDS: Partial<Record<keyof LightProps, keyof LightProps>> = {
   flickerSpeed: 'flicker',
   rimWidth: 'rim',
+  rimBloom: 'rim',
   cloudDark: 'clouds',
   cloudSun: 'clouds',
   cloudSize: 'clouds',

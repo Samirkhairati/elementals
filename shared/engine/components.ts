@@ -24,7 +24,7 @@ import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
 import { CAMERA_LAG_MAX, CAMERA_OFFSET_MAX, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, DEFAULT_CAMERA } from './camera.ts';
 import { DEFAULT_SHADOW_BODY, SHADOW_BODY_HEIGHT_MAX, SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_SIZE_MAX } from './shadowBody.ts';
-import { CLOUD_SIZE_MAX, DEFAULT_LIGHT, LIGHT_HEIGHT_PX_MAX, LIGHT_OFFSET_MAX, LIGHT_RADIUS_MAX, RAY_COUNT_MAX, RAY_HEIGHT_MAX, RAY_THICKNESS_MAX } from './light.ts';
+import { CLOUD_SIZE_MAX, DEFAULT_LIGHT, LIGHT_HEIGHT_PX_MAX, LIGHT_OFFSET_MAX, LIGHT_RADIUS_MAX, RAY_COUNT_MAX, RAY_HEIGHT_MAX, RAY_HEIGHT_MIN, RAY_THICKNESS_MAX } from './light.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 import { isPluginController } from '../plugins/controllers.ts';
@@ -391,19 +391,20 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'byHeight', label: 'By height', kind: 'boolean', help: 'Off: a shadow grows with the distance from the lamp, whatever the lamp\'s height. On: as in the real world, by the lamp\'s height too: a low lamp throws long shadows, and what is taller than the lamp throws an endless one.' },
       { key: 'darkness', label: 'Darkness', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How dark the shadows are.' },
       { key: 'softness', label: 'Softness', kind: 'number', min: 0, max: 3, step: 0.05, help: 'How soft the edges are: sharp at the foot, softer the further a shadow falls. 0: sharp everywhere.' },
-      { key: 'backlight', label: 'Backlight', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How dark trees, houses and characters turn when the light is behind them, so they stand out against the bright ground.' },
+      { key: 'backlight', label: 'Backlight', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How dark trees, houses and characters turn when the light is behind them: their tops the most, their feet catch what the bright ground throws back. 1: silhouettes.' },
       { key: 'rim', label: 'Rim light', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Bright edges on things, on the side the light comes from.' },
       { key: 'rimWidth', label: 'Rim width', kind: 'number', unit: 'px', min: 1, max: 8, step: 1, help: 'How wide the bright edge is.' },
+      { key: 'rimBloom', label: 'Rim bloom', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much the bright edges glow past themselves.' },
       { key: 'rays', label: 'God rays', kind: 'boolean', help: 'Shafts of light in the air. Trees, houses and characters stand in them and cut them off. They show best on a dim map: lower the light level.' },
       { key: 'rayCount', label: 'Count', kind: 'number', min: 1, max: RAY_COUNT_MAX, step: 1, help: 'How many rays there are across one screen (32 tiles).' },
       { key: 'rayThickness', label: 'Thickness', kind: 'number', min: 0.05, max: RAY_THICKNESS_MAX, step: 0.05, help: 'How wide a ray is next to the way to the next one: 0.1 thin threads, 1 they touch, more and they flow together.' },
       { key: 'raySoftness', label: 'Softness', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How soft the edges of a ray are.' },
       { key: 'rayIntensity', label: 'Intensity', kind: 'number', min: 0, max: 3, step: 0.01, help: 'How bright the rays themselves are. The rest of the picture stays as it is.' },
-      { key: 'rayHeight', label: 'Height', kind: 'number', unit: 'px', min: 16, max: RAY_HEIGHT_MAX, step: 1, help: 'How high above the ground the rays begin. High: long shafts from beyond the tree tops; low: short ones near the ground.' },
+      { key: 'rayHeight', label: 'Height', kind: 'number', unit: 'px', min: RAY_HEIGHT_MIN, max: RAY_HEIGHT_MAX, step: 1, help: 'How high above the ground the rays begin. What is taller stands dark out of them; the lower they begin, the more of them a tree in their way cuts off.' },
       { key: 'rayFollow', label: 'Follow the sun', kind: 'boolean', help: 'On: the rays lean the way the shadows do, and turn through the day. Off: a slant of their own.' },
       { key: 'raySlant', label: 'Slant', kind: 'number', min: -3, max: 3, step: 0.05, help: 'Pixels sideways per pixel of height: 0 straight down, positive to the right.' },
       { key: 'rayBreaks', label: 'Breaks', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Cuts the rays into separate shafts, as if the light came through leaves. 0: unbroken from edge to edge.' },
-      { key: 'rayPools', label: 'Pools', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much a ray brightens the ground and the things it lands on.' },
+      { key: 'rayPools', label: 'Pools', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much a ray brightens the ground and the things it lands on. What has its back to the sun (Backlight) hardly gets any.' },
       { key: 'rayGlow', label: 'Glow', kind: 'number', min: 0, max: 1, step: 0.01, help: 'A soft haze close around each ray.' },
       { key: 'rayAnimate', label: 'Animate', kind: 'boolean', help: 'The rays sway and pulse slowly. Off: they stand still.' },
       { key: 'raySpeed', label: 'Speed', kind: 'number', min: 0.1, max: 5, step: 0.1, help: 'How fast they move.' },

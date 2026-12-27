@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultComponent } from '../../../shared/engine/components'
-import { DEFAULT_LIGHT, LIGHT_SECTIONS, lightFieldShown } from '../../../shared/engine/light'
+import { DEFAULT_LIGHT, LIGHT_SECTIONS, RAY_HEIGHT_MIN, lightFieldShown } from '../../../shared/engine/light'
 import type { LightProps } from '../../../shared/engine/types'
 import { defaultGameSettings } from '../../../shared/gameSettings'
 import { flickerAt, lampOf, lightAnimates, lightLevel, lightsAnything, raysOf, sameNode, skyOf, sunSettingsOf } from '../../../shared/light/frame'
@@ -29,6 +29,8 @@ describe('the Light component', () => {
     expect(lightFieldShown('rayCount', light({ type: 'sun', rays: false }))).toBe(false)
     expect(lightFieldShown('raySlant', light({ type: 'sun', rays: true, rayFollow: false }))).toBe(true)
     expect(lightFieldShown('level', light({ type: 'sun', shines: false }))).toBe(true)
+    expect(lightFieldShown('rimBloom', light({ type: 'point', rim: 0 }))).toBe(false)
+    expect(lightFieldShown('rimBloom', light({ type: 'point', rim: 0.5 }))).toBe(true)
     expect(lightFieldShown('rays', light({ type: 'sun', shines: false }))).toBe(false)
   })
 })
@@ -98,6 +100,17 @@ describe('what a light does', () => {
     const indoors = skyOf({ ...p, shines: false }, { ...sunAt(12, own), strength: 0 }, own, 10)!
     expect(indoors).toMatchObject({ up: 0, rim: 0, clouds: null, mist: { amount: 0.5 } })
     expect(skyOf(light(), sunAt(12, own), own)).toBeNull()
+  })
+
+  it('rays begin high enough for things to stand in their way, also those of an older map', () => {
+    const sun = sunAt(15, settings)
+    expect(raysOf(light({ type: 'sun', rays: true, rayHeight: 16 }), sun, settings)!.height).toBe(RAY_HEIGHT_MIN)
+    expect(raysOf(light({ type: 'sun', rays: true, rayHeight: 300 }), sun, settings)!.height).toBe(300)
+  })
+
+  it('the bloom of the edges goes to the sun and to the lamps', () => {
+    expect(skyOf(light({ type: 'sun', rim: 1, rimBloom: 0.3 }), sunAt(15, settings), settings)!.rimBloom).toBe(0.3)
+    expect(lampOf(light({ type: 'point', rim: 1, rimBloom: 0.8 }), 0, 0, { hour: 12, time: 0 })!.rimBloom).toBe(0.8)
   })
 
   it('rays stand still when they are not animated', () => {

@@ -3,6 +3,7 @@
 
 import { hexToRgb } from '../look/bake.ts';
 import type { SunSettings } from '../gameSettings.ts';
+import { RAY_HEIGHT_MIN } from '../engine/light.ts';
 import type { LightProps } from '../engine/types.ts';
 import type { ShadowBox, ShadowOval, ShadowPicture } from '../engine/shadowBody.ts';
 import { daylight, type SunLight } from '../sun.ts';
@@ -37,6 +38,8 @@ export interface Edges {
   /** 0..1: bright edges toward it, `rimWidth` pixels wide. */
   rim: number;
   rimWidth: number;
+  /** 0..1: how much they glow past themselves. */
+  rimBloom: number;
 }
 
 export interface Lamp extends Edges {
@@ -159,7 +162,7 @@ export function raysOf(p: Readonly<LightProps>, sun: SunLight, settings: Pick<Su
     count: p.rayCount,
     thickness: p.rayThickness,
     softness: p.raySoftness,
-    height: p.rayHeight,
+    height: Math.max(RAY_HEIGHT_MIN, p.rayHeight),
     breaks: p.rayBreaks,
     pools: p.rayPools * up,
     glow: p.rayGlow,
@@ -179,6 +182,7 @@ export function skyOf(p: Readonly<LightProps>, sun: SunLight, settings: Pick<Sun
     backlight: up > 0 ? p.backlight : 0,
     rim: p.rim * up,
     rimWidth: p.rimWidth,
+    rimBloom: p.rimBloom,
     clouds: p.clouds > 0 && up > 0 ? { cover: p.clouds, dark: p.cloudDark, sun: p.cloudSun * up, size: p.cloudSize, softness: p.cloudSoftness, x: Math.cos(wind) * drift, y: Math.sin(wind) * drift } : null,
     mist: p.mist > 0 ? { amount: p.mist, height: p.mistHeight, time: time * p.mistSpeed } : null,
     dust: p.dust > 0 ? { amount: p.dust, size: p.dustSize, time: time * p.dustSpeed } : null,
@@ -218,6 +222,7 @@ export function lampOf(p: Readonly<LightProps>, x: number, y: number, at: { hour
     backlight: p.backlight * Math.min(1, k),
     rim: p.rim,
     rimWidth: p.rimWidth,
+    rimBloom: p.rimBloom,
     halo: p.halo * Math.min(1, k),
     ...(at.node ? { node: at.node } : {}),
   };

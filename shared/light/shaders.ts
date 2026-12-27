@@ -14,6 +14,10 @@ export const SOFT_TAPS = 28;
 export const LAMP_TAPS = 12;
 /** Samples of the air above a pixel. */
 export const AIR_STEPS = 20;
+/** The air of the god rays is a third as thick this part of their height further up. */
+export const AIR_THINS = 0.3;
+/** Samples of the bloom to each side. */
+export const BLOOM_TAPS = 9;
 
 /**
  * Corner -> where the light through it lands: `uSun` along a direction, or away from a lamp (`uLamp` x, y, reach; w = 1: by the lamp's
@@ -254,7 +258,8 @@ void main () {
 
 /**
  * God rays: for every pixel the air between what it shows and the viewer. Red = the rays in it, green = the light on the thing itself,
- * blue = the glow around the rays.
+ * blue = the glow around the rays. The air is thickest near the ground, so the foot of a tree is veiled by the rays before it and its
+ * top stands dark out of them; what stands in their way leaves a gap behind it, along the ray.
  */
 export const BEAMS_FRAG = `${HEADER}
 ${FACE}
@@ -309,16 +314,23 @@ void main () {
   if (near > 0.0 && z < top) {
     // each pixel starts elsewhere in its first step, so the steps do not show as bands
     float jitter = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
-    float dz = (top - z) / ${AIR_STEPS}.0;
+    // the steps lie closer together where the air is thicker, each holds as much of it
+    float thin = top * ${AIR_THINS};
+    float here = exp(-z / thin);
+    float above = exp(-top / thin);
     // clouds are wide and soft: looked up at both ends of the way
     float low = 1.0 - cloudAt(px + rise * z);
     float high = 1.0 - cloudAt(px + rise * mix(z, top, 0.8));
+    float free = 0.0;
+    float all = 0.0;
     for (int i = 0; i < ${AIR_STEPS}; i++) {
-      float up = z + (float(i) + jitter) * dz;
-      if (castAt(px + rise * up) > up + uBias) continue;
-      float t = t0 + climb * up;
+      float up = -thin * log(mix(here, above, (float(i) + jitter) / ${AIR_STEPS}.0));
       // they come out of nothing where they begin
-      float seen = (1.0 - smoothstep(0.55, 1.0, up / top)) * mix(low, high, float(i) / ${AIR_STEPS}.0);
+      float seen = (1.0 - smoothstep(0.55, 1.0, up / top)) * mix(low, high, up / top);
+      all += seen;
+      if (castAt(px + rise * up) > up + uBias) continue;
+      free += seen;
+      float t = t0 + climb * up;
       for (int j = 0; j < 5; j++) {
         if (glows[j] + edges[j] <= 0.0) continue;
         float open = seen * shaft(t, seeds[j]);
@@ -326,8 +338,11 @@ void main () {
         glow += glows[j] * open;
       }
     }
-    air *= dz * 1.25 / top;
-    glow *= dz * 1.25 / top;
+    // a gap is as dark as the eye expects it: darker than the part of the air that is cut off
+    float cut = all > 0.0 ? mix(0.35, 1.0, free / all) : 1.0;
+    float part = (here - above) / (1.0 - above) / ${AIR_STEPS}.0;
+    air *= part * 1.15 * cut;
+    glow *= part * 1.15 * cut;
   }
   vec2 q = foot + uSun * z;
   float lit = 1.0 - smoothstep(0.0, 3.0, castAt(q) - z - uBias);
@@ -402,7 +417,7 @@ void main () {
 }
 `;
 
-/** Bright edges toward a light: the sun (`uLamp.w` 0) or a lamp. Added up in one map. */
+/** Bright edges toward a light: the sun (`uLamp.w` 0) or a lamp. Added up in one map; alpha = how much of it blooms. */
 export const RIM_FRAG = `${HEADER}
 ${FACE}
 ${OWN_SUN}
@@ -412,6 +427,10 @@ ${LAMP}
 ${RIM}
 uniform vec3 uColor;
 uniform float uRimWidth;
+uniform float uBloom;
+uniform sampler2D uBeams;
+// 1 when there are god rays: the edges they touch are brighter than the others
+uniform float uHasBeams;
 void main () {
   readFace();
   if (upright < 0.5) discard;
@@ -421,13 +440,52 @@ void main () {
     if (rim <= 0.0) discard;
     vec2 q = foot + uSun * z;
     bright = rim * (1.0 - smoothstep(0.0, 3.0, castAt(q) - own(q) - uBias)) * (1.0 - cloudAt(q));
+    if (uHasBeams > 0.5) bright *= 0.45 + 0.9 * texture2D(uBeams, gl_FragCoord.xy / uFacesSize).g;
   } else {
     if (!readLamp()) discard;
     float rim = rimAt(normalize(uLamp.xy - vec2(0.0, uBulb) - px + vec2(0.0001)), uRimWidth);
     if (rim <= 0.0) discard;
     bright = rim * sqrt(light) * (1.0 - shaded());
   }
-  gl_FragColor = vec4(uColor * bright, 1.0);
+  gl_FragColor = vec4(uColor, max(uColor.r, max(uColor.g, uColor.b)) * uBloom) * bright;
+}
+`;
+
+/** The bloom of the bright edges, one way at a time: `uStep` = one step in uv, `uMax` = the last texel in use. The first pass takes what blooms out of the edges. */
+export const BLUR_FRAG = `${HEADER}
+uniform sampler2D uFrom;
+uniform vec2 uFromSize;
+uniform vec2 uStep;
+uniform vec2 uMax;
+// how many texels of the map read are one of the map drawn
+uniform float uShrink;
+uniform float uFirst;
+uniform float uGain;
+vec3 at (vec2 uv) {
+  vec4 c = texture2D(uFrom, min(uv, uMax));
+  return uFirst > 0.5 ? c.rgb / max(max(c.r, max(c.g, c.b)), 0.004) * c.a : c.rgb;
+}
+void main () {
+  vec2 uv = gl_FragCoord.xy * uShrink / uFromSize;
+  vec3 sum = at(uv);
+  float all = 1.0;
+  for (int i = 1; i <= ${BLOOM_TAPS}; i++) {
+    float d = float(i) / ${BLOOM_TAPS}.0;
+    // a bright middle with a wide skirt
+    float w = 0.55 * exp(-d * d * 14.0) + 0.45 * exp(-d * d * 3.2);
+    sum += (at(uv + uStep * float(i)) + at(max(uv - uStep * float(i), vec2(0.0)))) * w;
+    all += 2.0 * w;
+  }
+  gl_FragColor = vec4(sum / all * uGain, 0.0);
+}
+`;
+
+/** One map into another of the same place. */
+export const COPY_FRAG = `${HEADER}
+uniform sampler2D uFrom;
+uniform vec2 uFromSize;
+void main () {
+  gl_FragColor = vec4(texture2D(uFrom, gl_FragCoord.xy / uFromSize).rgb, 0.0);
 }
 `;
 
@@ -484,15 +542,24 @@ uniform vec3 uPool;
 uniform vec3 uPatch;
 // 1 when there are rays, lamps
 uniform vec2 uHas;
+uniform sampler2D uFaces;
+// 0..1: how much the sun stands behind what is upright
+uniform float uBacklight;
 varying vec2 vUv;
 void main () {
-  vec3 light = uLevel;
+  // What stands with its back to the sun keeps only the light of the sky, less of it the higher up, and what the bright ground at
+  // its foot throws back.
+  vec4 face = texture2D(uFaces, vUv);
+  float back = uBacklight * step(0.25, face.b);
+  float z = floor(face.r * 255.0 + 0.5) * 8.0 + floor(face.g * 255.0 + 0.5) / 32.0;
+  vec3 light = uLevel * (1.0 - back * sqrt(back) * mix(0.45, 0.94, smoothstep(0.0, 110.0, z)));
   if (uHas.y > 0.5) {
     vec4 lamps = texture2D(uLamps, vUv);
     light = light * (1.0 - 0.85 * min(lamps.a, 1.0)) + lamps.rgb * 2.0;
   }
-  if (uHas.x > 0.5) light += uPool * texture2D(uBeams, vUv).g;
-  light += uPatch * (1.0 - texture2D(uMap, vUv).r);
+  float front = mix(1.0, 0.4 * exp(-z / 34.0), back);
+  if (uHas.x > 0.5) light += uPool * texture2D(uBeams, vUv).g * front;
+  light += uPatch * (1.0 - texture2D(uMap, vUv).r) * front;
   gl_FragColor = vec4(min(light * 0.5, 1.0), 1.0);
 }
 `;

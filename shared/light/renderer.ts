@@ -8,8 +8,11 @@ import { lampReaches, sameNode, type Lamp, type LightFrame, type LightPicture } 
 import { castPlan, faceMesh, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
 import {
   BEAMS_FRAG,
+  BLOOM_TAPS,
+  BLUR_FRAG,
   BODY_FRAG,
   BODY_VERT,
+  COPY_FRAG,
   DRAW_HALO_FRAG,
   DRAW_AIR_FRAG,
   DRAW_LIGHT_FRAG,
@@ -35,6 +38,9 @@ const LAMP_REACH = 1.6;
 const LAMP_TEXTURE_MAX = 1024;
 /** Shadows are a dark blue, not black: they read as shade, not as holes. */
 const SHADOW_RGB = [0.04, 0.05, 0.12] as const;
+/** How far the bloom of a bright edge reaches, map pixels, and the texels of the edges one of its own is. */
+const BLOOM_REACH = 26;
+const BLOOM_SHRINK = 2;
 const FULL_QUAD = new Float32Array([-1, -1, 0, 0, 1, -1, 0, 0, -1, 1, 0, 0, -1, 1, 0, 0, 1, -1, 0, 0, 1, 1, 0, 0]);
 
 interface Target {
@@ -63,6 +69,8 @@ const PROGRAMS = {
   beams: [QUAD_VERT, BEAMS_FRAG],
   lamp: [QUAD_VERT, LAMP_FRAG],
   rim: [QUAD_VERT, RIM_FRAG],
+  blur: [QUAD_VERT, BLUR_FRAG],
+  copy: [QUAD_VERT, COPY_FRAG],
   drawShadow: [DRAW_VERT, DRAW_SHADOW_FRAG],
   drawLight: [DRAW_VERT, DRAW_LIGHT_FRAG],
   drawOval: [DRAW_VERT, DRAW_OVAL_FRAG],
@@ -227,6 +235,9 @@ export class LightRenderer {
       gl.uniform4f(p.uniform('uLamp'), 0, 0, 1, 0);
       gl.uniform3f(p.uniform('uColor'), sky.color[0] * sky.rim, sky.color[1] * sky.rim, sky.color[2] * sky.rim);
       gl.uniform1f(p.uniform('uRimWidth'), sky.rimWidth);
+      gl.uniform1f(p.uniform('uBloom'), sky.rimBloom);
+      gl.uniform1f(p.uniform('uHasBeams'), beams ? 1 : 0);
+      bind(gl, 2, (beams ?? faces).texture, p.uniform('uBeams'));
       add(rims);
     }
 
@@ -263,11 +274,16 @@ export class LightRenderer {
           cloudy(p);
           gl.uniform3f(p.uniform('uColor'), l.color[0] * l.rim, l.color[1] * l.rim, l.color[2] * l.rim);
           gl.uniform1f(p.uniform('uRimWidth'), l.rimWidth);
+          gl.uniform1f(p.uniform('uBloom'), l.rimBloom);
+          gl.uniform1f(p.uniform('uHasBeams'), 0);
+          bind(gl, 2, faces.texture, p.uniform('uBeams'));
           add(rims);
         }
         gl.disable(gl.SCISSOR_TEST);
       }
     }
+
+    if (rims && ((sunRim && sky.rimBloom > 0) || lamps.some((l) => l.rim > 0 && l.rimBloom > 0))) this.bloom(rims, scale, add);
 
     const map = like('map');
     p = receive('shade', shines ? shadows : null);
@@ -344,13 +360,17 @@ export class LightRenderer {
     }
     // What is transparent stays so: only the colours change from here on.
     const pool = rays !== null && rays.pools > 0;
+    const things = frame.pictures.length > 0 || frame.boxes.length > 0;
     const patch = sky?.clouds ? sky.clouds.sun : 0;
     const color = sky?.color ?? [0, 0, 0];
-    if (level.some((v) => v < 0.998) || lamps.length > 0 || pool || patch > 0) {
+    const back = things ? (sky?.backlight ?? 0) * smoothstep(0, 0.45, sun.y) : 0;
+    if (level.some((v) => v < 0.998) || lamps.length > 0 || pool || patch > 0 || back > 0) {
       const p = over('drawLight');
       bind(gl, 0, (lit ?? target).texture, p.uniform('uLamps'));
       bind(gl, 1, (beams ?? target).texture, p.uniform('uBeams'));
       bind(gl, 2, map.texture, p.uniform('uMap'));
+      bind(gl, 3, faces.texture, p.uniform('uFaces'));
+      gl.uniform1f(p.uniform('uBacklight'), back);
       gl.uniform3f(p.uniform('uLevel'), level[0], level[1], level[2]);
       const k = pool ? rays.pools * 0.9 : 0;
       gl.uniform3f(p.uniform('uPool'), color[0] * k, color[1] * k, color[2] * k);
@@ -390,6 +410,36 @@ export class LightRenderer {
       this.draw(around(l.x, l.y - l.height, r, r));
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  /** The glow around bright edges, added to them: blurred across, then down, at half their size. */
+  private bloom(rims: Target, scale: number, add: (t: Target) => void): void {
+    const { gl } = this;
+    const pass = (from: Target, shrink: number, down: boolean, gain: number) => {
+      const p = this.use('blur');
+      bind(gl, 0, from.texture, p.uniform('uFrom'));
+      gl.uniform2f(p.uniform('uFromSize'), from.width, from.height);
+      const step = BLOOM_REACH / BLOOM_TAPS / scale / (from === rims ? 1 : BLOOM_SHRINK);
+      gl.uniform2f(p.uniform('uStep'), down ? 0 : step / from.width, down ? step / from.height : 0);
+      gl.uniform2f(p.uniform('uMax'), (from.usedW - 0.5) / from.width, (from.usedH - 0.5) / from.height);
+      gl.uniform1f(p.uniform('uShrink'), shrink);
+      gl.uniform1f(p.uniform('uFirst'), from === rims ? 1 : 0);
+      gl.uniform1f(p.uniform('uGain'), gain);
+    };
+    const [w, h] = [rims.usedW / BLOOM_SHRINK, rims.usedH / BLOOM_SHRINK];
+    const across = this.target('bloomAcross', w, h, true);
+    this.begin(across);
+    pass(rims, BLOOM_SHRINK, false, 2);
+    this.draw(FULL_QUAD);
+    const both = this.target('bloom', w, h, true);
+    this.begin(both);
+    pass(across, 1, true, 2);
+    this.draw(FULL_QUAD);
+    // and back onto the edges, at their size
+    const p = this.use('copy');
+    bind(gl, 0, both.texture, p.uniform('uFrom'));
+    gl.uniform2f(p.uniform('uFromSize'), both.width * BLOOM_SHRINK, both.height * BLOOM_SHRINK);
+    add(rims);
   }
 
   /** The cast map of light along a direction. */
@@ -506,6 +556,10 @@ export class LightRenderer {
   }
 }
 
+const smoothstep = (from: number, to: number, v: number) => {
+  const t = Math.max(0, Math.min(1, (v - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
 const bright = (l: Lamp) => l.color[0] + l.color[1] + l.color[2];
 const scaleOf = (r: Rect, max: number) => Math.max(1, Math.ceil(Math.max(r.width, r.height) / max));
 
