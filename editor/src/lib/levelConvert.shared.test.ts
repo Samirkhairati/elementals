@@ -77,10 +77,11 @@ describe('planLevelConversion', () => {
       const rel = path.relative(levelsDir, f).split(path.sep).join('/')
       const sceneId = `maps/${rel.replace(/\.json$/, '')}`
       const saved = JSON.parse(fs.readFileSync(f, 'utf8'))
-      const map = mapOfScene(sceneId, cleanSceneFile(saved)!)! as EditorMap
+      const file = cleanSceneFile(saved)!
+      const map = mapOfScene(sceneId, file)! as EditorMap
       const [p] = planLevelConversion([{ path: rel, map }], [])
       expect(p.sceneId, rel).toBe(sceneId)
-      expect(JSON.parse(JSON.stringify(p.file)), rel).toEqual(saved)
+      expect(JSON.parse(JSON.stringify(p.file)), rel).toEqual(JSON.parse(JSON.stringify(file)))
       const tilesets: TilesetInfo[] = collectUsedTilesetIds(map).map((id) => ({ id, name: id, imagePath: `../tilesets/${id}`, imageWidth: 512, imageHeight: 512, columns: 16, tileCount: 256 }) as unknown as TilesetInfo)
       const level = mapOfScene(p.sceneId, cleanSceneFile(JSON.parse(JSON.stringify(p.file)))!)!
       expect(convertEditorMapToTiled(level as EditorMap, tilesets), rel).toEqual(convertEditorMapToTiled(map, tilesets))

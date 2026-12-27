@@ -6,7 +6,7 @@
 
 import type { InstanceNode, SceneNode } from './sceneTree.ts'
 import type { EditorMap } from './mapTypes.ts'
-import { nodeAnchor, translateSubtree } from './sceneTree.ts'
+import { isBranch, nodeAnchor, translateSubtree, withMapLook } from './sceneTree.ts'
 import { SCHEMA_VERSION } from './engine/types.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
 import { migrateEntityNodes } from './engine/migrate.ts'
@@ -40,7 +40,6 @@ export interface SceneMapInfo {
   pixelWidth?: number
   pixelHeight?: number
   settings?: EditorMap['settings']
-  look?: EditorMap['look']
   vars?: EditorMap['vars']
   /** The map's group and where it sits in it (docs/map-connections-plan.md). */
   group?: EditorMap['group']
@@ -73,8 +72,11 @@ export function cleanSceneFile(raw: unknown): SceneFile | null {
   if (!isRecord(raw) || !isRecord(raw.root) || typeof raw.root.type !== 'string' || typeof raw.root.id !== 'string') return null
   const version = typeof raw.schemaVersion === 'number' ? raw.schemaVersion : undefined
   // Saved before schema 10 or 12: its entities get event nodes, Areas and groups, its component nodes become fields, as a map's do.
-  const root = migrateEntityNodes(typedNodes([raw.root], version))[0]
-  const level = cleanMapInfo(raw.level ?? raw.map)
+  let root = migrateEntityNodes(typedNodes([raw.root], version))[0]
+  const info = raw.level ?? raw.map
+  const level = cleanMapInfo(info)
+  // Saved before schema 13: the look of its map, now a Look among the root's children.
+  if (level && isRecord(info) && isRecord(info.look) && isBranch(root)) root = { ...root, children: withMapLook(root.children, info.look) }
   return {
     schemaVersion: SCHEMA_VERSION,
     kind: 'node',

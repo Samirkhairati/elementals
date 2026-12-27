@@ -98,7 +98,7 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
   const subject = subjectKey(ref)
   const layer = ref.kind !== 'map' ? sceneIndex(nodes).byId.get(ref.layerId)?.node : undefined
   const picture = findPicture(nodes, ref)
-  const set = getLookSet(map, nodes, ref)
+  const set = getLookSet(nodes, ref)
   const profile = view.profile !== null && lib.file.profiles.some((p) => p.id === view.profile) ? view.profile : null
   const { look, inherited } = lookInView(set, profile)
   const shown: Look = look ?? {}

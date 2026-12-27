@@ -1,5 +1,4 @@
 import type { SceneNode } from '../../../shared/sceneTree'
-import type { LookSet } from '../../../shared/look/types'
 
 /**
  * Pure undo/redo history model. Everything here is side-effect free so it can
@@ -11,8 +10,6 @@ export interface HistorySnapshot {
   nodes: SceneNode[]
   /** Map size in tiles; only set from the editor, so that undoing a resize brings the old size back. */
   size?: { width: number; height: number }
-  /** The whole map's look; only set from the editor (null = none), so undo brings an older map look back. */
-  look?: LookSet | null
 }
 
 /** The size to record in a snapshot for `map` (nothing when no map is open). */
@@ -34,7 +31,6 @@ export function cloneSnapshot(snapshot: HistorySnapshot): HistorySnapshot {
     nodes: JSON.parse(JSON.stringify(snapshot.nodes ?? [])),
   }
   if (snapshot.size) clone.size = { ...snapshot.size }
-  if (snapshot.look !== undefined) clone.look = snapshot.look === null ? null : JSON.parse(JSON.stringify(snapshot.look))
   return clone
 }
 
@@ -49,8 +45,7 @@ export function snapshotsEqual(a: HistorySnapshot | null | undefined, b: History
     a.size?.width === b.size?.width &&
     a.size?.height === b.size?.height &&
     // Opening or closing a group in the list is a view change, not a step of its own.
-    JSON.stringify(a.nodes ?? [], withoutView) === JSON.stringify(b.nodes ?? [], withoutView) &&
-    JSON.stringify(a.look ?? null) === JSON.stringify(b.look ?? null)
+    JSON.stringify(a.nodes ?? [], withoutView) === JSON.stringify(b.nodes ?? [], withoutView)
   )
 }
 
@@ -62,18 +57,17 @@ export function snapshotsEqual(a: HistorySnapshot | null | undefined, b: History
  */
 interface EntryMeta {
   src: SceneNode[]
-  look: LookSet | null | undefined
   eq: string
 }
 const meta = new WeakMap<HistorySnapshot, EntryMeta>()
 
 const comparable = (s: HistorySnapshot): string =>
-  JSON.stringify([s.size?.width, s.size?.height, s.look ?? null]) + JSON.stringify(s.nodes ?? [], withoutView)
+  JSON.stringify([s.size?.width, s.size?.height]) + JSON.stringify(s.nodes ?? [], withoutView)
 
 /** Clones `snapshot` for the history and remembers what it came from. */
 function record(snapshot: HistorySnapshot, eq: string = comparable(snapshot)): HistorySnapshot {
   const entry = cloneSnapshot(snapshot)
-  meta.set(entry, { src: snapshot.nodes, look: snapshot.look, eq })
+  meta.set(entry, { src: snapshot.nodes, eq })
   return entry
 }
 
@@ -99,9 +93,9 @@ export function pushSnapshot(
   let eq: string | undefined
   if (current) {
     let m = meta.get(current)
-    // the same tree object (and look and size) as the one this entry was recorded from: nothing changed
-    if (m && m.src === snapshot.nodes && m.look === snapshot.look && current.size?.width === snapshot.size?.width && current.size?.height === snapshot.size?.height) return state
-    if (!m) meta.set(current, (m = { src: current.nodes, look: current.look, eq: comparable(current) }))
+    // the same tree object (and size) as the one this entry was recorded from: nothing changed
+    if (m && m.src === snapshot.nodes && current.size?.width === snapshot.size?.width && current.size?.height === snapshot.size?.height) return state
+    if (!m) meta.set(current, (m = { src: current.nodes, eq: comparable(current) }))
     eq = comparable(snapshot)
     if (eq === m.eq) return state
   }

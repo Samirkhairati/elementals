@@ -1,7 +1,7 @@
 // The layers a scene tree draws as, in draw order (bottom first): its layer nodes (TileMap, Terrain, Encounters,
 // Objects, the map's StaticBody) and its sprites, a run of neighbouring Sprite nodes of one parent being one layer
 // (the game's image object group; the editor draws them the same way; a Node that only organises sprites stays in its
-// parent's run, see `hostIndex`). Entities are not layers. Shared by the exporter and the editor canvas so both see the
+// parent's run, see `hostIndex`; a Look between them ends the run, as it reaches only what comes after it). Entities are not layers. Shared by the exporter and the editor canvas so both see the
 // same layers. Pure; type-strippable.
 
 import type { LayerNode, PictureNode, SceneNode } from './sceneTree.ts'
@@ -48,7 +48,9 @@ export function sceneLayers(nodes: readonly SceneNode[], options: { shownOnly?: 
     } else if (isLayerNode(node)) {
       run = null
       out.push({ kind: 'layer', key: `l:${node.id}`, node, ancestors })
-    } else if (!isModifier(node) && node.type !== 'collisionTiles' && node.type !== 'collisionShape') {
+    } else if (isModifier(node)) {
+      if (run && node.visible !== false && ancestors[ancestors.length - 1] === run.host) run = null
+    } else if (node.type !== 'collisionTiles' && node.type !== 'collisionShape') {
       // A Node between two sprites of the same parent ends the run only when it draws something itself.
       if (node.type !== 'group') run = null
     }

@@ -8,12 +8,17 @@ import { resolveLook, LUT_SIZE } from "@shared/look/schema.ts";
 import { pictureSubject, WORLD_SUBJECT, type LookPlacement } from "@shared/look/shader.ts";
 import type { ShaderInfo } from "@shared/look/userShaders.ts";
 import type { LookSet } from "@shared/look/types.ts";
+import { LookReach } from "./LookReach";
 import { LookShadows } from "./LookShadows";
 import { lookState, type LookBlend } from "./lookState";
 import {
   LOOK_DETAIL_PIPELINE,
   LookDetailPipeline,
   LOOK_GRADE_PIPELINE,
+  LOOK_KEEP_PIPELINE,
+  LookKeepPipeline,
+  LOOK_REACH_PIPELINE,
+  LookReachPipeline,
   LOOK_PASS_PIPELINE,
   LookGradePipeline,
   LookPassPipeline,
@@ -40,6 +45,8 @@ interface Subject {
   compiled: Map<string, CompiledLook>;
   mixLut?: Wrapper;
   shaderKeys: string[];
+  /** The map: its look changes something (a grade or a shader is on the camera). */
+  graded?: boolean;
 }
 
 export interface PictureItem {
@@ -60,6 +67,8 @@ export class LookRuntime {
   private unsubscribe: () => void;
   private warned = new Set<string>();
   private readonly shadows: LookShadows;
+  /** Keeps the map's look off what lies below it. */
+  private readonly reach: LookReach | null = null;
   /** The map's look as it was drawn last (null = none), and the one that is fading into the next map's. */
   private mapLook: CompiledLook | null = null;
   private leaving: { look: CompiledLook | null; elapsed: number; ms: number } | null = null;
@@ -81,6 +90,9 @@ export class LookRuntime {
       if (!pipes.has(LOOK_GRADE_PIPELINE)) pipes.add(LOOK_GRADE_PIPELINE, new LookGradePipeline(scene.game));
       if (!pipes.getPostPipeline(LOOK_PASS_PIPELINE)) pipes.addPostPipeline(LOOK_PASS_PIPELINE, LookPassPipeline);
       if (!pipes.getPostPipeline(LOOK_DETAIL_PIPELINE)) pipes.addPostPipeline(LOOK_DETAIL_PIPELINE, LookDetailPipeline);
+      if (!pipes.getPostPipeline(LOOK_KEEP_PIPELINE)) pipes.addPostPipeline(LOOK_KEEP_PIPELINE, LookKeepPipeline);
+      if (!pipes.getPostPipeline(LOOK_REACH_PIPELINE)) pipes.addPostPipeline(LOOK_REACH_PIPELINE, LookReachPipeline);
+      this.reach = new LookReach(scene, this.renderer);
       for (const info of shaders) {
         pipes.addPostPipeline(userShaderKey(info.id), userShaderPipeline(info));
         pipes.addPostPipeline(userShaderKey(info.id, true), userShaderPipeline(info, true));
@@ -94,6 +106,7 @@ export class LookRuntime {
   destroy(): void {
     this.unsubscribe();
     this.clear();
+    this.reach?.destroy();
     this.shadows.clear();
     for (const t of this.textures.values()) this.dropTextures(t);
     this.textures.clear();
@@ -149,6 +162,7 @@ export class LookRuntime {
       this.applyBlend(lookState.blend);
     }
     lookState.update(dtMs);
+    this.reach?.update(this.subjects.some((s) => s.kind === "map" && s.graded));
   }
 
   private subject(kind: Subject["kind"], sets: Subject["sets"], own: Subject["own"], target: Subject["target"]): Subject {
@@ -186,6 +200,7 @@ export class LookRuntime {
       }
       const binding = this.bind(s, compiled, !settled || (s.kind === "map" && leaving !== null));
       this.setShaders(s, compiled, binding);
+      s.graded = binding !== null || s.shaderKeys.length > 0;
     }
   }
 

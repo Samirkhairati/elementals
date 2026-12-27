@@ -6,6 +6,7 @@ import { TransformComponent } from "../components/TransformComponent";
 import { SpriteComponent } from "../components/SpriteComponent";
 import { AnimatorComponent } from "../components/AnimatorComponent";
 import { completeClip } from "@/sprites/animatorOps";
+import { outsideLook } from "@/look/outsideLook";
 
 /** Phaser.Animations.Events.ANIMATION_COMPLETE (a literal: the pure tests run without Phaser). */
 const ANIMATION_COMPLETE = "animationcomplete";
@@ -87,6 +88,7 @@ export class RenderBridgeSystem extends System {
         sprite.setScale(spriteComp.scale);
         if (spriteComp.angle) sprite.setAngle(spriteComp.angle);
         if (spriteComp.tint !== undefined) sprite.setTint(spriteComp.tint);
+        if (!spriteComp.mapLook) outsideLook.add(sprite);
         this.spriteMap.set(entity, sprite);
         sprite.on(ANIMATION_COMPLETE, (animation: { key: string }) => this.onAnimationComplete(entity, animation.key));
         sprite.on(ANIMATION_START, (animation: { key: string }) => this.onFrame(entity, animation.key, 0));

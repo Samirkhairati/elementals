@@ -2,6 +2,7 @@
 // - LookGradePipeline: Phaser's Single pipeline with the grade inline, for pictures and tile layers. No extra render
 //   pass: each object's pixels are graded while they are drawn, and objects with different looks only split the batch.
 // - LookPassPipeline: a camera post pass with the same grade, for the whole map's look (characters included).
+// - LookKeepPipeline, LookReachPipeline: around the map's look while something lies below it, which it leaves alone.
 // - LookDetailPipeline: a post pass for texture, clarity and dehaze (they look at the pixels around), on the camera, a
 //   tile layer or a picture whose look has them, after its grade.
 // - user shaders: one post pipeline class per shader file, on the camera, a tile layer or a picture.
@@ -208,6 +209,52 @@ export class LookPassPipeline extends Phaser.Renderer.WebGL.Pipelines.PostFXPipe
     this.bindTexture(binding.lut, 1);
     this.bindTexture(binding.brush ?? binding.lut, 2);
     bindLight(this, this.gl);
+    this.gl.activeTexture(this.gl.TEXTURE0);
+    this.bindAndDraw(renderTarget);
+  }
+}
+
+export const LOOK_KEEP_PIPELINE = "LookKeep";
+export const LOOK_REACH_PIPELINE = "LookReach";
+
+/** What the pass that keeps things out of the map's look mixes (LookReach.ts): the picture before the look, and where the look reaches. */
+export const lookReach = { kept: null as Wrapper | null, reached: null as Wrapper | null };
+
+/** Before the map's look: passes the picture on; its own copy of it stays for the pass below. */
+export class LookKeepPipeline extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
+  constructor(game: Phaser.Game) {
+    super({ game, name: LOOK_KEEP_PIPELINE });
+  }
+
+  override onDraw(renderTarget: Phaser.Renderer.WebGL.RenderTarget): void {
+    lookReach.kept = renderTarget.texture;
+    this.bindAndDraw(renderTarget);
+  }
+}
+
+const REACH_FRAG = `#define SHADER_NAME LOOK_REACH_FS
+precision mediump float;
+uniform sampler2D uMainSampler;
+uniform sampler2D uKept;
+uniform sampler2D uReached;
+varying vec2 outTexCoord;
+void main () {
+  gl_FragColor = mix(texture2D(uKept, outTexCoord), texture2D(uMainSampler, outTexCoord), texture2D(uReached, outTexCoord).a);
+}
+`;
+
+/** After the map's look and its shaders: the picture as it was, wherever the look does not reach. */
+export class LookReachPipeline extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
+  constructor(game: Phaser.Game) {
+    super({ game, name: LOOK_REACH_PIPELINE, fragShader: REACH_FRAG });
+  }
+
+  override onDraw(renderTarget: Phaser.Renderer.WebGL.RenderTarget): void {
+    const { kept, reached } = lookReach;
+    this.set1i("uKept", 1);
+    this.set1i("uReached", 2);
+    this.bindTexture(kept ?? renderTarget.texture, 1);
+    this.bindTexture(reached ?? renderTarget.texture, 2);
     this.gl.activeTexture(this.gl.TEXTURE0);
     this.bindAndDraw(renderTarget);
   }

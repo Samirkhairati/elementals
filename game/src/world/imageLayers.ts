@@ -8,6 +8,7 @@ import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { buildSpriteComponents } from "@/sprites/spriteState";
 import { YSortField, layerDepth, ySortDrawOrder, type DepthRect } from "@/ecs/depth";
 import { finiteOr as num, isRecord, rawLayers, tiledProps } from "./tiledRaw";
+import { outsideLook } from "@/look/outsideLook";
 import { parseLookProp } from "@/look/readLooks";
 import type { LookSet } from "@shared/look/types.ts";
 import { scaledTexture, tilesetScale, tilesetTexture, type TexturesLike } from "@/world/tilemap/scaledTexture";
@@ -46,6 +47,8 @@ export interface ImageObjectDef {
   /** The picture's own look and its layer's (docs/looks.md). */
   look?: LookSet;
   layerLook?: LookSet;
+  /** False: it lies below the map's Look, which leaves it alone. */
+  mapLook?: false;
 }
 
 /** Every image of every visible image layer of a raw (exported) map: layers in file order, items as exported; `depth` orders them. */
@@ -96,6 +99,7 @@ export function readImageObjects(raw: unknown): ImageObjectDef[] {
         ySort: p.ySort === true,
         ...(typeof p.parent === "string" && p.parent !== "" ? { parent: p.parent } : {}),
         ...lookFields(parseLookProp(p.look), layerLook),
+        ...(layerProps.mapLook === false ? { mapLook: false as const } : {}),
       });
     }
   }
@@ -237,6 +241,7 @@ export class ImageLayerRenderer {
         const top = def.y - (image.originY ?? 1) * h;
         this.standing.push({ image, def, box: { left, top, right: left + w, bottom: top + h } });
       }
+      if (def.mapLook === false) outsideLook.add(image);
       this.shown.push(image);
       this.drawn.push({ image, def });
     }

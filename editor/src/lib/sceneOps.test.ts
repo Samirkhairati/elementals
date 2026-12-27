@@ -41,6 +41,7 @@ import {
   topLevelIds,
   ungroupNode,
   uniqueName,
+  lookDropWhere,
 } from './sceneOps'
 
 const ids = (nodes: readonly SceneNode[]) => nodes.map((n) => n.id)
@@ -442,6 +443,36 @@ describe('moving Looks', () => {
     expect(lookSwap(start, ['la'], 'a', 'inside')).toBeNull()
     const locked = [start[0], { ...start[1], locked: true } as SceneNode]
     expect(canDrop(locked, ['la'], 'b', 'inside')).toBe(false)
+  })
+})
+
+describe('where a Look lies', () => {
+  const look = (id: string) => ({ id, type: 'look', name: 'Look', look: {} }) as unknown as SceneNode
+  const ids = (nodes: readonly SceneNode[]) => nodes.map((n) => n.id)
+  const tree = () => [makeLayer('ground'), makeGroup('g', [makePicture('p')]), makeLayer('sky')]
+
+  it('a new or pasted one goes to the back, where it reaches everything; the map has one at most', () => {
+    expect(defaultIndex(tree(), 'look')).toBe(0)
+    const pasted = pasteCopies(tree(), [look('l')], null, () => 'copy')
+    expect(ids(pasted.nodes)).toEqual(['copy', 'ground', 'g', 'sky'])
+    expect(canDrop([...tree(), look('l'), makeGroup('h', [look('l2')])], ['l2'], 'ground', 'above')).toBe(false)
+  })
+
+  it('the map\'s Look is dragged between the top rows: what is below it is left alone', () => {
+    const nodes = [look('l'), ...tree()]
+    expect(ids(moveNodesTo(nodes, ['l'], 'ground', 'above'))).toEqual(['ground', 'l', 'g', 'sky'])
+    expect(ids(moveNodesTo(nodes, ['l'], 'sky', 'below'))).toEqual(['ground', 'g', 'l', 'sky'])
+    // into a Node: at its back
+    expect(ids((findNode(moveNodesTo(nodes, ['l'], 'g', 'inside'), 'g') as any).children)).toEqual(['l', 'p'])
+  })
+
+  it('over a row: beside it near its edges, inside it over its middle, beside it when it cannot go inside', () => {
+    const nodes = [look('l'), ...tree()]
+    expect([0.1, 0.5, 0.9].map((f) => lookDropWhere(nodes, ['l'], 'g', f))).toEqual(['above', 'inside', 'below'])
+    // open, with rows listed under it: its lower edge is where they begin
+    expect(lookDropWhere(nodes, ['l'], 'g', 0.9, true)).toBe('inside')
+    const taken = [look('l'), makeEntity('e'), makeLayer('t', { locked: true })]
+    expect([0.4, 0.6].map((f) => lookDropWhere(taken, ['l'], 't', f))).toEqual(['above', 'below'])
   })
 })
 

@@ -36,9 +36,11 @@ export type LegacyComponentType =
  * alone detect (an entity whose events used its body got an Area), groups replace the Tag component (eventNodes.ts, migrate.ts);
  * 11 = typed variables: switch / variable / stage / self switch conditions and commands became Variable ones (variables.ts);
  * 12 = what works like a component left the tree: Movement / Sight / Event are the entity's own `components`, YSort is a `ySort` field
- * of a Node (sceneTreeMigrate.ts `componentNodesToFields`).
+ * of a Node (sceneTreeMigrate.ts `componentNodesToFields`);
+ * 13 = a Look reaches what lies above it: older ones lie at the back of what they are in (sceneTreeMigrate.ts `looksToBack`), and the
+ * map's own look is a Look at the top of the tree instead of the map's `look` field (`withMapLook`).
  */
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 // ── Component props ─────────────────────────────────────────────────────────────────────────────
 // Positions are pixels in map space. A tile is 32px. The Transform position is the entity's
@@ -999,6 +1001,8 @@ export interface EngineEntity {
    * game moves, turns and hides it with that entity, keeping the offset it had when the map loaded.
    */
   parent?: string;
+  /** False: it lies below the map's Look, which leaves it alone (set by the export). */
+  mapLook?: false;
   /** Groups the entity is in (Godot's groups): event nodes and commands find entities by them. */
   groups?: string[];
   /** Its own declared variables (node scope, variables.ts); each placed entity has its own values. */

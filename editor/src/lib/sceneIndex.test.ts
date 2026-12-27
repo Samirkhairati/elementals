@@ -80,6 +80,13 @@ describe('drawPlan', () => {
     expect(new Set(plan.segments.map((s) => s.key)).size).toBe(plan.segments.length)
   })
 
+  it('what lies below the map\'s Look is in segments of its own', () => {
+    const look = { id: 'l', type: 'look', name: 'Look', look: { default: {} } } as unknown as SceneNode
+    const parts = (nodes: SceneNode[]) => drawPlan(sceneIndex(nodes)).segments.map((s) => [s.bare === true, s.kind === 'layers' ? s.layers.map((l) => l.key).length : s.entities.map((e) => e.id).join()])
+    expect(parts([makeLayer('t1'), makeEntity('a'), look, makeEntity('b'), makeLayer('t2')])).toEqual([[true, 1], [true, 'a'], [false, 'b'], [false, 1]])
+    expect(parts([look, makeLayer('t1'), makeEntity('a'), makeEntity('b')])).toEqual([[false, 1], [false, 'a,b']])
+  })
+
   it('is cached per tree', () => {
     const idx = sceneIndex(tree())
     expect(drawPlan(idx)).toBe(drawPlan(idx))

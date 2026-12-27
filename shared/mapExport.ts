@@ -12,7 +12,7 @@ import { cleanLookSet } from './look/schema.ts'
 import { cleanMapSun } from './sun.ts'
 import type { LookSet } from './look/types.ts'
 import type { CollisionLayerNode, InstanceNode, LayerNode, SceneNode } from './sceneTree.ts'
-import { collisionShapeNodes, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
+import { collisionShapeNodes, inheritedLook, mapLookOf, outsideMapLook, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
 import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { expandedNodes, type SceneResolver } from './sceneInstance.ts'
 import { bakeCells } from './sceneCells.ts'
@@ -35,6 +35,10 @@ const NO_SCENES: SceneResolver = () => undefined
 export const TILE_SIZE = 32
 export const COLLISION_TILESET_ID = '__collision__'
 export const COLLISION_DUMMY_IMAGE = 'collision_dummy.png'
+
+/** What the map's Look leaves alone says so (`mapLook: false`). */
+const mapLookProperty = (outside: ReadonlySet<string>, node: SceneNode, ancestors: readonly SceneNode[]): TiledProperty[] =>
+  outside.has((ancestors[0] ?? node).id) ? [{ name: 'mapLook', type: 'bool', value: false }] : []
 
 /** A look as a Tiled property (`look`, a JSON string), cleaned; nothing when there is none. */
 export function lookProperty(look: LookSet | undefined): TiledProperty[] {
@@ -130,7 +134,7 @@ function imageObjects(run: SpriteRun, nextId: () => number): TiledObject[] {
  * Converts an editor map (schema 6, or any older one: it is migrated first) to a Tiled-format map object.
  * The tree's layers (`sceneLayers`: layer nodes and runs of sprites, each run one image object group) are written top
  * first, each with what its ancestors pass down: a hidden node hides what is below it, the z of the Nodes above a layer adds up,
- * the look of a Node or YSort goes to the sprites below it, y-sort and opacity are resolved per sprite. Entities are flattened into the game's
+ * the look of a Node goes to what lies above its Look, y-sort and opacity are resolved per sprite. Entities are flattened into the game's
  * entities (their child nodes become their components, shared/sceneEntity.ts).
  * `tilesets` must contain size info for every tileset the map uses; tilesets that are unknown or
  * have a zero size are skipped (their tiles become empty), exactly like the historic export hook.
@@ -245,6 +249,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   }
 
   let layerId = 0
+  const outside = outsideMapLook(nodes)
   // The game finds tile layers by name (Phaser's createLayer, the looks), so each needs its own: node names are only
   // unique among siblings, and "collision" is the collision data's. A taken name becomes "Layer 1 (2)", "Layer 1 (3)"...
   const tileLayerNames = new Set<string>(['collision'])
@@ -272,7 +277,8 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       }
       const z = effectiveZ(host, hostAncestors)
       if (z !== undefined) imageLayer.properties!.push({ name: 'z', type: 'int', value: Number(z) })
-      imageLayer.properties!.push(...lookProperty(effectiveLook(host, hostAncestors)))
+      const [first] = entry.sprites
+      imageLayer.properties!.push(...lookProperty(inheritedLook(first.node, first.ancestors)), ...mapLookProperty(outside, first.node, first.ancestors))
       return [imageLayer]
     }
     const { node: layer, ancestors } = entry
@@ -364,6 +370,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     if (z !== undefined) props.push({ name: 'z', type: 'int', value: Number(z) })
     if (cellSizeOf(layer) !== TILE_SIZE) props.push({ name: CELL_SIZE_PROPERTY, type: 'int', value: cellSizeOf(layer) })
     if (layer.type === 'tile') props.push(...lookProperty(effectiveLook(layer, ancestors)))
+    if (isCellLayer(layer) && layer.type !== 'pluginLayer') props.push(...mapLookProperty(outside, layer, ancestors))
     // Terrain kinds (terrain.ts): the game reads which gid is which kind of ground for On Terrain.
     if (layer.type === 'terrain') {
       const kinds = cleanTerrainKinds(layer.kinds)
@@ -395,7 +402,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       height: map.height,
       x: 0,
       y: 0,
-      properties: [{ name: 'kind', type: 'string', value: 'image' }, ...props.filter((p) => p.name === 'z' || p.name === 'look')],
+      properties: [{ name: 'kind', type: 'string', value: 'image' }, ...props.filter((p) => p.name === 'z' || p.name === 'look' || p.name === 'mapLook')],
     }
     const opacity = exportLayer.opacity
     if (opacity !== 1) for (const o of pictures) o.properties?.push({ name: 'opacity', type: 'float', value: opacity })
@@ -438,7 +445,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   if (typeof playerZ === 'number' && Number.isFinite(playerZ)) mapProps.push({ name: 'playerZ', type: 'int', value: Math.round(playerZ) })
   const sun = cleanMapSun(map.settings?.sun)
   if (sun) mapProps.push({ name: 'sun', type: 'string', value: JSON.stringify(sun) })
-  mapProps.push(...lookProperty(map.look))
+  mapProps.push(...lookProperty(mapLookOf(nodes)))
 
   return {
     ...(mapProps.length > 0 ? { properties: mapProps } : {}),
@@ -483,6 +490,7 @@ export function exportSceneEntities(sceneId: string, scenes: SceneResolver, opti
  * in the game is its AnimatedSprite's eye (`Sprite.visible`). A Light goes out with its eye.
  */
 function exportEntities(nodes: readonly SceneNode[], enabledPlugins?: readonly string[]): EngineEntity[] {
+  const outside = outsideMapLook(nodes)
   return walk(nodes).flatMap(({ node, ancestors }) => {
     if (node.type !== 'entity') return []
     const entity = withEnabledPlugins(engineEntityOf(node) as unknown as EngineEntity, enabledPlugins)
@@ -491,6 +499,7 @@ function exportEntities(nodes: readonly SceneNode[], enabledPlugins?: readonly s
       const { Light: _off, ...components } = entity.components
       entity.components = components
     }
+    if (outside.has((ancestors[0] ?? node).id)) entity.mapLook = false
     const parent = owningEntity(ancestors)
     return [parent ? { ...entity, parent: parent.id } : entity]
   })

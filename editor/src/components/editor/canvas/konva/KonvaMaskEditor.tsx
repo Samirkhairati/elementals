@@ -7,7 +7,6 @@ import { Circle, Ellipse, Group, Line, Rect } from 'react-konva'
 import type Konva from 'konva'
 import { subjectToWorld, worldToSubject, WORLD_SUBJECT, type LookPlacement } from '../../../../../../shared/look/shader'
 import type { BrushStroke, LookSet, MaskComponent } from '../../../../../../shared/look/types'
-import type { MapData } from '@/types/editor'
 import type { SceneNode } from '../../../../../../shared/sceneTree'
 import { findPicture } from '@/lib/look/lookEdit'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
@@ -29,7 +28,6 @@ const COLOR = '#ffffff'
 const ACCENT = '#3b82f6'
 
 interface Props {
-  map: MapData
   nodes: readonly SceneNode[]
   spriteAssets: Record<string, SpriteAssetInfo>
   viewStore: { subscribe: (l: () => void) => () => void; getSnapshot: () => { scale: number; x: number; y: number } }
@@ -68,7 +66,7 @@ function Handle({ at, k, onMove, onEnd, fill = COLOR, label }: { at: Pt; k: numb
   )
 }
 
-export function KonvaMaskEditor({ map, nodes, spriteAssets, viewStore, setLook }: Props) {
+export function KonvaMaskEditor({ nodes, spriteAssets, viewStore, setLook }: Props) {
   const view = useLookView()
   const lib = useLookLibrary()
   const cam = useSyncExternalStore(viewStore.subscribe, viewStore.getSnapshot)
@@ -79,7 +77,7 @@ export function KonvaMaskEditor({ map, nodes, spriteAssets, viewStore, setLook }
   if (!ref) return null
   const s = subjectMapping(ref, nodes, spriteAssets)
   if (!s) return null
-  const set = getLookSet(map, nodes, ref)
+  const set = getLookSet(nodes, ref)
   const profile = view.profile !== null && lib.file.profiles.some((p) => p.id === view.profile) ? view.profile : null
   const look = lookInView(set, profile).look
   const mask = look?.masks?.find((m) => m.id === editing.maskId)

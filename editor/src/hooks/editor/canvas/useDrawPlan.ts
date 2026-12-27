@@ -9,7 +9,7 @@ const NO_NODES: SceneNode[] = []
 const sameItems = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((x, i) => x === b[i])
 
 const sameSegment = (a: DrawSegment, b: DrawSegment) =>
-  a.kind === b.kind && (a.kind === 'layers' ? sameItems(a.layers, (b as typeof a).layers) : sameItems(a.entities, (b as typeof a).entities))
+  a.kind === b.kind && a.bare === b.bare && (a.kind === 'layers' ? sameItems(a.layers, (b as typeof a).layers) : sameItems(a.entities, (b as typeof a).entities))
 
 export interface CanvasScene {
   index: SceneIndex

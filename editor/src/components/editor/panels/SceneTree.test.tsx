@@ -527,6 +527,21 @@ describe('SceneTree: drag and drop', () => {
     expect(JSON.stringify(tree())).toBe(before)
   })
 
+  it('the map\'s Look is a row like the others: added at the bottom, dragged up between the rows it leaves alone and the ones it grades', () => {
+    const { tree, view } = setup()
+    fireEvent.contextMenu(screen.getByTestId('scene-root'))
+    fireEvent.click(screen.getByTestId('add-map-look'))
+    const look = tree()[0]
+    expect(look.type).toBe('look')
+    expect(view().primaryId).toBe(look.id)
+    expect(order().at(-1)).toBe(look.id)
+    drag(look.id, 'ground', 0.1)
+    expect(tree().map((n) => n.id)).toEqual(['deco', 'ground', look.id, 'town', 'trees'])
+    drag(look.id, 'town', 0.5)
+    expect(tree().map((n) => n.id)).toEqual(['deco', 'ground', 'town', 'trees'])
+    expect((tree()[2] as any).children.map((n: SceneNode) => n.id)).toEqual([look.id, 'npc', 'roofs'])
+  })
+
   it('an entity moves between groups like any node, so it draws there', () => {
     const { node, tree } = setup()
     drag('npc', 'deco', 0.8)

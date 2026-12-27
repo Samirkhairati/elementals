@@ -18,7 +18,7 @@ import {
   migrateToNodeTree,
   nodesOfMap,
   picturesOfMap,
-  typedNodes,
+  looksToBack, typedNodes,
 } from '../../../shared/sceneTreeMigrate'
 import { allEntities, allPictures, canHold, findNode, sortsBelow, walk, type CollisionLayerNode, type GroupNode, type BranchNode, type SceneNode } from '../../../shared/sceneTree'
 import { validateEditorMap } from '../../../shared/mapSchema'
@@ -343,7 +343,7 @@ describe('migrateMap (schema 6)', () => {
     expect(r.changed).toBe(true)
     const v: any = r.value
     expect(v.schemaVersion).toBe(SCHEMA_VERSION)
-    expect(SCHEMA_VERSION).toBe(12)
+    expect(SCHEMA_VERSION).toBe(13)
     const [sign] = allEntities(v.nodes)
     // reading it is about its place: it gets a one-tile Area (schema 10)
     expect(Object.keys(componentsOfEntity(sign))).toEqual(['Transform', 'Area', 'Event'])
@@ -391,6 +391,36 @@ describe('migrateMap (schema 6)', () => {
   })
 })
 
+describe('Looks reach what lies above them (schema 12 -> 13)', () => {
+  const look = (id: string) => ({ id, type: 'look', name: 'Look', look: { default: { adjust: { exposure: 1 } } } })
+  const old = () => [
+    { id: 'ground', type: 'tile', name: 'Ground', data: {}, children: [] },
+    { id: 'g', type: 'group', name: 'G', children: [{ id: 't', type: 'tile', name: 'T', data: {}, children: [] }, { id: 'inner', type: 'group', name: 'I', children: [{ id: 'p', type: 'picture', name: 'P', x: 0, y: 0, children: [] }, look('l2')] }, look('l1')] },
+  ]
+  const order = (nodes: unknown) => (nodes as SceneNode[]).map((n) => walk([n]).map((e) => e.node.id).join(' '))
+
+  it('an older tree gets every Look at the back of what it is in, so it goes on reaching all of it', () => {
+    expect(order(typedNodes(old(), 12))).toEqual(['ground', 'g l1 t inner l2 p'])
+    expect(order(typedNodes(old(), 13))).toEqual(['ground', 'g t inner p l2 l1'])
+    expect(order(typedNodes(old()))).toEqual(['ground', 'g t inner p l2 l1'])
+    const back = typedNodes(old(), 12)
+    expect(looksToBack(back)).toBe(back)
+  })
+
+  it('the map\'s own look becomes a Look at the back of its tree', () => {
+    const v12 = { name: 'm', width: 2, height: 2, schemaVersion: 12, look: { default: { adjust: { exposure: 1 } } }, nodes: old() }
+    const { value, changed } = migrateMap(v12 as any)
+    expect(changed).toBe(true)
+    expect(value).not.toHaveProperty('look')
+    expect(order((value as any).nodes)).toEqual(['map:look', 'ground', 'g l1 t inner l2 p'])
+    expect((value as any).nodes[0].look).toEqual(v12.look)
+    const again = migrateMap(value)
+    expect(again.changed).toBe(false)
+    // one that has a Look already keeps that one
+    expect(order((migrateMap({ ...(value as any), look: { default: {} } } as any).value as any).nodes)[0]).toBe('map:look')
+  })
+})
+
 describe('typedNodes (schema 6 -> 7)', () => {
   const pic = (id: string, extra: Record<string, unknown> = {}) => ({ id, type: 'picture', name: id, assetId: 'a', x: 0, y: 0, ...extra })
   const look = { exposure: 1 }
@@ -406,8 +436,8 @@ describe('typedNodes (schema 6 -> 7)', () => {
     expect(props).toMatchObject({ type: 'group', id: 'img' })
     expect(props).not.toHaveProperty('look')
     expect(props).toMatchObject({ ySort: true })
-    expect(props.children.map((c: SceneNode) => c.type)).toEqual(['picture', 'picture', 'look'])
-    expect(props.children[1].children).toEqual([{ id: 'b:look', type: 'look', name: 'Look', look }])
+    expect(props.children.map((c: SceneNode) => c.type)).toEqual(['look', 'picture', 'picture'])
+    expect(props.children[2].children).toEqual([{ id: 'b:look', type: 'look', name: 'Look', look }])
     expect(ground.children).toEqual([{ id: 'ground:look', type: 'look', name: 'Look', look }])
     expect(lone).toMatchObject({ id: 'lone:ysort', type: 'group', ySort: true, children: [{ id: 'lone', type: 'picture' }] })
     // only Nodes carry the field (true); the old booleans of layers and pictures are gone

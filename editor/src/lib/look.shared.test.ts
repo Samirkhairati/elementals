@@ -236,6 +236,25 @@ describe('looks in maps', () => {
     expect(prop(tiled.layers[1].objects![0].properties)).toEqual(map.layers![1].images![0].look)
   })
 
+  it('says what lies below the map\'s Look, which leaves it alone; a Look among sprites starts a new run', () => {
+    const pic = (id: string) => ({ id, type: 'picture', name: id, graphicId: 'a.png', x: 0, y: 0, children: [] })
+    const look = (id: string, exposure: number) => ({ id, type: 'look', name: 'Look', look: { default: { adjust: { exposure } } } })
+    const npc = (id: string) => ({ id, type: 'entity', name: id, x: 16, y: 32, components: { Transform: { x: 16, y: 32 } }, children: [] })
+    const ground = { id: 't', type: 'tile', name: 'Ground', data: { 0: { tilesetId: 'o.png', x: 0, y: 0 } }, children: [] }
+    const nodes = [ground, { id: 'low', type: 'group', name: 'Low', children: [pic('a'), npc('n1')] }, look('m', 1), { id: 'high', type: 'group', name: 'High', children: [pic('b'), look('l', 2), pic('c'), npc('n2')] }]
+    const tiled = convertEditorMapToTiled({ name: 'm', width: 2, height: 2, schemaVersion: 13, nodes } as unknown as EditorMap, [{ id: 'o.png', name: 'o.png', fileName: 'o.png', width: 64, height: 64 }] as never)
+    const props = (l: { properties?: { name: string; value: unknown }[] }) => Object.fromEntries((l.properties ?? []).map((p) => [p.name, p.value]))
+    expect(props(tiled as never).look).toContain('"exposure":1')
+    const runs = tiled.layers.filter((l) => l.type === 'objectgroup' && props(l).kind === 'image').map((l) => [l.objects!.map((o) => o.name).join(), props(l).mapLook, !!props(l).look])
+    // top first
+    expect(runs).toEqual([['c', undefined, true], ['b', undefined, false], ['a', false, false]])
+    expect(props(tiled.layers.find((l) => l.name === 'Ground')!).mapLook).toBe(false)
+    expect(tiled.entities!.map((e) => [e.name, e.mapLook])).toEqual([['n1', false], ['n2', undefined]])
+    // the Look at the bottom of the list reaches all of it
+    const all = convertEditorMapToTiled({ name: 'm', width: 2, height: 2, schemaVersion: 13, nodes: [nodes[2], nodes[0], nodes[1], nodes[3]] } as unknown as EditorMap, [])
+    expect(JSON.stringify(all)).not.toContain('mapLook')
+  })
+
   it('a map without looks exports exactly as before', () => {
     const plain: EditorMap = { ...map, look: undefined, layers: [{ id: 't', name: 'Ground', type: 'tile', visible: true, data: {} }] }
     const tiled = convertEditorMapToTiled(plain, [])

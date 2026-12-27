@@ -95,7 +95,7 @@ describe('LookPanel', () => {
     expect(setLook.mock.calls[0][0]).toEqual({ kind: 'picture', layerId: 'i1', imageId: 'pic' })
   })
 
-  const withLook = (look: unknown) => ({ activeMap: { ...map, look: { default: look } }, activeLayerId: null })
+  const withLook = (look: unknown) => ({ activeMap: mapWith([{ id: 'm', name: 'Look', type: 'look', look: { default: look } }, ...nodes]), activeLayerId: null })
   const everywhere = { id: 'c1', mode: 'add', type: 'all' }
 
   it('Global is always in the list and cannot be deleted; a picked mask gets the colours', () => {

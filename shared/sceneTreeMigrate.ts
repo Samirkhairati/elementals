@@ -404,7 +404,7 @@ function typedNode(node: Rec, place: SortPlace, inImage: boolean): SceneNode {
       const typed = typedList(children, inner, inImage || node.type === 'image')
       // A schema 8 tree may already hold a YSort here (a schema 7 YSort holding one is not possible).
       const sort = ySorted && !typed.some((c) => (c.type as string) === 'ySort') ? [ySortChild(str(node.id))] : []
-      return { ...rest, type: 'group', children: [...typed, ...lookChildren(node, look), ...sort] } as SceneNode
+      return { ...rest, type: 'group', children: [...lookChildren(node, look), ...typed, ...sort] } as SceneNode
     }
     case 'picture': {
       const picture = { ...rest, children: [...typedList(children, below), ...lookChildren(node, look)] } as SceneNode
@@ -430,9 +430,9 @@ function typedNode(node: Rec, place: SortPlace, inImage: boolean): SceneNode {
 const typedCache = new WeakMap<readonly unknown[], SceneNode[]>()
 
 /**
- * A tree of schema 6 to 11 as schema 12 (the rules above and `componentNodesToFields`). The same array when it already
+ * A tree of schema 6 to 12 as schema 13 (the rules above, `componentNodesToFields` and `looksToBack`). The same array when it already
  * is; cached per array. `version` is the map's `schemaVersion` (a boolean `ySort` of a Node means the old field below
- * schema 8; without one it is the new one): pass it when a map is at hand.
+ * schema 8, a Look reaches everything it is in below schema 13; without one they are the new ones): pass it when a map is at hand.
  */
 export function typedNodes(nodes: readonly unknown[], version?: number): SceneNode[] {
   const hit = typedCache.get(nodes)
@@ -440,9 +440,32 @@ export function typedNodes(nodes: readonly unknown[], version?: number): SceneNo
   const legacy = typeof version === 'number' && version < 8
   const typed = needsTyping(nodes, legacy) ? typedList(nodes, top(legacy)) : (nodes as SceneNode[])
   const fields = hasComponentNodes(typed) ? componentNodesToFields(typed) : typed
-  const out = hasEncountersNodes(fields) ? encountersToPluginLayers(fields) : fields
+  const layers = hasEncountersNodes(fields) ? encountersToPluginLayers(fields) : fields
+  const out = typeof version === 'number' && version < LOOK_ORDER_SCHEMA_VERSION ? looksToBack(layers) : layers
   typedCache.set(nodes, out)
   return out
+}
+
+// ── schema 12 -> 13 ────────────────────────────────────────────────────────────────────────────────
+
+/** A Look reaches what lies above it (what is drawn after it) from this version on; before, it reached everything it was in. */
+export const LOOK_ORDER_SCHEMA_VERSION = 13
+
+/** Schema 12 -> 13: every Look first in what it is in, so it goes on reaching all of it. The same array when nothing moves. */
+export function looksToBack(nodes: SceneNode[]): SceneNode[] {
+  let changed = false
+  const inner = nodes.map((node) => {
+    const children = (node as { children?: unknown } | null)?.children
+    if (!Array.isArray(children)) return node
+    const next = looksToBack(children as SceneNode[])
+    if (next === children) return node
+    changed = true
+    return { ...node, children: next } as SceneNode
+  })
+  const isLook = (n: SceneNode) => n?.type === 'look'
+  const at = inner.findLastIndex(isLook)
+  if (at > 0 && !inner.slice(0, at + 1).every(isLook)) return [...inner.filter(isLook), ...inner.filter((n) => !isLook(n))]
+  return changed ? inner : nodes
 }
 
 // ── schema 11 -> 12 ────────────────────────────────────────────────────────────────────────────────

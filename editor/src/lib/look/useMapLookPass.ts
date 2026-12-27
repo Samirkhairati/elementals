@@ -11,7 +11,8 @@ import { onLightDraft, type LightView } from './mapLight'
 import { useLookLibrary } from './lookLibrary'
 import { useLookView } from './lookView'
 
-export function useMapLookPass(layerRef: RefObject<Konva.Layer | null>, look: LookSet | undefined, mapW: number, mapH: number, light: LightView | null): void {
+/** `aboveRef`: the group of what the look reaches; `partly`: something of the map lies below it (docs/looks.md). */
+export function useMapLookPass(layerRef: RefObject<Konva.Layer | null>, look: LookSet | undefined, mapW: number, mapH: number, light: LightView | null, aboveRef?: RefObject<Konva.Group | null>, partly = false): void {
   const view = useLookView()
   const lib = useLookLibrary()
   // The last draw of the layer had something that moves with time (an animated shader or grain, of the map, a layer
@@ -33,7 +34,7 @@ export function useMapLookPass(layerRef: RefObject<Konva.Layer | null>, look: Lo
       if (onScreen) takeAnimatedDrawn()
       const r = own.apply(this, args)
       if (onScreen) {
-        gradeMapLayer(this, look, { w: mapW, h: mapH }, lightRef.current)
+        gradeMapLayer(this, look, { w: mapW, h: mapH }, lightRef.current, partly ? aboveRef?.current : null)
         animated.current = takeAnimatedDrawn()
         second.current = takeLightRead() && !second.current
         if (second.current) this.batchDraw()
@@ -44,7 +45,7 @@ export function useMapLookPass(layerRef: RefObject<Konva.Layer | null>, look: Lo
     return () => {
       layer.drawScene = own
     }
-  }, [layerRef, look, mapW, mapH, view, lib.shaders])
+  }, [layerRef, look, mapW, mapH, view, lib.shaders, aboveRef, partly])
 
   // Also while a handle of a light or a Shadow Body is dragged.
   useEffect(() => {

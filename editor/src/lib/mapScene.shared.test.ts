@@ -13,6 +13,8 @@ import type { MapData } from '@/types/editor'
 const tile = (x: number) => ({ tilesetId: 'outside.png', x, y: 0 })
 const wall = { tilesetId: '__collision__', x: 0, y: 0, group: 'wt' }
 
+const LOOK = { id: 'look', type: 'look', name: 'Look', look: { default: { exposure: 0.5 } } }
+
 /** A 4 x 3 cave: floor tiles in two corners, a wall cell, terrain, an entity on tile (2, 1) and a sign picture. */
 const cave = (): MapData =>
   ({
@@ -23,9 +25,9 @@ const cave = (): MapData =>
     height: 3,
     settings: { playerZ: 30 },
     vars: [{ name: 'lit', type: 'bool', initial: false }],
-    look: { default: { exposure: 0.5 } },
-    schemaVersion: 12,
+    schemaVersion: 13,
     nodes: [
+      { ...LOOK },
       { id: 'floor', type: 'tile', name: 'Floor', data: { 0: tile(1), 11: tile(2) }, children: [] },
       { id: 'terrain', type: 'terrain', name: 'Terrain', data: { 5: { kind: 'water' } } },
       { id: 'walls', type: 'collision', name: 'StaticBody', data: { 3: wall }, children: [{ id: 'wt', type: 'collisionTiles', name: 'Tiles' }] },
@@ -40,7 +42,9 @@ describe('a map as a scene and back', () => {
     const file = sceneOfMap(cave())
     expect(isMapScene(file)).toBe(true)
     expect(file.root).toMatchObject({ type: 'group', name: 'Cave', x: 0, y: 0 })
-    expect(file.level).toEqual({ width: 4, height: 3, settings: { playerZ: 30 }, vars: [{ name: 'lit', type: 'bool', initial: false }], look: { default: { exposure: 0.5 } } })
+    expect(file.level).toEqual({ width: 4, height: 3, settings: { playerZ: 30 }, vars: [{ name: 'lit', type: 'bool', initial: false }] })
+    // the map's look is a Look among the nodes, at the back
+    expect((file.root as any).children[0]).toEqual(LOOK)
     const floor = nodeOf([file.root], 'floor')
     expect(floor.data).toEqual({ '0,0': tile(1), '3,2': tile(2) })
     expect(nodeOf([file.root], 'walls').data).toEqual({ '3,0': wall })
@@ -85,6 +89,12 @@ describe('a map as a scene and back', () => {
     expect(cleanMapInfo({ width: 2, height: 3, pixelWidth: 70, look: 'x' })).toEqual({ width: 2, height: 3, pixelWidth: 70 })
   })
 
+  it('a file saved before schema 13 has the look of its map in `level`: read as a Look at the back', () => {
+    const file = cleanSceneFile({ schemaVersion: 12, kind: 'node', root: { id: 'r', type: 'group', name: 'R', children: [{ id: 't', type: 'tile', name: 'T', data: {}, children: [] }] }, level: { width: 2, height: 3, look: LOOK.look } })!
+    expect(file.level).toEqual({ width: 2, height: 3 })
+    expect(mapOfScene('r', file)!.nodes.map((n) => [n.type, n.name])).toEqual([['look', 'Look'], ['tile', 'T']])
+  })
+
   it('game map ids are the last part of the scene id, made file-safe', () => {
     expect(mapSceneMapId('levels/Cave 2')).toBe('cave-2')
     expect(mapSceneMapId('dungeon')).toBe('dungeon')
@@ -102,6 +112,7 @@ describe('placed into another map', () => {
     expect(problems).toEqual([])
     const nodes = [node]
     expect(nodeOf(nodes, 'room/terrain')).toBeUndefined()
+    expect(nodeOf(nodes, 'room/look')).toBeUndefined() // the look of a map stays behind too
     expect(nodeOf(nodes, 'room/floor').cellAnchor).toEqual({ x: 5 * 32 + 16, y: 3 * 32 })
     expect(nodeOf(nodes, 'room/bat')).toMatchObject({ x: 7 * 32 + 16, y: 4 * 32, components: { Transform: { x: 7 * 32 + 16, y: 4 * 32 } } })
     const host = { name: 'World', width: 10, height: 8, nodes } as any
@@ -143,12 +154,12 @@ describe('in the editor', () => {
     const file = cleanSceneFile(JSON.parse(JSON.stringify(sceneOfMap(cave(), { icon: 'map' }))))!
     const doc = sceneAsMap('levels/cave', file)
     expect(doc).toMatchObject({ width: 4, height: 3, settings: { playerZ: 30 }, scene: { id: 'levels/cave', icon: 'map', map: { rootId: 'map', name: 'Cave' } } })
-    expect(doc.nodes.map((n) => n.id)).toEqual(['floor', 'terrain', 'walls', 'bat'])
+    expect(doc.nodes.map((n) => n.id)).toEqual(['look', 'floor', 'terrain', 'walls', 'bat'])
     const saved = mapAsScene({ ...doc, nodes: [...doc.nodes, { id: 'extra', type: 'group', name: 'Extra', children: [] } as any] })
     expect(saved.root.id).toBe('map')
     expect(saved.root.name).toBe('Cave')
     expect(saved.icon).toBe('map')
-    expect(mapOfScene('levels/cave', saved)!.nodes.map((n) => n.id)).toEqual(['floor', 'terrain', 'walls', 'bat', 'extra'])
+    expect(mapOfScene('levels/cave', saved)!.nodes.map((n) => n.id)).toEqual(['look', 'floor', 'terrain', 'walls', 'bat', 'extra'])
   })
 
   it('Save as Map Scene names it under maps/, free among the scenes', () => {

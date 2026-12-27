@@ -7,6 +7,7 @@ import Phaser from "phaser";
 import { chunkShadowMask, maskPixels, shadowChunk, shadowChunkCount, shadowFor, shadowMask, shadowRadius, type ResolvedShadow } from "@shared/look/shadow.ts";
 import type { LookSet, ShadowBlend } from "@shared/look/types.ts";
 import type { LookBlend } from "./lookState";
+import { outsideLook } from "./outsideLook";
 
 const BLEND: Record<ShadowBlend, Phaser.BlendModes> = {
   normal: Phaser.BlendModes.NORMAL,
@@ -97,6 +98,7 @@ export class LookShadows {
   private place(key: string, x: number, y: number, under: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Depth, s: ResolvedShadow): Phaser.GameObjects.Image {
     const image = this.scene.add.image(x, y, key).setDepth(under.depth).setBlendMode(BLEND[s.blend]).setVisible(false);
     this.scene.children.moveBelow(image as Phaser.GameObjects.GameObject, under);
+    if (outsideLook.has(under)) outsideLook.add(image);
     return image;
   }
 

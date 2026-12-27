@@ -82,6 +82,8 @@ import {
   type SceneNode,
   type SceneNodeType,
   type WalkEntry,
+  childrenOf,
+  mapLookNode,
 } from '../../../../../shared/sceneTree'
 import { CELL_SIZES, cellSizeOf } from '../../../../../shared/cellKeys'
 import { CELL_SIZE_TITLES, cellSizeLabel } from '@/lib/cellSizeLayers'
@@ -95,7 +97,7 @@ import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
 import { pluginNodeTypes } from '../../../../../shared/plugins/pluginNodes'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { entityView, sceneIndex, type SceneIndex } from '@/lib/sceneIndex'
-import { SCENE_ROOT_ID, canDrop, countWithin, topLevelIds, type DropWhere, type NewNodeType } from '@/lib/sceneOps'
+import { SCENE_ROOT_ID, canDrop, countWithin, lookDropWhere, topLevelIds, type DropWhere, type NewNodeType } from '@/lib/sceneOps'
 import { useEditorClipboard } from '@/store/editorClipboard'
 import { describeBindings } from '@/lib/shortcuts'
 import { useBindings } from '@/store/shortcutStore'
@@ -122,7 +124,6 @@ import type { NodePrefab } from '../../../../../shared/prefabs'
 import { linkedPrefab, openPrefabDialog, openScene } from '../dialogs/PrefabDialogs'
 import { isMapOnlyType, MAP_ONLY_REASON } from '@/lib/sceneDocument'
 import { usePolygonEdit } from '@/lib/polygonEditStore'
-import { setLookView, useLookView } from '@/lib/look/lookView'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { YSortBadge } from '../ui/YSortBadge'
 import { Badge, IconButton, InfoTip } from '../ui/controls'
@@ -528,10 +529,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
 const selectMenu = (c: EditorContextValue) => ({
   nodes: c.activeMap?.nodes,
   openKey: sceneOpenKey(c.activeMap),
-  mapHasLook: !!c.activeMap?.look,
   isScene: !!c.activeMap?.scene && !c.activeMap.scene.map,
-  openLook: c.openLook,
-  setLook: c.setLook,
   view: c.selectionView,
   selectNode: c.selectNode,
   createNode: c.createNode,
@@ -915,6 +913,7 @@ function RootMenu() {
   const addNode = useAddNode()
   const canPaste = useEditorClipboard((s) => s.content?.kind === 'nodes')
   const nodes = ctx.nodes ?? NO_NODES
+  const hasLook = !!mapLookNode(nodes)
   return (
     <>
       <ContextMenuSub>
@@ -937,12 +936,9 @@ function RootMenu() {
       </ContextMenuItem>
       <ContextMenuSeparator />
       <ContextMenuItem
-        disabled={ctx.mapHasLook || ctx.isScene}
-        title={ctx.isScene ? 'A scene has no look of its own: add a Look to a node of it' : ctx.mapHasLook ? 'The map has a look: select its Look row' : 'Colour grading of the whole map'}
-        onClick={() => {
-          ctx.setLook({ kind: 'map' }, {}, true)
-          ctx.openLook({ kind: 'map' })
-        }}
+        disabled={hasLook || ctx.isScene}
+        title={ctx.isScene ? 'A scene has no look of its own: add a Look to a node of it' : hasLook ? 'The map has a look: select its Look row' : 'Colour grading of the whole map. Its row goes to the bottom of the list: a Look reaches the rows above it'}
+        onClick={() => addNode.add('look', null)}
         data-testid="add-map-look"
       >
         <Palette style={{ color: NODE_TYPES.look.accent }} />
@@ -965,9 +961,6 @@ const selectPanel = (c: EditorContextValue) => ({
   hasActiveMap: !!c.activeMap,
   mapName: c.activeMap ? c.activeMap.name || c.activeMap.fileName || 'Scene' : '',
   isScene: !!c.activeMap?.scene && !c.activeMap.scene.map,
-  mapHasLook: !!c.activeMap?.look,
-  openLook: c.openLook,
-  setLook: c.setLook,
   view: c.selectionView,
   selectNode: c.selectNode,
   clearSelection: c.clearSelection,
@@ -1089,28 +1082,6 @@ function RootRow({ nodes, name, scene, hasLook, open, selected, hasChildren, dro
   )
 }
 
-/** The map's own look, shown as a Look row first under the map (it is not a node of the tree: the map holds it). */
-function MapLookRow({ selected, last, onClick, onDelete }: { selected: boolean; last: boolean; onClick: () => void; onDelete: () => void }) {
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div className="ed-row group gap-1.5" style={rowStyle(1)} data-testid="scene-map-look" data-selected={selected ? 'true' : undefined} onClick={(e) => (e.stopPropagation(), onClick())} title="The colour grading of the whole map">
-          <Guides depth={1} through={[]} last={last} hasChevron={false} />
-          <span className="shrink-0" style={{ width: SLOT }} aria-hidden />
-          <NodeTypeIcon type="look" />
-          <span className="ed-row-label">Look</span>
-        </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent onCloseAutoFocus={(e) => e.preventDefault()}>
-        <ContextMenuItem onClick={onDelete} destructive>
-          <Trash2 />
-          Delete map look
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
-  )
-}
-
 export function SceneTree() {
   const ctx = useEditorSelector(selectPanel)
   const { view } = ctx
@@ -1128,7 +1099,6 @@ export function SceneTree() {
     setDropAtState((cur) => (cur?.id === next?.id && cur?.where === next?.where ? cur : next))
   }
   const pickedItem = usePolygonEdit().selectedShapeId
-  const mapLookOpen = useLookView().pinned?.kind === 'map'
 
   // A layer or group that was just created opens its name for typing, so Ctrl+N then a name is all it takes.
   useEffect(() => {
@@ -1160,6 +1130,8 @@ export function SceneTree() {
   viewRef.current = view
   const nodesRef = React.useRef(nodes)
   nodesRef.current = nodes
+  const openRef = React.useRef(openIds)
+  openRef.current = openIds
 
   const endDrag = () => {
     draggedRef.current = null
@@ -1208,9 +1180,9 @@ export function SceneTree() {
         const ids = draggedRef.current
         if (!ids) return
         const rect = e.currentTarget.getBoundingClientRect()
-        // A Look goes inside whatever row it is dropped on that can take it (or trades places with that node's own Look).
-        const lookInside = ids.every((d) => sceneIndex(nodesRef.current).byId.get(d)?.node.type === 'look') && canDrop(nodesRef.current, ids, node.id, 'inside')
-        const where = lookInside ? 'inside' : dropWhere(node, (e.clientY - rect.top) / rect.height)
+        const fraction = (e.clientY - rect.top) / rect.height
+        const looks = ids.every((d) => sceneIndex(nodesRef.current).byId.get(d)?.node.type === 'look')
+        const where = looks ? lookDropWhere(nodesRef.current, ids, node.id, fraction, openRef.current.has(node.id) && childrenOf(node).length > 0) : dropWhere(node, fraction)
         if (!canDrop(nodesRef.current, ids, node.id, where)) {
           setDrop(null)
           return
@@ -1257,14 +1229,13 @@ export function SceneTree() {
             nodes={nodes}
             name={ctx.mapName}
             scene={ctx.isScene}
-            hasLook={ctx.mapHasLook}
+            hasLook={!!mapLookNode(nodes)}
             open={rootOpen}
-            selected={shownView.ids.length === 0 && !mapLookOpen}
-            hasChildren={rows.length > 0 || ctx.mapHasLook}
+            selected={shownView.ids.length === 0}
+            hasChildren={rows.length > 0}
             drop={dropAt?.id === SCENE_ROOT_ID}
             onClick={() => {
               ctx.setFocusedDomain('layers')
-              setLookView({ pinned: null })
               clearSelection()
             }}
             onToggle={() => setRootOpen((o) => !o)}
@@ -1282,20 +1253,6 @@ export function SceneTree() {
               endDrag()
             }}
           />
-          {rootOpen && ctx.mapHasLook && 'look'.includes(search.toLowerCase()) && (
-            <MapLookRow
-              selected={mapLookOpen && shownView.ids.length === 0}
-              last={rows.length === 0}
-              onClick={() => {
-                ctx.setFocusedDomain('layers')
-                ctx.openLook({ kind: 'map' })
-              }}
-              onDelete={() => {
-                setLookView({ pinned: null })
-                ctx.setLook({ kind: 'map' }, undefined, true)
-              }}
-            />
-          )}
           {rootOpen &&
             rows.map((info) => (
               <SceneRow

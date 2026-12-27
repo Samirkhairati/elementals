@@ -17,7 +17,6 @@ import { previewTab, useIsPreviewTab } from '@/lib/previewTab';
 import { cn } from '@/lib/utils';
 import { sceneIndex } from '@/lib/sceneIndex';
 import { isCellLayer } from '../../../../../shared/sceneTree';
-import { useLookView } from '@/lib/look/lookView';
 import { EditorTopToolbar } from './EditorTopToolbar';
 import { usePicturePickerOpen } from '@/lib/picturePickerEvent';
 import { useShortcuts } from '@/hooks/useShortcuts';
@@ -74,7 +73,6 @@ const selectDockInputs = (c: EditorContextValue) => {
     openLook: c.openLook,
     // The Properties panel alone: an entity (its components) or a Look (the look editor).
     entityFocus: !!c.selectedEntityId || primary?.type === 'look',
-    nothingSelected: !primary,
     // The Graphics panel: only while a sprite is picked or one is being placed (or chosen, below).
     imageFocus: primary?.type === 'picture' || !!c.pendingImage,
     // The Collision panel: a StaticBody or an entity's Area is the active layer.
@@ -93,8 +91,6 @@ export function EditorDockview() {
   const paintProperties = usePaintProperties();
   const events = useEventPanel();
   const closeEvents = useCallback(() => eventPanel.close(), []);
-  // The map's look is open (its Look row in the Scene panel) while no node is selected.
-  const mapLookOpen = useLookView().pinned?.kind === 'map' && parentCtx.nothingSelected;
   const {
     apiRef,
     onReady,
@@ -114,7 +110,7 @@ export function EditorDockview() {
     onOpenScene: parentCtx.onOpenScene,
     mapsLoaded: parentCtx.mapsLoaded,
     onClearActiveMap: parentCtx.onClearActiveMap,
-    entityFocus: parentCtx.entityFocus || mapLookOpen,
+    entityFocus: parentCtx.entityFocus,
     imageFocus: parentCtx.imageFocus || pickerOpen,
     collisionFocus: parentCtx.collisionFocus,
     tileFocus: parentCtx.tileFocus,

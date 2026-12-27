@@ -116,6 +116,14 @@ describe("readImageObjects", () => {
     expect(Math.round(low.depth)).toBe(26);
   });
 
+  it("what lies below the map's Look is told apart, so the look leaves it alone", () => {
+    const node = (id: string) => ({ id, type: "group", name: id, children: [{ id: `${id}-p`, type: "picture", name: id, graphicId: "images/sky.png", x: 40, y: 64, children: [] }] });
+    const look = { id: "l", type: "look", name: "Look", look: { default: { adjust: { exposure: 1 } } } };
+    const map = { name: "town", width: 4, height: 4, schemaVersion: 13, nodes: [node("below"), look, node("above")], entities: [] };
+    const raw = JSON.parse(JSON.stringify(convertEditorMapToTiled(map as never, [])));
+    expect(readImageObjects(raw).map((d) => d.mapLook).sort()).toEqual([false, undefined]);
+  });
+
   it("skips hidden layers, other object groups and objects without a picture or sprite", () => {
     expect(readImageObjects(exported([{ id: "a", graphicId: "x.png", x: 0, y: 0 }], { visible: false }))).toEqual([]);
     const raw = exported([{ id: "a", graphicId: "x.png", x: 0, y: 0 }]);

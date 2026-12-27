@@ -5,19 +5,18 @@
 import { compileLooks, type CompiledLook, type LookLayer } from '../../../../shared/look/compile'
 import { resolveLook } from '../../../../shared/look/schema'
 import type { Look, LookSet } from '../../../../shared/look/types'
-import type { MapData } from '@/types/editor'
-import { childrenOf, isContainer, lookNodeOf, updateNode, type LookNode, type SceneNode } from '../../../../shared/sceneTree'
+import { childrenOf, isContainer, lookNodeOf, mapLookNode, updateNode, withMapLook, type LookNode, type SceneNode } from '../../../../shared/sceneTree'
 import { sceneIndex } from '../sceneIndex'
 import type { LookSubjectRef } from './lookView'
 
-/** Nodes graded as a layer by their Look child: TileMaps, and Nodes (their Look grades the sprites below them). */
-export const layerHasLook = (l: Pick<SceneNode, 'type'>): boolean => l.type === 'tile' || l.type === 'group'
+/** Nodes whose Look child grades as a layer: TileMaps, and Nodes (their Look grades the TileMaps and sprites above it in them). */
+export const layerHasLook = (l: Pick<SceneNode, 'type'>): boolean => l.type === 'tile' || l.type === 'group' || l.type === 'entity'
 
 const subjectNode = (nodes: readonly SceneNode[], ref: Exclude<LookSubjectRef, { kind: 'map' }>): SceneNode | undefined =>
   sceneIndex(nodes).byId.get(ref.kind === 'layer' ? ref.layerId : ref.imageId)?.node
 
-export function getLookSet(map: Pick<MapData, 'look'> | null, nodes: readonly SceneNode[], ref: LookSubjectRef): LookSet | undefined {
-  if (ref.kind === 'map') return map?.look
+export function getLookSet(nodes: readonly SceneNode[], ref: LookSubjectRef): LookSet | undefined {
+  if (ref.kind === 'map') return mapLookNode(nodes)?.look
   const node = subjectNode(nodes, ref)
   if (!node) return undefined
   if (ref.kind === 'layer') return layerHasLook(node) ? lookNodeOf(node)?.look : undefined
@@ -32,33 +31,35 @@ export function subjectExists(nodes: readonly SceneNode[], ref: LookSubjectRef):
   return ref.kind === 'layer' ? layerHasLook(node) : node.type === 'picture'
 }
 
-const withLook = <T extends { look?: LookSet }>(o: T, set: LookSet | undefined): T => {
-  const { look: _old, ...rest } = o
-  return (set ? { ...rest, look: set } : rest) as T
+/** A Look node holding `set` instead; the same one when nothing changes. */
+function lookWith(node: LookNode, set: LookSet | undefined): LookNode {
+  const next = set ?? {}
+  return node.look === next || (!set && !node.look.default && !node.look.profiles) ? node : { ...node, look: next }
 }
 
 /**
- * The tree with the look of a layer or a picture replaced: written into its Look child, which is added (first, at the
- * back) when it has none. Undefined empties the look; a Look node the author added stays until it is deleted from the
- * tree. The same array when nothing changed.
+ * The tree with the look of the map, a layer or a picture replaced: written into its Look node, which is added (first, at the
+ * back, so it reaches everything) when it has none. Undefined empties the look; a Look node the author added stays until it is
+ * deleted from the tree. The same array when nothing changed.
  */
-export function setNodeLook(nodes: SceneNode[], ref: Exclude<LookSubjectRef, { kind: 'map' }>, set: LookSet | undefined): SceneNode[] {
+export function setNodeLook(nodes: SceneNode[], ref: LookSubjectRef, set: LookSet | undefined): SceneNode[] {
+  if (ref.kind === 'map') {
+    const own = mapLookNode(nodes)
+    return own ? updateNode(nodes, own.id, () => lookWith(own, set)) : withMapLook(nodes, set)
+  }
   const id = ref.kind === 'layer' ? ref.layerId : ref.imageId
   return updateNode(nodes, id, (n) => {
     if (!(layerHasLook(n) || n.type === 'picture') || !isContainer(n)) return n
     const current = lookNodeOf(n)
     if (current) {
-      const next = set ?? {}
-      if (current.look === next || (!set && !current.look.default && !current.look.profiles)) return n
-      return { ...n, children: childrenOf(n).map((c) => (c === current ? { ...current, look: next } : c)) } as SceneNode
+      const next = lookWith(current, set)
+      return next === current ? n : ({ ...n, children: childrenOf(n).map((c) => (c === current ? next : c)) } as SceneNode)
     }
     if (!set) return n
     const look: LookNode = { id: `${n.id}:look`, type: 'look', name: 'Look', look: set }
     return { ...n, children: [look, ...childrenOf(n)] } as SceneNode
   })
 }
-
-export const setMapLook = (map: MapData, set: LookSet | undefined): MapData => withLook(map, set)
 
 /** The look a profile edits: its own, else (null) none yet. `profile` null = the default look. */
 export function ownLook(set: LookSet | undefined, profile: string | null): Look | undefined {

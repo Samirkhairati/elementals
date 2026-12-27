@@ -1,6 +1,7 @@
 // The map's light and look on the editor canvas: the map content (background, layers, entity sprites) is drawn on its own Konva
 // layer; right after it draws, its canvas is lit (mapLight.ts: shadows, lamps, god rays, the game's own renderer), then graded with the
-// game's shader (the same LUT, masks, vignette and user shaders as the camera pass, LookPassPipeline) and put back. Grid, handles and
+// game's shader (the same LUT, masks, vignette and user shaders as the camera pass, LookPassPipeline) and put back. What lies below the
+// map's Look in the scene tree keeps its own colours: the graded picture then goes only where the rest is drawn. Grid, handles and
 // overlays sit on another layer, unlit and ungraded.
 
 import type Konva from 'konva'
@@ -27,8 +28,26 @@ export function mapLightNow(gl: LookGL): LightMapRef | null {
   return gl.wholeLight({ ...frame, area: { x: 0, y: 0, width: shown.mapSize.w, height: shown.mapSize.h } })
 }
 
-/** Lights and grades a Konva layer's canvas in place. `light` null = the map is shown without its light. */
-export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, mapSize: MapSize, light: LightView | null): void {
+type SceneCanvas = ReturnType<Konva.Layer['getCanvas']>
+
+/** What the map's look reaches, drawn alone: where it is opaque the graded picture shows. Kept between draws. */
+let reached: SceneCanvas | null = null
+
+function drawReached(own: SceneCanvas, above: Konva.Group): HTMLCanvasElement {
+  const size = { width: own.getWidth() / own.getPixelRatio(), height: own.getHeight() / own.getPixelRatio(), pixelRatio: own.getPixelRatio() }
+  if (reached?.getWidth() !== own.getWidth() || reached.getHeight() !== own.getHeight() || reached.getPixelRatio() !== size.pixelRatio) {
+    reached = new (own.constructor as new (config: typeof size) => SceneCanvas)(size)
+  }
+  reached.getContext().clear()
+  above.drawScene(reached)
+  return reached._canvas
+}
+
+/**
+ * Lights and grades a Konva layer's canvas in place. `light` null = the map is shown without its light. `above`: the group of what
+ * the look reaches, when something lies below it (null = it reaches everything).
+ */
+export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, mapSize: MapSize, light: LightView | null, above: Konva.Group | null = null): void {
   const gl = lookGL()
   const stage = layer.getStage()
   if (!gl || !stage) return
@@ -41,7 +60,12 @@ export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, map
   const uvToWorld: [number, number, number, number] = [-stage.x() / scale, -stage.y() / scale, stage.width() / scale, stage.height() / scale]
   const lit = lightCanvas(gl, canvas, uvToWorld, mapSize, light)
   if (lit) putBack(canvas, gl)
-  if (gradeCanvas(gl, canvas, uvToWorld, mapSize, look)) putBack(canvas, gl)
+  // before grading: drawing a graded picture or layer uses the renderer too
+  const part = look && above && getLookView().enabled ? drawReached(layer.getCanvas(), above) : null
+  if (!gradeCanvas(gl, canvas, uvToWorld, mapSize, look)) return
+  if (!part) return putBack(canvas, gl)
+  paint(part, gl.canvas, 'source-in')
+  paint(canvas, part, 'source-over')
 }
 
 function lightCanvas(gl: LookGL, canvas: HTMLCanvasElement, view: [number, number, number, number], mapSize: MapSize, light: LightView | null): boolean {
@@ -77,13 +101,15 @@ function gradeCanvas(gl: LookGL, canvas: HTMLCanvasElement, uvToWorld: [number, 
 }
 
 /** What the renderer drew, over the layer's own canvas. */
-function putBack(canvas: HTMLCanvasElement, gl: LookGL): void {
+const putBack = (canvas: HTMLCanvasElement, gl: LookGL): void => paint(canvas, gl.canvas, 'copy')
+
+function paint(canvas: HTMLCanvasElement, picture: HTMLCanvasElement, how: GlobalCompositeOperation): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
-  ctx.globalCompositeOperation = 'copy'
-  ctx.drawImage(gl.canvas, 0, 0, canvas.width, canvas.height)
+  ctx.globalCompositeOperation = how
+  ctx.drawImage(picture, 0, 0, canvas.width, canvas.height)
   ctx.restore()
 }

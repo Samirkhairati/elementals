@@ -38,6 +38,15 @@ function expand(components: Record<string, unknown>) {
 }
 
 describe('expandEntity', () => {
+  it('an entity below the Look of the map keeps its colours', () => {
+    const spriteOf = (extra: Partial<EngineEntity>) => {
+      const list = expandEntity(entity({ Transform: {}, Sprite: { asset: 'characters/npc' } }, extra), ctx);
+      return list.find((c) => c instanceof SpriteComponent) as SpriteComponent;
+    };
+    expect(spriteOf({}).mapLook).toBe(true);
+    expect(spriteOf({ mapLook: false }).mapLook).toBe(false);
+  });
+
   it('Transform + EntityInfo are always produced', () => {
     const { find } = expand({ Transform: createDefaultComponent('Transform', { x: 48, y: 64, depth: 20 }) });
     expect(find(TransformComponent)).toMatchObject({ x: 48, y: 64, depth: 20 });

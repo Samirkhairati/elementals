@@ -33,6 +33,8 @@ export class SpriteComponent {
   public assetId: string;
   /** Hidden because the entity it sits in is hidden (ParentFollowSystem); drawn only when `visible` and not this. */
   public hiddenByParent = false;
+  /** Whether the map's Look reaches it (not when it lies below the Look in the editor's list). */
+  public mapLook = true;
 
   constructor(init: SpriteComponentInit) {
     this.texture = init.texture;

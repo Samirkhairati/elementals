@@ -19,6 +19,7 @@ import {
   type PropBag,
 } from '@/types/editor'
 import { cellSizeOf } from '../../../../../shared/cellKeys'
+import { mapLookOf } from '../../../../../shared/sceneTree'
 import { useTilesetImages } from '@/hooks/editor/useTilesetImages'
 import { useCanvasViewport } from '@/hooks/editor/canvas/useCanvasViewport'
 import { useCanvasInteraction } from '@/hooks/editor/canvas/useCanvasInteraction'
@@ -452,7 +453,9 @@ export function MapCanvas({
 
   // The map's look: graded after the content layer draws; redrawn when the look or the view of looks changes.
   const contentLayerRef = useRef<Konva.Layer>(null)
-  useMapLookPass(contentLayerRef, activeMap?.look, mapWidthPx, mapHeightPx, light)
+  const aboveLookRef = useRef<Konva.Group>(null)
+  const belowLook = segments.filter((s) => s.bare)
+  useMapLookPass(contentLayerRef, activeMap ? mapLookOf(index.nodes) : undefined, mapWidthPx, mapHeightPx, light, aboveLookRef, belowLook.length > 0)
 
   return (
     <>
@@ -492,42 +495,47 @@ export function MapCanvas({
               />
 
               {/* The tree in draw order: runs of layers and runs of entities, each where it sits in the tree.
+                  What lies below the map's Look is a group of its own: the look leaves it alone.
                   "Clip to map" (top toolbar) only hides what is drawn past the map's edge; handles and overlays stay. */}
-              <Group
-                clipX={view.clip ? 0 : undefined}
-                clipY={view.clip ? 0 : undefined}
-                clipWidth={view.clip ? mapWidthPx : undefined}
-                clipHeight={view.clip ? mapHeightPx : undefined}
-              >
-                {segments.map((seg) =>
-                  seg.kind === 'layers' ? (
-                    <KonvaTilemapLayer
-                      key={seg.key}
-                      layers={seg.layers}
-                      images={images}
-                      activeMap={activeMap}
-                      spriteAssets={spriteAssets}
-                      dragRef={imageDrag}
-                    />
-                  ) : (
-                    <KonvaEntities
-                      key={seg.key}
-                      part="sprites"
-                      visuals={entityVisuals}
-                      entities={seg.entities as unknown as EntityData[]}
-                      selectedEntityId={selectedEntityId}
-                      setSelectedEntityId={setSelectedEntityId || (() => {})}
-                      moveEntity={moveEntity || (() => {})}
-                      activeMap={activeMap}
-                      snapToGrid={snapToGrid}
-                      onRightClickEntity={handleRightClickEntity}
-                      spriteAssets={spriteAssets}
-                      view={view}
-                      onOpenEvent={openEventEditor}
-                    />
-                  )
-                )}
-              </Group>
+              {[belowLook, segments.filter((s) => !s.bare)].map((part, i) => (
+                <Group
+                  key={i === 0 ? 'below-look' : 'above-look'}
+                  ref={i === 0 ? undefined : aboveLookRef}
+                  clipX={view.clip ? 0 : undefined}
+                  clipY={view.clip ? 0 : undefined}
+                  clipWidth={view.clip ? mapWidthPx : undefined}
+                  clipHeight={view.clip ? mapHeightPx : undefined}
+                >
+                  {part.map((seg) =>
+                    seg.kind === 'layers' ? (
+                      <KonvaTilemapLayer
+                        key={seg.key}
+                        layers={seg.layers}
+                        images={images}
+                        activeMap={activeMap}
+                        spriteAssets={spriteAssets}
+                        dragRef={imageDrag}
+                      />
+                    ) : (
+                      <KonvaEntities
+                        key={seg.key}
+                        part="sprites"
+                        visuals={entityVisuals}
+                        entities={seg.entities as unknown as EntityData[]}
+                        selectedEntityId={selectedEntityId}
+                        setSelectedEntityId={setSelectedEntityId || (() => {})}
+                        moveEntity={moveEntity || (() => {})}
+                        activeMap={activeMap}
+                        snapToGrid={snapToGrid}
+                        onRightClickEntity={handleRightClickEntity}
+                        spriteAssets={spriteAssets}
+                        view={view}
+                        onOpenEvent={openEventEditor}
+                      />
+                    )
+                  )}
+                </Group>
+              ))}
             </KonvaLayer>
 
             {/* Grid, handles and overlays: above the map content and never graded by the map's look */}
@@ -679,7 +687,7 @@ export function MapCanvas({
               />
 
               {/* Handles of the look mask component being edited in the Look panel (brush components paint here) */}
-              <KonvaMaskEditor map={activeMap} nodes={activeMap.nodes} spriteAssets={spriteAssets} viewStore={viewStore} setLook={setLook} />
+              <KonvaMaskEditor nodes={activeMap.nodes} spriteAssets={spriteAssets} viewStore={viewStore} setLook={setLook} />
 
               {/* The image waiting to be placed follows the mouse, snapped (or not) exactly like the placement */}
               <KonvaGhostImage

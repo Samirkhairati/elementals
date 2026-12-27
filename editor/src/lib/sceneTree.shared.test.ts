@@ -44,6 +44,10 @@ import {
   type PictureNode,
   type SceneNode,
   type SceneNodeType,
+  effectiveLook,
+  inheritedLook,
+  mapLookOf,
+  outsideMapLook,
 } from '../../../shared/sceneTree'
 
 // ── builders ────────────────────────────────────────────────────────────────
@@ -177,8 +181,8 @@ describe('canHold', () => {
   const types: SceneNodeType[] = [...NODE_TYPE_LIST]
   const holds = (path: SceneNode[]) => types.filter((t) => canHold(path, t))
 
-  it('lets the root hold the scene nodes, but no Sprite (a sprite sits in a Node)', () => {
-    expect(holds([]).sort()).toEqual(['collision', 'entity', 'group', 'instance', 'objects', 'pluginLayer', 'pluginNode', 'terrain', 'tile'])
+  it('lets the root hold the scene nodes and the map\'s Look, but no Sprite (a sprite sits in a Node)', () => {
+    expect(holds([]).sort()).toEqual(['collision', 'entity', 'group', 'instance', 'look', 'objects', 'pluginLayer', 'pluginNode', 'terrain', 'tile'])
   })
 
   it('lets a Node hold the scene nodes, Sprites, a Look and the shaped components, at any depth', () => {
@@ -250,6 +254,38 @@ describe('canHold', () => {
     expect(canPlace([group('g')], picture('p', { children: [picture('q')] }))).toBe(false)
     const look = (id: string): SceneNode => ({ id, type: 'look', name: 'Look', look: {} })
     expect(canPlace([], tile('t', { children: [look('a'), look('b')] } as Partial<SceneNode>))).toBe(false) // two Looks
+  })
+})
+
+describe('what a Look reaches', () => {
+  const look = (id: string, extra: Partial<SceneNode> = {}): SceneNode => ({ id, type: 'look', name: 'Look', look: { default: { preset: id } }, ...extra }) as SceneNode
+  const at = (nodes: SceneNode[], id: string) => walk(nodes).find((e) => e.node.id === id)!
+  const reaching = (nodes: SceneNode[], id: string) => inheritedLook(at(nodes, id).node, at(nodes, id).ancestors)?.default?.preset
+
+  it('in a Node: what comes after it, and what that holds; not what lies below it', () => {
+    const nodes = [group('g', [tile('under'), look('a'), tile('over'), group('in', [picture('p')])])]
+    expect(['under', 'over', 'p'].map((id) => reaching(nodes, id))).toEqual([undefined, 'a', 'a'])
+    // the nearest Look that reaches it wins; one it lies below lets the next one through
+    const two = [group('g', [look('a'), group('in', [picture('p'), look('b'), picture('q')])])]
+    expect(['p', 'q'].map((id) => reaching(two, id))).toEqual(['a', 'b'])
+    expect(reaching([group('g', [look('a', { visible: false }), tile('over')])], 'over')).toBeUndefined()
+  })
+
+  it('a TileMap\'s own Look comes first', () => {
+    const nodes = [group('g', [look('a'), tile('t', { children: [look('own')] } as Partial<SceneNode>)])]
+    const { node, ancestors } = at(nodes, 't')
+    expect(effectiveLook(node, ancestors)?.default?.preset).toBe('own')
+  })
+
+  it('the map\'s own: the top-level nodes below it are left alone', () => {
+    const nodes = [tile('ground'), tile('water'), look('m'), group('g', [tile('t')])]
+    expect(mapLookOf(nodes)?.default?.preset).toBe('m')
+    expect([...outsideMapLook(nodes)]).toEqual(['ground', 'water'])
+    expect(outsideMapLook([look('m'), tile('ground')]).size).toBe(0)
+    // hidden: no look, so nothing is outside of it
+    const hidden = [tile('ground'), look('m', { visible: false })]
+    expect(mapLookOf(hidden)).toBeUndefined()
+    expect(outsideMapLook(hidden).size).toBe(0)
   })
 })
 

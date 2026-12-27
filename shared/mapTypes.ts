@@ -122,7 +122,7 @@ export interface EditorMap {
   pixelHeight?: number
   /** Per-map settings for the game. */
   settings?: { playerZ?: number; sun?: SunOverride }
-  /** Colour grading, masks and shaders of the whole map (everything drawn, characters too), per profile. */
+  /** Schema 12 and older: the look of the whole map, now a Look at the top of `nodes` (sceneTree.ts `withMapLook`). */
   look?: LookSet
   /** The map's variables (Map scope, docs/scenes-and-scripting-plan.md "Variables"): name, type, initial value. */
   vars?: VarDecl[]

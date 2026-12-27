@@ -167,32 +167,32 @@ describe('pushSnapshot fast paths', () => {
 
   it('the same tree object again records nothing', () => {
     const nodes = tree('a')
-    const h = createHistory({ nodes, look: null })
-    expect(pushSnapshot(h, { nodes, look: null })).toBe(h)
+    const h = createHistory({ nodes })
+    expect(pushSnapshot(h, { nodes })).toBe(h)
   })
 
   it('an equal tree in a new object records nothing; a changed one is recorded', () => {
-    const h = createHistory({ nodes: tree('a'), look: null })
-    expect(pushSnapshot(h, { nodes: tree('a'), look: null })).toBe(h)
-    const next = pushSnapshot(h, { nodes: tree('b'), look: null })
+    const h = createHistory({ nodes: tree('a') })
+    expect(pushSnapshot(h, { nodes: tree('a') })).toBe(h)
+    const next = pushSnapshot(h, { nodes: tree('b') })
     expect(next.entries).toHaveLength(2)
     // the recorded entry is a copy, not the live tree
     const live = tree('c')
-    const after = pushSnapshot(next, { nodes: live, look: null })
+    const after = pushSnapshot(next, { nodes: live })
     expect(after.entries[2].nodes).not.toBe(live)
     expect(after.entries[2].nodes).toEqual(live)
   })
 
-  it('a changed look or size on the same tree is recorded', () => {
+  it('a changed size on the same tree is recorded', () => {
     const nodes = tree('a')
-    const h = createHistory({ nodes, look: null, size: { width: 4, height: 4 } })
-    expect(pushSnapshot(h, { nodes, look: null, size: { width: 5, height: 4 } }).entries).toHaveLength(2)
-    expect(pushSnapshot(h, { nodes, look: { profiles: {} } as never, size: { width: 4, height: 4 } }).entries).toHaveLength(2)
+    const h = createHistory({ nodes, size: { width: 4, height: 4 } })
+    expect(pushSnapshot(h, { nodes, size: { width: 5, height: 4 } }).entries).toHaveLength(2)
+    expect(pushSnapshot(h, { nodes, size: { width: 4, height: 4 } })).toBe(h)
   })
 
   it('after undo, committing the applied clone records nothing', () => {
-    let h = createHistory({ nodes: tree('a'), look: null })
-    h = pushSnapshot(h, { nodes: tree('b'), look: null })
+    let h = createHistory({ nodes: tree('a') })
+    h = pushSnapshot(h, { nodes: tree('b') })
     const step = undoHistory(h)
     expect(pushSnapshot(step.state, step.snapshot!)).toBe(step.state)
   })

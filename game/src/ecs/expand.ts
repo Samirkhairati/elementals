@@ -131,6 +131,7 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
       if (built.ok) {
         // The node's rotation turns its sprite around the anchor.
         if (typeof entity.rotation === "number" && Number.isFinite(entity.rotation)) built.value.sprite.angle = entity.rotation;
+        if (entity.mapLook === false) built.value.sprite.mapLook = false;
         out.push(built.value.sprite);
         out.push(built.value.animator);
       } else {

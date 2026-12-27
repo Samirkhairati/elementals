@@ -4,7 +4,7 @@
 // sends). A Node gets its Movement, Sight, Event... here (it becomes an entity) instead of as child nodes. A Look node
 // shows the look editor instead; the map's look while its Look row in the Scene panel is open.
 
-import React, { useEffect } from 'react'
+import React from 'react'
 import { Link2, Link2Off, Lock, LockOpen, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -30,7 +30,7 @@ import { overriddenPathsOf, revertAllOverrides, revertNodeOverrides, setEditable
 import { joinSummary, overriddenSummary, propOverrides, type PropOverrides } from '@/lib/nodeOverrides'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
 import { GroupsField } from '../ui/GroupsField'
-import { getLookView, setLookView, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
+import type { LookSubjectRef } from '@/lib/look/lookView'
 import { ComponentCard } from './entity/ComponentCard'
 import { NodePropsFields, storedValue } from './NodePropsCard'
 import { SignalsCard } from './entity/SignalsCard'
@@ -155,7 +155,7 @@ function AddComponentMenu({ entity, ySort, addComponent, pluginTypes = [], addPl
 /** The owner a selected Look node grades: a picture, or a layer / Node. */
 function lookSubjectOf(entry: WalkEntry): LookSubjectRef | null {
   const owner = entry.ancestors[entry.ancestors.length - 1]
-  if (!owner) return null
+  if (!owner) return { kind: 'map' }
   if (owner.type === 'picture') {
     const host = entry.ancestors[entry.ancestors.length - 2]
     return host ? { kind: 'picture', layerId: host.id, imageId: owner.id } : null
@@ -281,14 +281,8 @@ function GroupsRow({ node, groups, setGroups, disabled }: { node: SceneNode; gro
 
 export function PropertiesPanel() {
   const ctx = useEditorSelector(selectProperties)
-  const lookView = useLookView()
   const [carry, setCarry] = React.useState(true)
   const plugins = usePluginProject()
-
-  // Picking a node closes the map's look.
-  useEffect(() => {
-    if (ctx.primaryId && getLookView().pinned?.kind === 'map') setLookView({ pinned: null })
-  }, [ctx.primaryId])
 
   if (!ctx.hasMap) return <div className="ed-empty select-none">No map open</div>
 
@@ -296,7 +290,6 @@ export function PropertiesPanel() {
   const entry = ctx.primaryId ? index.byId.get(ctx.primaryId) : undefined
 
   if (!entry) {
-    if (lookView.pinned?.kind === 'map') return <LookPanel subject={{ kind: 'map' }} />
     return (
       <div className="flex flex-col gap-2">
         <LevelCard />

@@ -7,7 +7,7 @@
 // makes them relative to the root's anchor again.
 
 import type { MapData } from '@/types/editor'
-import { canPlace, childrenOf, isContainer, isMapOnlyType, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
+import { canPlace, childrenOf, isContainer, isMapOnlyType, isModifier, translateSubtree, walk, type SceneNode } from '../../../shared/sceneTree'
 import { SCHEMA_VERSION } from '../../../shared/engine/types'
 import { newSceneId, sceneFromNode, splitSceneId, type SceneFile } from '../../../shared/scenes'
 import { cellsAsOffsets, withOffsetCells } from '../../../shared/sceneCells'
@@ -99,7 +99,8 @@ export function keepSceneRoot(prev: SceneNode[], next: SceneNode[]): SceneNode[]
   if (!isContainer(root)) return prev
   const taken = extra.filter((n) => canPlace([root], n))
   const kids = childrenOf(root) as SceneNode[]
-  return [{ ...root, children: [...kids, ...taken] } as SceneNode]
+  // A Look goes to the back, where it reaches all of the scene.
+  return [{ ...root, children: [...taken.filter(isModifier), ...kids, ...taken.filter((n) => !isModifier(n))] } as SceneNode]
 }
 
 /**
@@ -191,7 +192,7 @@ export function withLevel(file: SceneFile, size: { width: number; height: number
   return { ...file, level: { width: size.width, height: size.height } }
 }
 
-/** Remove level: the level as a plain scene (its size, settings, look and variables go; its tree stays). */
+/** Remove level: the level as a plain scene (its size, settings and variables go; its tree stays). */
 export function withoutLevel(file: SceneFile): SceneFile {
   const { level: _level, ...rest } = file
   return rest

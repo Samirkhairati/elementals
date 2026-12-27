@@ -99,7 +99,7 @@ export function cleanPrefabsFile(raw: unknown): PrefabsFile {
       ...(typeof p.icon === 'string' ? { icon: p.icon } : {}),
       ...(cleanFolder(p.folder) ? { folder: cleanFolder(p.folder) } : {}),
       // Saved before schema 10 or 12: its entities get event nodes, Areas and groups, its component nodes become fields, as a map's do.
-      node: migrateEntityNodes(typedNodes([p.node]))[0],
+      node: migrateEntityNodes(typedNodes([p.node], 12))[0],
     })
   }
   return { prefabs }

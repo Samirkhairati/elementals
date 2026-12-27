@@ -37,8 +37,9 @@
 
 import { migrateCollisionLayers } from '../collisionLayers.ts';
 import { FLAT_SCHEMA_VERSION, RELATIVE_Z_SCHEMA_VERSION, hasNodeTree, migrateToNodeTree, relativeZ, typedNodes } from '../sceneTreeMigrate.ts';
-import { mapTree } from '../sceneTree.ts';
+import { mapTree, withMapLook } from '../sceneTree.ts';
 import type { EntityNode, SceneNode } from '../sceneTree.ts';
+import type { LookSet } from '../look/types.ts';
 import { engineEntityOf, entityWithComponents } from '../sceneEntity.ts';
 import type { Command, EngineEntity, EventTrigger, LegacyComponentType, LegacyTriggerState } from './types.ts';
 import { SCHEMA_VERSION } from './types.ts';
@@ -381,7 +382,7 @@ export function migrateFlatMap<T extends object>(map: T): MigrateResult<T> {
 }
 
 /**
- * Migrates a map to the current schema (12; 9: typed nodes, YSort a modifier, see sceneTreeMigrate.ts `typedNodes`; z relative to
+ * Migrates a map to the current schema (13; 9: typed nodes, YSort a modifier, see sceneTreeMigrate.ts `typedNodes`; z relative to
  * the Nodes above, `relativeZ`): every entity becomes canonical, old `polygons` layers become collision layers,
  * and `layers`, `entities`, `entityFolders` and `entitiesIndex` become the node tree `nodes` (`migrateToNodeTree`).
  * A map that already is a tree only has the entities in it migrated and its `schemaVersion` stamped (maps at a newer
@@ -393,7 +394,7 @@ export function migrateMap<T extends object>(map: T): MigrateResult<T> {
   const absoluteZ = typeof map.schemaVersion !== 'number' || map.schemaVersion < RELATIVE_Z_SCHEMA_VERSION;
   if (!hasNodeTree(map)) {
     const tree = migrateToNodeTree(migrateFlatMap(map).value);
-    return absoluteZ ? withRelativeZ(tree) : tree;
+    return withLookNode(absoluteZ ? withRelativeZ(tree) : tree);
   }
 
   const out: Record<string, unknown> = { ...map };
@@ -409,7 +410,15 @@ export function migrateMap<T extends object>(map: T): MigrateResult<T> {
     out.schemaVersion = SCHEMA_VERSION;
     changed = true;
   }
-  return changed ? { value: out as T, changed: true } : { value: map, changed: false };
+  return withLookNode(changed ? { value: out as T, changed: true } : { value: map, changed: false });
+}
+
+/** Schema 12 -> 13: the map's own `look` becomes the Look at the top of its tree. */
+function withLookNode<T>(r: MigrateResult<T>): MigrateResult<T> {
+  const map = r.value as Record<string, unknown>;
+  if (!('look' in map) || !Array.isArray(map.nodes)) return r;
+  const { look, ...rest } = map;
+  return { value: { ...rest, nodes: withMapLook(map.nodes as SceneNode[], isRecord(look) ? (look as LookSet) : undefined) } as T, changed: true };
 }
 
 /**

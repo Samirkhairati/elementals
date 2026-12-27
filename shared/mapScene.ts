@@ -7,7 +7,7 @@
 
 import type { EditorMap } from './mapTypes.ts'
 import type { SceneNode } from './sceneTree.ts'
-import { childrenOf, nodeAnchor, translateSubtree, walk } from './sceneTree.ts'
+import { childrenOf, nodeAnchor, translateSubtree, walk, withMapLook } from './sceneTree.ts'
 import { syncTransforms } from './sceneInstance.ts'
 import { SCHEMA_VERSION } from './engine/types.ts'
 import { cloneJson, isRecord } from './engine/util.ts'
@@ -38,7 +38,6 @@ export function cleanMapInfo(raw: unknown): SceneMapInfo | undefined {
   if (px(raw.pixelWidth) !== undefined) out.pixelWidth = px(raw.pixelWidth)
   if (px(raw.pixelHeight) !== undefined) out.pixelHeight = px(raw.pixelHeight)
   if (isRecord(raw.settings)) out.settings = cloneJson(raw.settings) as SceneMapInfo['settings']
-  if (isRecord(raw.look)) out.look = cloneJson(raw.look) as SceneMapInfo['look']
   if (Array.isArray(raw.vars)) out.vars = cloneJson(raw.vars) as SceneMapInfo['vars']
   const group = cleanGroupRef(raw.group)
   if (group) out.group = group
@@ -46,12 +45,11 @@ export function cleanMapInfo(raw: unknown): SceneMapInfo | undefined {
 }
 
 /** The map-level part of a map: what a map scene keeps in `level`. */
-function mapInfoOf(map: Pick<EditorMap, 'width' | 'height' | 'pixelWidth' | 'pixelHeight' | 'settings' | 'look' | 'vars' | 'group'>): SceneMapInfo {
+function mapInfoOf(map: Pick<EditorMap, 'width' | 'height' | 'pixelWidth' | 'pixelHeight' | 'settings' | 'vars' | 'group'>): SceneMapInfo {
   const info: SceneMapInfo = { width: map.width, height: map.height }
   if (map.pixelWidth !== undefined) info.pixelWidth = map.pixelWidth
   if (map.pixelHeight !== undefined) info.pixelHeight = map.pixelHeight
   if (map.settings && Object.keys(map.settings).length > 0) info.settings = cloneJson(map.settings)
-  if (map.look) info.look = cloneJson(map.look)
   if (map.vars && map.vars.length > 0) info.vars = cloneJson(map.vars)
   if (map.group) info.group = { ...map.group }
   return info
@@ -66,7 +64,7 @@ function freeId(nodes: readonly SceneNode[], base: string): string {
 
 /**
  * A map as a map scene: its top-level nodes under one root Node at (0, 0) (the first tile's anchor before the move), their painted
- * cells as offsets from that tile, and the map's size, settings, look and variables in `map`. `rootId` keeps the root's id from
+ * cells as offsets from that tile, and the map's size, settings and variables in `level` (its Look is a node like the others). `rootId` keeps the root's id from
  * one save to the next (what instances' overrides of it are keyed by). The map is not changed.
  */
 export function sceneOfMap(
@@ -74,7 +72,7 @@ export function sceneOfMap(
   extra: { description?: string; icon?: string } = {},
   rootId?: string
 ): SceneFile {
-  const nodes = cellsAsOffsets(cloneJson(map.nodes), MAP_SCENE_ORIGIN, map.width)
+  const nodes = cellsAsOffsets(cloneJson(withMapLook(map.nodes, map.look)), MAP_SCENE_ORIGIN, map.width)
   const used = rootId !== undefined && walk(nodes).some((e) => e.node.id === rootId)
   const root = { id: rootId !== undefined && rootId !== '' && !used ? rootId : freeId(nodes, 'map'), type: 'group', name: map.name || 'Map', x: MAP_SCENE_ORIGIN.x, y: MAP_SCENE_ORIGIN.y, children: nodes } as SceneNode
   const moved = moveTransforms(translateSubtree(root, -MAP_SCENE_ORIGIN.x, -MAP_SCENE_ORIGIN.y))

@@ -13,7 +13,7 @@
 // and are not remapped.
 
 import type { InstanceNode, SceneNode } from './sceneTree.ts'
-import { childrenOf, isContainer, nodeAnchor, rotateSubtree, translateSubtree, walk, withoutMapOnly } from './sceneTree.ts'
+import { childrenOf, isContainer, isModifier, nodeAnchor, rotateSubtree, translateSubtree, walk, withoutMapOnly } from './sceneTree.ts'
 import type { SceneFile } from './scenes.ts'
 import { isRecord } from './engine/util.ts'
 import { withDerivedFree } from './engine/placement.ts'
@@ -216,7 +216,7 @@ function expandList(list: readonly SceneNode[], ctx: Ctx, stack: readonly string
 // map has (its terrain, plugin layers) behind (shared/mapScene.ts).
 function sceneLocalTree(sceneId: string, file: SceneFile, ctx: Ctx, stack: readonly string[]): SceneNode {
   const nextStack = [...stack, sceneId]
-  return expandList(file.level ? withoutMapOnly([file.root]) : [file.root], ctx, nextStack, '')[0]
+  return expandList(file.level ? withoutMapOnly([withoutOwnLook(file.root)]) : [file.root], ctx, nextStack, '')[0]
 }
 
 function expandOne(instance: InstanceNode, ctx: Ctx, stack: readonly string[], idPrefix: string): SceneNode {
@@ -265,6 +265,9 @@ function build(instance: InstanceNode, local: SceneNode, ctx: Ctx, stack: readon
   return root
 }
 
+/** A map placed into another one leaves its own look behind. */
+const withoutOwnLook = (root: SceneNode): SceneNode => (childrenOf(root).some(isModifier) ? ({ ...root, children: childrenOf(root).filter((c) => !isModifier(c)) } as SceneNode) : root)
+
 function patchTree(node: SceneNode, overrides: Record<string, NodePatch>): SceneNode {
   const patched = applyPatch(node, overrides[node.id])
   if (!isContainer(patched)) return patched
@@ -284,7 +287,8 @@ function withAdded(root: SceneNode, added: Record<string, SceneNode[]>, ids: Rea
     if (!isContainer(node)) return node
     const kids = childrenOf(node).map(go)
     const more = extra ? expandList(extra, ctx, stack, '') : NO_NODES
-    return { ...node, children: [...kids, ...more] } as SceneNode
+    // a Look reaches what comes after it: one that was added goes first
+    return { ...node, children: [...more.filter(isModifier), ...kids, ...more.filter((n) => !isModifier(n))] } as SceneNode
   }
   return byNew.size > 0 ? go(root) : root
 }

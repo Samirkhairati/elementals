@@ -23,6 +23,7 @@ import {
   updateNode,
   walk,
   collisionLayerLike,
+  isModifier,
   mapTree,
   nodeAnchor,
   rotateSubtree,
@@ -171,6 +172,8 @@ const SPECIAL_LAYERS: readonly SceneNodeType[] = ['collision', 'terrain', 'plugi
  * the special layers (collision, terrain, plugin layers) that sit at the top, which stay on top by default.
  */
 export function defaultIndex(children: readonly SceneNode[], type: SceneNodeType): number {
+  // At the back a Look reaches everything it is in.
+  if (type === 'look') return 0
   if (type !== 'tile' && type !== 'group') return children.length
   let at = children.length
   while (at > 0 && SPECIAL_LAYERS.includes(children[at - 1].type)) at--
@@ -493,7 +496,7 @@ function destinationFor(
   const at = targetId ? locate(nodes, targetId) : undefined
   if (at) {
     const path = [...at.ancestors, at.node]
-    if (mode === 'inside' && isContainer(at.node) && !isLockedPlace(path) && canPlace(path, node, nodes)) return { parentId: at.node.id }
+    if (mode === 'inside' && isContainer(at.node) && !isLockedPlace(path) && canPlace(path, node, nodes)) return { parentId: at.node.id, ...backOf(node) }
     // Beside: climb until a container can take it, putting it right next to the node we came from.
     let child: SceneNode = at.node
     for (let i = path.length - 2; i >= -1; i--) {
@@ -515,8 +518,11 @@ function destinationFor(
     const home = findNode(nodes, ENTITIES_GROUP_ID)
     if (home && canPlace(findPath(nodes, home.id) ?? [], node, nodes)) return { parentId: home.id }
   }
-  return canPlace([], node, nodes) ? { parentId: null } : null
+  return canPlace([], node, nodes) ? { parentId: null, ...backOf(node) } : null
 }
+
+/** Put into a container, a Look goes to the back, where it reaches everything in it; the rest goes on top. */
+const backOf = (node: SceneNode): { index?: number } => (isModifier(node) ? { index: 0 } : {})
 
 export interface PasteOptions {
   /** Pictures: the first one lands here (the cursor); without it copies are put a tile down-right of the originals. */
@@ -581,6 +587,17 @@ export function duplicateNodes(nodes: SceneNode[], ids: readonly string[], newId
 
 /** Where dropped nodes land relative to the row they were dropped on: above it in the list, below it, or inside it (a container). */
 export type DropWhere = 'above' | 'below' | 'inside'
+
+/**
+ * Where a Look being dragged over a row goes: near the row's edges beside it (it reaches the rows above it), over its middle inside
+ * it when the row can take it, also trading places with the Look it has. `open`: rows of its own are listed under it.
+ */
+export function lookDropWhere(nodes: readonly SceneNode[], ids: readonly string[], targetId: string, fraction: number, open = false): DropWhere {
+  const beside: DropWhere = fraction < 0.5 ? 'above' : 'below'
+  const edge = fraction < 0.3 || (fraction > 0.7 && !open)
+  if (edge && canDrop(nodes, ids, targetId, beside)) return beside
+  return canDrop(nodes, ids, targetId, 'inside') ? 'inside' : beside
+}
 
 /** The id the Scene panel's root row (the map itself) stands for in drops: dropped inside it = onto the map root. */
 export const SCENE_ROOT_ID = '__scene_root__'
@@ -657,7 +674,8 @@ export function moveNodesTo(nodes: SceneNode[], ids: readonly string[], targetId
     let index: number | undefined
     if (where === 'inside') {
       parentId = target ? target.node.id : null
-      index = undefined
+      const node = findNode(next, id)
+      index = node && backOf(node).index
     } else if (!target) {
       break
     } else {

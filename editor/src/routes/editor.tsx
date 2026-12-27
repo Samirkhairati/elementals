@@ -48,10 +48,10 @@ import { getLookView, setLookView, type LookSubjectRef } from '@/lib/look/lookVi
 import { polygonEditStore } from '@/lib/polygonEditStore'
 import { useEscDeselect } from '@/hooks/useEscDeselect'
 import { selectedSubject } from '@/lib/look/lookEdit'
-import { lookNodeOf } from '../../../shared/sceneTree'
+import { lookNodeOf, mapLookNode } from '../../../shared/sceneTree'
 import { cellSizeOf } from '../../../shared/cellKeys'
 import { instanceOf } from '../../../shared/scenes'
-import { setMapLook, setNodeLook } from '@/lib/look/lookSubjects'
+import { setNodeLook } from '@/lib/look/lookSubjects'
 import { countWithin, topLevelIds, type NewNodeOptions, type NewNodeType } from '@/lib/sceneOps'
 import { sceneIndex, pictureLocked } from '@/lib/sceneIndex'
 import { NO_SELECTION, type SelectMode } from '@/lib/sceneSelection'
@@ -81,7 +81,7 @@ export function EditorPage() {
   const handleMapSelected = useStableCallback((map: MapData) => {
     // Opening a map picks nothing: the map itself.
     tree.setSelection(NO_SELECTION)
-    historyState.resetHistory({ nodes: map.nodes, size: { width: map.width, height: map.height }, look: map.look ?? null })
+    historyState.resetHistory({ nodes: map.nodes, size: { width: map.width, height: map.height } })
   })
 
   /** Reset every piece of per-map editor state (used once the active map is gone). */
@@ -168,7 +168,7 @@ export function EditorPage() {
   })
   useEffect(() => subscribeSceneLibrary(closeDeletedScenes), [closeDeletedScenes])
 
-  // One history step of the map's scene tree (+ its size and look), read from the open map.
+  // One history step of the map's scene tree (+ its size), read from the open map.
   const commitSnapshot = useStableCallback(() => {
     const map = mapManager.getActiveMap()
     // The first edit keeps the preview tab (lib/previewTab.ts).
@@ -176,7 +176,6 @@ export function EditorPage() {
     historyState.commitHistory({
       nodes: map?.nodes ?? [],
       size: mapSize(map),
-      look: map?.look ?? null,
     })
   })
 
@@ -200,11 +199,7 @@ export function EditorPage() {
    * follows, no undo step); the release commits one step.
    */
   const setLook = useStableCallback((ref: LookSubjectRef, set: LookSet | undefined, commit: boolean = true) => {
-    if (ref.kind === 'map') {
-      mapManager.setActiveMap(m => (m ? setMapLook(m, set) : m))
-    } else {
-      tree.commitView(prev => setNodeLook(prev, ref, set))
-    }
+    tree.commitView(prev => setNodeLook(prev, ref, set))
     if (commit) commitSnapshot()
   })
 
@@ -252,7 +247,7 @@ export function EditorPage() {
     if (fresh) {
       if (!scene) mapManager.setActiveMap(fresh)
       tree.pruneToTree()
-      historyState.resetHistory({ nodes: fresh.nodes, size: { width: fresh.width, height: fresh.height }, look: fresh.look ?? null })
+      historyState.resetHistory({ nodes: fresh.nodes, size: { width: fresh.width, height: fresh.height } })
     }
   })
 
@@ -293,15 +288,9 @@ export function EditorPage() {
   })
 
   // ── Undo / Redo ──────────────────────────────────────────────────────────
-  /** Restore a history snapshot: the scene tree, the map's size and look (selected ids that are gone are dropped). */
+  /** Restore a history snapshot: the scene tree and the map's size (selected ids that are gone are dropped). */
   const applySnapshot = useStableCallback((snapshot: HistorySnapshot) => {
-    mapManager.setActiveMap(m => {
-      if (!m) return m
-      const next = { ...m, nodes: snapshot.nodes, ...snapshot.size }
-      if (snapshot.look === undefined) return next
-      const { look: _old, ...rest } = next
-      return snapshot.look ? { ...rest, look: snapshot.look } : rest
-    })
+    mapManager.setActiveMap(m => m && { ...m, nodes: snapshot.nodes, ...snapshot.size })
     tree.pruneToTree()
   })
 
@@ -467,16 +456,11 @@ export function EditorPage() {
     layerManager.createNode(type, anchorId, options)
   })
 
-  // The look of a subject shows in the Properties panel while its Look node is selected (the map's: while its Look row is).
+  // The look of a subject shows in the Properties panel while its Look node is selected.
   const openLook = useStableCallback((subject?: LookSubjectRef) => {
     const ref = subject ?? selectedSubject(tree.getNodes(), layerManager.activeLayerId, layerManager.selectedImageId)
-    if (ref.kind === 'map') {
-      tree.clearSelection()
-      setLookView({ pinned: { kind: 'map' } })
-      return
-    }
-    const id = ref.kind === 'layer' ? ref.layerId : ref.imageId
-    const look = lookNodeOf(tree.getIndex().byId.get(id)?.node)
+    const id = ref.kind === 'map' ? null : ref.kind === 'layer' ? ref.layerId : ref.imageId
+    const look = id === null ? mapLookNode(tree.getNodes()) : lookNodeOf(tree.getIndex().byId.get(id)?.node)
     if (look) handleSelectNode(look.id)
     else handleCreateNode('look', id)
   })
@@ -666,7 +650,7 @@ export function EditorPage() {
     const doc = sceneAsMap(id, next)
     mapManager.setActiveMap(doc)
     tree.setSelection(NO_SELECTION)
-    historyState.resetHistory({ nodes: doc.nodes, size: { width: doc.width, height: doc.height }, look: doc.look ?? null })
+    historyState.resetHistory({ nodes: doc.nodes, size: { width: doc.width, height: doc.height } })
     setNotice({
       kind: 'info',
       text: on

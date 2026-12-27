@@ -6,6 +6,7 @@
 import type { LayerData, TilemapData, TilesetData } from "@/world/tilemap/interfaces";
 import type { TilesetManager } from "@/world/tilemap/TilesetManager";
 import { isRecord, tiledProps } from "@/world/tiledRaw";
+import { outsideLook } from "@/look/outsideLook";
 import { cellSizeOf, type CellSize } from "@shared/cellKeys.ts";
 
 const MAP_CELL = 32;
@@ -62,7 +63,9 @@ export class MapTilemaps {
   /** Makes a tile layer in the tilemap of its cell size, at (x, y); null when Phaser cannot. */
   createLayer(layer: LayerData, x = 0, y = 0): Phaser.Tilemaps.TilemapLayer | null {
     const home = this.bySize.get(layerCellSize(layer));
-    return (home?.map.createLayer(layer.name, home.tilesets, x + (layer.x ?? 0), y + (layer.y ?? 0)) as Phaser.Tilemaps.TilemapLayer | null | undefined) ?? null;
+    const made = home?.map.createLayer(layer.name, home.tilesets, x + (layer.x ?? 0), y + (layer.y ?? 0)) as Phaser.Tilemaps.TilemapLayer | null | undefined;
+    if (made && tiledProps(layer).mapLook === false) outsideLook.add(made);
+    return made ?? null;
   }
 
   destroy(): void {

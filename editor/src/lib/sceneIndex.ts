@@ -11,6 +11,8 @@ import {
   isVisible,
   walk,
   effectiveLook,
+  inheritedLook,
+  outsideMapLook,
   effectiveOpacity,
   type BranchNode,
   type EntityNode,
@@ -201,7 +203,10 @@ export type DrawLayer =
   | { kind: 'sprites'; key: string; host: BranchNode; look: LookSet | undefined; pictures: PictureNode[] }
 
 /** One stretch of the draw order: neighbouring shown layers, or neighbouring shown entities (they sort among themselves). */
-export type DrawSegment = { kind: 'layers'; key: string; layers: DrawLayer[] } | { kind: 'entities'; key: string; entities: EntityNode[] }
+export type DrawSegment = ({ kind: 'layers'; key: string; layers: DrawLayer[] } | { kind: 'entities'; key: string; entities: EntityNode[] }) & {
+  /** It lies below the map's Look, which leaves it alone (such segments come first). */
+  bare?: true
+}
 
 export interface DrawPlan {
   segments: DrawSegment[]
@@ -219,6 +224,7 @@ const plans = new WeakMap<readonly SceneNode[], DrawPlan>()
 export function drawPlan(index: SceneIndex): DrawPlan {
   const hit = plans.get(index.nodes)
   if (hit) return hit
+  const outside = outsideMapLook(index.nodes)
   const layerAt = new Map<string, DrawLayer>()
   for (const layer of sceneLayers(index.nodes, { shownOnly: true })) {
     if (layer.kind === 'layer') {
@@ -232,26 +238,28 @@ export function drawPlan(index: SceneIndex): DrawPlan {
       })
     } else if (layer.host && isBranch(layer.host)) {
       const pictures = runDrawOrder(layer).map((s) => s.node)
-      layerAt.set(layer.sprites[0].node.id, { kind: 'sprites', key: layer.key, host: layer.host, look: effectiveLook(layer.host, layer.hostAncestors), pictures })
+      layerAt.set(layer.sprites[0].node.id, { kind: 'sprites', key: layer.key, host: layer.host, look: inheritedLook(layer.sprites[0].node, layer.sprites[0].ancestors), pictures })
     }
   }
   const segments: DrawSegment[] = []
   const entities: EntityNode[] = []
   for (const { node, ancestors } of index.entries) {
+    const bare = outside.has((ancestors[0] ?? node).id) ? { bare: true as const } : {}
+    const goesOn = (last: DrawSegment | undefined) => !last?.bare === !('bare' in bare)
     if (node.type === 'entity') {
       if (!isVisible(node, ancestors)) continue
       const view = entityView(node)
       entities.push(view)
       const last = segments[segments.length - 1]
-      if (last?.kind === 'entities') last.entities.push(view)
-      else segments.push({ kind: 'entities', key: `e:${node.id}`, entities: [view] })
+      if (last?.kind === 'entities' && goesOn(last)) last.entities.push(view)
+      else segments.push({ kind: 'entities', key: `e:${node.id}`, entities: [view], ...bare })
       continue
     }
     const layer = layerAt.get(node.id)
     if (!layer) continue
     const last = segments[segments.length - 1]
-    if (last?.kind === 'layers') last.layers.push(layer)
-    else segments.push({ kind: 'layers', key: layer.key, layers: [layer] })
+    if (last?.kind === 'layers' && goesOn(last)) last.layers.push(layer)
+    else segments.push({ kind: 'layers', key: layer.key, layers: [layer], ...bare })
   }
   const plan = { segments, entities }
   plans.set(index.nodes, plan)

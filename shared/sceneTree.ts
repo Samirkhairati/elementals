@@ -151,7 +151,7 @@ export interface PictureNode extends NodeBase, ContainerFields {
   originY?: number
 }
 
-/** Look: the colour grading (and drop shadow) of its parent and, for a Node, of what is below it. */
+/** Look: the colour grading (and drop shadow) of the TileMap or Sprite it is in; in a Node, or at the top of the map, of what comes after it (the rows above it in the Scene panel). */
 export interface LookNode extends NodeBase {
   type: 'look'
   look: LookSet
@@ -495,8 +495,8 @@ export function nodeIds(nodes: readonly SceneNode[]): Set<string> {
 
 // ── placement rules ────────────────────────────────────────────────────────────────────────────────
 
-const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'pluginLayer', 'objects', 'collision', 'entity', 'instance', 'pluginNode']
-const BRANCH_CHILDREN: readonly SceneNodeType[] = [...ROOT_CHILDREN, 'picture', 'look', ...COMPONENT_TYPES]
+const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'pluginLayer', 'objects', 'collision', 'entity', 'instance', 'pluginNode', 'look']
+const BRANCH_CHILDREN: readonly SceneNodeType[] = [...ROOT_CHILDREN, 'picture', ...COMPONENT_TYPES]
 const HOLDS: Partial<Record<SceneNodeType, readonly SceneNodeType[]>> = {
   group: BRANCH_CHILDREN,
   tile: ['look'],
@@ -534,8 +534,8 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  * = the map root):
  *
  *  - the root holds the scene nodes (Node, TileMap, Terrain, a plugin's layer, Objects, the map's StaticBody,
- *    Entity); a Node hold them too, and Sprites (every sprite sits in one: its z, look and y-sort come
- *    from there) and a Look;
+ *    Entity) and the map's Look; a Node hold them too, and Sprites (every sprite sits in one: its z, look and y-sort come
+ *    from there);
  *  - a TileMap and a Sprite hold only a Look (a sprite inside a sprite makes no sense);
  *  - the map's StaticBody holds collision tiles and shapes;
  *  - a Node (with or without components) also holds components: AnimatedSprite, StaticBody and Area (a Node given
@@ -1006,17 +1006,52 @@ export function ownLook(node: SceneNode | undefined): LookSet | undefined {
 }
 
 /**
- * The look that grades a node as a layer: its own Look, else the nearest one of a Node above it. For a run of
- * sprites pass their parent as `node` (the sprites' own Looks grade each sprite).
+ * The look a node gets from the Nodes it is in: the nearest one's whose Look lies below it (a Look reaches what is drawn after it:
+ * the rows above it in the Scene panel). The map's own Look is not one of these: it grades the finished picture.
  */
-export function effectiveLook(node: SceneNode | undefined, ancestors: readonly SceneNode[]): LookSet | undefined {
-  const own = ownLook(node)
-  if (own) return own
+export function inheritedLook(node: SceneNode, ancestors: readonly SceneNode[]): LookSet | undefined {
+  let child = node
   for (let i = ancestors.length - 1; i >= 0; i--) {
-    const look = isBranch(ancestors[i]) ? ownLook(ancestors[i]) : undefined
-    if (look) return look
+    const parent = ancestors[i]
+    if (isBranch(parent)) {
+      const look = lookNodeOf(parent)
+      if (look && look.visible !== false) {
+        const kids = childrenOf(parent)
+        if (kids.findIndex((c) => c.id === look.id) < kids.findIndex((c) => c.id === child.id)) return look.look
+      }
+    }
+    child = parent
   }
   return undefined
+}
+
+/** The look that grades a TileMap: its own Look, else the one it gets from the Nodes it is in. */
+export const effectiveLook = (node: SceneNode, ancestors: readonly SceneNode[]): LookSet | undefined => ownLook(node) ?? inheritedLook(node, ancestors)
+
+/** The map's own Look: the one at the top of the tree. */
+export const mapLookNode = (nodes: readonly SceneNode[]): LookNode | undefined => nodes.find((n) => n.type === 'look') as LookNode | undefined
+
+/** The look of the map (a hidden Look gives none). */
+export function mapLookOf(nodes: readonly SceneNode[]): LookSet | undefined {
+  const node = mapLookNode(nodes)
+  return node && node.visible !== false ? node.look : undefined
+}
+
+const NO_IDS: ReadonlySet<string> = new Set()
+
+/** The top-level nodes the map's Look leaves alone: those below it in the Scene panel (none while the map has no look). */
+export function outsideMapLook(nodes: readonly SceneNode[]): ReadonlySet<string> {
+  const at = nodes.findIndex((n) => n.type === 'look')
+  return at > 0 && nodes[at].visible !== false ? new Set(nodes.slice(0, at).map((n) => n.id)) : NO_IDS
+}
+
+/** `nodes` with a Look of the map at the back, reaching everything; the same array when they have one or there is no look. */
+export function withMapLook(nodes: SceneNode[], look: LookSet | undefined): SceneNode[] {
+  if (!look || mapLookNode(nodes)) return nodes
+  const used = nodeIds(nodes)
+  let id = 'map:look'
+  for (let n = 2; used.has(id); n++) id = `map:look-${n}`
+  return [{ id, type: 'look', name: 'Look', look }, ...nodes]
 }
 
 /** The z a node adds to what it holds: a Node's or a TileMap-like layer's own (a Sprite's z only orders its run). */
