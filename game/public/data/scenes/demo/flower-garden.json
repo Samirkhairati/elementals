@@ -225,7 +225,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -319,6 +319,7 @@
                       "area": "",
                       "who": "player",
                       "group": "",
+                      "sides": [],
                       "blocks": true,
                       "priority": 0
                     },
@@ -332,7 +333,7 @@
                     "id": "10d1fd20-5020-41aa-a2a9-2d7ac7928ec4",
                     "type": "warp",
                     "params": {
-                      "map": "demo-camera",
+                      "map": "demo-scenes",
                       "x": 12,
                       "y": 17,
                       "free": false,

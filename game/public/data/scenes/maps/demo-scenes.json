@@ -1,17 +1,320 @@
 {
   "version": 1,
   "id": "maps/demo-scenes",
-  "name": "Scene Workshop",
+  "name": "Scene Village",
   "entities": [
     {
-      "id": "scene/c90ef081-bdfc-4b2a-9aef-67c27c190fbb",
-      "name": "Sign: Scene Workshop",
-      "x": 384,
-      "y": 352,
+      "id": "scene/2b572109-f6d5-48b5-80c2-3a705e5a94e4/3fa000ab-b9ea-40c3-a104-1b0860234277",
+      "name": "Flower",
+      "x": 128,
+      "y": 512,
       "components": {
         "Transform": {
-          "x": 384,
-          "y": 352,
+          "x": 128,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "scene/2b572109-f6d5-48b5-80c2-3a705e5a94e4/bb560034-f241-4127-91f7-6dd66f8bf3f0",
+      "name": "Flower",
+      "x": 256,
+      "y": 512,
+      "components": {
+        "Transform": {
+          "x": 256,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "scene/2b572109-f6d5-48b5-80c2-3a705e5a94e4/c61ed087-0fce-48bf-ab2e-71fd6d774c76",
+      "name": "Flower",
+      "x": 128,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 128,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "scene/2b572109-f6d5-48b5-80c2-3a705e5a94e4/a50a4a0f-fad5-4336-93e4-cc3c2324a7a4",
+      "name": "Flower",
+      "x": 256,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 256,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "scene/2b572109-f6d5-48b5-80c2-3a705e5a94e4/5eefc42b-a6cc-4fb4-9d7e-57d5a24d93ab",
+      "name": "Flower",
+      "x": 160,
+      "y": 576,
+      "components": {
+        "Transform": {
+          "x": 160,
+          "y": 576,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "scene/2b572109-f6d5-48b5-80c2-3a705e5a94e4/2d68b515-c1ca-4f99-b8a0-340df1c2f9ca",
+      "name": "Flower",
+      "x": 224,
+      "y": 576,
+      "components": {
+        "Transform": {
+          "x": 224,
+          "y": 576,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "scene/2b572109-f6d5-48b5-80c2-3a705e5a94e4/f5d6fe43-8cf1-4536-a6d4-3bc281175fad",
+      "name": "Gardener",
+      "x": 192,
+      "y": 512,
+      "components": {
+        "Transform": {
+          "x": 192,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-green",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "84d2129d-9927-4fd4-b8ef-03db93e62ba5",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "c6e7ef89-a1a3-4119-93ac-fafe11da735b",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a387cb3d-e287-41b9-b30f-567b1ae63589"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a387cb3d-e287-41b9-b30f-567b1ae63589",
+                    "type": "emote",
+                    "params": {
+                      "target": "self",
+                      "emote": "!",
+                      "text": "",
+                      "ms": 800,
+                      "wait": true
+                    },
+                    "out": {
+                      "next": "18e50e45-ff4d-4b9c-9636-9fa46f1c61cb"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "18e50e45-ff4d-4b9c-9636-9fa46f1c61cb",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Gardener",
+                      "text": "Welcome to my garden! It is a map scene: project/scenes/demo/flower-garden.json, a scene file with \"map\" (its size and settings)."
+                    },
+                    "out": {
+                      "next": "704c1a3d-0528-4677-bc1a-c0c223addf66"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "704c1a3d-0528-4677-bc1a-c0c223addf66",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Gardener",
+                      "text": "Opened in the editor it is a map; the export makes it the game map \"flower-garden\"; and placed into another map it is a room, without its terrain."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/2b572109-f6d5-48b5-80c2-3a705e5a94e4/b36cc8bc-6529-4c7a-96fb-81921f109c2c",
+      "name": "Gate (off in this copy)",
+      "x": 192,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 192,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      }
+    },
+    {
+      "id": "scene/c90ef081-bdfc-4b2a-9aef-67c27c190fbb",
+      "name": "Sign: Scene Village",
+      "x": 480,
+      "y": 576,
+      "components": {
+        "Transform": {
+          "x": 480,
+          "y": 576,
           "depth": 20,
           "free": true
         },
@@ -57,7 +360,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -72,8 +375,8 @@
                     "id": "d523a6d1-7b3e-425f-a7d8-aecd3feac44c",
                     "type": "showText",
                     "params": {
-                      "speaker": "Scene Workshop",
-                      "text": "Welcome to the Scene Workshop! Every character here is placed from a scene (project/scenes/demo): copies with overrides, an inherited scene, a nested instance, editable children and a plugin component."
+                      "speaker": "Scene Village",
+                      "text": "Everyone and much of everything here is placed from a scene (project/scenes/demo): a saved branch of nodes. Change the scene and every copy changes."
                     },
                     "out": {
                       "next": "62edcd04-d7b4-4ab7-9abd-7c3fe20e4615"
@@ -85,8 +388,8 @@
                     "id": "62edcd04-d7b4-4ab7-9abd-7c3fe20e4615",
                     "type": "showText",
                     "params": {
-                      "speaker": "Scene Workshop",
-                      "text": "Read the sign by each station. The scenes open in their own tab from the Scenes list in the Maps panel. The mat at the bottom takes you back to the Pokécentre."
+                      "speaker": "Scene Village",
+                      "text": "North: copies, an inherited scene, camps inside scenes, huts made of tiles. South: a garden that is a whole map, your reflection, and Play. The road leads west into Tile Valley."
                     },
                     "out": {},
                     "x": 560,
@@ -105,12 +408,12 @@
     {
       "id": "scene/6aac38fe-0b93-41a4-81ab-55653807c313",
       "name": "Way out",
-      "x": 416,
-      "y": 448,
+      "x": 544,
+      "y": 640,
       "components": {
         "Transform": {
-          "x": 416,
-          "y": 448,
+          "x": 544,
+          "y": 640,
           "depth": 20,
           "free": true
         },
@@ -135,6 +438,7 @@
                       "area": "",
                       "who": "player",
                       "group": "",
+                      "sides": [],
                       "blocks": true,
                       "priority": 0
                     },
@@ -146,14 +450,269 @@
                   },
                   {
                     "id": "7e5711a9-ee46-4c55-ae33-f19bb11b720e",
+                    "type": "setLookProfile",
+                    "params": {
+                      "profile": "@clock",
+                      "ms": 0,
+                      "wait": false
+                    },
+                    "out": {
+                      "next": "2950ce73-7e68-49a3-a05d-62a3d42027d3"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "2950ce73-7e68-49a3-a05d-62a3d42027d3",
                     "type": "warp",
                     "params": {
                       "map": "pokecentre",
-                      "x": 3,
-                      "y": 7,
+                      "x": 11,
+                      "y": 9,
                       "free": false,
                       "facing": "down",
                       "fade": true
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/640cc0e7-5946-4a01-847b-e63cc1ef8302",
+      "name": "Arrival",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "Transform": {
+          "x": 0,
+          "y": 0,
+          "depth": 20,
+          "free": true
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d48687c6-4e82-40c7-9147-e99018001204",
+              "name": "Hello",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "3f921f68-657b-4046-b41d-34298faf1024",
+                    "type": "onMapEnter",
+                    "params": {
+                      "blocks": false
+                    },
+                    "out": {
+                      "next": "c5147b07-6dc1-4f8d-831e-e9b470b33278"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "c5147b07-6dc1-4f8d-831e-e9b470b33278",
+                    "type": "emote",
+                    "params": {
+                      "target": "player",
+                      "emote": "!",
+                      "text": "",
+                      "ms": 800,
+                      "wait": false
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/abc5d64a-98c2-4cb3-ae6b-c181d6fc19ca",
+      "name": "Sign: Connected maps",
+      "x": 96,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 96,
+          "y": 288,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "9273c996-03ec-4af6-9d08-fe7804ee9546",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e4f7c225-a01c-4dcd-af03-f46bf2d054b0",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "66433ddc-569d-4c3f-ba02-bca94ae1d0b6"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "66433ddc-569d-4c3f-ba02-bca94ae1d0b6",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Connected maps",
+                      "text": "Tile Valley, on the left, is another map. Both lie in one map group (the Map Groups view lays them out), and where their edges touch you walk across: no warp, no fade."
+                    },
+                    "out": {
+                      "next": "e4a2cb2a-c95a-4fa5-ab40-656aa3b27787"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "e4a2cb2a-c95a-4fa5-ab40-656aa3b27787",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Connected maps",
+                      "text": "The \"!\" over you was this map's On Map Enter: it runs on a crossing too. The people of a map stand there only while you are on it."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/cf45bbd2-39d7-43ea-acb4-c3945ed84c25",
+      "name": "Sign: A closed stretch",
+      "x": 64,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 64,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "ba509014-26a1-4df6-8b25-43d93821c67a",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "faf40596-6114-4697-b9fe-91add64beb00",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "251694a6-2c1c-44ab-b763-18dd56c1988a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "251694a6-2c1c-44ab-b763-18dd56c1988a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A closed stretch",
+                      "text": "The valley is open on this row and the one above, but this map's hedge stops you: a crossing asks the collision of the map you walk into."
                     },
                     "out": {},
                     "x": 280,
@@ -173,11 +732,11 @@
       "id": "scene/ccd677bf-0866-44a7-8eb4-f0ec48179449",
       "name": "Sign: Many copies",
       "x": 64,
-      "y": 96,
+      "y": 64,
       "components": {
         "Transform": {
           "x": 64,
-          "y": 96,
+          "y": 64,
           "depth": 20,
           "free": true
         },
@@ -223,7 +782,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -272,11 +831,11 @@
       "id": "scene/4e4293ee-abd4-4bb3-b7ef-b118cdc710b6",
       "name": "Villager",
       "x": 128,
-      "y": 128,
+      "y": 96,
       "components": {
         "Transform": {
           "x": 128,
-          "y": 128,
+          "y": 96,
           "depth": 20,
           "free": true
         },
@@ -295,8 +854,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -319,6 +878,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Event": {
@@ -336,7 +896,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -352,7 +912,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Villager",
-                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (Maps panel) and change me: every villager here changes with me."
+                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (the SCENES panel) and change me: every villager here changes with me."
                     },
                     "out": {},
                     "x": 280,
@@ -376,11 +936,11 @@
       "id": "scene/aae0bec1-e2ad-4794-b921-bb2b3fe3d807",
       "name": "Villager",
       "x": 192,
-      "y": 192,
+      "y": 160,
       "components": {
         "Transform": {
           "x": 192,
-          "y": 192,
+          "y": 160,
           "depth": 20,
           "free": true
         },
@@ -399,8 +959,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -423,6 +983,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Event": {
@@ -440,7 +1001,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -456,7 +1017,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Villager",
-                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (Maps panel) and change me: every villager here changes with me."
+                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (the SCENES panel) and change me: every villager here changes with me."
                     },
                     "out": {},
                     "x": 280,
@@ -480,11 +1041,11 @@
       "id": "scene/23beb7ae-0652-486f-9e4c-15de4332a241",
       "name": "Mira",
       "x": 96,
-      "y": 224,
+      "y": 192,
       "components": {
         "Transform": {
           "x": 96,
-          "y": 224,
+          "y": 192,
           "depth": 20,
           "free": true
         },
@@ -503,8 +1064,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -527,6 +1088,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Event": {
@@ -544,7 +1106,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -584,11 +1146,11 @@
       "id": "scene/b2fe04ab-a41d-4f4e-b871-3ebbdef4202d",
       "name": "Sign: Inherited scene",
       "x": 288,
-      "y": 96,
+      "y": 64,
       "components": {
         "Transform": {
           "x": 288,
-          "y": 96,
+          "y": 64,
           "depth": 20,
           "free": true
         },
@@ -634,7 +1196,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -683,11 +1245,11 @@
       "id": "scene/644fa422-c94e-49e1-a2f5-df0c78cf2403",
       "name": "Guard",
       "x": 352,
-      "y": 96,
+      "y": 64,
       "components": {
         "Transform": {
           "x": 352,
-          "y": 96,
+          "y": 64,
           "depth": 20,
           "free": true
         },
@@ -706,8 +1268,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -730,6 +1292,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Sight": {
@@ -802,7 +1365,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -842,11 +1405,11 @@
       "id": "scene/b6d5f1d9-f506-4f81-bc6b-fcc58345b660",
       "name": "Guard",
       "x": 448,
-      "y": 96,
+      "y": 64,
       "components": {
         "Transform": {
           "x": 448,
-          "y": 96,
+          "y": 64,
           "depth": 20,
           "free": true
         },
@@ -865,8 +1428,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -889,6 +1452,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Sight": {
@@ -961,7 +1525,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1000,12 +1564,12 @@
     {
       "id": "scene/e3f1d066-2bc1-427f-9ac2-2a4c650d572a",
       "name": "Sign: Nested instance",
-      "x": 576,
-      "y": 96,
+      "x": 544,
+      "y": 64,
       "components": {
         "Transform": {
-          "x": 576,
-          "y": 96,
+          "x": 544,
+          "y": 64,
           "depth": 20,
           "free": true
         },
@@ -1051,7 +1615,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1086,12 +1650,12 @@
     {
       "id": "scene/9fd7300f-242b-4d2a-b413-27cb18437e42/97d8e8e7-de69-422a-8bf7-aecb453144cf",
       "name": "Camper",
-      "x": 640,
-      "y": 128,
+      "x": 608,
+      "y": 96,
       "components": {
         "Transform": {
-          "x": 640,
-          "y": 128,
+          "x": 608,
+          "y": 96,
           "depth": 20,
           "free": true
         },
@@ -1110,8 +1674,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -1134,6 +1698,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Event": {
@@ -1151,7 +1716,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1167,7 +1732,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Villager",
-                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (Maps panel) and change me: every villager here changes with me."
+                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (the SCENES panel) and change me: every villager here changes with me."
                     },
                     "out": {},
                     "x": 280,
@@ -1190,12 +1755,12 @@
     {
       "id": "scene/9fd7300f-242b-4d2a-b413-27cb18437e42/e8590261-4914-46f7-a9d1-11d929280e85",
       "name": "Camp chest",
-      "x": 704,
-      "y": 128,
+      "x": 672,
+      "y": 96,
       "components": {
         "Transform": {
-          "x": 704,
-          "y": 128,
+          "x": 672,
+          "y": 96,
           "depth": 20,
           "free": true
         },
@@ -1241,7 +1806,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1276,12 +1841,12 @@
     {
       "id": "scene/49b0745f-e1fa-4d3a-ba1d-a9dd1e35a796",
       "name": "Sign: Editable children",
-      "x": 576,
-      "y": 288,
+      "x": 544,
+      "y": 192,
       "components": {
         "Transform": {
-          "x": 576,
-          "y": 288,
+          "x": 544,
+          "y": 192,
           "depth": 20,
           "free": true
         },
@@ -1327,7 +1892,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1375,12 +1940,12 @@
     {
       "id": "scene/5793916a-bbb6-44c2-badb-fcd1b369894a/97d8e8e7-de69-422a-8bf7-aecb453144cf",
       "name": "Camper",
-      "x": 640,
-      "y": 320,
+      "x": 608,
+      "y": 256,
       "components": {
         "Transform": {
-          "x": 640,
-          "y": 320,
+          "x": 608,
+          "y": 256,
           "depth": 20,
           "free": true
         },
@@ -1399,8 +1964,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -1423,6 +1988,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Event": {
@@ -1440,7 +2006,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1456,7 +2022,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Villager",
-                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (Maps panel) and change me: every villager here changes with me."
+                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (the SCENES panel) and change me: every villager here changes with me."
                     },
                     "out": {},
                     "x": 280,
@@ -1479,12 +2045,12 @@
     {
       "id": "scene/5793916a-bbb6-44c2-badb-fcd1b369894a/e8590261-4914-46f7-a9d1-11d929280e85",
       "name": "Camp chest",
-      "x": 704,
-      "y": 320,
+      "x": 672,
+      "y": 256,
       "components": {
         "Transform": {
-          "x": 704,
-          "y": 320,
+          "x": 672,
+          "y": 256,
           "depth": 20,
           "free": true
         },
@@ -1530,7 +2096,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1565,12 +2131,12 @@
     {
       "id": "scene/c00b1629-1cf3-4345-9f43-20110997f13d",
       "name": "Sign: Plugin component",
-      "x": 64,
-      "y": 320,
+      "x": 288,
+      "y": 192,
       "components": {
         "Transform": {
-          "x": 64,
-          "y": 320,
+          "x": 288,
+          "y": 192,
           "depth": 20,
           "free": true
         },
@@ -1616,7 +2182,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
@@ -1645,7 +2211,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Plugin component",
-                      "text": "Plugin components sit among the entity's components like Sight or Event, not as nodes. Start Battle (planned) battles the team listed there."
+                      "text": "Plugin components sit among the entity's components like Sight or Event, not as nodes. Start Battle battles the team listed there: the ranger of the Plugin Grove does it."
                     },
                     "out": {},
                     "x": 560,
@@ -1664,12 +2230,12 @@
     {
       "id": "scene/992b2672-4d9b-4659-97d2-0efaa43e19f7",
       "name": "Guard trainer",
-      "x": 160,
-      "y": 352,
+      "x": 384,
+      "y": 192,
       "components": {
         "Transform": {
-          "x": 160,
-          "y": 352,
+          "x": 384,
+          "y": 192,
           "depth": 20,
           "free": true
         },
@@ -1688,8 +2254,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -1712,6 +2278,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Sight": {
@@ -1784,7 +2351,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -1823,6 +2390,785 @@
         "npc",
         "villagers"
       ]
+    },
+    {
+      "id": "scene/aadf0b28-4074-490e-8b91-1e11a94e9ad0/8d004c73-63c7-420a-92dc-32896e555fdf",
+      "name": "Door",
+      "x": 864,
+      "y": 160,
+      "components": {
+        "Transform": {
+          "x": 864,
+          "y": 160,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d9bdcfbf-8195-418d-ac33-3a255e8d1156",
+              "name": "Knock",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "6fd601a8-cb78-4d7c-b54d-2d6385f5de70",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "e6443b2d-dbc6-41a9-9cfc-62739c1c76a6"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e6443b2d-dbc6-41a9-9cfc-62739c1c76a6",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Door",
+                      "text": "Knock knock... nobody is home."
+                    },
+                    "out": {
+                      "next": "1d69e9d4-217f-4903-9fdc-05ea63ec235a"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "1d69e9d4-217f-4903-9fdc-05ea63ec235a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Door",
+                      "text": "This hut is the scene demo/hut: a TileMap and a StaticBody whose cells are offsets from the scene's origin, and this door. Each Instance paints them where it stands."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/d12857b7-8504-4f61-8829-ee4fcf3ba2c5/8d004c73-63c7-420a-92dc-32896e555fdf",
+      "name": "Door",
+      "x": 1024,
+      "y": 160,
+      "components": {
+        "Transform": {
+          "x": 1024,
+          "y": 160,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d9bdcfbf-8195-418d-ac33-3a255e8d1156",
+              "name": "Knock",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "6fd601a8-cb78-4d7c-b54d-2d6385f5de70",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "e6443b2d-dbc6-41a9-9cfc-62739c1c76a6"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e6443b2d-dbc6-41a9-9cfc-62739c1c76a6",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Door",
+                      "text": "Knock knock... nobody is home."
+                    },
+                    "out": {
+                      "next": "1d69e9d4-217f-4903-9fdc-05ea63ec235a"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "1d69e9d4-217f-4903-9fdc-05ea63ec235a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Door",
+                      "text": "This hut is the scene demo/hut: a TileMap and a StaticBody whose cells are offsets from the scene's origin, and this door. Each Instance paints them where it stands."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/ae60fb39-b9db-4e93-9051-19eb01646224",
+      "name": "Sign: Tiles in scenes",
+      "x": 928,
+      "y": 224,
+      "components": {
+        "Transform": {
+          "x": 928,
+          "y": 224,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "3234ea4f-49f6-4c42-94b6-663ea1d61b92",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "75dd0864-7ff6-49f7-9d38-f6d82eabc6b6",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d6af0aba-0aaf-4995-8ea3-7fdbc618681b"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "d6af0aba-0aaf-4995-8ea3-7fdbc618681b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tiles in scenes",
+                      "text": "Both huts are Instances of the scene demo/hut. A scene has no map, so its TileMap and StaticBody keep their cells as offsets from its origin (\"col,row\")."
+                    },
+                    "out": {
+                      "next": "25c0ce73-901b-4069-844c-0850463df108"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "25c0ce73-901b-4069-844c-0850463df108",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Tiles in scenes",
+                      "text": "Placed, an Instance paints them where it stands: move one in the editor and its tiles and walls go with it. Save Branch as Scene turns a map's tiles into offsets."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/6a19b1ad-013e-4bd0-8346-57031a5a7af8",
+      "name": "To the Flower Garden",
+      "x": 384,
+      "y": 512,
+      "components": {
+        "Transform": {
+          "x": 384,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "666c5e3d-c946-438f-a1e0-a9243c7e416c",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "2786dba5-5ab8-452b-a502-7b0baf2114d3",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "3abe7f07-3336-4e1a-b78e-0918195feb93"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "3abe7f07-3336-4e1a-b78e-0918195feb93",
+                    "type": "warp",
+                    "params": {
+                      "map": "flower-garden",
+                      "x": 4,
+                      "y": 4,
+                      "free": false,
+                      "facing": "up",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/55f3b391-0298-4225-9b93-cfcecdc8e38f",
+      "name": "Sign: Map scenes",
+      "x": 416,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 416,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "10c5df55-730f-4c78-ad9c-3dda445635fe",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "f75b35c1-9ef0-4483-8cde-e10c04b6b35b",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "738f2753-7d15-414f-8ba4-76a019f0d23a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "738f2753-7d15-414f-8ba4-76a019f0d23a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Map scenes",
+                      "text": "The garden on the left is the map scene demo/flower-garden placed here as a room: its lawn, fence, flowers and gardener come along, its terrain would not."
+                    },
+                    "out": {
+                      "next": "cd215756-2dbc-495b-a0fe-98fdf7fdee38"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "cd215756-2dbc-495b-a0fe-98fdf7fdee38",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Map scenes",
+                      "text": "The pad beside this sign goes to the same scene played as its own map (\"flower-garden\"). In the editor: right-click a map > Save as Map Scene."
+                    },
+                    "out": {
+                      "next": "e8372f37-9dd0-4c94-93b0-ca223a0017de"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "e8372f37-9dd0-4c94-93b0-ca223a0017de",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Map scenes",
+                      "text": "In this copy the gate is switched off by an override (its Event removed), so walking through it does nothing here."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/af7f1fdc-8a80-4e10-882d-26ca94446f11",
+      "name": "Your reflection",
+      "x": 832,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 832,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/player",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 16,
+          "height": 8,
+          "offsetX": 0,
+          "offsetY": -2,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Movement": {
+          "controller": "wander",
+          "speed": 60,
+          "canRun": true,
+          "wanderRadius": 2,
+          "wanderInterval": 4000,
+          "pathMode": "loop",
+          "pathWait": 1000,
+          "platformAuto": true,
+          "opensTiles": true,
+          "followTarget": "",
+          "followDistance": 1,
+          "duringEvents": false,
+          "path": []
+        },
+        "Camera": {
+          "current": false,
+          "offsetX": 0,
+          "offsetY": -24,
+          "zoom": 1,
+          "ownLag": false,
+          "lag": 0.08,
+          "limit": "scene",
+          "limitX": 0,
+          "limitY": 0,
+          "limitW": 0,
+          "limitH": 0
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": -3,
+          "darkness": 0.45,
+          "softness": 0.5
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "ad39dffc-7173-4f5c-8889-84b57c630678",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "bc6e23b9-89a6-4a5c-9c92-b1a277399052",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "693b13d1-e976-40ca-85d2-d7072d8d169e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "693b13d1-e976-40ca-85d2-d7072d8d169e",
+                    "type": "emote",
+                    "params": {
+                      "target": "self",
+                      "emote": "?",
+                      "text": "",
+                      "ms": 800,
+                      "wait": true
+                    },
+                    "out": {
+                      "next": "98386481-7972-4a6d-ac8a-327b8a928187"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "98386481-7972-4a6d-ac8a-327b8a928187",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Your reflection",
+                      "text": "I am an Instance of the player scene (project/scenes/player.json), like you. Overrides made me wander; an added Area lets you talk to me."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "player"
+      ]
+    },
+    {
+      "id": "scene/d716f54d-ee6a-4a40-8a5a-3c734eb6b3cc",
+      "name": "Sign: The player is a scene",
+      "x": 736,
+      "y": 576,
+      "components": {
+        "Transform": {
+          "x": 736,
+          "y": 576,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d4b1494f-9d21-402b-9768-81f818a40ea6",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "f593c9d2-d639-40cd-9769-4deb08ee6d32",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "e06e1ea0-f2c2-4d7d-a90f-3afb22a4e894"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e06e1ea0-f2c2-4d7d-a90f-3afb22a4e894",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "The player is a scene",
+                      "text": "Game Settings > Player scene picks the scene the player is made from (default: player, project/scenes/player.json). Edit that scene to change the player for every map."
+                    },
+                    "out": {
+                      "next": "6ea9af14-0ce5-4541-85a0-845e2b57fb72"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "6ea9af14-0ce5-4541-85a0-845e2b57fb72",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "The player is a scene",
+                      "text": "The node with the player controller (else the root) becomes the player; what it holds travels with it. A Camera there would be the player's own."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/4c897783-ccc9-43fa-ad25-b47f5f3778ad",
+      "name": "Sign: Play a scene",
+      "x": 960,
+      "y": 512,
+      "components": {
+        "Transform": {
+          "x": 960,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b334cfdd-c994-4bc0-a4be-f2fed6c18aa1",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "15557185-11e3-460c-b1e4-ec7c5c6e4b3f",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "bf34650d-f3bf-4a56-a2ca-39f0f00f1110"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "bf34650d-f3bf-4a56-a2ca-39f0f00f1110",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Play a scene",
+                      "text": "The editor's top toolbar has Play: on a map it exports the map and opens the game on it; on a scene it opens the game with ?scene=<id>."
+                    },
+                    "out": {
+                      "next": "d1203817-a3f8-44d7-84f3-7f238db13cb8"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "d1203817-a3f8-44d7-84f3-7f238db13cb8",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Play a scene",
+                      "text": "A scene plays in the middle of a blank 20 x 15 stage with you below it; a map scene plays on itself. The asset sync writes those play maps (data/scene-maps)."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
     }
   ]
 }

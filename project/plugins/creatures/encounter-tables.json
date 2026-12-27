@@ -34,6 +34,20 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "id": "grove-thicket",
+      "name": "Grove thicket",
+      "ground": "encounters",
+      "rate": 15,
+      "entries": [
+        {
+          "species": "sproutle",
+          "minLevel": 4,
+          "maxLevel": 6,
+          "weight": 1
+        }
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-// The Script Lab 2 scripts (`npm run scripts:test`): signals with data, typed methods, spawning, the camera, plugin hooks, packs.
+// The Script Lab scripts (`npm run scripts:test`): signals with data, typed methods, spawning, the camera, plugin hooks, packs.
 import { describe, expect, it, scriptTest } from 'elementals/testing'
 
 describe('demo2/bell', () => {

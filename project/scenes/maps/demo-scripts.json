@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "kind": "node",
   "root": {
     "id": "map",
@@ -4710,6 +4710,56 @@
             "type": "tile",
             "name": "sand",
             "data": {
+              "11,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
               "23,3": {
                 "tilesetId": "outside.png",
                 "x": 6,
@@ -4761,6 +4811,56 @@
                 "y": 0
               },
               "33,3": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "11,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,4": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,4": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
@@ -4820,6 +4920,56 @@
                 "x": 6,
                 "y": 0
               },
+              "11,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
               "23,5": {
                 "tilesetId": "outside.png",
                 "x": 6,
@@ -4871,6 +5021,56 @@
                 "y": 0
               },
               "33,5": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "11,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,6": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,6": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
@@ -4946,6 +5146,56 @@
                 "y": 0
               },
               "8,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "11,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,7": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,7": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
@@ -5080,6 +5330,56 @@
                 "x": 6,
                 "y": 0
               },
+              "11,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,9": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
               "23,9": {
                 "tilesetId": "outside.png",
                 "x": 6,
@@ -5151,6 +5451,56 @@
                 "y": 0
               },
               "8,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "11,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,10": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,10": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
@@ -5230,6 +5580,56 @@
                 "x": 6,
                 "y": 0
               },
+              "11,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,11": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
               "23,11": {
                 "tilesetId": "outside.png",
                 "x": 6,
@@ -5285,6 +5685,56 @@
                 "x": 6,
                 "y": 0
               },
+              "11,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
               "23,12": {
                 "tilesetId": "outside.png",
                 "x": 6,
@@ -5336,6 +5786,56 @@
                 "y": 0
               },
               "33,12": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "11,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,13": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,13": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
@@ -5396,6 +5896,56 @@
                 "y": 0
               },
               "5,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "11,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "12,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "13,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "14,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "15,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "16,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "17,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "18,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "19,14": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "20,14": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
@@ -5585,7 +6135,117 @@
                 "x": 6,
                 "y": 0
               },
+              "21,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "22,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "23,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "24,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "25,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "26,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "27,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "28,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "29,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "30,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "31,18": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
               "17,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "21,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "22,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "23,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "24,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "25,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "26,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "27,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "28,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "29,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "30,19": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "31,19": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
@@ -5595,12 +6255,177 @@
                 "x": 6,
                 "y": 0
               },
+              "21,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "22,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "23,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "24,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "25,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "26,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "27,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "28,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "29,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "30,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "31,20": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
               "17,21": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
               },
+              "21,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "22,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "23,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "24,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "25,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "26,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "27,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "28,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "29,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "30,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "31,21": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
               "17,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "21,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "22,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "23,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "24,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "25,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "26,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "27,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "28,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "29,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "30,22": {
+                "tilesetId": "outside.png",
+                "x": 6,
+                "y": 0
+              },
+              "31,22": {
                 "tilesetId": "outside.png",
                 "x": 6,
                 "y": 0
@@ -5826,6 +6651,11 @@
             "type": "tile",
             "name": "mats",
             "data": {
+              "13,10": {
+                "tilesetId": "outside.png",
+                "x": 7,
+                "y": 0
+              },
               "17,24": {
                 "tilesetId": "outside.png",
                 "x": 7,
@@ -7206,7 +8036,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -7222,7 +8052,7 @@
                           "type": "showText",
                           "params": {
                             "speaker": "Script Lab",
-                            "text": "Welcome to the Script Lab! Every station here uses a script of project/scripts/demo (open them on the Scripts page): an elevator, surfing, a boulder puzzle, a clock and a quest board."
+                            "text": "Every station here uses a script of project/scripts (open them on the Scripts page). Left: an elevator and a pond to surf. Right: a boulder puzzle. Top: a bell, an abacus, a save crystal, a summoning circle. Bottom right: a telescope, a breeder, a pedometer."
                           },
                           "out": {
                             "next": "7eecd808-5183-4a5d-b450-e3a99cd4c957"
@@ -7235,7 +8065,7 @@
                           "type": "showText",
                           "params": {
                             "speaker": "Script Lab",
-                            "text": "Elevator: top left. Surf: bottom left. Boulders: top right. The clock and the board are down the path. The mat at the bottom of the lab takes you back to the Pokécentre."
+                            "text": "Each sign says how its station is made. The debug HUD (?debug=1) lists what the scripts log and how long they take; npm run scripts:test runs their tests."
                           },
                           "out": {},
                           "x": 560,
@@ -7344,7 +8174,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -7479,7 +8309,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -7608,6 +8438,7 @@
                             "area": "",
                             "who": "player",
                             "group": "",
+                            "sides": [],
                             "blocks": true,
                             "priority": 0
                           },
@@ -7622,7 +8453,7 @@
                           "type": "warp",
                           "params": {
                             "map": "pokecentre",
-                            "x": 6,
+                            "x": 1,
                             "y": 7,
                             "free": false,
                             "facing": "down",
@@ -7691,7 +8522,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -7820,6 +8651,7 @@
                 "opensTiles": true,
                 "followTarget": "",
                 "followDistance": 1,
+                "duringEvents": false,
                 "path": []
               },
               "Script": {
@@ -7943,7 +8775,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -7960,15 +8792,15 @@
                           "params": {
                             "options": [
                               {
-                                "id": "f0",
+                                "id": "o0",
                                 "label": "Ground floor"
                               },
                               {
-                                "id": "f1",
+                                "id": "o1",
                                 "label": "First floor"
                               },
                               {
-                                "id": "f2",
+                                "id": "o2",
                                 "label": "Second floor"
                               },
                               {
@@ -7979,15 +8811,15 @@
                             "cancel": "last"
                           },
                           "out": {
-                            "f0": "6eeaef72-f074-4f71-a012-8b880e4358b9",
-                            "f1": "6c8c87ed-0092-4ac8-9949-ac1d68de7214",
-                            "f2": "7529978e-2109-45cd-b3ef-8aa2d8538141"
+                            "o0": "6f6c2032-5fd2-45fa-9043-5c3838e955f4",
+                            "o1": "a054e48b-20f6-4a49-9dd9-634292a1aa6f",
+                            "o2": "c787f494-f9f6-479f-9e50-3bba60704705"
                           },
                           "x": 280,
                           "y": 0
                         },
                         {
-                          "id": "6eeaef72-f074-4f71-a012-8b880e4358b9",
+                          "id": "6f6c2032-5fd2-45fa-9043-5c3838e955f4",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -7995,19 +8827,21 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "0"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
                           "y": 0
                         },
                         {
-                          "id": "6c8c87ed-0092-4ac8-9949-ac1d68de7214",
+                          "id": "a054e48b-20f6-4a49-9dd9-634292a1aa6f",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -8015,19 +8849,21 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "1"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
-                          "y": 140
+                          "y": 160
                         },
                         {
-                          "id": "7529978e-2109-45cd-b3ef-8aa2d8538141",
+                          "id": "c787f494-f9f6-479f-9e50-3bba60704705",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -8035,16 +8871,18 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "2"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
-                          "y": 280
+                          "y": 320
                         }
                       ],
                       "frames": []
@@ -8143,7 +8981,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -8160,15 +8998,15 @@
                           "params": {
                             "options": [
                               {
-                                "id": "f0",
+                                "id": "o0",
                                 "label": "Ground floor"
                               },
                               {
-                                "id": "f1",
+                                "id": "o1",
                                 "label": "First floor"
                               },
                               {
-                                "id": "f2",
+                                "id": "o2",
                                 "label": "Second floor"
                               },
                               {
@@ -8179,15 +9017,15 @@
                             "cancel": "last"
                           },
                           "out": {
-                            "f0": "444620b1-2d34-4afb-91e1-80f78d3524dc",
-                            "f1": "92884a9c-61ea-4154-8f9a-fed12541242d",
-                            "f2": "439ddcae-e13f-4503-bb96-473ec56f8b93"
+                            "o0": "73ac066a-05f9-4461-9a90-0aecf0b34d33",
+                            "o1": "8ae55b50-ea56-429c-a197-6d550735a690",
+                            "o2": "bd696eec-263b-4504-bdc9-d9e058ade766"
                           },
                           "x": 280,
                           "y": 0
                         },
                         {
-                          "id": "444620b1-2d34-4afb-91e1-80f78d3524dc",
+                          "id": "73ac066a-05f9-4461-9a90-0aecf0b34d33",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -8195,19 +9033,21 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "0"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
                           "y": 0
                         },
                         {
-                          "id": "92884a9c-61ea-4154-8f9a-fed12541242d",
+                          "id": "8ae55b50-ea56-429c-a197-6d550735a690",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -8215,19 +9055,21 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "1"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
-                          "y": 140
+                          "y": 160
                         },
                         {
-                          "id": "439ddcae-e13f-4503-bb96-473ec56f8b93",
+                          "id": "bd696eec-263b-4504-bdc9-d9e058ade766",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -8235,16 +9077,18 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "2"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
-                          "y": 280
+                          "y": 320
                         }
                       ],
                       "frames": []
@@ -8343,7 +9187,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -8360,15 +9204,15 @@
                           "params": {
                             "options": [
                               {
-                                "id": "f0",
+                                "id": "o0",
                                 "label": "Ground floor"
                               },
                               {
-                                "id": "f1",
+                                "id": "o1",
                                 "label": "First floor"
                               },
                               {
-                                "id": "f2",
+                                "id": "o2",
                                 "label": "Second floor"
                               },
                               {
@@ -8379,15 +9223,15 @@
                             "cancel": "last"
                           },
                           "out": {
-                            "f0": "449fc4c6-1748-4516-a924-ffff7facacfe",
-                            "f1": "099e818a-28cc-4033-a7a8-fbfc69cdc57c",
-                            "f2": "69ff9663-e268-43f4-b9f6-b250f6db95b3"
+                            "o0": "a7533067-8bfe-463c-a2c3-7e8266d36ecd",
+                            "o1": "d166cf00-e6e3-4cd0-b351-5e94d60f8773",
+                            "o2": "af6b69fe-9f93-4a97-b3e1-17ec1ecc251b"
                           },
                           "x": 280,
                           "y": 0
                         },
                         {
-                          "id": "449fc4c6-1748-4516-a924-ffff7facacfe",
+                          "id": "a7533067-8bfe-463c-a2c3-7e8266d36ecd",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -8395,19 +9239,21 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "0"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
                           "y": 0
                         },
                         {
-                          "id": "099e818a-28cc-4033-a7a8-fbfc69cdc57c",
+                          "id": "d166cf00-e6e3-4cd0-b351-5e94d60f8773",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -8415,19 +9261,21 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "1"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
-                          "y": 140
+                          "y": 160
                         },
                         {
-                          "id": "69ff9663-e268-43f4-b9f6-b250f6db95b3",
+                          "id": "af6b69fe-9f93-4a97-b3e1-17ec1ecc251b",
                           "type": "callScript",
                           "params": {
                             "target": {
@@ -8435,16 +9283,18 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "2"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 600,
-                          "y": 280
+                          "y": 320
                         }
                       ],
                       "frames": []
@@ -8543,7 +9393,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -8563,12 +9413,14 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "0"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 280,
@@ -8671,7 +9523,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -8691,12 +9543,14 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "1"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 280,
@@ -8799,7 +9653,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -8819,12 +9673,14 @@
                             },
                             "autoload": "",
                             "method": "goTo",
+                            "values": {},
                             "args": [
                               {
                                 "value": "2"
                               }
                             ],
-                            "wait": true
+                            "wait": true,
+                            "result": null
                           },
                           "out": {},
                           "x": 280,
@@ -8927,7 +9783,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -9080,7 +9936,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -9215,7 +10071,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -9344,6 +10200,7 @@
                 "opensTiles": true,
                 "followTarget": "",
                 "followDistance": 1,
+                "duringEvents": false,
                 "path": []
               },
               "Script": {
@@ -9478,6 +10335,7 @@
                 "opensTiles": true,
                 "followTarget": "",
                 "followDistance": 1,
+                "duringEvents": false,
                 "path": []
               },
               "Script": {
@@ -9730,7 +10588,15 @@
                             },
                             "op": "set",
                             "operand": "const",
-                            "value": true
+                            "value": true,
+                            "source": {
+                              "scope": "game",
+                              "type": "number",
+                              "name": ""
+                            },
+                            "min": 0,
+                            "max": 10,
+                            "index": 0
                           },
                           "out": {},
                           "x": 280,
@@ -9743,7 +10609,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -9814,7 +10680,15 @@
                             },
                             "op": "set",
                             "operand": "const",
-                            "value": false
+                            "value": false,
+                            "source": {
+                              "scope": "game",
+                              "type": "number",
+                              "name": ""
+                            },
+                            "min": 0,
+                            "max": 10,
+                            "index": 0
                           },
                           "out": {},
                           "x": 280,
@@ -9919,7 +10793,7 @@
                             "area": "",
                             "range": 1,
                             "mustFace": false,
-                            "side": "",
+                            "sides": [],
                             "face": false,
                             "blocks": true,
                             "priority": 0
@@ -10012,6 +10886,2607 @@
                 "children": [
                   {
                     "id": "d789b89a-2a5c-4589-b2e9-edf043e8f051:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2db94a5f-61c1-4fcc-aa11-9cb6e634da23",
+            "type": "entity",
+            "name": "Bell",
+            "x": 352,
+            "y": 128,
+            "components": {
+              "Transform": {
+                "x": 352,
+                "y": 128,
+                "depth": 20
+              },
+              "Script": {
+                "script": "demo2/bell",
+                "props": {}
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "d3f53b4e-7b59-49dd-a922-9d3722fb18ae",
+                    "name": "Ring",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "9f2fc523-2c9a-4555-b795-cb012e723ac8",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "c8bac681-376b-45cb-8335-e6dc2a9f7a5f"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "c8bac681-376b-45cb-8335-e6dc2a9f7a5f",
+                          "type": "callScript",
+                          "params": {
+                            "target": "self",
+                            "autoload": "",
+                            "method": "ring",
+                            "values": {},
+                            "args": [],
+                            "wait": true,
+                            "result": null
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "2db94a5f-61c1-4fcc-aa11-9cb6e634da23:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/lift",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "2db94a5f-61c1-4fcc-aa11-9cb6e634da23:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "2db94a5f-61c1-4fcc-aa11-9cb6e634da23:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "2db94a5f-61c1-4fcc-aa11-9cb6e634da23:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "2db94a5f-61c1-4fcc-aa11-9cb6e634da23:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6a7d5458-10b0-4b78-bdc9-6fdb795bb985",
+            "type": "entity",
+            "name": "Lamp",
+            "x": 416,
+            "y": 128,
+            "components": {
+              "Transform": {
+                "x": 416,
+                "y": 128,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "9f2f4c27-5f29-4f40-b344-ecc15d483024",
+                    "name": "Listen",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "4a2a1583-515e-4bb3-9aac-718b73459339",
+                          "type": "onSignal",
+                          "params": {
+                            "signal": "rang",
+                            "from": "2db94a5f-61c1-4fcc-aa11-9cb6e634da23",
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "35df535f-a673-432e-bec0-1e57c3a3cb84"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "35df535f-a673-432e-bec0-1e57c3a3cb84",
+                          "type": "setVar",
+                          "params": {
+                            "ref": {
+                              "scope": "node",
+                              "type": "number",
+                              "name": "rings"
+                            },
+                            "op": "set",
+                            "operand": "const",
+                            "value": {
+                              "$signal": "count"
+                            },
+                            "source": {
+                              "scope": "game",
+                              "type": "number",
+                              "name": ""
+                            },
+                            "min": 0,
+                            "max": 10,
+                            "index": 0
+                          },
+                          "out": {
+                            "next": "93ecbe01-b15c-47a0-8380-8432e6350cc2"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "93ecbe01-b15c-47a0-8380-8432e6350cc2",
+                          "type": "emote",
+                          "params": {
+                            "target": "self",
+                            "emote": "!",
+                            "text": "",
+                            "ms": 600,
+                            "wait": true
+                          },
+                          "out": {
+                            "next": "96832249-381a-4c91-8488-a6377bdd71a7"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "96832249-381a-4c91-8488-a6377bdd71a7",
+                          "type": "showText",
+                          "params": {
+                            "speaker": {
+                              "$signal": "who"
+                            },
+                            "text": {
+                              "$signal": "message"
+                            }
+                          },
+                          "out": {},
+                          "x": 840,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "6a7d5458-10b0-4b78-bdc9-6fdb795bb985:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/item-ball",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "6a7d5458-10b0-4b78-bdc9-6fdb795bb985:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "6a7d5458-10b0-4b78-bdc9-6fdb795bb985:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ],
+            "vars": [
+              {
+                "name": "rings",
+                "type": "number",
+                "initial": 0
+              }
+            ]
+          },
+          {
+            "id": "6fa5eda0-0246-42b0-9f9e-def6bee0d273",
+            "type": "entity",
+            "name": "Sign: Signals with data",
+            "x": 384,
+            "y": 192,
+            "components": {
+              "Transform": {
+                "x": 384,
+                "y": 192,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "6bbfea00-a517-402b-9365-c72e38c386be",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "da08babf-9702-43cc-bbf6-6255397ff5cc",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "33be2442-1c7b-4bc2-885f-2bc14da8289c"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "33be2442-1c7b-4bc2-885f-2bc14da8289c",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Signals with data",
+                            "text": "The bell has the script demo2/bell: signals: { rang: { count, who, message } }, and ring() sends them: this.node.emit(\"rang\", { count, ... })."
+                          },
+                          "out": {
+                            "next": "ae252e4a-4050-4902-915e-13378fc68f0b"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "ae252e4a-4050-4902-915e-13378fc68f0b",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Signals with data",
+                            "text": "The lamp has no script. Its On Signal hears \"rang\" from the bell; Set Variable takes its value from the signal's data (count), Show Text its speaker (who) and its text (message)."
+                          },
+                          "out": {
+                            "next": "8a2d8143-77ba-4de2-a0ee-bcbd68ae579f"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "8a2d8143-77ba-4de2-a0ee-bcbd68ae579f",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Signals with data",
+                            "text": "In the editor: the {} button beside a field picks where its value comes from: a value, a variable, or the signal's data. Ring the bell!"
+                          },
+                          "out": {},
+                          "x": 840,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "6fa5eda0-0246-42b0-9f9e-def6bee0d273:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "6fa5eda0-0246-42b0-9f9e-def6bee0d273:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "6fa5eda0-0246-42b0-9f9e-def6bee0d273:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "6fa5eda0-0246-42b0-9f9e-def6bee0d273:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "6fa5eda0-0246-42b0-9f9e-def6bee0d273:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "78d3e3b3-6b57-4af6-9575-4ae793ad745e",
+            "type": "entity",
+            "name": "Abacus",
+            "x": 512,
+            "y": 128,
+            "components": {
+              "Transform": {
+                "x": 512,
+                "y": 128,
+                "depth": 20
+              },
+              "Script": {
+                "script": "demo2/abacus",
+                "props": {}
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "e7d01a59-6479-40aa-9c63-48370c1c9b2f",
+                    "name": "Count",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "f66448b7-99c6-4dd4-9b41-a351da0b044c",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "0abb2e4e-4e99-4d16-8f6d-be6cc53c9aa5"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "0abb2e4e-4e99-4d16-8f6d-be6cc53c9aa5",
+                          "type": "callScript",
+                          "params": {
+                            "target": "self",
+                            "autoload": "",
+                            "method": "add",
+                            "values": {
+                              "a": 2,
+                              "b": 40
+                            },
+                            "args": [],
+                            "wait": true,
+                            "result": {
+                              "scope": "node",
+                              "type": "number",
+                              "name": "sum"
+                            }
+                          },
+                          "out": {
+                            "next": "096ea6cf-0106-48ca-bdad-0a44962f8ad3"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "096ea6cf-0106-48ca-bdad-0a44962f8ad3",
+                          "type": "callScript",
+                          "params": {
+                            "target": "self",
+                            "autoload": "",
+                            "method": "tell",
+                            "values": {
+                              "sum": {
+                                "$var": {
+                                  "scope": "node",
+                                  "type": "number",
+                                  "name": "sum"
+                                }
+                              }
+                            },
+                            "args": [],
+                            "wait": true,
+                            "result": null
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "78d3e3b3-6b57-4af6-9575-4ae793ad745e:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/chest",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "78d3e3b3-6b57-4af6-9575-4ae793ad745e:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "78d3e3b3-6b57-4af6-9575-4ae793ad745e:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "78d3e3b3-6b57-4af6-9575-4ae793ad745e:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "78d3e3b3-6b57-4af6-9575-4ae793ad745e:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ],
+            "vars": [
+              {
+                "name": "sum",
+                "type": "number",
+                "initial": 0
+              }
+            ]
+          },
+          {
+            "id": "d3125642-8e66-4d57-b445-2f48ab7c7526",
+            "type": "entity",
+            "name": "Sign: Typed Call Script",
+            "x": 512,
+            "y": 192,
+            "components": {
+              "Transform": {
+                "x": 512,
+                "y": 192,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "eba35701-c423-4b07-818d-8fadd212410f",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "1fdd7e92-efc6-4730-b132-733d438c23a8",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "bfdb2e0e-de3c-4b87-a7da-00f45743c32b"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "bfdb2e0e-de3c-4b87-a7da-00f45743c32b",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Typed Call Script",
+                            "text": "demo2/abacus declares add with params a and b (methods: { add: { params: [...], run(values) { ... } } }): Call Script shows a field for each."
+                          },
+                          "out": {
+                            "next": "7e801234-d7ba-44f6-867c-78c9e16f43c5"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "7e801234-d7ba-44f6-867c-78c9e16f43c5",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Typed Call Script",
+                            "text": "Its graph: Call Script add (a 2, b 40), the result stored in the Node variable \"sum\"; then Call Script tell, whose value sum comes from that variable ({ $var })."
+                          },
+                          "out": {
+                            "next": "956e6c9d-671a-487c-b848-750a0d03ce71"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "956e6c9d-671a-487c-b848-750a0d03ce71",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Typed Call Script",
+                            "text": "tell speaks through the event commands from the script: await this.game.run(\"showText\", { ... })."
+                          },
+                          "out": {},
+                          "x": 840,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "d3125642-8e66-4d57-b445-2f48ab7c7526:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "d3125642-8e66-4d57-b445-2f48ab7c7526:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "d3125642-8e66-4d57-b445-2f48ab7c7526:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "d3125642-8e66-4d57-b445-2f48ab7c7526:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "d3125642-8e66-4d57-b445-2f48ab7c7526:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ef232849-3cae-41e8-a10e-0ed1d8de10ec",
+            "type": "entity",
+            "name": "Summoning circle",
+            "x": 416,
+            "y": 320,
+            "components": {
+              "Transform": {
+                "x": 416,
+                "y": 320,
+                "depth": 20
+              },
+              "Script": {
+                "script": "demo2/summoner",
+                "props": {
+                  "scene": "demo/villager",
+                  "max": 3
+                }
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "90df7af6-1b4c-4132-9137-3f597816092d",
+                    "name": "Circle",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "a209099e-1cf6-49b6-aac0-3a1b564dd8fd",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "97eefe40-e1ed-435f-8971-b88cab549be6"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "97eefe40-e1ed-435f-8971-b88cab549be6",
+                          "type": "showChoices",
+                          "params": {
+                            "options": [
+                              {
+                                "id": "o0",
+                                "label": "Summon a villager"
+                              },
+                              {
+                                "id": "o1",
+                                "label": "Send them back"
+                              },
+                              {
+                                "id": "none",
+                                "label": "Never mind"
+                              }
+                            ],
+                            "cancel": "last"
+                          },
+                          "out": {
+                            "o0": "e3522a2b-85fb-4d7a-9900-71b75e71c790",
+                            "o1": "f0a4af8e-705a-4943-8a9b-0ed642385458"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "e3522a2b-85fb-4d7a-9900-71b75e71c790",
+                          "type": "callScript",
+                          "params": {
+                            "target": "self",
+                            "autoload": "",
+                            "method": "summon",
+                            "values": {},
+                            "args": [],
+                            "wait": true,
+                            "result": null
+                          },
+                          "out": {},
+                          "x": 600,
+                          "y": 0
+                        },
+                        {
+                          "id": "f0a4af8e-705a-4943-8a9b-0ed642385458",
+                          "type": "callScript",
+                          "params": {
+                            "target": "self",
+                            "autoload": "",
+                            "method": "dismiss",
+                            "values": {},
+                            "args": [],
+                            "wait": true,
+                            "result": null
+                          },
+                          "out": {},
+                          "x": 600,
+                          "y": 160
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "ef232849-3cae-41e8-a10e-0ed1d8de10ec:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/plate",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "ef232849-3cae-41e8-a10e-0ed1d8de10ec:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "ef232849-3cae-41e8-a10e-0ed1d8de10ec:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "ef232849-3cae-41e8-a10e-0ed1d8de10ec:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "ef232849-3cae-41e8-a10e-0ed1d8de10ec:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b0f53caa-ab73-4fc1-9977-ef8ddda63762",
+            "type": "entity",
+            "name": "Sign: Scenes at runtime",
+            "x": 416,
+            "y": 416,
+            "components": {
+              "Transform": {
+                "x": 416,
+                "y": 416,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "9be556a0-80f6-4204-ba6e-b0a7a1611f5c",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "df1e8617-1c4c-4791-bac4-6821be3286e0",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "bd35ae01-7868-47d1-9fee-13ced5affdcb"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "bd35ae01-7868-47d1-9fee-13ced5affdcb",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Scenes at runtime",
+                            "text": "demo2/summoner: summon() puts a copy of the scene demo/villager on a tile around the circle (await this.game.spawn(\"demo/villager\", { col, row })), three at most."
+                          },
+                          "out": {
+                            "next": "2366acdd-87eb-46f6-8765-87707513d191"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "2366acdd-87eb-46f6-8765-87707513d191",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Scenes at runtime",
+                            "text": "dismiss() takes them away again (node.destroy()). The stage door on the right does it with a graph."
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "b0f53caa-ab73-4fc1-9977-ef8ddda63762:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "b0f53caa-ab73-4fc1-9977-ef8ddda63762:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "b0f53caa-ab73-4fc1-9977-ef8ddda63762:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "b0f53caa-ab73-4fc1-9977-ef8ddda63762:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "b0f53caa-ab73-4fc1-9977-ef8ddda63762:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "62921f9e-19fd-4365-ba58-58af27ca63cc",
+            "type": "entity",
+            "name": "Stage door",
+            "x": 576,
+            "y": 320,
+            "components": {
+              "Transform": {
+                "x": 576,
+                "y": 320,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "fd0155a8-5e06-4c67-84fc-97f10232b3fa",
+                    "name": "Nobody here",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "4657296d-adde-4fc3-acf4-e05bb3acea23",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "7a238d66-1ff2-44b2-846d-82dcf709cf72"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "7a238d66-1ff2-44b2-846d-82dcf709cf72",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Stage door",
+                            "text": "Guard, please!"
+                          },
+                          "out": {
+                            "next": "f404a4cd-519a-4319-97b6-2367d757b300"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "f404a4cd-519a-4319-97b6-2367d757b300",
+                          "type": "spawnScene",
+                          "params": {
+                            "scene": "demo/guard",
+                            "at": "position",
+                            "x": 20,
+                            "y": 12,
+                            "free": false,
+                            "target": "self",
+                            "store": {
+                              "scope": "node",
+                              "type": "node",
+                              "name": "guest"
+                            }
+                          },
+                          "out": {
+                            "next": "6fca57f6-2620-4482-871e-72a76b19cd51"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "6fca57f6-2620-4482-871e-72a76b19cd51",
+                          "type": "setVar",
+                          "params": {
+                            "ref": {
+                              "scope": "node",
+                              "type": "bool",
+                              "name": "here"
+                            },
+                            "op": "set",
+                            "operand": "const",
+                            "value": true,
+                            "source": {
+                              "scope": "game",
+                              "type": "number",
+                              "name": ""
+                            },
+                            "min": 0,
+                            "max": 10,
+                            "index": 0
+                          },
+                          "out": {},
+                          "x": 840,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  },
+                  {
+                    "id": "f8423a53-7317-443d-9f6d-0237b191eb95",
+                    "name": "Guard here",
+                    "conditions": [
+                      {
+                        "kind": "var",
+                        "ref": {
+                          "scope": "node",
+                          "type": "bool",
+                          "name": "here"
+                        },
+                        "op": "==",
+                        "value": true
+                      }
+                    ],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "ffc61843-2c3a-426a-b235-80da5eac132b",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "2587fca3-af2d-4427-a144-74323472802c"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "2587fca3-af2d-4427-a144-74323472802c",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Stage door",
+                            "text": "Thank you, that is all."
+                          },
+                          "out": {
+                            "next": "835e753c-8999-43ce-8d9e-8facb19c4b7b"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "835e753c-8999-43ce-8d9e-8facb19c4b7b",
+                          "type": "destroyNode",
+                          "params": {
+                            "target": {
+                              "$var": {
+                                "scope": "node",
+                                "type": "node",
+                                "name": "guest"
+                              }
+                            }
+                          },
+                          "out": {
+                            "next": "e3723d23-76b5-4b04-aa71-6beb90161764"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "e3723d23-76b5-4b04-aa71-6beb90161764",
+                          "type": "setVar",
+                          "params": {
+                            "ref": {
+                              "scope": "node",
+                              "type": "bool",
+                              "name": "here"
+                            },
+                            "op": "set",
+                            "operand": "const",
+                            "value": false,
+                            "source": {
+                              "scope": "game",
+                              "type": "number",
+                              "name": ""
+                            },
+                            "min": 0,
+                            "max": 10,
+                            "index": 0
+                          },
+                          "out": {},
+                          "x": 840,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "62921f9e-19fd-4365-ba58-58af27ca63cc:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/door",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "62921f9e-19fd-4365-ba58-58af27ca63cc:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "62921f9e-19fd-4365-ba58-58af27ca63cc:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "62921f9e-19fd-4365-ba58-58af27ca63cc:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "62921f9e-19fd-4365-ba58-58af27ca63cc:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ],
+            "vars": [
+              {
+                "name": "guest",
+                "type": "node",
+                "initial": ""
+              }
+            ]
+          },
+          {
+            "id": "69266fa3-1f9c-468b-9a73-ab04a097f186",
+            "type": "entity",
+            "name": "Sign: Scenes from a graph",
+            "x": 576,
+            "y": 416,
+            "components": {
+              "Transform": {
+                "x": 576,
+                "y": 416,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "e3e02c62-e1ac-4a67-8b39-86e9f01e89a0",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "e1a4a97c-2e26-40b0-b291-3e100b5ea018",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "fc877fdb-d8bb-410c-bcaa-4b316e6378c7"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "fc877fdb-d8bb-410c-bcaa-4b316e6378c7",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Scenes from a graph",
+                            "text": "Knock on the door: Spawn Scene puts a copy of the scene demo/guard on the map and remembers it in the Node variable \"guest\"; knock again and Destroy Node takes the node in that variable away."
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "69266fa3-1f9c-468b-9a73-ab04a097f186:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "69266fa3-1f9c-468b-9a73-ab04a097f186:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "69266fa3-1f9c-468b-9a73-ab04a097f186:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "69266fa3-1f9c-468b-9a73-ab04a097f186:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "69266fa3-1f9c-468b-9a73-ab04a097f186:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "84fe7b0e-9a67-4dd8-a742-1b87ff39a68f",
+            "type": "entity",
+            "name": "Save crystal",
+            "x": 608,
+            "y": 128,
+            "components": {
+              "Transform": {
+                "x": 608,
+                "y": 128,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "291d3ebe-b7a6-4e13-a21f-6e1f7254ebb0",
+                    "name": "Crystal",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "78d5c0a4-660d-40db-a709-f99f16c5eaba",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "a40a8adf-039a-46a6-aa10-f1a8da1cd0dd"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "a40a8adf-039a-46a6-aa10-f1a8da1cd0dd",
+                          "type": "showChoices",
+                          "params": {
+                            "options": [
+                              {
+                                "id": "o0",
+                                "label": "Save the game"
+                              },
+                              {
+                                "id": "o1",
+                                "label": "Load the last save"
+                              },
+                              {
+                                "id": "none",
+                                "label": "Never mind"
+                              }
+                            ],
+                            "cancel": "last"
+                          },
+                          "out": {
+                            "o0": "07f1b956-1c00-4f58-9fee-1820e5f167e8",
+                            "o1": "cd194835-8db5-4811-a529-a4b242480168"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "07f1b956-1c00-4f58-9fee-1820e5f167e8",
+                          "type": "saveGame",
+                          "params": {
+                            "slot": "lab2"
+                          },
+                          "out": {
+                            "next": "2e68d867-aacd-4803-881a-a36714f7a7f3"
+                          },
+                          "x": 600,
+                          "y": 0
+                        },
+                        {
+                          "id": "2e68d867-aacd-4803-881a-a36714f7a7f3",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Save crystal",
+                            "text": "Saved in slot \"lab2\"."
+                          },
+                          "out": {},
+                          "x": 880,
+                          "y": 0
+                        },
+                        {
+                          "id": "cd194835-8db5-4811-a529-a4b242480168",
+                          "type": "loadGame",
+                          "params": {
+                            "slot": "lab2"
+                          },
+                          "out": {},
+                          "x": 600,
+                          "y": 160
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "84fe7b0e-9a67-4dd8-a742-1b87ff39a68f:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/pokeball",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "84fe7b0e-9a67-4dd8-a742-1b87ff39a68f:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "84fe7b0e-9a67-4dd8-a742-1b87ff39a68f:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "84fe7b0e-9a67-4dd8-a742-1b87ff39a68f:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "84fe7b0e-9a67-4dd8-a742-1b87ff39a68f:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "306edaa8-192e-4e9a-b150-4d56c8ff9edb",
+            "type": "entity",
+            "name": "Sign: Save and load",
+            "x": 608,
+            "y": 192,
+            "components": {
+              "Transform": {
+                "x": 608,
+                "y": 192,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "84076dfc-14ec-47e4-9d8b-1b794953a924",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "977c28f2-860d-436c-b316-79030525cf9b",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "c5b3315c-5613-4d74-b4b4-2d6c20257da8"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "c5b3315c-5613-4d74-b4b4-2d6c20257da8",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Save and load",
+                            "text": "Save Game keeps the map, where you stand, every variable, the plugins (your party) and the scripts that keep state (persist: true, or save() / load()). The bell keeps its count."
+                          },
+                          "out": {
+                            "next": "4dd4506a-040b-4efd-9a57-c0fd5c217d3b"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "4dd4506a-040b-4efd-9a57-c0fd5c217d3b",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Save and load",
+                            "text": "Ring the bell, save, ring again, then load: the bell counts from where it was saved. Scripts call this.game.save(\"lab2\") / this.game.load(\"lab2\")."
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "306edaa8-192e-4e9a-b150-4d56c8ff9edb:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "306edaa8-192e-4e9a-b150-4d56c8ff9edb:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "306edaa8-192e-4e9a-b150-4d56c8ff9edb:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "306edaa8-192e-4e9a-b150-4d56c8ff9edb:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "306edaa8-192e-4e9a-b150-4d56c8ff9edb:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "aceb4db5-a5be-474d-ab48-9ba23d526071",
+            "type": "entity",
+            "name": "Telescope",
+            "x": 704,
+            "y": 608,
+            "components": {
+              "Transform": {
+                "x": 704,
+                "y": 608,
+                "depth": 20
+              },
+              "Script": {
+                "script": "demo2/telescope",
+                "props": {
+                  "target": "Statue",
+                  "zoom": 2
+                }
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "bfa97adf-cfec-4a62-9edb-bede75a1921e",
+                    "name": "Look",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "a2461cf4-8817-4497-a770-06799d8fd618",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "9197026e-5de9-4689-8c51-72e66fc29f85"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "9197026e-5de9-4689-8c51-72e66fc29f85",
+                          "type": "callScript",
+                          "params": {
+                            "target": "self",
+                            "autoload": "",
+                            "method": "look",
+                            "values": {},
+                            "args": [],
+                            "wait": true,
+                            "result": null
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "aceb4db5-a5be-474d-ab48-9ba23d526071:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "aceb4db5-a5be-474d-ab48-9ba23d526071:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "aceb4db5-a5be-474d-ab48-9ba23d526071:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "aceb4db5-a5be-474d-ab48-9ba23d526071:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "aceb4db5-a5be-474d-ab48-9ba23d526071:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3d810f01-8a6d-4d82-acd5-9c22f5b0d0fb",
+            "type": "entity",
+            "name": "Statue",
+            "x": 640,
+            "y": 64,
+            "components": {
+              "Transform": {
+                "x": 640,
+                "y": 64,
+                "depth": 20
+              }
+            },
+            "children": [
+              {
+                "id": "3d810f01-8a6d-4d82-acd5-9c22f5b0d0fb:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/boulder",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "3d810f01-8a6d-4d82-acd5-9c22f5b0d0fb:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "3d810f01-8a6d-4d82-acd5-9c22f5b0d0fb:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ba41a1c9-1f6b-42ed-9159-c6b0c14e01b9",
+            "type": "entity",
+            "name": "Sign: The camera from a script",
+            "x": 704,
+            "y": 672,
+            "components": {
+              "Transform": {
+                "x": 704,
+                "y": 672,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "57c54d97-def2-41a0-be52-7ab9089e852e",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "5b8c7371-fd1d-4adc-9286-9f2e8169892b",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "ecefe053-04bf-4e8c-a592-3a1495c62c38"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "ecefe053-04bf-4e8c-a592-3a1495c62c38",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "The camera from a script",
+                            "text": "demo2/telescope: look() pans the camera to the Statue (this.game.camera.panTo(node, 900)), zooms in (zoomTo(2)), waits and resets."
+                          },
+                          "out": {
+                            "next": "43afb3b9-c386-4bdf-9f62-3735f050cbae"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "43afb3b9-c386-4bdf-9f62-3735f050cbae",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "The camera from a script",
+                            "text": "Graphs have the same moves as commands: Camera Follow, Camera Pan, Camera Zoom, Camera Reset. The Behaviour Park shows them, with the Camera component."
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "ba41a1c9-1f6b-42ed-9159-c6b0c14e01b9:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "ba41a1c9-1f6b-42ed-9159-c6b0c14e01b9:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "ba41a1c9-1f6b-42ed-9159-c6b0c14e01b9:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "ba41a1c9-1f6b-42ed-9159-c6b0c14e01b9:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "ba41a1c9-1f6b-42ed-9159-c6b0c14e01b9:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2b0412c2-8697-407b-8a5a-8bae7828e960",
+            "type": "entity",
+            "name": "Breeder",
+            "x": 832,
+            "y": 608,
+            "components": {
+              "Transform": {
+                "x": 832,
+                "y": 608,
+                "depth": 20
+              },
+              "Script": {
+                "script": "demo2/breeder",
+                "props": {
+                  "species": "sproutle",
+                  "bonus": 10
+                }
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "3439ff5f-9d2e-4ee1-8d8c-95df8ecd6dfd",
+                    "name": "Gift",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "00db2c58-c957-4db4-aeb4-201606cbe9e0",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": true,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "745c4ee8-b648-4afc-ae94-41b1a9e62b72"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "745c4ee8-b648-4afc-ae94-41b1a9e62b72",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Breeder",
+                            "text": "A Sproutle for you. Creatures given around me grow 10 levels!"
+                          },
+                          "out": {
+                            "next": "197161c1-a1c3-41d5-8d1f-c0047ee6be3a"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "197161c1-a1c3-41d5-8d1f-c0047ee6be3a",
+                          "type": "callScript",
+                          "params": {
+                            "target": "self",
+                            "autoload": "",
+                            "method": "gift",
+                            "values": {},
+                            "args": [],
+                            "wait": true,
+                            "result": null
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "2b0412c2-8697-407b-8a5a-8bae7828e960:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "characters/npc-green",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "2b0412c2-8697-407b-8a5a-8bae7828e960:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "2b0412c2-8697-407b-8a5a-8bae7828e960:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "2b0412c2-8697-407b-8a5a-8bae7828e960:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "2b0412c2-8697-407b-8a5a-8bae7828e960:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "3a33c750-d5a2-4f7f-94a8-2dc63b290dce",
+            "type": "entity",
+            "name": "Sign: Plugin hooks",
+            "x": 832,
+            "y": 672,
+            "components": {
+              "Transform": {
+                "x": 832,
+                "y": 672,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "1f0e89ab-52c7-433a-90c1-e7f09b840206",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "99ebfc56-cb2e-4610-9b86-590c282b28e1",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "5369d4e6-c543-4dfa-8445-d462a2ee8501"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "5369d4e6-c543-4dfa-8445-d462a2ee8501",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Plugin hooks",
+                            "text": "The Creatures plugin declares hooks; scripts answer them. demo2/breeder has hooks: { \"creatures.giveLevel\"(input) { return input.level + 10 }, \"creatures.creatureGiven\"(...) { toast } }."
+                          },
+                          "out": {
+                            "next": "877dab20-a244-47b0-a079-74db96eabd5a"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "877dab20-a244-47b0-a079-74db96eabd5a",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Plugin hooks",
+                            "text": "Its gift() runs the plugin's command from the script (game.run(\"creatures.giveCreature\", ...)): the plugin asks the hook for the level (5 + 10) and tells every listener (the toast)."
+                          },
+                          "out": {
+                            "next": "ede0c77a-6d95-4ec2-a685-842486d64a70"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "ede0c77a-6d95-4ec2-a685-842486d64a70",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Plugin hooks",
+                            "text": "game.plugin(\"creatures\") gives scripts the party, the storage, give and heal. A Level rule setting of the plugin can pick one script to decide levels everywhere."
+                          },
+                          "out": {},
+                          "x": 840,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "3a33c750-d5a2-4f7f-94a8-2dc63b290dce:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "3a33c750-d5a2-4f7f-94a8-2dc63b290dce:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "3a33c750-d5a2-4f7f-94a8-2dc63b290dce:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "3a33c750-d5a2-4f7f-94a8-2dc63b290dce:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "3a33c750-d5a2-4f7f-94a8-2dc63b290dce:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c402d508-1f49-405f-8d9e-0730503d3a35",
+            "type": "entity",
+            "name": "Pedometer",
+            "x": 960,
+            "y": 608,
+            "components": {
+              "Transform": {
+                "x": 960,
+                "y": 608,
+                "depth": 20
+              },
+              "Script": {
+                "script": "demo2/pedometer",
+                "props": {}
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "87e349a0-3c25-4778-84fb-e3276dc0d1b9",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "e70b7ba5-7a3e-4ee1-bedf-51e0887f2aeb",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "eeda7b39-e851-49ca-9143-d1ca1f844ea6"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "eeda7b39-e851-49ca-9143-d1ca1f844ea6",
+                          "type": "callScript",
+                          "params": {
+                            "target": "self",
+                            "autoload": "",
+                            "method": "read",
+                            "values": {},
+                            "args": [],
+                            "wait": true,
+                            "result": null
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "c402d508-1f49-405f-8d9e-0730503d3a35:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/item-ball",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "c402d508-1f49-405f-8d9e-0730503d3a35:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "c402d508-1f49-405f-8d9e-0730503d3a35:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "c402d508-1f49-405f-8d9e-0730503d3a35:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "c402d508-1f49-405f-8d9e-0730503d3a35:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b7d5d37f-4c3f-4229-8066-6d0fa9b7e9a9",
+            "type": "entity",
+            "name": "Sign: Script packs",
+            "x": 960,
+            "y": 672,
+            "components": {
+              "Transform": {
+                "x": 960,
+                "y": 672,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "e078e85c-4992-40ee-83d0-c1734056c715",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "43347d83-62e8-4841-9a5d-b282983efc30",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "216aad2b-71b3-4f5b-b495-5cf2e150be14"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "216aad2b-71b3-4f5b-b495-5cf2e150be14",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Script packs",
+                            "text": "project/scripts/stepcounter is a script pack (pack.ts, definePack): the Scripts page switches it on and sets its goal; its autoload \"steps\" counts your steps."
+                          },
+                          "out": {
+                            "next": "283be0fd-45bc-4824-9dc5-81edf1e943af"
+                          },
+                          "x": 280,
+                          "y": 0
+                        },
+                        {
+                          "id": "283be0fd-45bc-4824-9dc5-81edf1e943af",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "Script packs",
+                            "text": "demo2/pedometer reads it: this.game.pack<typeof StepCounter>(\"stepcounter\").settings.goal and this.game.autoload<typeof Counter>(\"steps\").count(), typed by their scripts."
+                          },
+                          "out": {},
+                          "x": 560,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "b7d5d37f-4c3f-4229-8066-6d0fa9b7e9a9:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "b7d5d37f-4c3f-4229-8066-6d0fa9b7e9a9:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "b7d5d37f-4c3f-4229-8066-6d0fa9b7e9a9:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "b7d5d37f-4c3f-4229-8066-6d0fa9b7e9a9:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "b7d5d37f-4c3f-4229-8066-6d0fa9b7e9a9:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],
@@ -11664,7 +15139,6 @@
             "name": "Tiles"
           }
         ],
-        "visible": false,
         "cellAnchor": {
           "x": 0,
           "y": 0

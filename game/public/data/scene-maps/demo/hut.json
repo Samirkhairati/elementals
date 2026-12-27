@@ -683,7 +683,7 @@
   "schemaVersion": 13,
   "entities": [
     {
-      "id": "4ff725bb-d6d6-4026-848a-b9997eadcbbd",
+      "id": "8d004c73-63c7-420a-92dc-32896e555fdf",
       "name": "Door",
       "x": 368,
       "y": 256,
@@ -702,44 +702,44 @@
         "Event": {
           "states": [
             {
-              "id": "123363c5-9562-414f-9028-719e5b7acfa6",
+              "id": "d9bdcfbf-8195-418d-ac33-3a255e8d1156",
               "name": "Knock",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "dd0413b4-1dae-4755-a6fc-506cc403064a",
+                    "id": "6fd601a8-cb78-4d7c-b54d-2d6385f5de70",
                     "type": "onInteract",
                     "params": {
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": false,
                       "blocks": true,
                       "priority": 0
                     },
                     "out": {
-                      "next": "035dd5c0-cd9e-4629-9c37-0c825786f91a"
+                      "next": "e6443b2d-dbc6-41a9-9cfc-62739c1c76a6"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "035dd5c0-cd9e-4629-9c37-0c825786f91a",
+                    "id": "e6443b2d-dbc6-41a9-9cfc-62739c1c76a6",
                     "type": "showText",
                     "params": {
                       "speaker": "Door",
                       "text": "Knock knock... nobody is home."
                     },
                     "out": {
-                      "next": "5b116610-ae91-4678-a00d-ee4000e6d454"
+                      "next": "1d69e9d4-217f-4903-9fdc-05ea63ec235a"
                     },
                     "x": 280,
                     "y": 0
                   },
                   {
-                    "id": "5b116610-ae91-4678-a00d-ee4000e6d454",
+                    "id": "1d69e9d4-217f-4903-9fdc-05ea63ec235a",
                     "type": "showText",
                     "params": {
                       "speaker": "Door",

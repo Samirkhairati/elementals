@@ -22,17 +22,19 @@ layers, TileMapLayer, Tiles / Patterns / Terrains.
 
 ## Before you start: look at the demos
 
-Two demo maps use everything in this tutorial. Open them side by side with the lessons.
+**Tile Valley** (`demo-tiles`) uses everything in this tutorial. Open it side by side with the lessons. In the game, it is the
+Pokécentre pad at **(9, 8)**. Its yards:
 
-* **Tile Garden** (`demo-tiles`): 16 px tiles, big trees and a house, flipped and tinted tiles, animation, collision,
-  custom data, a pattern, scene tiles. In the game, it is the Pokécentre pad at **(4, 8)**.
-* **Cliff Valley** (`demo-cliffs`): cliffs painted with a terrain brush, with tall edge tiles. The Pokécentre pad at **(7, 8)**.
+* **Garden** (top left): 16 px tiles, big trees and a house, flipped and tinted tiles, animation,
+  collision, custom data, a pattern, scene tiles.
+* **Meadow** (top middle): terrains painted with the brush.
+* **Cliffs** (top right): cliffs painted with a terrain brush, with tall edge tiles.
+* **Trails** (bottom middle): tiles on 32, 16 and 8 px cells.
 
-In the editor, both are in the Scenes list under **maps**. Their tilesets are **garden16** and **cliffs** in
-**Database › Tilesets › Outside**. Every station in the demos has a sign you can read in the game.
+In the editor, it is in the Scenes list under **maps**. The tilesets are **garden16**, **meadow** and **cliffs** in
+**Database › Tilesets › Outside**. Every station has a sign you can read in the game.
 
-If they are missing, rebuild them with `npm run demo:tiles` and `npm run demo:cliffs`, then
-`node scripts/export-maps.mjs --write --only demo-tiles --force` (the same for `demo-cliffs` and `pokecentre`) and
+If it is missing, rebuild it with `npm run demo:tiles`, then `node scripts/export-maps.mjs --write --only demo-tiles --force` and
 `npm run assets:sync`.
 
 ---
@@ -77,7 +79,7 @@ player is in front.
 Now its tiles sort with the characters by the bottom of their cell. Turn it on only for layers of upright things (trees,
 houses, fences). A ground layer should stay off.
 
-> In the Tile Garden, the layer **trees and house** has Y Sort on. In the game, walk around a tree.
+> In the Garden, the layer **trees and house** has Y Sort on. In the game, walk around a tree.
 
 ## Lesson 3: What a tile is (the Select tab)
 
@@ -99,7 +101,7 @@ as often). See Lesson 8.
 
 The other cards (Physics, Animation, Custom data, Alternatives) have lessons of their own below.
 
-> In the Tile Garden, the bush (row 5 of garden16) has texture origin y = -8 and Z index 1: it stands a little higher than
+> In the Garden, the bush (row 5 of garden16) has texture origin y = -8 and Z index 1: it stands a little higher than
 > its cell and draws over its neighbours.
 
 ## Lesson 4: Collision on tiles
@@ -118,7 +120,7 @@ Instead of painting collision separately on every map, a tile can carry its own.
 The old ways still work and add to this: a StaticBody's painted collision cells and shapes.
 
 > Use polygons for things that only block part of their cell: a tree trunk, a fence rail, a round stump.
-> In the Tile Garden, press **F2** in the game (with `?debug=1`) to see every collider drawn.
+> In the Garden, press **F2** in the game (with `?debug=1`) to see every collider drawn.
 
 ## Lesson 5: Animated tiles
 
@@ -136,7 +138,7 @@ Water, torches, flowers in the wind: one tile that cycles through frames.
 
 **No animation** removes it.
 
-> In the Tile Garden: the pond (4 frames, 3 fps, Loop) and the torches (3 frames, 6 fps, Random start).
+> In the Garden: the pond (4 frames, 3 fps, Loop) and the torches (3 frames, 6 fps, Random start).
 > One limit: an animated tile that is also big, offset or on a Y Sort layer shows only its first frame in the game.
 
 ## Lesson 6: Alternatives (flipped, turned and tinted copies)
@@ -153,7 +155,7 @@ in three colours. You draw it once.
 **Painting an alternative.** In the Map Editor, pick the tile in the Tileset panel. An **Alternatives** strip appears
 under the picture with the tile and all its copies. Click the one you want, then paint.
 
-> In the Tile Garden: the row of eight arrows (one tile and seven copies), the pen's fence (one corner tile flipped four
+> In the Garden: the row of eight arrows (one tile and seven copies), the pen's fence (one corner tile flipped four
 > ways, one rail turned for the sides), and the white flower tinted red, blue and yellow.
 
 ## Lesson 7: Custom data (what a tile means to the game)
@@ -178,7 +180,7 @@ type a name, pick a type (string, bool, int, float), press **Add data layer**. O
 * In a script: `this.game.tileData(col, row, 'slow')` returns the value of the topmost tile at that cell that has one, or
   `undefined`.
 
-> In the Tile Garden: sand has ground = sand and slow = on. An entity "Slow sand" has two On Terrain nodes: stepping onto
+> In the Garden: sand has ground = sand and slow = on. An entity "Slow sand" has two On Terrain nodes: stepping onto
 > sand sets the player's speed to 70, stepping off sets it back to 150. The **Ground reader** sign uses two Tile Data nodes
 > and a Format Text to tell you what you stand on.
 
@@ -217,7 +219,7 @@ Select a TileMap in the Scene panel. The right sidebar shows the paint panels wi
 scene (an Instance), snapped with the magnet. Esc or a right-click stops. Use it for things that are more than a picture:
 a lamp with a light script, a flower pot that talks, a door.
 
-> In the Tile Garden: the pattern **Flower bed** is stamped three times (note the empty cell in each), and the four flower
+> In the Garden: the pattern **Flower bed** is stamped three times (note the empty cell in each), and the two flower
 > pots are the scene `demo/garden-flower` placed as scene tiles. Talk to one.
 
 ## Lesson 10: Terrains (and cliffs)
@@ -230,7 +232,7 @@ part of [tilesets.md](tilesets.md); the short version:
    The **Patterns** column lists every tile the set needs and which are missing.
 2. In the Map Editor, **Terrains** tab: click a terrain and paint with Brush (Connect or Path), Rectangle, Bucket or Eraser.
 
-**Cliffs with tall tiles** (Cliff Valley). A cliff edge has to show the rock face *below* the edge, in the next cell down:
+**Cliffs with tall tiles** (the Cliffs yard). A cliff edge has to show the rock face *below* the edge, in the next cell down:
 
 1. Draw each edge tile two cells high: the top cell is the edge of the high ground, the bottom cell the rock face.
 2. **Setup**: merge each into a 1 × 2 big tile.
@@ -256,7 +258,7 @@ a TileMap's row is its size.
 
 Any tileset can be painted at any cell size: a tile always fills its cell. To keep a tileset to some sizes, open Database ›
 Tilesets › the tileset › Setup and untick the others under **Cell sizes**: it is then listed only for TileMaps of those sizes. Characters still walk on 32 px tiles. See the
-**Half-Grid Trails** demo.
+**Trails** yard.
 
 ## Lesson 12: Seeing it in the game
 

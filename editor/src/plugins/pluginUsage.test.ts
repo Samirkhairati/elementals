@@ -39,7 +39,9 @@ describe('findPluginUsage', () => {
   })
 
   it('finds what the project itself uses', () => {
-    const market = JSON.parse(readFileSync(resolve(process.cwd(), '../project/scenes/maps/market.json'), 'utf8'))
-    expect(findPluginUsage(creatures, [{ place: 'Map market', data: market }])).toEqual([{ place: 'Map market', things: ['Encounters layer'] }])
+    const grove = JSON.parse(readFileSync(resolve(process.cwd(), '../project/scenes/maps/demo-plugins.json'), 'utf8'))
+    expect(findPluginUsage(creatures, [{ place: 'Map demo-plugins', data: grove }])).toEqual([
+      { place: 'Map demo-plugins', things: expect.arrayContaining(['Encounters layer', 'Trainer Team component', 'Start Battle command']) },
+    ])
   })
 })

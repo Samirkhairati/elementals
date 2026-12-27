@@ -48,8 +48,9 @@ export function slugify(fileName) {
     .replace(/^-+|-+$/g, '')
 }
 
-/** Recursive, sorted (deterministic) list of files with the given extension. Paths are absolute. */
+/** Recursive, sorted (deterministic) list of files with the given extension; none when the folder is missing. Paths are absolute. */
 export function listFiles(dir, ext) {
+  if (!fs.existsSync(dir)) return []
   const out = []
   const walk = (d) => {
     for (const entry of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
@@ -436,7 +437,8 @@ export function runCli(argv, io = {}) {
   const tilesetsDir = path.resolve(values['tilesets-dir'] || defaults.tilesetsDir)
   const gameDir = path.resolve(values['game-dir'] || defaults.gameDir)
   const outDir = values['out-dir'] ? path.resolve(values['out-dir']) : undefined
-  for (const [label, dir] of [['maps', mapsDir], ['tilesets', tilesetsDir]]) {
+  // project/maps only exists in projects whose maps are not all levels yet (git keeps no empty folder); a named one must exist
+  for (const [label, dir] of [...(values['maps-dir'] ? [['maps', mapsDir]] : []), ['tilesets', tilesetsDir]]) {
     if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
       err(`${label} directory not found: ${dir}\n`)
       return 2

@@ -1,7 +1,7 @@
 // What the demo map builders share (scripts/demos/*.mjs): ids, event graphs from short lists, entities from component bags, tile
 // and collision layers, the Pokécentre's pads, the levels (a demo map is written as its level scene, project/scenes/maps/<id>.json)
-// and writing the outputs (or checking them with --check). The older builders keep their own copies of the graph and entity
-// helpers; every builder writes its map through `levelOutput`.
+// and writing the outputs (or checking them with --check). One builder per demo map, and one map per kind of feature
+// (docs/demo-maps.md); `HUB` lists them.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -15,6 +15,7 @@ import { cellKey } from '../../shared/cellKeys.ts'
 import { mapOfScene, sceneOfMap } from '../../shared/mapScene.ts'
 import { LEVELS_FOLDER } from '../../shared/levelConvert.ts'
 import { cleanSceneFile } from '../../shared/scenes.ts'
+import { normalizeMapGroups } from '../../shared/mapGroups.ts'
 import { atomicWriteFile } from '../lib/atomicWrite.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -60,9 +61,39 @@ export function demoKit(prefix) {
     return { id: idOf(`${seed}/state`), name, conditions: [], graph: { nodes, frames: [] }, solid: null, appearance: {}, ...extra }
   }
 
+  /**
+   * Nodes from `spec`: { key: [type, params, out, x, y] }, `out` maps a port to the key of the next node. `pin(key, out)` in a param
+   * is a data wire from that node's output (`out` left out = its first output).
+   */
+  function graphOf(seed, build) {
+    const id = (key) => idOf(`${seed}/${key}`)
+    const pin = (key, out) => ({ $pin: id(key), ...(out ? { out } : {}) })
+    return Object.entries(build(pin)).map(([key, [type, params = {}, out = {}, x = 0, y = 0]]) => {
+      const node = createGraphNode(type, { params, x, y, id: id(key) })
+      node.out = Object.fromEntries(Object.entries(out).map(([port, to]) => [port, id(to)]))
+      return node
+    })
+  }
+
+  /** One event state whose graph has data wires (`graphOf`). */
+  const graphState = (seed, name, build, extra = {}) => ({ id: idOf(`${seed}/state`), name, conditions: [], graph: { nodes: graphOf(seed, build), frames: [] }, solid: null, appearance: {}, ...extra })
+
+  // Where the stations being built stand: `placed` moves what `entity`, `sign` and `instance` make by whole tiles, so a station
+  // keeps its own small coordinates and a map lays its stations out side by side.
+  let origin = { col: 0, row: 0 }
+  function placed(col, row, build) {
+    const before = origin
+    origin = { col: before.col + col, row: before.row + row }
+    try {
+      return build()
+    } finally {
+      origin = before
+    }
+  }
+
   /** An entity node from a component bag, like the editor builds it. */
   function entity(seed, name, col, row, bag, extra = {}, depth = 20) {
-    const { x, y } = anchor(col, row)
+    const { x, y } = anchor(origin.col + col, origin.row + row)
     const base = { id: idOf(seed), type: 'entity', name, x, y, components: {}, children: [], ...extra }
     return entityWithComponents(base, { Transform: { x, y, depth }, ...bag })
   }
@@ -74,6 +105,18 @@ export function demoKit(prefix) {
       Collider: SOLID_BOX,
       Area: padArea(),
       Event: { states: [state(`${seed}/sign`, 'Read', [['onInteract', { face: false }, ...lines.map((l) => say(l, title))]])] },
+    })
+  }
+
+  /** An Instance of a scene (`extra.overrides`: scene node id -> patch). */
+  const instance = (seed, name, scene, col, row, extra = {}) => ({ id: idOf(seed), type: 'instance', name, scene, ...anchor(origin.col + col, origin.row + row), ...extra })
+
+  /** The mat back to the Pokécentre, to the tile below this map's pad: whoever still holds Down does not step on the pad again. `before`: commands to run first. */
+  function wayOut(mapId, col, row, before = []) {
+    const { pad } = hubOf(mapId)
+    return entity('way-out', 'Way out', col, row, {
+      Area: padArea(),
+      Event: { states: [state('way-out', 'Leave', [['onEnter', { who: 'player' }, ...before, ['warp', { map: 'pokecentre', x: pad.x, y: pad.y + 1, facing: 'down', fade: true }]]])] },
     })
   }
 
@@ -92,7 +135,7 @@ export function demoKit(prefix) {
     return { id: idOf(seed), type: 'collision', name: 'collision', data, children: [{ id: group, type: 'collisionTiles', name: 'Tiles' }] }
   }
 
-  return { idOf, state, choiceState, entity, sign, tileLayer, collisionLayer }
+  return { idOf, state, choiceState, graphOf, graphState, placed, entity, sign, instance, wayOut, tileLayer, collisionLayer }
 }
 
 // ── commands ────────────────────────────────────────────────────────────────────────────────────
@@ -106,6 +149,13 @@ export const callScript = (method, { target = 'self', autoload = '', values = {}
   { target: target === 'self' || target === 'player' ? target : { entity: target }, autoload, method, values, args: args.map((value) => ({ value: String(value) })), wait: true, result },
 ]
 export const nodeVar = (name, type = 'number') => ({ scope: 'node', type, name })
+export const gameVar = (name, type = 'bool') => ({ scope: 'game', type, name })
+export const setVar = (ref, value, op = 'set') => ['setVar', { ref, op, operand: 'const', value }]
+/** A condition on a variable: `ref` `op` `value`. */
+export const varIs = (ref, value = true, op = '==') => ({ kind: 'var', ref, op, value })
+/** An on / off variable of the node itself, and the condition that it is on (what one state sets and the next one asks). */
+export const setFlag = (name, value) => setVar(nodeVar(name, 'bool'), value)
+export const flagOn = (name) => varIs(nodeVar(name, 'bool'))
 
 // ── components ──────────────────────────────────────────────────────────────────────────────────
 
@@ -135,22 +185,50 @@ export function minus(cells, gone) {
 // ── the Pokécentre's pads ───────────────────────────────────────────────────────────────────────
 
 /**
- * The Pokécentre with a pad (an Area that warps to `warp` on enter) on (col, row): replaced where it is, or added last, so running
- * the other demo builders leaves its place alone. A carpet tile marks it.
+ * The demo maps: the Pokécentre tile of each one's pad, and where the pad puts the player. The Pokécentre is the hub: every builder
+ * writes the same six pads.
  */
-export function withPokecentrePad(pokecentre, kit, { name, col, row, warp }) {
+export const HUB = [
+  { map: 'demo-events', name: 'To the Event Lab', pad: { x: 0, y: 8 }, arrival: { x: 16, y: 28 } },
+  { map: 'demo-behaviours', name: 'To the Behaviour Park', pad: { x: 2, y: 8 }, arrival: { x: 17, y: 9 } },
+  { map: 'demo-scripts', name: 'To the Script Lab', pad: { x: 1, y: 6 }, arrival: { x: 17, y: 16 } },
+  { map: 'demo-plugins', name: 'To the Plugin Grove', pad: { x: 7, y: 8 }, arrival: { x: 15, y: 13 } },
+  { map: 'demo-tiles', name: 'To Tile Valley', pad: { x: 9, y: 8 }, arrival: { x: 2, y: 17 } },
+  { map: 'demo-scenes', name: 'To the Scene Village', pad: { x: 11, y: 8 }, arrival: { x: 18, y: 18 } },
+]
+export function hubOf(mapId) {
+  const entry = HUB.find((h) => h.map === mapId)
+  if (!entry) throw new Error(`${mapId} is not in HUB (scripts/demos/kit.mjs)`)
+  return entry
+}
+
+/** Where an entity's event warps to, when all it does is warp (a pad); null for anything else. */
+const warpOf = (node) => (node.components?.Event?.states ?? []).flatMap((s) => s.graph?.nodes ?? []).find((n) => n.type === 'warp')?.params?.map ?? null
+
+/** The Pokécentre with a pad (an Area that warps on enter, on a carpet tile) per demo map, in place of the demo pads it had. */
+export function withHubPads(pokecentre) {
   const map = migrateMap(pokecentre).value
-  const padId = kit.idOf('pokecentre/pad')
-  const pad = kit.entity('pokecentre/pad', name, col, row, {
-    Area: padArea(),
-    Event: { states: [kit.state('pokecentre/pad', 'Teleport', [['onEnter', { who: 'player' }, ['warp', { facing: 'down', fade: true, ...warp }]]])] },
-  })
-  const withPad = (children) => (children.some((c) => c.id === padId) ? children.map((c) => (c.id === padId ? pad : c)) : [...children, pad])
+  const kit = demoKit('demo-hub')
+  const isPad = (node) => node.type === 'entity' && !!warpOf(node)?.startsWith('demo-')
+  const pads = HUB.map(({ map: target, name, pad, arrival }) =>
+    kit.entity(target, name, pad.x, pad.y, {
+      Area: padArea(),
+      Event: { states: [kit.state(target, 'Teleport', [['onEnter', { who: 'player' }, ['warp', { map: target, x: arrival.x, y: arrival.y, facing: 'down', fade: true }]]])] },
+    }),
+  )
+  const CARPET = { tilesetId: 'interior.png', x: 3, y: 9 }
   const nodes = map.nodes.map((n) => {
-    if (n.type === 'group' && n.name === 'Entities') return { ...n, children: withPad(n.children ?? []) }
+    if (n.type === 'group' && n.name === 'Entities') return { ...n, children: [...(n.children ?? []).filter((c) => !isPad(c)), ...pads] }
     if (n.type === 'group' && n.name === 'room') {
-      const carpet = (c) => ({ ...c, data: { ...c.data, [cellKey(c, col, row, map.width) ?? String(row * map.width + col)]: { tilesetId: 'interior.png', x: 3, y: 9 } } })
-      return { ...n, children: (n.children ?? []).map((c) => (c.type === 'tile' && c.name === 'furniture' ? carpet(c) : c)) }
+      const old = (map.nodes.find((g) => g.type === 'group' && g.name === 'Entities')?.children ?? []).filter(isPad)
+      const carpets = (layer) => {
+        const data = { ...layer.data }
+        const at = (col, row) => cellKey(layer, col, row, map.width) ?? String(row * map.width + col)
+        for (const p of old) delete data[at((p.x - TILE / 2) / TILE, p.y / TILE - 1)]
+        for (const { pad } of HUB) data[at(pad.x, pad.y)] = CARPET
+        return { ...layer, data }
+      }
+      return { ...n, children: (n.children ?? []).map((c) => (c.type === 'tile' && c.name === 'furniture' ? carpets(c) : c)) }
     }
     return n
   })
@@ -173,11 +251,29 @@ export function readLevel(mapId) {
 /** A built map as an output: its level scene, the way Convert maps to scenes writes it (the game id is `mapId`, the file name). */
 export const levelOutput = (mapId, map) => [levelFile(mapId), json(sceneOfMap(migrateMap(map).value, { icon: 'map' }))]
 
-/** The Pokécentre changed by `change` (a map in, a map out), as an output. */
-export function pokecentreOutput(change) {
+/** The Pokécentre with the demo maps' pads, as an output. */
+export function hubOutput() {
   const pokecentre = readLevel('pokecentre')
   if (!pokecentre) throw new Error(`no Pokécentre level at ${path.relative(ROOT, levelFile('pokecentre'))}`)
-  return levelOutput('pokecentre', change(pokecentre))
+  return levelOutput('pokecentre', withHubPads(pokecentre))
+}
+
+// ── the connected maps ──────────────────────────────────────────────────────────────────────────
+
+const GROUP = { id: 'demo-valley', name: 'Tile Valley and the Scene Village' }
+/** The two demo maps that touch (docs/maps.md "Map groups and connections"): their size and place in the group, in tiles. */
+export const NEIGHBOURS = {
+  'demo-tiles': { x: 0, y: 0, w: 60, h: 36 },
+  'demo-scenes': { x: 60, y: 7, w: 36, h: 22 },
+}
+/** The `group` of a connected map. */
+export const groupOf = (mapId) => ({ id: GROUP.id, x: NEIGHBOURS[mapId].x, y: NEIGHBOURS[mapId].y })
+/** project/map-groups.json with the demo maps' group (the others kept as they are), as an output. */
+export function groupsOutput() {
+  const file = path.join(PROJECT, 'map-groups.json')
+  const { groups } = normalizeMapGroups(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null)
+  const next = groups.some((g) => g.id === GROUP.id) ? groups.map((g) => (g.id === GROUP.id ? { ...GROUP } : g)) : [...groups, { ...GROUP }]
+  return [file, json({ version: 1, groups: next })]
 }
 
 // ── writing ─────────────────────────────────────────────────────────────────────────────────────

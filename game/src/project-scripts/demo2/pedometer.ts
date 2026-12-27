@@ -1,4 +1,4 @@
-// A pedometer (Script Lab 2, script packs): it reads the Step counter pack (project/scripts/stepcounter): its settings
+// A pedometer (Script Lab, script packs): it reads the Step counter pack (project/scripts/stepcounter): its settings
 // (`game.pack`) and its autoload `steps`, typed by its script.
 import { defineScript } from 'elementals'
 import type StepCounter from '../stepcounter/pack.ts'

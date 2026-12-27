@@ -84,7 +84,7 @@
                         "area": "",
                         "range": 1,
                         "mustFace": false,
-                        "side": "",
+                        "sides": [],
                         "face": true,
                         "blocks": true,
                         "priority": 0
@@ -122,9 +122,8 @@
           "facing": "down"
         }
       }
-    },
-    "editable": true
+    }
   },
-  "description": "A guard: inherits demo/villager (Scene Workshop demo)",
+  "description": "A guard: inherits demo/villager (Scene Village)",
   "icon": "shield"
 }

@@ -30,8 +30,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -54,6 +54,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Sight": {
@@ -126,7 +127,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0

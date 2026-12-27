@@ -362,7 +362,7 @@ zoom and limits), and the picker offers **Player** only when the player scene (G
 with the default camera. A node without a Camera changes nothing (a warning; the editor's picker offers only nodes with a Camera,
 `FieldDef.withComponent`, and the problems list warns `missing-component`, for the player too through `ValidationContext.playerComponents`).
 
-Demo: the **Camera & Player** map (`demo-camera`, `npm run demo:camera`, a pad in the Pokécentre): a Camera that is not current
+Demo: the right side of the **Behaviour Park** (`demo-behaviours`, docs/demo-maps.md): a Camera that is not current
 followed from a step (Camera Follow / Reset on On Enter / On Exit), a patrolling ranger whose Camera has a box limit (a monitor follows it),
 Camera Zoom on an Area.
 

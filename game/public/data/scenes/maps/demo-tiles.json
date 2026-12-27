@@ -1,361 +1,17 @@
 {
   "version": 1,
   "id": "maps/demo-tiles",
-  "name": "Tile Garden",
+  "name": "Tile Valley",
   "entities": [
     {
-      "id": "scene/9ab7cf27-7db6-4365-ba2a-f63a01964493",
-      "name": "Flower pot",
-      "x": 640,
-      "y": 288,
+      "id": "scene/b28376f2-030d-4f52-8344-e830bbb8abd3",
+      "name": "Sign: Tile Valley",
+      "x": 128,
+      "y": 608,
       "components": {
         "Transform": {
-          "x": 640,
-          "y": 288,
-          "depth": 20,
-          "free": true
-        },
-        "Sprite": {
-          "asset": "objects/flower",
-          "facing": "down",
-          "animation": "",
-          "animSpeed": 1,
-          "frame": 0,
-          "offsetX": 0,
-          "offsetY": 0,
-          "scale": 1,
-          "flipX": false,
-          "tint": "",
-          "opacity": 1,
-          "visible": true
-        },
-        "Collider": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0,
-          "isSolid": true
-        },
-        "Area": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0
-        },
-        "Event": {
-          "states": [
-            {
-              "id": "5e2029b5-1101-4bb1-b7ba-125b43e8a13e",
-              "name": "Talk",
-              "conditions": [],
-              "graph": {
-                "nodes": [
-                  {
-                    "id": "96bf8bda-dfa1-4562-b217-7f18c877c976",
-                    "type": "onInteract",
-                    "params": {
-                      "area": "",
-                      "range": 1,
-                      "mustFace": false,
-                      "sides": [],
-                      "face": false,
-                      "blocks": true,
-                      "priority": 0
-                    },
-                    "out": {
-                      "next": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a"
-                    },
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "id": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Flower pot",
-                      "text": "I am the scene demo/garden-flower. In the TileMap panel's Patterns tab, Scene tiles places me on every click, like a tile."
-                    },
-                    "out": {},
-                    "x": 280,
-                    "y": 0
-                  }
-                ],
-                "frames": []
-              },
-              "solid": null,
-              "appearance": {}
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "scene/441cb4ff-826c-46bb-93ec-b0b42c1bf96b",
-      "name": "Flower pot",
-      "x": 704,
-      "y": 288,
-      "components": {
-        "Transform": {
-          "x": 704,
-          "y": 288,
-          "depth": 20,
-          "free": true
-        },
-        "Sprite": {
-          "asset": "objects/flower",
-          "facing": "down",
-          "animation": "",
-          "animSpeed": 1,
-          "frame": 0,
-          "offsetX": 0,
-          "offsetY": 0,
-          "scale": 1,
-          "flipX": false,
-          "tint": "",
-          "opacity": 1,
-          "visible": true
-        },
-        "Collider": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0,
-          "isSolid": true
-        },
-        "Area": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0
-        },
-        "Event": {
-          "states": [
-            {
-              "id": "5e2029b5-1101-4bb1-b7ba-125b43e8a13e",
-              "name": "Talk",
-              "conditions": [],
-              "graph": {
-                "nodes": [
-                  {
-                    "id": "96bf8bda-dfa1-4562-b217-7f18c877c976",
-                    "type": "onInteract",
-                    "params": {
-                      "area": "",
-                      "range": 1,
-                      "mustFace": false,
-                      "sides": [],
-                      "face": false,
-                      "blocks": true,
-                      "priority": 0
-                    },
-                    "out": {
-                      "next": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a"
-                    },
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "id": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Flower pot",
-                      "text": "I am the scene demo/garden-flower. In the TileMap panel's Patterns tab, Scene tiles places me on every click, like a tile."
-                    },
-                    "out": {},
-                    "x": 280,
-                    "y": 0
-                  }
-                ],
-                "frames": []
-              },
-              "solid": null,
-              "appearance": {}
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "scene/100909e1-f88e-4c5a-9a9c-4bb05fb8aab6",
-      "name": "Flower pot",
-      "x": 768,
-      "y": 288,
-      "components": {
-        "Transform": {
-          "x": 768,
-          "y": 288,
-          "depth": 20,
-          "free": true
-        },
-        "Sprite": {
-          "asset": "objects/flower",
-          "facing": "down",
-          "animation": "",
-          "animSpeed": 1,
-          "frame": 0,
-          "offsetX": 0,
-          "offsetY": 0,
-          "scale": 1,
-          "flipX": false,
-          "tint": "",
-          "opacity": 1,
-          "visible": true
-        },
-        "Collider": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0,
-          "isSolid": true
-        },
-        "Area": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0
-        },
-        "Event": {
-          "states": [
-            {
-              "id": "5e2029b5-1101-4bb1-b7ba-125b43e8a13e",
-              "name": "Talk",
-              "conditions": [],
-              "graph": {
-                "nodes": [
-                  {
-                    "id": "96bf8bda-dfa1-4562-b217-7f18c877c976",
-                    "type": "onInteract",
-                    "params": {
-                      "area": "",
-                      "range": 1,
-                      "mustFace": false,
-                      "sides": [],
-                      "face": false,
-                      "blocks": true,
-                      "priority": 0
-                    },
-                    "out": {
-                      "next": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a"
-                    },
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "id": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Flower pot",
-                      "text": "I am the scene demo/garden-flower. In the TileMap panel's Patterns tab, Scene tiles places me on every click, like a tile."
-                    },
-                    "out": {},
-                    "x": 280,
-                    "y": 0
-                  }
-                ],
-                "frames": []
-              },
-              "solid": null,
-              "appearance": {}
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "scene/460a4ec2-0528-47ee-bf5e-8fb7cdec1441",
-      "name": "Flower pot",
-      "x": 832,
-      "y": 288,
-      "components": {
-        "Transform": {
-          "x": 832,
-          "y": 288,
-          "depth": 20,
-          "free": true
-        },
-        "Sprite": {
-          "asset": "objects/flower",
-          "facing": "down",
-          "animation": "",
-          "animSpeed": 1,
-          "frame": 0,
-          "offsetX": 0,
-          "offsetY": 0,
-          "scale": 1,
-          "flipX": false,
-          "tint": "",
-          "opacity": 1,
-          "visible": true
-        },
-        "Collider": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0,
-          "isSolid": true
-        },
-        "Area": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0
-        },
-        "Event": {
-          "states": [
-            {
-              "id": "5e2029b5-1101-4bb1-b7ba-125b43e8a13e",
-              "name": "Talk",
-              "conditions": [],
-              "graph": {
-                "nodes": [
-                  {
-                    "id": "96bf8bda-dfa1-4562-b217-7f18c877c976",
-                    "type": "onInteract",
-                    "params": {
-                      "area": "",
-                      "range": 1,
-                      "mustFace": false,
-                      "sides": [],
-                      "face": false,
-                      "blocks": true,
-                      "priority": 0
-                    },
-                    "out": {
-                      "next": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a"
-                    },
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "id": "f3a1d4b8-94fd-44ff-b0e1-258a76d3e87a",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Flower pot",
-                      "text": "I am the scene demo/garden-flower. In the TileMap panel's Patterns tab, Scene tiles places me on every click, like a tile."
-                    },
-                    "out": {},
-                    "x": 280,
-                    "y": 0
-                  }
-                ],
-                "frames": []
-              },
-              "solid": null,
-              "appearance": {}
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "scene/82fe0360-b319-41bb-a823-ddfea8de7f14",
-      "name": "Sign: Tile Garden",
-      "x": 448,
-      "y": 576,
-      "components": {
-        "Transform": {
-          "x": 448,
-          "y": 576,
+          "x": 128,
+          "y": 608,
           "depth": 20,
           "free": true
         },
@@ -389,13 +45,13 @@
         "Event": {
           "states": [
             {
-              "id": "80055b20-2478-4e5d-91a4-3da147ee4e7a",
+              "id": "077ed792-79b2-4e57-b48b-cace80e2f6d8",
               "name": "Read",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "bafee4b8-506f-44c3-8e64-f9b89309c585",
+                    "id": "40460a43-cb40-4837-b9a7-e77b7e0c8fc6",
                     "type": "onInteract",
                     "params": {
                       "area": "",
@@ -407,30 +63,30 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "1aa87227-a664-42cb-bbdd-b88d5f1a43a8"
+                      "next": "c08d815d-541d-4a08-a026-7fd67e5a52ab"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "1aa87227-a664-42cb-bbdd-b88d5f1a43a8",
+                    "id": "c08d815d-541d-4a08-a026-7fd67e5a52ab",
                     "type": "showText",
                     "params": {
-                      "speaker": "Tile Garden",
-                      "text": "Everything here is ordinary painted tiles of one tileset, garden16: what a tile is and does is set on the tile itself, in Database › Tilesets › garden16 (Setup, Select, Paint), like Godot's TileSet."
+                      "speaker": "Tile Valley",
+                      "text": "Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. Each sign says how its corner is made."
                     },
                     "out": {
-                      "next": "7c8ca168-7dfc-415e-9015-1a8b206072ed"
+                      "next": "6f10d4bc-fd09-44d5-9fa3-ef5b1f48fb3d"
                     },
                     "x": 280,
                     "y": 0
                   },
                   {
-                    "id": "7c8ca168-7dfc-415e-9015-1a8b206072ed",
+                    "id": "6f10d4bc-fd09-44d5-9fa3-ef5b1f48fb3d",
                     "type": "showText",
                     "params": {
-                      "speaker": "Tile Garden",
-                      "text": "Its picture has 16 px tiles with a 1 px margin and separation (Setup › Tile size, Margins, Separation); the editor and the game draw them at the 32 px cell."
+                      "speaker": "Tile Valley",
+                      "text": "The road goes on into the Scene Village on the right: another map, with no warp between them."
                     },
                     "out": {},
                     "x": 560,
@@ -447,8 +103,107 @@
       }
     },
     {
-      "id": "scene/67dc9d91-6847-4b63-8c1d-6c4d540011eb",
-      "name": "Sign: Big tiles",
+      "id": "scene/c3d08437-bba1-41d6-a588-c4d67b46c81a",
+      "name": "Sign: Off the map",
+      "x": 64,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 64,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "2b43babe-5a7a-4ceb-83e6-eb0ccda0173c",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "ec902dcb-2403-41e4-94ad-db6206c70bbd",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "f1a3c307-3a3f-4b86-8fdd-d00e7bce54d2"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "f1a3c307-3a3f-4b86-8fdd-d00e7bce54d2",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Off the map",
+                      "text": "In the editor this map is a frame on an endless canvas. The road runs on past the left edge, with an island beside it, and a pond lies above the meadow. The game gets only what is inside the frame."
+                    },
+                    "out": {
+                      "next": "d0d45556-5220-436b-a04c-ed2822326c22"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "d0d45556-5220-436b-a04c-ed2822326c22",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Off the map",
+                      "text": "Pick the map's top row in the Scene panel and take Move: the frame gets handles. Grow it over the island and export again, and the island is in the game."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/8c98e516-4a7c-4a43-9b02-246b4150aa62",
+      "name": "Sign: Garden: one tileset",
       "x": 320,
       "y": 384,
       "components": {
@@ -488,13 +243,13 @@
         "Event": {
           "states": [
             {
-              "id": "86ee0f2a-052a-4543-9eb2-64e40e453a9d",
+              "id": "f9d237b5-56e2-4331-affd-91772151b5ef",
               "name": "Read",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "16638662-ffaf-4624-9fec-c3f1986d58f5",
+                    "id": "fe13050f-4564-4ab7-9d01-9f32c6b33e67",
                     "type": "onInteract",
                     "params": {
                       "area": "",
@@ -506,46 +261,33 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "bcc8aef2-e4cc-48b2-97ad-dd379628986f"
+                      "next": "3b67e9aa-a3e1-49c9-b611-ac8df972fc4a"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "bcc8aef2-e4cc-48b2-97ad-dd379628986f",
+                    "id": "3b67e9aa-a3e1-49c9-b611-ac8df972fc4a",
                     "type": "showText",
                     "params": {
-                      "speaker": "Big tiles",
-                      "text": "The trees (2 x 2) and the house (3 x 3) are single tiles: Setup › drag over the cells › Merge into one tile. They are painted on their bottom-left cell and grow up from it."
+                      "speaker": "Garden: one tileset",
+                      "text": "Everything in this yard is painted from one tileset, garden16: what a tile is and does is set on the tile itself, in Database › Tilesets › garden16 (Setup, Select, Paint)."
                     },
                     "out": {
-                      "next": "12ed12b4-2d7a-4ba8-a814-94e68718c8a8"
+                      "next": "2824f517-90d4-4eca-b0a5-88313567bd2b"
                     },
                     "x": 280,
                     "y": 0
                   },
                   {
-                    "id": "12ed12b4-2d7a-4ba8-a814-94e68718c8a8",
+                    "id": "2824f517-90d4-4eca-b0a5-88313567bd2b",
                     "type": "showText",
                     "params": {
-                      "speaker": "Big tiles",
-                      "text": "Their layer, \"trees and house\", has Y Sort on (Properties › TileMapLayer): walk behind a tree and it covers you, walk in front and you cover it."
-                    },
-                    "out": {
-                      "next": "96134754-df9f-4d3d-aca0-aa73ea2a3f4d"
-                    },
-                    "x": 560,
-                    "y": 0
-                  },
-                  {
-                    "id": "96134754-df9f-4d3d-aca0-aa73ea2a3f4d",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Big tiles",
-                      "text": "Each blocks only where its collision polygon is (Select › Physics): the trunk, the walls."
+                      "speaker": "Garden: one tileset",
+                      "text": "Its picture has 16 px tiles with a 1 px margin and separation (Setup › Tile size, Margins, Separation); the editor and the game draw them at the 32 px cell."
                     },
                     "out": {},
-                    "x": 840,
+                    "x": 560,
                     "y": 0
                   }
                 ],
@@ -559,13 +301,112 @@
       }
     },
     {
-      "id": "scene/27293b89-660c-4fef-8257-94c3221cd9da",
+      "id": "scene/471a0feb-3cd2-4140-bbb4-c7b49612192e",
+      "name": "Sign: Big tiles",
+      "x": 416,
+      "y": 320,
+      "components": {
+        "Transform": {
+          "x": 416,
+          "y": 320,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "21514f9c-cd26-4aad-ba8e-40c1ce93102b",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "37ea2109-64be-435f-a5f8-6253d6cf0558",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1ae63a92-95b8-41fa-86dc-83b05b9477cc"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1ae63a92-95b8-41fa-86dc-83b05b9477cc",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Big tiles",
+                      "text": "The trees (2 x 2) and the house (3 x 3) are single tiles: Setup › drag over the cells › Merge into one tile. They are painted on their bottom-left cell and grow up from it."
+                    },
+                    "out": {
+                      "next": "b195e2eb-131e-4c46-b722-04c348950fe5"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "b195e2eb-131e-4c46-b722-04c348950fe5",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Big tiles",
+                      "text": "Their layer has Y Sort on: walk behind a tree and it covers you, walk in front and you cover it. Each blocks only where its collision polygon is: the trunk, the walls."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/5ef24f5e-146a-4f35-9545-1773ff16cd90",
       "name": "Sign: Alternatives",
-      "x": 64,
+      "x": 32,
       "y": 96,
       "components": {
         "Transform": {
-          "x": 64,
+          "x": 32,
           "y": 96,
           "depth": 20,
           "free": true
@@ -600,13 +441,13 @@
         "Event": {
           "states": [
             {
-              "id": "f412fef2-5a2f-49a1-987e-540653797fb4",
+              "id": "7454d162-7cbf-464b-b3c2-b7d999271a27",
               "name": "Read",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "03a46c12-432a-4e71-95c6-ec344309c21d",
+                    "id": "73fb1d30-ce7c-457a-9baf-2f37d76b36af",
                     "type": "onInteract",
                     "params": {
                       "area": "",
@@ -618,46 +459,33 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "fd03f151-6c9b-47c9-a40d-493c57f416a6"
+                      "next": "b4238bc0-0074-4eca-9ced-5c60397a9302"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "fd03f151-6c9b-47c9-a40d-493c57f416a6",
+                    "id": "b4238bc0-0074-4eca-9ced-5c60397a9302",
                     "type": "showText",
                     "params": {
                       "speaker": "Alternatives",
-                      "text": "These eight arrows are one tile and its seven alternatives: flipped, turned (transpose with a flip is a 90° turn), both. Select › Alternatives makes them; the Tileset panel shows them under the tile it is picked."
+                      "text": "These eight arrows are one tile and its seven alternatives: flipped, turned, both (Select › Alternatives)."
                     },
                     "out": {
-                      "next": "62ab60fc-0317-432a-ab06-540662dc5fbd"
+                      "next": "7a6ef347-cd0f-4d7a-abb4-d0c9ed7b9529"
                     },
                     "x": 280,
                     "y": 0
                   },
                   {
-                    "id": "62ab60fc-0317-432a-ab06-540662dc5fbd",
+                    "id": "7a6ef347-cd0f-4d7a-abb4-d0c9ed7b9529",
                     "type": "showText",
                     "params": {
                       "speaker": "Alternatives",
-                      "text": "The fence uses them too: one corner tile flipped four ways, one rail turned for the sides. The rail's collision turns with it."
-                    },
-                    "out": {
-                      "next": "25b05153-67fc-4a41-a4e2-d6435e259d18"
-                    },
-                    "x": 560,
-                    "y": 0
-                  },
-                  {
-                    "id": "25b05153-67fc-4a41-a4e2-d6435e259d18",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Alternatives",
-                      "text": "The flowers are one white tile with three tinted alternatives (Modulate)."
+                      "text": "The fence uses them too: one corner tile flipped four ways, one rail turned for the sides. The flowers are one white tile with three tinted alternatives (Modulate)."
                     },
                     "out": {},
-                    "x": 840,
+                    "x": 560,
                     "y": 0
                   }
                 ],
@@ -671,14 +499,14 @@
       }
     },
     {
-      "id": "scene/3130ecb7-10ee-4483-bdc9-a6fa12c37857",
+      "id": "scene/00f09e3b-bb4a-464e-a507-318c16634470",
       "name": "Sign: Animated tiles",
-      "x": 576,
-      "y": 256,
+      "x": 352,
+      "y": 160,
       "components": {
         "Transform": {
-          "x": 576,
-          "y": 256,
+          "x": 352,
+          "y": 160,
           "depth": 20,
           "free": true
         },
@@ -712,13 +540,13 @@
         "Event": {
           "states": [
             {
-              "id": "e15ef294-2cd5-4514-9615-94e0070c923e",
+              "id": "f1a48ba6-b284-442a-9878-e95cb054b121",
               "name": "Read",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "36438cb1-bf25-40ee-b7d8-5a8f2a8b4dfd",
+                    "id": "e0c6cae1-956f-4fbf-8f0b-5101dc86273f",
                     "type": "onInteract",
                     "params": {
                       "area": "",
@@ -730,26 +558,26 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "ec080e23-c67f-4d7b-801c-ca73a422a346"
+                      "next": "7a5da1b5-794e-4f2c-aca8-1a6589c3ca1a"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "ec080e23-c67f-4d7b-801c-ca73a422a346",
+                    "id": "7a5da1b5-794e-4f2c-aca8-1a6589c3ca1a",
                     "type": "showText",
                     "params": {
                       "speaker": "Animated tiles",
-                      "text": "The pond is one tile with an animation (Select › Animation: 4 frames to the right at 3 fps). The torches on the deck have 3 frames each and start on their own frame (Random start)."
+                      "text": "The pond is one tile with an animation (Select › Animation: 4 frames at 3 fps). The torches on the deck have 3 frames and start on their own frame (Random start)."
                     },
                     "out": {
-                      "next": "884af769-b683-4126-a5fd-dbaff0ecb942"
+                      "next": "524ec27e-60e1-4534-a72e-ef69b19997e1"
                     },
                     "x": 280,
                     "y": 0
                   },
                   {
-                    "id": "884af769-b683-4126-a5fd-dbaff0ecb942",
+                    "id": "524ec27e-60e1-4534-a72e-ef69b19997e1",
                     "type": "showText",
                     "params": {
                       "speaker": "Animated tiles",
@@ -770,458 +598,13 @@
       }
     },
     {
-      "id": "scene/e36f6523-0624-4ecd-932b-2124dddbf36f",
+      "id": "scene/51befad5-69f0-4cb0-bf6a-bd080be482fb",
       "name": "Sign: Custom data",
-      "x": 320,
-      "y": 448,
-      "components": {
-        "Transform": {
-          "x": 320,
-          "y": 448,
-          "depth": 20,
-          "free": true
-        },
-        "Sprite": {
-          "asset": "objects/sign",
-          "facing": "down",
-          "animation": "",
-          "animSpeed": 1,
-          "frame": 0,
-          "offsetX": 0,
-          "offsetY": 0,
-          "scale": 1,
-          "flipX": false,
-          "tint": "",
-          "opacity": 1,
-          "visible": true
-        },
-        "Collider": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0,
-          "isSolid": true
-        },
-        "Area": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0
-        },
-        "Event": {
-          "states": [
-            {
-              "id": "1ea74246-5185-4b86-b2ec-c86ec61fe823",
-              "name": "Read",
-              "conditions": [],
-              "graph": {
-                "nodes": [
-                  {
-                    "id": "418351a3-f3a4-46eb-94c8-097d6ae60bcd",
-                    "type": "onInteract",
-                    "params": {
-                      "area": "",
-                      "range": 1,
-                      "mustFace": false,
-                      "sides": [],
-                      "face": false,
-                      "blocks": true,
-                      "priority": 0
-                    },
-                    "out": {
-                      "next": "6c33cb0f-c88e-41d9-a080-336384eb44c4"
-                    },
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "id": "6c33cb0f-c88e-41d9-a080-336384eb44c4",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Custom data",
-                      "text": "Tiles carry custom data (Setup › Custom data layers, then Select or Paint). \"ground\" is built in: sand, grass, wood and water here. It is the terrain kind On Terrain reads."
-                    },
-                    "out": {
-                      "next": "09034bcb-1888-4c91-8790-41df7fac43bc"
-                    },
-                    "x": 280,
-                    "y": 0
-                  },
-                  {
-                    "id": "09034bcb-1888-4c91-8790-41df7fac43bc",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Custom data",
-                      "text": "Walk onto the sand: an On Terrain node (sand, onto it) slows you down, another (off it) gives your speed back. The sand also has \"slow\" on."
-                    },
-                    "out": {
-                      "next": "3f8bf763-7367-455c-bf4e-6bee596fc5cd"
-                    },
-                    "x": 560,
-                    "y": 0
-                  },
-                  {
-                    "id": "3f8bf763-7367-455c-bf4e-6bee596fc5cd",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Custom data",
-                      "text": "The Ground reader next to me reads both under you with the Tile Data node (or game.tileData in a script)."
-                    },
-                    "out": {},
-                    "x": 840,
-                    "y": 0
-                  }
-                ],
-                "frames": []
-              },
-              "solid": null,
-              "appearance": {}
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "scene/f094eaf7-04f2-4241-92d3-1a964db8048a",
-      "name": "Ground reader",
-      "x": 320,
-      "y": 512,
-      "components": {
-        "Transform": {
-          "x": 320,
-          "y": 512,
-          "depth": 20,
-          "free": true
-        },
-        "Sprite": {
-          "asset": "objects/sign",
-          "facing": "down",
-          "animation": "",
-          "animSpeed": 1,
-          "frame": 0,
-          "offsetX": 0,
-          "offsetY": 0,
-          "scale": 1,
-          "flipX": false,
-          "tint": "",
-          "opacity": 1,
-          "visible": true
-        },
-        "Collider": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0,
-          "isSolid": true
-        },
-        "Area": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0
-        },
-        "Event": {
-          "states": [
-            {
-              "id": "513a12fb-b68e-46c0-a901-e2c8c952b9bd",
-              "name": "Read the ground",
-              "conditions": [],
-              "graph": {
-                "nodes": [
-                  {
-                    "id": "7e9ebecf-93ba-4457-9644-cdd5fde59b84",
-                    "type": "onInteract",
-                    "params": {
-                      "area": "",
-                      "range": 1,
-                      "mustFace": false,
-                      "sides": [],
-                      "face": false,
-                      "blocks": true,
-                      "priority": 0
-                    },
-                    "out": {
-                      "next": "c28bcbfe-13e9-4f7e-990d-280bea98dbc4"
-                    },
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "id": "fc8b207a-8779-4395-bc15-7769b234835a",
-                    "type": "tileData",
-                    "params": {
-                      "layer": "ground",
-                      "at": "node",
-                      "target": "player",
-                      "x": 0,
-                      "y": 0
-                    },
-                    "out": {},
-                    "x": 0,
-                    "y": 200
-                  },
-                  {
-                    "id": "924e1856-f205-4da3-b02f-ba8f0ab851fa",
-                    "type": "tileData",
-                    "params": {
-                      "layer": "slow",
-                      "at": "node",
-                      "target": "player",
-                      "x": 0,
-                      "y": 0
-                    },
-                    "out": {},
-                    "x": 0,
-                    "y": 340
-                  },
-                  {
-                    "id": "b25e53d7-c3a4-4b82-b73f-91bfd08ed9e1",
-                    "type": "formatText",
-                    "params": {
-                      "template": "You stand on {a}. Slow ground: {b}.",
-                      "a": {
-                        "$pin": "fc8b207a-8779-4395-bc15-7769b234835a"
-                      },
-                      "b": {
-                        "$pin": "924e1856-f205-4da3-b02f-ba8f0ab851fa",
-                        "out": "has"
-                      },
-                      "c": "",
-                      "d": ""
-                    },
-                    "out": {},
-                    "x": 260,
-                    "y": 220
-                  },
-                  {
-                    "id": "c28bcbfe-13e9-4f7e-990d-280bea98dbc4",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Ground reader",
-                      "text": {
-                        "$pin": "b25e53d7-c3a4-4b82-b73f-91bfd08ed9e1"
-                      }
-                    },
-                    "out": {},
-                    "x": 520,
-                    "y": 0
-                  }
-                ],
-                "frames": []
-              },
-              "solid": null,
-              "appearance": {}
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "scene/0ae61547-8b98-4cc2-9b62-71e796dd8c8f",
-      "name": "Sign: Patterns",
-      "x": 448,
-      "y": 480,
-      "components": {
-        "Transform": {
-          "x": 448,
-          "y": 480,
-          "depth": 20,
-          "free": true
-        },
-        "Sprite": {
-          "asset": "objects/sign",
-          "facing": "down",
-          "animation": "",
-          "animSpeed": 1,
-          "frame": 0,
-          "offsetX": 0,
-          "offsetY": 0,
-          "scale": 1,
-          "flipX": false,
-          "tint": "",
-          "opacity": 1,
-          "visible": true
-        },
-        "Collider": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0,
-          "isSolid": true
-        },
-        "Area": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0
-        },
-        "Event": {
-          "states": [
-            {
-              "id": "135607a6-0a1f-449d-9feb-0f2479767626",
-              "name": "Read",
-              "conditions": [],
-              "graph": {
-                "nodes": [
-                  {
-                    "id": "45b09565-7593-4ac8-a562-9aceb7faa9f4",
-                    "type": "onInteract",
-                    "params": {
-                      "area": "",
-                      "range": 1,
-                      "mustFace": false,
-                      "sides": [],
-                      "face": false,
-                      "blocks": true,
-                      "priority": 0
-                    },
-                    "out": {
-                      "next": "32f6a64d-e88f-4c25-bcc6-a29a6be50e43"
-                    },
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "id": "32f6a64d-e88f-4c25-bcc6-a29a6be50e43",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Patterns",
-                      "text": "The three flower beds are one pattern, \"Flower bed\": the TileMap panel's Patterns tab saves the brush (tiles picked or right-dragged on the map) and paints it with any tool."
-                    },
-                    "out": {
-                      "next": "840b8322-53a6-4858-be78-7f741c581a9f"
-                    },
-                    "x": 280,
-                    "y": 0
-                  },
-                  {
-                    "id": "840b8322-53a6-4858-be78-7f741c581a9f",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Patterns",
-                      "text": "Its empty cell keeps what is under it."
-                    },
-                    "out": {},
-                    "x": 560,
-                    "y": 0
-                  }
-                ],
-                "frames": []
-              },
-              "solid": null,
-              "appearance": {}
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "scene/43825fa9-cf15-4d22-bfce-8b598c1b2e83",
-      "name": "Sign: Probability",
       "x": 224,
-      "y": 64,
-      "components": {
-        "Transform": {
-          "x": 224,
-          "y": 64,
-          "depth": 20,
-          "free": true
-        },
-        "Sprite": {
-          "asset": "objects/sign",
-          "facing": "down",
-          "animation": "",
-          "animSpeed": 1,
-          "frame": 0,
-          "offsetX": 0,
-          "offsetY": 0,
-          "scale": 1,
-          "flipX": false,
-          "tint": "",
-          "opacity": 1,
-          "visible": true
-        },
-        "Collider": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0,
-          "isSolid": true
-        },
-        "Area": {
-          "width": 32,
-          "height": 32,
-          "offsetX": 0,
-          "offsetY": 0
-        },
-        "Event": {
-          "states": [
-            {
-              "id": "ece1868b-c5c3-41f0-a077-661c4338ca3c",
-              "name": "Read",
-              "conditions": [],
-              "graph": {
-                "nodes": [
-                  {
-                    "id": "038677ba-18a7-404d-9d68-21415c7a8958",
-                    "type": "onInteract",
-                    "params": {
-                      "area": "",
-                      "range": 1,
-                      "mustFace": false,
-                      "sides": [],
-                      "face": false,
-                      "blocks": true,
-                      "priority": 0
-                    },
-                    "out": {
-                      "next": "01c6c551-6c37-49ad-9065-4c7e593853c2"
-                    },
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "id": "01c6c551-6c37-49ad-9065-4c7e593853c2",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Probability",
-                      "text": "Grass with flowers, tufts, pebbles and mushrooms come by probability: pick several tiles, Random mode, and each is picked by its Probability (Select › Probability). Density paints only a share of the cells."
-                    },
-                    "out": {
-                      "next": "da386d94-2493-4c8f-9777-2a713a56ee6c"
-                    },
-                    "x": 280,
-                    "y": 0
-                  },
-                  {
-                    "id": "da386d94-2493-4c8f-9777-2a713a56ee6c",
-                    "type": "showText",
-                    "params": {
-                      "speaker": "Probability",
-                      "text": "The bush stands a little higher than its cell (Rendering › Texture origin) and draws over its neighbours (Z index 1)."
-                    },
-                    "out": {},
-                    "x": 560,
-                    "y": 0
-                  }
-                ],
-                "frames": []
-              },
-              "solid": null,
-              "appearance": {}
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "scene/0ef50d26-cec2-4b6a-9b95-2ffd87ca123e",
-      "name": "Sign: Scene tiles",
-      "x": 736,
       "y": 352,
       "components": {
         "Transform": {
-          "x": 736,
+          "x": 224,
           "y": 352,
           "depth": 20,
           "free": true
@@ -1256,13 +639,13 @@
         "Event": {
           "states": [
             {
-              "id": "258da79a-3f2e-4e2e-815a-c20deb3753b6",
+              "id": "1f364951-5f35-42ea-b7ba-d5ea3b01c7b0",
               "name": "Read",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "0da6639d-b1e1-4754-8424-98e4e30b79d2",
+                    "id": "bbbd3827-23b0-4037-95d5-04a3217dc32c",
                     "type": "onInteract",
                     "params": {
                       "area": "",
@@ -1274,13 +657,445 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "e25fb046-0bdf-44ba-9815-cc4f1fa18635"
+                      "next": "9f701e1d-2ea0-4877-99a4-6feff6e2dc7e"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "e25fb046-0bdf-44ba-9815-cc4f1fa18635",
+                    "id": "9f701e1d-2ea0-4877-99a4-6feff6e2dc7e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Custom data",
+                      "text": "Tiles carry custom data (Setup › Custom data layers). \"ground\" is built in: sand, grass, wood and water here. It is the terrain kind On Terrain reads."
+                    },
+                    "out": {
+                      "next": "2f318633-4a82-4427-82c8-3a171703c98f"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "2f318633-4a82-4427-82c8-3a171703c98f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Custom data",
+                      "text": "Walk onto the sand: an On Terrain node (sand, onto it) slows you down, another (off it) gives your speed back."
+                    },
+                    "out": {
+                      "next": "9b8cb56e-2400-4be2-a81e-fbc8294c401b"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "9b8cb56e-2400-4be2-a81e-fbc8294c401b",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Custom data",
+                      "text": "The Ground reader below reads what is under you with the Tile Data node (game.tileData in a script)."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/872bedf8-4b06-4f10-9947-8375e0259a05",
+      "name": "Ground reader",
+      "x": 224,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 224,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "0705cb9b-8903-4f21-a0c7-882f1dfeb9af",
+              "name": "Read the ground",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "7793638b-fd58-494d-95ce-0171569d0ec1",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "4fd8ceb4-9542-458e-84fe-290c0a4ed94a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "85be3673-9f4d-44cb-a46c-9db14a947045",
+                    "type": "tileData",
+                    "params": {
+                      "layer": "ground",
+                      "at": "node",
+                      "target": "player",
+                      "x": 0,
+                      "y": 0
+                    },
+                    "out": {},
+                    "x": 0,
+                    "y": 200
+                  },
+                  {
+                    "id": "6a4bd17f-2a06-4266-b12b-e9424bcc0566",
+                    "type": "tileData",
+                    "params": {
+                      "layer": "slow",
+                      "at": "node",
+                      "target": "player",
+                      "x": 0,
+                      "y": 0
+                    },
+                    "out": {},
+                    "x": 0,
+                    "y": 340
+                  },
+                  {
+                    "id": "d85c751f-81a1-47c0-ba1f-80fee2673143",
+                    "type": "formatText",
+                    "params": {
+                      "template": "You stand on {a}. Slow ground: {b}.",
+                      "a": {
+                        "$pin": "85be3673-9f4d-44cb-a46c-9db14a947045"
+                      },
+                      "b": {
+                        "$pin": "6a4bd17f-2a06-4266-b12b-e9424bcc0566",
+                        "out": "has"
+                      },
+                      "c": "",
+                      "d": ""
+                    },
+                    "out": {},
+                    "x": 260,
+                    "y": 220
+                  },
+                  {
+                    "id": "4fd8ceb4-9542-458e-84fe-290c0a4ed94a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Ground reader",
+                      "text": {
+                        "$pin": "d85c751f-81a1-47c0-ba1f-80fee2673143"
+                      }
+                    },
+                    "out": {},
+                    "x": 520,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/f906c80b-b7a9-4464-aa48-fb510611b8e4",
+      "name": "Sign: Patterns",
+      "x": 384,
+      "y": 512,
+      "components": {
+        "Transform": {
+          "x": 384,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "cd366316-707f-4250-bec3-67e69995edd0",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "ed45554b-c5db-4e4f-b21d-a9f3d67f2d8b",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "66e7735a-0e1f-4791-a20d-b2869327b29e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "66e7735a-0e1f-4791-a20d-b2869327b29e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Patterns",
+                      "text": "The three flower beds are one pattern, \"Flower bed\": the TileMap panel's Patterns tab saves the brush and paints it with any tool. Its empty cell keeps what is under it."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/ecb564f4-e340-4760-b98d-d9f021491d3b",
+      "name": "Sign: Probability",
+      "x": 224,
+      "y": 512,
+      "components": {
+        "Transform": {
+          "x": 224,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "a7a75d21-8e96-45db-83e5-a614941e24df",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "41c9272f-3305-4bae-ac38-f39a440558c4",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "3b4232e9-ff46-4c69-bd11-0af386a7deab"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "3b4232e9-ff46-4c69-bd11-0af386a7deab",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Probability",
+                      "text": "Grass with flowers, tufts, pebbles and mushrooms come by probability: pick several tiles, Random mode, and each is picked by its Probability. Density paints only a share of the cells."
+                    },
+                    "out": {
+                      "next": "4c636e6a-3b92-4149-9fba-1c73081721e2"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "4c636e6a-3b92-4149-9fba-1c73081721e2",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Probability",
+                      "text": "The bush beside me stands a little higher than its cell (Texture origin) and draws over its neighbours (Z index 1)."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/d2ce43ab-0999-438f-ad89-882dc0648017",
+      "name": "Sign: Scene tiles",
+      "x": 448,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 448,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "0b6984b2-fdb0-4797-aeef-e732009d8e12",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "f6eb1840-2622-4d7f-a3ae-293de7a6c8f5",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "30a55e05-692a-44e0-aff0-29732264b77e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "30a55e05-692a-44e0-aff0-29732264b77e",
                     "type": "showText",
                     "params": {
                       "speaker": "Scene tiles",
@@ -1301,7 +1116,179 @@
       }
     },
     {
-      "id": "scene/27628780-f6dd-42f2-aeaa-f5fa91d4f411",
+      "id": "scene/b40f3a88-7362-4601-a007-546380d305da",
+      "name": "Flower pot",
+      "x": 416,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 416,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e5152498-4fa1-4aeb-b6d9-2c126f7ac352",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "5b701f90-fffa-4923-867d-0cd31ec9c985",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "aef382a1-ba14-4fad-908c-4cc59f043f07"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "aef382a1-ba14-4fad-908c-4cc59f043f07",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Flower pot",
+                      "text": "I am the scene demo/garden-flower. In the TileMap panel's Patterns tab, Scene tiles places me on every click, like a tile."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/3832b4c8-7c3f-4406-a41d-0c2964df7ec4",
+      "name": "Flower pot",
+      "x": 512,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 512,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/flower",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e5152498-4fa1-4aeb-b6d9-2c126f7ac352",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "5b701f90-fffa-4923-867d-0cd31ec9c985",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "aef382a1-ba14-4fad-908c-4cc59f043f07"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "aef382a1-ba14-4fad-908c-4cc59f043f07",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Flower pot",
+                      "text": "I am the scene demo/garden-flower. In the TileMap panel's Patterns tab, Scene tiles places me on every click, like a tile."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/6ee979c5-8d6b-4bad-a074-bd234771fdca",
       "name": "Slow sand",
       "x": 0,
       "y": 0,
@@ -1315,13 +1302,13 @@
         "Event": {
           "states": [
             {
-              "id": "d09d1791-6045-4077-8ed5-1f3deec13147",
+              "id": "058df3bc-a64c-459d-a177-0ef989d6bb96",
               "name": "Slow on sand",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "f46d0ee2-7d88-4990-a0da-9c78e0b85367",
+                    "id": "7eb5e62b-836e-4598-a546-59d69ae796d9",
                     "type": "onTerrain",
                     "params": {
                       "terrain": "sand",
@@ -1332,13 +1319,13 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "6f1189f7-d308-464f-8849-1077421ab625"
+                      "next": "d91b344c-9242-4ef3-b538-3bc004c030ef"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "6f1189f7-d308-464f-8849-1077421ab625",
+                    "id": "d91b344c-9242-4ef3-b538-3bc004c030ef",
                     "type": "setMoveSpeed",
                     "params": {
                       "target": "player",
@@ -1349,7 +1336,7 @@
                     "y": 0
                   },
                   {
-                    "id": "dbcfe11c-3285-4e77-83b0-c354a9634ab9",
+                    "id": "4411bf64-ab33-4dc8-ac2e-3577a98180dc",
                     "type": "onTerrain",
                     "params": {
                       "terrain": "sand",
@@ -1360,13 +1347,13 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "34c9709a-9ffb-4031-b22d-b4da5a1cc290"
+                      "next": "3bd2b557-7538-4876-868a-a1fc13e0f628"
                     },
                     "x": 0,
                     "y": 180
                   },
                   {
-                    "id": "34c9709a-9ffb-4031-b22d-b4da5a1cc290",
+                    "id": "3bd2b557-7538-4876-868a-a1fc13e0f628",
                     "type": "setMoveSpeed",
                     "params": {
                       "target": "player",
@@ -1387,14 +1374,1766 @@
       }
     },
     {
-      "id": "scene/4b15285f-70a5-4757-b139-4676c1d8ab00",
-      "name": "Way out",
-      "x": 480,
-      "y": 608,
+      "id": "scene/6e2e336a-569b-4c32-997f-30fe309d14e0",
+      "name": "Sign: Meadow: terrains",
+      "x": 704,
+      "y": 512,
       "components": {
         "Transform": {
-          "x": 480,
-          "y": 608,
+          "x": 704,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "8bad9419-5f8f-419f-9997-86ca66812748",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "fcf15d32-9730-4f34-9cbc-1df6f77b75db",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "77bbb071-9051-4d0b-896a-7d905b99f42a"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "77bbb071-9051-4d0b-896a-7d905b99f42a",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Meadow: terrains",
+                      "text": "Every tile of this yard was painted with a terrain brush: Grass, Path, Water, Trail and Tall grass. Nothing was picked tile by tile."
+                    },
+                    "out": {
+                      "next": "398c27a4-21a2-49bc-ab03-fc12785c3bf7"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "398c27a4-21a2-49bc-ab03-fc12785c3bf7",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Meadow: terrains",
+                      "text": "In the editor, pick a terrain in the Terrains tab and paint: the editor chooses each tile from its neighbours. The terrains are set up once per tileset, in Database › Tilesets › meadow › Terrains."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/1ac3afb9-c5af-4c6e-9c2c-3a40d143b895",
+      "name": "Sign: Corners",
+      "x": 960,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 960,
+          "y": 288,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "dce85cc9-b01f-494e-98d2-da8adf38fd20",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "7b8699d1-235d-4a8a-a23e-61d88c9c66a8",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "f051bb0b-ae52-4c5e-af67-007347882a1d"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "f051bb0b-ae52-4c5e-af67-007347882a1d",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Corners",
+                      "text": "The path and the pond are one Match corners set: each tile says which ground is on its four corners, so grass blends into path and water."
+                    },
+                    "out": {
+                      "next": "aad61651-53e9-4b22-b7c4-7578a72c6837"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "aad61651-53e9-4b22-b7c4-7578a72c6837",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Corners",
+                      "text": "Grass is the set's first terrain, its background: painting a path on an empty layer still draws its grass edge."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/15b4a62d-bb9e-476f-b505-1409ac1857ec",
+      "name": "Sign: Sides",
+      "x": 864,
+      "y": 256,
+      "components": {
+        "Transform": {
+          "x": 864,
+          "y": 256,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "f6c7689f-e9f2-4ae4-8c52-5763bbef9214",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "d6d58a26-1f5c-4838-9196-0df7a57097f9",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "8a345de9-c713-4c31-a765-0a9a24e8ae5e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "8a345de9-c713-4c31-a765-0a9a24e8ae5e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Sides",
+                      "text": "The trails are a Match sides set: a trail one tile wide works."
+                    },
+                    "out": {
+                      "next": "22efa08b-ea01-4d6d-b4b4-69bf08c0fb54"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "22efa08b-ea01-4d6d-b4b4-69bf08c0fb54",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Sides",
+                      "text": "The two trails above touch but stay apart: they were painted with Path, which joins cells only along the stroke. The cross was painted with Connect: it joins everything it touches."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/1ce96fed-e4c4-404f-bc67-70ea118fccf7",
+      "name": "Sign: Corners and sides",
+      "x": 896,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 896,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "c920b388-1fb0-4648-9461-602ec49aa965",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "c6a869f1-665f-421c-9b6c-d4cde8069da1",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "1a9ee3d0-30b1-4245-9520-1ed20ae1b2bb"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1a9ee3d0-30b1-4245-9520-1ed20ae1b2bb",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Corners and sides",
+                      "text": "The tall grass is a Match corners and sides set: the 47 tiles of a patch with its edges, corners and inner corners. It is drawn over the meadow on its own layer."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/dfc8dae7-2e75-4f97-8bc7-06a9373b9f66",
+      "name": "Sign: Scatter",
+      "x": 960,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 960,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "63bdf38b-6a6f-4198-bb2f-713b8559b21c",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "7f5676ac-75d8-4d35-99a4-a78fa3865949",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "227bb7f4-f4a4-4648-809f-39b01267173c"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "227bb7f4-f4a4-4648-809f-39b01267173c",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Scatter",
+                      "text": "The flowers and rocks were scattered: pick several tiles, Random mode, and lower the Density in the toolbar. The brush fills only that share of the cells."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/ea85231b-f525-471d-b5ed-e008a94e0c7b",
+      "name": "Sign: Cliffs: tall tiles",
+      "x": 1472,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 1472,
+          "y": 288,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "6dca6b3e-2447-4753-afe2-743a6ff3b7c4",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "4854cb8c-44be-4957-8071-c3e227bdff8a",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "d7e93cb8-7a0e-4d27-8c2d-ecead8519a8c"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "d7e93cb8-7a0e-4d27-8c2d-ecead8519a8c",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Cliffs: tall tiles",
+                      "text": "The cliffs are painted with one terrain brush: High ground, on the \"cliffs\" layer above the low ground. The plateau's edges and rock faces follow."
+                    },
+                    "out": {
+                      "next": "33515a36-b9ab-4ca0-94e0-70bcd3a1cf4c"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "33515a36-b9ab-4ca0-94e0-70bcd3a1cf4c",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Cliffs: tall tiles",
+                      "text": "Every tile where high ground meets low ground is 1 x 2 cells: its top half is the edge, its bottom half the rock face. Its texture origin (y + 32) hangs it into the cell below; its collision is a polygon on the face."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/7fd8d12c-6992-49ad-85b7-8e27297bd5ec",
+      "name": "Sign: Stairs",
+      "x": 1696,
+      "y": 288,
+      "components": {
+        "Transform": {
+          "x": 1696,
+          "y": 288,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "8db4db82-ae67-4c64-a2f1-49f96b7ed5cf",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "d81c715f-6ccb-4f1d-8c94-784f7a347f39",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "2569ab58-c27c-43b1-89db-1c5c31600fe8"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2569ab58-c27c-43b1-89db-1c5c31600fe8",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Stairs",
+                      "text": "The stairs are a tall tile too, painted over an edge cell by hand (Tiles tab), with no collision: the way up."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/e353b050-a6b1-440a-82aa-5c9db98e2dad",
+      "name": "Sign: 47-tile cliffs",
+      "x": 1568,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 1568,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "32042680-2db1-4096-8b5b-a9c6c00ddc28",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "894a4896-9880-4e81-bd28-a0d9574853d5",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "6e1840da-7fdb-4b04-babd-f6e04ee22d06"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "6e1840da-7fdb-4b04-babd-f6e04ee22d06",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "47-tile cliffs",
+                      "text": "The earth cliff on the left and the mossy one on the right are Match corners and sides sets of 47 tiles, with their rock face drawn below the south edge."
+                    },
+                    "out": {
+                      "next": "506ac4a9-aae7-4837-bfb2-b08a87d9c24d"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "506ac4a9-aae7-4837-bfb2-b08a87d9c24d",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "47-tile cliffs",
+                      "text": "You paint only the top; the face comes with it."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/9585a922-b4f4-42a7-9621-8826f4ceac78",
+      "name": "Sign: Studio: pictures and looks",
+      "x": 224,
+      "y": 640,
+      "components": {
+        "Transform": {
+          "x": 224,
+          "y": 640,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "ec97fc1c-19e9-445a-b36b-054c4708fd86",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "664c6536-62f9-4613-81f1-a58dfd945853",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "2669a2f3-5341-4003-a78c-e180f43f6273"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2669a2f3-5341-4003-a78c-e180f43f6273",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Studio: pictures and looks",
+                      "text": "Besides tiles, a map holds pictures (Sprites), placed anywhere to the pixel. Here a truck, the same truck cropped and flipped, and a crate turned by 20 degrees."
+                    },
+                    "out": {
+                      "next": "3badaaa8-2e5f-46c7-997d-db8168956be3"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "3badaaa8-2e5f-46c7-997d-db8168956be3",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Studio: pictures and looks",
+                      "text": "A Look node grades what holds it: the map, a TileMap, a Node full of pictures, or one picture."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/44748f67-878c-49e1-b0a6-269c71c08efb",
+      "name": "Sign: Drop shadows",
+      "x": 384,
+      "y": 800,
+      "components": {
+        "Transform": {
+          "x": 384,
+          "y": 800,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "27021020-e08a-4736-a12b-b691817daf1f",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "587a160e-de6c-4b23-affa-27cd1bb4610a",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "25d062f7-0986-414c-a709-e3556ac05ec0"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "25d062f7-0986-414c-a709-e3556ac05ec0",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Drop shadows",
+                      "text": "All these pictures get their shadow from one Look on the Node that holds them. The second post box has a Look of its own with a hard violet shadow, the third switches its shadow off."
+                    },
+                    "out": {
+                      "next": "1ecb4f13-3955-4e45-abfe-4898ce9557c3"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "1ecb4f13-3955-4e45-abfe-4898ce9557c3",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Drop shadows",
+                      "text": "The jetty below is a TileMap with a shadow: it falls on the water."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/d90549f0-77b5-4468-a885-8dfc188d28e7",
+      "name": "Sign: One picture, three looks",
+      "x": 224,
+      "y": 832,
+      "components": {
+        "Transform": {
+          "x": 224,
+          "y": 832,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "6e089fe2-98bb-405b-831a-b15be8a844f0",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "1d5104d9-4fa1-4ab9-832f-241fb4ef60f8",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "29d21ec8-96f4-4d9c-b4f0-3d60a3e29257"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "29d21ec8-96f4-4d9c-b4f0-3d60a3e29257",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "One picture, three looks",
+                      "text": "The same pump three times: as it is, graded to old photo colours, and with the shader \"Hologram\". The picture file is never changed."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/4b68b5b7-de12-4f9b-bc3e-7dafbfacdb98",
+      "name": "Sign: Shaders",
+      "x": 352,
+      "y": 992,
+      "components": {
+        "Transform": {
+          "x": 352,
+          "y": 992,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b4be2ac4-e573-40e0-b4c2-bd8365b85cea",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "94a2472d-c300-436b-b1f8-56716ef45830",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "5093a949-3dcf-41c1-9ce1-c80d592458b4"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "5093a949-3dcf-41c1-9ce1-c80d592458b4",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Shaders",
+                      "text": "The pool is plain still water: the shader \"Water ripple\" on its TileMap's Look makes it move. The samples are in project/shaders; the Shaders page edits them and makes new ones."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/44c830c3-a0a7-4fec-97f6-31a684495b6f",
+      "name": "Sundial",
+      "x": 288,
+      "y": 832,
+      "components": {
+        "Transform": {
+          "x": 288,
+          "y": 832,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/pokeball",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e33bafd4-291c-47c6-a042-58a7272799c5",
+              "name": "Time of day",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "d071bfac-9a9f-42b7-8269-d9841315a4cd",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "f461cd50-24b7-4417-81fd-2d8ab27ce669"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "f461cd50-24b7-4417-81fd-2d8ab27ce669",
+                    "type": "showChoices",
+                    "params": {
+                      "options": [
+                        {
+                          "id": "o0",
+                          "label": "Sunset"
+                        },
+                        {
+                          "id": "o1",
+                          "label": "Night"
+                        },
+                        {
+                          "id": "o2",
+                          "label": "Day"
+                        },
+                        {
+                          "id": "o3",
+                          "label": "By the clock"
+                        },
+                        {
+                          "id": "none",
+                          "label": "Never mind"
+                        }
+                      ],
+                      "cancel": "last"
+                    },
+                    "out": {
+                      "o0": "ca0f0f38-9048-4732-827c-ec4b66a4f9ec",
+                      "o1": "90b0eecd-c2b6-402d-bc29-7fccbfd11643",
+                      "o2": "6d383bb0-d5ee-4e17-99c5-7d6cd6641ed6",
+                      "o3": "1859bcd2-3204-4a0f-9ab3-ae4de1a9e582"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "ca0f0f38-9048-4732-827c-ec4b66a4f9ec",
+                    "type": "setLookProfile",
+                    "params": {
+                      "profile": "sunset",
+                      "ms": 1200,
+                      "wait": true
+                    },
+                    "out": {},
+                    "x": 600,
+                    "y": 0
+                  },
+                  {
+                    "id": "90b0eecd-c2b6-402d-bc29-7fccbfd11643",
+                    "type": "setLookProfile",
+                    "params": {
+                      "profile": "night",
+                      "ms": 1200,
+                      "wait": true
+                    },
+                    "out": {},
+                    "x": 600,
+                    "y": 160
+                  },
+                  {
+                    "id": "6d383bb0-d5ee-4e17-99c5-7d6cd6641ed6",
+                    "type": "setLookProfile",
+                    "params": {
+                      "profile": "day",
+                      "ms": 1200,
+                      "wait": true
+                    },
+                    "out": {},
+                    "x": 600,
+                    "y": 320
+                  },
+                  {
+                    "id": "1859bcd2-3204-4a0f-9ab3-ae4de1a9e582",
+                    "type": "setLookProfile",
+                    "params": {
+                      "profile": "@clock",
+                      "ms": 1200,
+                      "wait": true
+                    },
+                    "out": {},
+                    "x": 600,
+                    "y": 480
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/d27e76f2-e4ae-46d3-b486-91cdebcee05d",
+      "name": "Sign: Time profiles",
+      "x": 320,
+      "y": 864,
+      "components": {
+        "Transform": {
+          "x": 320,
+          "y": 864,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "fd22fd60-9048-421c-aa3e-1326130ae229",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "42f6175f-330c-4998-a58e-6096283bc985",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a72d187b-f649-443f-890d-819760a6287d"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a72d187b-f649-443f-890d-819760a6287d",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Time profiles",
+                      "text": "The ball is a sundial: Set Time Profile switches every look and light to its version for that time of day (Day, Sunset, Night), slowly. The game then stays in it until By the clock is picked, or you leave."
+                    },
+                    "out": {
+                      "next": "1eb645a6-776a-4f03-9de1-277f8aef2129"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "1eb645a6-776a-4f03-9de1-277f8aef2129",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Time profiles",
+                      "text": "By night, look at the lamp below: a mask of the map's Look keeps a circle around it warm and bright."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/c7dd5208-01ae-499c-b780-4ccc27ce21af",
+      "name": "Sign: Trails: cell sizes",
+      "x": 800,
+      "y": 736,
+      "components": {
+        "Transform": {
+          "x": 800,
+          "y": 736,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "67572588-58c0-4bdf-b9ed-b4d8d4f9400d",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "e243389a-ae18-4862-8b0b-06104db1939b",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "c28cb7ca-80d2-44e5-8230-2cf644c6ec56"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "c28cb7ca-80d2-44e5-8230-2cf644c6ec56",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Trails: cell sizes",
+                      "text": "The grass, the mud and the rock are painted on TileMaps of 32 px cells. The trails are on a TileMap of 16 px cells: four to a tile, so a path can be half a tile wide."
+                    },
+                    "out": {
+                      "next": "c9c16b1c-a8ea-4772-bdc0-5b10b9e3feab"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "c9c16b1c-a8ea-4772-bdc0-5b10b9e3feab",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Trails: cell sizes",
+                      "text": "Pick 16 beside \"Cell\" in the top toolbar, then the terrain Dirt Path, and paint: the editor makes a 16 px TileMap, or goes to the one that is there."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/3b18e8b3-cec3-4fa3-bc8b-6c1f6e67c925",
+      "name": "Sign: Three sizes",
+      "x": 1088,
+      "y": 928,
+      "components": {
+        "Transform": {
+          "x": 1088,
+          "y": 928,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "48464167-3dfd-4b17-af4f-d5091660d812",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "c28808e7-d9b6-479d-926b-f8894df1e058",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "f5f6b84a-a540-4fe7-8d48-7f9e3002392e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "f5f6b84a-a540-4fe7-8d48-7f9e3002392e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Three sizes",
+                      "text": "One terrain on TileMaps of 32, 16 and 8 px cells. A tile always fills its cell, so the same art draws at double, normal and half size (Properties › TileMap › Cell size)."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/11c80d87-a348-44ad-a180-60462f34dec7",
+      "name": "Sign: Works: walls",
+      "x": 1728,
+      "y": 704,
+      "components": {
+        "Transform": {
+          "x": 1728,
+          "y": 704,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "55a5407a-a2f5-4d82-9b35-fb80f19d5779",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "eeef765a-b467-4edf-9129-0c27f64c35bd",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "7654e6a0-0757-4d85-b6d1-c8d7a168ce8f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "7654e6a0-0757-4d85-b6d1-c8d7a168ce8f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Works: walls",
+                      "text": "The concrete walls are terrains too: you paint the floor, its low rail, the posts at the corners and the brick face below come with it. The tall wall's face is four cells high, the short one's two."
+                    },
+                    "out": {
+                      "next": "118a900b-205e-4fdb-86ca-9b8d68e6f76f"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "118a900b-205e-4fdb-86ca-9b8d68e6f76f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Works: walls",
+                      "text": "The stairs are saved patterns (\"Stairs tall, down right\"...), stamped at the end of a wall."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/1b7198f4-9650-4fd1-ac1a-f9d414d67721",
+      "name": "Sign: Walkway",
+      "x": 1632,
+      "y": 864,
+      "components": {
+        "Transform": {
+          "x": 1632,
+          "y": 864,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e091639a-2b38-4436-95a0-26fcc05095a8",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "9e6898e0-127e-4af7-9517-643f6d9b5c27",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "89d16643-9f2e-437b-9ba4-cc9b707c3ec2"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "89d16643-9f2e-437b-9ba4-cc9b707c3ec2",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Walkway",
+                      "text": "The pipe walkway has a railing on three sides and stays open to the north: walk onto it from above. Lamps stand where a railing ends."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/820d8182-6d83-49d7-bf96-e10e4be712b6",
+      "name": "Way out",
+      "x": 32,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 32,
+          "y": 544,
           "depth": 20,
           "free": true
         },
@@ -1407,13 +3146,13 @@
         "Event": {
           "states": [
             {
-              "id": "b78fd798-b534-4abb-a367-ce4840ddbaab",
+              "id": "9ca0aede-dad9-40e4-9760-f87a69862baf",
               "name": "Leave",
               "conditions": [],
               "graph": {
                 "nodes": [
                   {
-                    "id": "e9019b3e-d626-4f42-841f-309c459bb13f",
+                    "id": "0e87bfae-cb37-44e6-8743-a779c2e5ae01",
                     "type": "onEnter",
                     "params": {
                       "area": "",
@@ -1424,37 +3163,51 @@
                       "priority": 0
                     },
                     "out": {
-                      "next": "9b78ecb6-bee9-4bf7-bd7c-52557e44ce4f"
+                      "next": "7defea43-21ae-40fa-801a-91888fe5b022"
                     },
                     "x": 0,
                     "y": 0
                   },
                   {
-                    "id": "9b78ecb6-bee9-4bf7-bd7c-52557e44ce4f",
+                    "id": "7defea43-21ae-40fa-801a-91888fe5b022",
                     "type": "setMoveSpeed",
                     "params": {
                       "target": "player",
                       "speed": 150
                     },
                     "out": {
-                      "next": "30e64a06-e978-4e68-ae5d-af4be0e2e361"
+                      "next": "9e432720-54ca-46fc-b8b0-7ff54746e0aa"
                     },
                     "x": 280,
                     "y": 0
                   },
                   {
-                    "id": "30e64a06-e978-4e68-ae5d-af4be0e2e361",
+                    "id": "9e432720-54ca-46fc-b8b0-7ff54746e0aa",
+                    "type": "setLookProfile",
+                    "params": {
+                      "profile": "@clock",
+                      "ms": 0,
+                      "wait": false
+                    },
+                    "out": {
+                      "next": "19aedf8a-472f-470b-8f64-24a0d99c0466"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "19aedf8a-472f-470b-8f64-24a0d99c0466",
                     "type": "warp",
                     "params": {
                       "map": "pokecentre",
-                      "x": 4,
-                      "y": 7,
+                      "x": 9,
+                      "y": 9,
                       "free": false,
-                      "facing": "up",
+                      "facing": "down",
                       "fade": true
                     },
                     "out": {},
-                    "x": 560,
+                    "x": 840,
                     "y": 0
                   }
                 ],

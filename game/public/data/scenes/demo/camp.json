@@ -30,8 +30,8 @@
           "visible": true
         },
         "Collider": {
-          "width": 16,
-          "height": 8,
+          "width": 32,
+          "height": 32,
           "offsetX": 0,
           "offsetY": 0,
           "isSolid": true
@@ -54,6 +54,7 @@
           "opensTiles": true,
           "followTarget": "",
           "followDistance": 1,
+          "duringEvents": false,
           "path": []
         },
         "Event": {
@@ -71,7 +72,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0
@@ -87,7 +88,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Villager",
-                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (Maps panel) and change me: every villager here changes with me."
+                      "text": "Hello! I am an instance of the scene demo/villager. Open it from the Scenes list (the SCENES panel) and change me: every villager here changes with me."
                     },
                     "out": {},
                     "x": 280,
@@ -161,7 +162,7 @@
                       "area": "",
                       "range": 1,
                       "mustFace": false,
-                      "side": "",
+                      "sides": [],
                       "face": true,
                       "blocks": true,
                       "priority": 0

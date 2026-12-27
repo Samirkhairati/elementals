@@ -1,5 +1,7 @@
 # Phase 5: visual scripting data
 
+> The demo maps named here were merged into one map per kind of feature later: docs/demo-maps.md says where each part is now.
+
 The work asked for on 2026-11-29: phase 5 of `docs/scenes-and-scripting-plan.md` (GitHub issue #56). Scripting v2 already did the
 first part (E1 param sources `{ $var }` / `{ $signal }`, E2 Call Script stores its result, `docs/scripting-v2-plan.md`). This file is
 the checklist; items are ticked as they land (commit hash after the item).

@@ -116,6 +116,7 @@
         },
         "Light": {
           "type": "point",
+          "lit": true,
           "color": "#ffb45e",
           "strength": 1.5,
           "radius": 150,
@@ -123,7 +124,6 @@
           "direction": 90,
           "spread": 60,
           "halo": 0.5,
-          "when": "always",
           "flicker": 0.25,
           "flickerSpeed": 1,
           "offsetX": 16,
@@ -137,15 +137,17 @@
           "sunColor": "#ffe9b0",
           "level": 1,
           "dayColor": "#ffffff",
-          "nightLevel": 0.5,
-          "nightColor": "#8fa6e8",
+          "lowGlow": 0.4,
+          "lowHeight": 48,
           "shadows": true,
           "byHeight": false,
           "darkness": 0.7,
+          "shadowOver": 0.4,
           "softness": 1,
           "backlight": 0.5,
           "rim": 0.4,
           "rimWidth": 2,
+          "rimBloom": 0.5,
           "rays": false,
           "rayCount": 14,
           "rayThickness": 0.6,
@@ -154,6 +156,8 @@
           "rayHeight": 320,
           "rayFollow": true,
           "raySlant": 0.6,
+          "rayOffsetX": 0,
+          "rayOffsetY": 0,
           "rayBreaks": 0.5,
           "rayPools": 0.5,
           "rayGlow": 0.3,
@@ -171,7 +175,8 @@
           "mistSpeed": 1,
           "dust": 0,
           "dustSize": 1,
-          "dustSpeed": 1
+          "dustSpeed": 1,
+          "profiles": {}
         }
       }
     }

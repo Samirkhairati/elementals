@@ -4,22 +4,22 @@
     {
       "version": 1,
       "id": "datalab-tip",
-      "name": "Tip (Data Lab)",
-      "folder": "Data Lab",
+      "name": "Tip (Event Lab)",
+      "folder": "Event Lab",
       "graph": {
         "nodes": [
           {
-            "id": "92c20316-1059-49b3-98ac-82bafa221676",
+            "id": "5624af8f-ca4a-43a7-bb70-3a708f5a4164",
             "type": "start",
             "params": {},
             "out": {
-              "next": "756e5031-1176-4101-80f5-3e8380a48203"
+              "next": "6ed0dbcd-8e1a-453b-b417-d11e73dbbe8e"
             },
             "x": 0,
             "y": 0
           },
           {
-            "id": "e8cdf8dd-5ede-4276-99ce-d46d68051d05",
+            "id": "f1ed2c5b-c0fe-47c5-96e7-2be061445fa3",
             "type": "fnInput",
             "params": {
               "name": "percent"
@@ -29,12 +29,12 @@
             "y": 200
           },
           {
-            "id": "6770fab4-dde3-4c25-8b27-4766c4185ce1",
+            "id": "47350dca-95d6-4352-acf0-cabd17e9e1cc",
             "type": "math",
             "params": {
               "op": "div",
               "a": {
-                "$pin": "e8cdf8dd-5ede-4276-99ce-d46d68051d05"
+                "$pin": "f1ed2c5b-c0fe-47c5-96e7-2be061445fa3"
               },
               "b": 100
             },
@@ -43,16 +43,16 @@
             "y": 200
           },
           {
-            "id": "cc26a142-f003-43e0-9251-6877e99c4f9f",
+            "id": "92c74e37-c31c-47b1-886f-fae425b72abe",
             "type": "math",
             "params": {
               "op": "mul",
               "a": {
-                "$pin": "92c20316-1059-49b3-98ac-82bafa221676",
+                "$pin": "5624af8f-ca4a-43a7-bb70-3a708f5a4164",
                 "out": "price"
               },
               "b": {
-                "$pin": "6770fab4-dde3-4c25-8b27-4766c4185ce1"
+                "$pin": "47350dca-95d6-4352-acf0-cabd17e9e1cc"
               }
             },
             "out": {},
@@ -60,11 +60,11 @@
             "y": 160
           },
           {
-            "id": "756e5031-1176-4101-80f5-3e8380a48203",
+            "id": "6ed0dbcd-8e1a-453b-b417-d11e73dbbe8e",
             "type": "returnValue",
             "params": {
               "value": {
-                "$pin": "cc26a142-f003-43e0-9251-6877e99c4f9f"
+                "$pin": "92c74e37-c31c-47b1-886f-fae425b72abe"
               }
             },
             "out": {},

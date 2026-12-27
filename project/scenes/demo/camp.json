@@ -43,7 +43,7 @@
                         "area": "",
                         "range": 1,
                         "mustFace": false,
-                        "side": "",
+                        "sides": [],
                         "face": true,
                         "blocks": true,
                         "priority": 0
@@ -137,6 +137,6 @@
       }
     ]
   },
-  "description": "A chest and a camper (an Instance of demo/villager inside) (Scene Workshop demo)",
+  "description": "A chest and a camper (an Instance of demo/villager inside) (Scene Village)",
   "icon": "tent"
 }

@@ -11,11 +11,7 @@ nodes; the Ambience example plugin (removed later); Creatures battles, wild enco
 `docs/node-reference.md`; `npm run starter`; the checklist is docs/phase6-plan.md, the report docs/phase6-report.md, the demo the
 **Plugin Grove** `demo-plugins`). Each phase has a GitHub issue (label `roadmap`), linked from the tracking issue "Scenes,
 signals, behaviours and scripts".
-Phase 1's demo is the **Trigger Gallery** map (`demo-triggers`: one signed station per event node, reached from the pad in
-the Pokécentre; rebuilt by `npm run demo:gallery`, `scripts/demos/trigger-gallery.mjs`). Phase 2's is the **Behaviour
-Park** (`demo-behaviours`, the pad beside it in the Pokécentre; `npm run demo:behaviours`, `scripts/demos/behaviours.mjs`). Phase 3's is the
-**Scene Workshop** (`demo-scenes`, `npm run demo:scenes`, `scripts/demos/scenes.mjs`), phase 4's the **Script Lab** (`demo-scripts`,
-`npm run demo:scripts`); both have a pad in the Pokécentre.
+The demos named below were merged into one map per kind of feature: docs/demo-maps.md.
 
 The goal: everything a Pokémon-like game needs can be built **without code** (node settings, prefabs, event graphs),
 **reused** after a one-time setup (prefabs and scenes, script nodes in graphs), and **scripted in TypeScript** only for

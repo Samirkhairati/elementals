@@ -1,5 +1,7 @@
 # Scripting v2, scenes as maps, camera and player scene
 
+> The demo maps named here were merged into one map per kind of feature later: docs/demo-maps.md says where each part is now.
+
 The work asked for on 2026-11-29: close the gaps of phase 4 (scripts), make the scripting system scalable, let maps and scenes meet,
 add a Camera node and make the player a scene. Every item has tests and a demo. This file is the checklist; tick items as they land
 (commit hash after the item).

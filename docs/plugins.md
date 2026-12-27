@@ -274,7 +274,7 @@ swap in with `vi.mock`) and `game/src/test/testingPlugin.ts`. It is also the sho
 plugin (day cycle, lanterns, fireflies, skittish animals) was removed; shadows and the time of day are core, see
 docs/lighting.md.
 
-The **Plugin Grove** demo (`demo-plugins`, `npm run demo:plugins`, the Pokécentre pad at (0, 8)) shows what Creatures adds; `docs/node-reference.md` (`npm run docs:nodes`) lists what every installed plugin adds.
+The **Plugin Grove** demo (`demo-plugins`, `npm run demo:plugins`, docs/demo-maps.md) shows what Creatures adds; `docs/node-reference.md` (`npm run docs:nodes`) lists what every installed plugin adds.
 
 ## Not there yet
 

@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { convertEditorMapToTiled, serializeTiledMap } from '../shared/mapExport.ts'
-import { loadTilesets } from './lib/maps.mjs'
+import { checkMaps, loadTilesets } from './lib/maps.mjs'
 import { makeSandbox, sampleEditorMap, snapshot, writeJson } from './lib/test-helpers.mjs'
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'export-maps.mjs')
@@ -87,6 +87,13 @@ describe('--check', () => {
     assert.equal(run(['--write', '--only', 'nope', ...sb.cliArgs]).code, 2)
     assert.equal(run(['--maps-dir', path.join(sb.root, 'does-not-exist'), '--tilesets-dir', sb.tilesetsDir]).code, 2)
     assert.equal(run(['--help']).code, 0)
+  })
+})
+
+describe('a project whose maps are all levels', () => {
+  test('has no project/maps folder', () => {
+    const sb = sandbox()
+    assert.deepEqual(checkMaps({ mapsDir: path.join(sb.root, 'does-not-exist'), tilesetsDir: sb.tilesetsDir, gameDir: sb.gameDir }).results, [])
   })
 })
 

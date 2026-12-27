@@ -1,6 +1,8 @@
 # Phase 6 report: plugins everywhere and polish
 
 > Later: the Ambience plugin described here was removed (docs/plugins.md "The test-only plugin").
+>
+> The demo maps named here were merged into one map per kind of feature later: docs/demo-maps.md says where each part is now.
 
 Phase 6 of `docs/scenes-and-scripting-plan.md` (GitHub issue #57), done on 2026-11-30 on the branch
 `claude/phase6-plugins-polish-d22532`. The checklist with a commit per item is `docs/phase6-plan.md`; the reference is

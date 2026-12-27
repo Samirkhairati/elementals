@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "kind": "node",
   "root": {
     "id": "map",
@@ -8,6 +8,125 @@
     "x": 0,
     "y": 0,
     "children": [
+      {
+        "id": "map:look",
+        "type": "look",
+        "name": "Look",
+        "look": {
+          "default": {
+            "adjust": {
+              "exposure": 0.3,
+              "contrast": 6,
+              "highlights": -6,
+              "shadows": 16,
+              "temperature": 27,
+              "saturation": -10,
+              "hsl": {
+                "green": {
+                  "h": -34,
+                  "s": -22,
+                  "l": 4
+                },
+                "orange": {
+                  "s": -14,
+                  "l": 2
+                },
+                "aqua": {
+                  "h": 10,
+                  "s": -22,
+                  "l": -6
+                },
+                "yellow": {
+                  "h": -8,
+                  "s": 4
+                },
+                "blue": {
+                  "s": -25
+                }
+              },
+              "grading": {
+                "shadows": {
+                  "hue": 34,
+                  "sat": 20,
+                  "lum": 2
+                },
+                "highlights": {
+                  "hue": 44,
+                  "sat": 30
+                },
+                "midtones": {
+                  "hue": 42,
+                  "sat": 10
+                },
+                "balance": -8
+              }
+            },
+            "masks": [
+              {
+                "id": "sunbeams",
+                "name": "In the sunbeams",
+                "components": [
+                  {
+                    "id": "sunbeams-rays",
+                    "type": "rays",
+                    "mode": "add",
+                    "low": 0.25,
+                    "high": 1,
+                    "featherLow": 0.25
+                  }
+                ],
+                "adjust": {
+                  "temperature": 10,
+                  "saturation": 10
+                },
+                "shaders": [
+                  {
+                    "id": "motes",
+                    "shader": "samples/fireflies",
+                    "params": {
+                      "density": 0.42,
+                      "size": 1.1,
+                      "speed": 0.7,
+                      "colour": [
+                        1,
+                        0.83,
+                        0.5
+                      ],
+                      "glow": 0.75
+                    }
+                  }
+                ]
+              }
+            ],
+            "vignette": {
+              "amount": -42,
+              "midpoint": 46,
+              "feather": 74,
+              "color": "#1a0f08"
+            },
+            "shaders": [
+              {
+                "id": "tilt",
+                "shader": "samples/tilt-shift",
+                "params": {
+                  "radius": 2.5,
+                  "focus": 0.55,
+                  "band": 0.6
+                }
+              },
+              {
+                "id": "bloom",
+                "shader": "samples/bloom",
+                "params": {
+                  "threshold": 0.66,
+                  "radius": 5,
+                  "intensity": 0.7
+                }
+              }
+            ]
+          }
+        }
+      },
       {
         "id": "46d55935-1929-4ba1-a707-e993d33e9b43",
         "type": "group",
@@ -2650,6 +2769,7 @@
               },
               "Light": {
                 "type": "sun",
+                "lit": true,
                 "color": "#ffc877",
                 "strength": 1,
                 "radius": 160,
@@ -2657,7 +2777,6 @@
                 "direction": 90,
                 "spread": 60,
                 "halo": 0.35,
-                "when": "always",
                 "flicker": 0,
                 "flickerSpeed": 1,
                 "offsetX": 0,
@@ -2671,15 +2790,17 @@
                 "sunColor": "#ffdf9e",
                 "level": 0.62,
                 "dayColor": "#ffe6cc",
-                "nightLevel": 0.5,
-                "nightColor": "#8fa6e8",
+                "lowGlow": 0.4,
+                "lowHeight": 48,
                 "shadows": true,
                 "byHeight": false,
                 "darkness": 0.5,
+                "shadowOver": 0.4,
                 "softness": 1.2,
                 "backlight": 0.5,
                 "rim": 0.45,
                 "rimWidth": 2,
+                "rimBloom": 0.5,
                 "rays": true,
                 "rayCount": 14,
                 "rayThickness": 0.5,
@@ -2688,6 +2809,8 @@
                 "rayHeight": 380,
                 "rayFollow": true,
                 "raySlant": 0.6,
+                "rayOffsetX": 0,
+                "rayOffsetY": 0,
                 "rayBreaks": 0.5,
                 "rayPools": 0.4,
                 "rayGlow": 0.3,
@@ -2705,7 +2828,8 @@
                 "mistSpeed": 1,
                 "dust": 0.6,
                 "dustSize": 1,
-                "dustSpeed": 1
+                "dustSpeed": 1,
+                "profiles": {}
               }
             },
             "children": []
@@ -4939,121 +5063,7 @@
   },
   "level": {
     "width": 44,
-    "height": 30,
-    "look": {
-      "default": {
-        "adjust": {
-          "exposure": 0.3,
-          "contrast": 6,
-          "highlights": -6,
-          "shadows": 16,
-          "temperature": 27,
-          "saturation": -10,
-          "hsl": {
-            "green": {
-              "h": -34,
-              "s": -22,
-              "l": 4
-            },
-            "orange": {
-              "s": -14,
-              "l": 2
-            },
-            "aqua": {
-              "h": 10,
-              "s": -22,
-              "l": -6
-            },
-            "yellow": {
-              "h": -8,
-              "s": 4
-            },
-            "blue": {
-              "s": -25
-            }
-          },
-          "grading": {
-            "shadows": {
-              "hue": 34,
-              "sat": 20,
-              "lum": 2
-            },
-            "highlights": {
-              "hue": 44,
-              "sat": 30
-            },
-            "midtones": {
-              "hue": 42,
-              "sat": 10
-            },
-            "balance": -8
-          }
-        },
-        "masks": [
-          {
-            "id": "sunbeams",
-            "name": "In the sunbeams",
-            "components": [
-              {
-                "id": "sunbeams-rays",
-                "type": "rays",
-                "mode": "add",
-                "low": 0.25,
-                "high": 1,
-                "featherLow": 0.25
-              }
-            ],
-            "adjust": {
-              "temperature": 10,
-              "saturation": 10
-            },
-            "shaders": [
-              {
-                "id": "motes",
-                "shader": "samples/fireflies",
-                "params": {
-                  "density": 0.42,
-                  "size": 1.1,
-                  "speed": 0.7,
-                  "colour": [
-                    1,
-                    0.83,
-                    0.5
-                  ],
-                  "glow": 0.75
-                }
-              }
-            ]
-          }
-        ],
-        "vignette": {
-          "amount": -42,
-          "midpoint": 46,
-          "feather": 74,
-          "color": "#1a0f08"
-        },
-        "shaders": [
-          {
-            "id": "tilt",
-            "shader": "samples/tilt-shift",
-            "params": {
-              "radius": 2.5,
-              "focus": 0.55,
-              "band": 0.6
-            }
-          },
-          {
-            "id": "bloom",
-            "shader": "samples/bloom",
-            "params": {
-              "threshold": 0.66,
-              "radius": 5,
-              "intensity": 0.7
-            }
-          }
-        ]
-      }
-    }
+    "height": 30
   },
   "icon": "map"
 }

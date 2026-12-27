@@ -5,34 +5,33 @@
 //   1. Ranger: the Creatures plugin's Trainer prefab, its Trainer Team (a trainer of the database) and Start Battle.
 //   2. Keeper: Give Creature and Heal Party (a partner to battle with; healing sets where a lost battle sends you).
 //   3. Meadow: encounter ground: a terrain kind ("grove grass") that an Encounter table names.
-//   4. Reeds: an Area with the Wild Encounters component and its own On Wild Encounter (the species from its data).
+//   4. Thicket: the Encounters map layer the Creatures plugin adds, painted cells that an Encounter table names.
+//   5. Reeds: an Area with the Wild Encounters component and its own On Wild Encounter (the species from its data).
 //
-//   node scripts/demos/plugins.mjs          writes the map, the demo records and the Pokécentre's pad
+//   node scripts/demos/plugins.mjs          writes the map, the demo records and the Pokécentre's pads
 //   node scripts/demos/plugins.mjs --check  only says whether they are up to date
 //
 // The records (elements, moves, species, a trainer, encounter tables) are added only when the project has none of that
 // id; existing records are left as they are. Run it with no editor open on project/. Then
-// `node scripts/export-maps.mjs --write --only demo-plugins --force` (and `--only pokecentre --force`) and `npm run assets:sync`
-// copy them to the game. `?map=demo-plugins` starts in the middle; the pad in the Pokécentre (0, 8) arrives at (15, 13).
+// `node scripts/export-maps.mjs --write --only demo-plugins --force` and `npm run assets:sync` copy it to the game
+// (`?map=demo-plugins`).
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { demoKit, levelOutput, pokecentreOutput, PROJECT, T, SOLID_BOX, json, outline, padArea, rect, say, sprite, withPokecentrePad, writeOutputs } from './kit.mjs'
+import { demoKit, hubOutput, levelOutput, PROJECT, T, SOLID_BOX, json, outline, padArea, rect, say, sprite, writeOutputs } from './kit.mjs'
+import { kindsOf, seeded, tallGrass } from './terrain.mjs'
 import { PREFAB_KIT } from '../../shared/prefabs.ts'
 import { creaturesManifest } from '../../shared/plugins/creatures/manifest.ts'
 
 const MAP_ID = 'demo-plugins'
 const W = 30
 const H = 20
-const ARRIVAL = { x: 15, y: 13 }
-const PAD = { x: 0, y: 8 }
 const ROW = 8
 const kit = demoKit('plugin-grove')
-const { idOf, state, choiceState, entity, sign, tileLayer, collisionLayer } = kit
+const { idOf, state, choiceState, entity, sign, wayOut, tileLayer, collisionLayer } = kit
 
 /** The terrain kind of the meadow's tufts: only this map has it, so no other demo meets wild creatures. */
 const GROVE_GRASS = 'grove grass'
-const TALL_GRASS = { tilesetId: 'grass.png', x: 0, y: 0 }
 
 // ── Creatures ───────────────────────────────────────────────────────────────────────────────────
 
@@ -81,8 +80,12 @@ function keeper() {
 function encounterSigns() {
   return [
     sign('meadow', 8, 15, 'Encounter ground', [
-      'The tufts to the left are the terrain kind "grove grass" (the Terrain node names its tiles). The Encounter table Grove meadow (Database > Encounter tables) has Ground "grove grass": every step in it may meet one of its creatures.',
-      'Nobody listens with On Wild Encounter here, so the battle starts by itself. The old Encounters layer still works: its cells are the ground "encounters".',
+      'The tall grass to the left is the terrain kind "grove grass" (the Terrain node names its tiles). The Encounter table Grove meadow (Database > Encounter tables) has Ground "grove grass": every step in it may meet one of its creatures.',
+      'Nobody listens with On Wild Encounter here, so the battle starts by itself.',
+    ]),
+    sign('layer', 8, 5, 'A plugin map layer', [
+      'The dark patch to the left is painted on the Encounters layer, a map layer the Creatures plugin adds (Add Child Node > Encounters). The game does not draw it: the tiles you see are a TileMap below.',
+      'Its cells are the ground "encounters": the Encounter table Grove thicket names it.',
     ]),
     sign('reeds', 21, 15, 'Wild Encounters component', [
       'The reeds to the right are a node with an Area and the Wild Encounters component (Properties > Add component), picking the table Grove reeds, with its own chance.',
@@ -116,7 +119,7 @@ function middle() {
       'Everything here comes from the Creatures plugin (Plugins page): a trainer, a partner to battle with and wild encounters. Each sign says how its station is made.',
       'docs/plugins.md tells how to write a plugin; docs/node-reference.md lists what each one adds.',
     ]),
-    entity('way-out', 'Way out', 15, 18, { Area: padArea(), Event: { states: [state('way-out', 'Leave', [['onEnter', { who: 'player' }, ['warp', { map: 'pokecentre', x: PAD.x, y: PAD.y - 1, facing: 'down', fade: true }]]])] } }),
+    wayOut(MAP_ID, 15, 18),
   ]
 }
 
@@ -127,10 +130,12 @@ function groveMap() {
   const path = [...rect(1, 12, W - 2, 12), ...rect(15, 13, 15, 18)]
   const yard = rect(2, 8, 28, 10)
   const meadow = rect(2, 14, 7, 17)
+  const thicket = rect(2, 3, 6, 6)
   const water = rect(22, 14, 27, 14)
   const reedCells = rect(22, 15, 27, 17)
-  const terrainData = {}
-  for (const [c, r] of meadow) terrainData[String(r * W + c)] = TALL_GRASS
+  const random = seeded(20261225)
+  const tufts = tallGrass(meadow, random)
+  const patch = tallGrass(thicket, random)
   return {
     name: 'Plugin Grove',
     width: W,
@@ -145,12 +150,14 @@ function groveMap() {
           tileLayer('ground', 'ground', rect(0, 0, W - 1, H - 1).map(([c, r]) => [c, r, T.grass]), W),
           tileLayer('sand', 'sand', [...path, ...yard].map(([c, r]) => [c, r, T.sand]), W),
           tileLayer('water', 'water', water.map(([c, r]) => [c, r, T.water]), W),
-          tileLayer('reeds', 'reeds', reedCells.map(([c, r]) => [c, r, TALL_GRASS]), W),
+          tileLayer('thicket', 'thicket', patch, W),
+          tileLayer('reeds', 'reeds', tallGrass(reedCells, random), W),
           tileLayer('mats', 'mats', [[15, 18, T.mat]], W),
           tileLayer('stones', 'stones', border.map(([c, r]) => [c, r, T.stone]), W),
         ],
       },
-      { id: idOf('terrain'), type: 'terrain', name: 'Terrain', data: terrainData, kinds: { 'grass.png:0,0': GROVE_GRASS } },
+      { ...tileLayer('encounters', 'Encounters', patch, W), type: 'pluginLayer', kind: 'creatures.encounters' },
+      { id: idOf('terrain'), type: 'terrain', name: 'Terrain', data: tileLayer('terrain', 'Terrain', tufts, W).data, kinds: kindsOf(tufts, GROVE_GRASS) },
       {
         id: idOf('stations'),
         type: 'group',
@@ -184,6 +191,7 @@ const RECORDS = {
   'creatures/trainers': [rec('grove-ranger', 'Grove ranger', { sprite: '', team: [{ species: 'embercub', level: 5 }], reward: 120, defeatText: 'The grove\'s creatures like you. Well fought!' })],
   'creatures/encounter-tables': [
     rec('grove-meadow', 'Grove meadow', { ground: GROVE_GRASS, rate: 15, entries: [{ species: 'sproutle', minLevel: 3, maxLevel: 5, weight: 2 }, { species: 'embercub', minLevel: 3, maxLevel: 4, weight: 1 }] }),
+    rec('grove-thicket', 'Grove thicket', { ground: 'encounters', rate: 15, entries: [{ species: 'sproutle', minLevel: 4, maxLevel: 6, weight: 1 }] }),
     rec('grove-reeds', 'Grove reeds', { ground: '', rate: 20, entries: [{ species: 'puddlit', minLevel: 4, maxLevel: 6, weight: 1 }] }),
   ],
 }
@@ -200,7 +208,7 @@ function withRecords(raw, records) {
 
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null)
 const outputs = [levelOutput(MAP_ID, groveMap())]
-outputs.push(pokecentreOutput((map) => withPokecentrePad(map, kit, { name: 'To the Plugin Grove', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } })))
+outputs.push(hubOutput())
 for (const [where, records] of Object.entries(RECORDS)) {
   const file = path.join(PROJECT, 'plugins', `${where}.json`)
   const next = withRecords(readJson(file), records)

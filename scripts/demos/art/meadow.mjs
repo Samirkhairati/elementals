@@ -1,38 +1,19 @@
-#!/usr/bin/env node
-// Builds the autotiles demo (docs/tilesets.md):
-//
-//   * the tileset project/tilesets/Outside/meadow.png, drawn here, with its labelled autotile sets in meadow.json:
-//       Meadow      (Corners: Grass, the background, Path and Water; 16 tiles for each pair, plus grass / path / water variants)
-//       Trail       (Sides: a narrow dirt trail drawn over the ground, 16 tiles)
-//       Tall grass  (Corners and sides: the 47-tile set, drawn over the ground)
-//     and four loose decorations (flowers, a rock, a mushroom) for the scatter brush;
-//   * the Autotile Meadow level (demo-autotiles), painted by the same solver the editor's terrain brush uses
-//     (shared/autotile.ts): a meadow with a path and a pond, trails (two side by side, kept apart by Path painting), tall grass
-//     patches and scattered flowers, with a sign at each;
-//   * a pad in the Pokécentre at (11, 8) that leads there.
-//
-//   node scripts/demos/autotiles.mjs          writes them (the picture and its metadata only when missing)
-//   node scripts/demos/autotiles.mjs --check  only says whether they are up to date
-//
-// Run it with no editor open on project/. Then `node scripts/export-maps.mjs --write --only demo-autotiles --force` (and
-// `--only pokecentre --force`) and `npm run assets:sync` copy them to the game (`?map=demo-autotiles`).
+// The tileset Outside/meadow (Tile Valley, scripts/demos/tiles.mjs), drawn here with its labelled terrain sets:
+//   Meadow      (Match corners: Grass, the background, Path and Water; 16 tiles for each pair, plus variants)
+//   Trail       (Match sides: a narrow dirt trail drawn over the ground, 16 tiles)
+//   Tall grass  (Match corners and sides: the 47-tile set, drawn over the ground)
+// and four loose decorations (flowers, a rock, a mushroom) for the scatter brush.
 
 import path from 'node:path'
 import zlib from 'node:zlib'
-import { encodePng } from '../../shared/pngEncode.ts'
-import { ALL_BITS, CORNER_BITS, SIDE_BITS, cleanAutotileSets, paintAutotile } from '../../shared/autotile.ts'
-import { PROJECT, T, demoKit, json, levelOutput, outline, padArea, pokecentreOutput, rect, withPokecentrePad, writeOutputs } from './kit.mjs'
+import { encodePng } from '../../../shared/pngEncode.ts'
+import { ALL_BITS, CORNER_BITS, SIDE_BITS, cleanAutotileSets } from '../../../shared/autotile.ts'
+import { PROJECT, json } from '../kit.mjs'
 
-const MAP_ID = 'demo-autotiles'
-const TILESET = 'meadow.png'
-const TILESET_DIR = path.join(PROJECT, 'tilesets', 'Outside')
-const PAD = { x: 11, y: 8 }
-const ARRIVAL = { x: 15, y: 16 }
+export const MEADOW = 'meadow.png'
 const S = 32
 const COLS = 8
 const ROWS = 13
-const kit = demoKit('autotiles-demo')
-const { idOf, state, entity, sign, tileLayer, collisionLayer } = kit
 
 // ── drawing ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -249,142 +230,8 @@ const SETS = cleanAutotileSets([
   { id: 'trail', name: 'Trail', mode: 'sides', terrains: [{ id: 'trail', name: 'Trail', color: '#a16207' }], tiles: trailTiles },
   { id: 'tall-grass', name: 'Tall grass', mode: 'blob', terrains: [{ id: 'tall', name: 'Tall grass', color: '#15803d' }], tiles: tallTiles },
 ])
-const [MEADOW, TRAIL, TALL] = SETS
-
-// ── the level, painted by the solver ────────────────────────────────────────────────────────────
-
-const W = 30
-const H = 20
-/** mulberry32: the same map every run. */
-function seeded(seed) {
-  let a = seed
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-const random = seeded(20261205)
-const onMap = ([c, r]) => c >= 0 && r >= 0 && c < W && r < H
-
-/** A layer painted through the solver, the way the editor's brush does it. */
-function painter(set) {
-  const cells = new Map()
-  return {
-    cells,
-    paint(list, terrain, extra = {}) {
-      const writes = paintAutotile({ set, tilesetId: TILESET, read: (x, y) => cells.get(`${x},${y}`), cells: list.filter(onMap).map(([x, y]) => ({ x, y })), terrain, random, ...extra })
-      for (const w of writes) {
-        if (!onMap([w.x, w.y])) continue
-        if (w.tile) cells.set(`${w.x},${w.y}`, w.tile)
-        else cells.delete(`${w.x},${w.y}`)
-      }
-    },
-    /** A stroke of Path painting: each step joins the one before, like a drag of the brush. */
-    path(list, terrain) {
-      list.forEach((cell, i) => this.paint([cell], terrain, { path: true, prev: i > 0 ? { x: list[i - 1][0], y: list[i - 1][1] } : null }))
-    },
-    list: () => [...cells].map(([k, t]) => [...k.split(',').map(Number), t]),
-  }
-}
-const line = (c0, r0, c1, r1) => {
-  const out = []
-  const n = Math.max(Math.abs(c1 - c0), Math.abs(r1 - r0))
-  for (let i = 0; i <= n; i++) out.push([c0 + Math.sign(c1 - c0) * i, r0 + Math.sign(r1 - r0) * i])
-  return out
-}
-const round = (c0, r0, c1, r1) => rect(c0, r0, c1, r1).filter(([c, r]) => !((c === c0 || c === c1) && (r === r0 || r === r1)))
-
-// the ground: grass everywhere, a path from the way out, a pond
-const ground = painter(MEADOW)
-ground.paint(rect(0, 0, W - 1, H - 1), 'grass')
-const pond = [...round(20, 3, 26, 7), ...round(22, 2, 25, 3), [27, 5], [27, 6]]
-ground.paint(pond, 'water')
-const road = [...line(15, 18, 15, 11), ...line(14, 11, 8, 11), ...line(8, 10, 8, 4), ...line(16, 11, 19, 11), [19, 10]]
-ground.paint(road, 'path')
-
-// trails on their own layer: two side by side painted as paths (they stay apart), then a crossing one painted with Connect
-const trails = painter(TRAIL)
-trails.path(line(2, 1, 6, 1).concat(line(6, 2, 6, 3)), 'trail')
-trails.path(line(2, 2, 5, 2).concat(line(5, 3, 5, 5)), 'trail')
-trails.paint(line(10, 2, 13, 2).concat(line(11, 1, 11, 4)), 'trail')
-
-// tall grass patches
-const tall = painter(TALL)
-tall.paint(rect(2, 13, 7, 16), 'tall')
-tall.paint(rect(4, 12, 5, 12), 'tall')
-tall.paint([...rect(22, 12, 26, 13), ...rect(24, 14, 26, 16)], 'tall')
-
-// scattered flowers on plain grass (the scatter brush: random tiles, a share of the cells)
-const busy = new Set([...pond, ...road, ...trails.list(), ...tall.list()].map(([c, r]) => `${c},${r}`))
-const DECOR = [4, 5, 6, 7].map((x) => ({ tilesetId: TILESET, x, y: 4 }))
-const flowers = []
-for (const [c, r] of rect(1, 1, W - 2, H - 2)) {
-  if (busy.has(`${c},${r}`) || ground.cells.get(`${c},${r}`)?.y !== 0 || ground.cells.get(`${c},${r}`)?.x !== 0) continue
-  if (random() < 0.07) flowers.push([c, r, DECOR[Math.floor(random() * DECOR.length)]])
-}
-
-function stations() {
-  return [
-    sign('welcome', 13, 17, 'Autotile Meadow', [
-      'Every tile of this meadow was painted with a terrain brush: Grass, Path, Water, Trail and Tall grass. Nothing was picked tile by tile.',
-      'In the editor, pick a terrain in the Tileset Preview panel (above the meadow tileset) and paint: the editor chooses each tile from its neighbours.',
-      'The terrains are set up once per tileset, in Database › Tilesets › meadow › Autotiles.',
-    ]),
-    sign('path', 16, 13, 'Path and pond', [
-      'The path and the pond are one Corners set, Meadow: each tile says which ground is on its four corners, so grass blends into path and water.',
-      'Grass is the set\'s first terrain, its background: painting a path on an empty layer still draws its grass edge.',
-      'Several tiles can fit the same corners: the grass with tufts or flowers is picked now and then, by weight.',
-    ]),
-    sign('trails', 8, 2, 'Trails', [
-      'The trails are a Sides set: each tile joins its neighbours by its four sides, so a trail one tile wide works.',
-      'The two trails on the left touch but stay apart: they were painted with Path, which joins cells only along the stroke.',
-      'The cross on the right was painted with Connect: it joins everything it touches.',
-    ]),
-    sign('tall', 9, 14, 'Tall grass', [
-      'The tall grass is a Corners and sides set: the 47 tiles of a patch with its edges, corners and inner corners.',
-      'It is drawn over the meadow on its own layer, so erasing it shows the grass below, and the eraser repairs the edges around what it clears.',
-    ]),
-    sign('flowers', 3, 9, 'Scatter', [
-      'The flowers and rocks were scattered: pick several tiles, Random paint mode, and lower the Density in the toolbar. The brush fills only that share of the cells.',
-    ]),
-    entity('way-out', 'Way out', 15, 18, {
-      Area: padArea(),
-      Event: { states: [state('way-out', 'Leave', [['onEnter', { who: 'player' }, ['warp', { map: 'pokecentre', x: 5, y: 8, facing: 'up', fade: true }]]])] },
-    }),
-  ]
-}
-
-function meadowMap() {
-  const border = outline(0, 0, W - 1, H - 1).filter(([c, r]) => !(c === 15 && r === H - 1))
-  return {
-    name: 'Autotile Meadow',
-    width: W,
-    height: H,
-    schemaVersion: 12,
-    nodes: [
-      {
-        id: idOf('ground'),
-        type: 'group',
-        name: 'Ground',
-        children: [
-          tileLayer('ground', 'ground', ground.list(), W),
-          tileLayer('trails', 'trails', trails.list(), W),
-          tileLayer('tall-grass', 'tall grass', tall.list(), W),
-          tileLayer('flowers', 'flowers', flowers, W),
-          tileLayer('stones', 'stones', border.map(([c, r]) => [c, r, T.stone]), W),
-        ],
-      },
-      { id: idOf('stations'), type: 'group', name: 'Stations', children: stations() },
-      collisionLayer('collision', [...border, ...pond], W),
-    ],
-  }
-}
-
-writeOutputs([
-  [path.join(TILESET_DIR, TILESET), png, { once: true }],
-  [path.join(TILESET_DIR, 'meadow.json'), json({ name: 'meadow', autotiles: SETS }), { once: true }],
-  levelOutput(MAP_ID, meadowMap()),
-  pokecentreOutput((map) => withPokecentrePad(map, kit, { name: 'To the Autotile Meadow', col: PAD.x, row: PAD.y, warp: { map: MAP_ID, x: ARRIVAL.x, y: ARRIVAL.y } })),
-])
+/** The picture and its metadata, written only when missing. */
+export const meadowFiles = [
+  [path.join(PROJECT, 'tilesets', 'Outside', MEADOW), png, { once: true }],
+  [path.join(PROJECT, 'tilesets', 'Outside', 'meadow.json'), json({ name: 'meadow', autotiles: SETS }), { once: true }],
+]
