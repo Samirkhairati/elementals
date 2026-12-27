@@ -181,7 +181,7 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **Darkness** (`darkness`): How dark the shadows are.
   - **Over daylight** (`shadowOver`): How much the lamp's shadows also darken what the sun and other lamps light. Raise it when they hardly show on a bright map. 0: they only take away this lamp's own light.
   - **Softness** (`softness`): How soft the edges are: sharp at the foot, softer the further a shadow falls. 0: sharp everywhere.
-  - **Backlight** (`backlight`): How dark trees, houses and characters turn when the light is behind them: their tops the most, their feet catch what the bright ground throws back. 1: silhouettes.
+  - **Backlight** (`backlight`): How much trees, houses and characters have the light behind them: the higher up, the less of it they get, and their feet catch what the bright ground throws back. Nothing gets darker than the light level: lower that for dark treetops.
   - **Rim light** (`rim`): Bright edges on things, on the side the light comes from.
   - **Rim width** (`rimWidth`): How wide the bright edge is.
   - **Rim bloom** (`rimBloom`): How much the bright edges glow past themselves.

@@ -25,6 +25,8 @@ export const HOLD_MAX = 120;
 export const HOLD_OWN = 90;
 /** Samples of the way a ray has come from. */
 export const HOLD_STEPS = 16;
+/** How far up (map pixels) things with their back to a light get what the ground throws back. */
+export const BOUNCE = 48;
 /** Samples of the bloom to each side. */
 export const BLOOM_TAPS = 9;
 
@@ -227,7 +229,6 @@ ${FACE}
 ${OWN_SUN}
 ${NOISE}
 ${CLOUDS}
-uniform float uBacklight;
 uniform float uSoftness;
 uniform float uHeightMax;
 uniform sampler2D uBeams;
@@ -263,8 +264,6 @@ void main () {
   float rays = uHas.x > 0.5 ? texture2D(uBeams, uv).r : 0.0;
   vec3 lamps = uHas.y > 0.5 ? texture2D(uLamps, uv).rgb * 2.0 : vec3(0.0);
   float dark = shadow();
-  // what stands with its back to the light is in its own shadow
-  if (upright > 0.5) dark = max(dark, uBacklight * smoothstep(0.0, 0.45, uSun.y));
   dark = 1.0 - (1.0 - dark) * (1.0 - cloudAt(foot + uSun * z) * uClouds.w);
   gl_FragColor = vec4(dark, rays, z / uHeightMax, min(1.0, dot(lamps, vec3(0.299, 0.587, 0.114))));
 }
@@ -476,14 +475,15 @@ uniform float uBacklight;
 void main () {
   readFace();
   if (!readLamp()) discard;
-  // what stands faces the viewer: a lamp behind it lights only its edges, and it is dark against the bright ground
+  // what stands faces the viewer: of a lamp behind it, it gets what the bright ground at its foot throws back, less the higher up. It is
+  // never darker than without the lamp.
   float behind = upright * (1.0 - smoothstep(-14.0, 4.0, uLamp.y - foot.y));
-  float gloom = uBacklight * behind * (1.0 - far * far);
-  light *= 1.0 - behind * mix(0.6, 0.96, uBacklight);
+  float gloom = 0.0;
+  light *= 1.0 - behind * mix(0.5, 0.96, uBacklight) * mix(0.4, 1.0, smoothstep(0.0, ${BOUNCE}.0, z));
   if (uDark > 0.0 && light > 0.0) {
     float dark = uDark * shaded();
     // toward the edge of its light the shadow goes with it
-    gloom = max(gloom, dark * uOver * min(1.0, light * 2.5) * (1.0 - behind));
+    gloom = dark * uOver * min(1.0, light * 2.5) * (1.0 - behind);
     light *= 1.0 - dark;
   }
   gl_FragColor = vec4(uColor * light * 0.5, gloom);
@@ -616,17 +616,20 @@ uniform vec3 uPatch;
 // 1 when there are rays, lamps
 uniform vec2 uHas;
 uniform sampler2D uFaces;
-// 0..1: how much the sun stands behind what is upright
+// 0..1: how much the sun stands behind what is upright, and the light the ground at its foot throws back
 uniform float uBacklight;
+uniform vec3 uBounce;
 varying vec2 vUv;
 void main () {
-  // What stands with its back to the sun keeps only the light of the sky, less of it the higher up, and what the bright ground at
-  // its foot throws back.
+  // Light is only ever added to the light level. What stands with its back to the sun gets less of it the higher up; its foot also gets
+  // what the bright ground throws back.
   vec4 face = texture2D(uFaces, vUv);
   float back = uBacklight * step(0.25, face.b);
   float z = floor(face.r * 255.0 + 0.5) * 8.0 + floor(face.g * 255.0 + 0.5) / 32.0;
-  vec3 light = uLevel * (1.0 - back * sqrt(back) * mix(0.45, 0.94, smoothstep(0.0, 110.0, z)));
-  float front = mix(1.0, 0.4 * exp(-z / 34.0), back);
+  float low = exp(-z / ${BOUNCE}.0);
+  float sunny = 1.0 - texture2D(uMap, vUv).r;
+  vec3 light = uLevel + uBounce * back * low * sunny;
+  float front = mix(1.0, low, back);
   if (uHas.y > 0.5) {
     vec4 lamps = texture2D(uLamps, vUv);
     float left = 1.0 - 0.85 * min(lamps.a, 1.0);
@@ -634,7 +637,7 @@ void main () {
     front *= left;
   }
   if (uHas.x > 0.5) light += uPool * texture2D(uBeams, vUv).g * front;
-  light += uPatch * (1.0 - texture2D(uMap, vUv).r) * front;
+  light += uPatch * sunny * front;
   gl_FragColor = vec4(min(light * 0.5, 1.0), 1.0);
 }
 `;

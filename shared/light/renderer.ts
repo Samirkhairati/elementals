@@ -140,7 +140,7 @@ export class LightRenderer {
     this.map = null;
   }
 
-  /** Works out the maps of a frame, into textures of its own. False when nothing in sight is lit or shaded. `whole`: the light map is wanted for all of the area. */
+  /** Works out the maps of a frame, into textures of its own. False when nothing in sight is lit or shaded. `whole`: the light map is wanted for all of the area, also where nothing shines (a look reads it). */
   prepare(frame: LightFrame, whole = false): boolean {
     const { gl } = this;
     this.prepared = null;
@@ -300,7 +300,6 @@ export class LightRenderer {
     cloudy(p);
     gl.uniform2f(p.uniform('uSun'), sun.x, sun.y);
     gl.uniform1f(p.uniform('uSoftness'), frame.softness);
-    gl.uniform1f(p.uniform('uBacklight'), sky?.backlight ?? 0);
     gl.uniform1f(p.uniform('uHeightMax'), LIGHT_HEIGHT_MAX);
     gl.uniform2f(p.uniform('uHas'), beams ? 1 : 0, lit ? 1 : 0);
     bind(gl, 2, (beams ?? faces).texture, p.uniform('uBeams'));
@@ -381,6 +380,9 @@ export class LightRenderer {
       bind(gl, 2, map.texture, p.uniform('uMap'));
       bind(gl, 3, faces.texture, p.uniform('uFaces'));
       gl.uniform1f(p.uniform('uBacklight'), back);
+      // the darker the map, the more there is to brighten
+      const bounce = 0.45 * Math.max(0, 1 - Math.max(...level)) * (sky?.up ?? 0);
+      gl.uniform3f(p.uniform('uBounce'), color[0] * bounce, color[1] * bounce, color[2] * bounce);
       gl.uniform3f(p.uniform('uLevel'), level[0], level[1], level[2]);
       const k = pool ? rays.pools * 0.9 : 0;
       gl.uniform3f(p.uniform('uPool'), color[0] * k, color[1] * k, color[2] * k);

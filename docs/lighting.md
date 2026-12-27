@@ -70,8 +70,9 @@ Shadow Body anywhere inside it throws that one instead; the shape None = no shad
 * **A lamp and the sun**: lamp light clears the sun's shadows where it falls, and the lamp's own shadows take over. **Over daylight** (0 to 1) is how
   much those also darken what the sun lights: raise it when they hardly show on a bright map, 0 = they only take away the lamp's own light.
 * **Edges** (every kind of light): **Rim light** brightens the edge of things that faces the light, most where a god ray touches it, and **Rim
-  bloom** lets that edge glow past itself. **Backlight** darkens what stands between the light and the viewer, **the higher the darker** (the
-  height of the light map): the top of a tree is nearly black against the bright ground, its foot keeps some of the light the ground throws back.
+  bloom** lets that edge glow past itself. **Backlight** is for what stands between the light and the viewer: **the higher up, the less** of the
+  light (rays, sunny patches, a lamp) it gets (the height of the light map), and its foot catches what the bright ground throws back, more on a dim
+  map. It only shares out what is added: nothing gets darker than the light level, so dark treetops come from a low **Light level**.
 * A lamp shines where its foot is: the node's anchor moved by **Place › Foot X / Y** (0 for a new one), its bulb Height above that.
 * A map's old own light (`settings.sun`) becomes a Sun node when the editor loads it (`shared/ownSun.ts`); nothing is written until you
   edit. A map not opened since is exported with the old setting, which the game still reads.
@@ -110,7 +111,7 @@ light at once.
 ### Looks that read the light
 
 The renderer leaves a **light map** behind: shadow, rays, height and lamp light of every map pixel. Masks of a Look can select by it
-(New mask › Light: **God rays, Shadow, Lamp light, Height**, each a range), so colours *and shaders* apply only there; shaders read it with
+(New mask › Light: **God rays, Shadow, Lamp light**; New mask › **Height map**; each a range), so colours *and shaders* apply only there; shaders read it with
 `lightRays(world)`, `lightShadow(world)`, `lightLamps(world)` (0 to 1) and `lightHeight(world)` (map pixels). `samples/dust` does. A map's own
 look sees this frame's light, a layer's or picture's the frame before.
 

@@ -180,8 +180,9 @@ The other sections of the Sun:
 * **Clouds**: raise **Cover** and soft shadows drift over the ground, up walls and trees, and cut the god rays off. **Sunny patches** lights up
   the gaps between them.
 * **Mist and dust**: mist lies low, and tall things stand out of it. Dust shows in rays and lamp light and is gone in the shade.
-* **Edges**: **Rim light** is the bright edge toward the light, and **Rim bloom** makes it glow. **Backlight** turns things dark when the light
-  is behind them, the higher the darker: treetops go nearly black. Lamps have them too.
+* **Edges**: **Rim light** is the bright edge toward the light, and **Rim bloom** makes it glow. **Backlight** says how much the light
+  is behind things: their low parts light up, their tops get none of it. It never makes anything darker than the **Light level**. Lamps have them
+  too.
 
 To see it move on the canvas, press the play button (**Preview animation**) in the top toolbar. Pause it when you want a still picture. The
 game always plays it.
@@ -192,7 +193,7 @@ game always plays it.
    **Light**.
 2. Drag the handles: the round one above is the bulb (**Height**), the square one the edge of the light (**Radius**).
 3. Stand a tree beside it: its shadow falls away from the lamp, and gets longer the further away the tree is. Put the lamp **behind** a tree:
-   the tree turns dark against the bright ground (**Backlight**) and gets a bright edge (**Rim light**).
+   the ground lights up around it, the tree gets only a little of that near its foot (**Backlight**) and a bright edge (**Rim light**).
 4. **Shadows › By height**: off, only the distance counts. On, the height of the lamp counts too, as in the real world: a low lamp throws
    long shadows, a high one short ones.
 
@@ -240,7 +241,7 @@ a Node it goes into that Node and colours only what is in there.
 |---|---|---|
 | **God rays**, **Lamp light** | what they light | warmer colours, dust |
 | **Shadow** | what lies in the shade | a colder tint |
-| **Height** | what stands tall | mist only on the ground (inverted), blur on the treetops |
+| **Height map**: High up, Low down, Everything that stands, The ground | what lies between two heights | darker or blurred treetops, mist only on the ground |
 | **Colour**, **Brightness** | what has that colour, or is that bright | only the grass |
 | **Brush**, gradients, **Marquee** | the part you draw | **Blur** on the far edge of a map; **Water ripple** on open water, but not on the shore |
 
@@ -372,11 +373,11 @@ The look of a forest at sunset: thick orange rays, trees as dark shapes with glo
 | Section | Set | Why |
 |---|---|---|
 | Sun | **Hour** 15, **Colour** a strong orange (`#ff8a30`) | long shadows, warm light |
-| Light level | about 0.7, its **Colour** a dull orange (`#e09868`) | the rays need a dim map to stand out |
+| Light level | about 0.4, its **Colour** a dull orange (`#e09868`) | the rays need a dim map to stand out, and **this makes the treetops dark** |
 | God rays | **Count** 7, **Thickness** 0.45, **Breaks** 0.35 | few, thick rays with dark gaps |
 | God rays | **Intensity** 1, **Pools** 0.6, **Glow** 0.4 | very bright air, and bright ground where they land |
 | God rays | **Height** 170 | a little higher than the trees, so the trees cut them off |
-| Edges | **Backlight** 0.85 | **this makes the treetops dark** |
+| Edges | **Backlight** 0.85 | the rays light the low parts and leave the treetops alone |
 | Edges | **Rim light** 1, **Rim bloom** 0.8 | the glowing edge |
 | Mist and dust | **Mist** 0.6, **Dust** 0.7 | hides the feet of the trees, specks in the light |
 
@@ -387,7 +388,8 @@ The look of a forest at sunset: thick orange rays, trees as dark shapes with glo
 3. **Vignette**: soft and dark.
 4. **Shaders**: **Bloom** with a high threshold (about 0.7), so only the rays glow; **Fireflies** in orange for the sparks.
 
-If the trees are not dark enough, raise **Backlight**. If everything is bright, lower the **Light level** before you touch the rays.
+If the trees are not dark enough, lower the **Light level**. To darken only them, give the Look a mask **Height map › High up** and lower its
+**Exposure**.
 
 ## When something looks wrong
 

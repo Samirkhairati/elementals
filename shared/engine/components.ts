@@ -392,7 +392,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'darkness', label: 'Darkness', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How dark the shadows are.' },
       { key: 'shadowOver', label: 'Over daylight', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much the lamp\'s shadows also darken what the sun and other lamps light. Raise it when they hardly show on a bright map. 0: they only take away this lamp\'s own light.' },
       { key: 'softness', label: 'Softness', kind: 'number', min: 0, max: 3, step: 0.05, help: 'How soft the edges are: sharp at the foot, softer the further a shadow falls. 0: sharp everywhere.' },
-      { key: 'backlight', label: 'Backlight', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How dark trees, houses and characters turn when the light is behind them: their tops the most, their feet catch what the bright ground throws back. 1: silhouettes.' },
+      { key: 'backlight', label: 'Backlight', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much trees, houses and characters have the light behind them: the higher up, the less of it they get, and their feet catch what the bright ground throws back. Nothing gets darker than the light level: lower that for dark treetops.' },
       { key: 'rim', label: 'Rim light', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Bright edges on things, on the side the light comes from.' },
       { key: 'rimWidth', label: 'Rim width', kind: 'number', unit: 'px', min: 1, max: 8, step: 1, help: 'How wide the bright edge is.' },
       { key: 'rimBloom', label: 'Rim bloom', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much the bright edges glow past themselves.' },
