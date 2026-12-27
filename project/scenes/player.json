@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "kind": "node",
   "root": {
     "id": "player-scene-root",
@@ -26,6 +26,19 @@
         "limitY": 0,
         "limitW": 0,
         "limitH": 0
+      },
+      "ShadowBody": {
+        "casts": true,
+        "shape": "outline",
+        "width": 64,
+        "height": 64,
+        "depth": 32,
+        "roof": "flat",
+        "rise": 16,
+        "offsetX": 0,
+        "offsetY": -3,
+        "darkness": 0.45,
+        "softness": 0.5
       }
     },
     "children": [
