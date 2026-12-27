@@ -66,6 +66,17 @@ describe('useEntityManager on the scene tree (StrictMode)', () => {
     expect(created.components.Sprite).toMatchObject({ asset: 'objects/chest' })
   })
 
+  it('a new Shadow Body has the shape of the sprite, of a block where there is none', () => {
+    const { result } = setup()
+    const chest = PRESET_PREFABS.find((p) => p.id === 'chest')!
+    act(() => result.current.manager.createEntity('Chest', 80, 96, chest.components))
+    const [plain, , withSprite] = result.current.manager.entities
+    act(() => result.current.manager.addComponent(plain.id, 'ShadowBody'))
+    act(() => result.current.manager.addComponent(withSprite.id, 'ShadowBody'))
+    const shapes = result.current.manager.entities.map((e) => (e.components as { ShadowBody?: { shape: string } }).ShadowBody?.shape)
+    expect(shapes).toEqual([plain.components.Sprite?.asset ? 'outline' : 'block', undefined, 'outline'])
+  })
+
   it('addComponent creates schema defaults (Event gets a first state, Collider is one tile)', () => {
     const { result } = setup()
     act(() => result.current.manager.addComponent('a', 'Event'))

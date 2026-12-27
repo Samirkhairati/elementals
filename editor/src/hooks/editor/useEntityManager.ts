@@ -184,6 +184,8 @@ export function useEntityManager(tree: SceneTreeApi) {
           defaultProps.x = e.x
           defaultProps.y = e.y
         }
+        // a person or a thing with a sprite of its own throws its own shape, not the block of a house
+        if (type === 'ShadowBody' && e.components.Sprite?.asset) defaultProps.shape = 'outline'
         return { ...e, components: { ...e.components, [type]: defaultProps } }
       })
     },
