@@ -45,6 +45,16 @@ export interface LightMapRef {
   rect: [number, number, number, number]
 }
 
+interface DrawTarget {
+  tex: WebGLTexture
+  fb: WebGLFramebuffer
+  w: number
+  h: number
+}
+
+/** What a look is drawn over: a picture, or the map kept by `keepScene`, as it is or with its light. */
+export type LookSource = TexImageSource | 'scene' | 'lit'
+
 interface Program {
   program: WebGLProgram
   uniforms: Map<string, WebGLUniformLocation | null>
@@ -54,7 +64,9 @@ interface Program {
 const WHOLE_LIGHT_PX = 512
 
 export class LookGL {
-  readonly canvas: HTMLCanvasElement
+  private readonly canvas: HTMLCanvasElement
+  /** The part of the canvas (its bottom left) the last picture is on. */
+  private drawn = { w: 0, h: 0 }
   readonly gl: WebGLRenderingContext
   light: LightMapRef | null = null
   private lights: LightRenderer | null = null
@@ -64,7 +76,11 @@ export class LookGL {
   private readonly quad: WebGLBuffer
   private readonly programs = new Map<string, Program | { error: string }>()
   private readonly srcTex: WebGLTexture
-  private targets: { tex: WebGLTexture; fb: WebGLFramebuffer; w: number; h: number }[] = []
+  private targets: DrawTarget[] = []
+  /** The map as its canvas drew it last, kept so that light and shaders can move over it without it being drawn or sent again. */
+  private scene: { tex: WebGLTexture; w: number; h: number; owner: object } | null = null
+  /** The scene with its light. */
+  private litScene: DrawTarget | null = null
   private readonly lookTextures = new Map<string, { lut: WebGLTexture; brush: WebGLTexture | null }>()
 
   static create(): LookGL | null {
@@ -166,13 +182,14 @@ export class LookGL {
     return t
   }
 
-  private target(i: number, w: number, h: number) {
+  private target(i: number, w: number, h: number): DrawTarget {
+    return (this.targets[i] = this.sized(this.targets[i], w, h))
+  }
+
+  /** `t` (made when there is none) at a size. */
+  private sized(t: DrawTarget | null | undefined, w: number, h: number): DrawTarget {
     const gl = this.gl
-    let t = this.targets[i]
-    if (!t) {
-      t = { tex: this.texture(true), fb: gl.createFramebuffer()!, w: 0, h: 0 }
-      this.targets[i] = t
-    }
+    t ??= { tex: this.texture(true), fb: gl.createFramebuffer()!, w: 0, h: 0 }
     if (t.w !== w || t.h !== h) {
       gl.bindTexture(gl.TEXTURE_2D, t.tex)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
@@ -202,39 +219,90 @@ export class LookGL {
     return t
   }
 
-  /**
-   * Lights `source` (w x h pixels that show `uvToWorld`) by a frame and leaves the picture on `this.canvas`, the light map in
-   * `this.light`. False when there is nothing to light (the light map is null then). `read`: a look reads the light map.
-   */
-  renderLight(source: TexImageSource, w: number, h: number, uvToWorld: readonly [number, number, number, number], frame: LightFrame, read = false): boolean {
-    this.light = null
+  /** Sends the picture of a map to the graphics card, where it stays for `renderLight` and `render`. `owner`: whose it is. */
+  keepScene(source: TexImageSource, w: number, h: number, owner: object): boolean {
     const gl = this.gl
-    if (this.lightFailed || gl.isContextLost() || w < 1 || h < 1) return false
+    if (gl.isContextLost() || w < 1 || h < 1) return false
+    const tex = this.scene?.tex ?? this.texture(true)
+    this.upload(tex, source)
+    this.scene = { tex, w, h, owner }
+    return true
+  }
+
+  /** Whether the picture kept is still that of `owner`, at this size. */
+  hasScene(owner: object, w: number, h: number): boolean {
+    return !!this.scene && this.scene.owner === owner && this.scene.w === w && this.scene.h === h && !this.gl.isContextLost()
+  }
+
+  private upload(tex: WebGLTexture, source: TexImageSource): void {
+    const gl = this.gl
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+  }
+
+  private bindQuad(): void {
+    const gl = this.gl
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quad)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+  }
+
+  /** Copies a texture into a target, or (null) onto the canvas. */
+  private copy(from: WebGLTexture, to: DrawTarget | null, w: number, h: number): void {
+    const gl = this.gl
+    gl.disable(gl.BLEND)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.fb : null)
+    gl.viewport(0, 0, w, h)
+    this.bindQuad()
+    const copy = this.program('copy', COPY_FRAG) as Program
+    gl.useProgram(copy.program)
+    gl.uniform1f(this.loc(copy, 'uFlipY'), to ? 0 : 1)
+    gl.uniform1i(this.loc(copy, 'uMainSampler'), 0)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, from)
+    gl.drawArrays(gl.TRIANGLES, 0, 6)
+  }
+
+  /** Room for a picture. The canvas only grows: a frame draws small pictures and the whole map in turn, and each new size is a new buffer. */
+  private size(w: number, h: number): void {
+    if (this.canvas.width < w) this.canvas.width = w
+    if (this.canvas.height < h) this.canvas.height = h
+    this.drawn = { w, h }
+  }
+
+  /** Draws what `render` or `show` left (right away: the next one overwrites it) at x, y, in its own size or `w` x `h`. */
+  drawTo(ctx: CanvasRenderingContext2D, x = 0, y = 0, w = this.drawn.w, h = this.drawn.h): void {
+    ctx.drawImage(this.canvas, 0, this.canvas.height - this.drawn.h, this.drawn.w, this.drawn.h, x, y, w, h)
+  }
+
+  /** Draws the kept map, as it is or with its light, for `drawTo`. */
+  show(what: 'scene' | 'lit'): void {
+    const from = what === 'lit' ? this.litScene : this.scene
+    if (!from) return
+    this.size(from.w, from.h)
+    this.copy(from.tex, null, from.w, from.h)
+  }
+
+  /**
+   * Lights the kept map (which shows `uvToWorld`) by a frame: `render` and `show` take it as 'lit', the light map is in `this.light`.
+   * False when there is nothing to light (the light map is null then). `read`: a look reads the light map.
+   */
+  renderLight(uvToWorld: readonly [number, number, number, number], frame: LightFrame, read = false): boolean {
+    this.light = null
+    const { gl, scene } = this
+    if (!scene || this.lightFailed || gl.isContextLost()) return false
     try {
       this.lights ??= new LightRenderer(gl)
       if (!this.lights.prepare(frame, read)) return false
       const map = this.lights.map!
       this.light = { tex: map.texture, rect: map.rect }
-      if (this.canvas.width !== w) this.canvas.width = w
-      if (this.canvas.height !== h) this.canvas.height = h
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-      gl.activeTexture(gl.TEXTURE0)
-      gl.bindTexture(gl.TEXTURE_2D, this.srcTex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
-      gl.disable(gl.BLEND)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-      gl.viewport(0, 0, w, h)
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.quad)
-      gl.enableVertexAttribArray(0)
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-      const copy = this.program('copy', COPY_FRAG) as Program
-      gl.useProgram(copy.program)
-      gl.uniform1f(this.loc(copy, 'uFlipY'), 1)
-      gl.uniform1i(this.loc(copy, 'uMainSampler'), 0)
-      gl.drawArrays(gl.TRIANGLES, 0, 6)
+      const lit = (this.litScene = this.sized(this.litScene, scene.w, scene.h))
+      this.copy(scene.tex, lit, scene.w, scene.h)
       const [x0, y0, ww, wh] = uvToWorld
-      this.lights.composite((x, y) => [((x - x0) / ww) * 2 - 1, 1 - ((y - y0) / wh) * 2], { x: x0 + ww / 2, y: y0 + wh / 2 })
+      this.lights.composite((x, y) => [((x - x0) / ww) * 2 - 1, ((y - y0) / wh) * 2 - 1], { x: x0 + ww / 2, y: y0 + wh / 2 })
       gl.disable(gl.BLEND)
       return true
     } catch (e) {
@@ -255,10 +323,10 @@ export class LookGL {
   }
 
   /**
-   * Runs the grade (if any) then the shaders over `source` (w x h pixels) and leaves the result on `this.canvas`
+   * Runs the grade (if any) then the shaders over `source` (w x h pixels) and leaves the result for `drawTo`
    * (draw it right away: the next call overwrites it). Returns false when nothing could be drawn.
    */
-  render(source: TexImageSource, w: number, h: number, grade: GradePass | null, shaders: readonly ShaderPass[] = []): boolean {
+  render(source: LookSource, w: number, h: number, grade: GradePass | null, shaders: readonly ShaderPass[] = []): boolean {
     const gl = this.gl
     if (gl.isContextLost() || w < 1 || h < 1) return false
     const passes: ({ kind: 'grade'; p: GradePass } | { kind: 'detail'; p: GradePass } | { kind: 'shader'; p: ShaderPass })[] = []
@@ -267,21 +335,15 @@ export class LookGL {
     if (grade && hasDetail(grade.compiled)) passes.push({ kind: 'detail', p: grade })
     for (const s of shaders) passes.push({ kind: 'shader', p: s })
     if (passes.length === 0) return false
-    if (this.canvas.width !== w) this.canvas.width = w
-    if (this.canvas.height !== h) this.canvas.height = h
-
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    gl.activeTexture(gl.TEXTURE0)
-    gl.bindTexture(gl.TEXTURE_2D, this.srcTex)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+    const kept = source === 'scene' ? this.scene : source === 'lit' ? this.litScene : null
+    if (typeof source === 'string' && !kept) return false
+    this.size(w, h)
+    if (typeof source !== 'string') this.upload(this.srcTex, source)
 
     gl.disable(gl.BLEND)
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.quad)
-    gl.enableVertexAttribArray(0)
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    this.bindQuad()
 
-    let input = this.srcTex
+    let input = kept?.tex ?? this.srcTex
     let drawn = 0
     passes.forEach((pass, i) => {
       const last = i === passes.length - 1
@@ -294,8 +356,6 @@ export class LookGL {
       const out = last ? null : this.target(i % 2, w, h)
       gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.fb : null)
       gl.viewport(0, 0, w, h)
-      gl.clearColor(0, 0, 0, 0)
-      gl.clear(gl.COLOR_BUFFER_BIT)
       const p = 'error' in prog ? (this.program('copy', COPY_FRAG) as Program) : prog
       gl.useProgram(p.program)
       gl.uniform1f(this.loc(p, 'uFlipY'), last ? 1 : 0)

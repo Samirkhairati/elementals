@@ -63,8 +63,11 @@ export function patchTilesetLook(fileName: string, atlas: TileAtlas, tiles: Reco
 /** A tileset's atlas and tiles (plain 32 px tiles when it has none). */
 export const tilesetLook = (tilesetId: string): TilesetLook => looks.get(tilesetId) ?? PLAIN
 
-/** Whether a tileset has animated tiles. */
-export const isAnimatedTileset = (tilesetId: string): boolean => looks.get(tilesetId)?.animated ?? false
+/** Whether a painted tile is an animated one. */
+export const isAnimatedTile = (tile: DrawnTile): boolean => {
+  const look = looks.get(tile.tilesetId)
+  return !!look?.animated && !!look.tiles[tileKey(tile.x, tile.y)]?.animation
+}
 
 /** Changes each time the tilesets' looks change (so drawings redraw). */
 export function useTilesetLooksVersion(): number {
@@ -194,8 +197,10 @@ export function isPlainTile(tile: DrawnTile): boolean {
   return !tile.alt && !data?.size && !data?.origin && !data?.z
 }
 
+let reachOf = { version: -1, reach: 0 }
 /** How far (cells) a tile of any loaded tileset may draw outside its own cell: the margin the visible range needs. */
 export function drawReach(): number {
+  if (reachOf.version === version) return reachOf.reach
   let reach = 0
   for (const look of looks.values()) {
     for (const d of Object.values(look.tiles)) {
@@ -204,5 +209,6 @@ export function drawReach(): number {
       reach = Math.max(reach, s.w, s.h, Math.ceil(Math.abs(o.x) / CELL) + 1, Math.ceil(Math.abs(o.y) / CELL) + 1)
     }
   }
+  reachOf = { version, reach }
   return reach
 }

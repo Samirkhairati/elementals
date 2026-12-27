@@ -186,6 +186,9 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **What a pick still costs**: the click shows at once (`hooks/usePick.ts`), but the work after it is one long task: selecting a node
   ~40-60 ms, opening a map ~200 ms in a dev build. `EditorPage` renders whole for every selection and publishes to the panels in a
   layout effect; the closed dialogs of the page and the toolbar render with it.
+- **A Node's animated shader redraws the whole canvas**: a picture or layer whose own look moves with time makes the content layer draw 30
+  times a second (its tile layers come from pictures, `lib/stillDrawing.ts`, the rest is drawn). Only the part it covers would do.
+- **Hidden map tabs still render in React**: they do not draw, but `MapCanvas` of every open tab runs when the editor's state changes.
 - **The editor can show what the game hides**: the canvas draws the scene tree in list order, the game by `z`. A new Node at the top of the
   map has z 0 and no YSort, a new map's ground layer z 1, so a picture placed there shows in the editor and lies under the ground in the
   game (seen with a truck on `test-2`). A warning on such a row, or a new Node starting above the layers below it, would catch it.

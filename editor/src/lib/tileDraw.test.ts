@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { drawReach, drawTile, isAnimatedTileset, isPlainTile, onPixels, setTilesetLooks, tileDrawing, tileProbability } from './tileDraw'
+import { drawReach, drawTile, isAnimatedTile, isPlainTile, onPixels, setTilesetLooks, tileDrawing, tileProbability } from './tileDraw'
 import { weightedPick } from './paintOps'
 import { cleanAtlas } from '../../../shared/tileset'
 
@@ -66,7 +66,9 @@ describe('drawTile', () => {
 
   it('shows the frame of an animated tile, its z and its probability', () => {
     setTilesetLooks([{ fileName: 'w.png', tiles: { '0,3': { animation: { frames: 3, columns: 0, fps: 10, mode: 'loop' }, z: 2, probability: 0.5 } } }])
-    expect(isAnimatedTileset('w.png')).toBe(true)
+    expect(isAnimatedTile({ tilesetId: 'w.png', x: 0, y: 3 })).toBe(true)
+    // the others of its tileset stand still
+    expect(isAnimatedTile({ tilesetId: 'w.png', x: 1, y: 3 })).toBe(false)
     expect(tileDrawing({ tilesetId: 'w.png', x: 0, y: 3 }, 0, 0, 250).src).toMatchObject({ x: 64, y: 96 })
     expect(tileDrawing({ tilesetId: 'w.png', x: 0, y: 3 }, 0, 0, 0).z).toBe(2)
     expect(tileProbability({ tilesetId: 'w.png', x: 0, y: 3 })).toBe(0.5)

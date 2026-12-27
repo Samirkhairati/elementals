@@ -21,6 +21,7 @@ import {
 import { cellSizeOf } from '../../../../../shared/cellKeys'
 import { mapLookOf } from '../../../../../shared/sceneTree'
 import { useTilesetImages } from '@/hooks/editor/useTilesetImages'
+import { useStageShown } from '@/hooks/editor/canvas/useStageShown'
 import { useCanvasViewport } from '@/hooks/editor/canvas/useCanvasViewport'
 import { useCanvasInteraction } from '@/hooks/editor/canvas/useCanvasInteraction'
 import { KonvaTilemapLayer } from './konva/KonvaTilemapLayer'
@@ -75,6 +76,8 @@ interface MapCanvasProps {
   activeMap: MapData | null
   /** It is the map being edited (every open tab has a canvas). */
   isActive?: boolean
+  /** The canvas is on screen; behind another tab or view it does not draw. */
+  isShown?: boolean
   tilesets: TilesetData[]
   tileSelection: TileSelection | null
   setTileSelection: (s: TileSelection | null) => void
@@ -151,6 +154,7 @@ function outermostHosts(hosts: readonly BranchNode[], index: SceneIndex): Branch
 
 export function MapCanvas({
   isActive = true,
+  isShown = true,
   activeMap,
   tilesets,
   tileSelection,
@@ -229,6 +233,7 @@ export function MapCanvas({
     panToWorld,
     shiftBy,
   } = useCanvasViewport({ activeMap })
+  useStageShown(stageRef, isShown, !!activeMap)
   const viewportHandle = useMemo<ViewportHandle>(
     () => ({ viewStore, zoomTo, zoomBy, panToWorld, reset: centerMap }),
     [viewStore, zoomTo, zoomBy, panToWorld, centerMap]
@@ -459,7 +464,7 @@ export function MapCanvas({
   const contentLayerRef = useRef<Konva.Layer>(null)
   const aboveLookRef = useRef<Konva.Group>(null)
   const belowLook = segments.filter((s) => s.bare)
-  useMapLookPass(contentLayerRef, activeMap ? mapLookOf(index.nodes) : undefined, mapWidthPx, mapHeightPx, light, aboveLookRef, belowLook.length > 0)
+  useMapLookPass(contentLayerRef, activeMap ? mapLookOf(index.nodes) : undefined, mapWidthPx, mapHeightPx, light, { aboveRef: aboveLookRef, partly: belowLook.length > 0, shown: isShown })
 
   return (
     <>

@@ -95,7 +95,8 @@ function ShaderPreview({ info, params, blocked }: { info: ShaderInfo; params: Re
       const time = (performance.now() - start) / 1000
       const ok = gl.render(src, PREVIEW_W, PREVIEW_H, null, [{ info, params, uvToWorld: [0, 0, PREVIEW_W, PREVIEW_H], time }])
       ctx.clearRect(0, 0, PREVIEW_W, PREVIEW_H)
-      ctx.drawImage(ok ? gl.canvas : src, 0, 0)
+      if (ok) gl.drawTo(ctx)
+      else ctx.drawImage(src, 0, 0)
     }
     draw()
     if (info.animated) return startFrameLoop(draw)

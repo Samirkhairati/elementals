@@ -104,6 +104,18 @@ pixel per map pixel; the map's look grades the canvas's content Konva layer righ
 The canvas draws what lies below the map's look in a group of its own (`below-look`; the `bare` segments of `drawPlan`), and the graded picture is
 laid only where the group above it has drawn something.
 
+What an open map costs while Preview animation is on:
+
+* **Only what is on screen draws.** A map tab behind another, or the Map Editor behind another view, holds its layers back
+  (`hooks/editor/canvas/useStageShown.ts`) and draws once, before the first paint, when it is shown again. In a split view both maps draw.
+* **Only what moves is drawn again.** The drawn map stays on the graphics card (`LookGL.keepScene`); when nothing but its light or its
+  map look moves, a frame is those passes over it (`gradeMapLayer` with `still`), and the layer itself is not drawn. Light and look go from
+  one texture to the next there and back to the canvas once.
+* **Still tile layers are pictures.** When something on the map does move (an animated tile, a Node's shader), a tile layer without an
+  animated tile that is drawn twice alike is kept as a picture (`lib/stillDrawing.ts`, up to 48 million pixels, given back after 10 s).
+* The canvas of `LookGL` only grows (`drawTo` takes the part drawn on): pictures and the whole map take turns on it, and each new size
+  was a new buffer.
+
 **Drop shadows** (`shared/look/shadow.ts`): both renderers draw the subject's silhouette into a canvas and blur its
 alpha with the same three-pass box blur (≈ gaussian, `shadowMask`), coloured (`maskPixels`), then draw it just below the
 subject, offset, faded and blended. A picture's silhouette is its own frame (blurred by softness ÷ scale, so it is drawn

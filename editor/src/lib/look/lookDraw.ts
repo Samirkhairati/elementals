@@ -4,7 +4,7 @@
 import { pictureSubject, WORLD_SUBJECT, type LookPlacement } from '../../../../shared/look/shader'
 import type { CompiledLook, LookLayer } from '../../../../shared/look/compile'
 import type { ShaderInfo, ShaderUse } from '../../../../shared/look/index'
-import { lookGL, type ShaderPass } from './lookGL'
+import { lookGL, type LookGL, type ShaderPass } from './lookGL'
 import { compileCached } from './lookSubjects'
 import { getLookLibrary } from './lookLibrary'
 import { getLookView, type LookViewState } from './lookView'
@@ -184,7 +184,7 @@ export function drawGradedPicture(ctx: CanvasRenderingContext2D, p: PictureDraw,
     const canvas = document.createElement('canvas')
     canvas.width = w
     canvas.height = h
-    canvas.getContext('2d')!.drawImage(gl.canvas, 0, 0)
+    gl.drawTo(canvas.getContext('2d')!)
     entry = { canvas, pad: padWorld }
     if (!animated) remember(key, entry)
   }
@@ -219,7 +219,7 @@ const areaCache = new Map<string, { data: unknown; key: string; canvas: HTMLCanv
 let areaPixels = 0
 const AREA_CACHE_PIXELS = 24_000_000
 
-function rememberArea(id: string, data: unknown, key: string, source: HTMLCanvasElement, w: number, h: number, area: Box, k: number) {
+function rememberArea(id: string, data: unknown, key: string, source: LookGL, w: number, h: number, area: Box, k: number) {
   const old = areaCache.get(id)
   let canvas: HTMLCanvasElement
   if (old && old.canvas.width === w && old.canvas.height === h) {
@@ -238,7 +238,7 @@ function rememberArea(id: string, data: unknown, key: string, source: HTMLCanvas
   const c = canvas.getContext('2d')
   if (!c) return
   c.globalCompositeOperation = 'copy'
-  c.drawImage(source, 0, 0, w, h, 0, 0, w, h)
+  source.drawTo(c)
   areaCache.set(id, { data, key, canvas, area, k })
   while (areaPixels > AREA_CACHE_PIXELS && areaCache.size > 1) {
     const [k, e] = areaCache.entries().next().value!
@@ -350,10 +350,10 @@ export function drawGradedArea(
     shaderPasses(compiled, uvToWorld, time)
   )
   if (!ok) return false
-  if (key) rememberArea(subject, cacheAs!.data, key, gl.canvas, w, h, box, k)
+  if (key) rememberArea(subject, cacheAs!.data, key, gl, w, h, box, k)
   ctx.save()
   ctx.imageSmoothingEnabled = false
-  ctx.drawImage(gl.canvas, box.x, box.y, w / k, h / k)
+  gl.drawTo(ctx, box.x, box.y, w / k, h / k)
   ctx.restore()
   return true
 }

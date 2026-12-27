@@ -1,5 +1,6 @@
 import type { ImageDrag } from './imageDrag'
 import React from 'react'
+import { startFrameLoop } from '@/lib/frameLoop'
 import { Shape, Group } from 'react-konva'
 import type Konva from 'konva'
 import type { MapData, ImageItem } from '@/types/editor'
@@ -7,6 +8,7 @@ import { isDataLayer, ownLook, shownCollisionCells } from '../../../../../../sha
 import { layerTileGrid, type TileGrid } from '@/lib/canvasExtent'
 import type { LookSet } from '../../../../../../shared/look/types'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
+import { drawStill } from '@/lib/stillDrawing'
 import { drawResolvedSprite, useSpriteImagesVersion } from '@/lib/spriteImages'
 import type { DrawLayer } from '@/lib/sceneIndex'
 import { resolveImageItem } from '@/lib/imageItems'
@@ -19,7 +21,7 @@ import { drawGradedArea, drawGradedPicture } from '@/lib/look/lookDraw'
 import { pictureBox } from '@/lib/look/pictureBox'
 import { drawLayerShadow, drawPictureShadow } from '@/lib/look/shadowDraw'
 import { shadowFor } from '../../../../../../shared/look/shadow'
-import { drawReach, drawTile, isAnimatedTileset, isPlainTile, onPixels, tileDrawing, useTilesetLooksVersion, type DrawnTile } from '@/lib/tileDraw'
+import { drawReach, drawTile, isAnimatedTile, isPlainTile, onPixels, tileDrawing, useTilesetLooksVersion, type DrawnTile } from '@/lib/tileDraw'
 
 const NO_ASSETS: Record<string, SpriteAssetInfo> = {}
 
@@ -132,24 +134,18 @@ function drawTiles(ctx: CanvasRenderingContext2D, grid: TileGrid, images: Record
 }
 
 const animatedCache = new WeakMap<object, { version: number; animated: boolean }>()
-/** Whether a layer's tiles use a tileset with animated tiles (the canvas then redraws it as time goes); cached per tiles object. */
-function hasAnimatedTiles(data: Readonly<Record<string, { tilesetId: string }>> | undefined, looksVersion: number): boolean {
+/** Whether a layer has an animated tile (the canvas then redraws it as time goes); cached per tiles object. */
+function hasAnimatedTiles(data: Readonly<Record<string, DrawnTile>> | undefined, looksVersion: number): boolean {
   if (!data) return false
   const hit = animatedCache.get(data)
   if (hit && hit.version === looksVersion) return hit.animated
-  const seen = new Set<string>()
-  let animated = false
-  for (const t of Object.values(data)) {
-    if (seen.has(t.tilesetId)) continue
-    seen.add(t.tilesetId)
-    if (isAnimatedTileset(t.tilesetId)) {
-      animated = true
-      break
-    }
-  }
+  const animated = Object.values(data).some(isAnimatedTile)
   animatedCache.set(data, { version: looksVersion, animated })
   return animated
 }
+
+/** How many of the tilesets' pictures are there to draw with. */
+const loadedImages = (images: Record<string, HTMLImageElement>): number => Object.values(images).filter((i) => i.complete && i.naturalWidth > 0).length
 
 /** Frames per second the canvas redraws animated tiles at. */
 const ANIMATION_FPS = 12
@@ -189,11 +185,18 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
   // Animated tiles (Godot's atlas animation): while a drawn layer uses them, the canvas redraws at a steady rate.
   const looksVersion = useTilesetLooksVersion()
   const groupRef = React.useRef<Konva.Group>(null)
+  /** When animated tiles were drawn last. */
+  const animatedAt = React.useRef(0)
   const anyAnimated = layers.some((l) => l.kind === 'layer' && l.node.type !== 'collision' && isDataLayer(l.node) && hasAnimatedTiles(l.node.data, looksVersion))
   React.useEffect(() => {
     if (!anyAnimated) return
-    const timer = window.setInterval(() => groupRef.current?.getLayer()?.batchDraw(), 1000 / ANIMATION_FPS)
-    return () => window.clearInterval(timer)
+    return startFrameLoop(
+      (now) => {
+        // (a look or light that moves has just drawn it)
+        if (now - animatedAt.current > 800 / ANIMATION_FPS) groupRef.current?.getLayer()?.batchDraw()
+      },
+      { fps: ANIMATION_FPS }
+    )
   }, [anyAnimated])
 
   return (
@@ -285,7 +288,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               const subject = subjectKey({ kind: 'layer', layerId: layer.id })
               const frame = rect ?? { x: 0, y: 0, w: mapSize.w, h: mapSize.h }
               // cached per layer while its tiles (and the tilesets loaded so far) are the same
-              const loaded = Object.values(images).filter((i) => i.complete && i.naturalWidth > 0).length
+              const loaded = loadedImages(images)
               const cacheAs = {
                 data: grid.data,
                 version: `${cell}|${grid.col0},${grid.row0},${grid.cols}x${grid.rows}|${loaded}|${Object.keys(images).length}`,
@@ -297,7 +300,14 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, paintBox, cacheAs)) return
             }
 
-            drawTiles(ctx, grid, images, minTileX, minTileY, maxTileX, maxTileY, animated ? performance.now() : 0)
+            if (animated) {
+              animatedAt.current = performance.now()
+              drawTiles(ctx, grid, images, minTileX, minTileY, maxTileX, maxTileY, performance.now())
+              return
+            }
+            const reach = drawReach()
+            const box = { x: (minTileX - reach) * cell, y: (minTileY - reach) * cell, w: (maxTileX - minTileX + 1 + 2 * reach) * cell, h: (maxTileY - minTileY + 1 + 2 * reach) * cell }
+            drawStill(ctx, `${activeMap.folderPath ?? ''}/${activeMap.fileName}/${layer.id}`, [layer, images, loadedImages(images), looksVersion], box, (c) => drawTiles(c, grid, images, minTileX, minTileY, maxTileX, maxTileY))
           }}
         />
       ))}

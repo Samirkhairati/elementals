@@ -114,7 +114,7 @@ export function drawThumbs(scene: ThumbScene, things: readonly { target: HTMLCan
     const ctx = target.getContext('2d')
     if (!ctx) continue
     ctx.clearRect(0, 0, target.width, target.height)
-    if (drawn) ctx.drawImage(gl.canvas, 0, 0)
+    if (drawn) gl.drawTo(ctx)
   }
   gl.light = was
 }

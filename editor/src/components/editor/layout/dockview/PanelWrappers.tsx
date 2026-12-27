@@ -26,6 +26,8 @@ import { PaintSourceTabs } from '@/components/editor/panels/PaintSourceTabs';
 import { CellSizeHint, LeftOutNote } from '@/components/editor/ui/cellSize';
 import { offeredTilesets } from '@/lib/cellSizeLayers';
 import { DatabasePanel } from '@/components/editor/panels/DatabasePanel';
+import { useViewActive } from '@/lib/viewActive';
+import { usePanelShown } from '@/hooks/editor/canvas/useStageShown';
 import { MapCanvas } from '@/components/editor/canvas/MapCanvas';
 import { KeepScroll } from '@/components/editor/ui/KeepScroll';
 
@@ -235,6 +237,9 @@ export function CanvasWrapper(props: IDockviewPanelProps) {
     ctx.activeMap.fileName === fileName &&
     (ctx.activeMap.folderPath || null) === (folderPath || null);
 
+  const panelShown = usePanelShown(props.api);
+  const isShown = useViewActive() && panelShown;
+
   const targetMap = useMemo(() => {
     if (isActive) return ctx.activeMap;
     return (
@@ -278,6 +283,7 @@ export function CanvasWrapper(props: IDockviewPanelProps) {
     >
       <MapCanvas
         isActive={isActive}
+        isShown={isShown}
         activeTool={ctx.activeTool}
         paintMode={ctx.paintMode}
         activeMap={targetMap}
