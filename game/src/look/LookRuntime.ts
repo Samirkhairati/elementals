@@ -161,7 +161,6 @@ export class LookRuntime {
       if (this.leaving.elapsed >= this.leaving.ms) this.leaving = null;
       this.applyBlend(lookState.blend);
     }
-    lookState.update(dtMs);
     this.reach?.update(this.subjects.some((s) => s.kind === "map" && s.graded));
   }
 

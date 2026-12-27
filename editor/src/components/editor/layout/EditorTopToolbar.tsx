@@ -14,11 +14,7 @@ import {
   Stamp,
   Info,
   Map as MapIcon,
-  Image as ImageIcon,
-  Type,
-  Zap,
   CirclePlay,
-  Lightbulb,
   Pause,
   Lock,
   LockOpen,
@@ -45,10 +41,11 @@ import { ShortcutsDialog } from '../dialogs/ShortcutsDialog'
 import { usePick } from '@/hooks/usePick'
 import { GridSettingsPanel } from './GridSettingsPanel'
 import { CellSizePicker } from '../ui/cellSize'
-import { toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
+import { toggleCanvasView, useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { IconButton, InfoTip, NumberField } from '../ui/controls'
 import { offersPath } from '@/lib/autotiles'
 import { LookToolbarMenu } from '../look/LookToolbarMenu'
+import { ViewMenu } from './ViewMenu'
 
 export type EditorViewMode = 'map' | 'behaviour-graph' | 'lighting' | 'dialogue'
 
@@ -127,17 +124,6 @@ function ToolButton({ title, active, disabled, onClick, onContextMenu, children,
   )
 }
 
-/** A dashed square (the map's edge) with a small eye in its corner: show only what is inside the map. */
-function ClipToMapIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="3" width="15" height="15" strokeDasharray="3 3" />
-      <path d="M11 17.5s2.2-3.5 6-3.5 6 3.5 6 3.5-2.2 3.5-6 3.5-6-3.5-6-3.5z" fill="var(--background, #111)" />
-      <circle cx="17" cy="17.5" r="1.3" />
-    </svg>
-  )
-}
-
 const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
   move: <Move />,
   anchor: <LocateFixed />,
@@ -172,14 +158,6 @@ function PreviewAnimationButton({ disabled }: { disabled: boolean }) {
     </ToolButton>
   )
 }
-
-const VIEW_TOGGLES: { key: Exclude<CanvasViewToggle, 'lockImages'>; title: string; icon: React.ReactNode }[] = [
-  { key: 'sprites', title: 'Sprites: draw real graphics (off: placeholder tiles)', icon: <ImageIcon /> },
-  { key: 'labels', title: 'Labels: names of all entities when zoomed in', icon: <Type /> },
-  { key: 'badges', title: 'Event badges: lightning on entities with an Event', icon: <Zap /> },
-  { key: 'light', title: 'Light: shadows, lamps, god rays and how dark the map is, as in the game (view only)', icon: <Lightbulb /> },
-  { key: 'clip', title: 'Clip to map: hide everything drawn outside the map (view only, nothing is changed)', icon: <ClipToMapIcon /> },
-]
 
 function MapToolbar() {
   const ctx = useEditorSelector(selectToolbar)
@@ -358,11 +336,7 @@ function MapToolbar() {
         <Divider />
 
         <ToolGroup label="View">
-          {VIEW_TOGGLES.map((t) => (
-            <ToolButton key={t.key} title={t.title} label={`View ${t.key}`} active={view[t.key]} onClick={() => toggleCanvasView(t.key)}>
-              {t.icon}
-            </ToolButton>
-          ))}
+          <ViewMenu />
           <PreviewAnimationButton disabled={!hasActiveMap} />
         </ToolGroup>
 
@@ -381,7 +355,7 @@ function MapToolbar() {
 
         <Divider />
 
-        <ToolGroup label="Look">
+        <ToolGroup label="Time">
           <LookToolbarMenu disabled={!hasActiveMap} onOpenPanel={() => ctx.openPanel('look')} />
         </ToolGroup>
       </div>

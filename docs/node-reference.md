@@ -153,6 +153,7 @@ Throws a shadow by the hour of the day: of an invisible block (also on an empty 
 The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or a cone that shines and throws shadows.
 
   - **Kind** (`type`): Sun: lights the whole map from far away, so it does not matter where its node stands; the first shown one of a map counts. Point: a lamp that shines all around. Cone: a lamp that shines one way (a torch, headlights).
+  - **Lit** (`lit`): Off: it gives no light. A street lamp is off by itself and lit in the time profile Night.
   - **Colour** (`color`): The colour of its light.
   - **Strength** (`strength`): How bright it is. It shows best where the map is dark: lower the light level of the Sun node.
   - **Radius** (`radius`): How far its light reaches over the ground.
@@ -160,7 +161,6 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **Points at** (`direction`): Where the cone points: 0 right, 90 down, 180 left, 270 up.
   - **Opening** (`spread`): How wide the cone opens.
   - **Halo** (`halo`): The glow around the bulb itself.
-  - **Lit** (`when`): At night: it comes on at dusk and goes out at dawn, by the hour of the sun.
   - **Flicker** (`flicker`): How much it flickers, like a flame.
   - **Speed** (`flickerSpeed`): How fast it flickers.
   - **Foot X** (`offsetX`): Where the foot of the lamp stands, in pixels from the node's anchor.
@@ -172,10 +172,8 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **Lean** (`tilt`): How far shadows fall toward you per pixel of height. Negative: away from you, behind things.
   - **Characters** (`characters`): The player and every other entity with a sprite of its own throw a shadow, also without a Shadow Body. One with a Shadow Body throws that one (shape None: none at all).
   - **Sunlight colour** (`sunColor`): The colour of its light, not of the map (that is Light level › Map tint): the god rays and where they land, sunny patches between clouds, bright edges, mist and dust.
-  - **Light level** (`level`): How bright the map is by day without any lamp. Lower it for a dim forest or a cave, so rays and lamps stand out.
-  - **Map tint** (`dayColor`): Colours the whole map by day. White: the map keeps its own colours.
-  - **At night** (`nightLevel`): How bright the map is at night without any lamp.
-  - **Night tint** (`nightColor`): Colours the whole map at night. White: the map keeps its own colours.
+  - **Light level** (`level`): How bright the map is without any lamp. Lower it for a dim forest or a cave, so rays and lamps stand out.
+  - **Map tint** (`dayColor`): Colours the whole map. White: the map keeps its own colours.
   - **Low glow** (`lowGlow`): How much the sun brightens what is near the ground: bushes, logs, the legs of characters, the feet of trees. 0: not at all, 1: up to full light, more: brighter than that. It fades out further up, and does little on a map that is fully light and has no tint.
   - **Glow height** (`lowHeight`): How far up things that light reaches before it fades. Low: only bushes and feet. High: most of a tree. The rays and lit patches reach as high (see Backlight).
   - **Shadows** (`shadows`): Shadow Bodies and characters near it throw shadows away from it. What sits in the same node as the lamp (its own post) does not.
@@ -195,6 +193,8 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **Height** (`rayHeight`): How high above the ground the rays begin. What is taller stands dark out of them; the lower they begin, the more of them a tree in their way cuts off.
   - **Follow the sun** (`rayFollow`): On: the rays run in the direction of the sun, along the shadows it throws, and turn with them through the day. Off: a slant of their own.
   - **Slant** (`raySlant`): Pixels sideways per pixel of height: 0 straight down, positive to the right.
+  - **Offset X** (`rayOffsetX`): Moves the rays sideways, to put one where you want it: positive to the right.
+  - **Offset Y** (`rayOffsetY`): Moves the rays down (positive) or up. It shows most when the sun is low and they lie flat.
   - **Breaks** (`rayBreaks`): Cuts the rays into separate shafts, as if the light came through leaves. 0: unbroken from edge to edge.
   - **Pools** (`rayPools`): How much a ray brightens the ground and the things it lands on. What has its back to the sun (Backlight) hardly gets any.
   - **Glow** (`rayGlow`): A soft haze close around each ray.

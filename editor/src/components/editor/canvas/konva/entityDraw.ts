@@ -11,6 +11,7 @@ import { cameraLimits, cameraLook, cameraView, clampRect } from '../../../../../
 
 export const TRIGGER_RGB = '45,212,191'
 export const EVENT_RGB = '96,165,250'
+export const LIGHT_RGB = '252,211,77'
 export const MOVE_RGB = '52,211,153'
 
 const pathCache = new Map<string, Path2D[]>()

@@ -7,7 +7,7 @@ import { resolveLook } from '../../../../shared/look/schema'
 import type { Look, LookSet } from '../../../../shared/look/types'
 import { childrenOf, isContainer, lookNodeOf, mapLookNode, updateNode, withMapLook, type LookNode, type SceneNode } from '../../../../shared/sceneTree'
 import { sceneIndex } from '../sceneIndex'
-import type { LookSubjectRef } from './lookView'
+import { getLookView, type LookSubjectRef } from './lookView'
 
 /** Nodes whose Look child grades as a layer: TileMaps, and Nodes (their Look grades the TileMaps and sprites above it in them). */
 export const layerHasLook = (l: Pick<SceneNode, 'type'>): boolean => l.type === 'tile' || l.type === 'group' || l.type === 'entity'
@@ -113,14 +113,24 @@ export function compileCached(stack: readonly LookLayer[], options: { subjectSiz
   return c
 }
 
+const plain = new WeakMap<Look, Look>()
+/** The look a profile shows, without its shaders while the View menu has them off. */
+function drawnLook(set: LookSet | undefined, profile: string | null): Look | null {
+  const look = resolveLook(set, profile)
+  if (!look || getLookView().shaders || !(look.shaders?.length || look.masks?.some((m) => m.shaders?.length))) return look
+  let without = plain.get(look)
+  if (!without) plain.set(look, (without = { ...look, shaders: undefined, ...(look.masks ? { masks: look.masks.map((m) => ({ ...m, shaders: undefined })) } : {}) }))
+  return without
+}
+
 /** The looks a picture is drawn with (its own Look, then the one its Node passes down) in a profile; empty = none. */
 export function pictureStack(item: { look?: LookSet }, layer: { look?: LookSet }, profile: string | null): LookLayer[] {
-  const own = resolveLook(item.look, profile)
-  const outer = resolveLook(layer.look, profile)
+  const own = drawnLook(item.look, profile)
+  const outer = drawnLook(layer.look, profile)
   return [...(own ? [{ look: own, space: 'subject' as const }] : []), ...(outer ? [{ look: outer, space: 'world' as const }] : [])]
 }
 
 export function worldStack(set: LookSet | undefined, profile: string | null): LookLayer[] {
-  const look = resolveLook(set, profile)
+  const look = drawnLook(set, profile)
   return look ? [{ look, space: 'world' }] : []
 }

@@ -8,12 +8,15 @@ import { sunSettingsOf } from '../../../shared/light/frame'
 import type { LightProps } from '../../../shared/engine/types'
 import { defaultGameSettings, normalizeGameSettings, viewSizeForTiles, type GameSettings, type SunSettings } from '../../../shared/gameSettings'
 import type { InputAction } from '../../../shared/inputMap'
+import { profileHour } from '../../../shared/timeProfiles'
+import { getLookLibrary, subscribeLookLibrary } from './look/lookLibrary'
+import { getLookView, subscribeLookView } from './look/lookView'
 
 let view = viewSizeForTiles(defaultGameSettings().display.visibleTilesX)
 let playerScene = defaultGameSettings().player.scene
 /** null until the settings were read. */
 let inputMap: readonly InputAction[] | null = null
-/** The sun's settings and the hour the shadows are drawn for: the settings' own, or the one picked on a Shadow Body card. */
+/** The sun's settings and the hour the shadows are drawn for: the one being previewed, the map's own, the time profile's in view or the settings'. */
 export interface SunPreview {
   settings: SunSettings
   hour: number
@@ -25,7 +28,7 @@ let mapSun: LightProps | null = null
 let previewHour: number | null = null
 const sunNow = (): SunPreview => ({
   settings: mapSun ? sunSettingsOf(sunSettings, mapSun) : sunSettings,
-  hour: previewHour ?? (mapSun && !mapSun.clock ? mapSun.hour : sunSettings.startHour),
+  hour: previewHour ?? (mapSun && !mapSun.clock ? mapSun.hour : (profileHour(getLookLibrary().file.profiles, getLookView().profile) ?? sunSettings.startHour)),
   previewing: previewHour !== null,
 })
 let sun: SunPreview = sunNow()
@@ -59,6 +62,16 @@ export function noteGameSettings(settings: GameSettings): void {
 }
 
 export const sunPreview = (): SunPreview => sun
+
+/** Another time profile is in view, or its hours were changed. */
+function profileChanged(): void {
+  const next = sunNow()
+  if (next.hour === sun.hour) return
+  sun = next
+  for (const l of listeners) l()
+}
+subscribeLookView(profileChanged)
+subscribeLookLibrary(profileChanged)
 
 /** Shows the map's shadows for another hour (null = the settings' hour again). Not saved. */
 export function setSunPreviewHour(hour: number | null): void {

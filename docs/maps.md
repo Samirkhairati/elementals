@@ -179,7 +179,11 @@ The pictures are rows of the **Scene panel** under their Node (right-click: plac
 
 **Scale.** `scale` (0.1-16) enlarges nearest neighbour: smoothing is off, so picture pixels are never blended. The editor draws the exact size (`w * scale` x `h * scale`); only the game should round to whole pixels (`round(w * scale)`, at least 1) and use nearest-neighbour filtering. **Resize** (Graphics panel, Ctrl/Cmd+T) shows a frame with four corner handles around the picked picture on the canvas: dragging a corner scales it (one factor, the shape is kept, `lib/imageResize.ts`) with the opposite corner fixed, drawn live and applied as one undo step when let go; the button reads **Done** while the handles show, and Done, Enter or Esc hides them; **Crop…** is bound to C; both are rebindable in Settings › Shortcuts. In the panel, typing a scale shows `W×H px → W'×H' px` and the preview at once; Enter applies it (one undo step), Esc restores the old value.
 The Scene panel rows can be rearranged by dragging a row onto another (in front of / behind it; one undo step). With an image picked, the arrow keys move it 1 px, and Shift+arrow 8 px that doubles for every key repeat while held (up to 512; `lib/imageNudge.ts`); each press is an undo step, and nothing happens while typing in a field, in a dialog, on a locked layer or while placing a picture.
-The **Clip to map** toggle in the top toolbar's View group (dashed square with an eye) hides whatever is drawn past the map's edge (pictures and sprites that run off it); it is view-only, off by default, and remembered per browser like the other View toggles.
+The top toolbar's **View** menu (`layout/ViewMenu.tsx`, settings `hooks/editor/canvas/canvasView.ts`) picks what the canvas shows: every kind of
+node (TileMaps, Sprites, AnimatedSprites, StaticBodies, Areas, Lights, plugin layers and nodes), Looks, Shaders, Light and shadows, and the marks
+(anchors, names, event badges). It is view-only and remembered per browser: the map, the eyes in the Scene panel and the game stay as they are, and
+**what is selected always shows** (`withoutTypes` in `lib/sceneIndex.ts` hides the types in the canvas's index only). A new node type belongs in
+`TYPES_OF` there. Its **Clip to map** hides whatever is drawn past the map's edge (pictures and sprites that run off it); it is view-only, off by default, and remembered per browser like the other View toggles.
 
 ### Map tools
 

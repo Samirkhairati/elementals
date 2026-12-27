@@ -1,5 +1,5 @@
 // The choices of a `pick` setting (shared/gameSettings.ts PickSetting): the project's scenes, its scripts (only those
-// implementing the setting's hook when it names one) or its look profiles, after "None". A value that is not among them any more stays
+// implementing the setting's hook when it names one) or its time profiles, after "None". A value that is not among them any more stays
 // listed, marked missing, so the field never shows something it does not hold. Pure.
 
 import type { PickSetting } from '../../../shared/gameSettings'
@@ -16,7 +16,7 @@ export interface PickSources {
   scenes: readonly { id: string; name: string }[]
   /** Script ids with their metadata (null = not read yet or broken). */
   scripts: Readonly<Record<string, { meta: ScriptMeta | null }>>
-  /** The look profiles (project/looks.json). */
+  /** The time profiles (project/looks.json). */
   lookProfiles?: readonly { id: string; name: string }[]
 }
 

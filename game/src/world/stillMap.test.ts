@@ -30,7 +30,7 @@ describe("StillMap", () => {
 
   it("gives the light its lamps and its shadows, told apart from this map's", () => {
     const map = still();
-    expect(lampsOf(map.world, 12, 0, map.key)).toMatchObject([{ x: 840, node: { id: "routelamp" } }]);
+    expect(lampsOf(map.world, { from: null, to: null, t: 1 }, 0, map.key)).toMatchObject([{ x: 840, node: { id: "routelamp" } }]);
     expect(shadowBoxesOf(map.world, map.key)).toMatchObject([{ left: 835, right: 845, node: { id: "routelamp" } }]);
   });
 

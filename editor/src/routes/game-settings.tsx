@@ -95,7 +95,7 @@ export function SettingRow({ field, value, onChange }: { field: SettingField; va
   )
 }
 
-/** A scene, a script (with the field's hook only) or a look profile of the project, or None. */
+/** A scene, a script (with the field's hook only) or a time profile of the project, or None. */
 function PickSettingSelect({ id, field, value, onChange }: { id: string; field: PickSetting; value: string; onChange: (value: string) => void }) {
   const scenes = useSceneLibrary()
   const scripts = useScriptProject()

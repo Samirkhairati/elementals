@@ -25,7 +25,7 @@ export function useDropShadow(): (subject: Subject) => void {
   }
 }
 
-const TITLE = 'A soft shadow under it, set per look profile in the Look panel (direction, softness, darkness, colour, blend)'
+const TITLE = 'A soft shadow under it, set per time profile in the Look panel (direction, softness, darkness, colour, blend)'
 
 export interface DropShadowItemProps {
   /** It casts a shadow already (the entry then only opens the Look panel on it). */

@@ -277,6 +277,7 @@ export function CanvasWrapper(props: IDockviewPanelProps) {
       onPointerDownCapture={handleActivate}
     >
       <MapCanvas
+        isActive={isActive}
         activeTool={ctx.activeTool}
         paintMode={ctx.paintMode}
         activeMap={targetMap}

@@ -47,7 +47,7 @@ import { KonvaMaskEditor } from './konva/KonvaMaskEditor'
 import { CanvasContextMenu } from './CanvasContextMenu'
 import { CanvasNavigator, type ViewportHandle } from './CanvasNavigator'
 import { PendingEntityPlacement } from '@/hooks/editor/useEntityPlacement'
-import { useCanvasView } from '@/hooks/editor/canvas/canvasView'
+import { hiddenNodeTypes, useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
 import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { nudgePicked, pickHandle } from '@/lib/nudgeTarget'
@@ -63,6 +63,7 @@ import { hasShadow } from '@/lib/look/lookEdit'
 import { openEventEditor } from '@/lib/openEventEditor'
 import { GRABBING_CURSOR, HAND_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
 import { useViewActiveRef } from '@/lib/viewActive'
+import { lightEdit, timeProfileNow } from '@/lib/timeProfile'
 
 const selectCanvasContext = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
@@ -72,6 +73,8 @@ const selectCanvasContext = (c: EditorContextValue) => ({
 interface MapCanvasProps {
   /** The map to draw (its scene tree is `nodes`). */
   activeMap: MapData | null
+  /** It is the map being edited (every open tab has a canvas). */
+  isActive?: boolean
   tilesets: TilesetData[]
   tileSelection: TileSelection | null
   setTileSelection: (s: TileSelection | null) => void
@@ -147,6 +150,7 @@ function outermostHosts(hosts: readonly BranchNode[], index: SceneIndex): Branch
 }
 
 export function MapCanvas({
+  isActive = true,
   activeMap,
   tilesets,
   tileSelection,
@@ -204,7 +208,7 @@ export function MapCanvas({
   const dropShadow = useDropShadow()
   const view = useCanvasView()
   // The scene tree: the index, and what draws in which order (computed once per tree, see useDrawPlan).
-  const { index, segments, entities } = useDrawPlan(activeMap?.nodes)
+  const { index, segments, entities } = useDrawPlan(activeMap?.nodes, hiddenNodeTypes(view), [selectedEntityId, activeLayerId, selectedImageId])
 
   // Viewport, zoom, pan, and stage coordinate translation
   const {
@@ -438,8 +442,8 @@ export function MapCanvas({
     return entity?.components.Light ? entity : null
   }, [placingAnything, activeTool, entities, selectedEntityId, index])
   const handleLightChange = useCallback(
-    (entityId: string, patch: Partial<LightProps>) => updateComponentProps?.(entityId, 'Light', patch as unknown as PropBag),
-    [updateComponentProps]
+    (entityId: string, patch: Partial<LightProps>) => updateComponentProps?.(entityId, 'Light', lightEdit(entities.find((e) => e.id === entityId)?.components.Light, timeProfileNow(), patch)),
+    [updateComponentProps, entities]
   )
 
   // The map's real size: pixels when it is not a whole number of tiles (the tile grid covers it).
@@ -449,7 +453,7 @@ export function MapCanvas({
 
   // The map's light: shadows, lamps, god rays (lib/look/mapLight.ts).
   const drawnAt = useRef((e: EntityData) => drawnAnchor(entityVisuals.current, e.id, e.x, e.y))
-  const light = useMapLight(index, entities, spriteAssets, drawnAt, view.light)
+  const light = useMapLight(index, entities, spriteAssets, drawnAt, view.light, isActive)
 
   // The map's look: graded after the content layer draws; redrawn when the look or the view of looks changes.
   const contentLayerRef = useRef<Konva.Layer>(null)
@@ -558,7 +562,7 @@ export function MapCanvas({
               {/* Pick / drag handles of the active image layer (above the art; the entities' own handles are above these) */}
               <KonvaImageItems
                 index={index}
-                layer={activeImageLayer}
+                layer={activeImageLayer && (index.byId.get(activeImageLayer.id)?.node as typeof activeImageLayer | undefined ?? activeImageLayer)}
                 otherLayers={otherImageLayers}
                 othersAsNodes={view.lockImages}
                 activateLayer={activateLayer}

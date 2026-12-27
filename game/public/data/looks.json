@@ -3,15 +3,18 @@
   "profiles": [
     {
       "id": "day",
-      "name": "Day"
+      "name": "Day",
+      "begins": 6
     },
     {
       "id": "sunset",
-      "name": "Sunset"
+      "name": "Sunset",
+      "begins": 16
     },
     {
       "id": "night",
-      "name": "Night"
+      "name": "Night",
+      "begins": 18
     }
   ]
 }

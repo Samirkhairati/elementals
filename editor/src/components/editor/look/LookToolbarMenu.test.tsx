@@ -4,7 +4,7 @@ import { resetLookLibrary } from '@/lib/look/lookLibrary'
 import { getLookView, resetLookView } from '@/lib/look/lookView'
 import { LookToolbarMenu } from './LookToolbarMenu'
 
-const open = () => fireEvent.pointerDown(screen.getByRole('button', { name: 'Look profile' }), { button: 0, ctrlKey: false })
+const open = () => fireEvent.pointerDown(screen.getByRole('button', { name: 'Time profile' }), { button: 0, ctrlKey: false })
 
 describe('LookToolbarMenu', () => {
   beforeEach(() => {
@@ -17,7 +17,6 @@ describe('LookToolbarMenu', () => {
     open()
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Night' }))
     expect(getLookView().profile).toBe('night')
-    expect(getLookView().enabled).toBe(true)
   })
 
   it('choosing Default clears the profile', () => {
@@ -26,13 +25,6 @@ describe('LookToolbarMenu', () => {
     open()
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Default' }))
     expect(getLookView().profile).toBeNull()
-  })
-
-  it('unchecking Show looks turns looks off', () => {
-    render(<LookToolbarMenu onOpenPanel={vi.fn()} />)
-    open()
-    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Show looks' }))
-    expect(getLookView().enabled).toBe(false)
   })
 
   it('Open Look panel calls back', () => {

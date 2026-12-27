@@ -24,7 +24,7 @@ import { cleanPoints, minPoints } from '../collisionShapes.ts';
 import { cleanTriggerAreas } from './triggerAreas.ts';
 import { CAMERA_LAG_MAX, CAMERA_OFFSET_MAX, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, DEFAULT_CAMERA } from './camera.ts';
 import { DEFAULT_SHADOW_BODY, SHADOW_BODY_HEIGHT_MAX, SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_SIZE_MAX } from './shadowBody.ts';
-import { CLOUD_SIZE_MAX, DEFAULT_LIGHT, LIGHT_HEIGHT_PX_MAX, LIGHT_OFFSET_MAX, LIGHT_RADIUS_MAX, RAY_COUNT_MAX, RAY_HEIGHT_MAX, RAY_HEIGHT_MIN, RAY_THICKNESS_MAX } from './light.ts';
+import { CLOUD_SIZE_MAX, DEFAULT_LIGHT, LIGHT_HEIGHT_PX_MAX, LIGHT_OFFSET_MAX, LIGHT_RADIUS_MAX, lightWithProfiles, RAY_COUNT_MAX, RAY_HEIGHT_MAX, RAY_HEIGHT_MIN, RAY_OFFSET_MAX, RAY_THICKNESS_MAX } from './light.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 import { isPluginController } from '../plugins/controllers.ts';
@@ -364,6 +364,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
         ],
         help: 'Sun: lights the whole map from far away, so it does not matter where its node stands; the first shown one of a map counts. Point: a lamp that shines all around. Cone: a lamp that shines one way (a torch, headlights).',
       },
+      { key: 'lit', label: 'Lit', kind: 'boolean', help: 'Off: it gives no light. A street lamp is off by itself and lit in the time profile Night.' },
       { key: 'color', label: 'Colour', kind: 'color', help: 'The colour of its light.' },
       { key: 'strength', label: 'Strength', kind: 'number', min: 0, max: 3, step: 0.01, help: 'How bright it is. It shows best where the map is dark: lower the light level of the Sun node.' },
       { key: 'radius', label: 'Radius', kind: 'number', unit: 'px', min: 8, max: LIGHT_RADIUS_MAX, step: 1, help: 'How far its light reaches over the ground.' },
@@ -371,7 +372,6 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'direction', label: 'Points at', kind: 'number', unit: '°', min: -360, max: 360, step: 1, help: 'Where the cone points: 0 right, 90 down, 180 left, 270 up.' },
       { key: 'spread', label: 'Opening', kind: 'number', unit: '°', min: 5, max: 360, step: 1, help: 'How wide the cone opens.' },
       { key: 'halo', label: 'Halo', kind: 'number', min: 0, max: 1, step: 0.01, help: 'The glow around the bulb itself.' },
-      { key: 'when', label: 'Lit', kind: 'select', options: [{ label: 'Always', value: 'always' }, { label: 'At night', value: 'night' }], help: 'At night: it comes on at dusk and goes out at dawn, by the hour of the sun.' },
       { key: 'flicker', label: 'Flicker', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much it flickers, like a flame.' },
       { key: 'flickerSpeed', label: 'Speed', kind: 'number', min: 0.1, max: 5, step: 0.1, help: 'How fast it flickers.' },
       { key: 'offsetX', label: 'Foot X', kind: 'number', unit: 'px', min: -LIGHT_OFFSET_MAX, max: LIGHT_OFFSET_MAX, step: 1, help: "Where the foot of the lamp stands, in pixels from the node's anchor." },
@@ -383,10 +383,8 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'tilt', label: 'Lean', kind: 'number', min: -1.5, max: 1.5, step: 0.05, help: 'How far shadows fall toward you per pixel of height. Negative: away from you, behind things.' },
       { key: 'characters', label: 'Characters', kind: 'boolean', help: 'The player and every other entity with a sprite of its own throw a shadow, also without a Shadow Body. One with a Shadow Body throws that one (shape None: none at all).' },
       { key: 'sunColor', label: 'Sunlight colour', kind: 'color', help: 'The colour of its light, not of the map (that is Light level › Map tint): the god rays and where they land, sunny patches between clouds, bright edges, mist and dust.' },
-      { key: 'level', label: 'Light level', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How bright the map is by day without any lamp. Lower it for a dim forest or a cave, so rays and lamps stand out.' },
-      { key: 'dayColor', label: 'Map tint', kind: 'color', help: 'Colours the whole map by day. White: the map keeps its own colours.' },
-      { key: 'nightLevel', label: 'At night', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How bright the map is at night without any lamp.' },
-      { key: 'nightColor', label: 'Night tint', kind: 'color', help: 'Colours the whole map at night. White: the map keeps its own colours.' },
+      { key: 'level', label: 'Light level', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How bright the map is without any lamp. Lower it for a dim forest or a cave, so rays and lamps stand out.' },
+      { key: 'dayColor', label: 'Map tint', kind: 'color', help: 'Colours the whole map. White: the map keeps its own colours.' },
       { key: 'lowGlow', label: 'Low glow', kind: 'number', min: 0, max: 3, step: 0.01, help: 'How much the sun brightens what is near the ground: bushes, logs, the legs of characters, the feet of trees. 0: not at all, 1: up to full light, more: brighter than that. It fades out further up, and does little on a map that is fully light and has no tint.' },
       { key: 'lowHeight', label: 'Glow height', kind: 'number', unit: 'px', min: 4, max: 256, step: 1, help: 'How far up things that light reaches before it fades. Low: only bushes and feet. High: most of a tree. The rays and lit patches reach as high (see Backlight).' },
       { key: 'shadows', label: 'Shadows', kind: 'boolean', help: 'Shadow Bodies and characters near it throw shadows away from it. What sits in the same node as the lamp (its own post) does not.' },
@@ -406,6 +404,8 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'rayHeight', label: 'Height', kind: 'number', unit: 'px', min: RAY_HEIGHT_MIN, max: RAY_HEIGHT_MAX, step: 1, help: 'How high above the ground the rays begin. What is taller stands dark out of them; the lower they begin, the more of them a tree in their way cuts off.' },
       { key: 'rayFollow', label: 'Follow the sun', kind: 'boolean', help: 'On: the rays run in the direction of the sun, along the shadows it throws, and turn with them through the day. Off: a slant of their own.' },
       { key: 'raySlant', label: 'Slant', kind: 'number', min: -3, max: 3, step: 0.05, help: 'Pixels sideways per pixel of height: 0 straight down, positive to the right.' },
+      { key: 'rayOffsetX', label: 'Offset X', kind: 'number', unit: 'px', min: -RAY_OFFSET_MAX, max: RAY_OFFSET_MAX, step: 1, help: 'Moves the rays sideways, to put one where you want it: positive to the right.' },
+      { key: 'rayOffsetY', label: 'Offset Y', kind: 'number', unit: 'px', min: -RAY_OFFSET_MAX, max: RAY_OFFSET_MAX, step: 1, help: 'Moves the rays down (positive) or up. It shows most when the sun is low and they lie flat.' },
       { key: 'rayBreaks', label: 'Breaks', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Cuts the rays into separate shafts, as if the light came through leaves. 0: unbroken from edge to edge.' },
       { key: 'rayPools', label: 'Pools', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much a ray brightens the ground and the things it lands on. What has its back to the sun (Backlight) hardly gets any.' },
       { key: 'rayGlow', label: 'Glow', kind: 'number', min: 0, max: 1, step: 0.01, help: 'A soft haze close around each ray.' },
@@ -626,11 +626,22 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
   // Sight reads the old `shape` too (a line / a cone) and has list fields.
   if (type === 'Sight') return normalizeSight(props);
   const schema = COMPONENT_SCHEMAS[type];
-  const input = isRecord(props) ? props : {};
+  const stored = isRecord(props) ? props : {};
+  const input = type === 'Light' ? lightWithProfiles(stored) : stored;
   const out: Record<string, unknown> = {};
   for (const field of schema.fields) {
     const fallback = schema.defaultProps[field.key];
     out[field.key] = Object.hasOwn(input, field.key) ? coerceFieldValue(field, input[field.key], fallback) : fallback;
+  }
+  // What a light changes per time profile: any of its own fields but its kind.
+  if (type === 'Light') {
+    const profiles: Record<string, Record<string, unknown>> = {};
+    for (const [id, own] of Object.entries(isRecord(input.profiles) ? input.profiles : {})) {
+      if (id === '' || !isRecord(own)) continue;
+      const kept = schema.fields.flatMap((f) => (f.key !== 'type' && Object.hasOwn(own, f.key) ? [[f.key, coerceFieldValue(f, own[f.key], out[f.key])] as const] : []));
+      if (kept.length > 0) profiles[id] = Object.fromEntries(kept);
+    }
+    out.profiles = profiles;
   }
   if (type === 'Collider' || type === 'Area') Object.assign(out, colliderShape(input));
   // A Patrol path is a list of tile points (no schema field: the Movement card edits it).

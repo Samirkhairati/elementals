@@ -279,6 +279,8 @@ ${FACE}
 ${NOISE}
 ${CLOUDS}
 uniform vec2 uSun;
+// how far the rays are moved over the map
+uniform vec2 uShift;
 uniform float uTime;
 // the way from one ray to the next, thickness (times that), softness, height
 uniform vec4 uRays;
@@ -310,7 +312,7 @@ void main () {
   // Seen from above a ray's way is a line, and it keeps its place across it all the way up.
   vec2 rise = vec2(0.0, 1.0) + uSun;
   along = normalize(rise + vec2(0.0, 0.001));
-  float s = dot(px + uOrigin, vec2(along.y, -along.x));
+  float s = dot(px + uOrigin - uShift, vec2(along.y, -along.x));
   float k = floor(s / uRays.x);
   float near = 0.0;
   for (int i = 0; i < 5; i++) {
@@ -333,7 +335,7 @@ void main () {
   float glow = 0.0;
   float pool = 0.0;
   float top = uRays.w;
-  float t0 = dot(px + uOrigin, along);
+  float t0 = dot(px + uOrigin - uShift, along);
   float climb = dot(rise, along);
   // each pixel of a square of 4 x 4 starts elsewhere in its first step; SMOOTH_FRAG makes one of them
   vec2 cell = mod(floor(gl_FragCoord.xy), 4.0);
@@ -383,7 +385,7 @@ void main () {
   vec2 q = foot + uSun * z;
   float lit = 1.0 - smoothstep(0.0, 3.0, castAt(q) - z - uBias);
   if (lit > 0.0 && near > 0.0) {
-    float t = dot(q + uOrigin, along);
+    float t = dot(q + uOrigin - uShift, along);
     for (int j = 0; j < 5; j++) if (edges[j] > 0.0) pool += edges[j] * shaft(t, seeds[j]);
     pool = min(pool, 1.0) * lit * (1.0 - cloudAt(q)) * (1.0 - (1.0 - upright) * 0.85 * smoothstep(0.0, 0.7, before));
   }

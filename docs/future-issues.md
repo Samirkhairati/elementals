@@ -20,7 +20,7 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
   `movement`, `padArea`, `entity`. Moving them onto the kit would shorten each by a third.
 - **Renaming or deleting a shader does not update the looks that use it** (`lookStore.renameShader` / `deleteShader`): a look then shows
   "Missing: <id>" and the game skips it with a warning. Rewrite the looks the way `assetOps` rewrites maps on a picture rename.
-- **Deleting a Look profile leaves `look.profiles[id]` in every map** (ignored, never shown). Same cleanup across maps.
+- **Deleting a time profile leaves its looks and light values (`look.profiles[id]`, `Light.profiles[id]`) in every map** (ignored, never shown). Same cleanup across maps.
 - **Unused font files**: nothing loads `game/public/fonts/PokemonDS.ttf` and `PokemonFont*.{png,xml}` since the UI uses CyborgSister
   (`game/src/ui/font.ts`). They still ship with the game; delete them once the new font is settled.
 - **The map-file paths stay for unconverted projects** (docs/scenes-and-maps-plan.md phase 5): `MapsPanel`'s map rows and folder menus,

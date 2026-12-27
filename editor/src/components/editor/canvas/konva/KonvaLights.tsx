@@ -3,6 +3,8 @@ import { Group, Shape } from 'react-konva'
 import type { EntityData } from '@/types/editor'
 import type { LightProps } from '../../../../../../shared/engine/types'
 import { normalizeProps } from '../../../../../../shared/engine/components'
+import { lightIn } from '../../../../../../shared/engine/light'
+import { useTimeProfile } from '@/lib/timeProfile'
 import { LIGHT_HANDLES, dragLightHandle, lampFoot, lightHandleCursor, lightHandlePoints, type LightHandle } from '@/lib/lightHandles'
 import { SNAP_BODY_PX, type Point } from '@/lib/shadowBodyHandles'
 import { setLightDraft } from '@/lib/look/mapLight'
@@ -70,7 +72,8 @@ export function KonvaLights({
   const picked = usePickedHandle()
   const keyOf = (h: LightHandle) => `light:${editing?.id}:${h}`
   const pickedPart = LIGHT_HANDLES.find((h) => editing && picked === keyOf(h))
-  const committed = editing?.components.Light ? (normalizeProps('Light', editing.components.Light) as LightProps) : null
+  const profile = useTimeProfile()
+  const committed = editing?.components.Light ? lightIn(normalizeProps('Light', editing.components.Light) as LightProps, profile) : null
   const commit = (from: LightProps, patch: Partial<LightProps>) => {
     if (editing && (Object.keys(patch) as (keyof LightProps)[]).some((k) => from[k] !== patch[k])) onChange(editing.id, patch)
   }

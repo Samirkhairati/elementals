@@ -798,6 +798,7 @@ export class ScriptHost {
           return lookState.profile;
         },
         setProfile: (profile, ms = 1000) => lookState.setProfile(profile === null ? null : String(profile), Math.max(0, Number(ms) || 0)),
+        followClock: (ms = 1000) => lookState.followClock(Math.max(0, Number(ms) || 0)),
       },
       sun: {
         get hour() {

@@ -35,6 +35,58 @@ describe("LookState", () => {
   });
 });
 
+describe("the clock and the time profiles", () => {
+  const byClock = (hour: number) => {
+    const s = new LookState();
+    s.reset("day");
+    s.schedule([{ id: "day", name: "Day", begins: 6 }, { id: "night", name: "Night", begins: 18 }, { id: "rain", name: "Rain", begins: null }]);
+    s.setHour(hour);
+    return s;
+  };
+
+  it("the profile goes with the hour, fading, and tells only when something changed", () => {
+    const s = byClock(12);
+    const seen = vi.fn();
+    s.subscribe(seen);
+    expect([s.profile, s.followsClock]).toEqual(["day", true]);
+    s.setHour(13);
+    expect(seen).not.toHaveBeenCalled();
+    s.setHour(18.5);
+    expect(s.blend).toEqual({ from: "day", to: "night", t: 0.5 });
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
+
+  it("one picked by hand stays while the hours go by, until the clock has it back", async () => {
+    const s = byClock(12);
+    void s.setProfile("rain", 100);
+    expect(s.blend).toMatchObject({ from: "day", to: "rain", t: 0 });
+    s.update(100);
+    s.setHour(23);
+    expect([s.profile, s.followsClock]).toEqual(["rain", false]);
+    void s.followClock(100);
+    expect(s.blend).toMatchObject({ from: "rain", to: "night", t: 0 });
+    s.update(100);
+    expect([s.profile, s.blend.t, s.followsClock]).toEqual(["night", 1, true]);
+  });
+
+  it("keeping the one that is still coming in shows all of it", () => {
+    const s = byClock(18.75);
+    const seen = vi.fn();
+    s.subscribe(seen);
+    void s.setProfile("night");
+    expect(s.blend).toMatchObject({ to: "night", t: 1 });
+    expect(seen).toHaveBeenCalled();
+  });
+
+  it("without a profile that has an hour the project's start stays", () => {
+    const s = new LookState();
+    s.reset("rain");
+    s.schedule([{ id: "rain", name: "Rain", begins: null }]);
+    s.setHour(12);
+    expect([s.profile, s.followsClock]).toEqual(["rain", false]);
+  });
+});
+
 describe("reading looks from a map", () => {
   const look = { default: { adjust: { exposure: -1 } } };
   const raw = {

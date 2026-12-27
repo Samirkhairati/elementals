@@ -30,6 +30,7 @@ import type { CanvasViewSettings } from '@/hooks/editor/canvas/canvasView'
 import { BODY_RGB } from '@/hooks/editor/canvas/canvasView'
 import {
   EVENT_RGB,
+  LIGHT_RGB,
   MOVE_RGB,
   drawAnchorCross,
   drawBadge,
@@ -138,6 +139,8 @@ interface EntityInfo {
   camera: CameraProps | null
   facing: string
   spriteHidden: boolean
+  /** The mark of a Node with a Light. */
+  lightIcon: 'sun' | 'lightbulb' | null
   /** `r,g,b` of the area outline (the entity's Tag colour). */
   rgb: string
 }
@@ -168,6 +171,7 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     camera: sum.camera,
     facing: sum.facing,
     spriteHidden: sum.spriteHidden,
+    lightIcon: entity.components.Light ? (entity.components.Light.type === 'sun' ? 'sun' : 'lightbulb') : null,
     rgb: BODY_RGB,
   }
 }
@@ -433,7 +437,7 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             mode={part === 'sprites' ? 'draw' : part === 'hits' ? 'hit' : 'both'}
             info={info}
             imagesVersion={imagesVersion}
-            showSprites={view.sprites}
+            showSprites={view.sprites || info.id === selectedEntityId}
             listening
             draggable
             snapToGrid={snapToGrid}
@@ -471,10 +475,10 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             if (info.id === selectedEntityId) continue
             const { x: ax, y: ay } = drawnAnchor(v, info.id, info.entity.x, info.entity.y)
             const f = info.area
-            if (f && !(ax + f.x + f.w < left || ax + f.x > right || ay + f.y + f.h < top || ay + f.y > bottom)) {
+            if (f && view.collision && !(ax + f.x + f.w < left || ax + f.x > right || ay + f.y + f.h < top || ay + f.y > bottom)) {
               drawFootprint(ctx, ax + f.x, ay + f.y, f.w, f.h, info.rgb, s, false, info.poly && { ...info.poly, ax, ay })
             }
-            if (ax >= left && ax <= right && ay >= top && ay <= bottom) drawAnchorCross(ctx, ax, ay, s, false)
+            if (view.anchors && ax >= left && ax <= right && ay >= top && ay <= bottom) drawAnchorCross(ctx, ax, ay, s, false)
           }
 
           // 2) hover
@@ -496,20 +500,26 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             drawAnchorCross(ctx, ax, ay, s, true)
           }
 
-          // 4) badges (event for everyone, movement for the selected entity)
-          if (view.badges && s >= 0.5) {
+          // 4) badges (light and event for everyone, movement for the selected entity)
+          if ((view.badges || view.lightNodes) && s >= 0.5) {
             for (let i = 0; i < infos.length; i++) {
               const info = infos[i]
               const isSel = info.id === selectedEntityId
-              const showMove = isSel && info.controller !== null && info.controller !== 'none'
-              if (!info.hasEvent && !showMove) continue
+              const showEvent = view.badges && info.hasEvent
+              const lightIcon = view.lightNodes ? info.lightIcon : null
+              const showMove = view.badges && isSel && info.controller !== null && info.controller !== 'none'
+              if (!showEvent && !lightIcon && !showMove) continue
               const { x: ax, y: ay } = drawnAnchor(v, info.id, info.entity.x, info.entity.y)
               const b = info.bounds
               if (ax + b.x + b.w < left || ax + b.x > right || ay + b.y + b.h < top || ay + b.y > bottom) continue
               let bx = ax + b.x + b.w - 12 / s
               const by = ay + b.y - 5 / s
-              if (info.hasEvent) {
+              if (showEvent) {
                 drawBadge(ctx, 'zap', bx, by, s, EVENT_RGB)
+                bx -= 19 / s
+              }
+              if (lightIcon) {
+                drawBadge(ctx, lightIcon, bx, by, s, LIGHT_RGB)
                 bx -= 19 / s
               }
               if (showMove) drawBadge(ctx, 'footprints', bx, by, s, MOVE_RGB)

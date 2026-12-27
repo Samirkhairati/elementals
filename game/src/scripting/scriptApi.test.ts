@@ -334,7 +334,7 @@ describe("game.random, game.ui, game.findPath, node.canSee", () => {
 });
 
 describe("game.look", () => {
-  it("reads the colour profile and fades to another one, like Set Look Profile", async () => {
+  it("reads the time profile and fades to another one, like Set Time Profile", async () => {
     const { lookState } = await import("@/look/lookState");
     lookState.reset(null);
     rig = makeScriptRig({ scripts: { "t/g": grab } });

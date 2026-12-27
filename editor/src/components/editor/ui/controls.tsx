@@ -31,16 +31,18 @@ interface FieldProps {
 /** An overridden field: what reverting it does. */
 export interface FieldOverride {
   onRevert: () => void
+  /** What it is put back to (absent = the scene's value). */
+  title?: string
 }
 
 /** The little arrow that puts an overridden property back to the scene's value. */
-export function RevertButton({ onRevert, label }: { onRevert: () => void; label?: string }) {
+export function RevertButton({ onRevert, label, title = "Revert to the scene's value" }: { onRevert: () => void; label?: string; title?: string }) {
   return (
     <button
       type="button"
       className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-teal-400 hover:bg-teal-400/15"
-      title="Revert to the scene's value"
-      aria-label={label ? `Revert ${label}` : "Revert to the scene's value"}
+      title={title}
+      aria-label={label ? `Revert ${label}` : title}
       data-testid="revert-override"
       onClick={onRevert}
     >
@@ -58,7 +60,7 @@ export function Field({ label, hint, info, stack, htmlFor, className, override, 
           {label}
         </label>
         {info ? <InfoTip>{info}</InfoTip> : null}
-        {override ? <RevertButton onRevert={override.onRevert} label={typeof label === 'string' ? label : undefined} /> : null}
+        {override ? <RevertButton onRevert={override.onRevert} title={override.title} label={typeof label === 'string' ? label : undefined} /> : null}
       </div>
       {/* Controls sit on the right edge so switches, segmented controls and inputs line up; stacked fields start at the left. */}
       <div className={cn('flex min-w-0 items-center gap-2', stack ? 'justify-start' : 'justify-end')}>{children}</div>

@@ -203,12 +203,14 @@ export interface CameraApi {
   fade(mode: 'in' | 'out', ms?: number): Promise<void>;
 }
 
-/** The colour grading profile every look follows (`game.look`; project/looks.json, docs/looks.md): time of day, weather... */
+/** The time profile every look and light follows (`game.look`; project/looks.json, docs/looks.md): morning, night, rain... The clock picks it by the profiles' hours until `setProfile` does. */
 export interface LookApi {
-  /** The profile shown, or being faded in (null = the default looks). */
+  /** The profile shown, or being faded in (null = the default looks and lights). */
   readonly profile: string | null;
-  /** Fades every look to another profile (null = the default looks) over `ms` (default 1000); resolves when the fade ends. */
+  /** Fades every look and light to another profile (null = the default ones) over `ms` (default 1000) and stays in it; resolves when the fade ends. */
   setProfile(profile: string | null, ms?: number): Promise<void>;
+  /** Lets the clock pick the profile again, fading over `ms` (default 1000). */
+  followClock(ms?: number): Promise<void>;
 }
 
 /** The hour of the day the shadows of Shadow Bodies are drawn for (`game.sun`; docs/lighting.md). */

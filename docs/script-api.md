@@ -261,12 +261,13 @@ The game's camera (`game.camera`; the Camera component, docs/engine-design.md "C
 
 ### `LookApi`
 
-The colour grading profile every look follows (`game.look`; project/looks.json, docs/looks.md): time of day, weather...
+The time profile every look and light follows (`game.look`; project/looks.json, docs/looks.md): morning, night, rain... The clock picks it by the profiles' hours until `setProfile` does.
 
 | Member | |
 |---|---|
-| `readonly profile: string \| null` | The profile shown, or being faded in (null = the default looks). |
-| `setProfile(profile: string \| null, ms?: number): Promise<void>` | Fades every look to another profile (null = the default looks) over `ms` (default 1000); resolves when the fade ends. |
+| `readonly profile: string \| null` | The profile shown, or being faded in (null = the default looks and lights). |
+| `setProfile(profile: string \| null, ms?: number): Promise<void>` | Fades every look and light to another profile (null = the default ones) over `ms` (default 1000) and stays in it; resolves when the fade ends. |
+| `followClock(ms?: number): Promise<void>` | Lets the clock pick the profile again, fading over `ms` (default 1000). |
 
 ### `SunApi`
 

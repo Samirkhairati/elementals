@@ -95,7 +95,7 @@ export interface ToggleSetting extends FieldBase {
 
 /**
  * A name picked from what the project has: a scene (`pick: 'scene'`, its id), a script (`pick: 'script'`, its id; only those
- * implementing `hook` are offered when it is given) or a look profile (`pick: 'lookProfile'`, project/looks.json). '' = none.
+ * implementing `hook` are offered when it is given) or a time profile (`pick: 'lookProfile'`, project/looks.json). '' = none.
  */
 export interface PickSetting extends FieldBase {
   kind: 'pick'

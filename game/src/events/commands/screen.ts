@@ -3,6 +3,7 @@ import { bool, facing, num, str, target, type Params } from "./params";
 import type { CommandRuntime } from "../types";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { lookState } from "@/look/lookState";
+import { CLOCK_PROFILE } from "@shared/timeProfiles.ts";
 
 /** warp: map id = map file base name; x,y are tile coordinates, or pixels (the player's feet) when `free`; `facing` '' keeps the current one. */
 registerCommandHandler("warp", async (cmd, rt) => {
@@ -34,11 +35,12 @@ registerCommandHandler("shakeScreen", async (cmd, rt) => {
   await rt.guard(rt.ctx.ui.shakeScreen(power, Math.max(0, num(cmd.params, "ms", 500)), rt.signal));
 });
 
-/** setLookProfile: every look follows the profile (docs/looks.md); `wait` holds the event until the fade ends. */
+/** setLookProfile: every look and light follows the time profile (docs/looks.md), or the clock again; `wait` holds the event until the fade ends. */
 registerCommandHandler("setLookProfile", async (cmd, rt) => {
   const profile = str(cmd.params, "profile");
   if (!profile) return rt.ctx.warn("[Event] setLookProfile without a profile; skipped");
-  const done = lookState.setProfile(profile, Math.max(0, num(cmd.params, "ms", 1000)));
+  const ms = Math.max(0, num(cmd.params, "ms", 1000));
+  const done = profile === CLOCK_PROFILE ? lookState.followClock(ms) : lookState.setProfile(profile, ms);
   if (bool(cmd.params, "wait", false)) await rt.guard(done);
 });
 

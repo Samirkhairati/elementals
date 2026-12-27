@@ -28,11 +28,12 @@ import { useGameInputMap } from '@/lib/gameView'
 import { actionLabel, defaultInputMap, keyLabel } from '../../../../../shared/inputMap'
 import { RecordListPicker, RecordPicker } from '@/plugins/RecordPicker'
 import { ListEditor } from '@/plugins/SchemaFields'
+import { CLOCK_PROFILE } from '../../../../../shared/timeProfiles'
 
-/** The look profiles of the library (value = id); a profile that no longer exists stays visible. */
+/** The time profiles of the project (value = id), or the clock again; a profile that no longer exists stays visible. */
 export function LookProfilePicker({ id, value, onChange }: { id?: string; value: string; onChange: (id: string) => void }) {
   const { file } = useLookLibrary()
-  const options = file.profiles.map((p) => ({ value: p.id, label: p.name }))
+  const options = [...file.profiles.map((p) => ({ value: p.id, label: p.name })), { value: CLOCK_PROFILE, label: 'By the clock again' }]
   if (!options.some((o) => o.value === value)) options.unshift({ value, label: value === '' ? '(none)' : `(missing) ${value}` })
   return <Select id={id} value={value} options={options} onChange={onChange} />
 }

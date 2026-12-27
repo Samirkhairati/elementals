@@ -1,5 +1,5 @@
-// What the canvas shows of looks and what the Look panel edits: the profile in view (the top toolbar's Look menu,
-// also the profile the panel edits), looks on / off, animation, the mask being edited and its overlay, the brush.
+// What the canvas shows of looks and what the Look panel edits: the profile in view (the top toolbar's Time
+// profile menu, also the profile the panels edit), looks and their shaders on / off, animation, the mask being edited and its overlay, the brush.
 // A tiny external store like canvasView; the view switches are remembered per browser.
 
 import { useSyncExternalStore } from 'react'
@@ -22,6 +22,8 @@ export interface LookViewState {
   profile: string | null
   /** Looks are drawn at all. */
   enabled: boolean
+  /** The shaders of looks are drawn; off = their colours alone. */
+  shaders: boolean
   /** Animated shaders and grain move (the canvas redraws while on). */
   animate: boolean
   /**
@@ -43,6 +45,7 @@ const STORAGE_KEY = 'elementals.lookView'
 const DEFAULTS: LookViewState = {
   profile: null,
   enabled: true,
+  shaders: true,
   animate: false,
   mask: null,
   tuning: false,
@@ -60,6 +63,7 @@ function load(): LookViewState {
       ...DEFAULTS,
       profile: typeof p.profile === 'string' ? p.profile : null,
       enabled: p.enabled !== false,
+      shaders: p.shaders !== false,
       animate: p.animate === true,
       overlay: p.overlay === 'off' || p.overlay === 'bw' ? p.overlay : 'overlay',
       brush: { ...DEFAULTS.brush, ...(p.brush ?? {}) },
@@ -82,8 +86,8 @@ export function setLookView(patch: Partial<LookViewState> | ((s: LookViewState) 
   if ((Object.keys(p) as (keyof LookViewState)[]).every((k) => next[k] === state[k])) return
   state = next
   try {
-    const { profile, enabled, animate, overlay, brush } = state
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ profile, enabled, animate, overlay, brush }))
+    const { profile, enabled, shaders, animate, overlay, brush } = state
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ profile, enabled, shaders, animate, overlay, brush }))
   } catch {
     /* storage unavailable: keep the in-memory value */
   }

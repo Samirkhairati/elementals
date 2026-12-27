@@ -23,6 +23,7 @@ import { DATA_NODE_DEFS } from './dataNodes.ts';
 import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
 import { findScriptConditionDef } from '../script/registry.ts';
 import { SCRIPT_NODE_PREFIX } from '../script/graph.ts';
+import { CLOCK_PROFILE } from '../timeProfiles.ts';
 import { VAR_TYPE_LABELS, coerceVarValue, isVarPosition, normalizeVarRef, opsOfType, sameVarValue, varItemOf, varRefLabel, varValueText } from './variables.ts';
 
 /** The most times a Repeat runs. */
@@ -880,9 +881,9 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
   }),
   setLookProfile: def({
     type: 'setLookProfile',
-    label: 'Set Look Profile',
+    label: 'Set Time Profile',
     category: 'map',
-    description: 'Switch every look to another profile (time of day, weather...), with a gradual transition.',
+    description: 'Switch every look and light to another time profile (night, rain...) and stay in it, or let the clock choose again, with a gradual transition.',
     icon: 'sun-moon',
     params: [
       { key: 'profile', label: 'Profile', kind: 'lookProfile', required: true },
@@ -892,7 +893,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     defaultParams: { profile: '', ms: 1000, wait: false },
     yields: (p) => p.wait === true,
     status: 'implemented',
-    summarize: (p) => `Look profile → ${str(p.profile, '?')}${num(p.ms) > 0 ? ` over ${num(p.ms)} ms` : ''}${p.wait === true ? ', wait' : ''}`,
+    summarize: (p) => `Time profile → ${p.profile === CLOCK_PROFILE ? 'by the clock' : str(p.profile, '?')}${num(p.ms) > 0 ? ` over ${num(p.ms)} ms` : ''}${p.wait === true ? ', wait' : ''}`,
   }),
   tintScreen: def({
     type: 'tintScreen',

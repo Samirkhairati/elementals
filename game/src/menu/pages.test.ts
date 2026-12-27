@@ -77,7 +77,7 @@ describe("Debug", () => {
   const make = (available = true) => {
     const view = { colliders: false };
     const setLook = vi.fn();
-    const page = debugPage({ available, store: settingsStore, view, looks: { profiles: [{ id: "day", name: "Day" }], get: () => "day", set: setLook }, reloadMap: () => {} });
+    const page = debugPage({ available, store: settingsStore, view, profiles: { list: [{ id: "day", name: "Day", begins: 6 }, { id: "rain", name: "Rain", begins: null }], get: () => "day", set: setLook }, reloadMap: () => {} });
     return { page, view, setLook };
   };
 
@@ -96,6 +96,10 @@ describe("Debug", () => {
     expect(settingsStore.debug.showGrid).toBe(false);
     item<MenuToggle>(page, "colliders").set(true);
     expect(view.colliders).toBe(true);
+  });
+
+  it("offers the time profiles, and the clock while one goes by it", () => {
+    expect(item<MenuChoice>(make().page, "profile").options.map((o) => o.label)).toEqual(["By the clock", "Day", "Rain"]);
   });
 
   it("has unique ids on every page", () => {

@@ -5,6 +5,7 @@
 import type { EntityData } from '@/types/editor'
 import type { LightProps, ShadowBodyProps, SpriteAssetInfo } from '../../../../shared/engine/types'
 import { normalizeProps } from '../../../../shared/engine/components'
+import { lightIn } from '../../../../shared/engine/light'
 import { shadowBox, shadowOval } from '../../../../shared/engine/shadowBody'
 import { lampOf, lightAnimates, lightLevel, raysOf, skyOf, type LightFrame, type LightPicture, type NodePlace } from '../../../../shared/light/frame'
 import { owningEntity, type PictureNode, type SceneNode } from '../../../../shared/sceneTree'
@@ -103,15 +104,17 @@ export interface LightView {
   /** Where a node is drawn now (it may be dragged). */
   at: (entity: EntityData) => { x: number; y: number }
   sun: SunPreview
+  /** The time profile in view. */
+  profile: string | null
 }
 
 type TextureOf = (img: TexImageSource & object) => WebGLTexture | null
 
 /** The frame to draw at a time (seconds; 0 = standing still), without the part of the map it is for. */
-export function lightFrame({ lights, assets, at, sun: preview }: LightView, time: number, textureOf: TextureOf): Omit<LightFrame, 'area'> {
+export function lightFrame({ lights, assets, at, sun: preview, profile }: LightView, time: number, textureOf: TextureOf): Omit<LightFrame, 'area'> {
   const { settings, hour } = preview
   const sun = sunAt(hour, settings)
-  const node = lights.sun && draftOf(lights.sun.id, lights.sun.props)
+  const node = lights.sun && draftOf(lights.sun.id, lightIn(lights.sun.props, profile))
   const pictures: LightPicture[] = []
   const add = (r: ResolvedSprite | null, x: number, y: number, foot: number, casts: boolean, place: NodePlace, flipX: boolean, flipY: boolean) => {
     const texture = r && textureOf(r.img)
@@ -153,12 +156,13 @@ export function lightFrame({ lights, assets, at, sun: preview }: LightView, time
     rays: node && raysOf(node, sun, settings, time),
     lamps: lights.lamps.flatMap(({ entity, place, props }, i) => {
       const p = at(entity)
-      const lamp = lampOf(draftOf(entity.id, props), p.x, p.y, { hour, time, seed: i, node: place })
+      const lamp = lampOf(draftOf(entity.id, lightIn(props, profile)), p.x, p.y, { time, seed: i, node: place })
       return lamp ? [lamp] : []
     }),
-    level: node ? lightLevel(node, hour) : [1, 1, 1],
+    level: node ? lightLevel(node) : [1, 1, 1],
   }
 }
 
 /** Whether the light of a map changes by itself with time. */
-export const lightMoves = (lights: MapLights): boolean => (lights.sun !== null && lightAnimates(lights.sun.props)) || lights.lamps.some((l) => lightAnimates(l.props))
+export const lightMoves = ({ lights, profile }: Pick<LightView, 'lights' | 'profile'>): boolean =>
+  [...(lights.sun ? [lights.sun] : []), ...lights.lamps].some((l) => lightAnimates(lightIn(l.props, profile)))

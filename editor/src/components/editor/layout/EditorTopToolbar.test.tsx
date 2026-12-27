@@ -5,7 +5,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { EditorTopToolbar } from './EditorTopToolbar'
 import { renderWithEditor } from '@/test/editorContext'
 import { getLookView } from '@/lib/look/lookView'
-import { getCanvasView, resetCanvasView } from '@/hooks/editor/canvas/canvasView'
+import { DEFAULT_CANVAS_VIEW, getCanvasView, resetCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { useGridStore } from '@/store/gridStore'
 
 afterEach(() => {
@@ -63,17 +63,25 @@ describe('EditorTopToolbar', () => {
     expect(screen.getByRole('button', { name: /Brush Tool/ })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('has a View group that toggles sprites / labels / event badges / light (and Clip to map, Preview animation)', () => {
+  const openView = () => fireEvent.pointerDown(screen.getByRole('button', { name: 'View' }), { button: 0, ctrlKey: false })
+  const viewItem = (name: string) => screen.getByRole('menuitemcheckbox', { name })
+
+  it('the View menu switches every kind of node, looks, shaders, light and marks, and stays open', () => {
     renderWithEditor(<EditorTopToolbar />, base() as any)
-    const group = screen.getByRole('group', { name: 'View' })
-    expect(group.querySelectorAll('button')).toHaveLength(6)
-    for (const key of ['sprites', 'labels', 'badges', 'light'] as const) {
-      const btn = screen.getByRole('button', { name: `View ${key}` })
-      expect(btn).toHaveAttribute('aria-pressed', 'true')
-      fireEvent.click(btn)
+    openView()
+    const keys = { TileMaps: 'tiles', Sprites: 'pictures', AnimatedSprites: 'sprites', StaticBodies: 'collision', Areas: 'areas', Lights: 'lightNodes', 'Plugin layers and nodes': 'plugins', 'Light and shadows': 'light', Anchors: 'anchors', Names: 'labels', 'Event badges': 'badges' } as const
+    for (const [name, key] of Object.entries(keys)) {
+      expect(viewItem(name)).toHaveAttribute('aria-checked', 'true')
+      fireEvent.click(viewItem(name))
       expect(getCanvasView()[key]).toBe(false)
-      expect(btn).toHaveAttribute('aria-pressed', 'false')
+      expect(viewItem(name)).toHaveAttribute('aria-checked', 'false')
     }
+    fireEvent.click(viewItem('Shaders'))
+    fireEvent.click(viewItem('Looks'))
+    expect(getLookView()).toMatchObject({ enabled: false, shaders: false })
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Show everything' }))
+    expect(getCanvasView()).toEqual(DEFAULT_CANVAS_VIEW)
+    expect(getLookView()).toMatchObject({ enabled: true, shaders: true })
   })
 
   it('plays and pauses the preview of what moves', () => {
@@ -86,15 +94,14 @@ describe('EditorTopToolbar', () => {
     expect(getLookView().animate).toBe(was)
   })
 
-  it('Clip to map starts off, turns on and off, and is remembered in the view settings', () => {
+  it('Clip to map starts off, turns on and off, and is no part of Show everything', () => {
     renderWithEditor(<EditorTopToolbar />, base() as any)
-    const btn = screen.getByRole('button', { name: 'View clip' })
-    expect(btn).toHaveAttribute('aria-pressed', 'false')
-    expect(getCanvasView().clip).toBe(false)
-    fireEvent.click(btn)
+    openView()
+    expect(viewItem('Clip to map')).toHaveAttribute('aria-checked', 'false')
+    fireEvent.click(viewItem('Clip to map'))
     expect(getCanvasView().clip).toBe(true)
-    expect(btn).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(btn)
+    expect(screen.getByRole('menuitem', { name: 'Show everything' })).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(viewItem('Clip to map'))
     expect(getCanvasView().clip).toBe(false)
   })
 
@@ -145,10 +152,10 @@ describe('EditorTopToolbar', () => {
     expect(lock).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('disables map tools without a map but keeps the View toggles usable', () => {
+  it('disables map tools without a map but keeps the View menu usable', () => {
     renderWithEditor(<EditorTopToolbar />, base({ activeMap: null }) as any)
     expect(screen.getByRole('button', { name: /Brush Tool/ })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'View sprites' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'View' })).toBeEnabled()
     expect(screen.getByText('No map focused')).toBeInTheDocument()
   })
 

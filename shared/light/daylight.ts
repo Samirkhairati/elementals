@@ -1,5 +1,5 @@
 // The light of a map without its lamps, and how one map's becomes the next one's when the player walks across (docs/lighting.md
-// "Connected maps"). Pure.
+// "Connected maps"), or one time profile's the next one's. Pure.
 
 import type { LightProps } from '../engine/types.ts';
 import type { SunSettings } from '../gameSettings.ts';
@@ -16,7 +16,7 @@ export function daylightOf(node: Readonly<LightProps> | null, settings: SunSetti
     softness: settings.softness,
     sky: node && skyOf(node, sun, settings, time),
     rays: node && raysOf(node, sun, settings, time),
-    level: node ? lightLevel(node, hour) : [1, 1, 1],
+    level: node ? lightLevel(node) : [1, 1, 1],
   };
 }
 
@@ -70,7 +70,7 @@ export function crossDaylight(a: Daylight, b: Daylight, t: number): Daylight {
     sun: { ...between(sunA, sunB, t), night: t < 0.5 ? a.sun.night : b.sun.night },
     softness: lerp(a.softness, b.softness, t),
     sky: crossSky(a.sky, b.sky, t),
-    rays: cross(a.rays, b.rays, t, fadeRays, same('x', 'y', 'count', 'time')),
+    rays: cross(a.rays, b.rays, t, fadeRays, same('x', 'y', 'count', 'shiftX', 'shiftY', 'time')),
     level: [lerp(a.level[0], b.level[0], t), lerp(a.level[1], b.level[1], t), lerp(a.level[2], b.level[2], t)],
   };
 }

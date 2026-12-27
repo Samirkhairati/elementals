@@ -9,7 +9,7 @@ export interface BootParams {
   scene?: string;
   /** `?debug=1` - debug HUD, grid and a `window.__game` handle for the console. */
   debug: boolean;
-  /** `?look=<profile>` - the look profile to start in (night, sunset, ...); `?look=off` shows no looks. */
+  /** `?look=<profile>` - the time profile to start and stay in (night, sunset, ...); `?look=off` shows no looks. */
   look?: string;
   /** `?fps=<n>` - frame rate limit instead of the game settings' one (0 = every screen refresh). */
   maxFps?: number;

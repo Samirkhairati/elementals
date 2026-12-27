@@ -4,6 +4,8 @@
 import type { DebugSettings, SettingsStore } from "@/core/SettingsStore";
 import { COLLIDERS_KEY, type DebugView } from "@/core/debugView";
 import type { SaveSnapshot } from "@/core/saveGame";
+import type { LookProfile } from "@shared/look/types.ts";
+import { CLOCK_PROFILE, timedProfiles } from "@shared/timeProfiles.ts";
 import { MENU_ICONS } from "./icons";
 import type { MenuItem, MenuOption, MenuPage, MenuToggle } from "./types";
 
@@ -150,12 +152,12 @@ export interface DebugPageDeps {
   available: boolean;
   store: SettingsStore;
   view: DebugView;
-  /** The look profiles (time of day, weather); null when looks are off. */
-  looks: { profiles: readonly { id: string; name: string }[]; get(): string | null; set(id: string): void } | null;
+  /** The time profiles (times of day, weathers) and the one shown; `CLOCK_PROFILE` = the clock chooses. */
+  profiles: { list: readonly LookProfile[]; get(): string | null; set(id: string): void };
   reloadMap(): void;
 }
 
-export function debugPage({ available, store, view, looks, reloadMap }: DebugPageDeps): MenuPage {
+export function debugPage({ available, store, view, profiles, reloadMap }: DebugPageDeps): MenuPage {
   const part = (key: Exclude<keyof DebugSettings, "enabled">, label: string): MenuToggle => ({
     kind: "toggle",
     id: key,
@@ -193,8 +195,18 @@ export function debugPage({ available, store, view, looks, reloadMap }: DebugPag
       part("showKeys", "Keys held"),
       part("showScriptTimes", "Script times"),
       { kind: "heading", id: "h-world", label: "World" },
-      ...(looks && looks.profiles.length > 0
-        ? [{ kind: "choice", id: "look", label: "Look", detail: "Time of day or weather", options: looks.profiles.map((p) => ({ value: p.id, label: p.name })), get: () => looks.get() ?? "", set: looks.set } satisfies MenuItem]
+      ...(profiles.list.length > 0
+        ? [
+            {
+              kind: "choice",
+              id: "profile",
+              label: "Time profile",
+              detail: "Time of day or weather",
+              options: [...(timedProfiles(profiles.list).length > 0 ? [{ value: CLOCK_PROFILE, label: "By the clock" }] : []), ...profiles.list.map((p) => ({ value: p.id, label: p.name }))],
+              get: () => profiles.get() ?? "",
+              set: profiles.set,
+            } satisfies MenuItem,
+          ]
         : []),
       { kind: "action", id: "reload", label: "Restart this map", detail: "Everything on it starts over", closes: true, run: reloadMap },
     ],

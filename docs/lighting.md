@@ -54,8 +54,8 @@ Shadow Body anywhere inside it throws that one instead; the shape None = no shad
 
 | Kind | What it is | On the map |
 |---|---|---|
-| **Sun** | the light of the whole map: shadows, light level by day and at night, god rays | an arrow: the way shadows fall. Dragging it sets the hour and the lean |
-| **Point** | a lamp that shines all around (Colour, Strength, Radius, Height, Halo, Flicker, Lit always / at night) | the bulb (Height), the edge (Radius), the foot |
+| **Sun** | the light of the whole map: shadows, light level, god rays | an arrow: the way shadows fall. Dragging it sets the hour and the lean |
+| **Point** | a lamp that shines all around (Colour, Strength, Radius, Height, Halo, Flicker, Lit) | the bulb (Height), the edge (Radius), the foot |
 | **Cone** | a lamp that shines one way | the same, and where it points and how wide it opens |
 
 * **One sun per map**: the first shown one in the tree. None = the Game Settings' sun. Where its node stands does not matter. **Follow the
@@ -76,7 +76,21 @@ Shadow Body anywhere inside it throws that one instead; the shape None = no shad
 * A lamp shines where its foot is: the node's anchor moved by **Place › Foot X / Y** (0 for a new one), its bulb Height above that.
 * A map's old own light (`settings.sun`) becomes a Sun node when the editor loads it (`shared/ownSun.ts`); nothing is written until you
   edit. A map not opened since is exported with the old setting, which the game still reads.
-* The top toolbar's **light bulb** switches the light on the canvas off, to see the art as it is.
+* The top toolbar's **View › Light and shadows** switches the light on the canvas off, to see the art as it is; **View › Lights** puts a mark on
+  every Node with a Light.
+
+### Time profiles
+
+Every value of a light but its Kind can be different per **time profile**: the project's one list of times of day and weathers, which the looks
+use too (docs/looks.md "Time profiles"). The list is on top of the Light card. In **Default** you set the light itself; with a profile picked, a
+change belongs to that profile alone (`LightProps.profiles[id]`, only the changed fields), its label turns coloured and its arrow gives it
+Default's value again. `lightIn(props, profile)` is the light in a profile. A new Sun comes with a dimmer, blue **Night**; a street lamp is **Lit** off
+in Default and on in Night.
+
+From one profile to the next the game blends the two finished lights (`crossDaylight` for the sun, `crossLamp` for a lamp), so anything may
+differ, also whether a lamp is lit or rays are shown. Before there were time profiles a light had a Night level, a Night tint and *Lit: At night*:
+`lightWithProfiles` (`shared/engine/light.ts`) reads those as values of the profile `night` (a sun that stands still keeps the light it had at its
+hour); nothing is written until you change that light.
 
 A script puts another light over the sun's: `this.game.sun.use({ hour: 6.5 })`, `use(null)` takes it away; leaving the map ends it too.
 
@@ -84,7 +98,7 @@ A script puts another light over the sun's: `this.game.sun.use({ hour: 6.5 })`, 
 
 Sections of a Sun. All of them are in the map, not a picture over it: what stands there (every Shadow Body and character) cuts them off.
 
-* **God rays**: shafts in the air. **Count** (per 32 tiles), **Thickness** (a ray's width as a part of the way to the next one, so it means the
+* **God rays**: shafts in the air. **Offset X / Y** moves them over the map, to put one where you want it. **Count** (per 32 tiles), **Thickness** (a ray's width as a part of the way to the next one, so it means the
   same for any count), Softness, **Intensity** (adds light in the rays only; the rest of the picture stays), **Height** (how far up they begin,
   so how long they are), Breaks (holes along a ray), **Pools** (light where they land), **Glow** (a haze close around each ray), Animate and
   Speed. **Follow the sun** (on for a new one) runs them along the shadows on the picture, at any hour (`raysAlong` in `frame.ts`); off = a Slant of their own. They want a dim map: Light level around 0.6.
@@ -101,8 +115,8 @@ on the canvas; the game always does.
 ### Connected maps
 
 The maps of a group (docs/maps.md "Map groups and connections") are lit together, by the sun of the map the player is in. Lamps, Shadow Bodies and
-characters of the maps next door count before the player crosses (`game/src/world/stillMap.ts`); a lamp **Lit: At night** goes by the hour on
-its own map (`sunState.hourOn`). When the player walks across, the light goes over from one map's sun to the other's in 1.5 seconds
+characters of the maps next door count before the player crosses (`game/src/world/stillMap.ts`); they go by
+the same time profile. When the player walks across, the light goes over from one map's sun to the other's in 1.5 seconds
 (`shared/light/daylight.ts` `crossDaylight`, started by `MapLighting.crossing`): numbers blend; rays, clouds, mist and dust that lie or move
 differently fade out and then in, instead of sweeping over the screen. Clouds, rays, mist and dust count their places from the group's first
 tile (`LightFrame.origin`), so they do not jump at the edge, and no light falls beside the maps (`LightFrame.grounds`). A warp shows the new

@@ -69,6 +69,7 @@ import { CameraEffects } from "@/events/CameraEffects";
 import type { MapService, SaveService, WarpRequest } from "@/events/types";
 import { LookRuntime } from "@/look/LookRuntime";
 import { lookState } from "@/look/lookState";
+import { CLOCK_PROFILE } from "@shared/timeProfiles.ts";
 import { mapLook, readLooksFile, startProfile, tileLayerLooks } from "@/look/readLooks";
 import { loadedShaders } from "@/look/shaderManifest";
 import { MANIFEST_KEYS } from "@/data/gameData";
@@ -204,16 +205,20 @@ export class Game extends Scene {
     this.renderBridgeSystem = new RenderBridgeSystem(this, this.imageLayers.ySort);
     this.characters = new CharacterLoader(spriteRegistry, phaserLoaderPort(this));
 
-    // Looks: the profile to start in (time of day, ...) and the pipelines that grade the map
+    // The time profile: the clock's, or the one asked for (`?look=`), for the light too; and the pipelines that grade the map
     const looksFile = readLooksFile(this.cache.json.get(MANIFEST_KEYS.looks));
     const looksOff = bootParams.look === "off" && !looksFile.profiles.some((p) => p.id === "off");
+    const wanted = looksOff ? null : bootParams.look;
+    lookState.reset(startProfile(looksFile, wanted));
+    lookState.schedule(looksFile.profiles);
+    if (wanted && lookState.profile === wanted) void lookState.setProfile(wanted);
     if (!looksOff) {
-      lookState.reset(startProfile(looksFile, bootParams.look));
       this.looks = new LookRuntime(this, loadedShaders(this.cache.json.get(MANIFEST_KEYS.shaders), (key) => this.cache.text.get(key)));
     }
 
     // The light of the map, at the settings' hour until a script (the clock) moves the sun
     sunState.hour = settingsStore.sun.startHour;
+    lookState.setHour(sunState.clock);
     this.lighting = new MapLighting(this, {
       pictures: () => shadowPicturesOf(this.imageLayers),
       spriteOf: (entity) => this.renderBridgeSystem.getSprite(entity),
@@ -408,7 +413,7 @@ export class Game extends Scene {
         available: debugAvailable(),
         store: settingsStore,
         view: debugView,
-        looks: this.looks ? { profiles, get: () => lookState.profile, set: (id) => void lookState.setProfile(id, 400) } : null,
+        profiles: { list: profiles, get: () => (lookState.followsClock ? CLOCK_PROFILE : lookState.profile), set: (id) => void (id === CLOCK_PROFILE ? lookState.followClock(400) : lookState.setProfile(id, 400)) },
         reloadMap: () => go(this.currentMapKey),
       }),
     ];
@@ -1027,6 +1032,8 @@ export class Game extends Scene {
     this.gamePlugins?.update(delta);
     this.mapSystem?.update(delta);
     this.updateCameraLag(delta);
+    lookState.setHour(sunState.clock);
+    lookState.update(delta);
     this.looks?.update(delta);
     if (this.world) this.lighting?.update(this.world, { grounds: this.grounds(), maps: this.connected.still.map((m) => ({ key: m.key, world: m.world, ...m.drawn })), origin: this.connected.origin });
     this.redrawDebugOverlay();

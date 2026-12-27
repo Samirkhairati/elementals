@@ -29,8 +29,24 @@ code (`shared/look/`) and the same GLSL, so what the editor's canvas shows is wh
   part of a profile's look, so it changes with the profile and crossfades in transitions, but it is not part of the grade
   (`isNeutralLook` ignores it; presets never carry it). A picture uses its own look's shadow, else its layer's
   (`shadowFor`, inner first); `off: true` on the picture removes the layer's. The map's look has none.
-* **Profiles** live in `project/looks.json` (`LooksFile`: `profiles`, `start`, the author's `presets`), copied to
-  `game/public/data/looks.json` by the asset sync. Ids are stable; renaming changes only the name.
+* **Time profiles** live in `project/looks.json` (`LooksFile`: `profiles`, `start`, the author's `presets`), copied to
+  `game/public/data/looks.json` by the asset sync. Ids are stable; renaming changes only the name. See below.
+
+## Time profiles
+
+One list for the whole project (morning, night, rain...), followed by every look **and every light** (docs/lighting.md "Time profiles").
+`shared/timeProfiles.ts` is the one place that says which is on:
+
+* A profile **begins at an hour** (`begins`, 0 to 23.75) and lasts until the next one begins; it fades in over `fade` hours of the day (absent = 1).
+  The three every project starts with are Day (6), Sunset (16) and Night (18); a file saved before there were hours gets these for them.
+* One **by event** (`begins: null`, or absent for a profile of your own) is left out by the clock and comes on with **Set Time Profile** or
+  `game.look.setProfile`. The game then stays in it until the event picks *By the clock again* (`CLOCK_PROFILE`) or a script calls
+  `game.look.followClock(ms)`.
+* The clock is `sunState.clock` (the hour the clock script moves), also on a map whose own sun stands still. `lookState.setHour` follows it in 128
+  steps per fade, since every step grades the looks again.
+* `start` is only used while no profile goes by the clock.
+* **In the editor** one profile is in view (`lookView.profile`, `lib/timeProfile.ts`): the canvas shows it, and the Look panel and the Light card
+  change it. Picking one moves the previewed sun to the middle of its time (`profileHour`); a **Preview hour** goes on to the profile of that hour.
 
 ## What a Look reaches
 
@@ -78,7 +94,7 @@ What lies below the map's look is exported with `mapLook: false` (tile layers, p
 draws it. While there is any, `LookReach.ts` puts two passes around the look: the picture is kept as it was, and laid back wherever the look
 does not reach; where it reaches is drawn once more as a mask, in the scene's own order, so a tree over the ground covers it and ground over a
 tree uncovers it.
-Event command **Set Look Profile** `{profile, ms, wait}` (the palette's Screen & look section) and the scripts' `game.look` (`profile`, `setProfile(id | null, ms)`); `?look=<profileId>` starts in a profile, `?look=off` turns looks
+Event command **Set Time Profile** `{profile, ms, wait}` (type `setLookProfile`) (the palette's Screen & look section) and the scripts' `game.look` (`profile`, `setProfile(id | null, ms)`, `followClock(ms)`); `?look=<profileId>` starts and stays in a profile, `?look=off` turns looks
 off. The UI scene is never graded.
 
 **Editor** (`editor/src/lib/look/`): one WebGL1 canvas (`lookGL.ts`) runs the same `LOOK_PASS_FRAG` and user shaders.
@@ -100,8 +116,8 @@ blur of the whole layer. Shadows fall on what is drawn below the subject; layers
 ## Editor UI
 
 * **Look panel** (Alt+G, View › Look; `components/editor/look/LookPanel.tsx`): edits the map, the active layer or the
-  picked picture (follows the selection; the pin keeps one). The **profiles** are a list (Default + profiles; the dot = this
-  subject has its own look for that profile; + adds one, ⋯ renames, sets the start profile or deletes). Editing a profile without its
+  picked picture (follows the selection; the pin keeps one). The **time profiles** are a list (`TimeProfileList`, also on the Light card; Default + profiles
+  with the hour they begin at; the dot = this subject has its own look for that profile; + adds one, ⋯ renames or deletes; below it, when the picked one comes on). Editing a profile without its
   own look copies the default first ("= Default" badge). Below it the look is a **list of masks with Global on top**, as in Lightroom
   (`look/LookMasksEditor.tsx`): Global is the whole picture and cannot be deleted; every mask shows a small picture of what it selects
   (`lib/look/maskThumbs.ts`, white = selected) and is made of parts: **Add**, **Subtract** and **Intersect** each offer every kind of part, a part or the whole
@@ -118,8 +134,8 @@ blur of the whole layer. Shadows fall on what is drawn below the subject; layers
   panel's size / feather / flow / erase). A drag listens on the whole window and ends where the button is let go; Esc puts the handles away,
   and so does picking another node. **Show mask**: off, red, black and white. A Colour part has an eyedropper
   (looks are hidden while picking, so it samples the original colours).
-* **Top toolbar Look menu**: the profile the canvas shows (the same as the panel's tab), looks on / off, Preview animation
-  (also the toolbar's play button, `look/PreviewAnimation.tsx`: shaders, grain and everything in the light that moves). It redraws the canvas only while something shown moves (an animated shader or grain), at 30 fps at most, 8 while the window is not focused, and not at all while it is hidden (`editor/src/lib/frameLoop.ts`, also used by the sprite, GIF and shader previews).
+* **Top toolbar**: the **time profile** menu picks the profile the canvas shows and the panels edit; **View** switches Looks and Shaders off
+  (`lookView.enabled`, `lookView.shaders`: off = the colours alone); the play button is Preview animation (`look/PreviewAnimation.tsx`: shaders, grain and everything in the light that moves). It redraws the canvas only while something shown moves (an animated shader or grain), at 30 fps at most, 8 while the window is not focused, and not at all while it is hidden (`editor/src/lib/frameLoop.ts`, also used by the sprite, GIF and shader previews).
 * **Database › Shaders** (`database/ShadersPage.tsx`): write, preview and check user shaders.
 
 ## User shaders (`project/shaders/<id>.frag`)

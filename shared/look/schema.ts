@@ -352,10 +352,20 @@ export function cleanLookSet(v: unknown): LookSet | undefined {
 
 /** The profiles a project starts with (project/looks.json absent). */
 export const DEFAULT_PROFILES: readonly LookProfile[] = [
-  { id: 'day', name: 'Day' },
-  { id: 'sunset', name: 'Sunset' },
-  { id: 'night', name: 'Night' },
+  { id: 'day', name: 'Day', begins: 6 },
+  { id: 'sunset', name: 'Sunset', begins: 16 },
+  { id: 'night', name: 'Night', begins: 18 },
 ]
+
+const within = (v: unknown, lo: number, hi: number): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : undefined)
+
+/** A stored profile. The three every project started with were saved without an hour: they get theirs. */
+function cleanProfile(id: string, p: Record<string, unknown>): LookProfile {
+  const own = p.begins === null ? null : within(p.begins, 0, 23.75)
+  const begins = own === undefined ? DEFAULT_PROFILES.find((d) => d.id === id)?.begins : own
+  const fade = within(p.fade, 0, 12)
+  return { id, name: str(p.name) ?? id, ...(begins === undefined ? {} : { begins }), ...(fade === undefined ? {} : { fade }) }
+}
 
 export function cleanLooksFile(v: unknown): LooksFile {
   const out: LooksFile = { version: 1, profiles: [] }
@@ -366,7 +376,7 @@ export function cleanLooksFile(v: unknown): LooksFile {
       const id = str(p.id)
       if (!id || seen.has(id)) continue
       seen.add(id)
-      out.profiles.push({ id, name: str(p.name) ?? id })
+      out.profiles.push(cleanProfile(id, p))
     }
   }
   if (!isRecord(v) || !Array.isArray(v.profiles)) out.profiles = DEFAULT_PROFILES.map((p) => ({ ...p }))

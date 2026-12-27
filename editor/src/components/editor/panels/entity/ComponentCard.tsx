@@ -110,7 +110,7 @@ export function ComponentCard({ type, props: saved, onUpdateProp, onUpdateProps,
       {CustomEditor ? (
         <CustomEditor entityId={entityId} value={props} components={components} onChange={onUpdateProp} onChangeMany={changeMany} />
       ) : type === 'Light' ? (
-        <LightFields props={normalizeProps('Light', props) as LightProps} onChange={changeMany} overrides={overrides} />
+        <LightFields stored={props} onChange={changeMany} overrides={overrides} />
       ) : type === 'Transform' ? (
         <TransformFields value={props} onChange={onUpdateProp} onChangeMany={changeMany} />
       ) : (

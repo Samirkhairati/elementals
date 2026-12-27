@@ -222,6 +222,7 @@ export class LightRenderer {
       p = receive('beams', casts);
       cloudy(p);
       gl.uniform2f(p.uniform('uSun'), rays.x, rays.y);
+      gl.uniform2f(p.uniform('uShift'), rays.shiftX, rays.shiftY);
       gl.uniform1f(p.uniform('uTime'), rays.time);
       gl.uniform4f(p.uniform('uRays'), 1024 / rays.count, rays.thickness, rays.softness, rays.height);
       gl.uniform1f(p.uniform('uBreaks'), rays.breaks);

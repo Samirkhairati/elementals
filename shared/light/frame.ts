@@ -6,7 +6,7 @@ import type { SunSettings } from '../gameSettings.ts';
 import { RAY_HEIGHT_MIN } from '../engine/light.ts';
 import type { LightProps } from '../engine/types.ts';
 import type { ShadowBox, ShadowOval, ShadowPicture } from '../engine/shadowBody.ts';
-import { daylight, type SunLight } from '../sun.ts';
+import type { SunLight } from '../sun.ts';
 import type { Rect } from './mesh.ts';
 
 export type Rgb = readonly [number, number, number];
@@ -83,6 +83,9 @@ export interface Rays {
   breaks: number;
   pools: number;
   glow: number;
+  /** How far they are moved over the map, pixels. */
+  shiftX: number;
+  shiftY: number;
   /** Seconds of their own motion; 0 = still. */
   time: number;
 }
@@ -137,13 +140,9 @@ export interface LightFrame {
 
 const rgb = (hex: string): Rgb => (/^#[0-9a-f]{6}$/i.test(hex) ? hexToRgb(hex) : [1, 1, 1]);
 const scaled = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
-const mixed = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-/** The light of a map without its lamps, by its sun at an hour. */
-export function lightLevel(p: Readonly<LightProps>, hour: number): Rgb {
-  const day = scaled(rgb(p.dayColor), p.level);
-  return p.shines ? mixed(scaled(rgb(p.nightColor), p.nightLevel), day, daylight(hour)) : day;
-}
+/** The light of a map without its lamps. */
+export const lightLevel = (p: Readonly<LightProps>): Rgb => scaled(rgb(p.dayColor), p.level);
 
 /** The game settings with a Light's sun over them. */
 export function sunSettingsOf(settings: SunSettings, p: Readonly<LightProps>): SunSettings {
@@ -181,6 +180,8 @@ export function raysOf(p: Readonly<LightProps>, sun: SunLight, settings: Pick<Su
     thickness: p.rayThickness,
     softness: p.raySoftness,
     height: Math.max(RAY_HEIGHT_MIN, p.rayHeight),
+    shiftX: p.rayOffsetX,
+    shiftY: p.rayOffsetY,
     breaks: p.rayBreaks,
     pools: p.rayPools * up,
     glow: p.rayGlow,
@@ -228,10 +229,9 @@ export function flickerAt(amount: number, speed: number, time: number, seed: num
 }
 
 /** A lamp on a node whose anchor is at (x, y); null when it does not shine now. */
-export function lampOf(p: Readonly<LightProps>, x: number, y: number, at: { hour: number; time: number; seed?: number; node?: NodePlace }): Lamp | null {
-  if (p.type === 'sun') return null;
-  const on = p.when === 'night' ? 1 - daylight(at.hour) : 1;
-  const k = p.strength * on * flickerAt(p.flicker, p.flickerSpeed, at.time, at.seed ?? 0);
+export function lampOf(p: Readonly<LightProps>, x: number, y: number, at: { time: number; seed?: number; node?: NodePlace }): Lamp | null {
+  if (p.type === 'sun' || !p.lit) return null;
+  const k = p.strength * flickerAt(p.flicker, p.flickerSpeed, at.time, at.seed ?? 0);
   if (k <= 0.003 || p.radius <= 0) return null;
   const a = (p.direction * Math.PI) / 180;
   return {
@@ -252,6 +252,31 @@ export function lampOf(p: Readonly<LightProps>, x: number, y: number, at: { hour
     rimBloom: p.rimBloom,
     halo: p.halo * Math.min(1, k),
     ...(at.node ? { node: at.node } : {}),
+  };
+}
+
+const dimmed = (l: Lamp, k: number): Lamp => ({ ...l, color: scaled(l.color, k), halo: l.halo * k, backlight: l.backlight * k, over: l.over * k });
+
+/** The lamp `t` (0..1) of the way from one time profile's to another's; null = unlit. */
+export function crossLamp(a: Lamp | null, b: Lamp | null, t: number): Lamp | null {
+  if (!a || !b) return a ? dimmed(a, 1 - t) : b && dimmed(b, t);
+  const mix = (key: 'x' | 'y' | 'height' | 'radius' | 'darkness' | 'over' | 'softness' | 'reach' | 'backlight' | 'rim' | 'rimWidth' | 'rimBloom' | 'halo') => a[key] + (b[key] - a[key]) * t;
+  return {
+    ...(t < 0.5 ? a : b),
+    x: mix('x'),
+    y: mix('y'),
+    height: mix('height'),
+    radius: mix('radius'),
+    color: [0, 1, 2].map((i) => a.color[i] + (b.color[i] - a.color[i]) * t) as unknown as Rgb,
+    darkness: mix('darkness'),
+    over: mix('over'),
+    softness: mix('softness'),
+    reach: mix('reach'),
+    backlight: mix('backlight'),
+    rim: mix('rim'),
+    rimWidth: mix('rimWidth'),
+    rimBloom: mix('rimBloom'),
+    halo: mix('halo'),
   };
 }
 

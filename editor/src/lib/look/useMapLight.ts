@@ -3,23 +3,27 @@
 import { useEffect, useMemo, type RefObject } from 'react'
 import type { EntityData } from '@/types/editor'
 import type { SpriteAssetInfo } from '../../../../shared/engine/types'
+import { lightIn } from '../../../../shared/engine/light'
 import { setMapSun, useSunPreview } from '../gameView'
+import { useTimeProfile } from '../timeProfile'
 import type { SceneIndex } from '../sceneIndex'
 import { useSpriteImagesVersion } from '../spriteImages'
 import { collectLights, draftOf, onLightDraft, type LightView } from './mapLight'
 
-/** Null while `on` is off. */
-export function useMapLight(index: SceneIndex, entities: readonly EntityData[], assets: Record<string, SpriteAssetInfo>, at: RefObject<(e: EntityData) => { x: number; y: number }>, on: boolean): LightView | null {
+/** Null while `on` is off. `active`: this is the map being edited; every open tab has a canvas, only that one's sun counts. */
+export function useMapLight(index: SceneIndex, entities: readonly EntityData[], assets: Record<string, SpriteAssetInfo>, at: RefObject<(e: EntityData) => { x: number; y: number }>, on: boolean, active = true): LightView | null {
   const lights = useMemo(() => collectLights(index, entities), [index, entities])
   const { sun: node } = lights
+  const profile = useTimeProfile()
   useEffect(() => {
-    const tell = () => setMapSun(node && draftOf(node.id, node.props))
+    if (!active) return
+    const tell = () => setMapSun(node && draftOf(node.id, lightIn(node.props, profile)))
     tell()
     return onLightDraft(tell)
-  }, [node])
-  useEffect(() => () => setMapSun(null), [])
+  }, [active, node, profile])
+  useEffect(() => (active ? () => setMapSun(null) : undefined), [active])
   const sun = useSunPreview()
   const images = useSpriteImagesVersion()
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a picture that finished loading makes a new view, which draws again
-  return useMemo(() => (on ? { lights, assets, at: (e: EntityData) => at.current(e), sun } : null), [on, lights, assets, at, sun, images])
+  return useMemo(() => (on ? { lights, assets, at: (e: EntityData) => at.current(e), sun, profile } : null), [on, lights, assets, at, sun, profile, images])
 }

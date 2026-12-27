@@ -2,7 +2,10 @@
 // lamp: a point that shines all around, or a cone. Lamps throw shadows of every Shadow Body, away from where they stand. Pure: the
 // numbers only; `shared/light` works out what they do and draws it, in the game and in the editor.
 
-import type { LightProps } from './types.ts';
+import type { LightProps, LightValues } from './types.ts';
+import { hexToRgb } from '../look/bake.ts';
+import { daylight } from '../sun.ts';
+import { isRecord } from './util.ts';
 
 export const LIGHT_RADIUS_MAX = 2048;
 export const LIGHT_HEIGHT_PX_MAX = 1024;
@@ -12,11 +15,14 @@ export const RAY_THICKNESS_MAX = 4;
 /** Lower than this there would be no air for the rays to show in, or for anything to cut them off. */
 export const RAY_HEIGHT_MIN = 60;
 export const RAY_HEIGHT_MAX = 1200;
+export const RAY_OFFSET_MAX = 2000;
 export const CLOUD_SIZE_MAX = 2000;
 
 export const DEFAULT_LIGHT: LightProps = {
   type: 'point',
+  profiles: {},
   // lamps
+  lit: true,
   color: '#ffc877',
   strength: 1,
   radius: 160,
@@ -30,7 +36,6 @@ export const DEFAULT_LIGHT: LightProps = {
   halo: 0.35,
   flicker: 0,
   flickerSpeed: 1,
-  when: 'always',
   // the sun
   shines: true,
   clock: true,
@@ -41,8 +46,6 @@ export const DEFAULT_LIGHT: LightProps = {
   sunColor: '#ffe9b0',
   level: 1,
   dayColor: '#ffffff',
-  nightLevel: 0.5,
-  nightColor: '#8fa6e8',
   lowGlow: 0.4,
   lowHeight: 48,
   // both
@@ -65,6 +68,8 @@ export const DEFAULT_LIGHT: LightProps = {
   rayGlow: 0.3,
   rayFollow: true,
   raySlant: 0.6,
+  rayOffsetX: 0,
+  rayOffsetY: 0,
   rayAnimate: true,
   raySpeed: 1,
   // the sky and the air
@@ -86,16 +91,16 @@ export const DEFAULT_LIGHT: LightProps = {
 /** The fields the kinds of light have, in the sections the editor shows them in. */
 export const LIGHT_SECTIONS: readonly { id: string; label: string; types: readonly LightProps['type'][]; keys: readonly (keyof LightProps)[] }[] = [
   { id: 'sun', label: 'Sun', types: ['sun'], keys: ['shines', 'clock', 'hour', 'maxLength', 'tilt', 'sunColor'] },
-  { id: 'lamp', label: 'Lamp', types: ['point', 'cone'], keys: ['color', 'strength', 'radius', 'height', 'direction', 'spread', 'halo', 'when'] },
+  { id: 'lamp', label: 'Lamp', types: ['point', 'cone'], keys: ['lit', 'color', 'strength', 'radius', 'height', 'direction', 'spread', 'halo'] },
   { id: 'shadows', label: 'Shadows', types: ['point', 'cone'], keys: ['shadows', 'darkness', 'shadowOver', 'softness', 'byHeight', 'maxLength'] },
   { id: 'shadows', label: 'Shadows', types: ['sun'], keys: ['darkness', 'softness', 'characters'] },
   { id: 'edges', label: 'Edges', types: ['sun', 'point', 'cone'], keys: ['rim', 'rimWidth', 'rimBloom', 'backlight'] },
-  { id: 'level', label: 'Light level', types: ['sun'], keys: ['level', 'dayColor', 'nightLevel', 'nightColor', 'lowGlow', 'lowHeight'] },
+  { id: 'level', label: 'Light level', types: ['sun'], keys: ['level', 'dayColor', 'lowGlow', 'lowHeight'] },
   {
     id: 'rays',
     label: 'God rays',
     types: ['sun'],
-    keys: ['rays', 'rayFollow', 'raySlant', 'rayCount', 'rayThickness', 'raySoftness', 'rayIntensity', 'rayHeight', 'rayBreaks', 'rayPools', 'rayGlow', 'rayAnimate', 'raySpeed'],
+    keys: ['rays', 'rayFollow', 'raySlant', 'rayOffsetX', 'rayOffsetY', 'rayCount', 'rayThickness', 'raySoftness', 'rayIntensity', 'rayHeight', 'rayBreaks', 'rayPools', 'rayGlow', 'rayAnimate', 'raySpeed'],
   },
   { id: 'clouds', label: 'Clouds', types: ['sun'], keys: ['clouds', 'cloudDark', 'cloudSun', 'cloudSize', 'cloudSoftness', 'cloudSpeed', 'cloudDirection'] },
   { id: 'air', label: 'Mist and dust', types: ['sun'], keys: ['mist', 'mistHeight', 'mistSpeed', 'dust', 'dustSize', 'dustSpeed'] },
@@ -137,6 +142,40 @@ export function lightFieldShown(key: keyof LightProps, p: LightProps): boolean {
   return true;
 }
 
+/** The light as it is in a time profile (null = its own values); the same object when that changes nothing. */
+export function lightIn(p: LightProps, profile: string | null): LightProps {
+  const own = profile === null ? undefined : p.profiles[profile];
+  return own ? { ...p, ...own } : p;
+}
+
+/** What a new sun makes of the night, and what every sun made of it before there were profiles. */
+export const NIGHT: LightValues = { level: 0.5, dayColor: '#8fa6e8' };
+
+const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+
+/**
+ * A stored light from before time profiles, which had a night of its own (`nightLevel`, `nightColor`, a lamp's `when`), with the same
+ * said by the Night profile. One that has profiles, or never had a night, comes back as it is.
+ */
+export function lightWithProfiles(raw: Record<string, unknown>): Record<string, unknown> {
+  if (isRecord(raw.profiles)) return raw;
+  if (raw.type !== 'sun') return raw.when === 'night' ? { ...raw, lit: false, profiles: { night: { lit: true } } } : raw;
+  if (raw.shines === false) return raw;
+  const level = num(raw.nightLevel, NIGHT.level!);
+  const color = typeof raw.nightColor === 'string' ? raw.nightColor : NIGHT.dayColor!;
+  if (raw.clock !== false) return { ...raw, profiles: { night: { level, dayColor: color } } };
+  // It stands still: the light it had at its hour is its own now.
+  const day = daylight(num(raw.hour, DEFAULT_LIGHT.hour));
+  if (day === 1 || !isHex(color)) return raw;
+  const own = typeof raw.dayColor === 'string' && isHex(raw.dayColor) ? raw.dayColor : DEFAULT_LIGHT.dayColor;
+  const [a, b] = [hexToRgb(color), hexToRgb(own)];
+  const mixed = a.map((v, i) => v * level * (1 - day) + b[i] * num(raw.level, DEFAULT_LIGHT.level) * day);
+  const top = Math.max(...mixed);
+  const hex = top > 0 ? `#${mixed.map((v) => Math.round((v / top) * 255).toString(16).padStart(2, '0')).join('')}` : own;
+  return { ...raw, level: Math.round(top * 100) / 100, dayColor: hex, profiles: {} };
+}
+const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
+
 /** A Node with a Light ready made, as Add Child Node offers it. */
 export interface LightNode {
   id: string;
@@ -147,7 +186,7 @@ export interface LightNode {
 }
 
 export const LIGHT_NODES: readonly LightNode[] = [
-  { id: 'sun', label: 'Sun', icon: 'sun', help: 'The sun of the map: which way shadows fall, how bright it is, god rays. It does not matter where it stands; save it as a scene to share it between maps', props: { type: 'sun' } },
+  { id: 'sun', label: 'Sun', icon: 'sun', help: 'The sun of the map: which way shadows fall, how bright it is, god rays. It does not matter where it stands; save it as a scene to share it between maps', props: { type: 'sun', profiles: { night: NIGHT } } },
   { id: 'indoors', label: 'Indoor light', icon: 'house', help: 'No sun: the map is only as bright as its light level and its lamps', props: { type: 'sun', shines: false, level: 0.45, dayColor: '#c8d0ff' } },
   { id: 'lamp', label: 'Lamp', icon: 'lightbulb', help: 'Shines all around and throws shadows', props: { type: 'point' } },
   { id: 'spotlight', label: 'Spotlight', icon: 'flashlight', help: 'Shines one way and throws shadows: a torch, a window', props: { type: 'cone' } },

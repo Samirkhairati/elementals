@@ -11,22 +11,27 @@ export class SunState {
   private current = 12;
   private map: SunOverride | null = null;
   private script: SunOverride | null = null;
-  /** The map's Light of the kind Sun, set by MapLighting; null = none shown. */
+  /** The map's Light of the kind Sun as it is in the time profile shown, set by MapLighting; null = none shown. */
   node: LightProps | null = null;
 
   get hour(): number {
-    const held = this.node ? (this.node.clock ? undefined : this.node.hour) : this.map?.hour;
+    return this.hourFor(this.node);
+  }
+
+  /** The hour with this sun on the map: its own while it holds one, else the clock's. */
+  hourFor(node: LightProps | null): number {
+    const held = node ? (node.clock ? undefined : node.hour) : this.map?.hour;
     return normalizeHour(this.script?.hour ?? held ?? this.current);
+  }
+
+  /** The hour of the day the time profiles go by, wherever a map's sun stands. */
+  get clock(): number {
+    return normalizeHour(this.script?.hour ?? this.current);
   }
 
   /** Anything not a number is noon; past 24 it starts again. While a map holds the hour this only shows afterwards. */
   set hour(hour: number) {
     this.current = normalizeHour(hour);
-  }
-
-  /** The hour on a map with this sun: its own while it holds one, else the clock's. */
-  hourOn(node: LightProps | null): number {
-    return normalizeHour(node && !node.clock ? node.hour : this.current);
   }
 
   /** A map was entered: its own light (none = the game settings'), without what the last map's scripts said. */
@@ -42,8 +47,8 @@ export class SunState {
   }
 
   /** The game settings with the map's own light. */
-  settings(settings: SunSettings): SunSettings {
-    return withOwnSun(this.node ? sunSettingsOf(settings, this.node) : withOwnSun(settings, this.map), this.script);
+  settings(settings: SunSettings, node = this.node): SunSettings {
+    return withOwnSun(node ? sunSettingsOf(settings, node) : withOwnSun(settings, this.map), this.script);
   }
 
   /** Where shadows fall now and how dark they are. */

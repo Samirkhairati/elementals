@@ -26,7 +26,7 @@ import { NODE_TYPES, ownLook as ownLookOf } from '../../../../../shared/sceneTre
 import { NodeTypeIcon } from '../panels/SceneTree'
 import { LookGradeEditor, type Grade } from './LookGradeEditor'
 import { LookMaskList, LookMaskShape } from './LookMasksEditor'
-import { LookProfileList } from './LookProfileList'
+import { TimeProfileList } from './TimeProfileList'
 import { LookShadersEditor } from './LookShadersEditor'
 import { LookShadowEditor } from './LookShadowEditor'
 
@@ -168,7 +168,7 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
           </>
         }
       />
-      <LookProfileList profile={profile} hasOwn={hasOwn} />
+      <TimeProfileList profile={profile} hasOwn={hasOwn} what="a look" />
       <LookMaskList masks={masks} subject={subject} scope={ref.kind} globalUsed={!!(shown.adjust || shown.vignette || shown.grain || shown.shaders?.length || shown.shadow)} box={box} scene={() => thumbScene(map, nodes, ref, ctx.spriteAssets, images, readsPicture(masks))} onChange={setMasks} />
 
       <div className={cn('flex flex-col gap-3', !enabled && 'opacity-60')} data-testid="look-entry">

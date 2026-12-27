@@ -3,9 +3,9 @@ import { createDefaultComponent } from '../../../shared/engine/components'
 import { DEFAULT_LIGHT, LIGHT_SECTIONS, RAY_HEIGHT_MIN, lightFieldShown } from '../../../shared/engine/light'
 import type { LightProps } from '../../../shared/engine/types'
 import { defaultGameSettings } from '../../../shared/gameSettings'
-import { flickerAt, lampOf, lightAnimates, lightLevel, lightsAnything, lowLight, raysOf, sameNode, skyOf, sunSettingsOf } from '../../../shared/light/frame'
+import { crossLamp, flickerAt, lampOf, lightAnimates, lightLevel, lightsAnything, lowLight, raysOf, sameNode, skyOf, sunSettingsOf } from '../../../shared/light/frame'
 import { withSunNode } from '../../../shared/ownSun'
-import { daylight, sunAt } from '../../../shared/sun'
+import { sunAt } from '../../../shared/sun'
 import type { EntityNode, SceneNode } from '../../../shared/sceneTree'
 import { convertEditorMapToTiled } from '../../../shared/mapExport'
 import { dragLightHandle, lightHandlePoints, SUN_POLE_PX } from './lightHandles'
@@ -19,7 +19,7 @@ const entity = (id: string, components: EntityNode['components'] = {}, children:
 describe('the Light component', () => {
   it('has a field in a section for everything it holds', () => {
     const inSections = new Set(LIGHT_SECTIONS.flatMap((s) => s.keys))
-    expect(Object.keys(DEFAULT_LIGHT).filter((k) => k !== 'type' && !inSections.has(k as keyof LightProps))).toEqual([])
+    expect(Object.keys(DEFAULT_LIGHT).filter((k) => k !== 'type' && k !== 'profiles' && !inSections.has(k as keyof LightProps))).toEqual([])
   })
 
   it('shows only what says something', () => {
@@ -38,12 +38,22 @@ describe('the Light component', () => {
 })
 
 describe('what a light does', () => {
-  it('the light level goes from day to night with the sun up; indoors it stays', () => {
-    const sun = light({ type: 'sun', level: 0.8, nightLevel: 0.2, nightColor: '#ffffff' })
-    expect(lightLevel(sun, 12)[0]).toBeCloseTo(0.8)
-    expect(lightLevel(sun, 0)[0]).toBeCloseTo(0.2)
-    expect(lightLevel({ ...sun, shines: false }, 0)[0]).toBeCloseTo(0.8)
-    expect(daylight(18)).toBeCloseTo(0.5)
+  it('the light level is its brightness in its tint', () => {
+    expect(lightLevel(light({ type: 'sun', level: 0.8, dayColor: '#ff0000' }))).toEqual([0.8, 0, 0])
+  })
+
+  it('a lamp fades from one time profile to the next, also when it is only lit in one', () => {
+    const at = { time: 0 }
+    const dim = lampOf(light({ color: '#ffffff', strength: 1, radius: 100 }), 0, 0, at)
+    const wide = lampOf(light({ color: '#ff0000', strength: 1, radius: 200 }), 0, 0, at)
+    expect(crossLamp(dim, wide, 0.5)).toMatchObject({ radius: 150, color: [1, 0.5, 0.5] })
+    expect(crossLamp(null, wide, 0.25)).toMatchObject({ radius: 200, color: [0.25, 0, 0] })
+    expect(crossLamp(null, null, 0.5)).toBeNull()
+  })
+
+  it('the rays carry how far they are moved', () => {
+    const p = light({ type: 'sun', rays: true, rayOffsetX: 40, rayOffsetY: -12 })
+    expect(raysOf(p, sunAt(12, settings), settings)).toMatchObject({ shiftX: 40, shiftY: -12 })
   })
 
   it('low things are lifted toward full light, more the darker the map, and never on a fully light one', () => {
@@ -87,17 +97,16 @@ describe('what a light does', () => {
   })
 
   it('a lamp says how much its shadows darken the light of others', () => {
-    expect(lampOf(light({ type: 'point', shadowOver: 0.7 }), 0, 0, { hour: 12, time: 0 })!.over).toBe(0.7)
+    expect(lampOf(light({ type: 'point', shadowOver: 0.7 }), 0, 0, { time: 0 })!.over).toBe(0.7)
   })
 
-  it('a lamp shines by its colour and strength; a cone knows its way; one for the night is off by day', () => {
-    const at = { hour: 12, time: 0 }
+  it('a lamp shines by its colour and strength; a cone knows its way; one that is not lit gives none', () => {
+    const at = { time: 0 }
     expect(lampOf(light({ color: '#ff0000', strength: 2, offsetY: -8 }), 10, 20, at)).toMatchObject({ x: 10, y: 12, color: [2, 0, 0], cone: null })
     const cone = lampOf(light({ type: 'cone', direction: 90, spread: 120 }), 0, 0, at)!.cone!
     expect(cone.y).toBeCloseTo(1)
     expect(cone.cos).toBeCloseTo(0.5)
-    expect(lampOf(light({ when: 'night' }), 0, 0, at)).toBeNull()
-    expect(lampOf(light({ when: 'night' }), 0, 0, { hour: 1, time: 0 })).not.toBeNull()
+    expect(lampOf(light({ lit: false }), 0, 0, at)).toBeNull()
     expect(lampOf(light({ type: 'sun' }), 0, 0, at)).toBeNull()
   })
 
@@ -148,7 +157,7 @@ describe('what a light does', () => {
 
   it('the bloom of the edges goes to the sun and to the lamps', () => {
     expect(skyOf(light({ type: 'sun', rim: 1, rimBloom: 0.3 }), sunAt(15, settings), settings)!.rimBloom).toBe(0.3)
-    expect(lampOf(light({ type: 'point', rim: 1, rimBloom: 0.8 }), 0, 0, { hour: 12, time: 0 })!.rimBloom).toBe(0.8)
+    expect(lampOf(light({ type: 'point', rim: 1, rimBloom: 0.8 }), 0, 0, { time: 0 })!.rimBloom).toBe(0.8)
   })
 
   it('rays stand still when they are not animated', () => {
@@ -162,7 +171,7 @@ describe('what a light does', () => {
   })
 
   it("a lamp's shadows grow with the way from it, or by its height", () => {
-    const at = { hour: 12, time: 0 }
+    const at = { time: 0 }
     expect(lampOf(light({ radius: 200, maxLength: 2, height: 60 }), 0, 0, at)).toMatchObject({ byHeight: false, reach: 100 })
     expect(lampOf(light({ radius: 200, maxLength: 2, height: 60, byHeight: true }), 0, 0, at)).toMatchObject({ byHeight: true, reach: 60 })
   })

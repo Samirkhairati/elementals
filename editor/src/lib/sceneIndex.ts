@@ -4,6 +4,7 @@
 // The tree is immutable, so a new array means a new index; an unchanged tree is never walked again.
 
 import {
+  childrenOf,
   isBranch,
   isComponentNode,
   isLayerNode,
@@ -19,6 +20,7 @@ import {
   type LayerNode,
   type PictureNode,
   type SceneNode,
+  type SceneNodeType,
   type WalkEntry,
 } from '../../../shared/sceneTree'
 import { componentsOfEntity } from '../../../shared/sceneEntity'
@@ -87,7 +89,12 @@ export function sceneIndex(source: readonly SceneNode[]): SceneIndex {
   const expanded = expandTree(source, resolver)
   const hit = cache.get(source)
   if (hit && hit.expanded === expanded) return hit
-  const nodes = expanded.nodes
+  const index = indexOf(source, expanded, expanded.nodes)
+  cache.set(source, index)
+  return index
+}
+
+function indexOf(source: readonly SceneNode[], expanded: ExpandedTree, nodes: readonly SceneNode[]): SceneIndex {
   const entries = walk(nodes)
   const byId = new Map<string, WalkEntry>()
   const layers: LayerNode[] = []
@@ -104,10 +111,46 @@ export function sceneIndex(source: readonly SceneNode[]): SceneIndex {
     } else if (entry.node.type === 'entity') entities.push(entityView(entry.node))
   }
   const spriteHosts = entries.map((e) => e.node).filter((n): n is BranchNode => hosts.has(n as BranchNode))
-  const index: SceneIndex = { nodes, source, owners: expanded.owners, instances: expanded.instances, expansions: expanded.expansions, problems: expanded.problems, expanded, entries, byId, layers, layersTopFirst: layers.slice().reverse(), entities, pictures, spriteHosts }
-  cache.set(source, index)
-  return index
+  return { nodes, source, owners: expanded.owners, instances: expanded.instances, expansions: expanded.expansions, problems: expanded.problems, expanded, entries, byId, layers, layersTopFirst: layers.slice().reverse(), entities, pictures, spriteHosts }
 }
+
+const hiddenCopies = new WeakMap<SceneNode, SceneNode>()
+/** The node with its eye closed (the same object for the same node). */
+function closed(node: SceneNode): SceneNode {
+  let copy = hiddenCopies.get(node)
+  if (!copy) hiddenCopies.set(node, (copy = { ...node, visible: false } as SceneNode))
+  return copy
+}
+
+/**
+ * The index with every node of some types hidden, for the canvas only (the top toolbar's View menu). The nodes `keep` names, and what
+ * they hold, stay as they are: what is being worked on always shows. The same index when nothing of it changes; untouched nodes
+ * keep their identity.
+ */
+export function withoutTypes(index: SceneIndex, hidden: ReadonlySet<SceneNodeType>, keep: ReadonlySet<string>): SceneIndex {
+  if (hidden.size === 0) return index
+  const visit = (nodes: readonly SceneNode[]): readonly SceneNode[] => {
+    let changed = false
+    const next = nodes.map((n): SceneNode => {
+      // (a plain Node is picked to work with what it holds: that is not kept)
+      if (n.visible === false || (keep.has(n.id) && n.type !== 'group')) return n
+      if (hidden.has(n.type) && !holdsKept(n, keep)) {
+        changed = true
+        return closed(n)
+      }
+      const children = childrenOf(n)
+      const own = visit(children)
+      if (own === children) return n
+      changed = true
+      return { ...n, children: own } as SceneNode
+    })
+    return changed ? next : nodes
+  }
+  const nodes = visit(index.nodes)
+  return nodes === index.nodes ? index : indexOf(index.source, index.expanded, nodes)
+}
+
+const holdsKept = (node: SceneNode, keep: ReadonlySet<string>): boolean => childrenOf(node).some((c) => keep.has(c.id) || holdsKept(c, keep))
 
 export const nodeOf = (index: SceneIndex, id: string | null | undefined): SceneNode | undefined => (id ? index.byId.get(id)?.node : undefined)
 

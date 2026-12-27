@@ -7,7 +7,10 @@ import Phaser from "phaser";
 import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
 import { settingsStore } from "@/core/SettingsStore";
+import { lookState } from "@/look/lookState";
 import { lookView } from "@/look/pipelines";
+import { lightIn } from "@shared/engine/light.ts";
+import type { LightProps } from "@shared/engine/types.ts";
 import { boxAround, intersect, type Rect } from "@shared/light/mesh.ts";
 import { crossDaylight, daylightOf, type Daylight } from "@shared/light/daylight.ts";
 import { lightsAnything, type LightFrame, type LightPicture } from "@shared/light/frame.ts";
@@ -93,21 +96,29 @@ export class MapLighting {
 
   /** Every frame, after the world moved. */
   update(world: World, around: Surroundings): void {
-    const node = sunNodeOf(world);
-    sunState.node = node;
+    const sun = sunNodeOf(world);
+    const { blend } = lookState;
+    const now = sun && lightIn(sun, blend.to);
+    const before = sun && blend.t < 1 ? lightIn(sun, blend.from) : now;
+    sunState.node = blend.t < 0.5 ? before : now;
     if (!this.object) return;
     this.limits = boxAround(around.grounds);
     const settings = sunState.settings(settingsStore.sun);
-    const { hour } = sunState;
     const time = this.scene.time.now / 1000;
-    this.daylight = (at) => daylightOf(node, settings, hour, at);
+    const lightOf = (node: LightProps | null) => {
+      const own = sunState.settings(settingsStore.sun, node);
+      const hour = sunState.hourFor(node);
+      return (at: number) => daylightOf(node, own, hour, at);
+    };
+    const [from, to] = [lightOf(before), lightOf(now)];
+    this.daylight = before === now ? to : (at) => crossDaylight(from(at), to(at), blend.t);
     if (this.fade && this.scene.time.now >= this.fade.start + this.fade.ms) this.fade = null;
     const maps: MapBeside[] = [{ key: "", world, ...this.sources }, ...around.maps];
     this.frame = {
       ...this.now(this.daylight)(time),
       ...(this.limits ? { grounds: around.grounds } : {}),
       origin: around.origin,
-      lamps: maps.flatMap((m) => lampsOf(m.world, m.key === "" ? hour : sunState.hourOn(sunNodeOf(m.world)), time, m.key)),
+      lamps: maps.flatMap((m) => lampsOf(m.world, blend, time, m.key)),
       boxes: maps.flatMap((m) => shadowBoxesOf(m.world, m.key)),
       ovals: maps.flatMap((m) => shadowOvalsOf(m.world)),
       pictures: picturesOf(

@@ -109,13 +109,13 @@ describe("the lights of the running map", () => {
     expect(sunState.node).toBeNull();
   });
 
-  it("lamps stand where their node stands and know what they hang on; one for the night is off by day", () => {
+  it("lamps stand where their node stands and know what they hang on; one lit at night comes on with that profile", () => {
     rig = makeScriptRig();
     rig.add({ id: "post", col: 2, row: 5 });
     rig.add({ id: "flame", col: 2, row: 5, parent: "post", ...light({ type: "point", offsetX: 4, height: 40 }) });
-    rig.add({ id: "street", col: 6, row: 5, ...light({ type: "cone", when: "night" }) });
-    expect(lampsOf(rig.world, 12, 0)).toMatchObject([{ x: 84, y: 192, height: 40, cone: null, node: { id: "flame", parent: "post" } }]);
-    expect(lampsOf(rig.world, 23, 0)).toHaveLength(2);
+    rig.add({ id: "street", col: 6, row: 5, ...light({ type: "cone", lit: false, profiles: { night: { lit: true } } }) });
+    expect(lampsOf(rig.world, { from: null, to: "day", t: 1 }, 0)).toMatchObject([{ x: 84, y: 192, height: 40, cone: null, node: { id: "flame", parent: "post" } }]);
+    expect(lampsOf(rig.world, { from: "day", to: "night", t: 0.5 }, 0)).toHaveLength(2);
   });
 });
 

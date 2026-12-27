@@ -224,13 +224,20 @@ export interface ShadowBodyProps {
   softness: number;
 }
 
+/** What a time profile may change of a light: everything but its kind. */
+export type LightValues = Partial<Omit<LightProps, 'type' | 'profiles'>>;
+
 /**
  * Light: the sun, or a lamp (docs/lighting.md, `shared/engine/light.ts`). One type for all three: a field says something only for
  * the kinds it belongs to (LIGHT_SECTIONS). Amounts are 0..1 unless noted, sizes in map pixels.
  */
 export interface LightProps {
   type: 'sun' | 'point' | 'cone';
+  /** Per time profile (project/looks.json): the values that are different while it is on (`lightIn`). */
+  profiles: Record<string, LightValues>;
   // ── lamps ──
+  /** Off = it is there but gives no light. */
+  lit: boolean;
   color: string;
   /** 0..3. */
   strength: number;
@@ -250,7 +257,6 @@ export interface LightProps {
   halo: number;
   flicker: number;
   flickerSpeed: number;
-  when: 'always' | 'night';
   // ── the sun ──
   /** Off = indoors: no sun, no moon, only the light level. */
   shines: boolean;
@@ -265,11 +271,9 @@ export interface LightProps {
   characters: boolean;
   /** The colour of sunlight: of the rays, their pools, the sunny patches, the dust and the mist. */
   sunColor: string;
-  /** How bright the map is without any lamp, by day and by night, and its tint. */
+  /** How bright the map is without any lamp, and its tint. */
   level: number;
   dayColor: string;
-  nightLevel: number;
-  nightColor: string;
   /** How far the sun lifts the low parts of things toward full light, 0..3, and how high up that reaches in pixels. */
   lowGlow: number;
   lowHeight: number;
@@ -308,6 +312,9 @@ export interface LightProps {
   rayFollow: boolean;
   /** Pixels sideways per pixel of height, -3..3. */
   raySlant: number;
+  /** Moves them over the map, in pixels. */
+  rayOffsetX: number;
+  rayOffsetY: number;
   /** They sway and pulse. */
   rayAnimate: boolean;
   raySpeed: number;
@@ -575,7 +582,7 @@ export type FieldKind =
   | 'scriptValues' // Call Script: the values of the called method's declared params, by key (an object)
   | 'group' // a group name (groups of nodes on the map, or a new one)
   | 'terrain' // a terrain kind name (the kinds the map's Terrain node names, or a new one)
-  | 'lookProfile' // a look profile of project/looks.json (time of day, ...)
+  | 'lookProfile' // a time profile of project/looks.json, or CLOCK_PROFILE
   | 'inputAction' // an action of the Input Map (Game Settings › Controls), by name
   | 'stageValue' // a value of the stage chosen in the param named by `stageKey`
   | 'target' // CommandTarget picker
@@ -714,7 +721,7 @@ export interface CommandDef {
   status: 'implemented' | 'planned';
   /**
    * Kept so old data still runs, but no longer offered in the palette: replaced (schema 11), the same as another command
-   * (Emit Event = Emit Signal, Run Script = Call Script, Tint Screen = Set Look Profile) or planned for a plugin (shops, quests,
+   * (Emit Event = Emit Signal, Run Script = Call Script, Tint Screen = Set Time Profile) or planned for a plugin (shops, quests,
    * weather).
    */
   hidden?: boolean;

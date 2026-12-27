@@ -230,17 +230,21 @@ export interface LookSet {
   profiles?: Record<string, Look>
 }
 
-/** A profile (time of day, weather, ...): which of the looks of every subject applies. */
+/** A time profile (morning, night, rain, ...): which of the looks of every subject and which values of every light apply (shared/timeProfiles.ts). */
 export interface LookProfile {
   id: string
   name: string
+  /** The hour it comes on at, by the clock; null = only when an event or a script says so. */
+  begins?: number | null
+  /** Hours it takes to come in (absent = 1). */
+  fade?: number
 }
 
 /** project/looks.json (copied to game/public/data/looks.json). */
 export interface LooksFile {
   version: 1
   profiles: LookProfile[]
-  /** The profile the game starts in (absent = the first). */
+  /** The profile the game starts in while none goes by the clock (absent = the first). */
   start?: string
   /** Looks saved by the author, offered beside the built-in presets. */
   presets?: { id: string; name: string; look: Look }[]

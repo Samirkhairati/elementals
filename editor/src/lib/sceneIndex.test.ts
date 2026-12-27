@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SceneNode } from '../../../shared/sceneTree'
 import { makeEntity, makeGroup, makeImageLayer, makeLayer, makePicture } from '@/test/helpers'
-import { drawPlan, entityOf, hostOf, layerAbove, layerOf, lockedNode, nodeOf, pictureLocked, sceneIndex, shown, visiblePictures } from './sceneIndex'
+import { drawPlan, entityOf, hostOf, layerAbove, layerOf, lockedNode, nodeOf, pictureLocked, sceneIndex, shown, visiblePictures, withoutTypes } from './sceneIndex'
 
 const tree = (): SceneNode[] => [
   makeLayer('ground'),
@@ -90,5 +90,44 @@ describe('drawPlan', () => {
   it('is cached per tree', () => {
     const idx = sceneIndex(tree())
     expect(drawPlan(idx)).toBe(drawPlan(idx))
+  })
+})
+
+describe('withoutTypes (the View menu)', () => {
+  const tree = [
+    { id: 'ground', type: 'tile', name: 'Ground', data: {}, children: [] },
+    {
+      id: 'props',
+      type: 'group',
+      name: 'Props',
+      children: [
+        { id: 'tree', type: 'picture', name: 'Tree', x: 0, y: 0, children: [] },
+        { id: 'rock', type: 'picture', name: 'Rock', x: 0, y: 0, children: [] },
+      ],
+    },
+    { id: 'walls', type: 'collision', name: 'Walls', data: {}, children: [] },
+  ] as unknown as SceneNode[]
+  const whole = sceneIndex(tree)
+  const keep = (...ids: string[]) => new Set(ids)
+
+  it('hides the nodes of the types, leaves the rest the same objects and the map alone', () => {
+    const index = withoutTypes(whole, new Set(['picture']), keep())
+    expect(['ground', 'tree', 'rock', 'walls'].map((id) => shown(index, id))).toEqual([true, false, false, true])
+    expect(index.byId.get('ground')!.node).toBe(tree[0])
+    expect(index.source).toBe(tree)
+    expect(shown(whole, 'tree')).toBe(true)
+  })
+
+  it('is the same index when nothing changes', () => {
+    expect(withoutTypes(whole, new Set(), keep())).toBe(whole)
+    expect(withoutTypes(whole, new Set(['area']), keep())).toBe(whole)
+  })
+
+  it('what is picked stays; a picked Node does not bring back what it holds', () => {
+    const hidden = new Set(['picture', 'collision'] as const)
+    expect(shown(withoutTypes(whole, hidden, keep('tree')), 'tree')).toBe(true)
+    expect(shown(withoutTypes(whole, hidden, keep('tree')), 'rock')).toBe(false)
+    expect(shown(withoutTypes(whole, hidden, keep('props')), 'tree')).toBe(false)
+    expect(shown(withoutTypes(whole, hidden, keep('walls')), 'walls')).toBe(true)
   })
 })

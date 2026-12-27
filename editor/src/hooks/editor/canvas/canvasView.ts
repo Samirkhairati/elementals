@@ -1,18 +1,30 @@
-// Which entity visuals the canvas draws (the "View" toggle group in the toolbar). A tiny external store so the
+// What the canvas shows (the top toolbar's View menu); the map itself never changes by it. A tiny external store so the
 // toolbar and the Konva canvas share it without touching the editor context; persisted per browser.
 
 import { useSyncExternalStore } from 'react'
+import type { SceneNodeType } from '../../../../../shared/sceneTree'
 
 /** `r,g,b` of an entity's StaticBody footprint (red: it blocks) and of its Areas (light blue: they detect), as the game's debug view draws them. */
 export const BODY_RGB = '248,113,113'
 export const AREA_RGB = '56,189,248'
 
-/** The on/off switches of the View group (everything in the settings except the overlay colour). */
-export type CanvasViewToggle = 'sprites' | 'labels' | 'badges' | 'light' | 'clip' | 'lockImages'
-
 export interface CanvasViewSettings {
-  /** Draw real sprites (off = only the nodes' anchors and areas). */
+  /** TileMaps. */
+  tiles: boolean
+  /** Sprite nodes: the pictures. */
+  pictures: boolean
+  /** AnimatedSprites: what the entities look like (off = only their anchors and areas). */
   sprites: boolean
+  /** Plugins' map layers and nodes, and the old terrain. */
+  plugins: boolean
+  /** StaticBodies: the painted collision, its shapes and the bodies of entities. */
+  collision: boolean
+  /** Areas: painted tiles and shapes. */
+  areas: boolean
+  /** A mark on every Node with a Light. */
+  lightNodes: boolean
+  /** The anchor of every entity. */
+  anchors: boolean
   /** Draw name labels for every entity at high zoom (hover and selection always show one). */
   labels: boolean
   /** Event (lightning) badges on entities that have an Event. */
@@ -25,7 +37,43 @@ export interface CanvasViewSettings {
   lockImages: boolean
 }
 
-export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = { sprites: true, labels: true, badges: true, light: true, clip: false, lockImages: true }
+export type CanvasViewToggle = keyof CanvasViewSettings
+
+export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = {
+  tiles: true,
+  pictures: true,
+  sprites: true,
+  plugins: true,
+  collision: true,
+  areas: true,
+  lightNodes: true,
+  anchors: true,
+  labels: true,
+  badges: true,
+  light: true,
+  clip: false,
+  lockImages: true,
+}
+
+/** The node types each switch stands for: one that is off hides them, as their eyes would. */
+const TYPES_OF: Partial<Record<CanvasViewToggle, readonly SceneNodeType[]>> = {
+  tiles: ['tile'],
+  pictures: ['picture'],
+  sprites: ['animatedSprite'],
+  plugins: ['pluginLayer', 'pluginNode', 'terrain', 'objects'],
+  collision: ['collision'],
+  areas: ['area'],
+}
+
+const typeSets = new Map<string, ReadonlySet<SceneNodeType>>()
+/** The node types that are not shown (the same set for the same switches). */
+export function hiddenNodeTypes(view: CanvasViewSettings): ReadonlySet<SceneNodeType> {
+  const types = (Object.keys(TYPES_OF) as CanvasViewToggle[]).flatMap((k) => (view[k] ? [] : TYPES_OF[k]!))
+  const key = types.join()
+  let set = typeSets.get(key)
+  if (!set) typeSets.set(key, (set = new Set(types)))
+  return set
+}
 
 const STORAGE_KEY = 'elementals.canvasView'
 
@@ -33,15 +81,10 @@ function load(): CanvasViewSettings {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
     if (!raw) return DEFAULT_CANVAS_VIEW
-    const parsed = JSON.parse(raw) as Partial<CanvasViewSettings>
-    return {
-      sprites: parsed.sprites !== false,
-      labels: parsed.labels !== false,
-      badges: parsed.badges !== false,
-      light: parsed.light !== false,
-      clip: parsed.clip === true,
-      lockImages: parsed.lockImages !== false,
-    }
+    const stored = JSON.parse(raw) as Partial<Record<CanvasViewToggle, unknown>>
+    const next = { ...DEFAULT_CANVAS_VIEW }
+    for (const key of Object.keys(next) as CanvasViewToggle[]) if (typeof stored[key] === 'boolean') next[key] = stored[key]
+    return next
   } catch {
     return DEFAULT_CANVAS_VIEW
   }

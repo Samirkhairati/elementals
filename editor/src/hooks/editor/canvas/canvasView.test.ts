@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { DEFAULT_CANVAS_VIEW, getCanvasView, resetCanvasView, setCanvasView, toggleCanvasView, useCanvasView } from './canvasView'
+import { DEFAULT_CANVAS_VIEW, getCanvasView, hiddenNodeTypes, resetCanvasView, setCanvasView, toggleCanvasView, useCanvasView } from './canvasView'
 
 // This jsdom build has no usable localStorage: use an in-memory one.
 const store = new Map<string, string>()
@@ -40,6 +40,13 @@ describe('canvas view settings', () => {
     expect(result.current.sprites).toBe(true)
     act(() => toggleCanvasView('labels'))
     expect(result.current.labels).toBe(true)
+  })
+
+  it('says which node types are not shown', () => {
+    expect(hiddenNodeTypes(DEFAULT_CANVAS_VIEW).size).toBe(0)
+    const view = { ...DEFAULT_CANVAS_VIEW, tiles: false, areas: false }
+    expect([...hiddenNodeTypes(view)]).toEqual(['tile', 'area'])
+    expect(hiddenNodeTypes({ ...view })).toBe(hiddenNodeTypes(view))
   })
 
   it('persists to localStorage and survives it being unavailable', () => {

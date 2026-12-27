@@ -12,7 +12,7 @@
 //   data/settings.json                  the game settings (project/game-settings.json, cleaned; the defaults without one)
 //   data/common.json                    the common events (project/common/<id>.json), sorted by id
 //   data/tilesets.json                  every tileset PNG the game has (name = file stem)
-//   data/looks.json                     the look profiles (project/looks.json, cleaned; the default profiles without one)
+//   data/looks.json                     the time profiles (project/looks.json, cleaned; the default profiles without one)
 //   data/shaders.json + shaders/<id>.frag  the user shaders of looks (project/shaders/**/*.frag)
 //   data/plugins.json                   the enabled plugins with their settings and records (project/plugins.json +
 //                                       project/plugins/<pluginId>/<collectionId>.json, cleaned; see docs/plugins.md)
@@ -762,7 +762,7 @@ Generates what the game loads from the authored project data:
   game/public/data/settings.json            game settings (project/game-settings.json)
   game/public/data/common.json              common events (project/common/<id>.json)
   game/public/data/tilesets.json            every tileset PNG the game has
-  game/public/data/looks.json               look profiles (project/looks.json)
+  game/public/data/looks.json               time profiles (project/looks.json)
   game/public/data/shaders.json             user shaders of looks (project/shaders/**/*.frag -> game/public/shaders/)
   game/public/data/plugins.json             enabled plugins, settings and records (project/plugins.json, project/plugins/)
   game/public/data/map-groups.json          map groups and where each grouped map sits (project/map-groups.json, levels)

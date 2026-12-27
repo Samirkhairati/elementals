@@ -3,12 +3,13 @@
 // the exporter and the game still read the settings of maps nobody opened since.
 import { createDefaultComponent } from './engine/components.ts'
 import { cleanMapSun } from './sun.ts'
+import { NIGHT } from './engine/light.ts'
 import type { SunOverride } from './script/types.ts'
 import type { LightProps } from './engine/types.ts'
 import { nodeIds, type EntityNode, type SceneNode } from './sceneTree.ts'
 
 export const lightOfOwnSun = (own: SunOverride): LightProps =>
-  createDefaultComponent('Light', { type: 'sun', ...own, clock: own.hour === undefined, characters: own.characters ?? false }) as LightProps
+  createDefaultComponent('Light', { type: 'sun', ...own, clock: own.hour === undefined, profiles: own.hour === undefined ? { night: NIGHT } : {}, characters: own.characters ?? false }) as LightProps
 
 /** The map with its old own light as a Sun node on top of its tree; the same map when it has none. */
 export function withSunNode<T extends { width: number; nodes: SceneNode[]; settings?: { sun?: SunOverride } }>(map: T): T {

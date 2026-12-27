@@ -169,6 +169,7 @@ A map that had **Own light** in its settings before now has a Sun node with the 
 | **Softness** | how soft their edges are |
 | **Intensity** | how bright the rays are. The rest of the picture stays as it is |
 | **Height** | how high above the ground they begin: high for long shafts, low for short ones |
+| **Offset X / Y** | moves all rays sideways or up and down, to put one exactly where you want it |
 | **Follow the sun** | on: they run in the direction of the sun, along the shadows, and turn with them through the day. Off: **Slant** sets their direction |
 | **Breaks** | cuts them into separate shafts, as if through leaves |
 | **Pools** | how bright the ground is where a ray lands |
@@ -202,11 +203,24 @@ game always plays it.
 
 If the light shines somewhere else than the lamp stands, its foot was moved: set **Place › Foot X / Y** back to 0.
 
-A **Spotlight** (kind **Cone**) shines one way; its handles aim and open it. **Flicker** makes a flame, **Halo** the glow around the bulb, and
-**Lit: At night** switches it on at dusk.
+A **Spotlight** (kind **Cone**) shines one way; its handles aim and open it. **Flicker** makes a flame, and **Halo** the glow around the bulb.
 
 The post itself throws no shadow from its own lamp, because it is in the same node. A lamp is hard to see on a bright map: lower the Sun's
 **Light level**.
+
+### Day, sunset, night: time profiles
+
+The top of every Light card has the list of **time profiles**: Default, Day, Sunset, Night and your own. They are the same for all lights and
+looks of the project.
+
+1. Pick **Night** there (or in the top toolbar). The map now shows the middle of the night.
+2. Change the Sun: a lower **Light level**, a bluer **Map tint**, no god rays. These changes belong to Night only. Each one gets a coloured label and
+   an arrow that makes it the same as in Default again.
+3. **A street lamp**: in **Default** switch **Lit** off, in **Night** switch it on.
+4. Pick **Day** and **Sunset** and see that they stayed as they were. What a profile does not change is as in Default.
+
+Below the list you set when the picked profile **comes on**: **By hour**, from an hour on and fading in over some, or **By event**, for example rain,
+with the event command **Set Time Profile**. In the game the clock goes from one to the next by itself.
 
 ## Lesson 8: a Look with masks
 
@@ -214,7 +228,7 @@ The post itself throws no shadow from its own lamp, because it is in the same no
 
 ![The Look panel](images/lighting/look-panel.webp)
 
-* **Profile**: a list, for example Day and Night. Each can have a look of its own.
+* **Time profile**: the same list as on a light. Each can have a look of its own.
 * **Masks**: **Global** is the whole map and always there. **New** adds a mask, a part of the map, with a small picture of what it selects.
 * What you pick there, Global or a mask, has the same two things below it: **Colour grading** and **Shaders**.
 * A mask is made of **parts**, as in Lightroom. Pick the mask and press **Add** (this too), **Subtract** (but not this) or **Intersect** (only
@@ -405,10 +419,11 @@ If the trees are not dark enough, lower the **Light level**. To darken only them
 | A character's shadow does not touch its feet | the picture has empty rows under the feet. Open the character's scene, **Add component** › **Shadow Body**, shape **Sprite outline**, and lower **Foot Y** (the player has -3) |
 | The house's shadow is a thin strip | **Depth** is too small |
 | The player walks in front of a tree they stand behind | the **YSort** component is missing on the Node they are in (lesson 1) |
-| God rays do not show | the map is too bright (lower **Light level**), the hour is close to 6 or 18, or the light bulb in the top toolbar is off |
+| God rays do not show | the map is too bright (lower **Light level**), the hour is close to 6 or 18, or **View › Light and shadows** in the top toolbar is off |
 | Something keeps its colours though the map has a Look | it is below the Look in the Scene panel: drag the Look below it |
 | A second Sun does nothing | a map has one sun: the first shown one from the top of the Scene panel |
-| A lamp does not show | the map is too bright, or it is set to **At night** |
+| A lamp does not show | the map is too bright, or its **Lit** is off in the time profile you see |
+| Something does not show in the editor, but it does in the game | it is switched off in the top toolbar's **View** menu: **Show everything** |
 | Rays, clouds, dust and shaders do not move in the editor | press **Preview animation** (the play button in the top toolbar) |
 | A lamp shines beside its post | **Place › Foot X / Y** is not 0 |
 | The game still shows the old map | press **Export to Game** again |

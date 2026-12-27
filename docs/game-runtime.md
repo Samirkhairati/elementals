@@ -397,7 +397,7 @@ top right corner opens it, over anything but a dialogue or a choice. Pages down 
 | Maps | every map by name, with a search; a picked one is entered from its start with a fade (no On Map Leave runs) |
 | Save | Save game / Load game, the slot `main` (the one Save Game uses when it names none) |
 | Settings | full screen, tile / free movement, whole-number zoom, frame rate limit; for this session, the project's settings stay |
-| Debug | debug mode and its parts, the look profile, restart the map; listed on the dev server or with `?debug=1` (`debugAvailable`) |
+| Debug | debug mode and its parts, the time profile (or by the clock), restart the map; listed on the dev server or with `?debug=1` (`debugAvailable`) |
 
 * **Adding a page.** A page is plain data (`menu/types.ts`, `MenuPage`): `id`, `label`, an optional pixel `icon`, `order`, `search`, and
   `items()`, read again whenever the menu is drawn (four times a second while it is open), so labels, values and `disabled` are
