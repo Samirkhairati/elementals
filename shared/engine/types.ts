@@ -301,7 +301,7 @@ export interface LightProps {
   rayPools: number;
   /** A soft glow around each ray. */
   rayGlow: number;
-  /** They lean like the sun's shadows; off = `raySlant`. */
+  /** They run along the sun's shadows; off = `raySlant`. */
   rayFollow: boolean;
   /** Pixels sideways per pixel of height, -3..3. */
   raySlant: number;

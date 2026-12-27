@@ -191,7 +191,7 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **Softness** (`raySoftness`): How soft the edges of a ray are.
   - **Intensity** (`rayIntensity`): How bright the rays themselves are. The rest of the picture stays as it is.
   - **Height** (`rayHeight`): How high above the ground the rays begin. What is taller stands dark out of them; the lower they begin, the more of them a tree in their way cuts off.
-  - **Follow the sun** (`rayFollow`): On: the rays lean the way the shadows do, and turn through the day. Off: a slant of their own.
+  - **Follow the sun** (`rayFollow`): On: the rays run in the direction of the sun, along the shadows it throws, and turn with them through the day. Off: a slant of their own.
   - **Slant** (`raySlant`): Pixels sideways per pixel of height: 0 straight down, positive to the right.
   - **Breaks** (`rayBreaks`): Cuts the rays into separate shafts, as if the light came through leaves. 0: unbroken from edge to edge.
   - **Pools** (`rayPools`): How much a ray brightens the ground and the things it lands on. What has its back to the sun (Backlight) hardly gets any.

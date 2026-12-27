@@ -93,7 +93,7 @@ export const LIGHT_SECTIONS: readonly { id: string; label: string; types: readon
     id: 'rays',
     label: 'God rays',
     types: ['sun'],
-    keys: ['rays', 'rayCount', 'rayThickness', 'raySoftness', 'rayIntensity', 'rayHeight', 'rayFollow', 'raySlant', 'rayBreaks', 'rayPools', 'rayGlow', 'rayAnimate', 'raySpeed'],
+    keys: ['rays', 'rayFollow', 'raySlant', 'rayCount', 'rayThickness', 'raySoftness', 'rayIntensity', 'rayHeight', 'rayBreaks', 'rayPools', 'rayGlow', 'rayAnimate', 'raySpeed'],
   },
   { id: 'clouds', label: 'Clouds', types: ['sun'], keys: ['clouds', 'cloudDark', 'cloudSun', 'cloudSize', 'cloudSoftness', 'cloudSpeed', 'cloudDirection'] },
   { id: 'air', label: 'Mist and dust', types: ['sun'], keys: ['mist', 'mistHeight', 'mistSpeed', 'dust', 'dustSize', 'dustSpeed'] },

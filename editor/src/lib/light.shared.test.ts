@@ -46,14 +46,30 @@ describe('what a light does', () => {
     expect(daylight(18)).toBeCloseTo(0.5)
   })
 
-  it('god rays lean like the shadows, or their own way, and go with the sun', () => {
+  it('god rays run along the shadows on the picture, whatever the hour and the fall', () => {
+    for (const tilt of [1.2, 0.95, 0.45, 0.2, 0, -0.5])
+      for (const hour of [7, 9, 12, 15, 17]) {
+        const p = light({ type: 'sun', rays: true, tilt })
+        const own = sunSettingsOf(settings, p)
+        const sun = sunAt(hour, own)
+        if (sun.x === 0 && sun.y === 0) continue
+        const rays = raysOf(p, sun, own)!
+        // seen to go down by one more per pixel of height; a few degrees off where a flat picture would block nothing
+        const off = Math.atan2(rays.y + 1, rays.x) - Math.atan2(sun.y, sun.x)
+        expect(Math.abs(Math.atan2(Math.sin(off), Math.cos(off)))).toBeLessThan(0.06)
+        expect(Math.abs(rays.x)).toBeLessThanOrEqual(3)
+        expect(Math.abs(rays.y)).toBeGreaterThanOrEqual(0.15)
+      }
+  })
+
+  it('god rays may lean their own way, and go with the sun', () => {
     const p = light({ type: 'sun', rays: true })
     const own = sunSettingsOf(settings, p)
     const sun = sunAt(8, own)
-    expect(raysOf(p, sun, own)).toMatchObject({ x: sun.x, count: 14 })
+    expect(raysOf(p, sun, own)).toMatchObject({ count: 14 })
     expect(raysOf({ ...p, rayFollow: false, raySlant: 1.2 }, sun, own)!.x).toBe(1.2)
     // straight to the side nothing would stand in their way
-    expect(raysOf(p, { ...sun, y: 0 }, own)!.y).toBe(0.15)
+    expect(raysOf({ ...p, rayFollow: false }, { ...sun, y: 0 }, own)!.y).toBe(0.15)
     expect(raysOf({ ...p, rays: false }, sun, own)).toBeNull()
     expect(raysOf({ ...p, shines: false }, sun, own)).toBeNull()
     expect(raysOf(p, sunAt(6, own), own)).toBeNull()

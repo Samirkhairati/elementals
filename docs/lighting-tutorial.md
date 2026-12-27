@@ -169,7 +169,7 @@ A map that had **Own light** in its settings before now has a Sun node with the 
 | **Softness** | how soft their edges are |
 | **Intensity** | how bright the rays are. The rest of the picture stays as it is |
 | **Height** | how high above the ground they begin: high for long shafts, low for short ones |
-| **Follow the sun** | on: they lean like the shadows and turn through the day. Off: **Slant** sets their direction |
+| **Follow the sun** | on: they run in the direction of the sun, along the shadows, and turn with them through the day. Off: **Slant** sets their direction |
 | **Breaks** | cuts them into separate shafts, as if through leaves |
 | **Pools** | how bright the ground is where a ray lands |
 | **Glow** | a soft haze close around each ray |

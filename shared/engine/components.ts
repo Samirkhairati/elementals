@@ -402,7 +402,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'raySoftness', label: 'Softness', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How soft the edges of a ray are.' },
       { key: 'rayIntensity', label: 'Intensity', kind: 'number', min: 0, max: 3, step: 0.01, help: 'How bright the rays themselves are. The rest of the picture stays as it is.' },
       { key: 'rayHeight', label: 'Height', kind: 'number', unit: 'px', min: RAY_HEIGHT_MIN, max: RAY_HEIGHT_MAX, step: 1, help: 'How high above the ground the rays begin. What is taller stands dark out of them; the lower they begin, the more of them a tree in their way cuts off.' },
-      { key: 'rayFollow', label: 'Follow the sun', kind: 'boolean', help: 'On: the rays lean the way the shadows do, and turn through the day. Off: a slant of their own.' },
+      { key: 'rayFollow', label: 'Follow the sun', kind: 'boolean', help: 'On: the rays run in the direction of the sun, along the shadows it throws, and turn with them through the day. Off: a slant of their own.' },
       { key: 'raySlant', label: 'Slant', kind: 'number', min: -3, max: 3, step: 0.05, help: 'Pixels sideways per pixel of height: 0 straight down, positive to the right.' },
       { key: 'rayBreaks', label: 'Breaks', kind: 'number', min: 0, max: 1, step: 0.01, help: 'Cuts the rays into separate shafts, as if the light came through leaves. 0: unbroken from edge to edge.' },
       { key: 'rayPools', label: 'Pools', kind: 'number', min: 0, max: 1, step: 0.01, help: 'How much a ray brightens the ground and the things it lands on. What has its back to the sun (Backlight) hardly gets any.' },

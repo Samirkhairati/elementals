@@ -150,15 +150,28 @@ export function sunSettingsOf(settings: SunSettings, p: Readonly<LightProps>): S
 /** How much of the sun (or the moon) there is: the same rise and fall as the shadows, but not how dark they are. */
 const sunlight = (p: Readonly<LightProps>, sun: SunLight, settings: Pick<SunSettings, 'moon'>): number => (p.type === 'sun' && p.shines ? sun.up * (sun.night ? settings.moon : 1) : 0);
 
+/** The furthest a ray lands sideways, per pixel of height. */
+const RAY_LEAN_MAX = 3;
+
+/**
+ * The way of rays that run along the shadows on the picture. A ray `h` px up is drawn `h` further up, so it is seen to go (x, y + 1) per
+ * pixel of height: that is the shadow's way, as long as it needs to be to come down in front of what it passes.
+ */
+export function raysAlong(sun: Pick<SunLight, 'x' | 'y'>): { x: number; y: number } {
+  const long = sun.y > 0 ? (1 + Math.max(0.3, sun.y)) / sun.y : Infinity;
+  const k = Math.min(long, RAY_LEAN_MAX / Math.max(Math.abs(sun.x), Math.abs(sun.y), 0.01));
+  return { x: sun.x * k, y: sun.y * k - 1 };
+}
+
 /** The god rays of a sun; null when it has none now. `sun` is where it stands, `time` in seconds (0 = standing still). */
 export function raysOf(p: Readonly<LightProps>, sun: SunLight, settings: Pick<SunSettings, 'moon'>, time = 0): Rays | null {
   const up = p.rays ? sunlight(p, sun, settings) : 0;
   if (up <= 0) return null;
-  const x = p.rayFollow ? sun.x : p.raySlant;
+  const way = p.rayFollow ? raysAlong(sun) : { x: p.raySlant, y: sun.y };
   // Straight to the side nothing upright would stand in their way.
-  const y = Math.abs(sun.y) < 0.15 ? (sun.y < 0 ? -0.15 : 0.15) : sun.y;
+  const y = Math.abs(way.y) < 0.15 ? (way.y < 0 ? -0.15 : 0.15) : way.y;
   return {
-    x: Math.max(-3, Math.min(3, x)),
+    x: Math.max(-RAY_LEAN_MAX, Math.min(RAY_LEAN_MAX, way.x)),
     y,
     intensity: p.rayIntensity * up,
     count: p.rayCount,

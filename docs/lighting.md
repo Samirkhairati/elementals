@@ -87,7 +87,7 @@ Sections of a Sun. All of them are in the map, not a picture over it: what stand
 * **God rays**: shafts in the air. **Count** (per 32 tiles), **Thickness** (a ray's width as a part of the way to the next one, so it means the
   same for any count), Softness, **Intensity** (adds light in the rays only; the rest of the picture stays), **Height** (how far up they begin,
   so how long they are), Breaks (holes along a ray), **Pools** (light where they land), **Glow** (a haze close around each ray), Animate and
-  Speed. **Follow the sun** leans them like the shadows; off = a Slant of their own. They want a dim map: Light level around 0.6.
+  Speed. **Follow the sun** (on for a new one) runs them along the shadows on the picture, at any hour (`raysAlong` in `frame.ts`); off = a Slant of their own. They want a dim map: Light level around 0.6.
   What stands in a ray **cuts it off**: no ray shows on the thing itself, and a gap runs on behind it along the ray, longer the taller it is
   (`HOLD_MIN`, `HOLD_MAX`, `HOLD_OWN` in `shaders.ts`: a picture is flat, what it shows is not). The Height counts as at least 60 px (`RAY_HEIGHT_MIN`): below that there would be no air to be cut.
 * **Clouds**: Cover, Darkness, Sunny patches (the gaps light up), Size, Softness, Speed, Drift to. Their shadows fall on the ground and up what
