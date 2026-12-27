@@ -66,8 +66,9 @@ Shadow Body anywhere inside it throws that one instead; the shape None = no shad
 * **Lamps show where the map is dark**: lower the sun's Light level. A lamp's shadows go away from it and grow with the distance (up to Shadow
   length at the edge of its light); **By height** on = by the lamp's height too, as in the real world: a low lamp throws long ones. What hangs
   in the same node as the lamp (its own post) throws none.
-* **Edges** (every kind of light): **Rim light** brightens the edge of things that faces the light, **Backlight** darkens what stands between
-  the light and the viewer, so a lamp behind a tree leaves the tree dark against bright ground.
+* **Edges** (every kind of light): **Rim light** brightens the edge of things that faces the light, most where a god ray touches it, and **Rim
+  bloom** lets that edge glow past itself. **Backlight** darkens what stands between the light and the viewer, **the higher the darker** (the
+  height of the light map): the top of a tree is nearly black against the bright ground, its foot keeps some of the light the ground throws back.
 * A lamp shines where its foot is: the node's anchor moved by **Place › Foot X / Y** (0 for a new one), its bulb Height above that.
 * A map's old own light (`settings.sun`) becomes a Sun node when the editor loads it (`shared/ownSun.ts`); nothing is written until you
   edit. A map not opened since is exported with the old setting, which the game still reads.
@@ -83,6 +84,8 @@ Sections of a Sun. All of them are in the map, not a picture over it: what stand
   same for any count), Softness, **Intensity** (adds light in the rays only; the rest of the picture stays), **Height** (how far up they begin,
   so how long they are), Breaks (holes along a ray), **Pools** (light where they land), **Glow** (a haze close around each ray), Animate and
   Speed. **Follow the sun** leans them like the shadows; off = a Slant of their own. They want a dim map: Light level around 0.6.
+  What stands in a ray **cuts it off**: a gap runs on behind it, along the ray. The air is thickest near the ground, so a tree's foot is veiled
+  and its top stands out of it. The Height counts as at least 60 px (`RAY_HEIGHT_MIN`): below that there would be no air to be cut.
 * **Clouds**: Cover, Darkness, Sunny patches (the gaps light up), Size, Softness, Speed, Drift to. Their shadows fall on the ground and up what
   stands on it, and they cut the rays off.
 * **Mist and dust**: puffs of low fog with a height (tall things stand out of it, light and shadow show in it), and specks that are bright in
@@ -138,8 +141,10 @@ the settings' hour only shows in the editor. Without the clock the hour stays th
 2. **A cast map per light**: everything that throws, drawn on the ground along that light, keeping the height of what throws (the higher
    wins). A pixel at height `z` over the ground point `p` looks at `p + sun * z` and is in shadow when something higher than itself is there;
    samples around it, spread by the height difference, make the soft edge. A lamp's map is the same with its perspective.
-3. **Rays**: 20 steps up through the air over each pixel ask the cast map whether the light gets there.
-4. **The light map** (above), then the picture: shadows as a dark blue, the light level times lamps and pools, the rays added on top.
+3. **Rays**: 20 steps up through the air over each pixel, closer together near the ground where the air is thicker, ask the cast map whether the
+   light gets there.
+4. **Edges**: the bright edges of every light in one map; what should bloom is blurred in a smaller one and added on top.
+5. **The light map** (above), then the picture: shadows as a dark blue, the light level times lamps and pools, the rays added on top.
 
 `shared/engine/shadowBody.ts` has the shadow rules without WebGL (`inShadow`, `heightAt`), for tests. In the Golden Forest (262 outlines, 3
 lamps, rays) all of it takes about 3.5 ms per frame on an Apple M3, 1.5 of them the sun's shadows and 1.8 the rays.

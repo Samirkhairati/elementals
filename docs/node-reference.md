@@ -19,7 +19,7 @@ What Add Child Node offers (the Scene panel). The (i) of a node in the Propertie
 | Plugin node | `pluginNode` | A node of a type a plugin adds: a box on the map with settings of its own. | Its box (in pixels, bottom-centred on its anchor) and its fields come from the plugin; the game part of the plugin makes it after the map loads. Inside an entity it travels with it. Left out of the export while its plugin is off. |
 | Objects Layer | `objects` | Kept for old maps. | An old layer kind, kept so old maps open. Use Nodes and Sprites instead. |
 | Sprite | `picture` | A picture or the first frame of a sprite, placed anywhere. | Crops are regions of the one shared picture, never copies. Lock pictures to their layer (top toolbar) picks a sprite on the canvas only while its own Node is active; a Node with Pick as one is picked whole. |
-| Look | `look` | Colour grading and drop shadow of its parent (and of what is inside a Node). | One per TileMap, Sprite or Node; a Node's look grades everything inside it. Profiles (project looks) switch all looks at once. |
+| Look | `look` | Colour grading and drop shadow: of the TileMap or Sprite it is in, or of the rows above it in a Node or the map. | One per TileMap, Sprite, Node or map. In a Node or at the top of the map it reaches the rows above it and leaves the ones below it alone: drag it to the bottom to grade everything. Profiles (project looks) switch all looks at once. |
 | StaticBody | `collision` | The map's collision: painted tiles and shapes the player cannot cross. | Paint tiles or draw shapes (+ Tiles / + Shape / + Rect in the Collision panel). Every StaticBody of the map exports into the one collision layer the game reads. |
 | Collision Tiles | `collisionTiles` | A named set of the painted collision tiles. | Painting with the collision tools puts cells into the picked set. |
 | CollisionShape | `collisionShape` | A polygon, a line or a box. | Edit its points with Edit points, draw it with the Pen or the Rectangle tool. A closed polygon blocks its inside; an open line blocks crossing it. |
@@ -180,19 +180,20 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **By height** (`byHeight`): Off: a shadow grows with the distance from the lamp, whatever the lamp's height. On: as in the real world, by the lamp's height too: a low lamp throws long shadows, and what is taller than the lamp throws an endless one.
   - **Darkness** (`darkness`): How dark the shadows are.
   - **Softness** (`softness`): How soft the edges are: sharp at the foot, softer the further a shadow falls. 0: sharp everywhere.
-  - **Backlight** (`backlight`): How dark trees, houses and characters turn when the light is behind them, so they stand out against the bright ground.
+  - **Backlight** (`backlight`): How dark trees, houses and characters turn when the light is behind them: their tops the most, their feet catch what the bright ground throws back. 1: silhouettes.
   - **Rim light** (`rim`): Bright edges on things, on the side the light comes from.
   - **Rim width** (`rimWidth`): How wide the bright edge is.
+  - **Rim bloom** (`rimBloom`): How much the bright edges glow past themselves.
   - **God rays** (`rays`): Shafts of light in the air. Trees, houses and characters stand in them and cut them off. They show best on a dim map: lower the light level.
   - **Count** (`rayCount`): How many rays there are across one screen (32 tiles).
   - **Thickness** (`rayThickness`): How wide a ray is next to the way to the next one: 0.1 thin threads, 1 they touch, more and they flow together.
   - **Softness** (`raySoftness`): How soft the edges of a ray are.
   - **Intensity** (`rayIntensity`): How bright the rays themselves are. The rest of the picture stays as it is.
-  - **Height** (`rayHeight`): How high above the ground the rays begin. High: long shafts from beyond the tree tops; low: short ones near the ground.
+  - **Height** (`rayHeight`): How high above the ground the rays begin. What is taller stands dark out of them; the lower they begin, the more of them a tree in their way cuts off.
   - **Follow the sun** (`rayFollow`): On: the rays lean the way the shadows do, and turn through the day. Off: a slant of their own.
   - **Slant** (`raySlant`): Pixels sideways per pixel of height: 0 straight down, positive to the right.
   - **Breaks** (`rayBreaks`): Cuts the rays into separate shafts, as if the light came through leaves. 0: unbroken from edge to edge.
-  - **Pools** (`rayPools`): How much a ray brightens the ground and the things it lands on.
+  - **Pools** (`rayPools`): How much a ray brightens the ground and the things it lands on. What has its back to the sun (Backlight) hardly gets any.
   - **Glow** (`rayGlow`): A soft haze close around each ray.
   - **Animate** (`rayAnimate`): The rays sway and pulse slowly. Off: they stand still.
   - **Speed** (`raySpeed`): How fast they move.

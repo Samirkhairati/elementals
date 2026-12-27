@@ -158,6 +158,10 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Game tile-layer shadows bake every chunk at map load**: a very large map with soft shadows would bake chunks as the camera reaches them.
 - **`drawnPixels` exists twice** (`editor/src/lib/look/shadowDraw.ts`, `game/src/look/LookShadows.ts`) because `shared/` stays DOM-free.
 - **Look panel width**: mask rows and shader headers crowd below ~280 px.
+- **Plugin nodes are always reached by the map's Look** in the game, also when they lie below it in the Scene panel: only tile layers,
+  picture groups and entities are exported with `mapLook: false`.
+- **A Look above something costs a second drawing** of the scene each frame (`look/LookReach.ts`), and the light over what is left alone is not
+  graded either: a god ray over an ungraded ground keeps its own colour there.
 
 ## Tilesets and terrains (docs/tilesets.md)
 

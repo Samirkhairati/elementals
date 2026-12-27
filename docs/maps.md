@@ -65,6 +65,14 @@ exporter writes that sum as the layer's `z` (the game is unchanged). Before, the
 * Prefabs keep their trees as saved (their z is relative to the Node they are placed in). `project/prefabs.json` had no
   nested z when this changed, so it has no version of its own.
 
+## Map format, schema 13: the map's look is a node
+
+The map's look was a field of the map (`look`, a level's `level.look`). Since schema 13 it is a **Look node** at the top level of the tree (one
+at most), like the Look of a Node, and **where a Look stands counts**: it colours what lies above it in the Scene panel and leaves what is
+below it alone (docs/looks.md "What a Look reaches"). On load the old field becomes a Look at the bottom of the list, and the Looks of Nodes
+go to the bottom of theirs (`looksToBack`), so an old map looks as it did. The exported file still has the map property `look`; tile layers,
+picture groups and entities below the Look carry `mapLook: false`.
+
 ## Map format, schema 12: component-like nodes leave the tree
 
 Schema 12 keeps the tree but only what draws or has a shape stays a node. An entity's **Movement** (the controller is the
@@ -104,7 +112,7 @@ Schema 7 keeps the schema 6 tree (below) and makes everything in it a node (full
 ## Map format, schema 6: one tree of nodes
 
 A map file (`schemaVersion: 6`) has `nodes`, the children of the map root, instead of `layers`, `entities`, `entityFolders`
-and `entitiesIndex`. The map itself keeps `name`, size, `pixelWidth` / `pixelHeight`, `settings` and `look`. The model lives in
+and `entitiesIndex`. The map itself keeps `name`, size, `pixelWidth` / `pixelHeight` and `settings` (until schema 13 also `look`). The model lives in
 `shared/sceneTree.ts` (pure) and is described in docs/node-tree-plan.md ("Implementation decisions").
 
 * Every node has `id`, `type`, `name`, `visible?` (absent = shown) and `locked?`. Containers (`group`, `image`, `collision`) also
@@ -428,7 +436,7 @@ An **Instance** node:
   the area its tiles cover (`usedCells`, Godot's `get_used_rect()`). A TileMap's **Opacity** (Drawing card) multiplies with its
   Nodes' (`effectiveOpacity`), is drawn by the canvas and exported as the Tiled layer's `opacity`, which the game applies.
 * **Map scenes, or levels** (`shared/mapScene.ts`): a scene file with `level` (`map` in files saved before phase 4, read the same;
-  `width`, `height` and the map-level fields: pixel size, `settings`, `look`, `vars`) is a whole map. Its root is a Node standing on the map's first tile (the anchor (16, 32) moved to
+  `width`, `height` and the map-level fields: pixel size, `settings`, `vars`) is a whole map. Its root is a Node standing on the map's first tile (the anchor (16, 32) moved to
   (0, 0)) holding the map's top-level nodes; TileMaps and StaticBodies key their cells as offsets from that tile like any scene's;
   Terrain and plugin layers keep their map cells. `sceneOfMap(map)` and `mapOfScene(id, file)` are the one way between the two
   (`mapOfScene` writes map cells where a layer fits the bounds and keeps the offsets of one that reaches past them, as a map file

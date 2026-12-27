@@ -5,8 +5,8 @@ code (`shared/look/`) and the same GLSL, so what the editor's canvas shows is wh
 
 ## Model (`shared/look/types.ts`)
 
-* A **`LookSet`** is stored as `look` on a map (`EditorMap.look`), a tile / image layer (`EditorLayer.look`) and a picture
-  (`EditorImageItem.look`). It holds a `default` look and `profiles: { [profileId]: Look }`. While a profile is active,
+* A **`LookSet`** is held by a **Look node** (`type: 'look'`): one at the top level of the map's tree (the **map's look**), one in a TileMap, a
+  Node or a Sprite. It holds a `default` look and `profiles: { [profileId]: Look }`. While a profile is active,
   its look replaces the default; a subject without one uses its default (`resolveLook`). A look with `enabled: false` is kept
   but not applied.
 * A **`Look`** has global adjustments (`adjust`), up to 4 **masks** (each with its own `adjust` and `shaders`), `vignette`, `grain` and
@@ -28,9 +28,24 @@ code (`shared/look/`) and the same GLSL, so what the editor's canvas shows is wh
   `opacity` (darkness 0..100, default 50), `color`, `blend` (`normal`, `multiply` (default), `screen`, `add`), `off`. It is
   part of a profile's look, so it changes with the profile and crossfades in transitions, but it is not part of the grade
   (`isNeutralLook` ignores it; presets never carry it). A picture uses its own look's shadow, else its layer's
-  (`shadowFor`, inner first); `off: true` on the picture removes the layer's. The map has none.
+  (`shadowFor`, inner first); `off: true` on the picture removes the layer's. The map's look has none.
 * **Profiles** live in `project/looks.json` (`LooksFile`: `profiles`, `start`, the author's `presets`), copied to
   `game/public/data/looks.json` by the asset sync. Ids are stable; renaming changes only the name.
+
+## What a Look reaches
+
+**A Look colours the rows above it in the Scene panel; the rows below it keep their colours** (schema 13). It is a node like any other, dragged
+between the rows (`lookDropWhere` in `lib/sceneOps.ts`: near a row's edge = beside it, over its middle = into it):
+
+* **The map's look** (a Look at the top level, one per map) reaches everything above it, characters included. A new one goes to the bottom, so it
+  reaches the whole map; drag it above the ground and the ground stays as painted. The player, whatever is spawned while playing, and the
+  light (shadows, rays) over the map are always reached.
+* **A Node's look** reaches the sprites and TileMaps of that Node above it.
+* A hidden Look does nothing. Dropped where there is one already, the two trade places.
+
+`shared/sceneTree.ts` has the rules, for the editor and the export alike: `mapLookNode`, `mapLookOf`, `outsideMapLook` (the top-level nodes the
+map's look leaves alone), `inheritedLook`, `effectiveLook`. Maps and scenes saved before schema 13 kept the map's look in a field (`look`,
+`level.look`) and put a Node's Look anywhere; loading puts each at the back of its list (`looksToBack`), so they look as they did.
 
 ## How a look is drawn
 
@@ -53,12 +68,16 @@ contrast and saturation everywhere, or lays a light haze over it when negative. 
 divided by up to 3.3 and made the map look over-processed. The editor runs it as its own WebGL pass (`lookGL.ts`); the game as the `LookDetail` post pipeline on the
 camera (`game/src/look/pipelines.ts`).
 
-**Game** (`game/src/look/`): `LookRuntime` builds the subjects from the map's `look` properties
+**Game** (`game/src/look/`): `LookRuntime` builds the subjects from the `look` properties of the exported map
 (`readLooks.ts`). Pictures and tile layers are graded inline by `LookGradePipeline` (a SinglePipeline: no extra
 framebuffer); the map's look is one camera PostFX pass (`LookPassPipeline`), so it covers characters too; each user
 shader is its own PostFX pipeline. `lookState` holds the active profile and blends between profiles (`mixCompiled`). Walking into a
 connected map blends the old map's look into the new one's the same way (`LookRuntime.crossing`; `movedLook` keeps the old one's masks where they
 were).
+What lies below the map's look is exported with `mapLook: false` (tile layers, picture groups, entities) and noted in `outsideLook.ts` by whatever
+draws it. While there is any, `LookReach.ts` puts two passes around the look: the picture is kept as it was, and laid back wherever the look
+does not reach; where it reaches is drawn once more as a mask, in the scene's own order, so a tree over the ground covers it and ground over a
+tree uncovers it.
 Event command **Set Look Profile** `{profile, ms, wait}` (the palette's Screen & look section) and the scripts' `game.look` (`profile`, `setProfile(id | null, ms)`); `?look=<profileId>` starts in a profile, `?look=off` turns looks
 off. The UI scene is never graded.
 
@@ -66,6 +85,8 @@ off. The UI scene is never graded.
 Pictures are graded once per look + placement and cached (`lookDraw.ts`); tile layers grade the visible area at one
 pixel per map pixel; the map's look grades the canvas's content Konva layer right after it draws (`lookMapPass.ts`,
 `useMapLookPass.ts`). Grid, handles and overlays are on a second Konva layer and stay ungraded.
+The canvas draws what lies below the map's look in a group of its own (`below-look`; the `bare` segments of `drawPlan`), and the graded picture is
+laid only where the group above it has drawn something.
 
 **Drop shadows** (`shared/look/shadow.ts`): both renderers draw the subject's silhouette into a canvas and blur its
 alpha with the same three-pass box blur (≈ gaussian, `shadowMask`), coloured (`maskPixels`), then draw it just below the

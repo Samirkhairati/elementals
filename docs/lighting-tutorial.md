@@ -16,10 +16,11 @@ reference (every field, how the shadows are computed) is [lighting.md](lighting.
 | **Sun** node | one map stays at a late afternoon, or has no sun at all (indoors) | 5 |
 | **God rays**, **clouds**, **mist** and **dust** of the sun | shafts of light that trees and people cut off, shadows of clouds that drift over the map | 6 |
 | **Lamp** and **Spotlight** nodes | lights that shine and throw shadows | 7 |
-| **Look** with masks | colours and shaders for the whole map, or only in the rays, the shade, the lamp light | 8 |
+| **Look** with masks | colours and shaders for the whole map, for some of its layers, or only in the rays, the shade, the lamp light | 8 |
 | Shaders of your own | your own effects | 9 |
 | **Forest art** | 21 ready scenes (trees, bushes, props) and a traveller | 1, 10 |
 | `game.sun` | scripts move the sun | 11 |
+| All of it together | dark trees against a burning orange sun | 12 |
 | **Golden Forest** | a demo map with all of it | below |
 
 One thing was taken out: the **Ambience plugin**. For fireflies, use the shader **Fireflies** (lesson 8).
@@ -159,7 +160,7 @@ A map that had **Own light** in its settings before now has a Sun node with the 
 ## Lesson 6: god rays, clouds, mist and dust
 
 1. Select the Sun › **God rays** › **Shown**.
-2. Put a tree in a ray: it cuts the ray off.
+2. Put a tree in a ray: it cuts the ray off, and a dark gap runs on behind it.
 
 | Slider | What it does |
 |---|---|
@@ -179,8 +180,8 @@ The other sections of the Sun:
 * **Clouds**: raise **Cover** and soft shadows drift over the ground, up walls and trees, and cut the god rays off. **Sunny patches** lights up
   the gaps between them.
 * **Mist and dust**: mist lies low, and tall things stand out of it. Dust shows in rays and lamp light and is gone in the shade.
-* **Edges**: **Rim light** is the bright edge toward the light, **Backlight** turns things dark when the light is behind them. Lamps have
-  them too.
+* **Edges**: **Rim light** is the bright edge toward the light, and **Rim bloom** makes it glow. **Backlight** turns things dark when the light
+  is behind them, the higher the darker: treetops go nearly black. Lamps have them too.
 
 To see it move on the canvas, press the play button (**Preview animation**) in the top toolbar. Pause it when you want a still picture. The
 game always plays it.
@@ -219,6 +220,12 @@ The post itself throws no shadow from its own lamp, because it is in the same no
    sliders. As soon as you change something, the preset's name turns to **Custom**. Every slider has a number field: type a value, or use the
    up and down keys, with Shift for bigger steps.
 3. Under **Shaders** press **Add** and pick **Forest mist**.
+
+**Which layers it colours**
+
+The Look is a row in the Scene panel, and it colours **the rows above it**. A new one is at the bottom, so it colours everything. Drag it up,
+for example above your ground, and the ground keeps its own colours while the trees and the player are still coloured. Dropped on the middle of
+a Node it goes into that Node and colours only what is in there.
 
 **Colours only where the rays fall**
 
@@ -352,6 +359,33 @@ export default defineScript({
 })
 ```
 
+## Lesson 12: dark trees against a burning sun
+
+The look of a forest at sunset: thick orange rays, trees as dark shapes with glowing edges. Start with a map with trees (lesson 1), a Sun node
+(lesson 5) and a Look (lesson 8).
+
+**On the Sun**
+
+| Section | Set | Why |
+|---|---|---|
+| Sun | **Hour** 15, **Colour** a strong orange (`#ff8a30`) | long shadows, warm light |
+| Light level | about 0.7, its **Colour** a dull orange (`#e09868`) | the rays need a dim map to stand out |
+| God rays | **Count** 7, **Thickness** 0.45, **Breaks** 0.35 | few, thick rays with dark gaps |
+| God rays | **Intensity** 1, **Pools** 0.6, **Glow** 0.4 | very bright air, and bright ground where they land |
+| God rays | **Height** 170 | a little higher than the trees, so the trees cut them off |
+| Edges | **Backlight** 0.85 | **this makes the treetops dark** |
+| Edges | **Rim light** 1, **Rim bloom** 0.8 | the glowing edge |
+| Mist and dust | **Mist** 0.6, **Dust** 0.7 | hides the feet of the trees, specks in the light |
+
+**On the Look**, with Global picked
+
+1. **Color**: **Temp** +20. **Light**: a little **Contrast**, **Shadows** up a little, so the dark trees keep some detail.
+2. **Color wheels**: shadows a dark red, highlights yellow. That is what makes it look like fire and not like an orange filter.
+3. **Vignette**: soft and dark.
+4. **Shaders**: **Bloom** with a high threshold (about 0.7), so only the rays glow; **Fireflies** in orange for the sparks.
+
+If the trees are not dark enough, raise **Backlight**. If everything is bright, lower the **Light level** before you touch the rays.
+
 ## When something looks wrong
 
 | What you see | Why |
@@ -364,6 +398,7 @@ export default defineScript({
 | The house's shadow is a thin strip | **Depth** is too small |
 | The player walks in front of a tree they stand behind | the **YSort** component is missing on the Node they are in (lesson 1) |
 | God rays do not show | the map is too bright (lower **Light level**), the hour is close to 6 or 18, or the light bulb in the top toolbar is off |
+| Something keeps its colours though the map has a Look | it is below the Look in the Scene panel: drag the Look below it |
 | A second Sun does nothing | a map has one sun: the first shown one from the top of the Scene panel |
 | A lamp does not show | the map is too bright, or it is set to **At night** |
 | Rays, clouds, dust and shaders do not move in the editor | press **Preview animation** (the play button in the top toolbar) |
