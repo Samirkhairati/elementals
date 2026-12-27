@@ -21024,7 +21024,7 @@
   "type": "map",
   "version": "1.10",
   "width": 30,
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "entities": [
     {
       "id": "001011d1-3810-4671-ac63-f7ae1fce6d31",

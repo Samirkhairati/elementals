@@ -75,7 +75,7 @@
   "type": "map",
   "version": "1.10",
   "width": 20,
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "entities": [
     {
       "id": "1f219b69-cc50-44b1-a406-9122c2b3ae74",

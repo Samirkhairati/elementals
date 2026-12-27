@@ -3114,7 +3114,7 @@
   "type": "map",
   "version": "1.10",
   "width": 30,
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "entities": [
     {
       "id": "c9a7800b-596c-4315-8195-e349ff87ade6",

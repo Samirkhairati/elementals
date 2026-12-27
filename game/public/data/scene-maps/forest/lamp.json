@@ -80,7 +80,7 @@
   "type": "map",
   "version": "1.10",
   "width": 20,
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "entities": [
     {
       "id": "40e97eaf-f2b4-4f9a-9b61-d6f68dc48ac4",

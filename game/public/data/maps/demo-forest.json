@@ -17538,7 +17538,7 @@
   "type": "map",
   "version": "1.10",
   "width": 44,
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "entities": [
     {
       "id": "04703449-54bf-4b2b-a4fd-fc9ffd387f3e",

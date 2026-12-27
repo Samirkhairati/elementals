@@ -680,7 +680,7 @@
   "type": "map",
   "version": "1.10",
   "width": 20,
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "entities": [
     {
       "id": "4ff725bb-d6d6-4026-848a-b9997eadcbbd",
