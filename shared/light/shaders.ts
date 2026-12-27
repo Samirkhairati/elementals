@@ -25,7 +25,7 @@ export const HOLD_MAX = 120;
 export const HOLD_OWN = 90;
 /** Samples of the way a ray has come from. */
 export const HOLD_STEPS = 16;
-/** How far up (map pixels) things with their back to a light get what the ground throws back. */
+/** How far up (map pixels) things with their back to a lamp get what the ground throws back. */
 export const BOUNCE = 48;
 /** Samples of the bloom to each side. */
 export const BLOOM_TAPS = 9;
@@ -616,19 +616,21 @@ uniform vec3 uPatch;
 // 1 when there are rays, lamps
 uniform vec2 uHas;
 uniform sampler2D uFaces;
-// 0..1: how much the sun stands behind what is upright, and the light the ground at its foot throws back
+// 0..1: how much the sun stands behind what is upright; the light low things get on top, and how far up that reaches
 uniform float uBacklight;
-uniform vec3 uBounce;
+uniform vec3 uLow;
+uniform float uLowHeight;
 varying vec2 vUv;
 void main () {
-  // Light is only ever added to the light level. What stands with its back to the sun gets less of it the higher up; its foot also gets
-  // what the bright ground throws back.
+  // Light is only ever added to the light level. What stands with its back to the sun gets less of it the higher up; what is near
+  // the ground also gets what the bright ground throws back.
   vec4 face = texture2D(uFaces, vUv);
-  float back = uBacklight * step(0.25, face.b);
+  float stands = step(0.25, face.b);
+  float back = uBacklight * stands;
   float z = floor(face.r * 255.0 + 0.5) * 8.0 + floor(face.g * 255.0 + 0.5) / 32.0;
-  float low = exp(-z / ${BOUNCE}.0);
+  float low = exp(-z / uLowHeight);
   float sunny = 1.0 - texture2D(uMap, vUv).r;
-  vec3 light = uLevel + uBounce * back * low * sunny;
+  vec3 light = uLevel + uLow * stands * low * sunny;
   float front = mix(1.0, low, back);
   if (uHas.y > 0.5) {
     vec4 lamps = texture2D(uLamps, vUv);

@@ -4,7 +4,7 @@
 // The caller keeps the context's own state: every call here may change programs, buffers, textures 0 to 3 and blending.
 import { shadowBoxTop } from '../engine/shadowBody.ts';
 import { LIGHT_HEIGHT_MAX } from '../look/schema.ts';
-import { lampReaches, sameNode, type Lamp, type LightFrame, type LightPicture } from './frame.ts';
+import { lampReaches, lowLight, sameNode, type Lamp, type LightFrame, type LightPicture } from './frame.ts';
 import { castPlan, faceMesh, pictureTurn, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
 import {
   BEAMS_FRAG,
@@ -373,16 +373,16 @@ export class LightRenderer {
     const patch = sky?.clouds ? sky.clouds.sun : 0;
     const color = sky?.color ?? [0, 0, 0];
     const back = things ? (sky?.backlight ?? 0) * smoothstep(0, 0.45, sun.y) : 0;
-    if (level.some((v) => v < 0.998) || lamps.length > 0 || pool || patch > 0 || back > 0) {
+    const low = lowLight(level, color, things ? (sky?.lowGlow ?? 0) : 0);
+    if (level.some((v) => v < 0.998) || lamps.length > 0 || pool || patch > 0 || back > 0 || low.some((v) => v > 0.002)) {
       const p = over('drawLight');
       bind(gl, 0, (lit ?? target).texture, p.uniform('uLamps'));
       bind(gl, 1, (beams ?? target).texture, p.uniform('uBeams'));
       bind(gl, 2, map.texture, p.uniform('uMap'));
       bind(gl, 3, faces.texture, p.uniform('uFaces'));
       gl.uniform1f(p.uniform('uBacklight'), back);
-      // the darker the map, the more there is to brighten
-      const bounce = 0.45 * Math.max(0, 1 - Math.max(...level)) * (sky?.up ?? 0);
-      gl.uniform3f(p.uniform('uBounce'), color[0] * bounce, color[1] * bounce, color[2] * bounce);
+      gl.uniform3f(p.uniform('uLow'), low[0], low[1], low[2]);
+      gl.uniform1f(p.uniform('uLowHeight'), Math.max(1, sky?.lowHeight ?? 1));
       gl.uniform3f(p.uniform('uLevel'), level[0], level[1], level[2]);
       const k = pool ? rays.pools * 0.9 : 0;
       gl.uniform3f(p.uniform('uPool'), color[0] * k, color[1] * k, color[2] * k);

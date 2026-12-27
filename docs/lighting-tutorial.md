@@ -372,8 +372,8 @@ The look of a forest at sunset: thick orange rays, trees as dark shapes with glo
 
 | Section | Set | Why |
 |---|---|---|
-| Sun | **Hour** 15, **Colour** a strong orange (`#ff8a30`) | long shadows, warm light |
-| Light level | about 0.4, its **Colour** a dull orange (`#e09868`) | the rays need a dim map to stand out, and **this makes the treetops dark** |
+| Sun | **Hour** 15, **Sunlight colour** a strong orange (`#ff8a30`) | long shadows, warm light |
+| Light level | about 0.4, **Map tint** a dull orange (`#e09868`) | the rays need a dim map to stand out, and **this makes the treetops dark** |
 | God rays | **Count** 7, **Thickness** 0.45, **Breaks** 0.35 | few, thick rays with dark gaps |
 | God rays | **Intensity** 1, **Pools** 0.6, **Glow** 0.4 | very bright air, and bright ground where they land |
 | God rays | **Height** 170 | a little higher than the trees, so the trees cut them off |
@@ -400,6 +400,8 @@ If the trees are not dark enough, lower the **Light level**. To darken only them
 | A Sprite outline shadow stays empty | the picture is not inside the Node with the Shadow Body, or it is see-through (only pixels at least three quarters solid count) |
 | The shadow floats beside the thing | its foot is not on the Node's anchor (lesson 3) |
 | It shows in the editor, but not in the game | the ground has a higher **z** than the Node it is in. Put it in a Node with **YSort**, or lower the ground's z |
+| The whole map has a colour you did not choose | the Sun's **Light level › Map tint**: white leaves the map as it is painted. **Mist** in the sunlight colour tints it too, and so does a Look |
+| Bushes, logs and feet are too dark | raise the Sun's **Light level › Low glow**; **Glow height** is how far up it reaches |
 | A character's shadow does not touch its feet | the picture has empty rows under the feet. Open the character's scene, **Add component** › **Shadow Body**, shape **Sprite outline**, and lower **Foot Y** (the player has -3) |
 | The house's shadow is a thin strip | **Depth** is too small |
 | The player walks in front of a tree they stand behind | the **YSort** component is missing on the Node they are in (lesson 1) |

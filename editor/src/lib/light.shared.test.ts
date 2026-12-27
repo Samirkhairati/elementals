@@ -3,7 +3,7 @@ import { createDefaultComponent } from '../../../shared/engine/components'
 import { DEFAULT_LIGHT, LIGHT_SECTIONS, RAY_HEIGHT_MIN, lightFieldShown } from '../../../shared/engine/light'
 import type { LightProps } from '../../../shared/engine/types'
 import { defaultGameSettings } from '../../../shared/gameSettings'
-import { flickerAt, lampOf, lightAnimates, lightLevel, lightsAnything, raysOf, sameNode, skyOf, sunSettingsOf } from '../../../shared/light/frame'
+import { flickerAt, lampOf, lightAnimates, lightLevel, lightsAnything, lowLight, raysOf, sameNode, skyOf, sunSettingsOf } from '../../../shared/light/frame'
 import { withSunNode } from '../../../shared/ownSun'
 import { daylight, sunAt } from '../../../shared/sun'
 import type { EntityNode, SceneNode } from '../../../shared/sceneTree'
@@ -44,6 +44,17 @@ describe('what a light does', () => {
     expect(lightLevel(sun, 0)[0]).toBeCloseTo(0.2)
     expect(lightLevel({ ...sun, shines: false }, 0)[0]).toBeCloseTo(0.8)
     expect(daylight(18)).toBeCloseTo(0.5)
+  })
+
+  it('low things are lifted toward full light, more the darker the map, and never on a fully light one', () => {
+    const p = light({ type: 'sun', lowGlow: 1, lowHeight: 20 })
+    const own = sunSettingsOf(settings, p)
+    expect(skyOf(p, sunAt(12, own), own)).toMatchObject({ lowGlow: 1, lowHeight: 20 })
+    expect(skyOf({ ...p, shines: false }, sunAt(12, own), own)!.lowGlow).toBe(0)
+    const orange = [1, 0.5, 0] as const
+    expect(lowLight([1, 1, 1], orange, 2)).toEqual([0, 0, 0])
+    expect(lowLight([0.5, 0.5, 0.5], orange, 1).map((v) => 0.5 + v)).toEqual([1, 0.8, 0.6])
+    expect(lowLight([0.5, 0.5, 0.5], orange, 0)).toEqual([0, 0, 0])
   })
 
   it('god rays run along the shadows on the picture, whatever the hour and the fall', () => {

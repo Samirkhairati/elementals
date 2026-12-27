@@ -48,7 +48,7 @@ const fadeRays = (r: Rays, k: number): Rays => ({ ...r, intensity: r.intensity *
 function crossSky(a: Sky | null, b: Sky | null, t: number): Sky | null {
   const one = a ?? b;
   if (!one) return null;
-  const none: Sky = { ...one, up: 0, backlight: 0, rim: 0, clouds: null, mist: null, dust: null };
+  const none: Sky = { ...one, up: 0, backlight: 0, lowGlow: 0, rim: 0, clouds: null, mist: null, dust: null };
   const from = a ?? none;
   const to = b ?? none;
   return {

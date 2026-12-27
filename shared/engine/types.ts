@@ -270,6 +270,9 @@ export interface LightProps {
   dayColor: string;
   nightLevel: number;
   nightColor: string;
+  /** How far the sun lifts the low parts of things toward full light, 0..3, and how high up that reaches in pixels. */
+  lowGlow: number;
+  lowHeight: number;
   // ── both ──
   /** A lamp: how much its shadows also darken what the sun and other lamps light, 0..1. */
   shadowOver: number;
@@ -277,7 +280,7 @@ export interface LightProps {
   darkness: number;
   /** How soft the edges of its shadows are, 0..3. */
   softness: number;
-  /** How dark upright things turn when the light is behind them. */
+  /** How much upright things have the light behind them: the higher up, the less of it they get. */
   backlight: number;
   /** Bright edges on the side the light comes from, and how wide they are in pixels. */
   rim: number;

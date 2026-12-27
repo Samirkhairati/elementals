@@ -33,7 +33,7 @@ export const sameNode = (a: NodePlace | undefined, b: NodePlace | undefined): bo
 
 /** What a light does to the things it meets from behind, and to their edges. */
 export interface Edges {
-  /** 0..1: how dark upright things turn when it stands behind them. */
+  /** 0..1: how much it stands behind upright things: the higher up, the less of it they get. */
   backlight: number;
   /** 0..1: bright edges toward it, `rimWidth` pixels wide. */
   rim: number;
@@ -105,6 +105,9 @@ export interface Sky extends Edges {
   color: Rgb;
   /** 0..1 with the hour: how much sunlight there is. */
   up: number;
+  /** How much low things are lifted toward full light (`lowLight`), with the hour in it, and how high up that reaches. */
+  lowGlow: number;
+  lowHeight: number;
   clouds: Clouds | null;
   mist: { amount: number; height: number; time: number } | null;
   dust: { amount: number; size: number; time: number } | null;
@@ -185,6 +188,12 @@ export function raysOf(p: Readonly<LightProps>, sun: SunLight, settings: Pick<Su
   };
 }
 
+/** What low things are lifted by: the way from the light level to full light with a touch of the sun's colour, `glow` times (0..3). */
+export function lowLight(level: Rgb, color: Rgb, glow: number): Rgb {
+  const lift = (i: 0 | 1 | 2) => glow * Math.max(0, 0.6 + 0.4 * color[i] - level[i]);
+  return [lift(0), lift(1), lift(2)];
+}
+
 /** The clouds, the air and the edges of a sun at a time (seconds; 0 = standing still). */
 export function skyOf(p: Readonly<LightProps>, sun: SunLight, settings: Pick<SunSettings, 'moon'>, time = 0): Sky | null {
   if (p.type !== 'sun') return null;
@@ -195,6 +204,8 @@ export function skyOf(p: Readonly<LightProps>, sun: SunLight, settings: Pick<Sun
     color: rgb(p.sunColor),
     up,
     backlight: up > 0 ? p.backlight : 0,
+    lowGlow: p.lowGlow * up,
+    lowHeight: p.lowHeight,
     rim: p.rim * up,
     rimWidth: p.rimWidth,
     rimBloom: p.rimBloom,

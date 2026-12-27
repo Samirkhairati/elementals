@@ -72,7 +72,7 @@ Shadow Body anywhere inside it throws that one instead; the shape None = no shad
 * **Edges** (every kind of light): **Rim light** brightens the edge of things that faces the light, most where a god ray touches it, and **Rim
   bloom** lets that edge glow past itself. **Backlight** is for what stands between the light and the viewer: **the higher up, the less** of the
   light (rays, sunny patches, a lamp) it gets (the height of the light map), and its foot catches what the bright ground throws back, more on a dim
-  map. It only shares out what is added: nothing gets darker than the light level, so dark treetops come from a low **Light level**.
+  map (**Light level › Low glow**, how much, and **Glow height**, how far up; the same height the rays reach). It only shares out what is added: nothing gets darker than the light level, so dark treetops come from a low **Light level**.
 * A lamp shines where its foot is: the node's anchor moved by **Place › Foot X / Y** (0 for a new one), its bulb Height above that.
 * A map's old own light (`settings.sun`) becomes a Sun node when the editor loads it (`shared/ownSun.ts`); nothing is written until you
   edit. A map not opened since is exported with the old setting, which the game still reads.

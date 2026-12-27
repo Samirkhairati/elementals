@@ -43,6 +43,8 @@ export const DEFAULT_LIGHT: LightProps = {
   dayColor: '#ffffff',
   nightLevel: 0.5,
   nightColor: '#8fa6e8',
+  lowGlow: 0.4,
+  lowHeight: 48,
   // both
   darkness: 0.5,
   shadowOver: 0.4,
@@ -88,7 +90,7 @@ export const LIGHT_SECTIONS: readonly { id: string; label: string; types: readon
   { id: 'shadows', label: 'Shadows', types: ['point', 'cone'], keys: ['shadows', 'darkness', 'shadowOver', 'softness', 'byHeight', 'maxLength'] },
   { id: 'shadows', label: 'Shadows', types: ['sun'], keys: ['darkness', 'softness', 'characters'] },
   { id: 'edges', label: 'Edges', types: ['sun', 'point', 'cone'], keys: ['rim', 'rimWidth', 'rimBloom', 'backlight'] },
-  { id: 'level', label: 'Light level', types: ['sun'], keys: ['level', 'dayColor', 'nightLevel', 'nightColor'] },
+  { id: 'level', label: 'Light level', types: ['sun'], keys: ['level', 'dayColor', 'nightLevel', 'nightColor', 'lowGlow', 'lowHeight'] },
   {
     id: 'rays',
     label: 'God rays',

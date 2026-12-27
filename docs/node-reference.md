@@ -171,11 +171,13 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **Shadow length** (`maxLength`): How long shadows get, times the height of what throws them: the sun's when it is low, a lamp's at the edge of its light.
   - **Lean** (`tilt`): How far shadows fall toward you per pixel of height. Negative: away from you, behind things.
   - **Characters** (`characters`): The player and every other entity with a sprite of its own throw a shadow, also without a Shadow Body. One with a Shadow Body throws that one (shape None: none at all).
-  - **Colour** (`sunColor`): The colour of its light: the god rays and where they land, sunny patches between clouds, bright edges, mist and dust.
+  - **Sunlight colour** (`sunColor`): The colour of its light, not of the map (that is Light level › Map tint): the god rays and where they land, sunny patches between clouds, bright edges, mist and dust.
   - **Light level** (`level`): How bright the map is by day without any lamp. Lower it for a dim forest or a cave, so rays and lamps stand out.
-  - **Colour** (`dayColor`): The tint of the light level by day.
+  - **Map tint** (`dayColor`): Colours the whole map by day. White: the map keeps its own colours.
   - **At night** (`nightLevel`): How bright the map is at night without any lamp.
-  - **Night colour** (`nightColor`): The tint of the light level at night.
+  - **Night tint** (`nightColor`): Colours the whole map at night. White: the map keeps its own colours.
+  - **Low glow** (`lowGlow`): How much the sun brightens what is near the ground: bushes, logs, the legs of characters, the feet of trees. 0: not at all, 1: up to full light, more: brighter than that. It fades out further up, and does little on a map that is fully light and has no tint.
+  - **Glow height** (`lowHeight`): How far up things that light reaches before it fades. Low: only bushes and feet. High: most of a tree. The rays and lit patches reach as high (see Backlight).
   - **Shadows** (`shadows`): Shadow Bodies and characters near it throw shadows away from it. What sits in the same node as the lamp (its own post) does not.
   - **By height** (`byHeight`): Off: a shadow grows with the distance from the lamp, whatever the lamp's height. On: as in the real world, by the lamp's height too: a low lamp throws long shadows, and what is taller than the lamp throws an endless one.
   - **Darkness** (`darkness`): How dark the shadows are.
