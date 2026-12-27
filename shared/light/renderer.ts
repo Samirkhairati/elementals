@@ -8,6 +8,7 @@ import { lampReaches, lowLight, sameNode, type Lamp, type LightFrame, type Light
 import { castPlan, faceMesh, pictureTurn, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
 import {
   BEAMS_FRAG,
+  BEAM_SHRINK,
   BLOOM_TAPS,
   BLUR_FRAG,
   BODY_FRAG,
@@ -44,6 +45,11 @@ const SHADOW_RGB = [0.04, 0.05, 0.12] as const;
 const BLOOM_REACH = 26;
 const BLOOM_SHRINK = 2;
 const FULL_QUAD = new Float32Array([-1, -1, 0, 0, 1, -1, 0, 0, -1, 1, 0, 0, -1, 1, 0, 0, 1, -1, 0, 0, 1, 1, 0, 0]);
+/** The texels x0..x1, y0..y1 of a map in which `w` x `h` are in use. */
+function quadOf(x0: number, y0: number, x1: number, y1: number, w: number, h: number): Float32Array {
+  const [l, r, t, b] = [(x0 / w) * 2 - 1, (x1 / w) * 2 - 1, (y0 / h) * 2 - 1, (y1 / h) * 2 - 1];
+  return new Float32Array([l, t, 0, 0, r, t, 0, 0, l, b, 0, 0, l, b, 0, 0, r, t, 0, 0, r, b, 0, 0]);
+}
 
 interface Target {
   texture: WebGLTexture;
@@ -205,20 +211,21 @@ export class LightRenderer {
       gl.uniform2f(q.uniform('uOrigin'), frame.origin?.x ?? 0, frame.origin?.y ?? 0);
     };
     /** Draws a pass over a map, added to what is there. */
-    const add = (t: Target) => {
+    const add = (t: Target, quad: Float32Array = FULL_QUAD) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.framebuffer);
       gl.viewport(0, 0, t.usedW, t.usedH);
       gl.enable(gl.BLEND);
       gl.blendEquation(gl.FUNC_ADD);
       gl.blendFunc(gl.ONE, gl.ONE);
-      this.draw(FULL_QUAD);
+      this.draw(quad);
       gl.disable(gl.BLEND);
     };
 
     let beams: Target | null = null;
     if (rays) {
       const casts = this.casts('rayCasts', castPlan(frame.pictures, frame.boxes, rays, area, rays.height, HOLD_MAX), rays);
-      const raw = like('rawBeams');
+      const raw = this.target('rawBeams', faces.usedW / BEAM_SHRINK, faces.usedH);
+      this.begin(raw);
       p = receive('beams', casts);
       cloudy(p);
       gl.uniform2f(p.uniform('uSun'), rays.x, rays.y);
@@ -231,7 +238,8 @@ export class LightRenderer {
       p = this.use('smooth');
       bind(gl, 0, raw.texture, p.uniform('uFrom'));
       bind(gl, 1, faces.texture, p.uniform('uFaces'));
-      gl.uniform2f(p.uniform('uFromSize'), faces.width, faces.height);
+      gl.uniform2f(p.uniform('uFromSize'), raw.width, raw.height);
+      gl.uniform2f(p.uniform('uFacesSize'), faces.width, faces.height);
       this.draw(FULL_QUAD);
     }
 
@@ -272,14 +280,14 @@ export class LightRenderer {
         const x1 = Math.min(faces.usedW, Math.ceil((l.x + l.radius - shade.x) / scale));
         const y1 = Math.min(faces.usedH, Math.ceil((l.y + l.radius - shade.y) / scale));
         if (x1 <= x0 || y1 <= y0) continue;
-        gl.enable(gl.SCISSOR_TEST);
-        gl.scissor(x0, y0, x1 - x0, y1 - y0);
+        // (a smaller square, not a scissor: the game would have to ask the card for the one it had, and wait)
+        const there = quadOf(x0, y0, x1, y1, faces.usedW, faces.usedH);
         p = lampPass('lamp', l, casts);
         gl.uniform3f(p.uniform('uColor'), l.color[0], l.color[1], l.color[2]);
         gl.uniform1f(p.uniform('uDark'), l.darkness);
         gl.uniform1f(p.uniform('uOver'), l.over);
         gl.uniform1f(p.uniform('uBacklight'), l.backlight);
-        add(lit);
+        add(lit, there);
         if (rims && l.rim > 0) {
           p = lampPass('rim', l, casts);
           cloudy(p);
@@ -288,9 +296,8 @@ export class LightRenderer {
           gl.uniform1f(p.uniform('uBloom'), l.rimBloom);
           gl.uniform1f(p.uniform('uHasBeams'), 0);
           bind(gl, 2, faces.texture, p.uniform('uBeams'));
-          add(rims);
+          add(rims, there);
         }
-        gl.disable(gl.SCISSOR_TEST);
       }
     }
 
@@ -509,14 +516,20 @@ export class LightRenderer {
     light(gl, p, dir, lamp);
     gl.uniform1f(p.uniform('uCast'), tallest > 0 ? 1 : 0);
     gl.uniform1f(p.uniform('uTallest'), Math.max(1, tallest));
-    for (const { texture, uv, left, right, top, bottom, foot } of list) {
-      const [ul, vt, ur, vb] = uv;
+    // One draw for all that follow each other with the same texture. Of shadows the highest counts, whatever the order.
+    const ordered = tallest > 0 && this.max !== null ? byTexture(list) : list;
+    const { vertices, runs } = pictureVertices(ordered, lamp);
+    const stride = PICTURE_FLOATS * 4;
+    const stand = gl.getAttribLocation(p.program, 'aStand');
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STREAM_DRAW);
+    gl.vertexAttribPointer(p.body, 4, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(stand);
+    gl.vertexAttribPointer(stand, 4, gl.FLOAT, false, stride, 16);
+    for (const { texture, from, count } of runs) {
       bind(gl, 0, texture, p.uniform('uPicture'));
-      gl.uniform1f(p.uniform('uFoot'), foot);
-      const turn = lamp ? pictureTurn({ left, right, top, foot }, lamp) : { x: 1, y: 0 };
-      gl.uniform3f(p.uniform('uTurn'), (left + right) / 2, turn.x, turn.y);
-      this.draw(new Float32Array([left, top, ul, vt, right, top, ur, vt, left, bottom, ul, vb, left, bottom, ul, vb, right, top, ur, vt, right, bottom, ur, vb]));
+      gl.drawArrays(gl.TRIANGLES, from, count);
     }
+    gl.disableVertexAttribArray(stand);
   }
 
   private use(name: keyof typeof PROGRAMS): Program {
@@ -569,6 +582,51 @@ export class LightRenderer {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
+}
+
+/** Floats per vertex of a picture: x, y, uv, its foot, its middle and the way its width runs over the ground (`pictureTurn`). */
+const PICTURE_FLOATS = 8;
+
+function byTexture(list: readonly LightPicture[]): LightPicture[] {
+  const groups = new Map<WebGLTexture, LightPicture[]>();
+  for (const picture of list) {
+    const group = groups.get(picture.texture);
+    if (group) group.push(picture);
+    else groups.set(picture.texture, [picture]);
+  }
+  return [...groups.values()].flat();
+}
+
+/** The triangles of some pictures, and the runs of those with one texture (in vertices). */
+export function pictureVertices(list: readonly LightPicture[], lamp: Pick<Lamp, 'x' | 'y'> | null): { vertices: Float32Array; runs: { texture: WebGLTexture; from: number; count: number }[] } {
+  const vertices = new Float32Array(list.length * 6 * PICTURE_FLOATS);
+  const runs: { texture: WebGLTexture; from: number; count: number }[] = [];
+  let at = 0;
+  for (const { texture, uv, left, right, top, bottom, foot } of list) {
+    const last = runs.at(-1);
+    if (last && last.texture === texture) last.count += 6;
+    else runs.push({ texture, from: at / PICTURE_FLOATS, count: 6 });
+    const turn = lamp ? pictureTurn({ left, right, top, foot }, lamp) : { x: 1, y: 0 };
+    const middle = (left + right) / 2;
+    const vertex = (x: number, y: number, u: number, v: number) => {
+      vertices[at++] = x;
+      vertices[at++] = y;
+      vertices[at++] = u;
+      vertices[at++] = v;
+      vertices[at++] = foot;
+      vertices[at++] = middle;
+      vertices[at++] = turn.x;
+      vertices[at++] = turn.y;
+    };
+    const [ul, vt, ur, vb] = uv;
+    vertex(left, top, ul, vt);
+    vertex(right, top, ur, vt);
+    vertex(left, bottom, ul, vb);
+    vertex(left, bottom, ul, vb);
+    vertex(right, top, ur, vt);
+    vertex(right, bottom, ur, vb);
+  }
+  return { vertices, runs };
 }
 
 const smoothstep = (from: number, to: number, v: number) => {

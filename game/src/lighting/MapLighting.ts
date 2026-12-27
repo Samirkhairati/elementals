@@ -155,12 +155,12 @@ export class MapLighting {
     const view: Rect = { x: v.x - VIEW_MARGIN, y: v.y - VIEW_MARGIN, width: v.width + 2 * VIEW_MARGIN, height: v.height + 2 * VIEW_MARGIN };
     const area = this.limits ? intersect(view, this.limits) : view;
     const gl = renderer.gl;
-    // Phaser's own state, put back at the end (its pipelines set the rest again in `rebind`).
+    // Phaser's own state, put back at the end (its pipelines set the rest again in `rebind`, and whoever clears sets the colour first).
+    // Only what the browser knows by itself: the scissor's box and the clear colour have to come back from the graphics card, and waiting took a
+    // third of the game's own time per frame (the renderer leaves the one alone and nobody needs the other).
     const framebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
     const viewport = gl.getParameter(gl.VIEWPORT) as Int32Array;
     const scissor = gl.isEnabled(gl.SCISSOR_TEST);
-    const clip = gl.getParameter(gl.SCISSOR_BOX) as Int32Array;
-    const clear = gl.getParameter(gl.COLOR_CLEAR_VALUE) as Float32Array;
     const unit = gl.getParameter(gl.ACTIVE_TEXTURE) as number;
     const bound = TEXTURE_UNITS.map((i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
@@ -170,7 +170,6 @@ export class MapLighting {
     const home = () => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-      gl.scissor(clip[0], clip[1], clip[2], clip[3]);
       if (scissor) gl.enable(gl.SCISSOR_TEST);
     };
     try {
@@ -194,7 +193,6 @@ export class MapLighting {
     gl.enable(gl.BLEND);
     gl.blendEquation(gl.FUNC_ADD);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.clearColor(clear[0], clear[1], clear[2], clear[3]);
     bound.forEach((texture, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, texture);

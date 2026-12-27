@@ -161,12 +161,20 @@ the settings' hour only shows in the editor. Without the clock the hour stays th
    samples around it, spread by the height difference, make the soft edge. A lamp's map is the same with its perspective.
 3. **Rays**: 20 steps up through the air over each pixel, closer together near the ground where the air is thicker, ask the cast map whether the
    light gets there, after 16 back along the way it came. Each pixel of a 4 x 4 square starts elsewhere in its first step; `SMOOTH_FRAG`
-   makes one of them, within one thing only.
+   makes one of them, within one thing only. It is by far the heaviest pass, so it is worked out for every second pixel across
+   (`BEAM_SHRINK`) and `SMOOTH_FRAG` fills in the others. (Every second one down as well makes the edges of rays lumpy, more steps instead
+   change how bright they are.)
 4. **Edges**: the bright edges of every light in one map; what should bloom is blurred in a smaller one and added on top.
 5. **The light map** (above), then the picture: shadows as a dark blue, the light level times lamps and pools, the rays added on top.
 
 `shared/engine/shadowBody.ts` has the shadow rules without WebGL (`inShadow`, `heightAt`), for tests. In the Golden Forest (262 outlines, 3
-lamps, rays) all of it takes about 3.5 ms per frame on an Apple M3, 1.5 of them the sun's shadows and 1.8 the rays.
+lamps, rays) all of it takes about 3.1 ms per frame on an Apple M3, about a third of it the rays.
+
+What keeps it cheap, and should stay so:
+
+* Pictures that follow each other with the same texture are one draw (`pictureVertices`; what differs per picture is in its vertices).
+* Nothing is asked back from the graphics card in a frame (`gl.getParameter` of the scissor's box or the clear colour waits for it).
+* A pass over one lamp draws only the square it reaches.
 
 ## The Golden Forest
 

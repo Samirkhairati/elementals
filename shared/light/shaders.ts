@@ -27,6 +27,11 @@ export const HOLD_OWN = 90;
 export const HOLD_STEPS = 16;
 /** How far up (map pixels) things with their back to a lamp get what the ground throws back. */
 export const BOUNCE = 48;
+/**
+ * God rays are by far the heaviest pass and soft: they are worked out for one texel in so many across (not down as well, their edges get
+ * lumpy), and SMOOTH_FRAG fills in the others from those of the same thing, so outlines stay as sharp as they are drawn.
+ */
+export const BEAM_SHRINK = 2;
 /** Samples of the bloom to each side. */
 export const BLOOM_TAPS = 9;
 
@@ -99,17 +104,16 @@ void main () {
 /** An upright picture: where it is drawn with its heights (`uCast` 0), or its shadow on the ground (`uCast` 1). */
 export const PICTURE_VERT = `${HEADER}
 attribute vec4 aBody;
+// its foot, its middle, and the way its width runs over the ground when it throws a shadow (pictureTurn)
+attribute vec4 aStand;
 ${LAND}
-uniform float uFoot;
 uniform float uCast;
-// its middle, and the way its width runs over the ground when it throws a shadow (pictureTurn)
-uniform vec3 uTurn;
 varying vec2 vUv;
 varying float vHeight;
 void main () {
   vUv = aBody.zw;
-  vHeight = uFoot - aBody.y;
-  gl_Position = uCast > 0.5 ? land(vec2(uTurn.x, uFoot) + uTurn.yz * (aBody.x - uTurn.x), vHeight) : vec4((aBody.xy - uRegion.xy) / uRegion.zw * 2.0 - 1.0, 0.0, 1.0);
+  vHeight = aStand.x - aBody.y;
+  gl_Position = uCast > 0.5 ? land(aStand.yx + aStand.zw * (aBody.x - aStand.y), vHeight) : vec4((aBody.xy - uRegion.xy) / uRegion.zw * 2.0 - 1.0, 0.0, 1.0);
 }
 `;
 
@@ -154,11 +158,15 @@ float upright;
 // how much higher than the pixel something must be to shade it: next to nothing on the ground, so a shadow begins at the foot
 float bias;
 float heightOf (vec4 c) { return floor(c.r * 255.0 + 0.5) * 8.0 + floor(c.g * 255.0 + 0.5) / 32.0; }
+// the texel of the faces a pass works out
+#ifndef HERE
+#define HERE gl_FragCoord.xy
+#endif
 void readFace () {
-  vec4 face = texture2D(uFaces, gl_FragCoord.xy / uFacesSize);
+  vec4 face = texture2D(uFaces, HERE / uFacesSize);
   z = heightOf(face);
   upright = step(0.25, face.b);
-  px = uShade.xy + gl_FragCoord.xy * uShade.z;
+  px = uShade.xy + HERE * uShade.z;
   // a point z above the ground is drawn z further up
   foot = px + vec2(0.0, z);
   bias = upright < 0.5 && z < 0.5 ? min(uBias, 0.4 + uTallest / 255.0) : uBias;
@@ -275,6 +283,7 @@ void main () {
  * top stands dark out of them; what stands in their way leaves a gap behind it, along the ray.
  */
 export const BEAMS_FRAG = `${HEADER}
+#define HERE (floor(gl_FragCoord.xy) * vec2(${BEAM_SHRINK}.0, 1.0) + 0.5)
 ${FACE}
 ${NOISE}
 ${CLOUDS}
@@ -286,7 +295,8 @@ uniform float uTime;
 uniform vec4 uRays;
 uniform float uBreaks;
 vec2 along;
-float seeds[5];
+// of each ray: its length on the ground, where along it the pieces begin, how open the leaves are
+vec3 pieces[5];
 float edges[5];
 float glows[5];
 // How much of the ray is held back at the height last asked for, how far that lasts, and that height.
@@ -301,11 +311,9 @@ void ask (vec2 rise, float up) {
   if (hit > held) { held = hit; lasts = clamp(h * 1.3, ${HOLD_MIN}.0, ${HOLD_MAX}.0); }
 }
 // Along a ray: where a shaft is and where the leaves hold it back.
-float shaft (float t, float seed) {
-  float long_ = 230.0 + 330.0 * hash1(seed + 3.3);
-  float at = abs(fract(t / long_ + hash1(seed + 8.8) * 13.0) * 2.0 - 1.0);
-  float open = mix(1.3, 0.12 + 0.3 * hash1(seed + 1.7), uBreaks);
-  return 1.0 - smoothstep(open - 0.3, open + 0.1, at);
+float shaft (float t, vec3 piece) {
+  float at = abs(fract(t / piece.x + piece.y) * 2.0 - 1.0);
+  return 1.0 - smoothstep(piece.z - 0.3, piece.z + 0.1, at);
 }
 void main () {
   readFace();
@@ -328,7 +336,7 @@ void main () {
     // a haze that reaches a little past the ray, whatever its width
     float g = max(0.0, 1.0 - abs(s - middle) / (wide * 1.6 + 18.0));
     glows[i] = own * g * g;
-    seeds[i] = c;
+    pieces[i] = vec3(230.0 + 330.0 * hash1(c + 3.3), hash1(c + 8.8) * 13.0, mix(1.3, 0.12 + 0.3 * hash1(c + 1.7), uBreaks));
     near += edges[i] + glows[i];
   }
   float air = 0.0;
@@ -371,7 +379,7 @@ void main () {
       float t = t0 + climb * up;
       for (int j = 0; j < 5; j++) {
         if (glows[j] + edges[j] <= 0.0) continue;
-        float open = seen * shaft(t, seeds[j]);
+        float open = seen * shaft(t, pieces[j]);
         air += edges[j] * open;
         glow += glows[j] * open;
       }
@@ -386,37 +394,48 @@ void main () {
   float lit = 1.0 - smoothstep(0.0, 3.0, castAt(q) - z - uBias);
   if (lit > 0.0 && near > 0.0) {
     float t = dot(q + uOrigin - uShift, along);
-    for (int j = 0; j < 5; j++) if (edges[j] > 0.0) pool += edges[j] * shaft(t, seeds[j]);
+    for (int j = 0; j < 5; j++) if (edges[j] > 0.0) pool += edges[j] * shaft(t, pieces[j]);
     pool = min(pool, 1.0) * lit * (1.0 - cloudAt(q)) * (1.0 - (1.0 - upright) * 0.85 * smoothstep(0.0, 0.7, before));
   }
   gl_FragColor = vec4(min(1.0, air), pool, min(1.0, glow), 1.0);
 }
 `;
 
-/** The rays without the grain of their steps: the 4 x 4 pixels around each, those of the same thing only, so outlines stay sharp. */
+/** The rays for every texel and without the grain of their steps: those worked out around each, of the same thing only. */
 export const SMOOTH_FRAG = `${HEADER}
 uniform sampler2D uFrom;
 uniform sampler2D uFaces;
 uniform vec2 uFromSize;
+uniform vec2 uFacesSize;
 float heightOf (vec4 c) { return floor(c.r * 255.0 + 0.5) * 8.0 + floor(c.g * 255.0 + 0.5) / 32.0; }
 void main () {
-  vec4 own = texture2D(uFaces, gl_FragCoord.xy / uFromSize);
+  vec4 own = texture2D(uFaces, gl_FragCoord.xy / uFacesSize);
   float z = heightOf(own);
   vec4 sum = vec4(0.0);
+  vec4 any = vec4(0.0);
   float all = 0.0;
-  for (int i = 0; i < 16; i++) {
+  // where this texel lies among those worked out
+  vec2 at = (gl_FragCoord.xy - 0.5) / vec2(${BEAM_SHRINK}.0, 1.0);
+  vec2 first = floor(at - 1.5);
+  for (int i = 0; i < 25; i++) {
     float n = float(i);
-    vec2 d = vec2(mod(n, 4.0), floor(n / 4.0)) - 1.0;
-    vec2 uv = (gl_FragCoord.xy + d) / uFromSize;
-    vec4 face = texture2D(uFaces, uv);
+    vec2 cell = first + vec2(mod(n, 5.0), floor(n / 5.0));
+    // the outer ones fade in and out, so there are no steps between texels; each of the 4 x 4 starts still counts the same
+    vec2 near = clamp(2.5 - abs(cell - at), 0.0, 1.0);
+    // the texel of the faces it was worked out for
+    vec2 from = cell * vec2(${BEAM_SHRINK}.0, 1.0) + 0.5;
+    vec2 d = from - gl_FragCoord.xy;
+    vec4 face = texture2D(uFaces, from / uFacesSize);
     // of one thing: heights that go with the rows, over the same ground
-    float w = step(abs(face.b - own.b), 0.1) * step(abs(heightOf(face) + d.y * step(0.25, own.b) - z), 6.0);
+    float w = near.x * near.y * step(abs(face.b - own.b), 0.1) * step(abs(heightOf(face) + d.y * step(0.25, own.b) - z), 6.0);
     // (nothing is drawn past the part in use: alpha 0)
-    vec4 c = texture2D(uFrom, uv);
+    vec4 c = texture2D(uFrom, (cell + 0.5) / uFromSize);
+    any += c;
     sum += c * w;
     all += w * c.a;
   }
-  gl_FragColor = sum / max(all, 1.0);
+  // a thing too thin to have one of its own
+  gl_FragColor = all > 0.5 ? sum / all : any / max(any.a, 1.0);
 }
 `;
 
