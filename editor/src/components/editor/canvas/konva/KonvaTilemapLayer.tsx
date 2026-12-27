@@ -19,7 +19,7 @@ import { drawGradedArea, drawGradedPicture } from '@/lib/look/lookDraw'
 import { pictureBox } from '@/lib/look/pictureBox'
 import { drawLayerShadow, drawPictureShadow } from '@/lib/look/shadowDraw'
 import { shadowFor } from '../../../../../../shared/look/shadow'
-import { drawReach, drawTile, isAnimatedTileset, isPlainTile, tileDrawing, useTilesetLooksVersion, type DrawnTile } from '@/lib/tileDraw'
+import { drawReach, drawTile, isAnimatedTileset, isPlainTile, onPixels, tileDrawing, useTilesetLooksVersion, type DrawnTile } from '@/lib/tileDraw'
 
 const NO_ASSETS: Record<string, SpriteAssetInfo> = {}
 
@@ -85,6 +85,7 @@ export function drawImageItem(ctx: CanvasRenderingContext2D, item: ImageItem, sp
 function drawTiles(ctx: CanvasRenderingContext2D, grid: TileGrid, images: Record<string, HTMLImageElement>, x0: number, y0: number, x1: number, y1: number, timeMs = 0) {
   const raised: { z: number; tile: DrawnTile; col: number; row: number }[] = []
   const { data, cols, cell } = grid
+  const snap = onPixels(ctx.getTransform())
   const c0 = Math.max(x0, grid.col0)
   const r0 = Math.max(y0, grid.row0)
   const c1 = Math.min(x1, grid.col0 + grid.cols - 1)
@@ -117,17 +118,17 @@ function drawTiles(ctx: CanvasRenderingContext2D, grid: TileGrid, images: Record
       const img = images[tile.tilesetId]
       if (img && img.complete && img.naturalWidth > 0) {
         if (isPlainTile(tile)) {
-          drawTile(ctx, img, tile, tx, ty, timeMs, 0, cell)
+          drawTile(ctx, img, tile, tx, ty, timeMs, 0, cell, snap)
           continue
         }
         const z = tileDrawing(tile, tx, ty, timeMs).z
-        if (z === 0) drawTile(ctx, img, tile, tx, ty, timeMs, 0, cell)
+        if (z === 0) drawTile(ctx, img, tile, tx, ty, timeMs, 0, cell, snap)
         else raised.push({ z, tile, col: tx, row: ty })
       }
     }
   }
   raised.sort((a, b) => a.z - b.z)
-  for (const r of raised) drawTile(ctx, images[r.tile.tilesetId], r.tile, r.col, r.row, timeMs, 0, cell)
+  for (const r of raised) drawTile(ctx, images[r.tile.tilesetId], r.tile, r.col, r.row, timeMs, 0, cell, snap)
 }
 
 const animatedCache = new WeakMap<object, { version: number; animated: boolean }>()

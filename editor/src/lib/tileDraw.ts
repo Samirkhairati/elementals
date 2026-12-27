@@ -127,17 +127,42 @@ export function tileDrawing(tile: DrawnTile, col: number, row: number, timeMs = 
   return { data, src, box, alt, modulate, z: alt?.z ?? data?.z ?? 0 }
 }
 
+export interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * A box with its edges on whole pixels of the canvas `m` draws on: tiles that share an edge then meet there. (At most zooms an edge
+ * falls between two pixels, each tile covers a part of that pixel, and a line of what is behind them shows.) Null for a turned canvas.
+ */
+export function onPixels(m: Pick<DOMMatrix, 'a' | 'b' | 'c' | 'd' | 'e' | 'f'>): ((box: Box) => Box) | undefined {
+  if (m.b !== 0 || m.c !== 0 || m.a === 0 || m.d === 0) return undefined
+  const x = (v: number) => (Math.round(v * m.a + m.e) - m.e) / m.a
+  const y = (v: number) => (Math.round(v * m.d + m.f) - m.f) / m.d
+  return (box) => {
+    const [left, top] = [x(box.x), y(box.y)]
+    return { x: left, y: top, w: x(box.x + box.w) - left, h: y(box.y + box.h) - top }
+  }
+}
+
 /**
  * Draws a painted tile at cell `col, row` of a layer of `cell` px cells: its picture part (the frame `timeMs` shows), scaled to its box, tinted,
- * flipped and turned. `bleed` widens plain tiles by a fraction of a pixel (thumbnails without seams).
+ * flipped and turned. `bleed` widens plain tiles by a fraction of a pixel (thumbnails without seams); `snap` (`onPixels`) puts its edges on
+ * whole pixels.
  */
-export function drawTile(ctx: CanvasRenderingContext2D, img: HTMLImageElement | HTMLCanvasElement, tile: DrawnTile, col: number, row: number, timeMs = 0, bleed = 0, cell = CELL): void {
+export function drawTile(ctx: CanvasRenderingContext2D, img: HTMLImageElement | HTMLCanvasElement, tile: DrawnTile, col: number, row: number, timeMs = 0, bleed = 0, cell = CELL, snap?: (box: Box) => Box): void {
   const look = tilesetLook(tile.tilesetId)
   if (look === PLAIN && !tile.alt) {
-    ctx.drawImage(img, tile.x * CELL, tile.y * CELL, CELL, CELL, col * cell, row * cell, cell + bleed, cell + bleed)
+    const own = { x: col * cell, y: row * cell, w: cell, h: cell }
+    const at = snap ? snap(own) : own
+    ctx.drawImage(img, tile.x * CELL, tile.y * CELL, CELL, CELL, at.x, at.y, at.w + bleed, at.h + bleed)
     return
   }
-  const { src, box, alt, modulate } = tileDrawing(tile, col, row, timeMs, look, cell)
+  const { src, box: own, alt, modulate } = tileDrawing(tile, col, row, timeMs, look, cell)
+  const box = snap ? snap(own) : own
   const source = modulate ? tintedImage(img, modulate) : img
   if (!alt || (!alt.flipH && !alt.flipV && !alt.transpose)) {
     ctx.drawImage(source, src.x, src.y, src.w, src.h, box.x, box.y, box.w + bleed, box.h + bleed)

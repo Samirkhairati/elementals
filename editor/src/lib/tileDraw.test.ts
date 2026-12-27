@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { drawReach, drawTile, isAnimatedTileset, isPlainTile, setTilesetLooks, tileDrawing, tileProbability } from './tileDraw'
+import { drawReach, drawTile, isAnimatedTileset, isPlainTile, onPixels, setTilesetLooks, tileDrawing, tileProbability } from './tileDraw'
 import { weightedPick } from './paintOps'
 import { cleanAtlas } from '../../../shared/tileset'
 
@@ -25,6 +25,18 @@ describe('drawTile', () => {
     drawTile(ctx, img, { tilesetId: 'a.png', x: 2, y: 1 }, 3, 4)
     expect(calls).toEqual([{ op: 'draw', args: [64, 32, 32, 32, 96, 128, 32, 32] }])
     expect(isPlainTile({ tilesetId: 'a.png', x: 2, y: 1 })).toBe(true)
+  })
+
+  it('puts the edges of tiles that touch on the same whole pixel at any zoom', () => {
+    const m = { a: 2.6, b: 0, c: 0, d: 2.6, e: -17.3, f: 4.71 }
+    const snap = onPixels(m)!
+    const { ctx, calls } = fakeCtx()
+    for (const col of [3, 4]) drawTile(ctx, img, { tilesetId: 'a.png', x: 0, y: 0 }, col, 5, 0, 0, 32, snap)
+    const [a, b] = calls.map((c) => c.args.slice(4))
+    const px = (v: number, scale: number, shift: number) => v * scale + shift
+    for (const [x, , w] of [a, b]) for (const edge of [x, x + w]) expect(px(edge, m.a, m.e)).toBeCloseTo(Math.round(px(edge, m.a, m.e)), 6)
+    expect(a[0] + a[2]).toBeCloseTo(b[0], 9)
+    expect(onPixels({ ...m, b: 0.1 })).toBeUndefined()
   })
 
   it('scales 16 px art to the cell and draws a big tile up from the painted cell', () => {
