@@ -204,15 +204,15 @@ export class LookGL {
 
   /**
    * Lights `source` (w x h pixels that show `uvToWorld`) by a frame and leaves the picture on `this.canvas`, the light map in
-   * `this.light`. False when there is nothing to light (the light map is null then).
+   * `this.light`. False when there is nothing to light (the light map is null then). `read`: a look reads the light map.
    */
-  renderLight(source: TexImageSource, w: number, h: number, uvToWorld: readonly [number, number, number, number], frame: LightFrame): boolean {
+  renderLight(source: TexImageSource, w: number, h: number, uvToWorld: readonly [number, number, number, number], frame: LightFrame, read = false): boolean {
     this.light = null
     const gl = this.gl
     if (this.lightFailed || gl.isContextLost() || w < 1 || h < 1) return false
     try {
       this.lights ??= new LightRenderer(gl)
-      if (!this.lights.prepare(frame)) return false
+      if (!this.lights.prepare(frame, read)) return false
       const map = this.lights.map!
       this.light = { tex: map.texture, rect: map.rect }
       if (this.canvas.width !== w) this.canvas.width = w
@@ -250,7 +250,7 @@ export class LookGL {
   wholeLight(frame: LightFrame): LightMapRef | null {
     if (this.lightFailed || this.gl.isContextLost()) return null
     this.coarse ??= new LightRenderer(this.gl, WHOLE_LIGHT_PX)
-    const map = this.coarse.prepare(frame) ? this.coarse.map : null
+    const map = this.coarse.prepare(frame, true) ? this.coarse.map : null
     return map && { tex: map.texture, rect: map.rect }
   }
 

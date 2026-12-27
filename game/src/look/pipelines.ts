@@ -39,10 +39,13 @@ export const lookView = {
   time: 0,
   /** The light map of this frame (docs/lighting.md): its texture and map pixels -> uv (`(world - xy) / zw`). */
   light: null as { tex: WebGLTexture; rect: [number, number, number, number] } | null,
+  /** A look drawn since the light was worked out last reads it: then it is made where nothing shines too. */
+  lightRead: false,
 };
 
 /** The light map on texture unit 3 of the pipeline in use (raw GL: Phaser's own bindings only use the units it draws with). */
-function bindLight(p: Setter & { set1i(n: string, v: number): unknown }, gl: WebGLRenderingContext): void {
+function bindLight(p: Setter & { set1i(n: string, v: number): unknown }, gl: WebGLRenderingContext, reads: boolean): void {
+  if (reads) lookView.lightRead = true;
   const l = lookView.light;
   const r = l?.rect ?? [0, 0, 0, 0];
   p.set4f("uLookLightRect", r[0], r[1], r[2], r[3]);
@@ -177,7 +180,7 @@ export class LookGradePipeline extends Phaser.Renderer.WebGL.Pipelines.SinglePip
     applyUniforms(this, lookUniforms(binding.compiled, placementOf(binding)));
     this.bindTexture(binding.lut, 1);
     this.bindTexture(binding.brush ?? binding.lut, 2);
-    bindLight(this, this.gl);
+    bindLight(this, this.gl, binding.compiled.light);
     this.gl.activeTexture(this.gl.TEXTURE0);
   }
 }
@@ -208,7 +211,7 @@ export class LookPassPipeline extends Phaser.Renderer.WebGL.Pipelines.PostFXPipe
     applyUniforms(this, lookUniforms(binding.compiled, { subject: binding.subject, frame: binding.frame ?? { x: v.x, y: v.y, w: v.w, h: v.h }, time: lookView.time }));
     this.bindTexture(binding.lut, 1);
     this.bindTexture(binding.brush ?? binding.lut, 2);
-    bindLight(this, this.gl);
+    bindLight(this, this.gl, binding.compiled.light);
     this.gl.activeTexture(this.gl.TEXTURE0);
     this.bindAndDraw(renderTarget);
   }
@@ -329,7 +332,7 @@ export function userShaderPipeline(info: ShaderInfo, masked = false): new (game:
           this.bindTexture(b.brush ?? b.lut, 2);
         }
       }
-      bindLight(this, this.gl);
+      bindLight(this, this.gl, info.light || !!this.mask?.binding.compiled.light);
       this.gl.activeTexture(this.gl.TEXTURE0);
       this.bindAndDraw(renderTarget);
     }

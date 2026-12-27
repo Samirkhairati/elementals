@@ -19,7 +19,7 @@ code (`shared/look/`) and the same GLSL, so what the editor's canvas shows is wh
 * **Masks**: components combine top to bottom: `add` (max), `subtract` (m·(1−v)), `intersect` (m·v); each has invert,
   visibility and strength; the mask has amount, invert and visibility. Types: `all`, `linear`, `radial`, `rect`
   (marquee, corner radius + soft edge), `brush` (strokes with size / feather / flow / erase), `color` (Lab ΔE of the
-  original pixel, range + softness) `luminance` (a brightness range), and four read from the light map (docs/lighting.md): `rays`, `shadow`, `lamps`, `height`.
+  original pixel, range + softness) `luminance` (a brightness range), and four read from the light map (docs/lighting.md): `rays`, `shadow`, `lamps`, `height` (the add menus have a **Height map** group: High up, Low down, Everything that stands, The ground; also where nothing shines).
   A mask's shaders run on the whole picture and are blended in by the mask (`maskedShaderSource`), so any shader can be masked. Limits: 4 masks, 16 components, 4 brush
   components per look (one per channel of the brush texture). `compileLooks` drops what does not fit and warns.
 * **Mask space**: a picture's own look is in the picture's own pixels (unscaled, unflipped; `pictureSubject`); a layer's

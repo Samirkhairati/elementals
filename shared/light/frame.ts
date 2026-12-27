@@ -236,8 +236,10 @@ export const lampReaches = (l: Lamp, area: Rect, tallest: number): boolean =>
   l.x + l.radius > area.x && l.x - l.radius < area.x + area.width && l.y + l.radius > area.y && l.y - l.radius - Math.max(tallest, l.height) < area.y + area.height;
 
 /** Whether a frame draws anything at all. */
-export function lightsAnything(f: Pick<LightFrame, 'boxes' | 'pictures' | 'ovals' | 'sun' | 'sky' | 'rays' | 'lamps' | 'level'>): boolean {
+export function lightsAnything(f: Pick<LightFrame, 'boxes' | 'pictures' | 'ovals' | 'sun' | 'sky' | 'rays' | 'lamps' | 'level'>, read = false): boolean {
   const things = f.boxes.length > 0 || f.pictures.length > 0;
+  // the light map holds the heights of things, whether anything shines or not
+  if (read && things) return true;
   if ((f.sun.strength > 0 && things) || f.ovals.length > 0 || f.rays !== null || f.lamps.length > 0 || f.level.some((v) => v < 0.998)) return true;
   return f.sky !== null && (f.sky.clouds !== null || f.sky.mist !== null || f.sky.dust !== null || (f.sky.rim > 0 && things));
 }

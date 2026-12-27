@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp, Brush, Circle, Cloudy, Contrast, Copy, Crosshair, D
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { LIGHT_HEIGHT_MAX, MAX_COMPONENTS, MAX_MASKS } from '../../../../../shared/look/schema'
 import type { LookMask, MaskComponent, MaskComponentType, MaskMode } from '../../../../../shared/look/types'
-import { canAddComponent, canAddMask, COMPONENT_GROUPS, COMPONENT_LABELS, MODE_LABELS, moveBy, newComponent, newMask, updateComponent } from '@/lib/look/lookEdit'
+import { canAddComponent, canAddMask, COMPONENT_GROUPS, COMPONENT_LABELS, type MaskChoice, MODE_LABELS, moveBy, newComponent, newMask, updateComponent } from '@/lib/look/lookEdit'
 import { drawThumbs, type ThumbScene } from '@/lib/look/maskThumbs'
 import { getLookView, setLookView, useLookView, type LookViewState } from '@/lib/look/lookView'
 import { cn } from '@/lib/utils'
@@ -57,7 +57,7 @@ async function pickScreenColor(): Promise<string | null> {
   }
 }
 
-function AddMenu({ label, mode, disabled, onAdd, children }: { label: string; mode: MaskMode | 'new'; disabled?: boolean; onAdd: (type: MaskComponentType) => void; children: React.ReactNode }) {
+function AddMenu({ label, mode, disabled, onAdd, children }: { label: string; mode: MaskMode | 'new'; disabled?: boolean; onAdd: (choice: MaskChoice) => void; children: React.ReactNode }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled}>
@@ -68,10 +68,10 @@ function AddMenu({ label, mode, disabled, onAdd, children }: { label: string; mo
           <React.Fragment key={g.label}>
             {i > 0 ? <DropdownMenuSeparator /> : null}
             <DropdownMenuLabel>{i === 0 ? `${label}: ${g.label.toLowerCase()}` : g.label}</DropdownMenuLabel>
-            {g.types.filter((t) => mode === 'new' || t !== 'all').map((t) => (
-              <DropdownMenuItem key={t} onSelect={() => onAdd(t)}>
-                {COMPONENT_ICONS[t]}
-                {COMPONENT_LABELS[t]}
+            {g.items.filter((c) => mode === 'new' || c.type !== 'all').map((c) => (
+              <DropdownMenuItem key={c.label} title={c.title} onSelect={() => onAdd(c)}>
+                {COMPONENT_ICONS[c.type]}
+                {c.label}
               </DropdownMenuItem>
             ))}
           </React.Fragment>
@@ -190,6 +190,7 @@ function ComponentSettings({ c, onChange, view }: { c: MaskComponent; onChange: 
           <LookSlider label="From" value={px(c.low)} defaultValue={16} min={0} max={LIGHT_HEIGHT_MAX} step={1} unit="px" onChange={(v, done) => set({ low: Math.min(v / LIGHT_HEIGHT_MAX, c.high) }, done)} />
           <LookSlider label="To" value={px(c.high)} defaultValue={LIGHT_HEIGHT_MAX} min={0} max={LIGHT_HEIGHT_MAX} step={1} unit="px" onChange={(v, done) => set({ high: Math.max(v / LIGHT_HEIGHT_MAX, c.low) }, done)} />
           <LookSlider label="Soft below" value={px(c.featherLow)} min={0} max={LIGHT_HEIGHT_MAX} step={1} unit="px" onChange={(v, done) => set({ featherLow: v / LIGHT_HEIGHT_MAX }, done)} />
+          <LookSlider label="Soft above" value={px(c.featherHigh)} min={0} max={LIGHT_HEIGHT_MAX} step={1} unit="px" onChange={(v, done) => set({ featherHigh: v / LIGHT_HEIGHT_MAX }, done)} />
           {strength}
         </>
       )
@@ -307,8 +308,8 @@ export function LookMaskList({ masks, subject, scope, globalUsed, box, scene, on
   const full = !canAddMask({ masks: [...masks] })
   const canvasOf = useThumbs([...masks, ...(picked?.components ?? [])], scene)
   const setMask = (id: string, next: LookMask | null, done = true) => onChange(masks.flatMap((m) => (m.id !== id ? [m] : next ? [next] : [])), done)
-  const add = (type: MaskComponentType) => {
-    const m = newMask(masks, type, box)
+  const add = ({ type, range }: MaskChoice) => {
+    const m = newMask(masks, type, box, range)
     onChange([...masks, m], true)
     selectMask(subject, m.id, m.components[0].id, DRAWN.has(type))
   }
@@ -430,8 +431,8 @@ export function LookMaskList({ masks, subject, scope, globalUsed, box, scene, on
 function MaskParts({ mask: m, masks, subject, box, picked, canvasOf, onChange }: { mask: LookMask; masks: readonly LookMask[]; subject: string; box: Box; picked: string | null; canvasOf: (id: string) => (el: HTMLCanvasElement | null) => void; onChange: Change<LookMask> }) {
   const full = !canAddComponent({ masks: [...masks] })
   const change = useShapeChange(onChange)
-  const addPart = (mode: MaskMode, type: MaskComponentType) => {
-    const c = newComponent(type, mode, box)
+  const addPart = (mode: MaskMode, { type, range }: MaskChoice) => {
+    const c = newComponent(type, mode, box, range)
     change({ ...m, components: [...m.components, c] }, true)
     selectMask(subject, m.id, c.id, DRAWN.has(type))
   }
@@ -479,7 +480,7 @@ function MaskParts({ mask: m, masks, subject, box, picked, canvasOf, onChange }:
       })}
       <div className="flex items-center gap-1 py-1 pl-1">
         {(['add', 'subtract', 'intersect'] as const).map((mode) => (
-          <AddMenu key={mode} label={MODE_LABELS[mode]} mode={mode} disabled={full} onAdd={(t) => addPart(mode, t)}>
+          <AddMenu key={mode} label={MODE_LABELS[mode]} mode={mode} disabled={full} onAdd={(choice) => addPart(mode, choice)}>
             <EdButton size="sm" variant="dashed" className="min-w-0 flex-auto gap-1 px-1.5" disabled={full} aria-label={`${MODE_LABELS[mode]} component`} title={MODE_HELP[mode]}>
               {MODE_ICONS[mode]} {MODE_LABELS[mode]}
             </EdButton>
@@ -498,6 +499,9 @@ const MODE_HELP: Record<MaskMode, string> = {
   subtract: 'Take a part away from what the mask selects',
   intersect: 'Keep only what both select',
 }
+
+const HEIGHT_INFO =
+  'What lies between two heights above the ground, in pixels: From 0 To 0 is the ground, the top of a tree is as high as its picture. Trees, houses and other things have a height once their Node has a Shadow Body; characters have one by themselves. Soft below and Soft above fade the ends.'
 
 /** A change of what a mask selects: its overlay comes back. */
 function useShapeChange(onChange: Change<LookMask>): Change<LookMask> {
@@ -533,7 +537,7 @@ export function LookMaskShape({ mask: m, part: c, subject, spaceLabel, onChange 
           openKey="look.shape"
           defaultOpen
           title={COMPONENT_LABELS[c.type]}
-          info={`Edit it here or with its handles on the canvas (the arrow keys move it; a brush part paints). Positions are in ${spaceLabel}.`}
+          info={c.type === 'height' ? HEIGHT_INFO : `Edit it here or with its handles on the canvas (the arrow keys move it; a brush part paints). Positions are in ${spaceLabel}.`}
           actions={
             DRAWN.has(c.type) ? (
               <IconButton aria-label="Draw it on the canvas" title="Draw it anew: drag on the canvas" active={drawing} onClick={() => selectMask(subject, m.id, c.id, !drawing)}>

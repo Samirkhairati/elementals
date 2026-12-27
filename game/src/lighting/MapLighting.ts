@@ -50,6 +50,8 @@ export class MapLighting {
   private readonly object: Phaser.GameObjects.Extern | null = null;
   private readonly sources: LightSources;
   private lights: LightRenderer | null = null;
+  /** A look read the light map in the last frame. */
+  private read = false;
   private frame: Omit<LightFrame, "area"> | null = null;
   /** The box around the ground. */
   private limits: Rect | null = null;
@@ -114,7 +116,9 @@ export class MapLighting {
           .sort((a, b) => a.image.depth - b.image.depth),
       ),
     };
-    const shown = !this.failed && lightsAnything(this.frame);
+    this.read = lookView.lightRead;
+    lookView.lightRead = false;
+    const shown = !this.failed && lightsAnything(this.frame, this.read);
     this.object.setVisible(shown);
     if (!shown) lookView.light = null;
   }
@@ -160,7 +164,7 @@ export class MapLighting {
     };
     try {
       this.lights ??= new LightRenderer(gl);
-      const lit = this.lights.prepare({ ...frame, area });
+      const lit = this.lights.prepare({ ...frame, area }, this.read);
       home();
       if (lit) {
         const { width, height } = renderer;

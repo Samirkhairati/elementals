@@ -48,6 +48,8 @@ export const shadersAnimated = (uses: readonly ShaderUse[]): boolean => {
   return uses.some((u) => lib.find((s) => s.id === u.shader)?.animated)
 }
 
+export const readsLight = (compiled: CompiledLook): boolean => compiled.light || shadersReadLight(compiled.shaders)
+
 const shadersReadLight = (uses: readonly ShaderUse[]): boolean => {
   const lib = getLookLibrary().shaders
   return uses.some((u) => lib.find((s) => s.id === u.shader)?.light)
@@ -66,10 +68,13 @@ let lightRead = false
 
 /** The drawn look may not be kept for the next draw: it moves with time, or reads the light map (which changes on its own). */
 function drawnFresh(compiled: CompiledLook, view: LookViewState): boolean {
-  const light = compiled.light || shadersReadLight(compiled.shaders)
+  const light = readsLight(compiled)
   if (light) lightRead = true
   return movesWithTime(compiled, view) || light
 }
+
+/** The same without forgetting it. */
+export const lightIsRead = (): boolean => lightRead
 
 /** Whether a picture or layer drawn since the last call read the light map: it saw the one of the draw before. */
 export function takeLightRead(): boolean {

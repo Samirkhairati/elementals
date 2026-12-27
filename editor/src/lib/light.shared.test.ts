@@ -92,6 +92,11 @@ describe('what a light does', () => {
     const none = { boxes: [], pictures: [], ovals: [], sun: sunAt(9, settings), sky: null, rays: null, lamps: [], level: [1, 1, 1] as const }
     expect(lightsAnything(none)).toBe(false)
     expect(lightsAnything({ ...none, level: [0.5, 0.5, 0.5] })).toBe(true)
+    // a look that masks by height needs the light map without any light
+    const things = { ...none, sun: { ...none.sun, strength: 0 }, pictures: [{ left: 0, right: 10, top: 0, bottom: 20, foot: 20, casts: true, texture: {} as WebGLTexture, uv: [0, 0, 1, 1] as const }] }
+    expect(lightsAnything(things)).toBe(false)
+    expect(lightsAnything(things, true)).toBe(true)
+    expect(lightsAnything(none, true)).toBe(false)
     // an oval lies there whatever the sun does
     expect(lightsAnything({ ...none, ovals: [{ x: 0, y: 0, rx: 8, ry: 4, darkness: 0.5, softness: 0.5 }] })).toBe(true)
   })

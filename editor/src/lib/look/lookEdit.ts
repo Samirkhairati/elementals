@@ -107,14 +107,35 @@ export const COMPONENT_LABELS: Record<MaskComponentType, string> = {
   rays: 'God rays',
   shadow: 'Shadow',
   lamps: 'Lamp light',
-  height: 'Height',
+  height: 'Height map',
 }
 
+/** A row of the add menus: a kind of mask part, maybe with settings it starts with. */
+export interface MaskChoice {
+  type: MaskComponentType
+  label: string
+  title?: string
+  range?: MaskRange
+}
+type MaskRange = { low: number; high: number; featherLow: number; featherHigh: number }
+const kinds = (...types: MaskComponentType[]): MaskChoice[] => types.map((type) => ({ type, label: COMPONENT_LABELS[type] }))
+/** A range of heights in pixels as a mask keeps it. */
+const heights = (low: number, high: number, below: number, above: number): MaskRange => ({ low: low / LIGHT_HEIGHT_MAX, high: high / LIGHT_HEIGHT_MAX, featherLow: below / LIGHT_HEIGHT_MAX, featherHigh: above / LIGHT_HEIGHT_MAX })
+
 /** The kinds of mask part as the add menus list them. */
-export const COMPONENT_GROUPS: readonly { label: string; types: readonly MaskComponentType[] }[] = [
-  { label: 'Shapes', types: ['brush', 'linear', 'radial', 'rect', 'all'] },
-  { label: 'Picture', types: ['color', 'luminance'] },
-  { label: 'Light', types: ['rays', 'shadow', 'lamps', 'height'] },
+export const COMPONENT_GROUPS: readonly { label: string; items: readonly MaskChoice[] }[] = [
+  { label: 'Shapes', items: kinds('brush', 'linear', 'radial', 'rect', 'all') },
+  { label: 'Picture', items: kinds('color', 'luminance') },
+  { label: 'Light', items: kinds('rays', 'shadow', 'lamps') },
+  {
+    label: 'Height map',
+    items: [
+      { type: 'height', label: 'High up', title: 'Treetops, roofs and what else is far above the ground', range: heights(64, LIGHT_HEIGHT_MAX, 48, 0) },
+      { type: 'height', label: 'Low down', title: 'The feet of what stands: trunks, legs, the bottom of walls', range: heights(1, 16, 0, 40) },
+      { type: 'height', label: 'Everything that stands', title: 'Trees, houses, characters, but not the ground', range: heights(1, LIGHT_HEIGHT_MAX, 0, 0) },
+      { type: 'height', label: 'The ground', title: 'All that does not stand up', range: heights(0, 0, 0, 1) },
+    ],
+  },
 ]
 
 export const MODE_LABELS: Record<MaskMode, string> = { add: 'Add', subtract: 'Subtract', intersect: 'Intersect' }
@@ -122,7 +143,7 @@ export const MODE_LABELS: Record<MaskMode, string> = { add: 'Add', subtract: 'Su
 const r1 = (v: number) => Math.round(v * 10) / 10
 
 /** A new component of a type, placed in `box` (the mask's space: a picture's own pixels or the visible part of the map). */
-export function newComponent(type: MaskComponentType, mode: MaskMode, box: Box): MaskComponent {
+export function newComponent(type: MaskComponentType, mode: MaskMode, box: Box, range?: MaskRange): MaskComponent {
   const id = lookId('c')
   const cx = r1(box.x + box.w / 2)
   const cy = r1(box.y + box.h / 2)
@@ -145,17 +166,17 @@ export function newComponent(type: MaskComponentType, mode: MaskMode, box: Box):
     case 'lamps':
       return { id, mode, type, low: 0.5, high: 1, featherLow: 0.45, featherHigh: 0 }
     case 'height':
-      return { id, mode, type, low: 16 / LIGHT_HEIGHT_MAX, high: 1, featherLow: 8 / LIGHT_HEIGHT_MAX, featherHigh: 0 }
+      return { id, mode, type, ...(range ?? heights(16, LIGHT_HEIGHT_MAX, 8, 0)) }
     case 'all':
       return { id, mode, type }
   }
 }
 
-export function newMask(masks: readonly LookMask[], type: MaskComponentType, box: Box): LookMask {
+export function newMask(masks: readonly LookMask[], type: MaskComponentType, box: Box, range?: MaskRange): LookMask {
   const taken = new Set(masks.map((m) => m.name))
   let n = masks.length + 1
   while (taken.has(`Mask ${n}`)) n++
-  return { id: lookId('m'), name: `Mask ${n}`, components: [newComponent(type, 'add', box)], adjust: {} }
+  return { id: lookId('m'), name: `Mask ${n}`, components: [newComponent(type, 'add', box, range)], adjust: {} }
 }
 
 export const canAddMask = (look: Look | undefined): boolean => (look?.masks?.length ?? 0) < MAX_MASKS

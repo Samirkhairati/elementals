@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MAX_COMPONENTS, MAX_MASKS } from '../../../../shared/look/schema'
 import type { Look, LookMask, LookSet } from '../../../../shared/look/types'
 import type { SceneNode } from '../../../../shared/sceneTree'
-import { canAddComponent, canAddMask, editLookSet, hasShadow, withShadowEverywhere, lookInView, moveBy, moveComponent, newComponent, newMask, patchAdjust, selectedSubject, updateComponent, updateMask } from './lookEdit'
+import { canAddComponent, canAddMask, COMPONENT_GROUPS, COMPONENT_LABELS, editLookSet, hasShadow, withShadowEverywhere, lookInView, moveBy, moveComponent, newComponent, newMask, patchAdjust, selectedSubject, updateComponent, updateMask } from './lookEdit'
 
 const layers = [
   { id: 't', type: 'tile', name: 'T' },
@@ -100,6 +100,18 @@ describe('newComponent', () => {
     expect(newComponent('color', 'add', box)).toMatchObject({ type: 'color' })
     expect(newComponent('luminance', 'add', box)).toMatchObject({ type: 'luminance', low: 0.5, high: 1 })
     expect(newComponent('all', 'intersect', box)).toMatchObject({ type: 'all', mode: 'intersect' })
+  })
+})
+
+describe('the add menus', () => {
+  it('offer the height map with ranges to start from', () => {
+    const group = COMPONENT_GROUPS.find((g) => g.label === 'Height map')!
+    expect(group.items.map((i) => i.type)).toEqual(group.items.map(() => 'height'))
+    const made = (label: string) => newMask([], 'height', { x: 0, y: 0, w: 10, h: 10 }, group.items.find((i) => i.label === label)!.range).components[0]
+    expect(made('High up')).toMatchObject({ type: 'height', low: 0.25, high: 1, featherLow: 48 / 256 })
+    expect(made('The ground')).toMatchObject({ low: 0, high: 0 })
+    // every kind of part is offered somewhere
+    expect(new Set(COMPONENT_GROUPS.flatMap((g) => g.items.map((i) => i.type)))).toEqual(new Set(Object.keys(COMPONENT_LABELS)))
   })
 })
 
