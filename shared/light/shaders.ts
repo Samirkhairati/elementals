@@ -11,11 +11,20 @@ const HEADER = 'precision highp float;\n';
 
 /** Samples around a pixel's place for a soft edge. */
 export const SOFT_TAPS = 28;
-export const LAMP_TAPS = 12;
+export const LAMP_TAPS = 20;
 /** Samples of the air above a pixel. */
 export const AIR_STEPS = 20;
 /** The air of the god rays is a third as thick this part of their height further up. */
 export const AIR_THINS = 0.3;
+/**
+ * What stands in the way of a ray is not as thin as its picture: it holds back the light before it too, as far (map pixels of height) as
+ * it is tall, at least and at most this much, and this much in front of a thing itself.
+ */
+export const HOLD_MIN = 14;
+export const HOLD_MAX = 120;
+export const HOLD_OWN = 90;
+/** Samples of the way a ray has come from. */
+export const HOLD_STEPS = 16;
 /** Samples of the bloom to each side. */
 export const BLOOM_TAPS = 9;
 
@@ -91,12 +100,14 @@ attribute vec4 aBody;
 ${LAND}
 uniform float uFoot;
 uniform float uCast;
+// its middle, and the way its width runs over the ground when it throws a shadow (pictureTurn)
+uniform vec3 uTurn;
 varying vec2 vUv;
 varying float vHeight;
 void main () {
   vUv = aBody.zw;
   vHeight = uFoot - aBody.y;
-  gl_Position = uCast > 0.5 ? land(vec2(aBody.x, uFoot), vHeight) : vec4((aBody.xy - uRegion.xy) / uRegion.zw * 2.0 - 1.0, 0.0, 1.0);
+  gl_Position = uCast > 0.5 ? land(vec2(uTurn.x, uFoot) + uTurn.yz * (aBody.x - uTurn.x), vHeight) : vec4((aBody.xy - uRegion.xy) / uRegion.zw * 2.0 - 1.0, 0.0, 1.0);
 }
 `;
 
@@ -138,6 +149,8 @@ vec2 px;
 vec2 foot;
 float z;
 float upright;
+// how much higher than the pixel something must be to shade it: next to nothing on the ground, so a shadow begins at the foot
+float bias;
 float heightOf (vec4 c) { return floor(c.r * 255.0 + 0.5) * 8.0 + floor(c.g * 255.0 + 0.5) / 32.0; }
 void readFace () {
   vec4 face = texture2D(uFaces, gl_FragCoord.xy / uFacesSize);
@@ -146,6 +159,7 @@ void readFace () {
   px = uShade.xy + gl_FragCoord.xy * uShade.z;
   // a point z above the ground is drawn z further up
   foot = px + vec2(0.0, z);
+  bias = upright < 0.5 && z < 0.5 ? min(uBias, 0.4 + uTallest / 255.0) : uBias;
 }
 float castAt (vec2 ground) {
   vec2 g = (ground - uCastRegion.xy) / uCastRegion.zw;
@@ -223,7 +237,7 @@ uniform vec2 uHas;
 float shadow () {
   if (uTallest <= 0.0) return 0.0;
   vec2 q = foot + uSun * z;
-  if (uSoftness <= 0.0) return step(z + uBias, castAt(q));
+  if (uSoftness <= 0.0) return step(z + bias, castAt(q));
   // What is thrown from higher up is softer: look for it first.
   float reach = 2.0 + 7.0 * uSoftness;
   float sum = 0.0;
@@ -231,7 +245,7 @@ float shadow () {
   for (int i = 1; i < ${SOFT_TAPS}; i += 3) {
     vec2 g = q + spiral(float(i), ${SOFT_TAPS}.0) * reach;
     float h = castAt(g);
-    if (h > own(g) + uBias) { sum += h - z; found += 1.0; }
+    if (h > own(g) + bias) { sum += h - z; found += 1.0; }
   }
   if (found < 0.5) return 0.0;
   if (found > 8.5) return 1.0;
@@ -239,7 +253,7 @@ float shadow () {
   float dark = 0.0;
   for (int i = 0; i < ${SOFT_TAPS}; i++) {
     vec2 g = q + spiral(float(i), ${SOFT_TAPS}.0) * radius;
-    dark += step(own(g) + uBias, castAt(g));
+    dark += step(own(g) + bias, castAt(g));
   }
   return dark / ${SOFT_TAPS}.0;
 }
@@ -274,6 +288,17 @@ vec2 along;
 float seeds[5];
 float edges[5];
 float glows[5];
+// How much of the ray is held back at the height last asked for, how far that lasts, and that height.
+float held;
+float lasts;
+float asked;
+void ask (vec2 rise, float up) {
+  float h = castAt(px + rise * up);
+  held -= max(0.0, up - asked) / lasts;
+  asked = up;
+  float hit = smoothstep(0.0, 6.0, h - max(up, 0.0) - uBias);
+  if (hit > held) { held = hit; lasts = clamp(h * 1.3, ${HOLD_MIN}.0, ${HOLD_MAX}.0); }
+}
 // Along a ray: where a shaft is and where the leaves hold it back.
 float shaft (float t, float seed) {
   float long_ = 230.0 + 330.0 * hash1(seed + 3.3);
@@ -311,9 +336,19 @@ void main () {
   float top = uRays.w;
   float t0 = dot(px + uOrigin, along);
   float climb = dot(rise, along);
+  // each pixel of a square of 4 x 4 starts elsewhere in its first step; SMOOTH_FRAG makes one of them
+  vec2 cell = mod(floor(gl_FragCoord.xy), 4.0);
+  float jitter = (mod(cell.x * 4.0 + cell.y * 5.0, 16.0) + 0.5) / 16.0;
+  // The ray comes from behind and above: what it meets on its way to this pixel holds it back. A thing itself does.
+  held = upright;
+  lasts = ${HOLD_OWN}.0;
+  asked = z;
+  if (near > 0.0 && upright < 0.5) {
+    asked = z - ${HOLD_MAX}.0;
+    for (int i = 0; i < ${HOLD_STEPS}; i++) ask(rise, z - ${HOLD_MAX}.0 * (1.0 - (float(i) + jitter) / ${HOLD_STEPS}.0));
+  }
+  float before = clamp(held - (z - asked) / lasts, 0.0, 1.0);
   if (near > 0.0 && z < top) {
-    // each pixel starts elsewhere in its first step, so the steps do not show as bands
-    float jitter = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
     // the steps lie closer together where the air is thicker, each holds as much of it
     float thin = top * ${AIR_THINS};
     float here = exp(-z / thin);
@@ -328,7 +363,9 @@ void main () {
       // they come out of nothing where they begin
       float seen = (1.0 - smoothstep(0.55, 1.0, up / top)) * mix(low, high, up / top);
       all += seen;
-      if (castAt(px + rise * up) > up + uBias) continue;
+      ask(rise, up);
+      seen *= 1.0 - smoothstep(0.0, 0.7, held);
+      if (seen <= 0.0) continue;
       free += seen;
       float t = t0 + climb * up;
       for (int j = 0; j < 5; j++) {
@@ -349,9 +386,36 @@ void main () {
   if (lit > 0.0 && near > 0.0) {
     float t = dot(q + uOrigin, along);
     for (int j = 0; j < 5; j++) if (edges[j] > 0.0) pool += edges[j] * shaft(t, seeds[j]);
-    pool = min(pool, 1.0) * lit * (1.0 - cloudAt(q));
+    pool = min(pool, 1.0) * lit * (1.0 - cloudAt(q)) * (1.0 - (1.0 - upright) * 0.85 * smoothstep(0.0, 0.7, before));
   }
   gl_FragColor = vec4(min(1.0, air), pool, min(1.0, glow), 1.0);
+}
+`;
+
+/** The rays without the grain of their steps: the 4 x 4 pixels around each, those of the same thing only, so outlines stay sharp. */
+export const SMOOTH_FRAG = `${HEADER}
+uniform sampler2D uFrom;
+uniform sampler2D uFaces;
+uniform vec2 uFromSize;
+float heightOf (vec4 c) { return floor(c.r * 255.0 + 0.5) * 8.0 + floor(c.g * 255.0 + 0.5) / 32.0; }
+void main () {
+  vec4 own = texture2D(uFaces, gl_FragCoord.xy / uFromSize);
+  float z = heightOf(own);
+  vec4 sum = vec4(0.0);
+  float all = 0.0;
+  for (int i = 0; i < 16; i++) {
+    float n = float(i);
+    vec2 d = vec2(mod(n, 4.0), floor(n / 4.0)) - 1.0;
+    vec2 uv = (gl_FragCoord.xy + d) / uFromSize;
+    vec4 face = texture2D(uFaces, uv);
+    // of one thing: heights that go with the rows, over the same ground
+    float w = step(abs(face.b - own.b), 0.1) * step(abs(heightOf(face) + d.y * step(0.25, own.b) - z), 6.0);
+    // (nothing is drawn past the part in use: alpha 0)
+    vec4 c = texture2D(uFrom, uv);
+    sum += c * w;
+    all += w * c.a;
+  }
+  gl_FragColor = sum / max(all, 1.0);
 }
 `;
 
@@ -389,10 +453,12 @@ float ownFromLamp (vec2 g) {
 float shaded () {
   if (uTallest <= 0.0) return 0.0;
   float radius = uSoftness * (1.0 + far * uRadius * 0.035);
+  // a thing turns toward the lamp to throw its shadow (pictureTurn), so parts of it stand a little before its own pixels
+  float more = upright > 0.5 ? min(40.0, 1.5 + 24.0 * abs(uBulb - z) / max(length(way), 1.0)) : bias < uBias ? 0.0 : 1.5;
   float dark = 0.0;
   for (int i = 0; i < ${LAMP_TAPS}; i++) {
     vec2 g = landing + spiral(float(i), ${LAMP_TAPS}.0) * radius;
-    dark += step(ownFromLamp(g) + uBias + 1.5, castAt(g));
+    dark += step(ownFromLamp(g) + bias + more, castAt(g));
   }
   return dark / ${LAMP_TAPS}.0;
 }
@@ -404,6 +470,8 @@ ${FACE}
 ${LAMP}
 uniform vec3 uColor;
 uniform float uDark;
+// 0..1: how much its shadows take of the light that is not its own
+uniform float uOver;
 uniform float uBacklight;
 void main () {
   readFace();
@@ -412,7 +480,12 @@ void main () {
   float behind = upright * (1.0 - smoothstep(-14.0, 4.0, uLamp.y - foot.y));
   float gloom = uBacklight * behind * (1.0 - far * far);
   light *= 1.0 - behind * mix(0.6, 0.96, uBacklight);
-  if (uDark > 0.0 && light > 0.0) light *= 1.0 - uDark * shaded();
+  if (uDark > 0.0 && light > 0.0) {
+    float dark = uDark * shaded();
+    // toward the edge of its light the shadow goes with it
+    gloom = max(gloom, dark * uOver * min(1.0, light * 2.5) * (1.0 - behind));
+    light *= 1.0 - dark;
+  }
   gl_FragColor = vec4(uColor * light * 0.5, gloom);
 }
 `;
@@ -508,8 +581,8 @@ uniform vec4 uColor;
 varying vec2 vUv;
 void main () {
   vec4 at = texture2D(uMap, vUv);
-  // lamp light fills the sun's shadows
-  gl_FragColor = uColor * at.r * (1.0 - 0.8 * at.a);
+  // lamp light fills the sun's shadows: near a lamp nothing is left of them
+  gl_FragColor = uColor * at.r * exp(-4.5 * at.a);
 }
 `;
 
@@ -553,11 +626,13 @@ void main () {
   float back = uBacklight * step(0.25, face.b);
   float z = floor(face.r * 255.0 + 0.5) * 8.0 + floor(face.g * 255.0 + 0.5) / 32.0;
   vec3 light = uLevel * (1.0 - back * sqrt(back) * mix(0.45, 0.94, smoothstep(0.0, 110.0, z)));
+  float front = mix(1.0, 0.4 * exp(-z / 34.0), back);
   if (uHas.y > 0.5) {
     vec4 lamps = texture2D(uLamps, vUv);
-    light = light * (1.0 - 0.85 * min(lamps.a, 1.0)) + lamps.rgb * 2.0;
+    float left = 1.0 - 0.85 * min(lamps.a, 1.0);
+    light = light * left + lamps.rgb * 2.0;
+    front *= left;
   }
-  float front = mix(1.0, 0.4 * exp(-z / 34.0), back);
   if (uHas.x > 0.5) light += uPool * texture2D(uBeams, vUv).g * front;
   light += uPatch * (1.0 - texture2D(uMap, vUv).r) * front;
   gl_FragColor = vec4(min(light * 0.5, 1.0), 1.0);

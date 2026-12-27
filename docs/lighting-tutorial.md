@@ -196,6 +196,9 @@ game always plays it.
 4. **Shadows › By height**: off, only the distance counts. On, the height of the lamp counts too, as in the real world: a low lamp throws
    long shadows, a high one short ones.
 
+5. **Shadows › Over daylight**: raise it when the lamp's shadows are too faint on a bright map. Near the lamp the sun's shadows fade away by
+   themselves.
+
 If the light shines somewhere else than the lamp stands, its foot was moved: set **Place › Foot X / Y** back to 0.
 
 A **Spotlight** (kind **Cone**) shines one way; its handles aim and open it. **Flicker** makes a flame, **Halo** the glow around the bulb, and
@@ -395,6 +398,7 @@ If the trees are not dark enough, raise **Backlight**. If everything is bright, 
 | A Sprite outline shadow stays empty | the picture is not inside the Node with the Shadow Body, or it is see-through (only pixels at least three quarters solid count) |
 | The shadow floats beside the thing | its foot is not on the Node's anchor (lesson 3) |
 | It shows in the editor, but not in the game | the ground has a higher **z** than the Node it is in. Put it in a Node with **YSort**, or lower the ground's z |
+| A character's shadow does not touch its feet | the picture has empty rows under the feet. Open the character's scene, **Add component** › **Shadow Body**, shape **Sprite outline**, and lower **Foot Y** (the player has -3) |
 | The house's shadow is a thin strip | **Depth** is too small |
 | The player walks in front of a tree they stand behind | the **YSort** component is missing on the Node they are in (lesson 1) |
 | God rays do not show | the map is too bright (lower **Light level**), the hour is close to 6 or 18, or the light bulb in the top toolbar is off |

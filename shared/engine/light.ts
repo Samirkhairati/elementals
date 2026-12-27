@@ -45,6 +45,7 @@ export const DEFAULT_LIGHT: LightProps = {
   nightColor: '#8fa6e8',
   // both
   darkness: 0.5,
+  shadowOver: 0.4,
   softness: 1,
   backlight: 0.5,
   rim: 0.4,
@@ -84,7 +85,7 @@ export const DEFAULT_LIGHT: LightProps = {
 export const LIGHT_SECTIONS: readonly { id: string; label: string; types: readonly LightProps['type'][]; keys: readonly (keyof LightProps)[] }[] = [
   { id: 'sun', label: 'Sun', types: ['sun'], keys: ['shines', 'clock', 'hour', 'maxLength', 'tilt', 'sunColor'] },
   { id: 'lamp', label: 'Lamp', types: ['point', 'cone'], keys: ['color', 'strength', 'radius', 'height', 'direction', 'spread', 'halo', 'when'] },
-  { id: 'shadows', label: 'Shadows', types: ['point', 'cone'], keys: ['shadows', 'darkness', 'softness', 'byHeight', 'maxLength'] },
+  { id: 'shadows', label: 'Shadows', types: ['point', 'cone'], keys: ['shadows', 'darkness', 'shadowOver', 'softness', 'byHeight', 'maxLength'] },
   { id: 'shadows', label: 'Shadows', types: ['sun'], keys: ['darkness', 'softness', 'characters'] },
   { id: 'edges', label: 'Edges', types: ['sun', 'point', 'cone'], keys: ['rim', 'rimWidth', 'rimBloom', 'backlight'] },
   { id: 'level', label: 'Light level', types: ['sun'], keys: ['level', 'dayColor', 'nightLevel', 'nightColor'] },
@@ -125,7 +126,7 @@ export function lightFieldShown(key: keyof LightProps, p: LightProps): boolean {
   if (needs && !(Number(p[needs]) > 0)) return false;
   if (p.type !== 'sun') {
     if (key === 'direction' || key === 'spread') return p.type === 'cone';
-    if (key === 'darkness' || key === 'softness' || key === 'byHeight') return p.shadows;
+    if (key === 'darkness' || key === 'shadowOver' || key === 'softness' || key === 'byHeight') return p.shadows;
     return key !== 'maxLength' || (p.shadows && !p.byHeight);
   }
   if (!p.shines) return INDOORS.has(key);

@@ -122,6 +122,22 @@ export function solidMesh(boxes: readonly ShadowBox[]): Float32Array {
   return new Float32Array(out);
 }
 
+/**
+ * How a picture stands for the light of a lamp at (x, y): the way its width runs over the ground. A picture is flat, but a tree or a person
+ * is about as deep as it is wide: it faces the lamp, or one beside it would see only its edge and throw no shadow. What is much wider than
+ * tall (a log, a cart) stays as it is drawn.
+ */
+export function pictureTurn(p: Pick<ShadowPicture, 'left' | 'right' | 'top' | 'foot'>, lamp: { x: number; y: number }): { x: number; y: number } {
+  const [dx, dy] = [(p.left + p.right) / 2 - lamp.x, p.foot - lamp.y];
+  const far = Math.hypot(dx, dy);
+  const round = Math.max(0, Math.min(1, (1.7 - (p.right - p.left) / Math.max(1, p.foot - p.top)) / 0.5));
+  if (far < 1 || round === 0) return { x: 1, y: 0 };
+  // across the way from the lamp, left to right as drawn
+  const side = dy < 0 ? -1 : 1;
+  const angle = Math.atan2(-dx * side, dy * side) * round;
+  return { x: Math.cos(angle), y: Math.sin(angle) };
+}
+
 export interface CastPlan<P> {
   /** The ground the shadows are drawn on: all that a pixel of the lit part may look up. */
   region: Rect;
@@ -136,9 +152,9 @@ export const SOFT_MARGIN = 24;
 
 /**
  * What to draw so that the light along `dir` (ground moved per pixel of height) can be looked up from everything seen in `area`, and
- * from the air up to `air` pixels above it; null when nothing throws a shadow there.
+ * from the air up to `air` pixels above it and `behind` pixels back along it; null when nothing throws a shadow there.
  */
-export function castPlan<P extends ShadowPicture>(pictures: readonly P[], boxes: readonly ShadowBox[], dir: Pick<SunLight, 'x' | 'y'>, area: Rect, air = 0): CastPlan<P> | null {
+export function castPlan<P extends ShadowPicture>(pictures: readonly P[], boxes: readonly ShadowBox[], dir: Pick<SunLight, 'x' | 'y'>, area: Rect, air = 0, behind = 0): CastPlan<P> | null {
   const points: { x: number; y: number }[] = [{ x: area.x, y: area.y }, { x: right(area), y: bottom(area) }];
   // A pixel of something upright stands on its foot and looks further along the light by its height.
   for (const o of pictures) {
@@ -147,7 +163,7 @@ export function castPlan<P extends ShadowPicture>(pictures: readonly P[], boxes:
   }
   for (const b of boxes) if (overlaps(shadowBoxOnScreen(b), area)) points.push(...shadowPolygon({ ...b, casts: true }, dir));
   // The air above a pixel is `z` further down the picture's ground, and looks along the light from there.
-  if (air > 0) for (const x of [area.x, right(area)]) for (const y of [area.y, bottom(area)]) points.push({ x: x + dir.x * air, y: y + (1 + dir.y) * air });
+  for (const z of [air, -behind]) if (z !== 0) for (const x of [area.x, right(area)]) for (const y of [area.y, bottom(area)]) points.push({ x: x + dir.x * z, y: y + (1 + dir.y) * z });
   const r = around(points);
   const region: Rect = { x: r.x - SOFT_MARGIN, y: r.y - SOFT_MARGIN, width: r.width + 2 * SOFT_MARGIN, height: r.height + 2 * SOFT_MARGIN };
   const casting = pictures.filter((o) => o.casts && overlaps(around(pictureShadow(o, dir)), region));

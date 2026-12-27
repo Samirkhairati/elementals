@@ -5,7 +5,7 @@
 import { shadowBoxTop } from '../engine/shadowBody.ts';
 import { LIGHT_HEIGHT_MAX } from '../look/schema.ts';
 import { lampReaches, sameNode, type Lamp, type LightFrame, type LightPicture } from './frame.ts';
-import { castPlan, faceMesh, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
+import { castPlan, faceMesh, pictureTurn, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
 import {
   BEAMS_FRAG,
   BLOOM_TAPS,
@@ -19,12 +19,14 @@ import {
   DRAW_OVAL_FRAG,
   DRAW_SHADOW_FRAG,
   DRAW_VERT,
+  HOLD_MAX,
   LAMP_FRAG,
   PICTURE_FRAG,
   PICTURE_VERT,
   QUAD_VERT,
   RIM_FRAG,
   SHADE_FRAG,
+  SMOOTH_FRAG,
   SOLID_FRAG,
   SOLID_VERT,
 } from './shaders.ts';
@@ -70,6 +72,7 @@ const PROGRAMS = {
   lamp: [QUAD_VERT, LAMP_FRAG],
   rim: [QUAD_VERT, RIM_FRAG],
   blur: [QUAD_VERT, BLUR_FRAG],
+  smooth: [QUAD_VERT, SMOOTH_FRAG],
   copy: [QUAD_VERT, COPY_FRAG],
   drawShadow: [DRAW_VERT, DRAW_SHADOW_FRAG],
   drawLight: [DRAW_VERT, DRAW_LIGHT_FRAG],
@@ -214,14 +217,20 @@ export class LightRenderer {
 
     let beams: Target | null = null;
     if (rays) {
-      const casts = this.casts('rayCasts', castPlan(frame.pictures, frame.boxes, rays, area, rays.height), rays);
-      beams = like('beams');
+      const casts = this.casts('rayCasts', castPlan(frame.pictures, frame.boxes, rays, area, rays.height, HOLD_MAX), rays);
+      const raw = like('rawBeams');
       p = receive('beams', casts);
       cloudy(p);
       gl.uniform2f(p.uniform('uSun'), rays.x, rays.y);
       gl.uniform1f(p.uniform('uTime'), rays.time);
       gl.uniform4f(p.uniform('uRays'), 1024 / rays.count, rays.thickness, rays.softness, rays.height);
       gl.uniform1f(p.uniform('uBreaks'), rays.breaks);
+      this.draw(FULL_QUAD);
+      beams = like('beams');
+      p = this.use('smooth');
+      bind(gl, 0, raw.texture, p.uniform('uFrom'));
+      bind(gl, 1, faces.texture, p.uniform('uFaces'));
+      gl.uniform2f(p.uniform('uFromSize'), faces.width, faces.height);
       this.draw(FULL_QUAD);
     }
 
@@ -267,6 +276,7 @@ export class LightRenderer {
         p = lampPass('lamp', l, casts);
         gl.uniform3f(p.uniform('uColor'), l.color[0], l.color[1], l.color[2]);
         gl.uniform1f(p.uniform('uDark'), l.darkness);
+        gl.uniform1f(p.uniform('uOver'), l.over);
         gl.uniform1f(p.uniform('uBacklight'), l.backlight);
         add(lit);
         if (rims && l.rim > 0) {
@@ -500,6 +510,8 @@ export class LightRenderer {
       const [ul, vt, ur, vb] = uv;
       bind(gl, 0, texture, p.uniform('uPicture'));
       gl.uniform1f(p.uniform('uFoot'), foot);
+      const turn = lamp ? pictureTurn({ left, right, top, foot }, lamp) : { x: 1, y: 0 };
+      gl.uniform3f(p.uniform('uTurn'), (left + right) / 2, turn.x, turn.y);
       this.draw(new Float32Array([left, top, ul, vt, right, top, ur, vt, left, bottom, ul, vb, left, bottom, ul, vb, right, top, ur, vt, right, bottom, ur, vb]));
     }
   }

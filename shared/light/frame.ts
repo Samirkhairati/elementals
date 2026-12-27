@@ -54,6 +54,8 @@ export interface Lamp extends Edges {
   cone: { x: number; y: number; cos: number } | null;
   /** 0 = throws none. */
   darkness: number;
+  /** 0..1: how much its shadows also take of the light that is not its own. */
+  over: number;
   softness: number;
   /**
    * How shadows grow: the shadow of a point `h` up lands `h / (reach - h)` times its way from the lamp further out (`byHeight`: reach =
@@ -216,6 +218,7 @@ export function lampOf(p: Readonly<LightProps>, x: number, y: number, at: { hour
     color: scaled(rgb(p.color), k),
     cone: p.type === 'cone' && p.spread < 360 ? { x: Math.cos(a), y: Math.sin(a), cos: Math.cos((p.spread * Math.PI) / 360) } : null,
     darkness: p.shadows ? p.darkness : 0,
+    over: p.shadowOver,
     softness: p.softness,
     byHeight: p.byHeight,
     reach: p.byHeight ? Math.max(1, p.height) : p.radius / Math.max(0.05, p.maxLength),

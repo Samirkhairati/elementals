@@ -8,7 +8,7 @@ import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
-import { boxAround, castPlan, faceMesh, SOFT_MARGIN, solidMesh, VERTEX_FLOATS } from "@shared/light/mesh.ts";
+import { boxAround, castPlan, faceMesh, pictureTurn, SOFT_MARGIN, solidMesh, VERTEX_FLOATS } from "@shared/light/mesh.ts";
 import { outlinesOf, type DrawnPicture } from "./shadowPictures";
 import { lampsOf, sunNodeOf } from "./lights";
 import { createDefaultComponent } from "@shared/engine/components.ts";
@@ -195,6 +195,26 @@ describe("the shadows of sprite outlines", () => {
     expect(cast.region.x + cast.region.width).toBeGreaterThanOrEqual(760 + 255);
     expect(cast.region.y + cast.region.height).toBeGreaterThanOrEqual(455 + 127);
     expect(cast.region.x).toBeLessThanOrEqual(-SOFT_MARGIN);
+  });
+
+  it("the rays also ask the way they came from", () => {
+    const tree = { left: 100, right: 160, top: 200, bottom: 460, foot: 455, casts: true };
+    const [plain, behind] = [0, 120].map((n) => castPlan([tree], [], { x: 1, y: 0.5 }, VIEW, 100, n)!.region);
+    expect([plain.x - behind.x, plain.y - behind.y]).toEqual([120, 180]);
+    expect(behind.x + behind.width).toBe(plain.x + plain.width);
+  });
+
+  it("a person beside a lamp turns to it, a cart stays as it is drawn", () => {
+    const person = { left: 84, right: 116, top: 52, foot: 100 };
+    const near = (turn: { x: number; y: number }, x: number, y: number) => {
+      expect(turn.x).toBeCloseTo(x);
+      expect(turn.y).toBeCloseTo(y);
+    };
+    near(pictureTurn(person, { x: 100, y: 40 }), 1, 0);
+    near(pictureTurn(person, { x: 40, y: 100 }), 0, -1);
+    near(pictureTurn(person, { x: 160, y: 100 }), 0, 1);
+    near(pictureTurn(person, { x: 100, y: 160 }), 1, 0);
+    near(pictureTurn({ ...person, left: 40, right: 160 }, { x: 0, y: 100 }), 1, 0);
   });
 
   it("one whose shadow is out of sight is left out, and none in sight is nothing to do", () => {

@@ -65,7 +65,10 @@ Shadow Body anywhere inside it throws that one instead; the shape None = no shad
 * **The eye switches a light off**, on the canvas and in the game (a hidden light is not exported).
 * **Lamps show where the map is dark**: lower the sun's Light level. A lamp's shadows go away from it and grow with the distance (up to Shadow
   length at the edge of its light); **By height** on = by the lamp's height too, as in the real world: a low lamp throws long ones. What hangs
-  in the same node as the lamp (its own post) throws none.
+  in the same node as the lamp (its own post) throws none. People and trees **turn toward the lamp** to throw their shadow (`pictureTurn`), so it
+  shows from every side; what is much wider than tall stays as drawn.
+* **A lamp and the sun**: lamp light clears the sun's shadows where it falls, and the lamp's own shadows take over. **Over daylight** (0 to 1) is how
+  much those also darken what the sun lights: raise it when they hardly show on a bright map, 0 = they only take away the lamp's own light.
 * **Edges** (every kind of light): **Rim light** brightens the edge of things that faces the light, most where a god ray touches it, and **Rim
   bloom** lets that edge glow past itself. **Backlight** darkens what stands between the light and the viewer, **the higher the darker** (the
   height of the light map): the top of a tree is nearly black against the bright ground, its foot keeps some of the light the ground throws back.
@@ -84,8 +87,8 @@ Sections of a Sun. All of them are in the map, not a picture over it: what stand
   same for any count), Softness, **Intensity** (adds light in the rays only; the rest of the picture stays), **Height** (how far up they begin,
   so how long they are), Breaks (holes along a ray), **Pools** (light where they land), **Glow** (a haze close around each ray), Animate and
   Speed. **Follow the sun** leans them like the shadows; off = a Slant of their own. They want a dim map: Light level around 0.6.
-  What stands in a ray **cuts it off**: a gap runs on behind it, along the ray. The air is thickest near the ground, so a tree's foot is veiled
-  and its top stands out of it. The Height counts as at least 60 px (`RAY_HEIGHT_MIN`): below that there would be no air to be cut.
+  What stands in a ray **cuts it off**: no ray shows on the thing itself, and a gap runs on behind it along the ray, longer the taller it is
+  (`HOLD_MIN`, `HOLD_MAX`, `HOLD_OWN` in `shaders.ts`: a picture is flat, what it shows is not). The Height counts as at least 60 px (`RAY_HEIGHT_MIN`): below that there would be no air to be cut.
 * **Clouds**: Cover, Darkness, Sunny patches (the gaps light up), Size, Softness, Speed, Drift to. Their shadows fall on the ground and up what
   stands on it, and they cut the rays off.
 * **Mist and dust**: puffs of low fog with a height (tall things stand out of it, light and shadow show in it), and specks that are bright in
@@ -142,7 +145,8 @@ the settings' hour only shows in the editor. Without the clock the hour stays th
    wins). A pixel at height `z` over the ground point `p` looks at `p + sun * z` and is in shadow when something higher than itself is there;
    samples around it, spread by the height difference, make the soft edge. A lamp's map is the same with its perspective.
 3. **Rays**: 20 steps up through the air over each pixel, closer together near the ground where the air is thicker, ask the cast map whether the
-   light gets there.
+   light gets there, after 16 back along the way it came. Each pixel of a 4 x 4 square starts elsewhere in its first step; `SMOOTH_FRAG`
+   makes one of them, within one thing only.
 4. **Edges**: the bright edges of every light in one map; what should bloom is blurred in a smaller one and added on top.
 5. **The light map** (above), then the picture: shadows as a dark blue, the light level times lamps and pools, the rays added on top.
 

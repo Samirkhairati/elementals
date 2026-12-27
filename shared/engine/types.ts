@@ -271,6 +271,8 @@ export interface LightProps {
   nightLevel: number;
   nightColor: string;
   // ── both ──
+  /** A lamp: how much its shadows also darken what the sun and other lamps light, 0..1. */
+  shadowOver: number;
   /** How dark its shadows are. */
   darkness: number;
   /** How soft the edges of its shadows are, 0..3. */

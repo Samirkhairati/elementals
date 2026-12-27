@@ -30,6 +30,8 @@ describe('the Light component', () => {
     expect(lightFieldShown('raySlant', light({ type: 'sun', rays: true, rayFollow: false }))).toBe(true)
     expect(lightFieldShown('level', light({ type: 'sun', shines: false }))).toBe(true)
     expect(lightFieldShown('rimBloom', light({ type: 'point', rim: 0 }))).toBe(false)
+    expect(lightFieldShown('shadowOver', light({ type: 'point', shadows: false }))).toBe(false)
+    expect(lightFieldShown('shadowOver', light({ type: 'point', shadows: true }))).toBe(true)
     expect(lightFieldShown('rimBloom', light({ type: 'point', rim: 0.5 }))).toBe(true)
     expect(lightFieldShown('rays', light({ type: 'sun', shines: false }))).toBe(false)
   })
@@ -55,6 +57,10 @@ describe('what a light does', () => {
     expect(raysOf({ ...p, rays: false }, sun, own)).toBeNull()
     expect(raysOf({ ...p, shines: false }, sun, own)).toBeNull()
     expect(raysOf(p, sunAt(6, own), own)).toBeNull()
+  })
+
+  it('a lamp says how much its shadows darken the light of others', () => {
+    expect(lampOf(light({ type: 'point', shadowOver: 0.7 }), 0, 0, { hour: 12, time: 0 })!.over).toBe(0.7)
   })
 
   it('a lamp shines by its colour and strength; a cone knows its way; one for the night is off by day', () => {

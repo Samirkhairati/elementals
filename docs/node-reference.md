@@ -179,6 +179,7 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **Shadows** (`shadows`): Shadow Bodies and characters near it throw shadows away from it. What sits in the same node as the lamp (its own post) does not.
   - **By height** (`byHeight`): Off: a shadow grows with the distance from the lamp, whatever the lamp's height. On: as in the real world, by the lamp's height too: a low lamp throws long shadows, and what is taller than the lamp throws an endless one.
   - **Darkness** (`darkness`): How dark the shadows are.
+  - **Over daylight** (`shadowOver`): How much the lamp's shadows also darken what the sun and other lamps light. Raise it when they hardly show on a bright map. 0: they only take away this lamp's own light.
   - **Softness** (`softness`): How soft the edges are: sharp at the foot, softer the further a shadow falls. 0: sharp everywhere.
   - **Backlight** (`backlight`): How dark trees, houses and characters turn when the light is behind them: their tops the most, their feet catch what the bright ground throws back. 1: silhouettes.
   - **Rim light** (`rim`): Bright edges on things, on the side the light comes from.
