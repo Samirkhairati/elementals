@@ -1,7 +1,7 @@
 # Pokémon Essentials study (for the Pokémon plugin and the migration)
 
 What Pokémon Essentials does, what we take from it, and what a migration of an Essentials + RPG Maker XP (RMXP) game has to
-read. The second reference study, after [psdk-study.md](psdk-study.md); Showdown comes next.
+read. The second reference study, after [psdk-study.md](psdk-study.md); then [showdown-study.md](showdown-study.md).
 
 * Read: `pokemon-essentials` at commit `44bb2d25` (2026-11-21, "based on Essentials v22"), cloned to
   `~/Documents/Development/References/pokemon-essentials`. By reading only: it was not run.
