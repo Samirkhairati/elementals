@@ -1,7 +1,7 @@
 # PSDK study (for the Pokémon plugin)
 
 What Pokémon SDK (PSDK) does, what we take from it and what we do differently. The first of the reference studies for a new
-Pokémon plugin (Essentials and Showdown come next). The plugin is new: it does not build on Creatures.
+Pokémon plugin (then [Essentials](essentials-study.md); Showdown comes next). The plugin is new: it does not build on Creatures.
 
 * Read: `pokemonsdk` at commit `496e4e8e` (2026-12-28), cloned to `~/Documents/Development/References/pokemonsdk`, and Pokémon
   Studio's data schemas on GitHub. By reading only: PSDK was not run.
