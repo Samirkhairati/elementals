@@ -181,6 +181,8 @@ The author can also fix a player option, for example Set only.
 | Player options (M13) | Choices |
 |---|---|
 | Battle style | Switch / Set |
+| Language | Those the game has |
+| Window style | The themes the game has |
 | Battle animations | On / Off |
 | Text speed | Slow / Medium / Fast / At once |
 | Music, sounds, cries | Volume each |
@@ -243,6 +245,17 @@ These are not Pokémon things, so they go into the core, where every game can us
 | E10 | Tiles blocked from one side | 2 | Maps, migration |
 | E11 | Title screen | 2 | M12 |
 | E12 | Pictures on screen in events | 2 | Cutscenes, migration |
+| E13 | Languages: the game's texts in several languages | 2 | M13, everything with text |
+| E14 | UI style: one theme for text boxes, choices and menus | 1 | B27, B28, all menus |
+
+**E13, languages.** Nothing exists yet. The author writes texts as now; the editor collects them all (dialogue, choices, names, menu and
+battle texts) into a table with a column per language, and a missing translation shows the original. To keep that cheap, the plugin's own
+texts are keys with values from the start (step 2). The bitmap font has European letters only; others need another font.
+
+**E14, UI style.** Today the colours are fixed in the code (`DIALOGUE_COLORS`, `ui/ui.css`). A theme (font, colours, window frame picture,
+selection, corners) becomes part of the Game Settings, and the dialogue, the game menu and every plugin screen draw with it. It comes before the
+first battle screen, so no screen is built twice. Several themes = the player's choice of frame in the Options. The *layout* of a screen
+stays code (M16 is the later step).
 
 ## D. Data in the Database
 
@@ -273,13 +286,13 @@ Each step ends with something to play or see.
 | Step | Build | Systems | Done when |
 |---|---|---|---|
 | **1. Data** | Plugin, tables, PBS importer | D1–D8, E1–E3 | An Essentials data folder shows up in the Database |
-| **2. A battle** | Showdown inside, the layer, a plain screen, simple AI | B1–B10, B12, B19, B27–B29, P1, P2 | A battle against a trainer runs in the game, start to end |
+| **2. A battle** | Showdown inside, the layer, a plain screen, simple AI | B1–B10, B12, B19, B27–B29, P1, P2, E14 | A battle against a trainer runs in the game, start to end |
 | **3. First playable** | Route, wild battles, catching, party, bag, healing | Everything else of priority 1 | You start in a town, cross a route, catch, win, heal, save and go on |
 | **4. Sound and feel** | Music, sounds, battle start, move animations | E5, B30, B31, D11 | It looks and sounds like a game |
 | **5. Growing** | Evolution, forms, boxes, TMs, Pokédex, shop, held items | P5–P12, I5–I8, M7–M9, B25 | A team can be built over a whole game |
 | **6. The world** | Zones, weather, field moves, fishing, bicycle, badges, town map | O8–O19, S2–S4, E4 (rest), E6–E10, E12, D9, D10, M10, M11, M14 | Two towns, a gym, a cave and a sea route |
 | **7. Full battles** | Doubles, partners, clever AI, boss events, obedience | B20–B24, B26, B38 | A gym leader and an Elite Four that are hard to beat |
-| **8. A whole game** | Title, options, credits | M12, M13, M15, E11 | A short game from title to credits |
+| **8. A whole game** | Title, options, credits | M12, M13, M15, E11, E13 | A short game from title to credits |
 | **9. Migration** | Maps and tilesets, then events, then trainers and items | see [essentials-study.md](essentials-study.md) | A real Essentials game can be walked through, then played |
 | **10. Extras** | Priority 3, in the order people ask | | |
 
