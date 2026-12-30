@@ -57,6 +57,7 @@ The turn rules come from Showdown. Everything around them (screen, AI, catching,
 | B24 | Obedience | Too high a level for your badges: does not listen | 2 | New |
 | B25 | EVs from battle | The hidden points each beaten Pokémon gives | 2 | New |
 | B26 | Special battles | Ghost that cannot be caught, first battle of the game, one that runs away | 2 | New |
+| B38 | Battle style: Switch or Set | Switch: before the foe's next Pokémon comes in, you may change yours. Set: you are not asked | 2 | New |
 
 ### Screen
 
@@ -166,11 +167,43 @@ Field moves: by default the player needs the badge and a Pokémon that *can* lea
 | M10 | Trainer card with badges | 2 | New |
 | M11 | Town map | 2 | New |
 | M12 | Title screen: New game, Continue | 2 | New (engine) |
-| M13 | Options: text speed, animations, battle style | 2 | Engine + |
+| M13 | Options, see *Settings* | 2 | Engine + |
 | M14 | Enter a name | 2 | New (engine) |
 | M15 | Hall of fame and credits | 2 | New |
 | M16 | Restyle a menu without code | 3 | New |
 | M17 | Pokégear, jukebox | Skip | |
+
+## Settings
+
+Two lists: what the **player** changes in the game's Options, and what the **author** decides for the whole game in the plugin's settings.
+The author can also fix a player option, for example Set only.
+
+| Player options (M13) | Choices |
+|---|---|
+| Battle style | Switch / Set |
+| Battle animations | On / Off |
+| Text speed | Slow / Medium / Fast / At once |
+| Music, sounds, cries | Volume each |
+| Nickname after a catch | Ask / Do not ask |
+| Party full after a catch | Ask / Always to the box |
+| Running | Hold the key / Always |
+
+| Author settings | Choices |
+|---|---|
+| Exp. Share | Whole party / only who fought / an item turns it on |
+| EXP for catching | On / Off |
+| EXP scaled by level | On / Off |
+| Level limit, level cap per badge | A number / None |
+| Bag items in trainer battles | Allowed / a number per battle / Not |
+| Mega Evolution, Z-Moves, Dynamax, Terastal | On / Off each |
+| TMs | Used up / Kept |
+| Field moves | Badge and able to learn it / must know the move / a key item |
+| Poison on the map | On / Off |
+| Money lost on defeat | By level and badges / None |
+| Shiny chance | One in a number |
+| Trade evolutions | By trade / also by an item or level |
+
+A setting arrives together with the system it belongs to, so most author settings exist long before the Options page.
 
 ## S. Story and people
 
@@ -245,7 +278,7 @@ Each step ends with something to play or see.
 | **4. Sound and feel** | Music, sounds, battle start, move animations | E5, B30, B31, D11 | It looks and sounds like a game |
 | **5. Growing** | Evolution, forms, boxes, TMs, Pokédex, shop, held items | P5–P12, I5–I8, M7–M9, B25 | A team can be built over a whole game |
 | **6. The world** | Zones, weather, field moves, fishing, bicycle, badges, town map | O8–O19, S2–S4, E4 (rest), E6–E10, E12, D9, D10, M10, M11, M14 | Two towns, a gym, a cave and a sea route |
-| **7. Full battles** | Doubles, partners, clever AI, boss events, obedience | B20–B24, B26 | A gym leader and an Elite Four that are hard to beat |
+| **7. Full battles** | Doubles, partners, clever AI, boss events, obedience | B20–B24, B26, B38 | A gym leader and an Elite Four that are hard to beat |
 | **8. A whole game** | Title, options, credits | M12, M13, M15, E11 | A short game from title to credits |
 | **9. Migration** | Maps and tilesets, then events, then trainers and items | see [essentials-study.md](essentials-study.md) | A real Essentials game can be walked through, then played |
 | **10. Extras** | Priority 3, in the order people ask | | |
