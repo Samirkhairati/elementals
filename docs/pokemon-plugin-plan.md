@@ -247,6 +247,8 @@ These are not Pokémon things, so they go into the core, where every game can us
 | E12 | Pictures on screen in events | 2 | Cutscenes, migration |
 | E13 | Languages: the game's texts in several languages | 2 | M13, everything with text |
 | E14 | UI style: one theme for text boxes, choices and menus | 1 | B27, B28, all menus |
+| E15 | Ground kinds as a dropdown the plugins fill (free text today) | 1 | O3, O5, O16 |
+| E16 | A plugin's own card on the Level (map) properties | 1 | Encounters, later zone, music, weather |
 
 **E13, languages.** Nothing exists yet. The author writes texts as now; the editor collects them all (dialogue, choices, names, menu and
 battle texts) into a table with a column per language, and a missing translation shows the original. To keep that cheap, the plugin's own
@@ -275,9 +277,40 @@ One table each, with a page in the editor.
 | D10 | Badges, regional Pokédexes, town map | 2 |
 | D11 | Move animations | 2 |
 | D12 | Pokémon Showdown team text, in and out for trainers | 3 |
+| D13 | Shops | 2 |
+| D14 | Berries | 3 |
 
 **PBS importer** (priority 1): reads an Essentials game's text files into these tables. It fills the Database, and it is the first piece of
 the migration.
+
+## How an author makes things
+
+Everything uses screens the editor already has. Where a thing is made follows from what it is:
+
+| It is... | Made in |
+|---|---|
+| A property of a **tile**, the same wherever it is painted | Database › Tilesets › Paint |
+| A **thing on the map** | Add Child Node › a ready-made scene of the plugin, set up in its Properties card |
+| A **list used by name** in several places | A Database table |
+| Something that **happens** | A command in the event editor |
+
+| Thing | Where | What you fill in |
+|---|---|---|
+| Ledge | Tileset, once | Paint `ledge down` / `left` / `right` on the tiles; then just draw with them |
+| Grass, water, ice, currents | Tileset, once | The same: pick the ground kind and paint it on the tiles |
+| Berry tree | Ready-made scene | Berry, already grown or empty soil. How long it grows and how much it gives is in Database › Berries |
+| Wild encounters | Database › Encounter groups, then the Level card | The group: Pokémon, levels, weight, time of day. The Level card: which group for grass, cave, water, each rod |
+| A special patch | An Area with the Wild Encounters component | Another group for the painted tiles of that Area |
+| Trainer | Ready-made scene | A trainer of Database › Trainers, how far they see, what they say |
+| Item on the ground | Ready-made scene | Item, amount, hidden or not |
+| Shop | Database › Shops, then a Shopkeeper scene or the Open Shop command | Items, a price of its own if wanted, from how many badges on |
+| Nurse, PC, cut tree, boulder | Ready-made scenes | Little or nothing |
+| Fixed Pokémon, gift, trade | Ready-made scene or a command | Species, level, what happens after |
+
+* **No painted encounter layer** as in Creatures: the ground of the tile says it, and an Area covers the exceptions. One way instead of three.
+* A ready-made scene is an ordinary scene: its event can be opened and changed like any other.
+* Problems are shown: a tall grass tile on a map without a group, a trainer with an empty team, a shop with no items.
+* New for this: E15 and E16. All else (tables with lists, components, ready-made scenes, commands) is there and used by Creatures.
 
 ## Order of building
 
@@ -285,11 +318,11 @@ Each step ends with something to play or see.
 
 | Step | Build | Systems | Done when |
 |---|---|---|---|
-| **1. Data** | Plugin, tables, PBS importer | D1–D8, E1–E3 | An Essentials data folder shows up in the Database |
+| **1. Data** | Plugin, tables, PBS importer | D1–D8, E1–E3, E15, E16 | An Essentials data folder shows up in the Database |
 | **2. A battle** | Showdown inside, the layer, a plain screen, simple AI | B1–B10, B12, B19, B27–B29, P1, P2, E14 | A battle against a trainer runs in the game, start to end |
 | **3. First playable** | Route, wild battles, catching, party, bag, healing | Everything else of priority 1 | You start in a town, cross a route, catch, win, heal, save and go on |
 | **4. Sound and feel** | Music, sounds, battle start, move animations | E5, B30, B31, D11 | It looks and sounds like a game |
-| **5. Growing** | Evolution, forms, boxes, TMs, Pokédex, shop, held items | P5–P12, I5–I8, M7–M9, B25 | A team can be built over a whole game |
+| **5. Growing** | Evolution, forms, boxes, TMs, Pokédex, shop, held items | P5–P12, I5–I8, M7–M9, B25, D13 | A team can be built over a whole game |
 | **6. The world** | Zones, weather, field moves, fishing, bicycle, badges, town map | O8–O19, S2–S4, E4 (rest), E6–E10, E12, D9, D10, M10, M11, M14 | Two towns, a gym, a cave and a sea route |
 | **7. Full battles** | Doubles, partners, clever AI, boss events, obedience | B20–B24, B26, B38 | A gym leader and an Elite Four that are hard to beat |
 | **8. A whole game** | Title, options, credits | M12, M13, M15, E11, E13 | A short game from title to credits |
