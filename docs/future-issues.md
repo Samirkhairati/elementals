@@ -174,6 +174,13 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **The solver scans the set's tiles for every cell** (`paintAutotile`): fine for a few hundred tiles; index the tiles by their bits if
   a set grows into thousands or a bucket fills a huge map.
 
+## Vegetation (docs/vegetation.md)
+
+- **A Look inside a Node does not grade the Vegetation in that Node**: only the map's look reaches it.
+- **Shadows of plants stand still** while the plants sway.
+- **The editor does not sort plants among characters**: a Vegetation is drawn where its row is, the game sorts it by the feet.
+- **No sound of its own**: rustling is a step sound for its ground kind, once steps play sounds.
+
 ## Code health
 
 - **`PropBag` is `Record<string, any>`** (`editor/src/types/editor.ts`): inspector component props are untyped. `Record<string, unknown>`
