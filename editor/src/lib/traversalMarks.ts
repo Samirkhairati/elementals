@@ -14,6 +14,12 @@ const OUT: Record<Side, [number, number]> = { left: [-1, 0], right: [1, 0], top:
 /** How big an edge's badge is and how far outside its edge it sits, in screen pixels. */
 export const BADGE_RADIUS = 9
 const BADGE_GAP = 20
+/** Above the top edge is the node's name: its badge goes over that. */
+const TOP_GAP = 32
+/** A selected bridge's edges are drawn this far outside its box, clear of the selection frame and its handles. */
+const EDGE_GAP = 4
+/** Below this zoom an unselected bridge does not say its height. */
+const LEVEL_SCALE = 0.5
 
 /** The two ends of an edge. */
 export function edgeLine(b: MapBox, side: Side): [number, number, number, number] {
@@ -27,7 +33,8 @@ export function edgeLine(b: MapBox, side: Side): [number, number, number, number
 export function badgeAt(b: MapBox, side: Side, scale: number): { x: number; y: number } {
   const [x0, y0, x1, y1] = edgeLine(b, side)
   const [dx, dy] = OUT[side]
-  return { x: (x0 + x1) / 2 + (dx * BADGE_GAP) / scale, y: (y0 + y1) / 2 + (dy * BADGE_GAP) / scale }
+  const gap = (side === 'top' ? TOP_GAP : BADGE_GAP) / scale
+  return { x: (x0 + x1) / 2 + dx * gap, y: (y0 + y1) / 2 + dy * gap }
 }
 
 /** What a click on an edge's badge makes of it. */
@@ -109,8 +116,10 @@ export function drawBridge(ctx: CanvasRenderingContext2D, b: MapBox, props: Brid
   ctx.globalAlpha = strong ? 1 : 0.7
   ctx.fillStyle = 'rgba(56,189,248,.1)'
   ctx.fillRect(b.left, b.top, b.right - b.left, b.bottom - b.top)
+  const out = strong ? EDGE_GAP * px : 0
+  const around = { left: b.left - out, right: b.right + out, top: b.top - out, bottom: b.bottom + out }
   for (const side of SIDES) {
-    const [x0, y0, x1, y1] = edgeLine(b, side)
+    const [x0, y0, x1, y1] = edgeLine(around, side)
     ctx.beginPath()
     ctx.moveTo(x0, y0)
     ctx.lineTo(x1, y1)
@@ -119,7 +128,7 @@ export function drawBridge(ctx: CanvasRenderingContext2D, b: MapBox, props: Brid
     ctx.setLineDash([])
   }
   if (strong) for (const side of SIDES) drawBadge(ctx, badgeAt(b, side, scale), side, props[side], px)
-  if (props.level > 1 || strong) {
+  if (strong || (props.level > 1 && scale >= LEVEL_SCALE)) {
     ctx.font = `600 ${11 * px}px ui-sans-serif, system-ui, sans-serif`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'

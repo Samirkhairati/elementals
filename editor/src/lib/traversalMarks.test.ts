@@ -17,7 +17,7 @@ describe('the marks of climbable walls and bridges', () => {
 
   it("an edge's badge is outside the middle of its edge, as far on screen at any zoom", () => {
     expect(edgeLine(box, 'top')).toEqual([64, 96, 128, 96])
-    expect(badgeAt(box, 'top', 1)).toEqual({ x: 96, y: 76 })
+    expect(badgeAt(box, 'top', 1)).toEqual({ x: 96, y: 64 })
     expect(badgeAt(box, 'right', 2)).toEqual({ x: 138, y: 144 })
   })
 

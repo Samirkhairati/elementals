@@ -5,13 +5,14 @@ import { ParentComponent } from "@/ecs/components/ParentComponent";
 import { ShadowBodyComponent } from "@/ecs/components/ShadowBodyComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
-import { entitiesById, entityShown } from "@/ecs/systems/ParentFollowSystem";
+import { entitiesById } from "@/ecs/systems/ParentFollowSystem";
 import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
 import type { ShadowPicture } from "@shared/engine/shadowBody.ts";
 import type { ShadowBodyProps } from "@shared/engine/types.ts";
 import type { NodePlace } from "@shared/light/frame.ts";
 import { placeOf } from "./lights";
+import { inTheLight } from "./shadowBoxes";
 
 /** What a drawn picture must tell (a Phaser image or sprite). */
 export type DrawnPicture = Pick<Phaser.GameObjects.Image, "x" | "y" | "originX" | "originY" | "displayWidth" | "displayHeight" | "flipX" | "flipY" | "depth" | "visible" | "frame">;
@@ -54,6 +55,7 @@ export function outlinesOf<T extends DrawnPicture>(
 ): Outline<T>[] {
   const out: Outline<T>[] = [];
   const byId = entitiesById(world);
+  const lit = inTheLight(world);
   const bodyOf = (entity: Entity) => world.getComponent(entity, ShadowBodyComponent)?.props;
   const footOf = (entity: Entity) => {
     const transform = world.getComponent(entity, TransformComponent);
@@ -71,12 +73,12 @@ export function outlinesOf<T extends DrawnPicture>(
     if (foot !== undefined) out.push(outlineOf(image, foot, casts(body), placeOf(world, entity, options.map)));
   }
   const own = options.characters ? familiesWithBody(world, byId) : new Set<Entity>();
-  for (const [entity] of world.view(TransformComponent, SpriteComponent)) {
+  for (const [entity, transform] of world.view(TransformComponent, SpriteComponent)) {
     const body = bodyOf(entity);
     if (body ? !upright(body) : !options.characters || own.has(entity)) continue;
     const image = options.spriteOf(entity);
     const foot = footOf(entity);
-    if (image && image.visible && foot !== undefined && entityShown(world, entity)) out.push(outlineOf(image, foot, body ? casts(body) : true, placeOf(world, entity, options.map)));
+    if (image && image.visible && foot !== undefined && lit(entity, transform)) out.push(outlineOf(image, foot, body ? casts(body) : true, placeOf(world, entity, options.map)));
   }
   return out.sort((a, b) => a.image.depth - b.image.depth);
 }

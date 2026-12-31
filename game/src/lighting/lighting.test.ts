@@ -5,6 +5,7 @@ import { DEFAULT_SHADOW_BODY, shadowBox } from "@shared/engine/shadowBody.ts";
 import type { ShadowBodyProps } from "@shared/engine/types.ts";
 import { defaultGameSettings } from "@shared/gameSettings.ts";
 import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
+import { BridgeComponent } from "@/ecs/components/BridgeComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
@@ -39,6 +40,16 @@ describe("the bodies of the map", () => {
     rig.world.getComponent(tree, SpriteComponent)!.visible = false;
     expect(shadowBoxesOf(rig.world)).toEqual([]);
   });
+});
+
+it("what walks under a bridge throws no shadow on its deck; what stands on it does", () => {
+  rig = makeScriptRig();
+  const deck = rig.add({ id: "bridge", col: 2, row: 5, sprite: false, collider: false, components: { Bridge: { width: 128, height: 32, offsetX: 48 } } });
+  rig.world.getComponent(deck, BridgeComponent)!.deckDepth = 0;
+  rig.add({ id: "below", col: 3, row: 5, components: { ShadowBody: {} } });
+  expect(shadowBoxesOf(rig.world)).toHaveLength(0);
+  rig.add({ id: "above", col: 4, row: 5, parent: "bridge", components: { ShadowBody: {} } });
+  expect(shadowBoxesOf(rig.world)).toHaveLength(1);
 });
 
 describe("what the light passes draw", () => {

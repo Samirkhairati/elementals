@@ -70,7 +70,7 @@ function makeMap(walls: string[] = [], freeWalk = true) {
     const t = world.addComponent(e, at(col, row));
     const grid = world.addComponent(e, new GridMovementComponent({ speed: 160 }));
     const animator = world.addComponent(e, new AnimatorComponent({ characterId: 'c', def: null }));
-    world.addComponent(e, new ColliderComponent({ width: 20, height: 12 } as never));
+    world.addComponent(e, new ColliderComponent({ width: 16, height: 8, offsetY: -2 } as never));
     const free = player ? world.addComponent(e, new FreeMovementComponent({ speed: 160 })) : undefined;
     if (player) world.addComponent(e, new PlayerControlComponent());
     if (parent) world.addComponent(e, new ParentComponent(parent));
@@ -84,7 +84,7 @@ function makeMap(walls: string[] = [], freeWalk = true) {
       grid.holdDuration = 1000;
       for (let i = 0; i < frames; i++) world.update(16);
     };
-    return { e, t, grid, free, animator, go, on: () => bridgeOf(world, e), tile: () => [Math.floor(t.x / 32), Math.floor((t.y - 1) / 32)] };
+    return { e, t, grid, free, animator, go, on: () => bridgeOf(world, e), tile: () => [Math.floor(t.x / 32), Math.floor((t.y - 3) / 32)] /* where its feet are: 2 px above the anchor */ };
   };
   return { world, movement, spatial, bridge, wall, body, walker };
 }

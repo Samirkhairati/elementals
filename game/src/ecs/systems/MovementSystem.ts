@@ -467,7 +467,8 @@ export class MovementSystem extends System {
       const box = moverBox(world.getComponent(entity, ColliderComponent));
       const x = transform.x + box.offsetX + dx * (box.halfW + 2);
       const feet = transform.y + box.offsetY;
-      const y = dy > 0 ? feet + 2 : dy < 0 ? feet - box.height - 2 : feet - 1;
+      // Down: past the anchor too, which is where a deck ends (a body may end a little above it).
+      const y = dy > 0 ? Math.max(feet, transform.y) + 2 : dy < 0 ? feet - box.height - 2 : feet - 1;
       if (stopped && this.tryCross(entity, transform, free.direction, x, y, world, false)) return;
     }
 

@@ -1,6 +1,7 @@
 // The cards of a climbable wall and a bridge (shared/engine/traversal.ts, docs/engine-design.md). What a bridge's edges are is
 // also set on the map, with the badges of the selected one (canvas/konva/KonvaTraversal.tsx).
 
+import { MoveHorizontal, MoveVertical } from 'lucide-react'
 import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
 import { normalizeProps } from '../../../../../shared/engine/components'
 import { BRIDGE_LEVEL_MAX, SIDES, bridgeRuns, edgesOfRuns, type Side } from '../../../../../shared/engine/traversal'
@@ -93,7 +94,7 @@ export function BridgeCardBody({ value, onChange, onChangeMany, empty }: Pick<Cu
         <Segmented<string>
           aria-label="Runs"
           value={bridgeRuns(p)}
-          options={[{ value: 'across', label: '↔ Left–right', ariaLabel: 'Left to right' }, { value: 'upDown', label: '↕ Up–down', ariaLabel: 'Up and down' }]}
+          options={[{ value: 'across', icon: <MoveHorizontal />, label: 'Left–right', ariaLabel: 'Left to right' }, { value: 'upDown', icon: <MoveVertical />, label: 'Up–down', ariaLabel: 'Up and down' }]}
           onChange={(runs) => onChangeMany(edgesOfRuns(runs as 'across' | 'upDown') as unknown as PropBag)}
         />
       </Field>

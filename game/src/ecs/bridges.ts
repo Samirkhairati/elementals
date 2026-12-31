@@ -173,16 +173,17 @@ const UNDER = 5e-7;
 /** The depth of something at `depth` standing at (x, y): just below the lowest deck it is under, else as it was. */
 export function depthUnderBridges(world: World, decks: readonly Deck[], entity: Entity, at: At, depth: number): number {
   let out = depth;
-  let level: number | undefined;
-  for (const d of decks) {
-    if (d.depth === null || d.entity === entity || !standsIn(d, at.x, at.y)) continue;
-    if (level === undefined) {
-      const on = bridgeOf(world, entity);
-      level = on === null ? 0 : (world.getComponent(on, BridgeComponent)?.props.level ?? 0);
-    }
-    if (level < d.level) out = Math.min(out, d.depth - UNDER + (UNDER / 2) * Math.min(1, Math.max(0, depth) / 100));
-  }
+  for (const d of decksOver(world, decks, entity, at)) out = Math.min(out, d.depth! - UNDER + (UNDER / 2) * Math.min(1, Math.max(0, depth) / 100));
   return out;
+}
+
+/** The drawn decks something standing at `at` is under: they hide it, and take the light its shadow would need. */
+export function decksOver(world: World, decks: readonly Deck[], entity: Entity, at: At): Deck[] {
+  const here = decks.filter((d) => d.depth !== null && d.entity !== entity && standsIn(d, at.x, at.y));
+  if (here.length === 0) return here;
+  const on = bridgeOf(world, entity);
+  const level = on === null ? 0 : (world.getComponent(on, BridgeComponent)?.props.level ?? 0);
+  return here.filter((d) => level < d.level);
 }
 
 /** What each step of a bridge's height adds to the depth of its art, so a higher one lies over a lower one of the same z. */
