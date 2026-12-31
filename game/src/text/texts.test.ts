@@ -193,7 +193,7 @@ describe("the menu's words", () => {
     const choice = { get: () => "en", set: () => {} };
     const pages = [
       savePage({ saves: { save: async () => true, load: async () => true, peek: () => null }, mapName: (id) => id }),
-      settingsPage({ store: settingsStore, refreshView: () => {}, frameRate: { get: () => 0, set: () => {} }, language: { list: LANGUAGES, ...choice }, fullscreen: { get: () => false, set: () => {} } }),
+      settingsPage({ store: settingsStore, refreshView: () => {}, frameRate: { get: () => 0, set: () => {} }, language: { list: LANGUAGES, ...choice }, theme: { list: () => [], get: () => "classic", set: () => {} }, fullscreen: { get: () => false, set: () => {} } }),
     ];
     const words = pages.flatMap((p) => [
       p.label,

@@ -13,6 +13,7 @@ import {
   type SunSettings,
   type TextSettings,
 } from "@shared/gameSettings.ts";
+import type { UiSettings } from "@shared/uiTheme.ts";
 
 export type { CameraSettings, ControlsSettings, DisplaySettings, MovementSettings, PlayerSettings };
 
@@ -45,6 +46,8 @@ export interface GameSettingsState {
   controls: ControlsSettings;
   /** The languages (Game Settings › Languages). */
   text: TextSettings;
+  /** The windows' theme and the project's own ones (Game Settings › Windows). */
+  ui: UiSettings;
 }
 
 type Listener = (state: Readonly<GameSettingsState>) => void;
@@ -71,6 +74,7 @@ export class SettingsStore {
     sun: defaultGameSettings().sun,
     controls: defaultGameSettings().controls,
     text: defaultGameSettings().text,
+    ui: defaultGameSettings().ui,
   };
 
   private listeners: Set<Listener> = new Set();
@@ -172,6 +176,7 @@ export class SettingsStore {
     this._state.sun = settings.sun;
     this._state.controls = settings.controls;
     this._state.text = settings.text;
+    this._state.ui = settings.ui;
     this._state.tileBasedMovement = settings.movement.tileBased;
     this.notify();
     return settings;
@@ -180,6 +185,11 @@ export class SettingsStore {
   /** The languages of the game. */
   public get text(): Readonly<TextSettings> {
     return this._state.text;
+  }
+
+  /** How the windows look (ui/theme.ts uses it). */
+  public get ui(): Readonly<UiSettings> {
+    return this._state.ui;
   }
 
   /** The Input Map: the actions and their keys (input/keys.ts reads it). */

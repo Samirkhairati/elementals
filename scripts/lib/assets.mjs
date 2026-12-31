@@ -13,7 +13,7 @@
 //   data/common.json                    the common events (project/common/<id>.json), sorted by id
 //   data/texts.json                     the dialogues (project/dialogues/<id>.json) and speakers (project/speakers.json), docs/dialogues.md
 //   data/translations/<language>.json   the translations of each language of the settings (project/translations/<language>.json)
-//   graphics/<graphicId>                (also) the portraits of the speakers
+//   graphics/<graphicId>                (also) the portraits of the speakers and the pictures of the UI themes
 //   data/tilesets.json                  every tileset PNG the game has (name = file stem)
 //   data/looks.json                     the time profiles (project/looks.json, cleaned; the default profiles without one)
 //   data/shaders.json + shaders/<id>.frag  the user shaders of looks (project/shaders/**/*.frag)
@@ -43,6 +43,7 @@ import { readPngSize } from '../../shared/png.ts'
 import { gifSheetFile } from '../../shared/gifSheet.ts'
 import { picturesOfMap } from '../../shared/sceneTreeMigrate.ts'
 import { normalizeGameSettings } from '../../shared/gameSettings.ts'
+import { themePictures } from '../../shared/uiTheme.ts'
 import { cleanLooksFile } from '../../shared/look/schema.ts'
 import { INSTALLED_PLUGINS } from '../../shared/plugins/installed.ts'
 import { buildPluginBundle, checkPlugins, checkRecordReferences, collectionKey, normalizePluginProject, normalizeRecords } from '../../shared/plugins/registry.ts'
@@ -322,6 +323,21 @@ export function loadPluginData(projectDir, manifests = INSTALLED_PLUGINS) {
   return { project, collections, errors, warnings }
 }
 
+/** The pictures the UI themes draw their windows with ({ graphic id: Buffer }). */
+export function loadThemePictures(projectDir, themes) {
+  const pictures = {}
+  const warnings = []
+  for (const theme of themes) {
+    for (const id of themePictures(theme)) {
+      if (pictures[id] !== undefined) continue
+      const bytes = isValidGraphicId(id) && !isGifGraphicId(id) ? readIfExists(path.join(projectDir, GRAPHICS_SRC, id)) : null
+      if (bytes) pictures[id] = bytes
+      else warnings.push(`game-settings.json: the picture "${id}" of the theme "${theme.name}" is not a picture of the graphics library`)
+    }
+  }
+  return { pictures, warnings }
+}
+
 /** The dialogues (sorted by id), the speakers and the pictures of their portraits ({ graphic id: Buffer }). */
 export function loadTexts(projectDir) {
   const { dialogues, errors } = readDialogues(projectDir)
@@ -424,6 +440,10 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
   }
   const settings = normalizeGameSettings(settingsRaw)
 
+  // pictures of the UI themes (copied below, once the others are known); without one the game draws a plain frame
+  const themePics = loadThemePictures(projectDir, settings.ui.themes)
+  warnings.push(...themePics.warnings)
+
   // common events: one project/common/<id>.json each, bundled into data/common.json
   const commonRaw = []
   const commonDir = path.join(projectDir, 'common')
@@ -448,6 +468,9 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
   setLoadedDialogues(texts.dialogues)
   for (const [id, bytes] of Object.entries(texts.portraits)) {
     if (chars.graphics[id] === undefined && placed.pictures[id] === undefined) add(`${GRAPHICS_OUT}/${id}`, 'graphic', bytes)
+  }
+  for (const [id, bytes] of Object.entries(themePics.pictures)) {
+    if (chars.graphics[id] === undefined && placed.pictures[id] === undefined && texts.portraits[id] === undefined) add(`${GRAPHICS_OUT}/${id}`, 'graphic', bytes)
   }
   for (const { id } of settings.text.languages) {
     let raw = null

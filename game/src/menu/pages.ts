@@ -100,11 +100,13 @@ export interface SettingsPageDeps {
   frameRate: { get(): number; set(maxFps: number): void };
   /** The languages the player can pick; none are offered when there is only one. */
   language: { list: readonly { id: string; name: string }[]; get(): string; set(id: string): void };
+  /** The themes of the windows the player can pick; none are offered when the game does not let them. */
+  theme: { list(): readonly { id: string; name: string }[]; get(): string; set(id: string): void };
   /** null where the browser has no full screen. */
   fullscreen: { get(): boolean; set(on: boolean): void } | null;
 }
 
-export function settingsPage({ store, refreshView, frameRate, language, fullscreen }: SettingsPageDeps): MenuPage {
+export function settingsPage({ store, refreshView, frameRate, language, theme, fullscreen }: SettingsPageDeps): MenuPage {
   return {
     id: "settings",
     label: "Settings",
@@ -121,6 +123,18 @@ export function settingsPage({ store, refreshView, frameRate, language, fullscre
               options: language.list.map((l) => ({ value: l.id, label: l.name })),
               get: language.get,
               set: language.set,
+            } satisfies MenuItem,
+          ]
+        : []),
+      ...(theme.list().length > 0
+        ? [
+            {
+              kind: "choice",
+              id: "theme",
+              label: "Windows",
+              options: theme.list().map((t) => ({ value: t.id, label: t.name })),
+              get: theme.get,
+              set: theme.set,
             } satisfies MenuItem,
           ]
         : []),

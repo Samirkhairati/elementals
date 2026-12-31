@@ -1,13 +1,11 @@
 // How a text is laid out in the dialogue box: the box's size, lines and pages. The game's box and the editor's preview
 // both use it, so the preview breaks where the game does. Pure: the letters' widths come in as a function.
 
+import { CLASSIC_THEME, frameOf, type Sides, type UiTheme } from '../uiTheme.ts'
 import type { TextColorSpan, TextPause } from './codes.ts'
 
 /** The size the UI font's pixels are drawn at (game/src/ui/font.ts). */
 export const FONT_DESIGN_SIZE = 16
-
-/** Lines a page of the dialogue box shows. */
-const PAGE_LINES = 3
 
 /** Splits already word-wrapped text (lines separated by "\n") into pages of at most `linesPerPage` lines. */
 export function paginateLines(wrapped: string, linesPerPage: number): string[] {
@@ -56,7 +54,7 @@ function splitWord(word: string, maxWidth: number, measure: (s: string) => numbe
   return pieces
 }
 
-/** Word wrapping at spaces (the editor's; the game lets Phaser's bitmap text do the same). */
+/** Word wrapping at spaces. */
 export function wrapWords(text: string, maxWidth: number, measure: (s: string) => number): string {
   return breakLongWords(text, maxWidth, measure)
     .split('\n')
@@ -75,28 +73,46 @@ export function wrapWords(text: string, maxWidth: number, measure: (s: string) =
     .join('\n')
 }
 
+/** What a UI theme says about the dialogue box (shared/uiTheme.ts). `padding`: its frame's own, in pixels of the font; null = by the text. */
+export interface DialogueStyle {
+  lines: number
+  wide: boolean
+  padding: Sides | null
+}
+
+export const dialogueStyleOf = (theme: UiTheme): DialogueStyle => {
+  const frame = frameOf(theme, 'dialogue')
+  return { lines: theme.layout.lines, wide: theme.layout.dialogue === 'screen', padding: frame.kind === 'plain' ? null : frame.padding }
+}
+
+/** The size of the letters for a screen: it grows with the window in the steps the font is sharp at (ui/font.ts). */
+export const uiLineSize = (width: number, height: number): number => [64, 48].find((size) => size * 14 <= height && size * 18 <= width) ?? 32
+
 /**
  * Geometry of the dialogue box for a screen size (shared by the dialogue box and the choice menu): `line` is the size of the text
- * and the height of a line. It grows with the window in steps the
- * font is sharp at (ui/font.ts), so three lines always fit in about a third of it.
+ * and the height of a line. Three lines always fit in about a third of the window. `insets`: from the box's edges to what is in it.
  */
-export function dialogueBoxMetrics(width: number, height: number) {
-  const line = [64, 48].find((size) => size * 14 <= height && size * 18 <= width) ?? 32
+export function dialogueBoxMetrics(width: number, height: number, style: DialogueStyle = dialogueStyleOf(CLASSIC_THEME)) {
+  const line = uiLineSize(width, height)
   const padding = Math.round(line * 0.55)
-  const margin = Math.round(line * 0.4)
-  const w = Math.min(line * 21, width - margin * 2)
-  const h = padding * 2 + PAGE_LINES * line
-  return { line, padding, maxLines: PAGE_LINES, x: Math.round((width - w) / 2), y: height - h - margin, w, h }
+  const inset = Math.round(padding * 1.3)
+  const px = line / FONT_DESIGN_SIZE
+  const p = style.padding
+  const insets: Sides = p ? { top: p.top * px, right: p.right * px, bottom: p.bottom * px, left: p.left * px } : { top: padding, right: inset, bottom: padding, left: inset }
+  const margin = Math.round(line * (style.wide ? 0.2 : 0.4))
+  const w = Math.min(style.wide ? width : line * 21, width - margin * 2)
+  const h = insets.top + insets.bottom + style.lines * line
+  return { line, padding, insets, maxLines: style.lines, x: Math.round((width - w) / 2), y: height - h - margin, w, h }
 }
 
 /** Where the text goes inside the box: its left edge from the box's, its width, and the portrait's square (null without one). */
-export function dialogueTextArea(box: { line: number; padding: number; w: number; h: number }, hasPortrait: boolean) {
-  const inset = Math.round(box.padding * 1.3)
-  const size = box.h - box.padding * 2
-  const portrait = hasPortrait ? { x: inset, y: box.padding, size } : null
-  const left = portrait ? inset + size + Math.round(box.padding * 0.9) : inset
+export function dialogueTextArea(box: { line: number; padding: number; insets: Sides; w: number; h: number }, hasPortrait: boolean) {
+  const { top, right, bottom, left: edge } = box.insets
+  const size = box.h - top - bottom
+  const portrait = hasPortrait ? { x: edge, y: top, size } : null
+  const left = portrait ? edge + size + Math.round(box.padding * 0.9) : edge
   // the last stretch of the line is the arrow's
-  return { left, top: box.padding, width: box.w - left - inset - box.line * 0.6, portrait }
+  return { left, top, width: box.w - left - right - box.line * 0.6, portrait }
 }
 
 /** One page's own colours and pauses, as positions in the page's string. */

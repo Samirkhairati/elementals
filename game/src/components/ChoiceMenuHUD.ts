@@ -1,34 +1,32 @@
-import { Scene, type GameObjects, type Geom } from "phaser";
-import { dialogueBoxMetrics, moveCursor } from "./dialogueText";
-import { drawDialoguePanel, drawSelection } from "./dialoguePanel";
-import { UI_FONT } from "@/ui/font";
+import { dialogueBoxMetrics } from "./dialogueText";
+import { dialogueStyleOf } from "@shared/text/layout.ts";
+import { ChoiceList, uiWindow } from "@/ui/blocks";
+import { onUiChange, uiSize } from "@/ui/domLayer";
+import { uiTheme } from "@/ui/theme";
+
+/** Room between the choices and the dialogue box, and the top of the window. */
+const GAP = 12;
 
 /**
- * Choice menu shown above the dialogue box: the picked row is highlighted, keyboard (up/down + action /
+ * Choice menu shown above the dialogue box: the picked row is marked, keyboard (up/down + action /
  * cancel) and touch (tap an option) driven. It reports a result through `onResult(index)`; -1 means cancelled.
  */
 export class ChoiceMenuHUD {
-  private scene: Scene;
-  private container: GameObjects.Container;
-  private background: GameObjects.Graphics;
-  private items: GameObjects.BitmapText[] = [];
-  private labels: string[] = [];
-  private selected = 0;
-  private allowCancel = false;
+  private readonly window = uiWindow("choice", "ui-choices");
+  private readonly list: ChoiceList;
+  private readonly stopListening: () => void;
   private readonly onResult: (index: number) => void;
+  private allowCancel = false;
 
   public isVisible = false;
 
-  constructor(scene: Scene, onResult: (index: number) => void) {
-    this.scene = scene;
+  constructor(layer: HTMLElement, onResult: (index: number) => void) {
     this.onResult = onResult;
-    this.container = scene.add.container(0, 0);
-    this.container.setScrollFactor(0);
-    this.container.setDepth(1010);
-    this.background = scene.add.graphics();
-    this.container.add(this.background);
-    this.container.setVisible(false);
-    this.scene.scale.on("resize", this.layout, this);
+    this.list = new ChoiceList({ onPick: (index) => this.finish(index) });
+    this.window.append(this.list.root);
+    this.window.hidden = true;
+    layer.append(this.window);
+    this.stopListening = onUiChange(() => this.layout());
   }
 
   public get canCancel(): boolean {
@@ -36,85 +34,46 @@ export class ChoiceMenuHUD {
   }
 
   public show(options: string[], allowCancel: boolean) {
-    this.labels = options.length > 0 ? options : ["..."];
     this.allowCancel = allowCancel;
-    this.selected = 0;
-    for (const item of this.items) item.destroy();
-    this.items = this.labels.map((label, index) => {
-      const item = this.scene.add.bitmapText(0, 0, UI_FONT, label);
-      item.setInteractive({ useHandCursor: true });
-      item.on("pointerover", () => {
-        this.selected = index;
-        this.layout();
-      });
-      item.on("pointerdown", () => {
-        this.selected = index;
-        this.confirm();
-      });
-      this.container.add(item);
-      return item;
-    });
     this.isVisible = true;
-    this.container.setVisible(true);
+    this.window.hidden = false;
     this.layout();
+    this.list.set(options.length > 0 ? options : ["..."]);
   }
 
   public moveSelection(delta: number) {
-    if (!this.isVisible) return;
-    this.selected = moveCursor(this.selected, delta, this.labels.length);
-    this.layout();
+    if (this.isVisible) this.list.move(delta < 0 ? "up" : "down");
   }
 
   public confirm() {
-    if (!this.isVisible) return;
-    this.finish(this.selected);
+    if (this.isVisible) this.list.confirm();
   }
 
   /** Cancel key: reports -1 when the command allows cancelling (otherwise nothing happens). */
   public cancel() {
-    if (!this.isVisible || !this.allowCancel) return;
-    this.finish(-1);
+    if (this.isVisible && this.allowCancel) this.finish(-1);
   }
 
   public hide() {
     this.isVisible = false;
-    this.container.setVisible(false);
+    this.window.hidden = true;
   }
 
   public destroy() {
-    this.scene.scale.off("resize", this.layout, this);
-    this.container.destroy();
+    this.stopListening();
+    this.window.remove();
   }
 
   private finish(index: number) {
+    if (!this.isVisible) return;
     this.hide();
     this.onResult(index);
   }
 
+  /** Above the dialogue box, at its right edge. */
   private layout() {
-    if (this.items.length === 0) return;
-    const { width, height } = this.scene.scale;
-    const box = dialogueBoxMetrics(width, height);
-    const { line, padding } = box;
-    let textWidth = 0;
-    for (const item of this.items) textWidth = Math.max(textWidth, item.setFontSize(line).width);
-    // The arrow of the picked row sits left of the texts.
-    const arrow = Math.round(line * 0.8);
-    const row = Math.round(line * 1.15);
-    const edge = Math.round(padding * 0.7);
-    const w = arrow + textWidth + padding + edge * 2;
-    const h = this.items.length * row + edge * 2;
-    const x = box.x + box.w - w;
-    const y = Math.max(10, box.y - h - 12);
-
-    this.background.clear();
-    drawDialoguePanel(this.background, x, y, w, h, { radius: 16, alpha: 0.98 });
-    drawSelection(this.background, x + edge, y + edge + this.selected * row, w - edge * 2, row);
-    const above = Math.round((row - line) / 2);
-    this.items.forEach((item, i) => {
-      item.setPosition(x + edge + arrow, y + edge + i * row + above);
-      // The whole row takes the pointer, not only its text.
-      (item.input?.hitArea as Geom.Rectangle | undefined)?.setTo(-arrow, -above, w - edge * 2, row);
-    });
+    const { width, height } = uiSize();
+    const box = dialogueBoxMetrics(width, height, dialogueStyleOf(uiTheme.current));
+    Object.assign(this.window.style, { right: `${width - box.x - box.w}px`, bottom: `${height - box.y + GAP}px`, maxWidth: `${box.w}px`, maxHeight: `${box.y - GAP * 2}px` });
   }
 }

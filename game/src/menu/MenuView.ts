@@ -147,6 +147,7 @@ export class MenuView {
 
   public render(model: MenuModel): void {
     this.root.dataset.focus = model.focus;
+    this.root.classList.toggle("is-empty", model.items.length === 0);
     if (this.hintsIn !== gameTexts.language || !this.hints.hasChildNodes()) this.drawHints();
     this.drawPages(model);
     const page = model.page;
@@ -166,6 +167,7 @@ export class MenuView {
       this.pageRows = new Map(
         model.pages.map((page) => {
           const row = button("menu-page", () => this.events.page(page.id));
+          row.append(el("i", "ui-cursor"));
           if (page.icon) row.append(icon(page.icon));
           row.append(el("span", "", say(page.label)));
           return [page.id, row];

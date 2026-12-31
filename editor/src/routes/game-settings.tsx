@@ -9,6 +9,7 @@ import { InputMapEditor } from '@/components/settings/InputMapEditor'
 import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type GameSettingValue, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
 import type { Language } from '../../../shared/text/languages'
 import { LanguagesEditor } from '@/components/settings/LanguagesEditor'
+import type { UiTheme } from '../../../shared/uiTheme'
 import type { InputAction } from '../../../shared/inputMap'
 import { KeepScroll } from '@/components/editor/ui/KeepScroll'
 
@@ -52,8 +53,8 @@ export function GameSettingsPage() {
                     <InputMapEditor key={field.key} info={field.info} actions={value as InputAction[]} onChange={(next) => set(category.id, field.key, next)} />
                   ) : field.kind === 'languages' ? (
                     <LanguagesEditor key={field.key} info={field.info} languages={value as Language[]} onChange={(next) => set(category.id, field.key, next)} />
-                  ) : (
-                    <SettingRow key={field.key} field={field} value={value as SettingValue} onChange={(next) => set(category.id, field.key, next)} />
+                  ) : field.kind === 'uiThemes' ? null : (
+                    <SettingRow key={field.key} field={field} value={value as SettingValue} uiThemes={settings.ui.themes} onChange={(next) => set(category.id, field.key, next)} />
                   )
                 })}
                 {category.id === 'display' && view ? (
@@ -74,12 +75,12 @@ export function GameSettingsPage() {
   )
 }
 
-export function SettingRow({ field, value, onChange }: { field: SettingField; value: SettingValue; onChange: (value: SettingValue) => void }) {
+export function SettingRow({ field, value, uiThemes, onChange }: { field: SettingField; value: SettingValue; /** What a theme pick offers. */ uiThemes?: readonly UiTheme[]; onChange: (value: SettingValue) => void }) {
   const id = `setting-${field.key}`
   return (
     <Field label={field.label} info={field.info} htmlFor={id}>
       {field.kind === 'pick' ? (
-        <PickSettingSelect id={id} field={field} value={typeof value === 'string' ? value : field.default} onChange={onChange} />
+        <PickSettingSelect id={id} field={field} value={typeof value === 'string' ? value : field.default} uiThemes={uiThemes} onChange={onChange} />
       ) : field.kind === 'toggle' ? (
         <Toggle id={id} aria-label={field.label} checked={value === true} onChange={onChange} />
       ) : field.kind === 'text' ? (
@@ -102,10 +103,10 @@ export function SettingRow({ field, value, onChange }: { field: SettingField; va
 }
 
 /** A scene, a script (with the field's hook only) or a time profile of the project, or None. */
-function PickSettingSelect({ id, field, value, onChange }: { id: string; field: PickSetting; value: string; onChange: (value: string) => void }) {
+function PickSettingSelect({ id, field, value, uiThemes, onChange }: { id: string; field: PickSetting; value: string; uiThemes?: readonly UiTheme[]; onChange: (value: string) => void }) {
   const scenes = useSceneLibrary()
   const scripts = useScriptProject()
   const looks = useLookLibrary()
-  const options = pickSettingOptions(field, value, { scenes: scenes.entries, scripts: scripts.info, lookProfiles: looks.file.profiles })
+  const options = pickSettingOptions(field, value, { scenes: scenes.entries, scripts: scripts.info, lookProfiles: looks.file.profiles, uiThemes })
   return <Select id={id} aria-label={field.label} value={value} options={options} onChange={onChange} />
 }

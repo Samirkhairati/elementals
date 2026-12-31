@@ -6,6 +6,7 @@
 
 import { isRecord } from './engine/util.ts'
 import { normalizeLanguages, type Language } from './text/languages.ts'
+import { CLASSIC_THEME, DEFAULT_UI, normalizeThemes, type UiSettings, type UiTheme } from './uiTheme.ts'
 import { defaultInputMap, normalizeInputMap, type InputAction } from './inputMap.ts'
 
 export interface DisplaySettings {
@@ -77,6 +78,8 @@ export interface GameSettings {
   sun: SunSettings
   controls: ControlsSettings
   text: TextSettings
+  /** How the windows look: the theme and the project's own ones (shared/uiTheme.ts). */
+  ui: UiSettings
 }
 
 export type SettingCategoryId = keyof GameSettings
@@ -104,12 +107,13 @@ export interface ToggleSetting extends FieldBase {
 
 /**
  * A name picked from what the project has: a scene (`pick: 'scene'`, its id), a script (`pick: 'script'`, its id; only those
- * implementing `hook` are offered when it is given) or a time profile (`pick: 'lookProfile'`, project/looks.json). '' = none.
+ * implementing `hook` are offered when it is given), a time profile (`pick: 'lookProfile'`, project/looks.json) or a UI theme
+ * (`pick: 'uiTheme'`, the ones of these settings). '' = none.
  */
 export interface PickSetting extends FieldBase {
   kind: 'pick'
   default: string
-  pick: 'scene' | 'script' | 'lookProfile'
+  pick: 'scene' | 'script' | 'lookProfile' | 'uiTheme'
   /** With `pick: 'script'`: the hook (`<pluginId>.<name>`) the script implements. */
   hook?: string
   /** What '' is called in the list (default "None"). */
@@ -139,11 +143,16 @@ export interface LanguagesSetting extends FieldBase {
   kind: 'languages'
 }
 
-/** A row of the game settings: a plain setting, the Input Map or the languages. */
-export type GameSettingField = SettingField | InputMapSetting | LanguagesSetting
+/** The project's UI themes (Game Settings only), cleaned by `normalizeThemes`. */
+export interface UiThemesSetting extends FieldBase {
+  kind: 'uiThemes'
+}
+
+/** A row of the game settings: a plain setting, the Input Map, the languages or the UI themes. */
+export type GameSettingField = SettingField | InputMapSetting | LanguagesSetting | UiThemesSetting
 
 /** A game setting's value as stored. */
-export type GameSettingValue = SettingValue | InputAction[] | Language[]
+export type GameSettingValue = SettingValue | InputAction[] | Language[] | UiTheme[]
 
 export interface SettingCategory {
   id: SettingCategoryId
@@ -386,16 +395,54 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
       },
     ],
   },
+  {
+    id: 'ui',
+    label: 'Windows',
+    description: 'How the dialogue box, choices, the game menu and the windows of plugins look.',
+    fields: [
+      {
+        key: 'theme',
+        kind: 'pick',
+        pick: 'uiTheme',
+        label: 'Theme',
+        info: 'The colours, frames and layout of every window. Classic is drawn from colours; a theme can also use pictures cut in nine, whose corners keep their shape at any size.',
+        default: DEFAULT_UI.theme,
+        none: CLASSIC_THEME.name,
+      },
+      {
+        key: 'playerPicks',
+        kind: 'toggle',
+        label: 'The player can change it',
+        info: 'Lists the themes in the game menu under Settings. What the player picks is kept in the browser.',
+        default: DEFAULT_UI.playerPicks,
+      },
+      {
+        key: 'themes',
+        kind: 'uiThemes',
+        label: 'Themes',
+        info: 'The themes of this project beside Classic.',
+      },
+    ],
+  },
 ]
 
 type Bag = Record<string, unknown>
+
+/** A setting of any kind, cleaned; the whole category's bag comes along for the Input Map. */
+function cleanField(f: GameSettingField, bag: Bag): GameSettingValue {
+  // The Input Map reads the whole category: before it, `controls` held one key for action, menu and run.
+  if (f.kind === 'inputMap') return normalizeInputMap(bag)
+  if (f.kind === 'languages') return normalizeLanguages(bag[f.key])
+  if (f.kind === 'uiThemes') return normalizeThemes(bag[f.key])
+  return cleanSettingValue(bag[f.key], f)
+}
 
 /** The settings of a fresh project. */
 export function defaultGameSettings(): GameSettings {
   const out: Record<string, Bag> = {}
   for (const cat of GAME_SETTINGS_SCHEMA) {
     out[cat.id] = {}
-    for (const f of cat.fields) out[cat.id][f.key] = f.kind === 'inputMap' ? defaultInputMap() : f.kind === 'languages' ? normalizeLanguages(undefined) : f.default
+    for (const f of cat.fields) out[cat.id][f.key] = f.kind === 'inputMap' ? defaultInputMap() : cleanField(f, {})
   }
   return out as unknown as GameSettings
 }
@@ -432,10 +479,7 @@ export function normalizeGameSettings(raw: unknown): GameSettings {
   for (const cat of GAME_SETTINGS_SCHEMA) {
     const bag = isRecord(src[cat.id]) ? (src[cat.id] as Bag) : {}
     out[cat.id] = {}
-    for (const f of cat.fields) {
-      // The Input Map reads the whole category: before it, `controls` held one key for action, menu and run.
-      out[cat.id][f.key] = f.kind === 'inputMap' ? normalizeInputMap(bag) : f.kind === 'languages' ? normalizeLanguages(bag[f.key]) : cleanSettingValue(bag[f.key], f)
-    }
+    for (const f of cat.fields) out[cat.id][f.key] = cleanField(f, bag)
   }
   return out as unknown as GameSettings
 }

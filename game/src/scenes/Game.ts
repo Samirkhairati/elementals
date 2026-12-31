@@ -56,6 +56,7 @@ import { applyFrameRateLimit, type LimitableLoop } from "@/core/frameRate";
 import { debugPage, mapsPage, savePage, settingsPage } from "@/menu/pages";
 import { gameMenu } from "@/menu/registry";
 import { gameTexts } from "@/text/GameTexts";
+import { uiTheme } from "@/ui/theme";
 import { pickLanguage } from "@/text/language";
 import { mapTitle, readMapProps } from "@/world/mapProps";
 import { dashes, entityColliderView, mapColliderView, rectCorners, type ColliderKind, type ColliderView } from "@/world/colliderView";
@@ -408,6 +409,7 @@ export class Game extends Scene {
           },
         },
         language: { list: gameTexts.languages, get: () => gameTexts.language, set: (id) => void pickLanguage(gameTexts, id) },
+        theme: { list: () => uiTheme.choices, get: () => uiTheme.current.id, set: (id) => void uiTheme.pick(id) },
         fullscreen: this.scale.fullscreen.available
           ? { get: () => this.scale.isFullscreen, set: (on) => (on ? this.scale.startFullscreen() : this.scale.stopFullscreen()) }
           : null,

@@ -21,6 +21,7 @@ export const GAME_TEXTS: readonly string[] = [
   'Settings',
   'How the game looks and plays',
   'Language',
+  'Windows',
   'Full screen',
   'Movement',
   'Tile by tile, or freely',

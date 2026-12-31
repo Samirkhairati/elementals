@@ -62,6 +62,8 @@ export class HUDManager {
         EventBus.off(Events.DIALOGUE_CLOSED, this.onHideDialogue);
         EventBus.off(Events.SHOW_CHOICES, this.onShowChoices);
         EventBus.off(Events.HIDE_CHOICES, this.onHideChoices);
+        this.dialogueHUD.destroy();
+        this.choiceMenuHUD.destroy();
         this.screenText.destroy();
         this.debugHUD.destroy();
         this.menu.destroy();
@@ -72,14 +74,15 @@ export class HUDManager {
         this.debugHUD = new DebugHUD(this.scene, layer);
         this.menu = new GameMenu(layer, gameMenu);
 
-        this.dialogueHUD = new DialogueHUD(this.scene);
-        this.choiceMenuHUD = new ChoiceMenuHUD(this.scene, (index) => this.onChoiceResult(index));
-        this.screenText = new ScreenTextHUD(this.scene);
+        this.dialogueHUD = new DialogueHUD(layer);
+        this.choiceMenuHUD = new ChoiceMenuHUD(layer, (index) => this.onChoiceResult(index));
+        this.screenText = new ScreenTextHUD(layer);
     }
 
     public update(delta: number) {
         this.debugHUD.update(delta);
         this.menu.update(delta);
+        this.dialogueHUD.update(delta);
     }
 
     private onMenuToggled() {
