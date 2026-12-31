@@ -11,6 +11,8 @@ import { CollisionSystem } from "@/world/CollisionSystem";
 import { readCollisionShapes } from "@/world/collisionShapes";
 import { readMapProps, type MapProps } from "@/world/mapProps";
 import { readTerrain, type TerrainGrid } from "@/world/terrain";
+import { readTileMoves } from "@/world/tileMoves";
+import type { MovementAt } from "@shared/tileMovement.ts";
 import { readTileData, type TileDataGrid, type TileValue } from "@/world/tileData";
 import { AnimatedTiles, applyTileTints, readTileAnimations, type TileLayerLike } from "@/world/tileLayers";
 import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
@@ -25,6 +27,7 @@ export class MapSystem {
   private currentProps: MapProps | null = null;
   private currentTerrain: TerrainGrid = readTerrain(null);
   private currentTileData: TileDataGrid = readTileData(null);
+  private currentTileMoves: MovementAt | null = null;
   /** The map's animated tiles (Phaser does not play them). */
   private readonly animatedTiles = new AnimatedTiles();
 
@@ -74,6 +77,7 @@ export class MapSystem {
     const nodeTerrain = readTerrain(rawData);
     const tileData = readTileData(rawData);
     this.currentTileData = tileData;
+    this.currentTileMoves = readTileMoves(rawData);
     this.currentTerrain = {
       kindAt: (col, row) => {
         const kind = nodeTerrain.kindAt(col, row);
@@ -115,6 +119,8 @@ export class MapSystem {
   get terrain(): TerrainGrid { return this.currentTerrain; }
   /** A custom data layer's value of the topmost tile at a cell (undefined = none). */
   tileData(col: number, row: number, name: string): TileValue | undefined { return this.currentTileData.valueAt(col, row, name); }
+  /** How the painted tiles move who walks on them (slopes, ledges, climbs); null when none does. */
+  get tileMoves(): MovementAt | null { return this.currentTileMoves; }
   /** Plays the animated tiles; the Game scene calls it every frame. */
   update(delta: number): void { this.animatedTiles.update(delta); }
 }

@@ -51,6 +51,10 @@ export class AnimatorComponent {
   public facing: Facing;
   /** Movement mode selecting `<mode>.<activity>` bindings ('normal' by default). */
   public mode: string;
+  /** The mode the ground gives it (`jump` over a ledge, `climb` on a ladder), over `mode`; set by the MovementSystem. */
+  public groundMode: string | null = null;
+  /** The way it looks on that ground, whichever way it goes (up on a ladder). */
+  public groundFacing: Facing | null = null;
   /** From movement, set by the AnimationSystem. */
   public activity: Activity = "idle";
   /** Clip set by `playAnimation` / `Sprite.animation`; null = automatic. */

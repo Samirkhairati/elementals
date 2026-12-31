@@ -31,6 +31,7 @@ import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
+import { HopComponent } from "@/ecs/components/HopComponent";
 import { MoveRouteComponent } from "@/ecs/components/MoveRouteComponent";
 import { GroupsComponent } from "@/ecs/components/GroupsComponent";
 import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
@@ -1199,6 +1200,9 @@ export class TriggerSystem extends System {
   private settledTile(world: World, entity: Entity): Tile {
     const t = world.getComponent(entity, TransformComponent);
     if (!t) return { col: 0, row: 0 };
+    // In the air over a ledge it has not stepped anywhere yet.
+    const hop = world.getComponent(entity, HopComponent);
+    if (hop) return tileOfAnchor(hop.fromX, hop.fromY, this.tileSize);
     const grid = world.getComponent(entity, GridMovementComponent);
     if (grid && grid.isMoving && this.usesGrid(world, entity)) return tileOfAnchor(grid.startX, grid.startY, this.tileSize);
     return tileOfAnchor(t.x, t.y, this.tileSize);

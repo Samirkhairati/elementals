@@ -23,6 +23,7 @@ import { normalizeVarDecls } from './engine/variables.ts'
 import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
 import { exportCell, exportTileset, polygonObject, solidCellBoxes, type CellExport } from './tileExport.ts'
+import { LayerMovesBuilder, MOVES_PROPERTY } from './tileMovement.ts'
 import { CELL_SIZES, CELL_SIZE_PROPERTY, cellSizeOf, cellsPerTile } from './cellKeys.ts'
 
 
@@ -383,6 +384,10 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       if (Object.keys(byGid).length > 0) props.push({ name: 'kind', type: 'string', value: 'terrain' }, { name: 'terrainKinds', type: 'string', value: JSON.stringify(byGid) })
     }
     if (layer.type === 'pluginLayer') props.push({ name: 'kind', type: 'string', value: layer.kind }, { name: 'plugin', type: 'string', value: pluginOfComponent(layer.kind) ?? '' })
+    const moves = new LayerMovesBuilder()
+    if (cells) for (const cell of cells.values()) for (const at of cell.movement?.cells ?? []) if (at.col >= 0 && at.row >= 0 && at.col < cols && at.row < rows) moves.set(at.row * cols + at.col, cell.movement!.value)
+    const movesOf = moves.result()
+    if (movesOf) props.push({ name: MOVES_PROPERTY, type: 'string', value: JSON.stringify(movesOf) })
     if (Object.keys(tints).length > 0) props.push({ name: 'tileTints', type: 'string', value: JSON.stringify(tints) })
     if (Object.keys(hiddenGids).length > 0) props.push({ name: 'hiddenGids', type: 'string', value: JSON.stringify(hiddenGids) })
     if (props.length > 0) {

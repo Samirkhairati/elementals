@@ -12,6 +12,7 @@ import { platformCovers } from "./PlatformSystem";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { CollisionSystem } from "@/world/CollisionSystem";
 import { WalkOnComponent } from "../components/WalkOnComponent";
+import type { MovementAt, TileMovement } from "@shared/tileMovement.ts";
 import { isUsableShape, pointInShape, shapeBlocksMove, translatePoints } from "@shared/collisionShapes.ts";
 
 /** The world-space polygon of a solid polygon collider, or null for a box / an unusable shape. */
@@ -113,6 +114,14 @@ export class SpatialSystem extends System {
   }
 
   private beyond: { who: Entity; walkable(x: number, y: number): boolean } | null = null;
+
+  /** How the ground moves who walks on it (slopes, ledges, climbs; world/tileMoves.ts); null = no tile of the map does. */
+  public tileMoves: MovementAt | null = null;
+
+  /** The movement of the ground at a point in map pixels (undefined = plain ground). */
+  public movementAt(x: number, y: number): TileMovement | undefined {
+    return this.tileMoves?.(x, y);
+  }
 
   public setTerrain(fn: ((col: number, row: number) => string) | null): void {
     this.terrainAt = fn;

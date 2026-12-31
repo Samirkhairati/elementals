@@ -76,7 +76,7 @@ export class RenderBridgeSystem extends System {
 
       const shown = spriteComp.visible && !spriteComp.hiddenByParent;
       const x = transform.x + spriteComp.offsetX;
-      const y = transform.y + spriteComp.offsetY;
+      const y = transform.y + spriteComp.offsetY - spriteComp.lift;
 
       if (!sprite) {
         sprite = this.scene.add.sprite(x, y, spriteComp.texture, spriteComp.frame);

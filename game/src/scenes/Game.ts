@@ -60,6 +60,7 @@ import { dashes, entityColliderView, mapColliderView, rectCorners, type Collider
 import { ToolView } from "@/world/toolView";
 import { shadowPicturesOf } from "@/world/stillMap";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
+import { HopComponent } from "@/ecs/components/HopComponent";
 import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { setEntityFacing } from "@/sprites/spriteState";
 import { EventRuntime } from "@/events/EventRuntime";
@@ -321,7 +322,9 @@ export class Game extends Scene {
       player: () => {
         const player = this.playerEntity;
         const t = player === undefined ? undefined : this.world.getComponent(player, TransformComponent);
-        return player === undefined || !t ? null : { x: t.x, y: t.y, facing: getEntityFacing(this.world, player) ?? "down" };
+        // In the air over a ledge: where it lands.
+        const hop = player === undefined ? undefined : this.world.getComponent(player, HopComponent);
+        return player === undefined || !t ? null : { x: hop?.toX ?? t.x, y: hop?.toY ?? t.y, facing: getEntityFacing(this.world, player) ?? "down" };
       },
       flags: { toJSON: () => this.runtime.flags.toJSON(), reset: () => this.runtime.flags.reset(), load: (snap) => this.runtime.flags.load(snap) },
       inventory: this.runtime.inventory,
@@ -485,6 +488,7 @@ export class Game extends Scene {
     this.showLooks(map, rawMapData);
 
     this.spatialSystem.setMap(map);
+    this.spatialSystem.tileMoves = this.mapSystem.tileMoves;
 
     // Clear ECS world on map transition
     this.world.clear();
