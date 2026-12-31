@@ -31,6 +31,7 @@ import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaLights } from './konva/KonvaLights'
 import { KonvaTileMovement } from './konva/KonvaTileMovement'
+import { KonvaTraversal } from './konva/KonvaTraversal'
 import { KonvaShadowBodies } from './konva/KonvaShadowBodies'
 import { useMapLight } from '@/lib/look/useMapLight'
 import { KonvaSightHandles } from './konva/KonvaSightHandles'
@@ -54,7 +55,7 @@ import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } 
 import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { nudgePicked, pickHandle } from '@/lib/nudgeTarget'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
-import type { CameraProps, LightProps, ShadowBodyProps, SightProps } from '../../../../../shared/engine/types'
+import type { BridgeProps, CameraProps, LightProps, ShadowBodyProps, SightProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { contentRect } from '@/lib/canvasExtent'
 import { KonvaBoundsHandles } from './konva/KonvaBoundsHandles'
@@ -410,6 +411,11 @@ export function MapCanvas({
     [index, updateComponentProps, updateComponentProp]
   )
 
+  const handleBridgeChange = useCallback(
+    (entityId: string, patch: Partial<BridgeProps>) => updateComponentProps?.(entityId, 'Bridge', patch as unknown as PropBag),
+    [updateComponentProps]
+  )
+
   // The selected node's Sight gets handles (range, spread, width, the eye) with the node tools (Move, Anchor), see KonvaSightHandles.
   const sightEntity = useMemo(() => {
     if (placingAnything || (activeTool !== 'move' && activeTool !== 'anchor') || !selectedEntityId || lockedNode(index, selectedEntityId)) return null
@@ -629,6 +635,18 @@ export function MapCanvas({
                 onCarry={onCarry}
                 anchorOnly={anchorOnly}
                 visuals={entityVisuals}
+              />
+
+              {/* Climbable walls and bridges; the selected bridge's edges are changed by their badges */}
+              <KonvaTraversal
+                entities={entities}
+                index={index}
+                map={activeMap}
+                shown={view.movement}
+                selectedId={selectedEntityId}
+                editing={resizableEntity !== null}
+                visuals={entityVisuals}
+                onChange={handleBridgeChange}
               />
 
               {/* The selected entity's area with its resize handles (above the entities' own handles, so a handle wins) */}

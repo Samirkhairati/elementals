@@ -141,6 +141,8 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
         known.add('path');
         known.add('controllerProps');
       }
+      // What of a bridge's deck blocks is written by the export.
+      if (type === 'Bridge') known.add('solids');
       // The old line / cone of a Sight is still read (normalizeSight), not a mistake.
       if (type === 'Sight') known.add('shape');
       // A script's property values are its own (cleaned against the script's definitions).

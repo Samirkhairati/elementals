@@ -5,6 +5,7 @@ import { MovementComponentEditor } from './MovementComponentEditor'
 import type { PropBag } from '@/types/editor'
 import { EventComponentEditor } from '../events/EventComponentEditor'
 import { ScriptComponentEditor } from './ScriptComponentEditor'
+import { BridgeEditor, ClimbWallEditor } from './TraversalEditors'
 
 /** Props every custom component editor receives from the inspector's ComponentCard. */
 export interface CustomEditorProps {
@@ -30,4 +31,6 @@ export const CUSTOM_EDITORS: Partial<Record<string, ReactComponentType<CustomEdi
   Movement: MovementComponentEditor,
   Event: EventComponentEditor,
   Script: ScriptComponentEditor,
+  ClimbWall: ClimbWallEditor,
+  Bridge: BridgeEditor,
 }

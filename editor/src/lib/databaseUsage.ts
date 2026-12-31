@@ -3,6 +3,7 @@
 
 import type { Command, Condition, EventState } from '../../../shared/engine/types'
 import { getCommandDef, isFieldVisible } from '../../../shared/engine/commands'
+import { COMPONENT_SCHEMAS } from '../../../shared/engine/components'
 import { entitiesOfMap } from '../../../shared/sceneTreeMigrate'
 import { normalizeVarRef } from '../../../shared/engine/variables'
 
@@ -29,8 +30,8 @@ export interface UsageRef {
   entityName: string
   stateIndex: number
   stateName: string
-  /** 'condition' = a state condition, 'command' = a command parameter or a conditional command. */
-  where: 'condition' | 'command'
+  /** 'condition' = a state condition, 'command' = a command parameter or a conditional command, 'component' = a component's own field (`stateName` = its label). */
+  where: 'condition' | 'command' | 'component'
   /** 'write' = the reference changes the value (Set Switch / Variable / Stage); everything else reads it. */
   access: 'read' | 'write'
   /** Set for `where === 'command'`. */
@@ -146,7 +147,10 @@ function visitCommands(list: unknown, visit: (cmd: Command) => void): void {
   }
 }
 
-/** Scans every Event state (conditions and the whole command tree, branches included) of every map. */
+/** The components that name a switch of their own (a climbable wall's Needs), by their schemas. */
+const SWITCH_FIELDS = Object.values(COMPONENT_SCHEMAS).flatMap((s) => s.fields.filter((f) => f.kind === 'switch').map((f) => ({ type: s.type, label: s.label, key: f.key })))
+
+/** Scans every Event state (conditions and the whole command tree, branches included) and every component of every map. */
 export function scanDatabaseUsage(maps: readonly UsageMap[]): DatabaseUsage {
   const usage: DatabaseUsage = { switches: {}, variables: {}, stages: {} }
   const add = (kind: RefKind, id: string, ref: UsageRef) => {
@@ -156,6 +160,11 @@ export function scanDatabaseUsage(maps: readonly UsageMap[]): DatabaseUsage {
 
   for (const map of maps) {
     for (const entity of entitiesOfMap(map) as UsageEntity[]) {
+      for (const { type, label, key } of SWITCH_FIELDS) {
+        const props = entity.components?.[type]
+        const id = isObject(props) ? props[key] : undefined
+        if (typeof id === 'string' && id !== '') add('switch', id, { mapFile: map.fileName, mapName: map.name || map.fileName, entityId: entity.id, entityName: entity.name, stateIndex: 0, stateName: label, where: 'component', access: 'read' })
+      }
       const event = entity.components?.Event
       if (!isObject(event) || !Array.isArray(event.states)) continue
       ;(event.states as EventState[]).forEach((state, stateIndex) => {

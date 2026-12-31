@@ -57,6 +57,10 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       if (p.type === 'sun') return !p.shines ? 'no sun' : p.clock ? 'sun, by the clock' : `sun at ${hourLabel(p.hour)}`
       return `${p.type === 'cone' ? 'cone' : 'lamp'}, ${p.radius} px`
     }
+    case 'ClimbWall':
+      return `${props.way === 'up' ? 'up' : props.way === 'down' ? 'down' : 'up and down'}, ${props.start === 'action' ? 'by the action key' : 'by walking'}`
+    case 'Bridge':
+      return `height ${props.level ?? 1}`
     case 'Transform':
       return `x ${props.x ?? 0}, y ${props.y ?? 0}`
     case 'Event': {

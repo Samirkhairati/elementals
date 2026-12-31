@@ -91,6 +91,7 @@ import type { NewNodeOptions } from '@/lib/sceneOps'
 import type { PropBag } from '@/types/editor'
 import { createDefaultComponent } from '../../../../../shared/engine/components'
 import { LIGHT_NODES } from '../../../../../shared/engine/light'
+import { TRAVERSAL_NODES } from '../../../../../shared/engine/traversal'
 import { CellSizeBadge } from '../ui/cellSize'
 import { nodeInfoOf } from '../../../../../shared/nodeTypes'
 import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
@@ -650,6 +651,14 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
               </ContextMenuSubContent>
             </ContextMenuSub>
           )}
+          {category === 'scene' &&
+            types.includes('group') &&
+            TRAVERSAL_NODES.map(({ id, component, label, icon, help }) => (
+              <ContextMenuItem key={id} title={help} onClick={() => onPick('group', { label, components: { [component]: createDefaultComponent(component) as unknown as PropBag } })} data-testid={`add-${id}`}>
+                <NamedIcon name={icon} className={component === 'Bridge' ? 'text-sky-400' : 'text-violet-400'} />
+                {label}
+              </ContextMenuItem>
+            ))}
           {category === 'scene' && types.includes('group') && (
             <ContextMenuSub>
               <ContextMenuSubTrigger data-testid="add-prefab">

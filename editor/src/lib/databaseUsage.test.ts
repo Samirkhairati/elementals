@@ -23,6 +23,13 @@ describe('scanDatabaseUsage', () => {
     expect(scanDatabaseUsage([{ fileName: 'a.json', name: 'A' }])).toEqual({ switches: {}, variables: {}, stages: {} })
   })
 
+  it('finds the switch a climbable wall needs, on a node without an event', () => {
+    const usage = scanDatabaseUsage([mapWith('town.json', [{ id: 'w', name: 'Cliff', components: { ClimbWall: { needs: 'climbing-gear' } } }, { id: 'v', name: 'Vines', components: { ClimbWall: { needs: '' } } }])])
+    expect(usage.switches['climbing-gear']).toMatchObject([{ entityId: 'w', where: 'component', access: 'read' }])
+    expect(Object.keys(usage.switches)).toEqual(['climbing-gear'])
+    expect(describeRefs(usage.switches['climbing-gear'])).toEqual(['town > Cliff (Climbable Wall)'])
+  })
+
   it('finds state conditions', () => {
     const state = createDefaultEventState('Seen')
     state.conditions = [

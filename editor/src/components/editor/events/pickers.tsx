@@ -291,7 +291,8 @@ interface IdPickerProps {
   disabled?: boolean
 }
 
-export function SwitchPicker({ value, onChange, id, disabled }: IdPickerProps) {
+/** `noneLabel`: it may also be none ('' = what that reads). */
+export function SwitchPicker({ value, onChange, id, disabled, noneLabel }: IdPickerProps & { noneLabel?: string }) {
   const env = useEventEnv()
   const items = useMemo<PickerItem[]>(() => env.switches.map((s) => ({ id: s.id, label: s.name, sub: s.folder ? `${s.folder} · ${s.id}` : s.id })), [env.switches])
   const found = env.switches.find((s) => s.id === value)
@@ -303,7 +304,9 @@ export function SwitchPicker({ value, onChange, id, disabled }: IdPickerProps) {
       items={items}
       value={value}
       onSelect={onChange}
-      placeholder="Choose switch…"
+      placeholder={noneLabel ?? 'Choose switch…'}
+      clearLabel={noneLabel}
+      onClear={noneLabel ? () => onChange('') : undefined}
       emptyText="No switches yet. Create one below."
       display={value ? (found ? found.name : `Missing: ${value}`) : undefined}
       invalid={!!value && !found}
@@ -624,7 +627,7 @@ const OTHER_CLIP = '__other__'
  * Picks one of the animations of `characterId`. Without a known sprite (the player, an unknown entity, a host without
  * sprites) it is a free text box, and "Other name…" turns the list into one for names the sprite does not list.
  */
-export function ClipPicker({ id, value, onChange, characterId, optional }: { id?: string; value: string; onChange: (clip: string) => void; characterId?: string; optional?: boolean }) {
+export function ClipPicker({ id, value, onChange, characterId, optional, noneLabel = '(none)' }: { id?: string; value: string; onChange: (clip: string) => void; characterId?: string; optional?: boolean; noneLabel?: string }) {
   const env = useEventEnv()
   const clips = characterId ? env.characterClips?.(characterId) : undefined
   const [typing, setTyping] = useState(false)
@@ -648,7 +651,7 @@ export function ClipPicker({ id, value, onChange, characterId, optional }: { id?
       value={value}
       onChange={(v) => (v === OTHER_CLIP ? setTyping(true) : onChange(v))}
       options={[
-        { value: '', label: optional ? '(none)' : 'Choose an animation…' },
+        { value: '', label: optional ? noneLabel : 'Choose an animation…' },
         ...clips.map((c) => ({ value: c.id, label: c.loop ? c.id : `${c.id} (plays once)` })),
         { value: OTHER_CLIP, label: 'Other name…' },
       ]}

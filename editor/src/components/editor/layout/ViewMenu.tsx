@@ -40,7 +40,7 @@ const SECTIONS: { label: string; entries: Entry[] }[] = [
   {
     label: 'Marks',
     entries: [
-      { key: 'movement', label: 'Movement', title: 'Which way the painted slopes, ledges and ladders go (a tile\'s Movement in its tileset)', icon: <MoveUpRight className="text-emerald-400" /> },
+      { key: 'movement', label: 'Movement', title: 'Which way the painted slopes, ledges and ladders go (a tile\'s Movement in its tileset), climbable walls and bridges', icon: <MoveUpRight className="text-emerald-400" /> },
       { key: 'anchors', label: 'Anchors', title: 'The cross where every Node stands', icon: <Crosshair /> },
       { key: 'labels', label: 'Names', title: 'The names of all entities when zoomed in', icon: <Type /> },
       { key: 'badges', label: 'Event badges', title: 'The lightning on entities with an Event', icon: <Zap /> },

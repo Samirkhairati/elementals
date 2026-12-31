@@ -430,10 +430,12 @@ export function sortByDepth<T extends EntityLike>(entities: readonly T[]): T[] {
     .map((o) => o.e)
 }
 
-/** The component whose box an entity is grabbed and resized by: its body (Collider), else its Area (a trigger zone has only that). */
-export function resizedComponent(components: Partial<Record<string, PropBag>> | undefined): 'Collider' | 'Area' | undefined {
-  if (components?.Collider) return 'Collider'
-  return components?.Area ? 'Area' : undefined
+/** Whose box it is, the first one an entity has: its body's, its Area's (a trigger zone has only that), a climbable wall's, a bridge's. */
+const BOXED = ['Collider', 'Area', 'ClimbWall', 'Bridge'] as const
+
+/** The component whose box an entity is grabbed and resized by. */
+export function resizedComponent(components: Partial<Record<string, PropBag>> | undefined): (typeof BOXED)[number] | undefined {
+  return BOXED.find((type) => components?.[type])
 }
 
 function entityBox(entity: Pick<EntityLike, 'components'>): PropBag | undefined {

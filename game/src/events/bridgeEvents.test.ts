@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 it('Areas trigger only for who is on their level', async () => {
-  const enter = (id: string, text: string) => rig.add({ id, col: 6, row: 5, states: [state([say(text)], { trigger: 'playerTouch' })] });
+  const enter = (id: string, text: string) => rig.add({ id, col: 6, row: 5, states: [state([say(text)], { trigger: 'playerEnter' })] });
   const above = enter('above', 'on the bridge');
   enter('below', 'under the bridge');
   rig.world.addComponent(above, new ParentComponent('bridge'));
