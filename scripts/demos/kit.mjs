@@ -16,6 +16,7 @@ import { mapOfScene, sceneOfMap } from '../../shared/mapScene.ts'
 import { LEVELS_FOLDER } from '../../shared/levelConvert.ts'
 import { cleanSceneFile } from '../../shared/scenes.ts'
 import { normalizeMapGroups } from '../../shared/mapGroups.ts'
+import { cleanRecipe } from '../../shared/scatter/recipe.ts'
 import { atomicWriteFile } from '../lib/atomicWrite.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -135,7 +136,16 @@ export function demoKit(prefix) {
     return { id: idOf(seed), type: 'collision', name: 'collision', data, children: [{ id: group, type: 'collisionTiles', name: 'Tiles' }] }
   }
 
-  return { idOf, state, choiceState, graphOf, graphState, placed, entity, sign, instance, wayOut, tileLayer, collisionLayer }
+  /** A Vegetation node: `cells` it is painted on, `recipe` what grows there (its plants get ids), `shapes` closed outlines in map pixels. */
+  function vegetation(seed, name, cells, width, recipe, { shapes = [], ...extra } = {}) {
+    const data = {}
+    for (const [col, row] of cells) data[String(row * width + col)] = { tilesetId: '__collision__', x: 0, y: 0 }
+    const plants = recipe.plants.map((p, i) => ({ id: idOf(`${seed}/plant/${i}`), ...p }))
+    const children = shapes.map((points, i) => ({ id: idOf(`${seed}/shape/${i}`), type: 'collisionShape', name: 'Shape', points, closed: true }))
+    return { id: idOf(`vegetation/${seed}`), type: 'scatter', name, data, ...extra, recipe: cleanRecipe({ ...recipe, plants }), children }
+  }
+
+  return { idOf, state, choiceState, graphOf, graphState, placed, entity, sign, instance, wayOut, tileLayer, collisionLayer, vegetation }
 }
 
 // ── commands ────────────────────────────────────────────────────────────────────────────────────
@@ -263,7 +273,7 @@ export function hubOutput() {
 const GROUP = { id: 'demo-valley', name: 'Tile Valley and the Scene Village' }
 /** The two demo maps that touch (docs/maps.md "Map groups and connections"): their size and place in the group, in tiles. */
 export const NEIGHBOURS = {
-  'demo-tiles': { x: 0, y: 0, w: 60, h: 36 },
+  'demo-tiles': { x: 0, y: 0, w: 60, h: 50 },
   'demo-scenes': { x: 60, y: 7, w: 36, h: 22 },
 }
 /** The `group` of a connected map. */

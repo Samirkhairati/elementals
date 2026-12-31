@@ -148,6 +148,21 @@ export function tallGrass(width, height, seed, colours = DRY) {
   return g
 }
 
+/** A small tuft for a field of vegetation (docs/vegetation.md): it stands on the lower edge of its picture and has no shadow of its own. */
+export function tuft(width, height, seed, colours = FERN, flower = null) {
+  const g = new Art(width, height), rnd = random(seed)
+  blades(g, width / 2, height - 1, Math.round(width * 0.8), height - 2, width * 0.44, colours, rnd)
+  if (flower) {
+    for (let i = 0; i < 3; i++) {
+      const x = Math.round(mix(3, width - 4, (i + rnd()) / 3)), y = Math.round(rnd.between(2, height * 0.4))
+      g.stroke(x, y + 1, width / 2, height - 2, (t, px, py) => shade(FERN, 0.5 - t * 0.3, px, py))
+      for (const [dx, dy, t] of [[0, -1, 0.95], [-1, 0, 0.8], [1, 0, 0.55], [0, 1, 0.35]]) g.px(x + dx, y + dy, shade(flower, t, x, y, 0))
+      g.px(x, y, [240, 200, 96])
+    }
+  }
+  return g
+}
+
 export function reeds(width, height, seed) {
   const g = new Art(width, height), rnd = random(seed)
   g.contact(width / 2, height - 3, width * 0.4, 3)
