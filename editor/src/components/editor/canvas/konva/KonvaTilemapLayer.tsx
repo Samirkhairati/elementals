@@ -21,6 +21,8 @@ import { drawGradedArea, drawGradedPicture } from '@/lib/look/lookDraw'
 import { pictureBox } from '@/lib/look/pictureBox'
 import { drawLayerShadow, drawPictureShadow } from '@/lib/look/shadowDraw'
 import { shadowFor } from '../../../../../../shared/look/shadow'
+import { drawVegetation, sways } from '@/lib/vegetation'
+import { useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { drawReach, drawTile, isAnimatedTile, isPlainTile, onPixels, tileDrawing, useTilesetLooksVersion, type DrawnTile } from '@/lib/tileDraw'
 
 const NO_ASSETS: Record<string, SpriteAssetInfo> = {}
@@ -147,8 +149,9 @@ function hasAnimatedTiles(data: Readonly<Record<string, DrawnTile>> | undefined,
 /** How many of the tilesets' pictures are there to draw with. */
 const loadedImages = (images: Record<string, HTMLImageElement>): number => Object.values(images).filter((i) => i.complete && i.naturalWidth > 0).length
 
-/** Frames per second the canvas redraws animated tiles at. */
+/** Frames per second the canvas redraws animated tiles at, and plants in the wind. */
 const ANIMATION_FPS = 12
+const WIND_FPS = 24
 
 /** The part of the map the stage shows, in map pixels. */
 export function stageViewRect(stage: Konva.Stage | null): { x: number; y: number; w: number; h: number } | null {
@@ -188,16 +191,19 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
   /** When animated tiles were drawn last. */
   const animatedAt = React.useRef(0)
   const anyAnimated = layers.some((l) => l.kind === 'layer' && l.node.type !== 'collision' && isDataLayer(l.node) && hasAnimatedTiles(l.node.data, looksVersion))
+  const { wind } = useCanvasView()
+  const swaying = wind && layers.some((l) => l.kind === 'layer' && l.node.type === 'scatter' && sways(l.node))
+  const fps = swaying ? WIND_FPS : anyAnimated ? ANIMATION_FPS : 0
   React.useEffect(() => {
-    if (!anyAnimated) return
+    if (!fps) return
     return startFrameLoop(
       (now) => {
         // (a look or light that moves has just drawn it)
-        if (now - animatedAt.current > 800 / ANIMATION_FPS) groupRef.current?.getLayer()?.batchDraw()
+        if (now - animatedAt.current > 800 / fps) groupRef.current?.getLayer()?.batchDraw()
       },
-      { fps: ANIMATION_FPS }
+      { fps }
     )
-  }, [anyAnimated])
+  }, [fps])
 
   return (
     <Group listening={false} ref={groupRef}>
@@ -217,7 +223,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
         />
       ) : (
         <Shape
-          key={`${entry.key}:${looksVersion}`}
+          key={entry.node.type === 'scatter' ? `${entry.key}:${imagesVersion}` : `${entry.key}:${looksVersion}`}
           opacity={entry.opacity}
           listening={false}
           perfectDrawEnabled={false}
@@ -228,6 +234,13 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             const layer = entry.node
             const look = entry.look
 
+            if (layer.type === 'scatter') {
+              const along = dragRef?.current?.along
+              const moving = wind && sways(layer)
+              if (moving) animatedAt.current = performance.now()
+              drawVegetation(ctx, layer, activeMap.width, { tilesets: images, assets: spriteAssets }, { time: moving ? performance.now() / 1000 : null, offset: along?.ids.includes(layer.id) ? { x: along.dx, y: along.dy } : undefined })
+              return
+            }
             if (!isDataLayer(layer)) return
             const animated = layer.type !== 'collision' && hasAnimatedTiles(layer.data, looksVersion)
             const mapWidth = activeMap.width

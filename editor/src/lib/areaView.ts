@@ -6,7 +6,7 @@
 
 import { anchorTileOf } from '../../../shared/engine/triggerAreas'
 import { cellPos, isOffsetCellKey, offsetCellKey } from '../../../shared/cellKeys'
-import type { AreaCells, AreaNode, BodyNode, CollisionLayerNode, CollisionShapeNode, NodeCells, SceneNode, ShapeBox } from '../../../shared/sceneTree'
+import type { AreaCells, AreaNode, BodyNode, CollisionLayerNode, CollisionShapeNode, NodeCells, ScatterNode, SceneNode, ShapeBox } from '../../../shared/sceneTree'
 import type { ShapePoint } from '../../../shared/collisionShapes'
 import { locate, updateNode } from '../../../shared/sceneTree'
 import type { SceneIndex } from './sceneIndex'
@@ -130,11 +130,24 @@ export function areaAnchorIn(nodes: readonly SceneNode[], id: string): Anchor | 
   return parent && parent.type === 'entity' ? { x: parent.x, y: parent.y } : null
 }
 
-/** The collision layer the collision tools work on for the active layer id: the map's StaticBody itself, or the view of an entity's Area or StaticBody. */
+const scatterViews = new WeakMap<ScatterNode, CollisionLayerNode>()
+
+/** The area of a Vegetation node as a collision layer: its cells and shapes are stored the same way (its cells are in no item). */
+function scatterView(node: ScatterNode): CollisionLayerNode {
+  let view = scatterViews.get(node)
+  if (!view) {
+    const { recipe: _recipe, opacity: _opacity, ...rest } = node
+    scatterViews.set(node, (view = { ...rest, type: 'collision' }))
+  }
+  return view
+}
+
+/** The collision layer the collision tools work on for the active layer id: the map's StaticBody itself, or the view of an entity's Area or StaticBody, or of a Vegetation's area. */
 export function collisionTargetOf(index: SceneIndex, id: string | null | undefined, mapWidth: number): CollisionLayerNode | null {
   const entry = id ? index.byId.get(id) : undefined
   if (!entry) return null
   if (entry.node.type === 'collision') return entry.node
+  if (entry.node.type === 'scatter') return scatterView(entry.node)
   if (!isShapeHost(entry.node)) return null
   const parent = entry.ancestors[entry.ancestors.length - 1]
   return parent?.type === 'entity' && mapWidth > 0 ? areaView(entry.node, parent, mapWidth) : null
@@ -154,6 +167,13 @@ export function editCollisionTarget(nodes: SceneNode[], id: string, mapWidth: nu
   const at = locate(nodes, id)
   if (!at) return nodes
   if (at.node.type === 'collision') return updateNode(nodes, id, (n) => (n.type === 'collision' ? edit(n) : n))
+  if (at.node.type === 'scatter')
+    return updateNode(nodes, id, (n) => {
+      if (n.type !== 'scatter') return n
+      const view = scatterView(n)
+      const edited = edit(view)
+      return edited === view ? n : { ...n, data: edited.data, cellAnchor: edited.cellAnchor, children: edited.children }
+    })
   const anchor = areaAnchorIn(nodes, id)
   if (!anchor || !isShapeHost(at.node)) return nodes
   return updateNode(nodes, id, (n) => {

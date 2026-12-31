@@ -9,14 +9,17 @@ import type { SpriteAssetInfo } from '../../../shared/engine/types'
 import type { LayerType, MapData } from '@/types/editor'
 import { isDataLayer, type DataLayerNode } from '../../../shared/sceneTree'
 import { layerTileGrid } from './canvasExtent'
+import { recipeOf } from '../../../shared/scatter/recipe'
 import { runDrawOrder, sceneLayers } from '../../../shared/sceneLayers'
 import { resolveImageItem } from './imageItems'
 import { drawResolvedSprite } from './spriteImages'
 import { drawTile } from './tileDraw'
+import { drawVegetation } from './vegetation'
 
-/** What a layer type contributes to how the map looks: painted tiles, placed pictures, or nothing a preview should draw. */
-export const LAYER_SCENERY: Record<LayerType, 'tiles' | 'none'> = {
+/** What a layer type contributes to how the map looks: painted tiles, plants, or nothing a preview should draw. */
+export const LAYER_SCENERY: Record<LayerType, 'tiles' | 'plants' | 'none'> = {
   tile: 'tiles',
+  scatter: 'plants',
   // gameplay data and editor-only structure: not scenery
   collision: 'none',
   terrain: 'none',
@@ -43,10 +46,13 @@ export interface ItemPoint {
   y: number
 }
 
-/** Tilesets the visible tile layers use, so a preview can load just those. */
-export function usedTilesetIds(layers: readonly Pick<DataLayerNode, 'data'>[]): Set<string> {
+/** Tilesets the visible tile layers and the plants use, so a preview can load just those. */
+export function usedTilesetIds(layers: readonly (Pick<DataLayerNode, 'data'> & { recipe?: unknown })[]): Set<string> {
   const used = new Set<string>()
-  for (const l of layers) for (const t of Object.values(l.data ?? {})) used.add(t.tilesetId)
+  for (const l of layers) {
+    for (const t of Object.values(l.data ?? {})) used.add(t.tilesetId)
+    for (const p of l.recipe ? recipeOf(l.recipe).plants : []) if (p.tilesetId) used.add(p.tilesetId)
+  }
   used.delete('__collision__')
   return used
 }
@@ -73,6 +79,7 @@ export function drawMapScenery(ctx: CanvasRenderingContext2D, map: SceneryMap, o
       continue
     }
     const layer = entry.node
+    if (layer.type === 'scatter') drawVegetation(ctx, layer, map.width, { tilesets: opts.tileImages, assets: opts.assets ?? {} })
     if (LAYER_SCENERY[layer.type] === 'tiles' && isDataLayer(layer)) {
       // Offset cells (an instance's, or any of an open map's) are drawn wherever they are: the canvas has no edge.
       const grid = layerTileGrid(layer, map.width, map.height ?? Number.MAX_SAFE_INTEGER)

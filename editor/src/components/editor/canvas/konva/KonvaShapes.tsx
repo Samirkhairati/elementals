@@ -49,6 +49,13 @@ const STROKE = 'rgba(239,68,68,0.95)'
 const AREA_FILL = 'rgba(56,189,248,0.2)'
 const AREA_STROKE = 'rgba(56,189,248,0.95)'
 const AREA_DOT = 'rgba(186,230,253,0.95)'
+// The area of a Vegetation node: light green, faint, so what grows there is seen while it is painted.
+const PLANT_FILL = 'rgba(74,222,128,0.14)'
+const PLANT_STROKE = 'rgba(74,222,128,0.95)'
+type Tone = { fill: string; stroke: string }
+const BODY_TONE: Tone = { fill: FILL, stroke: STROKE }
+const AREA_TONE: Tone = { fill: AREA_FILL, stroke: AREA_STROKE }
+const PLANT_TONE: Tone = { fill: PLANT_FILL, stroke: PLANT_STROKE }
 const SELECTED = '#fbbf24'
 const GUIDE_EXACT = '#22d3ee'
 const GUIDE_NEAR = 'rgba(34,211,238,0.55)'
@@ -165,7 +172,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
   const activeNode = index.byId.get(activeLayerId ?? '')?.node
   // A StaticBody, or an entity's Area seen as one (lib/areaView).
   const activeLayer: CollisionLayerNode | null = useMemo(() => collisionTargetOf(index, activeLayerId, mapWidth), [index, activeLayerId, mapWidth])
-  const activeIsArea = activeNode?.type === 'area'
+  const activeTone = activeNode?.type === 'area' ? AREA_TONE : activeNode?.type === 'scatter' ? PLANT_TONE : BODY_TONE
   const activeIsBody = activeNode?.type === 'body'
   const activeShown = !!activeLayer && shown(index, activeLayer.id)
   const activeLocked = !!activeLayer && lockedNode(index, activeLayer.id)
@@ -637,16 +644,16 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
             if (closed) ctx.closePath()
           }
-          const drawShape = (shape: CollisionShape, alpha: number, selected: boolean, area = false) => {
+          const drawShape = (shape: CollisionShape, alpha: number, selected: boolean, tone = BODY_TONE) => {
             ctx.save()
             ctx.globalAlpha = alpha
             path(shape.points, shape.closed)
             if (shape.closed) {
-              ctx.fillStyle = area ? AREA_FILL : FILL
+              ctx.fillStyle = tone.fill
               ctx.fill()
             }
             ctx.lineWidth = (shape.closed ? 1.5 : 2.5) / s
-            ctx.strokeStyle = selected ? SELECTED : area ? AREA_STROKE : STROKE
+            ctx.strokeStyle = selected ? SELECTED : tone.stroke
             ctx.stroke()
             ctx.restore()
           }
@@ -707,6 +714,29 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             }
             ctx.restore()
           }
+          // The painted tiles of the active Vegetation, with their outer edge.
+          if (activeNode?.type === 'scatter' && activeLayer && activeShown && mapWidth > 0) {
+            const tiles = new Map(Object.keys(activeLayer.data ?? {}).flatMap((key) => {
+              const at = cellPos(activeLayer, key, mapWidth)
+              return at ? [[`${at.col},${at.row}`, at] as const] : []
+            }))
+            ctx.save()
+            ctx.fillStyle = PLANT_FILL
+            ctx.beginPath()
+            for (const { col, row } of tiles.values()) {
+              const x = col * 32
+              const y = row * 32
+              ctx.fillRect(x, y, 32, 32)
+              if (!tiles.has(`${col},${row - 1}`)) { ctx.moveTo(x, y); ctx.lineTo(x + 32, y) }
+              if (!tiles.has(`${col},${row + 1}`)) { ctx.moveTo(x, y + 32); ctx.lineTo(x + 32, y + 32) }
+              if (!tiles.has(`${col - 1},${row}`)) { ctx.moveTo(x, y); ctx.lineTo(x, y + 32) }
+              if (!tiles.has(`${col + 1},${row}`)) { ctx.moveTo(x + 32, y); ctx.lineTo(x + 32, y + 32) }
+            }
+            ctx.lineWidth = 1.5 / s
+            ctx.strokeStyle = PLANT_STROKE
+            ctx.stroke()
+            ctx.restore()
+          }
           // The picked tiles item: its cells outlined (where they are going while they are dragged).
           if (pickedCells.length > 0 && activeShown) {
             ctx.save()
@@ -735,14 +765,14 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             const { dx, dy } = areaShift(a)
             ctx.save()
             if (dx || dy) ctx.translate(dx, dy)
-            for (const shape of collisionShapeNodes(a.view)) if (shape.visible !== false) drawShape(shape, active ? 0.45 : 1, false, true)
+            for (const shape of collisionShapeNodes(a.view)) if (shape.visible !== false) drawShape(shape, active ? 0.45 : 1, false, AREA_TONE)
             ctx.restore()
           }
           for (const shape of layerMode && !activeShown ? [] : shownShapes) {
             const sel = shape.id === selectedShapeId
             // A hidden shape is not drawn unless it is the one being edited.
             if ((shape as { visible?: boolean }).visible === false && !sel) continue
-            drawShape(shape, 1, sel, activeIsArea)
+            drawShape(shape, 1, sel, activeTone)
             // Points get handles with the tools that work on points; Move shows the picked shape's box instead, Resize the
             // box of its shape with eight handles when it is a rectangle (just the box, dashed, when it is not).
             if (active && tool === 'resize') {
@@ -795,7 +825,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
           if (rectDraft) {
             const { a, b } = rectDraft
             ctx.save()
-            ctx.fillStyle = activeIsArea ? AREA_FILL : FILL
+            ctx.fillStyle = activeTone.fill
             ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y))
             ctx.lineWidth = 2 / s
             ctx.strokeStyle = SELECTED

@@ -748,6 +748,7 @@ export function EditorPage() {
     setCellSize: layerManager.setCellSize,
     renameNode: layerManager.renameNode,
     editNode: layerManager.editNode,
+    previewNode: layerManager.previewNode,
     editTree: layerManager.editTree,
     addPlacedNode: layerManager.addPlacedNode,
     placeNodeAt: layerManager.placeNodeAt,

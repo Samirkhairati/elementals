@@ -11,6 +11,10 @@ export const AREA_RGB = '56,189,248'
 export interface CanvasViewSettings {
   /** TileMaps. */
   tiles: boolean
+  /** Vegetation: what grows on the map. */
+  vegetation: boolean
+  /** The plants sway (off = they stand still, and nothing is drawn again for them). */
+  wind: boolean
   /** Sprite nodes: the pictures. */
   pictures: boolean
   /** AnimatedSprites: what the entities look like (off = only their anchors and areas). */
@@ -41,6 +45,8 @@ export type CanvasViewToggle = keyof CanvasViewSettings
 
 export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = {
   tiles: true,
+  vegetation: true,
+  wind: true,
   pictures: true,
   sprites: true,
   plugins: true,
@@ -58,6 +64,7 @@ export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = {
 /** The node types each switch stands for: one that is off hides them, as their eyes would. */
 const TYPES_OF: Partial<Record<CanvasViewToggle, readonly SceneNodeType[]>> = {
   tiles: ['tile'],
+  vegetation: ['scatter'],
   pictures: ['picture'],
   sprites: ['animatedSprite'],
   plugins: ['pluginLayer', 'pluginNode', 'terrain', 'objects'],

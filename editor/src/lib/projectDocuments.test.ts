@@ -4,7 +4,8 @@ import type { SceneFile } from '../../../shared/scenes'
 import { buildProjectReferences } from './referenceIndex'
 import { planGraphicChanges, planTilesetRename, tilesetDeleteGuard } from './assetOps'
 import { planCharacterRename } from './renameFlow'
-import { documentsOfScenes, renameTilesetInPatterns, saveSceneOfDocument } from './projectDocuments'
+import { cleanRecipe } from '../../../shared/scatter/recipe'
+import { documentsOfScenes, renameInPresets, renameTilesetInPatterns, saveSceneOfDocument } from './projectDocuments'
 import { flushSceneLibrary, getSceneLibrary, loadSceneLibrary, resolveScene } from './sceneLibrary'
 import { takeMapsWrittenElsewhere } from './externalMapWrites'
 
@@ -98,4 +99,12 @@ it('renameTilesetInPatterns points the saved patterns at the new file', () => {
   expect(next.patterns[0].cells).toEqual({ '0,0': tile('meadow.png') })
   expect(next.patterns[1]).toBe(settings.patterns[1])
   expect(renameTilesetInPatterns(settings, 'other.png', 'x.png')).toBe(settings)
+})
+
+it('a renamed picture or tileset is renamed in the saved Vegetation recipes', () => {
+  const vegetation = [{ id: 'm', name: 'Meadow', recipe: cleanRecipe({ plants: [{ id: 'a', graphicId: 'plants/a.png' }, { id: 'b', tilesetId: 'grass.png' }] }) }]
+  const settings = { customData: [], patterns: [], vegetation }
+  expect(renameInPresets(settings, 'graphicId', 'plants/a.png', 'green/a.png').vegetation?.[0].recipe.plants.map((p) => p.graphicId)).toEqual(['green/a.png', undefined])
+  expect(renameTilesetInPatterns(settings, 'grass.png', 'meadow.png').vegetation?.[0].recipe.plants[1].tilesetId).toBe('meadow.png')
+  expect(renameInPresets(settings, 'graphicId', 'x.png', 'y.png')).toBe(settings)
 })

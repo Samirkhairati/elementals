@@ -66,6 +66,8 @@ function locatePaintableLayer(index: SceneIndex, layerId: string, mapWidth = 0):
   if (node.type === 'group') return 'Node hold nodes, not tiles'
   if (!isDataLayer(node)) return 'Only layers can be painted'
   if (lockedNode(index, layerId) || !shown(index, layerId)) return 'Layer locked/hidden'
+  // The area of a Vegetation node is painted like a StaticBody's.
+  if (node.type === 'scatter') return collisionTargetOf(index, layerId, mapWidth) ?? 'Only layers can be painted'
   return node
 }
 
@@ -154,7 +156,7 @@ export function usePaintTools({
       if (!hasMap) { setDebugInfo({ action: 'paint', error: 'No active map', time }); return }
       if (!activeLayerId) { setDebugInfo({ action: 'paint', error: 'No active layer', time }); return }
       const activeType = getIndex().byId.get(activeLayerId)?.node.type
-      const activeIsCollision = activeType === 'collision' || activeType === 'area'
+      const activeIsCollision = activeType === 'collision' || activeType === 'area' || activeType === 'scatter'
       if (activeTool === 'brush' && !tileSelection && !autotile && !activeIsCollision) { setDebugInfo({ action: 'paint', error: 'No tile selected', time }); return }
       // No map-edge check: offset cells paint anywhere (the infinite canvas), map cells stay on the map (lib/paintOps.ts).
 

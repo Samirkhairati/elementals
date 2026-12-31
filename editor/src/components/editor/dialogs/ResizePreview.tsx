@@ -5,7 +5,7 @@ import { Maximize, Minus, Plus } from 'lucide-react'
 import type { TilesetData } from '@/types/editor'
 import type { SpriteAssetInfo } from '../../../../../shared/engine/types'
 import { useSpriteImagesVersion } from '@/lib/spriteImages'
-import { drawMapScenery } from '@/lib/mapScenery'
+import { drawMapScenery, usedTilesetIds } from '@/lib/mapScenery'
 import { prepareCanvas } from '@/lib/canvas2d'
 import { TILE_SIZE, anchorToTile } from '../../../../../shared/engine/constants'
 import { occupiedCells, type ResizableMap, type ResizeEdges } from '@/lib/mapResize'
@@ -49,8 +49,7 @@ function useTilesetImages(tilesets: TilesetData[], map: ResizableMap) {
   const images = useRef(new Map<string, HTMLImageElement>())
   const [version, setVersion] = useState(0)
   useEffect(() => {
-    const used = new Set<string>()
-    for (const l of sceneIndex(map.nodes).layers) if (isDataLayer(l)) for (const t of Object.values(l.data ?? {})) used.add(t.tilesetId)
+    const used = usedTilesetIds(sceneIndex(map.nodes).layers.filter(isDataLayer))
     for (const ts of tilesets) {
       if (!used.has(ts.fileName) || images.current.has(ts.fileName)) continue
       const img = new Image()

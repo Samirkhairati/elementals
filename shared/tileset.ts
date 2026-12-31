@@ -12,6 +12,7 @@
 
 import { CELL_SIZES, isCellSize, type CellSize } from './cellKeys.ts'
 import { isRecord } from './engine/util.ts'
+import { cleanPresets, type ScatterPreset } from './scatter/recipe.ts'
 
 /** The game's grid: every cell of a map is this many pixels. */
 export const CELL = 32
@@ -142,6 +143,8 @@ export interface TilePattern {
 export interface TilesetSettings {
   customData: CustomDataLayer[]
   patterns: TilePattern[]
+  /** Saved recipes of Vegetation nodes (docs/vegetation.md "Presets"); absent = none. */
+  vegetation?: ScatterPreset[]
 }
 export const EMPTY_TILESET_SETTINGS: TilesetSettings = { customData: [], patterns: [] }
 
@@ -375,7 +378,8 @@ export function cleanTilesetSettings(raw: unknown): TilesetSettings {
       patterns.push({ id: p.id, name: cleanText(p.name) || 'Pattern', size: { w, h }, cells })
     }
   }
-  return { customData, patterns }
+  const vegetation = cleanPresets(raw.vegetation)
+  return { customData, patterns, ...(vegetation.length > 0 ? { vegetation } : {}) }
 }
 
 /** Every custom data layer: the built-in ones first. */

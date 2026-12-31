@@ -112,3 +112,22 @@ describe('editing an Area through the collision tools', () => {
     expect(shownAreas(sceneIndex(tree()), MAP_W, shown).map((a) => [a.id, a.entityId, a.anchor])).toEqual([['a1', 'e1', { x: 80, y: 128 }]])
   })
 })
+
+describe('the area of a Vegetation node', () => {
+  const recipe = { ground: 'tall grass' }
+  const veg = { id: 'v', type: 'scatter', name: 'Meadow', opacity: 0.5, recipe, data: { 3: { tilesetId: '__collision__', x: 0, y: 0 } }, children: [] } as unknown as SceneNode
+
+  it('is edited as a collision layer, the same view while the node is the same', () => {
+    const index = sceneIndex([veg])
+    const view = collisionTargetOf(index, 'v', MAP_W)
+    expect(view).toMatchObject({ id: 'v', type: 'collision', data: { 3: { tilesetId: '__collision__' } } })
+    expect(collisionTargetOf(index, 'v', MAP_W)).toBe(view)
+  })
+
+  it('takes the new cells and shapes and keeps its type and recipe', () => {
+    const shape = { id: 's', type: 'collisionShape', name: '', points: [{ x: 0, y: 0 }, { x: 9, y: 0 }, { x: 9, y: 9 }], closed: true } as const
+    const next = editCollisionTarget([veg], 'v', MAP_W, (l) => ({ ...l, data: {}, children: [shape as never] }))
+    expect(next[0]).toEqual({ ...veg, data: {}, cellAnchor: undefined, children: [shape] })
+    expect(editCollisionTarget([veg], 'v', MAP_W, (l) => l)[0]).toBe(veg)
+  })
+})

@@ -12,7 +12,7 @@ import type { MapData, TilesetData } from '@/types/editor'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { knownSignals, signalAreasOf } from '../../../../../shared/engine/signals'
 import { groupsInTree } from '@/lib/sceneOps'
-import { terrainKindNames } from '../../../../../shared/terrain'
+import { groundKinds } from '@/lib/groundKinds'
 import { usePluginProject } from '@/plugins/pluginProject'
 import { scriptIds as allScriptIds, useScriptProject } from '@/scripts/scriptProject'
 import type { VarDecl } from '../../../../../shared/engine/variables'
@@ -21,17 +21,6 @@ import { mapSceneMapId } from '../../../../../shared/mapScene'
 import { sceneAsMap } from '@/lib/sceneDocument'
 import { useGameInputMap, useGamePlayerScene } from '@/lib/gameView'
 import { playerComponentsOf } from '../../../../../shared/playerScene'
-
-/** The values the tilesets' tiles (and their alternatives) give the `ground` custom data layer. */
-function groundValues(tilesets: readonly TilesetData[] | undefined): string[] {
-  const out = new Set<string>()
-  for (const ts of tilesets ?? []) {
-    for (const t of Object.values(ts.tiles ?? {})) {
-      for (const d of [t.data, ...(t.alternatives ?? []).map((a) => a.data)]) if (typeof d?.ground === 'string' && d.ground) out.add(d.ground)
-    }
-  }
-  return [...out]
-}
 
 export interface EventEnv {
   /** Editor id of the entity that owns the event ("this event"). */
@@ -241,7 +230,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       hasSight: owner ? !!owner.components.Sight : undefined,
       groups: c.nodes ? groupsInTree(c.nodes) : [],
       // The old Terrain node's kinds and the tiles' `ground` custom data (docs/tilesets.md).
-      terrainKinds: [...new Set([...(c.nodes ? terrainKindNames(c.nodes) : []), ...groundValues(c.tilesets)])].sort((a, b) => a.localeCompare(b)),
+      terrainKinds: groundKinds(c.nodes, c.tilesets),
       nodeVars: nodeVarsWithScripts(
         Object.fromEntries(walk(c.nodes ?? []).flatMap(({ node }) => (node.type === 'entity' && node.vars?.length ? [[node.id, node.vars]] : []))),
         c.entities,

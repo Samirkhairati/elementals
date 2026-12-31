@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import type { MapData } from '@/types/editor'
 import type { SceneEntry, SceneFile } from '../../../shared/scenes'
 import { rewriteTilesetId } from '../../../shared/engine/index'
+import { mapPlants } from '../../../shared/scatter/recipe'
 import type { TilesetSettings } from '../../../shared/tileset'
 import type { OpResult } from '@/lib/opResult'
 import { SCENE_DOC_FOLDER, SCENE_DOC_HEIGHT, SCENE_DOC_WIDTH } from '@/lib/sceneDocument'
@@ -52,7 +53,7 @@ export async function saveSceneOfDocument(doc: MapData): Promise<OpResult> {
   return r
 }
 
-/** The saved patterns with every tile of the tileset `from` pointed at `to` (the same settings when none uses it). */
+/** The saved patterns and recipes with every tile of the tileset `from` pointed at `to` (the same settings when none uses it). */
 export function renameTilesetInPatterns(settings: TilesetSettings, from: string, to: string): TilesetSettings {
   let changed = false
   const patterns = settings.patterns.map((p) => {
@@ -61,5 +62,18 @@ export function renameTilesetInPatterns(settings: TilesetSettings, from: string,
     changed = true
     return { ...p, cells: r.map.layers![0].data as unknown as typeof p.cells }
   })
-  return changed ? { ...settings, patterns } : settings
+  const next = renameInPresets(settings, 'tilesetId', from, to)
+  return changed ? { ...next, patterns } : next
+}
+
+/** The saved Vegetation recipes with a picture or tileset renamed (the same settings when none uses it). */
+export function renameInPresets(settings: TilesetSettings, key: 'graphicId' | 'tilesetId', from: string, to: string): TilesetSettings {
+  let changed = false
+  const vegetation = settings.vegetation?.map((p) => {
+    const recipe = mapPlants(p.recipe, (plant) => (plant[key] === from ? { ...plant, [key]: to } : plant))
+    if (recipe === p.recipe) return p
+    changed = true
+    return { ...p, recipe }
+  })
+  return changed ? { ...settings, vegetation } : settings
 }

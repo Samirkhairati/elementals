@@ -25,6 +25,7 @@ import { COMPONENT_REGISTRY } from '@/lib/componentRegistry'
 import { COMPONENT_TYPES } from '../../../../../shared/engine/components'
 import { entityIconName, summarizeEntity } from '@/lib/entityVisuals'
 import { groupsInTree } from '@/lib/sceneOps'
+import { groundKinds } from '@/lib/groundKinds'
 import type { PluginComponentKind } from '@/hooks/editor/useEntityManager'
 import { overriddenPathsOf, revertAllOverrides, revertNodeOverrides, setEditable } from '@/lib/instanceEdits'
 import { joinSummary, overriddenSummary, propOverrides, type PropOverrides } from '@/lib/nodeOverrides'
@@ -37,6 +38,7 @@ import { SignalsCard } from './entity/SignalsCard'
 import { VariablesCard } from './entity/VariablesCard'
 import { TerrainKindsCard } from './TerrainKindsCard'
 import { TileMapCard } from './TileMapCard'
+import { VegetationCard } from './VegetationCard'
 import { LevelCard } from './LevelCard'
 import { storedCellSize } from '../../../../../shared/cellKeys'
 import { MAP_CELL_ANCHOR } from '../../../../../shared/sceneCells'
@@ -61,6 +63,9 @@ const selectProperties = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
   tilesets: c.tilesets,
   editNode: c.editNode,
+  previewNode: c.previewNode,
+  graphics: c.graphics,
+  graphicImages: c.graphicImages,
   editTree: c.editTree,
   addPlacedNode: c.addPlacedNode,
   deleteNodes: c.deleteNodes,
@@ -573,6 +578,20 @@ export function PropertiesPanel() {
 
       {/* a TileMap: where its grid starts, what is painted on it */}
       {node.type === 'tile' && <TileMapCard node={node} mapWidth={ctx.mapWidth} origin={ctx.cellOrigin} disabled={locked} onMove={(cellAnchor) => ctx.editNode(node.id, { cellAnchor })} onCellSize={(size) => ctx.editNode(node.id, { cellSize: storedCellSize(size) })} />}
+
+      {/* a Vegetation: what grows in its area */}
+      {node.type === 'scatter' && (
+        <VegetationCard
+          key={node.id}
+          node={node}
+          tilesets={ctx.tilesets}
+          graphics={ctx.graphics}
+          graphicImages={ctx.graphicImages}
+          grounds={groundKinds(ctx.nodes, ctx.tilesets)}
+          disabled={locked}
+          onEdit={(recipe, done) => (done ? ctx.editNode : ctx.previewNode)(node.id, { recipe })}
+        />
+      )}
 
       {/* terrain kinds: which painted tile is which ground (On Terrain) */}
       {node.type === 'terrain' && <TerrainKindsCard node={node} tilesets={ctx.tilesets} disabled={locked} onChange={(kinds) => ctx.editNode(node.id, { kinds })} />}

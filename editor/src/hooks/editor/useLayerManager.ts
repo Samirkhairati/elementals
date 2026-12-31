@@ -37,6 +37,7 @@ import {
   type NewNodeOptions,
   type NewNodeType,
 } from '@/lib/sceneOps'
+import { routeInstanceEdits } from '@/lib/instanceEdits'
 import { sceneIndex } from '@/lib/sceneIndex'
 import { pruneSelection, type SelectMode } from '@/lib/sceneSelection'
 import { collisionLayerLike, entityFromGroup, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
@@ -67,7 +68,7 @@ function newNodeAnchor(parent: SceneNode | undefined): { x: number; y: number } 
 }
 
 export function useLayerManager(tree: SceneTreeApi) {
-  const { commit, reveal, getNodes, getIndex, getGrid, getSelection, setSelection, view, index, select, selectMany } = tree
+  const { commit, commitView, reveal, getNodes, getIndex, getGrid, getSelection, setSelection, view, index, select, selectMany } = tree
 
   /** Pinned: a right-drag samples every selected layer (not just the active one) and painting writes back to all of them. */
   const [pinSelection, setPinSelection] = useState(false)
@@ -137,7 +138,7 @@ export function useLayerManager(tree: SceneTreeApi) {
   useEffect(() => {
     // A pinned (possibly multi-layer) selection is the user's; it is not swapped for the collision marker.
     if (pinSelection) return
-    if (activeType === 'collision') {
+    if (activeType === 'collision' || activeType === 'scatter') {
       setTileSelectionState((current) => {
         if (current?.tiles[0]?.tilesetId !== '__collision__') {
           prevTileSelectionRef.current = current
@@ -294,6 +295,8 @@ export function useLayerManager(tree: SceneTreeApi) {
   /** Any edit of the stored tree in one undo step (what an instance's edits go through too: `routeInstanceEdits`). */
   const editTree = useCallback((fn: (nodes: SceneNode[]) => SceneNode[]) => commit(fn), [commit])
   const editNode = useCallback((id: string, patch: Record<string, unknown>) => commit((prev) => patchNode(prev, id, patch)), [commit])
+  /** `editNode` while a slider is dragged: the map shows it, no undo step (the release is an `editNode`). */
+  const previewNode = useCallback((id: string, patch: Record<string, unknown>) => commitView((prev) => routeInstanceEdits(prev, (nodes) => patchNode(nodes, id, patch))), [commitView])
 
   /** Puts a node's anchor at (x, y), what is below it moving along unless `carry` is false (its origin moves alone). */
   const placeNodeAt = useCallback((id: string, x: number, y: number, carry = true) => commit((prev) => placeNode(prev, id, x, y, carry, getGrid())), [commit, getGrid])
@@ -503,6 +506,7 @@ export function useLayerManager(tree: SceneTreeApi) {
     selectImage,
     addCollisionTiles,
     editNode,
+    previewNode,
     editTree,
     addPlacedNode,
     placeNodeAt,

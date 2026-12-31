@@ -2,6 +2,8 @@
 // first (so the dialog can show what gets rewritten) and applied through lib/assetOps.
 
 import { allFolders, applyAssetPlan, canMoveFolder, folderChanges, folderOfId, graphicDeleteGuard, joinId, leafOfId, planGraphicChanges, summarizeReferences, type AssetPlan, type IdChange } from '@/lib/assetOps'
+import { renameInPresets } from '@/lib/projectDocuments'
+import { loadTilesetSettings, updateTilesetSettings } from '@/lib/tilesetSettings'
 import { describeSelection, topLevelOnly, type LibrarySelection } from '@/lib/librarySelection'
 import type { OpResult } from '@/lib/opResult'
 import type { DatabaseData } from './useDatabaseData'
@@ -27,6 +29,11 @@ export function graphicActions(data: DatabaseData) {
 
   const run = async (p: AssetPlan, diskOp: () => Promise<OpResult>, what: string): Promise<Outcome> => {
     const r = await applyAssetPlan(p, diskOp, io)
+    if (r.ok) {
+      // the saved Vegetation recipes name their pictures too
+      await loadTilesetSettings()
+      updateTilesetSettings((s) => p.changes.reduce((next, c) => renameInPresets(next, 'graphicId', c.from, c.to), s))
+    }
     await data.reload()
     const refs = p.references.length
     return { ok: r.ok, error: r.error, message: r.ok ? `${what}${refs ? `; ${summarizeReferences(p.references)} updated` : ''}.` : '' }

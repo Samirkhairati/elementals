@@ -268,3 +268,19 @@ describe('the pictures of plants', () => {
     expect(picture('  ', '  ')).toBeNull()
   })
 })
+
+describe('while somebody paints', () => {
+  const one = [{ x: 0, y: 0, w: 8, h: 8 }, { x: 8, y: 0, w: 8, h: 8 }] as never
+  it('keeps what did not change and works out the rest as a new field would', () => {
+    const r = recipe()
+    const before = new ScatterField(r, field(6, 40), one)
+    const list = (f: ScatterField) => [...f.plantsOn(f.first, f.last)].map(key)
+    list(before)
+    const grown = scatterArea(cellRuns([...Array.from({ length: 240 }, (_, i) => ({ col: i % 6, row: Math.floor(i / 6) })), { col: 6, row: 20 }]), [])
+    const after = new ScatterField(r, grown, one)
+    const kept = after.adopt(before)
+    expect(kept.size).toBe(4) // of five blocks, one was painted in
+    expect(list(after)).toEqual(list(new ScatterField(r, grown, one)))
+    expect(new ScatterField(recipe({ seed: 9 }), grown, one).adopt(before).size).toBe(0)
+  })
+})

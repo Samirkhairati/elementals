@@ -11,7 +11,7 @@ import { useSpriteImagesVersion } from '../spriteImages'
 import { collectLights, draftOf, onLightDraft, type LightView } from './mapLight'
 
 /** Null while `on` is off. `active`: this is the map being edited; every open tab has a canvas, only that one's sun counts. */
-export function useMapLight(index: SceneIndex, entities: readonly EntityData[], assets: Record<string, SpriteAssetInfo>, at: RefObject<(e: EntityData) => { x: number; y: number }>, on: boolean, active = true): LightView | null {
+export function useMapLight(index: SceneIndex, entities: readonly EntityData[], assets: Record<string, SpriteAssetInfo>, at: RefObject<(e: EntityData) => { x: number; y: number }>, on: boolean, active = true, plants?: { tilesets: Record<string, HTMLImageElement>; mapWidth: number }): LightView | null {
   const lights = useMemo(() => collectLights(index, entities), [index, entities])
   const { sun: node } = lights
   const profile = useTimeProfile()
@@ -25,5 +25,5 @@ export function useMapLight(index: SceneIndex, entities: readonly EntityData[], 
   const sun = useSunPreview()
   const images = useSpriteImagesVersion()
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a picture that finished loading makes a new view, which draws again
-  return useMemo(() => (on ? { lights, assets, at: (e: EntityData) => at.current(e), sun, profile } : null), [on, lights, assets, at, sun, profile, images])
+  return useMemo(() => (on ? { lights, assets, at: (e: EntityData) => at.current(e), sun, profile, ...(lights.plants.length > 0 ? { tilesets: plants?.tilesets, mapWidth: plants?.mapWidth } : {}) } : null), [on, lights, assets, at, sun, profile, images, plants?.tilesets, plants?.mapWidth])
 }
