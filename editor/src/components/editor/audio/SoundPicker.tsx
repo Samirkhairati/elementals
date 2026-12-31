@@ -2,7 +2,7 @@
 // nodes, components, script properties, the Level card, animations, game settings).
 
 import { useEffect, useMemo } from 'react'
-import { LoaderCircle, Play, Square } from 'lucide-react'
+import { LoaderCircle, Play, Square, VolumeX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { folderOfId, leafOfId } from '@/lib/assetOps'
 import { useAudioProject } from '@/lib/audioProject'
@@ -43,6 +43,9 @@ export function PlayDot({ id, className }: { id: string; className?: string }) {
   )
 }
 
+/** The value of the row Silence (no sound has a name like it). */
+export const SILENCE = ':silence'
+
 interface Props {
   value: string
   onChange: (id: string) => void
@@ -52,20 +55,23 @@ interface Props {
   placeholder?: string
   /** Offers a first row that takes the sound away. */
   clearLabel?: string
+  /** Offers the row Silence, whose value is `SILENCE`: not the same as nothing picked. */
+  silence?: boolean
   disabled?: boolean
   /** Folders listed first (`music`): where the sounds of this kind usually are. */
   first?: readonly string[]
 }
 
-export function SoundPicker({ value, onChange, id, label = 'Choose a sound', placeholder = 'Choose a sound…', clearLabel, disabled, first }: Props) {
+export function SoundPicker({ value, onChange, id, label = 'Choose a sound', placeholder = 'Choose a sound…', clearLabel, silence, disabled, first }: Props) {
   const { sounds, loaded, error } = useAudioProject()
   const { items, groups } = useMemo(() => {
     const items: PickerItem[] = sounds.map((s) => ({ id: s.id, label: leafOfId(s.id), group: folderOfId(s.id), keywords: s.id, trailing: <PlayDot id={s.id} /> }))
     const rank = (folder: string) => (first?.some((f) => folder === f || folder.startsWith(`${f}/`)) ? 0 : 1)
     const folders = [...new Set(items.map((i) => i.group ?? ''))].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))
-    return { items, groups: folders.map((f) => ({ id: f, label: f || 'Top level' })) }
-  }, [sounds, first])
-  const missing = value !== '' && loaded && !error && !sounds.some((s) => s.id === value)
+    if (silence) items.unshift({ id: SILENCE, label: 'Silence', group: SILENCE, keywords: 'none off quiet', leading: <VolumeX className="h-3.5 w-3.5" /> })
+    return { items, groups: [...(silence ? [{ id: SILENCE, label: 'No sound' }] : []), ...folders.map((f) => ({ id: f, label: f || 'Top level' }))] }
+  }, [sounds, first, silence])
+  const missing = value !== '' && value !== SILENCE && loaded && !error && !sounds.some((s) => s.id === value)
   return (
     <div className="flex w-full min-w-0 items-center gap-1">
       <PickerField
@@ -78,12 +84,12 @@ export function SoundPicker({ value, onChange, id, label = 'Choose a sound', pla
         onSelect={onChange}
         placeholder={placeholder}
         emptyText="No sounds yet. Import some in Database › Audio."
-        display={value ? (missing ? `Missing: ${value}` : value) : undefined}
+        display={value === SILENCE ? 'Silence' : value ? (missing ? `Missing: ${value}` : value) : undefined}
         invalid={missing}
         title={missing ? `There is no sound “${value}” (Database › Audio)` : value || undefined}
         {...(clearLabel ? { clearLabel, onClear: () => onChange('') } : {})}
       />
-      <PlayButton id={value} disabled={disabled || missing} />
+      <PlayButton id={value} disabled={disabled || missing || value === SILENCE} />
     </div>
   )
 }

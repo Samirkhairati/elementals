@@ -4,7 +4,9 @@ import { ComponentType, type PropBag } from '@/types/editor'
 import { COMPONENT_REGISTRY, isFieldVisible } from '@/lib/componentRegistry'
 import { normalizeProps } from '../../../../../../shared/engine/components'
 import { normalizeSight } from '../../../../../../shared/engine/sight'
-import type { LightProps } from '../../../../../../shared/engine/types'
+import type { LightProps, SoundProps, SoundZoneProps } from '../../../../../../shared/engine/types'
+import { ECHO_LABELS } from '../../../../../../shared/audio'
+import { leafOfId } from '@/lib/assetOps'
 import { hourLabel } from '../../../../../../shared/sun'
 import { ComponentFieldEditor } from './ComponentFieldEditor'
 import { CUSTOM_EDITORS } from '../../inspector/customEditors'
@@ -56,6 +58,15 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       const p = normalizeProps('Light', props) as LightProps
       if (p.type === 'sun') return !p.shines ? 'no sun' : p.clock ? 'sun, by the clock' : `sun at ${hourLabel(p.hour)}`
       return `${p.type === 'cone' ? 'cone' : 'lamp'}, ${p.radius} px`
+    }
+    case 'Sound': {
+      const p = normalizeProps('Sound', props) as SoundProps
+      return p.sound ? `${leafOfId(p.sound)}, ${p.outer} tiles` : 'no sound'
+    }
+    case 'SoundZone': {
+      const p = normalizeProps('SoundZone', props) as SoundZoneProps
+      const parts = [p.echo !== 'none' && ECHO_LABELS[p.echo].toLowerCase(), p.muffle > 0 && 'muffled', p.music && leafOfId(p.music), p.ambience && leafOfId(p.ambience)]
+      return parts.filter(Boolean).join(', ') || 'nothing yet'
     }
     case 'Transform':
       return `x ${props.x ?? 0}, y ${props.y ?? 0}`

@@ -1,6 +1,7 @@
 import { Select } from '../../ui/fields'
 import React from 'react'
 import { ComponentFieldDef } from '@/types/editor'
+import { SoundPicker } from '../../audio/SoundPicker'
 import { Field, NumberField, TextField, Toggle, type FieldOverride } from '../../ui/controls'
 
 interface ComponentFieldEditorProps {
@@ -89,6 +90,13 @@ export function ComponentFieldEditor({ field, value, onChange, override, ariaLab
             className="ed-input min-h-[56px] resize-y py-1"
             style={{ height: 'auto' }}
           />
+        </Field>
+      )
+
+    case 'sound':
+      return (
+        <Field label={label} info={hint} stack override={override}>
+          <SoundPicker label={aria} value={String(value ?? '')} placeholder={field.placeholder} clearLabel={field.placeholder ?? 'None'} disabled={disabled} onChange={onChange} />
         </Field>
       )
 

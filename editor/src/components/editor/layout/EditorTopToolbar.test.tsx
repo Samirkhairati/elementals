@@ -69,7 +69,7 @@ describe('EditorTopToolbar', () => {
   it('the View menu switches every kind of node, looks, shaders, light and marks, and stays open', () => {
     renderWithEditor(<EditorTopToolbar />, base() as any)
     openView()
-    const keys = { TileMaps: 'tiles', Sprites: 'pictures', AnimatedSprites: 'sprites', StaticBodies: 'collision', Areas: 'areas', Lights: 'lightNodes', 'Plugin layers and nodes': 'plugins', 'Light and shadows': 'light', Anchors: 'anchors', Names: 'labels', 'Event badges': 'badges' } as const
+    const keys = { TileMaps: 'tiles', Sprites: 'pictures', AnimatedSprites: 'sprites', StaticBodies: 'collision', Areas: 'areas', Lights: 'lightNodes', Sounds: 'soundNodes', 'Plugin layers and nodes': 'plugins', 'Light and shadows': 'light', Anchors: 'anchors', Names: 'labels', 'Event badges': 'badges' } as const
     for (const [name, key] of Object.entries(keys)) {
       expect(viewItem(name)).toHaveAttribute('aria-checked', 'true')
       fireEvent.click(viewItem(name))

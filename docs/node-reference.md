@@ -220,7 +220,7 @@ A sound that comes from this node: louder the closer the player is, from the lef
 
   - **Sound** (`sound`): A sound of Database › Audio. One recorded in mono is best: its direction is clear.
   - **Plays by itself** (`playing`): Off: it is silent until an event (Node Sound) or a script starts it.
-  - **Plays** (`mode`): Without end: it loops (a campfire). Again and again: with a pause after each time (a bird). Once: when the map is entered, or each time it is started.
+  - **Plays** (`mode`): Endless: it loops (a campfire). Repeats: with a pause after each time (a bird). Once: when the map is entered, or each time it is started.
   - **Pause** (`wait`): How long it is quiet before it plays again.
   - **Up to more** (`waitVary`): At random up to this much longer, so it does not sound like a clock.
   - **Volume** (`volume`): Times the sound's own volume (Database › Audio).

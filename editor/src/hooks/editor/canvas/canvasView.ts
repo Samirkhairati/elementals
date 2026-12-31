@@ -23,6 +23,8 @@ export interface CanvasViewSettings {
   areas: boolean
   /** A mark on every Node with a Light. */
   lightNodes: boolean
+  /** A mark on every Node with a Sound or a Sound Zone. */
+  soundNodes: boolean
   /** The anchor of every entity. */
   anchors: boolean
   /** Draw name labels for every entity at high zoom (hover and selection always show one). */
@@ -47,6 +49,7 @@ export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = {
   collision: true,
   areas: true,
   lightNodes: true,
+  soundNodes: true,
   anchors: true,
   labels: true,
   badges: true,

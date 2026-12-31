@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
+import type { MapAudio } from '../../../../../shared/audio'
 import type { useMapManager } from '@/hooks/editor/useMapManager'
 import type { useLayerManager } from '@/hooks/editor/useLayerManager'
 import type { useEntityManager } from '@/hooks/editor/useEntityManager'
@@ -175,6 +176,8 @@ export interface EditorBaseContextValue
   setSceneLevel: (on: boolean) => void
   /** The Level card's Group: the open level joins the map group (placed right of its maps) or leaves its group (null). */
   setLevelGroup: (groupId: string | null) => void
+  /** The Level card's sound: the open map's music, ambience and echo (undefined = nothing of its own). */
+  setLevelAudio: (audio: MapAudio | undefined) => void
   /** Moves the open map's bounds by whole tiles per edge, keeping every painted cell (the canvas's bounds handles). */
   setMapBounds: (edges: { left: number; top: number; right: number; bottom: number }) => void
   handleMapSettings: (map: MapData) => void

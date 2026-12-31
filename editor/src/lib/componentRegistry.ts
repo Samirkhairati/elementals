@@ -27,6 +27,9 @@ export function toEditorField(field: FieldDef): ComponentFieldDef {
     case 'flags':
       type = 'flags'
       break
+    case 'sound':
+      type = 'sound'
+      break
     default:
       // text, color, sprite, map, switch, ... : edited as plain strings until a specialised editor exists
       type = 'string'

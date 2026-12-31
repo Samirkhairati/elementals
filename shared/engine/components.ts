@@ -445,11 +445,11 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
         label: 'Plays',
         kind: 'select',
         options: [
-          { label: 'Without end', value: 'loop' },
-          { label: 'Again and again', value: 'repeat' },
+          { label: 'Endless', value: 'loop' },
+          { label: 'Repeats', value: 'repeat' },
           { label: 'Once', value: 'once' },
         ],
-        help: 'Without end: it loops (a campfire). Again and again: with a pause after each time (a bird). Once: when the map is entered, or each time it is started.',
+        help: 'Endless: it loops (a campfire). Repeats: with a pause after each time (a bird). Once: when the map is entered, or each time it is started.',
       },
       { key: 'wait', label: 'Pause', kind: 'number', unit: 's', min: 0, max: 600, step: 0.5, help: 'How long it is quiet before it plays again.', visibleWhen: { key: 'mode', in: ['repeat'] } },
       { key: 'waitVary', label: 'Up to more', kind: 'number', unit: 's', min: 0, max: 600, step: 0.5, help: 'At random up to this much longer, so it does not sound like a clock.', visibleWhen: { key: 'mode', in: ['repeat'] } },
@@ -460,7 +460,7 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
         kind: 'select',
         options: [
           { label: 'A point', value: 'point' },
-          { label: "The node's Areas", value: 'area' },
+          { label: 'Its Areas', value: 'area' },
         ],
         help: 'A point: one spot (a fire). The Areas: everywhere in them (a river, a crowd): full volume inside, then fading from their nearest edge. Paint them with Add Child Node › Area.',
       },

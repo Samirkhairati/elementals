@@ -59,6 +59,8 @@ import {
   Zap,
   Flashlight,
   Lightbulb,
+  AudioLines,
+  Volume2,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -121,6 +123,8 @@ const ICONS: Record<string, LucideIcon> = {
   moon: Moon,
   'moon-star': MoonStar,
   sunrise: Sunrise,
+  'volume-2': Volume2,
+  'audio-lines': AudioLines,
 }
 
 /** Icons an entity can be given (Tag component) for its marker on the map and its rows in the lists. */

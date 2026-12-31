@@ -142,3 +142,24 @@ export function wallBetween(from: SoundPoint, to: SoundPoint, isWall: (x: number
   for (let i = first; i <= last; i++) if (hits[i]) count++;
   return Math.min(1, (count * (length / steps)) / FULL_WALL);
 }
+
+// ── ready-made nodes ────────────────────────────────────────────────────────────────────────────
+
+/** A Node with a sound ready made, as Add Child Node offers it. */
+export interface SoundNode {
+  id: string;
+  label: string;
+  icon: string;
+  help: string;
+  type: 'Sound' | 'SoundZone';
+  props: Partial<SoundProps> | Partial<SoundZoneProps>;
+  /** The size in tiles of the Area it starts with. */
+  area?: number;
+}
+
+export const SOUND_NODES: readonly SoundNode[] = [
+  { id: 'sound', label: 'Sound', icon: 'volume-2', help: 'A sound from one spot that goes on: a fire, a machine. Louder the closer the player is', type: 'Sound', props: {} },
+  { id: 'repeat', label: 'Now and then', icon: 'bird', help: 'A sound from one spot, again and again with pauses: a bird, a dog, dripping water', type: 'Sound', props: { mode: 'repeat' } },
+  { id: 'area', label: 'Area sound', icon: 'square-dashed', help: 'A sound from everywhere in an Area you paint or draw: a river, a crowd', type: 'Sound', props: { from: 'area' }, area: 2 },
+  { id: 'zone', label: 'Sound Zone', icon: 'audio-lines', help: 'How it sounds while the player is in its Area: an echo, muffled as under water, music of its own', type: 'SoundZone', props: {}, area: 4 },
+];

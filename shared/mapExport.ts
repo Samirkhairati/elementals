@@ -490,16 +490,16 @@ export function exportSceneEntities(sceneId: string, scenes: SceneResolver, opti
 /**
  * The game's entities: each entity node with its components, and the entity it sits in (`parent`) when it has one. The
  * eye of an entity row (or of a Node above it) hides it in the editor only, as it always did; whether it starts shown
- * in the game is its AnimatedSprite's eye (`Sprite.visible`). A Light goes out with its eye.
+ * in the game is its AnimatedSprite's eye (`Sprite.visible`). A Light goes out and a Sound falls silent with its eye.
  */
 function exportEntities(nodes: readonly SceneNode[], enabledPlugins?: readonly string[]): EngineEntity[] {
   const outside = outsideMapLook(nodes)
   return walk(nodes).flatMap(({ node, ancestors }) => {
     if (node.type !== 'entity') return []
     const entity = withEnabledPlugins(engineEntityOf(node) as unknown as EngineEntity, enabledPlugins)
-    // A light is what its node shows: hidden, it is off.
-    if (entity.components.Light && !isVisible(node, ancestors)) {
-      const { Light: _off, ...components } = entity.components
+    // A light is what its node shows, and a sound belongs to it: hidden, they are off.
+    const { Light, Sound, SoundZone, ...components } = entity.components
+    if ((Light || Sound || SoundZone) && !isVisible(node, ancestors)) {
       entity.components = components
     }
     if (outside.has((ancestors[0] ?? node).id)) entity.mapLook = false
