@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { planAtlas } from '../../../shared/scatter/atlas'
 import { readScatters, scatterGroundAt, scatterPictures, scatterSolids } from '../../../shared/scatter/exported'
 import { CORNER_BYTES, ScatterField, plantCorners, stripAt, stripBottom, stripStands } from '../../../shared/scatter/field'
+import { trimmed } from '../../../shared/scatter/pictures'
 import { Footprints, PUSHES_MAX, blows, swingBack, windAt, windShift } from '../../../shared/scatter/motion'
 import { allPlants, cellRuns, chance, pickPlant, plantsBetween, scatterArea, tileInArea } from '../../../shared/scatter/place'
 import { DEFAULT_RECIPE, DEFAULT_WIND, cleanPresets, cleanRecipe, plantShares, type ScatterRecipe } from '../../../shared/scatter/recipe'
@@ -239,6 +240,11 @@ describe('the node', () => {
   it('blocks at the foot of its solid plants', () => {
     expect(scatterSolids(tiled)[0]).toEqual([{ x: 11, y: 26 }, { x: 21, y: 26 }, { x: 21, y: 32 }, { x: 11, y: 32 }])
   })
+  it('hidden, it neither blocks nor names a ground', () => {
+    const hidden = { ...tiled, layers: tiled.layers.map((l) => ({ ...l, visible: false })) }
+    expect(scatterGroundAt(hidden, 1, 0)).toBeNull()
+    expect(scatterSolids(hidden)).toEqual([])
+  })
   it('names its ground, follows renames and moves with the Node it is in', () => {
     expect(terrainKindNames(map.nodes)).toEqual(['tall grass'])
     const renamed = rewriteTilesetId(rewriteMapGraphicId(map as never, 'tree.png', 'oak.png').map, 'nature', 'wild')
@@ -249,5 +255,16 @@ describe('the node', () => {
     const moved = translateSubtree({ ...node, cellAnchor: { x: 16, y: 32 } }, 32, 64)
     expect(moved.cellAnchor).toEqual({ x: 48, y: 96 })
     expect((moved.children[0] as { points: { x: number }[] }).points[0].x).toBe(96)
+  })
+})
+
+describe('the pictures of plants', () => {
+  /** A picture from rows of characters: a space is empty. */
+  const picture = (...rows: string[]) => trimmed(rows.flatMap((r) => [...r].flatMap((c) => [0, 0, 0, c === ' ' ? 0 : 255])), rows[0].length, rows.length)
+  it('lose the empty space above and beside them, their foot stays where it was', () => {
+    expect(picture('      ', '  x   ', ' xx   ', '  x   ')).toEqual({ x: 1, y: 1, w: 4, h: 3 })
+    // Empty rows below keep a plant above the ground, as it was drawn.
+    expect(picture('xx', '  ')).toEqual({ x: 0, y: 0, w: 2, h: 2 })
+    expect(picture('  ', '  ')).toBeNull()
   })
 })

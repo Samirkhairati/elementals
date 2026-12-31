@@ -15,6 +15,7 @@ import { settingsStore } from "@/core/SettingsStore";
 import { applyFrameRateLimit, type LimitableLoop } from "@/core/frameRate";
 import { addUiFont } from "@/ui/font";
 import { readShaderManifest, shaderTextKey } from "@/look/shaderManifest";
+import { scatterPictures } from "@shared/scatter/exported.ts";
 
 export class Preloader extends Scene {
   constructor() {
@@ -75,10 +76,13 @@ export class Preloader extends Scene {
     this.scene.start("Game");
   }
 
-  /** The pictures placed on image layers, one texture per file for every map (crops are frames of it, see world/imageLayers.ts). */
+  /** The pictures placed on image layers and grown as vegetation, one texture per file for every map (crops are frames of it, see world/imageLayers.ts). */
   private loadPictures(): Promise<void> {
     const ids = new Set<string>();
-    for (const map of MAPS) for (const id of imagePictureIds(this.cache.tilemap.get(map.key)?.data)) ids.add(id);
+    for (const map of MAPS) {
+      const raw = this.cache.tilemap.get(map.key)?.data;
+      for (const id of [...imagePictureIds(raw), ...scatterPictures(raw).graphics]) ids.add(id);
+    }
     const missing = [...ids].filter((id) => !this.textures.exists(pictureTextureKey(id)));
     if (missing.length === 0) return Promise.resolve();
     this.load.setPath("");

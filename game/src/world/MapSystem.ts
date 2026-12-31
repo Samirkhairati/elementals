@@ -11,6 +11,7 @@ import { CollisionSystem } from "@/world/CollisionSystem";
 import { readCollisionShapes } from "@/world/collisionShapes";
 import { readMapProps, type MapProps } from "@/world/mapProps";
 import { readTerrain, type TerrainGrid } from "@/world/terrain";
+import { scatterGroundAt } from "@shared/scatter/exported.ts";
 import { readTileData, type TileDataGrid, type TileValue } from "@/world/tileData";
 import { AnimatedTiles, applyTileTints, readTileAnimations, type TileLayerLike } from "@/world/tileLayers";
 import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
@@ -70,13 +71,13 @@ export class MapSystem {
     this.collisionSystem.setMap(this.currentMap, { width: this.currentProps.pixelWidth, height: this.currentProps.pixelHeight });
 
     this.collisionSystem.setShapes(readCollisionShapes(rawData));
-    // The kinds of the old Terrain node, else the tiles' `ground` custom data (docs/tilesets.md).
+    // What grows there (docs/vegetation.md), else the kinds of the old Terrain node, else the tiles' `ground` custom data (docs/tilesets.md).
     const nodeTerrain = readTerrain(rawData);
     const tileData = readTileData(rawData);
     this.currentTileData = tileData;
     this.currentTerrain = {
       kindAt: (col, row) => {
-        const kind = nodeTerrain.kindAt(col, row);
+        const kind = scatterGroundAt(rawData, col, row) ?? nodeTerrain.kindAt(col, row);
         if (kind) return kind;
         const ground = tileData.valueAt(col, row, "ground");
         return typeof ground === "string" ? ground : "";

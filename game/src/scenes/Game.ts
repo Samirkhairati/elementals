@@ -16,6 +16,7 @@ import { CameraController, cameraWorldOf, type CameraFrame } from "@/world/Camer
 import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
 import type { CameraProps } from "@shared/engine/types.ts";
 import { MapLighting } from "@/lighting/MapLighting";
+import { Vegetation, type MapVegetation } from "@/vegetation/Vegetation";
 import { sunState } from "@/lighting/sunState";
 import { InputManager } from "@/components/InputManager";
 import { MAPS } from "@/constants/assets";
@@ -114,6 +115,9 @@ function spawnAt(request: WarpRequest): SpawnAt {
 export class Game extends Scene {
   private mapSystem!: MapSystem;
   private imageLayers!: ImageLayerRenderer;
+  /** What grows on the map and the ones around it, and the current map's part of it. */
+  private vegetation!: Vegetation;
+  private plants: MapVegetation | null = null;
   /** The maps of the current map's group that touch it, drawn past its edges; walking onto one crosses into it. */
   private connected!: ConnectedMaps;
   /** A crossing into a connected map is under way (see crossInto). */
@@ -181,7 +185,9 @@ export class Game extends Scene {
     this.mapSystem = new MapSystem(this);
     this.tools = new ToolView(this, GAME_CONSTANTS.TILE_SIZE);
     this.imageLayers = new ImageLayerRenderer(this, spriteRegistry);
+    this.vegetation = new Vegetation(this);
     this.connected = new ConnectedMaps(this, {
+      vegetation: this.vegetation,
       tilesets: this.mapSystem.tilesets,
       sprites: spriteRegistry,
       pictures: this.imageLayers,
@@ -455,6 +461,8 @@ export class Game extends Scene {
       this.looks?.destroy();
       this.lighting?.destroy();
       this.connected?.clear();
+      this.vegetation?.destroy();
+      this.plants = null;
       const w = window as unknown as { __game?: GameDebugHandle };
       if (w.__game?.scene === this) delete w.__game;
   }
@@ -479,7 +487,10 @@ export class Game extends Scene {
     // Pictures and sprites placed on the map's image layers (the old map's are destroyed first). Y-sorted ones draw
     // among the characters, at the player's depth.
     const mapProps = this.mapSystem.props;
-    this.imageLayers.show(rawMapData, { ySortDepth: mapProps?.playerZ });
+    this.plants?.destroy();
+    this.plants = this.vegetation.add(rawMapData);
+    if (!this.crossing) this.vegetation.reset();
+    this.imageLayers.show(rawMapData, { ySortDepth: mapProps?.playerZ, guests: this.plants.guests });
     sunState.enterMap(mapProps?.sun);
     this.lighting?.mapEntered();
     this.showLooks(map, rawMapData);
@@ -619,6 +630,7 @@ export class Game extends Scene {
       // The light and the look of the map come in over the ones shown now.
       this.lighting?.crossing(CROSS_FADE_MS);
       this.looks?.crossing(ox, oy, CROSS_FADE_MS);
+      this.vegetation.crossed(ox, oy);
       this.switchMap(mapKey, { ...anchorToTile(crossing.x, crossing.y), anchor: { x: crossing.x, y: crossing.y }, facing });
 
       // The player goes on as it was, in the new map's pixels.
@@ -1035,7 +1047,8 @@ export class Game extends Scene {
     lookState.setHour(sunState.clock);
     lookState.update(delta);
     this.looks?.update(delta);
-    if (this.world) this.lighting?.update(this.world, { grounds: this.grounds(), maps: this.connected.still.map((m) => ({ key: m.key, world: m.world, ...m.drawn })), origin: this.connected.origin });
+    if (this.world) this.vegetation.update(this.world, this.connected.origin, delta);
+    if (this.world) this.lighting?.update(this.world, { grounds: this.grounds(), maps: this.connected.still.map((m) => ({ key: m.key, world: m.world, ...m.drawn })), plants: this.vegetation.shadows(), origin: this.connected.origin });
     this.redrawDebugOverlay();
     this.drawColliders();
     const { enabled, showGrid } = settingsStore.debug;

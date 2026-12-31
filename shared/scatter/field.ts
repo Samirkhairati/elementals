@@ -75,6 +75,11 @@ export class ScatterField {
     return { left: box.left - this.reach.side, right: box.right + this.reach.side, top: stripBottom(strip) - STRIP_HEIGHT - this.reach.up, bottom: stripBottom(strip) }
   }
 
+  /** Whether a block is worked out already. */
+  known(index: number): boolean {
+    return this.blocks.has(index)
+  }
+
   /** The plants of a block, worked out once. */
   block(index: number): PlantBlock {
     let block = this.blocks.get(index)

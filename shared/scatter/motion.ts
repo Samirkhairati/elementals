@@ -76,6 +76,8 @@ interface Mark {
 export class Footprints {
   private readonly last = new Map<string | number, { x: number; y: number }>()
   private marks: Mark[] = []
+  /** Where somebody stepped in the last update. */
+  readonly steps: { x: number; y: number }[] = []
 
   /** Something still swings or is held down. */
   get active(): boolean {
@@ -97,6 +99,7 @@ export class Footprints {
 
   /** `middle`: where the view is; with too many walkers the nearest ones count. */
   update(walkers: readonly { id: string | number; x: number; y: number }[], middle: { x: number; y: number }, seconds: number): Push[] {
+    this.steps.length = 0
     for (const m of this.marks) m.age += seconds
     this.marks = this.marks.filter((m) => m.age < SWING_OUT)
     const far = (p: { x: number; y: number }) => (p.x - middle.x) ** 2 + (p.y - middle.y) ** 2
@@ -110,7 +113,10 @@ export class Footprints {
         const way = Math.hypot(w.x - at.x, w.y - at.y)
         if (way < MARK_EVERY) continue
         // (a jump, a warp: nobody walked there)
-        if (way < MARK_EVERY * 8) this.marks.push({ x: at.x, y: at.y, age: 0 })
+        if (way < MARK_EVERY * 8) {
+          this.marks.push({ x: at.x, y: at.y, age: 0 })
+          this.steps.push({ x: w.x, y: w.y })
+        }
         at.x = w.x
         at.y = w.y
       }

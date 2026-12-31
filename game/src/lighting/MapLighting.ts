@@ -19,6 +19,7 @@ import { lampsOf, sunNodeOf } from "./lights";
 import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
 import { outlinesOf, type DrawnPicture, type Outline } from "./shadowPictures";
 import { sunState } from "./sunState";
+import type { PlantShadow } from "@/vegetation/plantShadows";
 
 /** Above every layer and character, below the debug grid. */
 const LIGHT_DEPTH = 99;
@@ -43,6 +44,8 @@ export interface Surroundings {
   /** Where there is ground (the map and its connected ones); no light falls beside it. */
   grounds: readonly Rect[];
   maps: readonly MapBeside[];
+  /** The shadows of the vegetation of all of them. */
+  plants?: readonly PlantShadow[];
   /** Where the map lies in its group, so clouds and rays go on across an edge. */
   origin: { x: number; y: number };
 }
@@ -120,12 +123,13 @@ export class MapLighting {
       origin: around.origin,
       lamps: maps.flatMap((m) => lampsOf(m.world, blend, time, m.key)),
       boxes: maps.flatMap((m) => shadowBoxesOf(m.world, m.key)),
-      ovals: maps.flatMap((m) => shadowOvalsOf(m.world)),
-      pictures: picturesOf(
-        maps
-          .flatMap((m) => outlinesOf(m.world, { pictures: m.pictures(), spriteOf: m.spriteOf, characters: settings.characters, map: m.key }))
-          .sort((a, b) => a.image.depth - b.image.depth),
-      ),
+      ovals: [...maps.flatMap((m) => shadowOvalsOf(m.world)), ...(around.plants ?? []).flatMap((p) => p.oval ?? [])],
+      pictures: [
+        ...maps.flatMap((m) => picturesOf(outlinesOf(m.world, { pictures: m.pictures(), spriteOf: m.spriteOf, characters: settings.characters, map: m.key }))),
+        ...(around.plants ?? []).flatMap((p) => (p.picture ? [{ depth: p.depth, picture: p.picture }] : [])),
+      ]
+        .sort((a, b) => a.depth - b.depth)
+        .map((p) => p.picture),
     };
     this.read = lookView.lightRead;
     lookView.lightRead = false;
@@ -201,12 +205,12 @@ export class MapLighting {
   }
 }
 
-/** The outlines with the texture and the part of it they show. */
-function picturesOf(outlines: readonly Outline[]): LightPicture[] {
+/** The outlines with the texture and the part of it they show, and where each is in the draw order. */
+function picturesOf(outlines: readonly Outline[]): { depth: number; picture: LightPicture }[] {
   return outlines.flatMap(({ image, ...place }) => {
     const texture = (image.frame.glTexture as unknown as { webGLTexture?: WebGLTexture | null } | null)?.webGLTexture;
     if (!texture) return [];
     const { u0, v0, u1, v1 } = image.frame;
-    return [{ ...place, texture, uv: [image.flipX ? u1 : u0, image.flipY ? v1 : v0, image.flipX ? u0 : u1, image.flipY ? v0 : v1] as const }];
+    return [{ depth: image.depth, picture: { ...place, texture, uv: [image.flipX ? u1 : u0, image.flipY ? v1 : v0, image.flipX ? u0 : u1, image.flipY ? v0 : v1] as const } }];
   });
 }

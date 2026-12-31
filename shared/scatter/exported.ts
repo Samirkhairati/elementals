@@ -78,14 +78,14 @@ function readLayer(layer: unknown, topIndex: number): ExportedScatter | null {
   }
 }
 
-/** The kind of ground a map's Vegetation gives a tile: the topmost one's that covers it; null = none. */
+/** The kind of ground a map's Vegetation gives a tile: the topmost one's that covers it; null = none. (Hidden = nothing grows.) */
 export function scatterGroundAt(raw: unknown, col: number, row: number): string | null {
-  for (const s of readScatters(raw)) if (s.recipe.ground && tileInArea(s.area, col, row)) return s.recipe.ground
+  for (const s of readScatters(raw)) if (s.visible && s.recipe.ground && tileInArea(s.area, col, row)) return s.recipe.ground
   return null
 }
 
 /** The boxes a map's solid plants block (closed shapes, map pixels). */
-export const scatterSolids = (raw: unknown): ShapePoint[][] => readScatters(raw).flatMap((s) => solidBoxes(s.recipe, s.area))
+export const scatterSolids = (raw: unknown): ShapePoint[][] => readScatters(raw).flatMap((s) => (s.visible ? solidBoxes(s.recipe, s.area) : []))
 
 /** The pictures and tilesets a map's plants are drawn from, each once. */
 export function scatterPictures(raw: unknown): { graphics: string[]; tilesets: string[] } {

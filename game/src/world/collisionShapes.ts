@@ -1,8 +1,9 @@
 // Polygon collision layers of a raw (exported) map: an `objectgroup` with the property `kind=collision`; each
 // object has x/y (its first point) and a `polygon` (closed) or `polyline` (open) of points relative to it.
-// Read whether or not the layer is visible.
+// Read whether or not the layer is visible. The solid plants of the map's Vegetation (trunks) are boxes among them.
 
 import { cleanPoints, isUsableShape, type CollisionShape } from "@shared/collisionShapes.ts";
+import { scatterSolids } from "@shared/scatter/exported.ts";
 import { finiteOr as num, isRecord, rawLayers, tiledProps } from "./tiledRaw";
 
 /** Every usable collision shape of a raw map, in world pixels. */
@@ -27,5 +28,6 @@ export function readCollisionShapes(raw: unknown): CollisionShape[] {
       if (isUsableShape(shape)) out.push(shape);
     });
   });
+  scatterSolids(raw).forEach((points, i) => out.push({ id: `plant:${i}`, points, closed: true }));
   return out;
 }

@@ -86,7 +86,7 @@ export const SPACING_MAX = 512
 export const PLANTS_MAX = 24
 
 export const DEFAULT_WIND: ScatterWind = { style: 'wave', strength: 0.15, speed: 0.4, delay: 0.12, pixels: true }
-export const DEFAULT_CONTACT: ScatterContact = { among: true, cover: 0.5, bend: 0.6, reach: 20, leaves: '' }
+export const DEFAULT_CONTACT: ScatterContact = { among: true, cover: 0.15, bend: 0.6, reach: 20, leaves: '' }
 export const DEFAULT_RECIPE: ScatterRecipe = {
   plants: [],
   layout: 'random',

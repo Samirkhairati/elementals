@@ -246,6 +246,26 @@ describe("ImageLayerRenderer", () => {
     expect(r.ySort.entityDepth(20, 120)).toBeLessThan(a);
   });
 
+  it("strips of vegetation stand among the y-sorted pictures and the characters by their own y", () => {
+    const { scene, added } = fakeScene({ [key]: sky });
+    const r = new ImageLayerRenderer(scene, realSprites);
+    const strip = (y: number) => {
+      const guest = { y, box: { left: 0, right: 64, top: y - 24, bottom: y }, depth: 0, setDepth: (d: number) => void (guest.depth = d) };
+      return guest;
+    };
+    const guests = [strip(190), strip(210), strip(230)];
+    r.show(exported([{ id: "a", graphicId: "images/sky.png", x: 32, y: 200 }], { ySort: true }), { ySortDepth: 20, guests });
+    const [far, near, nearest] = guests.map((g) => g.depth);
+    expect(far).toBeGreaterThan(20);
+    expect(added[0].depth).toBeGreaterThan(far);
+    expect(near).toBeGreaterThan(added[0].depth);
+    expect(nearest).toBeGreaterThan(near);
+    expect(nearest).toBeLessThan(21);
+    // Somebody whose feet are at 220 is hidden by the last strip only.
+    expect(r.ySort.entityDepth(20, 220)).toBeGreaterThan(near);
+    expect(r.ySort.entityDepth(20, 220)).toBeLessThan(nearest);
+  });
+
   it("crops are frames of the one picture texture: each distinct crop is added once, never a copy of the picture", () => {
     const { scene, added, frames } = fakeScene({ [key]: sky });
     const r = new ImageLayerRenderer(scene, realSprites);
