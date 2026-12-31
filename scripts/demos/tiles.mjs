@@ -28,7 +28,7 @@ import { cellsPerTile, storedCellSize } from '../../shared/cellKeys.ts'
 import { LOOK_PRESETS } from '../../shared/look/presets.ts'
 import { cleanTilesetSettings } from '../../shared/tileset.ts'
 import { entityWithComponents } from '../../shared/sceneEntity.ts'
-import { NEIGHBOURS, PROJECT, SOLID_BOX, T, demoKit, groupOf, groupsOutput, hubOutput, json, levelOutput, minus, outline, padArea, rect, say, sprite, writeOutputs } from './kit.mjs'
+import { NEIGHBOURS, PROJECT, SOLID_BOX, T, demoKit, VALLEY_AUDIO, groupOf, groupsOutput, hubOutput, json, levelOutput, minus, outline, padArea, rect, say, sprite, writeOutputs } from './kit.mjs'
 import { key, paintTerrain, painter, seeded, terrainSets } from './terrain.mjs'
 import { GARDEN, gardenFiles } from './art/garden16.mjs'
 import { MEADOW, meadowFiles } from './art/meadow.mjs'
@@ -457,6 +457,7 @@ function valleyMap() {
     height: H,
     schemaVersion: 12,
     group: groupOf(MAP_ID),
+    settings: { audio: VALLEY_AUDIO },
     look: MAP_LOOK,
     nodes: [
       {
@@ -487,7 +488,7 @@ function valleyMap() {
             'Pick the map\'s top row in the Scene panel and take Move: the frame gets handles. Grow it over the island and export again, and the island is in the game.',
           ]),
           ...all('things'),
-          wayOut(MAP_ID, 1, 17, [['setMoveSpeed', { target: 'player', speed: 150 }], ['setLookProfile', { profile: CLOCK_PROFILE, ms: 0, wait: false }]]),
+          wayOut(MAP_ID, 1, 17, [['stopMusic', { fadeMs: 500 }], ['setMoveSpeed', { target: 'player', speed: 150 }], ['setLookProfile', { profile: CLOCK_PROFILE, ms: 0, wait: false }]]),
         ],
       },
       collisionLayer('collision', [...border, ...all('solid')], W),

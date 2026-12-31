@@ -186,7 +186,7 @@ export function minus(cells, gone) {
 
 /**
  * The demo maps: the Pokécentre tile of each one's pad, and where the pad puts the player. The Pokécentre is the hub: every builder
- * writes the same six pads.
+ * writes the same pads.
  */
 export const HUB = [
   { map: 'demo-events', name: 'To the Event Lab', pad: { x: 0, y: 8 }, arrival: { x: 16, y: 28 } },
@@ -195,6 +195,7 @@ export const HUB = [
   { map: 'demo-plugins', name: 'To the Plugin Grove', pad: { x: 7, y: 8 }, arrival: { x: 15, y: 13 } },
   { map: 'demo-tiles', name: 'To Tile Valley', pad: { x: 9, y: 8 }, arrival: { x: 2, y: 17 } },
   { map: 'demo-scenes', name: 'To the Scene Village', pad: { x: 11, y: 8 }, arrival: { x: 18, y: 18 } },
+  { map: 'demo-audio', name: 'To the Sound Garden', pad: { x: 10, y: 6 }, arrival: { x: 19, y: 12 } },
 ]
 export function hubOf(mapId) {
   const entry = HUB.find((h) => h.map === mapId)
@@ -266,6 +267,8 @@ export const NEIGHBOURS = {
   'demo-tiles': { x: 0, y: 0, w: 60, h: 36 },
   'demo-scenes': { x: 60, y: 7, w: 36, h: 22 },
 }
+/** The music of both (docs/audio.md "Music and ambience"): walking from one into the other, it plays on. */
+export const VALLEY_AUDIO = { music: 'music/village', profiles: { night: { music: 'music/night', ambience: 'ambience/night' } } }
 /** The `group` of a connected map. */
 export const groupOf = (mapId) => ({ id: GROUP.id, x: NEIGHBOURS[mapId].x, y: NEIGHBOURS[mapId].y })
 /** project/map-groups.json with the demo maps' group (the others kept as they are), as an output. */

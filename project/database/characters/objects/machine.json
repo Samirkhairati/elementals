@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "name": "Machine",
+  "tags": [],
+  "pivot": {
+    "x": 0.5,
+    "y": 1
+  },
+  "facing": "none",
+  "sheets": {
+    "sheet": {
+      "image": "sprites/objects/machine/sheet.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  },
+  "clips": {
+    "pump": {
+      "sheet": "sheet",
+      "fps": 4,
+      "loop": true,
+      "directional": false,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sounds": [
+        {
+          "frame": 1,
+          "sound": "sfx/bump",
+          "volume": 0.7
+        }
+      ]
+    }
+  },
+  "bindings": {
+    "idle": "pump"
+  }
+}

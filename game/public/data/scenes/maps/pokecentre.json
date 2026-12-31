@@ -497,6 +497,74 @@
           ]
         }
       }
+    },
+    {
+      "id": "scene/a82c85b8-372a-44da-b397-395a58a1b6fd",
+      "name": "To the Sound Garden",
+      "x": 320,
+      "y": 192,
+      "components": {
+        "Transform": {
+          "x": 320,
+          "y": 192,
+          "depth": 20,
+          "free": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "719ecbff-0c2e-4924-9d8b-79bf54c0929a",
+              "name": "Teleport",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "aa95cda6-290b-43a4-a7bc-828587776ce0",
+                    "type": "onEnter",
+                    "params": {
+                      "area": "",
+                      "who": "player",
+                      "group": "",
+                      "sides": [],
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "a42f920b-f0cf-4536-a230-58fe495cec65"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "a42f920b-f0cf-4536-a230-58fe495cec65",
+                    "type": "warp",
+                    "params": {
+                      "map": "demo-audio",
+                      "x": 19,
+                      "y": 12,
+                      "free": false,
+                      "facing": "down",
+                      "fade": true
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
     }
   ]
 }

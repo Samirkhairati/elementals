@@ -30096,10 +30096,9 @@
                         },
                         {
                           "id": "7defea43-21ae-40fa-801a-91888fe5b022",
-                          "type": "setMoveSpeed",
+                          "type": "stopMusic",
                           "params": {
-                            "target": "player",
-                            "speed": 150
+                            "fadeMs": 500
                           },
                           "out": {
                             "next": "9e432720-54ca-46fc-b8b0-7ff54746e0aa"
@@ -30109,11 +30108,10 @@
                         },
                         {
                           "id": "9e432720-54ca-46fc-b8b0-7ff54746e0aa",
-                          "type": "setLookProfile",
+                          "type": "setMoveSpeed",
                           "params": {
-                            "profile": "@clock",
-                            "ms": 0,
-                            "wait": false
+                            "target": "player",
+                            "speed": 150
                           },
                           "out": {
                             "next": "19aedf8a-472f-470b-8f64-24a0d99c0466"
@@ -30123,6 +30121,20 @@
                         },
                         {
                           "id": "19aedf8a-472f-470b-8f64-24a0d99c0466",
+                          "type": "setLookProfile",
+                          "params": {
+                            "profile": "@clock",
+                            "ms": 0,
+                            "wait": false
+                          },
+                          "out": {
+                            "next": "d9eb90ff-d47a-4bad-9389-535c40c547fa"
+                          },
+                          "x": 840,
+                          "y": 0
+                        },
+                        {
+                          "id": "d9eb90ff-d47a-4bad-9389-535c40c547fa",
                           "type": "warp",
                           "params": {
                             "map": "pokecentre",
@@ -30133,7 +30145,7 @@
                             "fade": true
                           },
                           "out": {},
-                          "x": 840,
+                          "x": 1120,
                           "y": 0
                         }
                       ],
@@ -31755,6 +31767,17 @@
   "level": {
     "width": 60,
     "height": 36,
+    "settings": {
+      "audio": {
+        "music": "music/village",
+        "profiles": {
+          "night": {
+            "music": "music/night",
+            "ambience": "ambience/night"
+          }
+        }
+      }
+    },
     "group": {
       "id": "demo-valley",
       "x": 0,
