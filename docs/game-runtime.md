@@ -14,7 +14,9 @@ How the game (`game/src`) runs the data the editor writes. The data contract is 
 * The only asset id the runtime names itself is `characters/player` (`PlayerPrefab`).
 * URL params (`core/bootParams.ts`): `?renderer=canvas|webgl|auto`, `?map=<id>`, `?debug=1` (starts in debug mode + `window.__game`,
   which is also set on the Vite dev server: `{ scene, world, runtime, triggers, debug, spawn(defs), switchMap(id, {col,row,facing}) }`),
-  `?fps=<n>` (frame-rate limit for this run, `0` = every screen refresh).
+  `?fps=<n>` (frame-rate limit for this run, `0` = every screen refresh), `?lang=<id>` (starts in that language).
+* **Texts** (`text/GameTexts.ts`, docs/dialogues.md): the Preloader loads `data/texts.json` (dialogues, speakers) and the player's language from
+  `data/translations/<language>.json`. What the player reads goes through `gameTexts` (translated first, then the text codes are filled in).
 * **Debug mode** (`settingsStore.debug`) is switched while the game runs, in the game menu's Debug page (or on from the start with `?debug=1`);
   the page also picks its parts: the tile grid, outlines of entities with events, the colliders, and what the debug panel lists
   (`components/DebugHUD.ts`, rows in `debugRows.ts`). The grid, the outlines and the colliders are drawn by a camera of their own over the main
@@ -396,7 +398,7 @@ top right corner opens it, over anything but a dialogue or a choice. Pages down 
 |---|---|
 | Maps | every map by name, with a search; a picked one is entered from its start with a fade (no On Map Leave runs) |
 | Save | Save game / Load game, the slot `main` (the one Save Game uses when it names none) |
-| Settings | full screen, tile / free movement, whole-number zoom, frame rate limit; for this session, the project's settings stay |
+| Settings | the language (when the game has more than one), full screen, tile / free movement, whole-number zoom, frame rate limit; for this session, the project's settings stay |
 | Debug | debug mode and its parts, the time profile (or by the clock), restart the map; listed on the dev server or with `?debug=1` (`debugAvailable`) |
 
 * **Adding a page.** A page is plain data (`menu/types.ts`, `MenuPage`): `id`, `label`, an optional pixel `icon`, `order`, `search`, and

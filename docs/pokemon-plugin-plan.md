@@ -1,6 +1,6 @@
 # Pokémon plugin plan
 
-Every system a Pokémon fan game has, whether we need it, how important it is, and the order we build in. Nothing of this is built yet.
+Every system a Pokémon fan game has, whether we need it, how important it is, and the order we build in. Only step 0 (texts, in the core) is built.
 Based on three studies: [PSDK](psdk-study.md), [Essentials](essentials-study.md), [Showdown](showdown-study.md).
 
 **The goal**: a new plugin (`pokemon`, not built on Creatures) that is enough to make a whole fan game, from the starter to the credits.
@@ -241,20 +241,21 @@ These are not Pokémon things, so they go into the core, where every game can us
 | E6 | Weather on the map (the same) | 2 | O10 |
 | E7 | Enter a text or a number | 2 | M14, shop |
 | E8 | More Move Route steps: jump, toward, away, random, through | 2 | Cutscenes, migration |
-| E9 | Text codes: the player's name, variables, colours, pauses | 2 | S1, migration |
+| E9 | Text codes: the player's name, variables, colours, pauses. **Built** ([dialogues.md](dialogues.md)) | done | S1, migration |
 | E10 | Tiles blocked from one side | 2 | Maps, migration |
 | E11 | Title screen | 2 | M12 |
 | E12 | Pictures on screen in events | 2 | Cutscenes, migration |
-| E13 | Languages: the game's texts in several languages | 2 | M13, everything with text |
+| E13 | Languages: the game's texts in several languages, with dialogues and speakers in the database. **Built** ([dialogues.md](dialogues.md)) | done | M13, everything with text |
 | E14 | UI style: one theme for text boxes, choices and menus | 1 | B27, B28, all menus |
 | E15 | Ground kinds as a dropdown the plugins fill (free text today) | 1 | O3, O5, O16 |
 | E16 | A plugin's own card on the Level (map) properties | 1 | Encounters, later zone, music, weather |
 | E17 | A quick list editor: search and pictures on one side, the list on the other | 1 | Encounter groups, teams, shops |
 | E18 | A plugin can bring an editor panel of its own | 2 | Town map, later move animations |
 
-**E13, languages.** Nothing exists yet. The author writes texts as now; the editor collects them all (dialogue, choices, names, menu and
-battle texts) into a table with a column per language, and a missing translation shows the original. To keep that cheap, the plugin's own
-texts are keys with values from the start (step 2). The bitmap font has European letters only; others need another font.
+**E9 and E13, dialogues and languages.** Built before the plugin, in the core ([dialogues.md](dialogues.md)): dialogues and speakers in the
+database, Show Dialogue, text codes, and a Translations page that gathers every text. What it asks of the plugin: its own texts (battle
+messages, screens) are the manifest's `texts`, shown with `ctx.text(id, values)`, from the start (step 2), and the names of a table the
+player reads (species, moves, items) are marked `namesShown`. The font has European letters only; others need another font.
 
 **E14, UI style.** Today the colours are fixed in the code (`DIALOGUE_COLORS`, `ui/ui.css`). A theme (font, colours, window frame picture,
 selection, corners) becomes part of the Game Settings, and the dialogue, the game menu and every plugin screen draw with it. It comes before the
@@ -326,14 +327,15 @@ Each step ends with something to play or see.
 
 | Step | Build | Systems | Done when |
 |---|---|---|---|
+| **0. Texts** (built) | Dialogues, speakers, text codes, languages | E9, E13 | The two dialogue stations of the Event Lab |
 | **1. Data** | Plugin, tables, PBS importer | D1–D8, E1–E3, E15–E17 | An Essentials data folder shows up in the Database |
 | **2. A battle** | Showdown inside, the layer, a plain screen, simple AI | B1–B10, B12, B19, B27–B29, P1, P2, E14 | A battle against a trainer runs in the game, start to end |
 | **3. First playable** | Route, wild battles, catching, party, bag, healing | Everything else of priority 1 | You start in a town, cross a route, catch, win, heal, save and go on |
 | **4. Sound and feel** | Music, sounds, battle start, move animations | E5, B30, B31, D11 | It looks and sounds like a game |
 | **5. Growing** | Evolution, forms, boxes, TMs, Pokédex, shop, held items | P5–P12, I5–I8, M7–M9, B25, D13 | A team can be built over a whole game |
-| **6. The world** | Zones, weather, field moves, fishing, bicycle, badges, town map | O8–O19, S2–S4, E4 (rest), E6–E10, E12, E18, D9, D10, M10, M11, M14 | Two towns, a gym, a cave and a sea route |
+| **6. The world** | Zones, weather, field moves, fishing, bicycle, badges, town map | O8–O19, S2–S4, E4 (rest), E6–E8, E10, E12, E18, D9, D10, M10, M11, M14 | Two towns, a gym, a cave and a sea route |
 | **7. Full battles** | Doubles, partners, clever AI, boss events, obedience | B20–B24, B26, B38 | A gym leader and an Elite Four that are hard to beat |
-| **8. A whole game** | Title, options, credits | M12, M13, M15, E11, E13 | A short game from title to credits |
+| **8. A whole game** | Title, options, credits | M12, M13, M15, E11 | A short game from title to credits |
 | **9. Migration** | Maps and tilesets, then events, then trainers and items | see [essentials-study.md](essentials-study.md) | A real Essentials game can be walked through, then played |
 | **10. Extras** | Priority 3, in the order people ask | | |
 

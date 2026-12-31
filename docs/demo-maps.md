@@ -6,7 +6,7 @@ hub) and a mat back to it.
 
 | Map | Shows | Pad | Builder |
 |---|---|---|---|
-| **Event Lab** (`demo-events`, 30 x 31) | visual scripting: every event node, groups, data wires and data nodes, lists, positions, loops, Sequence / Parallel, functions, items, enums and stages, showing / hiding / fading, animations, the graph debugger | (0, 8) | `npm run demo:events` |
+| **Event Lab** (`demo-events`, 30 x 31) | visual scripting: every event node, groups, data wires and data nodes, lists, positions, loops, Sequence / Parallel, functions, items, enums and stages, showing / hiding / fading, animations, dialogues of the database (choices, a portrait, text codes, one line each time), the graph debugger | (0, 8) | `npm run demo:events` |
 | **Behaviour Park** (`demo-behaviours`, 42 x 22) | what entities do on their own: Sight, Patrol, Follow, Platform, Area against Area, On Bump, terrain kinds, movement modes; and cameras: one that travels, one that is not current, zoom, pan, Make Current | (2, 8) | `npm run demo:behaviours` |
 | **Script Lab** (`demo-scripts`, 36 x 26) | TypeScript scripts: elevator, surfing, boulder puzzle, autoloads, resources, signals with data, typed Call Script, scenes at runtime (from a script and from a graph), save and load, plugin hooks, packs | (1, 6) | `npm run demo:scripts` |
 | **Plugin Grove** (`demo-plugins`, 30 x 20) | what the Creatures plugin adds: the Trainer prefab, battles, a partner and healing, a map layer, components, event nodes, wild encounters | (7, 8) | `npm run demo:plugins` |
