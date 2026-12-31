@@ -42,7 +42,7 @@ tree you set up once throws a shadow, cuts a ray and blocks a lamp.
 ## Before you start: look at the demo
 
 Open the **Golden Forest** (`demo-forest`): in the game, press Enter and pick it on the menu's **Maps** page, or open the game with
-`?map=demo-forest`. In the editor it is in the Scenes list under `maps`. Select the **Sun** under **Events**, or its **Look** row, to see the values it uses.
+`?map=demo-forest`. In the editor it is in the Scenes list under **Maps**. Select the **Sun** under **Events**, or its **Look** row, to see the values it uses.
 
 `npm run demo:forest` builds the map again from code. That replaces your own changes to it, so try things out on a map of your own.
 

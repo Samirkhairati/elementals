@@ -31,7 +31,7 @@ Pokécentre pad at **(9, 8)**. Its yards:
 * **Cliffs** (top right): cliffs painted with a terrain brush, with tall edge tiles.
 * **Trails** (bottom middle): tiles on 32, 16 and 8 px cells.
 
-In the editor, it is in the Scenes list under **maps**. The tilesets are **garden16**, **meadow** and **cliffs** in
+In the editor, it is in the Scenes list under **Maps**. The tilesets are **garden16**, **meadow** and **cliffs** in
 **Database › Tilesets › Outside**. Every station has a sign you can read in the game.
 
 If it is missing, rebuild it with `npm run demo:tiles`, then `node scripts/export-maps.mjs --write --only demo-tiles --force` and

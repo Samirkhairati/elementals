@@ -8,17 +8,14 @@ import {
   Download,
   Gamepad2,
   Package,
-  Scaling, Settings2, Shapes } from 'lucide-react'
+  Scaling, Settings2 } from 'lucide-react'
 import { MapData } from '@/types/editor'
 import { newMapScene } from '@/lib/sceneDocument'
 import { getSceneLibrary, loadSceneLibrary, saveSceneFile } from '@/lib/sceneLibrary'
 import { ScenesSection, type ScenesSectionProps } from './ScenesSection'
 import { TreeChevron, TreeCount, TreeLeafGap } from '../ui/tree'
-import { useRememberedOpen } from '@/lib/openState'
 import { usePick } from '@/hooks/usePick'
 
-/** The drop-target key of the `maps` folder row itself (the top of project/maps). */
-const ROOT_DROP = '\u0000maps'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -26,33 +23,6 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
-
-function RootContextMenuContent({
-  onOpenCreateMap,
-  onConvertMaps,
-}: {
-  onOpenCreateMap: () => void
-  /** Convert maps to scenes… (only while project/maps holds maps). */
-  onConvertMaps?: () => void
-}) {
-  return (
-    <ContextMenuContent>
-      <ContextMenuItem onClick={onOpenCreateMap}>
-        <Plus />
-        New Map
-      </ContextMenuItem>
-      {onConvertMaps && (
-        <>
-          <ContextMenuSeparator />
-          <ContextMenuItem onClick={() => setTimeout(onConvertMaps, 0)}>
-            <Shapes />
-            Convert maps to scenes…
-          </ContextMenuItem>
-        </>
-      )}
-    </ContextMenuContent>
-  )
-}
 
 interface MapsPanelProps {
   maps: MapData[]
@@ -71,7 +41,7 @@ interface MapsPanelProps {
   handleExportMap: (m: MapData) => void
   handleExportMapToGame: (m: MapData) => void
   handleResizeMap: (m: MapData) => void
-  /** Convert maps to scenes… (the maps folder's menu): every map of project/maps becomes a level scene. */
+  /** Convert maps to scenes… (the menu of the list's free space): every map of project/maps becomes a level scene. */
   handleConvertMaps?: (only?: MapData) => void
   /** Right-click › Settings…: the map's settings for the game (player z-index, size). */
   handleMapSettings?: (m: MapData) => void
@@ -79,13 +49,14 @@ interface MapsPanelProps {
   onSelectMap: (m: MapData) => void
   /** Double-click: keep the map's preview tab. */
   keepMap?: (m: MapData) => void
-  /** The scenes of the library: the maps become the `maps` folder of the Scenes list (omitted: the maps folder alone). */
+  /** The scenes of the library: the maps are the Maps side of the Scenes list (omitted: the map files alone). */
   scenes?: ScenesSectionProps
 }
 
 const SCENE_KEY = 'scene:'
+const MAP_KEY = 'map:'
 /** What the list highlights: a scene by its id, a map file by its folder and name. */
-const rowKey = (m: MapData) => (m.scene ? SCENE_KEY + m.scene.id : `map:${m.folderPath || ''}/${m.fileName}`)
+const rowKey = (m: MapData) => (m.scene ? SCENE_KEY + m.scene.id : `${MAP_KEY}${m.folderPath || ''}/${m.fileName}`)
 
 export function MapsPanel({
   maps,
@@ -111,7 +82,6 @@ export function MapsPanel({
   keepMap,
   scenes,
 }: MapsPanelProps) {
-  const [mapsOpen, setMapsOpen] = useRememberedOpen('panel.scenes.maps', true)
   const [draggedFileName, setDraggedFileName] = useState<string | null>(null)
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null)
   const [mapDropTarget, setMapDropTarget] = useState<{
@@ -373,54 +343,25 @@ export function MapsPanel({
     )
   }
 
-  const mapCount = maps.filter((m) => !m.scene).length
-  const mapsFolder = (extra: React.ReactNode[] = [], levels = 0) => (
-    <div className="group/folder" data-testid="maps-folder">
-      <ContextMenu>
-        <ContextMenuTrigger>
-          <div
-            className="ed-row gap-1.5"
-            data-drop={dragOverFolder === ROOT_DROP ? 'true' : undefined}
-            data-testid="maps-folder-row"
-            title="The levels the game loads: the level scenes of scenes/maps (and the map files of project/maps until they are converted)"
-            onDragOver={(e) => {
-              e.preventDefault()
-              setDragOverFolder(ROOT_DROP)
-              setMapDropTarget(null)
-            }}
-            onDragLeave={() => {
-              if (dragOverFolder === ROOT_DROP) setDragOverFolder(null)
-            }}
-            onDrop={(e) => {
-              setDragOverFolder(null)
-              setMapDropTarget(null)
-              handleMapDrop(e, null)
-            }}
-            onClick={() => setMapsOpen(!mapsOpen)}
-          >
-            <TreeChevron open={mapsOpen} />
-            <span className="ed-row-label flex-initial">maps</span>
-            <TreeCount count={mapCount + levels} title="Maps in the project" />
-          </div>
-        </ContextMenuTrigger>
-        <RootContextMenuContent onOpenCreateMap={() => openCreateMap(null)} onConvertMaps={maps.length > 0 && handleConvertMaps ? () => handleConvertMaps() : undefined} />
-      </ContextMenu>
-      {mapsOpen && (
-        <div className="ed-tree-children mt-0.5">
-          {maps.length === 0 && mapFolders.length === 0 && extra.length === 0 ? <div className="ed-empty">No maps yet: right-click maps to make one.</div> : renderMapTree(null, 0)}
-          {extra}
-        </div>
-      )}
-    </div>
-  )
-
-  if (!scenes) return <div className="flex min-h-full w-full flex-col">{mapsFolder()}</div>
+  const rows = maps.length > 0 || mapFolders.length > 0 ? renderMapTree(null, 0) : null
+  if (!scenes) return <div className="flex min-h-full w-full flex-col">{rows}</div>
   return (
     <ScenesSection
       {...scenes}
       activeId={shown.startsWith(SCENE_KEY) ? shown.slice(SCENE_KEY.length) : undefined}
       openScene={(id) => pick(SCENE_KEY + id, () => scenes.openScene(id))}
-      maps={{ folder: mapsFolder, count: mapCount, onNewMap: (folder) => openCreateMap(folder ?? null) }}
+      maps={{
+        rows,
+        count: maps.filter((m) => !m.scene).length,
+        active: shown.startsWith(MAP_KEY),
+        onNewMap: (folder) => openCreateMap(folder ?? null),
+        onConvert: maps.length > 0 && handleConvertMaps ? () => handleConvertMaps() : undefined,
+        onRootDrop: (e) => {
+          setDragOverFolder(null)
+          setMapDropTarget(null)
+          handleMapDrop(e, null)
+        },
+      }}
     />
   )
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { MapData } from '@/types/editor'
+import { resetRememberedOpen } from '@/lib/openState'
+import { loadSceneLibrary } from '@/lib/sceneLibrary'
 import { MapsPanel } from './MapsPanel'
 
 const market: MapData = { name: 'market', fileName: 'market.json', folderPath: null, width: 15, height: 15, nodes: [] }
@@ -81,27 +83,53 @@ describe('MapsPanel in the Scenes list', () => {
   })
   const scenes = { openScene: vi.fn(), documents: [], renameScene: vi.fn(), setConfirmDialog: vi.fn() }
 
-  it('lists the maps as the maps folder above the scenes; a click opens a map, a double-click keeps its tab', () => {
+  it('shows the maps or the scenes, one at a time; a click opens a map, a double-click keeps its tab', async () => {
     localStorage.clear()
+    resetRememberedOpen()
+    await loadSceneLibrary()
     const p = props()
     render(<MapsPanel {...p} scenes={scenes} />)
-    const section = screen.getByTestId('scenes-section')
-    const folder = screen.getByTestId('maps-folder')
-    expect(section.firstElementChild?.nextElementSibling).toBe(folder)
-    expect(screen.getByTestId('scenes-header').textContent).toMatch(/1 map · \d+ scenes?/)
+    expect(screen.getByRole('radio', { name: 'Maps' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.queryAllByTestId(/^scene-folder-/)).toHaveLength(0)
     fireEvent.click(screen.getByTestId('map-row-market.json'))
     expect(p.onSelectMap).toHaveBeenCalledWith(market)
     fireEvent.doubleClick(screen.getByTestId('map-row-market.json'))
     expect(p.keepMap).toHaveBeenCalledWith(market)
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Scenes' }))
+    expect(screen.queryByTestId('map-row-market.json')).toBeNull()
+    expect(screen.queryAllByTestId(/^scene-folder-/).length).toBeGreaterThan(0)
   })
 
-  it('folds the maps folder away and remembers it', () => {
+  it('remembers the side shown', () => {
     localStorage.clear()
+    resetRememberedOpen()
     const { unmount } = render(<MapsPanel {...props()} scenes={scenes} />)
-    fireEvent.click(screen.getByTestId('maps-folder-row'))
-    expect(screen.queryByTestId('map-row-market.json')).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Scenes' }))
     unmount()
     render(<MapsPanel {...props()} scenes={scenes} />)
-    expect(screen.queryByTestId('map-row-market.json')).toBeNull()
+    expect(screen.getByRole('radio', { name: 'Scenes' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('follows what is being edited', () => {
+    localStorage.clear()
+    resetRememberedOpen()
+    const { rerender } = render(<MapsPanel {...props()} scenes={scenes} />)
+    fireEvent.click(screen.getByRole('radio', { name: 'Scenes' }))
+    rerender(<MapsPanel {...props()} activeMap={market} scenes={scenes} />)
+    expect(screen.getByRole('radio', { name: 'Maps' })).toHaveAttribute('aria-checked', 'true')
+    // the author's own switch stays while the same map is edited
+    fireEvent.click(screen.getByRole('radio', { name: 'Scenes' }))
+    rerender(<MapsPanel {...props()} activeMap={{ ...market }} scenes={scenes} />)
+    expect(screen.getByRole('radio', { name: 'Scenes' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('makes a map from the Maps side', async () => {
+    localStorage.clear()
+    resetRememberedOpen()
+    const p = props()
+    render(<MapsPanel {...p} scenes={scenes} />)
+    fireEvent.click(screen.getByRole('button', { name: 'New Map…' }))
+    await vi.waitFor(() => expect(p.setCreateMapDialog).toHaveBeenCalledWith({ open: true, parentPath: null }))
   })
 })

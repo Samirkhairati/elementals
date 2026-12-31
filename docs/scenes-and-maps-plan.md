@@ -122,7 +122,8 @@ Each phase ends with `npm run verify`, a look in the harness, and its own commit
    * **New Map** makes a level scene (`newLevel`, `shared/levelConvert.ts`: an empty one) in `scenes/maps`, in
      the folder it was asked on (a level folder's menu has New Map…) and the folders typed before the name (`caves/Deep Cave`);
      map folders of `project/maps` are not made any more (New Map Folder is gone; a level folder exists while it holds a level).
-     The maps folder counts its levels, level rows are green like maps.
+     Level rows are green like maps. *Later:* one long list was hard to read, so the `maps` folder row became a **Maps | Scenes**
+     switch on top of the list (`panels/ScenesSection.tsx`); Maps lists every level, also one of another folder.
    * A level gets no play map (`data/scene-maps`): Play on a level exports it and opens `?map=<game id>`, so `game/public` keeps one
      copy of each level.
    * The demos' builders write level scenes (`scripts/demos/kit.mjs` `levelOutput`, `readLevel`, `pokecentreOutput`; every builder,
