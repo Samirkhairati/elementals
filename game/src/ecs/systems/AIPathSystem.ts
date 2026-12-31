@@ -22,6 +22,8 @@ export interface StepQuery {
   stepBlocked?(fromX: number, fromY: number, toX: number, toY: number, ignoreEntityId?: Entity, worldOverride?: World): boolean;
   /** Another character in the way, or (unless `objects` is false) a solid body that does not walk. */
   characterBlocks?(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number, objects?: boolean): boolean;
+  /** An edge of a bridge that stops the mover (asked for its next step only). */
+  edgeStops?(mover: Entity, fromX: number, fromY: number, toX: number, toY: number, worldOverride?: World): boolean;
 }
 
 /** How far a search looks (tiles) before it gives up: paths are short, a map is not searched whole every step. */

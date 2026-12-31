@@ -7,14 +7,17 @@ import type { World } from "@/ecs/World";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
+import { BridgeComponent, ClimbWallComponent } from "@/ecs/components/BridgeComponent";
+import { traversalBox } from "@shared/engine/traversal.ts";
 import { characterBox, colliderBox, FEET_HALF_WIDTH, FEET_HEIGHT, hasBodyBox, isCharacter, worldShape, type Box } from "@/ecs/systems/SpatialSystem";
 
 /**
  * What a piece is: the map's walls (collision tiles and shapes), its edge, an entity's body (its Collider / StaticBody,
  * the player's included: what a walking character collides by), for a walking character without a body box the tile it
- * takes up against bodies and the feet box it is tested with against walls, an Area (where events trigger).
+ * takes up against bodies and the feet box it is tested with against walls, an Area (where events trigger), a climbable wall,
+ * an edge of a bridge.
  */
-export type ColliderKind = "wall" | "edge" | "body" | "character" | "feet" | "area";
+export type ColliderKind = "wall" | "edge" | "body" | "character" | "feet" | "area" | "climb" | "bridge-end" | "bridge-rail" | "bridge-drop";
 
 export interface ColliderRect {
   kind: ColliderKind;
@@ -109,6 +112,12 @@ export function entityColliderView(world: World, tileSize = 32): ColliderView {
       for (const [dc, dr] of a.cells) rects.push({ kind: "area", left: (at.col + dc) * tileSize, top: (at.row + dr) * tileSize, width: tileSize, height: tileSize, solid: true });
       for (const s of a.shapes) lines.push({ kind: "area", points: s.points.map((p) => ({ x: t.x + p.x, y: t.y + p.y })), closed: s.closed, solid: true });
     }
+  }
+  for (const [, wall, t] of world.view(ClimbWallComponent, TransformComponent)) rects.push(rectOf("climb", traversalBox(wall.props, t)));
+  for (const [, { props }, t] of world.view(BridgeComponent, TransformComponent)) {
+    const b = traversalBox(props, t);
+    const [tl, tr, br, bl] = [{ x: b.left, y: b.top }, { x: b.right, y: b.top }, { x: b.right, y: b.bottom }, { x: b.left, y: b.bottom }];
+    for (const [edge, points] of [[props.top, [tl, tr]], [props.right, [tr, br]], [props.bottom, [br, bl]], [props.left, [bl, tl]]] as const) lines.push({ kind: `bridge-${edge}`, points: [...points], closed: false, solid: edge === "rail" });
   }
   return { rects, lines };
 }

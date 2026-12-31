@@ -6,6 +6,14 @@ import { isRecord } from "@shared/engine/util.ts";
 
 export const SAVE_VERSION = 1;
 
+/** Where the player is. */
+export interface SavedPlayer {
+  x: number;
+  y: number;
+  facing: string;
+  level?: number;
+}
+
 /** What a slot holds. Parts a version does not know are kept as they are (an older game reads what it can). */
 export interface SaveSnapshot {
   version: number;
@@ -13,8 +21,8 @@ export interface SaveSnapshot {
   savedAt: string;
   /** The map's game key. */
   map: string;
-  /** The player's anchor in map pixels and facing. */
-  player: { x: number; y: number; facing: string };
+  /** The player's anchor in map pixels and facing, and the height of the bridge it is on (0 = the ground; older saves: none). */
+  player: SavedPlayer;
   flags: unknown;
   inventory: Record<string, number>;
   appearance: unknown;
@@ -41,7 +49,7 @@ export function readSnapshot(raw: unknown): SaveSnapshot | null {
     version: raw.version,
     savedAt: typeof raw.savedAt === "string" ? raw.savedAt : "",
     map: raw.map,
-    player: { x: num(player.x), y: num(player.y), facing: typeof player.facing === "string" ? player.facing : "down" },
+    player: { x: num(player.x), y: num(player.y), facing: typeof player.facing === "string" ? player.facing : "down", ...(typeof player.level === "number" ? { level: player.level } : {}) },
     flags: raw.flags ?? null,
     inventory,
     appearance: raw.appearance ?? null,
@@ -146,7 +154,7 @@ export interface SaveParts {
   /** The current map's game key ('' before one is loaded). */
   map(): string;
   /** The player's anchor and facing (null without a player). */
-  player(): { x: number; y: number; facing: string } | null;
+  player(): SavedPlayer | null;
   flags: { toJSON(): unknown; reset(): void; load(snapshot: never): void };
   inventory: { toJSON(): Record<string, number>; load(counts: Record<string, number>): void };
   appearance: { snapshot(): unknown; restore(snapshot: unknown): void };
@@ -155,7 +163,7 @@ export interface SaveParts {
   /** The game key of a saved map id (undefined when the game has no such map any more). */
   resolveMap(id: string): string | undefined;
   /** Loads the map and puts the player on the anchor (events of the old map are cancelled). */
-  enterMap(mapKey: string, at: { x: number; y: number; facing: string }): Promise<void>;
+  enterMap(mapKey: string, at: SavedPlayer): Promise<void>;
   /** Now, for `savedAt` (tests pass a fixed clock). */
   now?(): Date;
 }

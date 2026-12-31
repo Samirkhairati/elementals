@@ -19,6 +19,7 @@ export * from "./components/SightComponent";
 export * from "./components/CameraComponent";
 export * from "./components/ShadowBodyComponent";
 export * from "./components/LightComponent";
+export * from "./components/BridgeComponent";
 export * from "./components/EmoteComponent";
 export * from "./components/PlatformComponent";
 export * from "./components/EntityInfoComponent";

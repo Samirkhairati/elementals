@@ -123,7 +123,7 @@ export class WorldEntityOps implements EntityOps {
   public moveBlocked(entity: Entity, fromX: number, fromY: number, toX: number, toY: number): boolean {
     const query = this.stepQuery;
     if (!query) return false;
-    if (!query.isWalkable(toX, toY, entity)) return true;
+    if (query.edgeStops?.(entity, fromX, fromY, toX, toY) || !query.isWalkable(toX, toY, entity)) return true;
     if (query.stepBlocked?.(fromX, fromY, toX, toY, entity)) return true;
     return query.characterBlocks?.(entity, toX, toY, undefined, fromX, fromY) ?? false;
   }

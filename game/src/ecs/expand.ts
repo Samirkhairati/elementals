@@ -27,6 +27,7 @@ import { EventComponent } from "./components/EventComponent";
 import { ScriptComponent } from "./components/ScriptComponent";
 import { CameraComponent } from "./components/CameraComponent";
 import { LightComponent } from "./components/LightComponent";
+import { BridgeComponent, ClimbWallComponent } from "./components/BridgeComponent";
 import { ShadowBodyComponent } from "./components/ShadowBodyComponent";
 import { isOffGrid } from "@shared/engine/placement.ts";
 import { expanderOfPluginComponent, isPluginComponentKind } from "./pluginComponents";
@@ -173,6 +174,8 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
   if (components.Camera !== undefined) out.push(new CameraComponent(normalizeProps("Camera", components.Camera)));
 
   if (components.ShadowBody !== undefined) out.push(new ShadowBodyComponent(normalizeProps("ShadowBody", components.ShadowBody)));
+  if (components.ClimbWall !== undefined) out.push(new ClimbWallComponent(normalizeProps("ClimbWall", components.ClimbWall)));
+  if (components.Bridge !== undefined) out.push(new BridgeComponent(normalizeProps("Bridge", components.Bridge)));
   if (components.Light !== undefined) out.push(new LightComponent(normalizeProps("Light", components.Light)));
 
   // Plugin components: the plugin that owns the kind (while it runs) makes their runtime components.

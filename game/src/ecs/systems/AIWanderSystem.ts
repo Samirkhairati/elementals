@@ -15,6 +15,8 @@ export interface WalkabilityQuery {
   isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean;
   /** Another character's body in the way (characters keep a tile apart); absent = none. */
   characterBlocks?(mover: Entity, toX: number, toY: number, worldOverride?: World, fromX?: number, fromY?: number): boolean;
+  /** An edge of a bridge on the way: a wanderer does not jump off either; absent = none. */
+  edgeStops?(mover: Entity, fromX: number, fromY: number, toX: number, toY: number, worldOverride?: World): boolean;
 }
 
 const STEP_OFFSETS: ReadonlyArray<{ dir: Direction; dx: number; dy: number }> = [
@@ -129,6 +131,7 @@ export class AIWanderSystem extends System {
       const wy = transform.free ? transform.y + dy * tileSize : (ty + 1) * tileSize;
       if (!this.walkability.isWalkable(wx, wy, entity, world)) continue;
       if (this.walkability.characterBlocks?.(entity, wx, wy, world, transform.x, transform.y)) continue;
+      if (this.walkability.edgeStops?.(entity, transform.x, transform.y, wx, wy, world)) continue;
       options.push(dir);
     }
 

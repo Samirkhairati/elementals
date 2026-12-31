@@ -13,6 +13,11 @@ import { SpriteComponent } from "../components/SpriteComponent";
 import { AnimatorComponent } from "../components/AnimatorComponent";
 import { HopComponent } from "../components/HopComponent";
 import { slopeAt, slopeY } from "@shared/tileMovement.ts";
+import { climbWays, pastSide, traversalBox, type Side } from "@shared/engine/traversal.ts";
+import type { ClimbWallProps } from "@shared/engine/types.ts";
+import { BridgeComponent, ClimbWallComponent } from "../components/BridgeComponent";
+import { bridgeOf, decksOf } from "../bridges";
+import { playClip, stopClip } from "@/sprites/animatorOps";
 import { CarriedComponent, PlatformComponent } from "../components/PlatformComponent";
 import { startPlatformStep } from "./PlatformSystem";
 import { Direction, MovementType } from "@/utils/Direction";
@@ -28,7 +33,6 @@ const MOVE_OFFSETS = {
   [Direction.DOWN]: { dx: 0, dy: 1 },
 } as const;
 
-/** The tile holding an anchor point (the anchor sits on the bottom edge of its tile). */
 /** How far (px) off a lane a straight mover may be and still be slid into it when blocked (`assistIntoLane`). */
 const LANE_ASSIST = 8;
 /** A hop over a ledge: how long it takes (a base and a part per pixel) and how high its arc is. */
@@ -40,10 +44,25 @@ const MAX_LEDGE = 8 * GAME_CONSTANTS.TILE_SIZE;
 /** The movement modes the ground gives a character: its `jump.*` and `climb.*` animation bindings play. */
 const HOP_MODE = "jump";
 const CLIMB_MODE = "climb";
+/** The tile holding an anchor point (the anchor sits on the bottom edge of its tile). */
 const tileOf = (x: number, y: number) => ({ col: Math.floor(x / GAME_CONSTANTS.TILE_SIZE), row: Math.floor((y - 1) / GAME_CONSTANTS.TILE_SIZE) });
+
+const SIDE_OF: Record<Direction, Side> = { [Direction.LEFT]: "left", [Direction.RIGHT]: "right", [Direction.UP]: "top", [Direction.DOWN]: "bottom" };
+
+/** What the player's climbs ask the game. */
+export interface ClimbRules {
+  /** Whether the switch a wall needs is on. */
+  allowed(props: Readonly<ClimbWallProps>): boolean;
+  /** The player tried a wall whose switch is off. */
+  refused(wall: Entity, player: Entity, props: Readonly<ClimbWallProps>): void;
+}
 
 export class MovementSystem extends System {
   public priority = 300;
+  /** Without them everyone climbs every wall. */
+  public climbRules: ClimbRules | null = null;
+  /** The wall each walker is pushing against that refused it: it is told once per push. */
+  private readonly refused = new Map<Entity, Entity>();
   private spatialSystem: SpatialSystem;
   private lastPlayerGridX: number = -1;
   private lastPlayerGridY: number = -1;
@@ -77,6 +96,7 @@ export class MovementSystem extends System {
     for (const [, grid] of world.view(GridMovementComponent)) grid.bumped = null;
     for (const [, free] of world.view(FreeMovementComponent)) free.bumped = null;
     this.updateHops(world, delta);
+    this.forgetRefused(world);
 
     // Grid movement runs in tile mode for everyone. In free mode it still runs for entities that have
     // no free movement (NPCs) and for entities walking a move route (the route needs tile steps).
@@ -101,18 +121,92 @@ export class MovementSystem extends System {
   // ── the ground's own movement (docs/traversal-plan.md): slopes, ledges, climbs ──
 
   /** The speed the ground under a character gives it (a slope's or a climb's), times its own. */
-  private groundSpeed(transform: TransformComponent): number {
-    const ground = this.spatialSystem.movementAt(transform.x, transform.y - 1);
+  private groundSpeed(world: World, entity: Entity, transform: TransformComponent): number {
+    const ground = this.spatialSystem.movesOf(world, entity)?.(transform.x, transform.y - 1);
     return ground && ground.kind !== "ledge" ? (ground.speed ?? 1) : 1;
   }
 
-  /** Which animations the ground asks for: in the air over a ledge, on a ladder. */
+  /** Which animations the ground asks for: in the air over a ledge, on a ladder or a wall. */
   private updateGroundModes(world: World): void {
     for (const [entity, transform, animator] of world.view(TransformComponent, AnimatorComponent)) {
       if (!world.hasComponent(entity, GridMovementComponent) && !world.hasComponent(entity, FreeMovementComponent)) continue;
-      const climbing = this.spatialSystem.movementAt(transform.x, transform.y - 1)?.kind === "climb";
-      animator.groundMode = world.hasComponent(entity, HopComponent) ? HOP_MODE : climbing ? CLIMB_MODE : null;
+      const climbing = this.spatialSystem.movesOf(world, entity)?.(transform.x, transform.y - 1)?.kind === "climb";
+      animator.groundMode = world.getComponent(entity, HopComponent)?.mode ?? (climbing ? CLIMB_MODE : null);
       animator.groundFacing = animator.groundMode === CLIMB_MODE ? "up" : null;
+    }
+  }
+
+  /** Hops over a ledge, off an open edge of the bridge it is on, or climbs a wall, whichever is ahead. Whether it did. */
+  private tryCross(entity: Entity, transform: TransformComponent, direction: Direction, aheadX: number, aheadY: number, world: World, byTile: boolean): boolean {
+    return (
+      this.tryHop(entity, transform, direction, aheadX, aheadY, world, byTile) ||
+      this.tryDrop(entity, transform, direction, aheadX, aheadY, world, byTile) ||
+      this.tryClimb(entity, transform, direction, aheadX, aheadY, world, byTile, false)
+    );
+  }
+
+  /** Jumps off the bridge it is on over an edge that is a Drop, to the tile past it. */
+  private tryDrop(entity: Entity, transform: TransformComponent, direction: Direction, aheadX: number, aheadY: number, world: World, byTile: boolean): boolean {
+    const on = bridgeOf(world, entity);
+    const deck = on === null ? undefined : decksOf(world).find((d) => d.entity === on);
+    const side = SIDE_OF[direction];
+    if (!deck || deck.edges[side] !== "drop") return false;
+    const over = side === "left" ? aheadX < deck.left : side === "right" ? aheadX > deck.right : side === "top" ? aheadY < deck.top : aheadY > deck.bottom;
+    if (!over) return false;
+    const to = pastSide(deck, side, transform);
+    return this.cross(entity, transform, direction, to, world, byTile, HOP_MS + HOP_MS_PER_PX * Math.hypot(to.x - transform.x, to.y - transform.y), HOP_HEIGHT, HOP_MODE) !== null;
+  }
+
+  /** Climbs the wall at (aheadX, aheadY), when it is climbed that way and the place past it is free. Whether the climb started. */
+  private tryClimb(entity: Entity, transform: TransformComponent, direction: Direction, aheadX: number, aheadY: number, world: World, byTile: boolean, pressed: boolean): boolean {
+    if (direction !== Direction.UP && direction !== Direction.DOWN) return false;
+    const up = direction === Direction.UP;
+    const player = world.hasComponent(entity, PlayerControlComponent);
+    for (const [wall, t, { props }] of world.view(TransformComponent, ClimbWallComponent)) {
+      const box = traversalBox(props, t);
+      if (aheadX < box.left || aheadX > box.right || aheadY <= box.top || aheadY > box.bottom) continue;
+      if (!climbWays(props).includes(up ? "up" : "down") || bridgeOf(world, wall) !== bridgeOf(world, entity)) continue;
+      if (player && props.start === "action" && !pressed) continue;
+      if (player && this.climbRules && !this.climbRules.allowed(props)) {
+        if (pressed || this.refused.get(entity) !== wall) this.climbRules.refused(wall, entity, props);
+        this.refused.set(entity, wall);
+        return false;
+      }
+      const to = pastSide(box, up ? "top" : "bottom", transform);
+      const hop = this.cross(entity, transform, direction, to, world, byTile, (Math.abs(to.y - transform.y) / props.speed) * 1000, 0, CLIMB_MODE);
+      if (!hop) return false;
+      const animator = world.getComponent(entity, AnimatorComponent);
+      if (props.clip && animator && animator.explicitClip === null && playClip(animator, props.clip, { then: "loop" })) hop.clip = props.clip;
+      return true;
+    }
+    return false;
+  }
+
+  /** The action key in front of a wall that is climbed by pressing it. Whether the player climbs now. */
+  public climbByAction(world: World, player: Entity): boolean {
+    const transform = world.getComponent(player, TransformComponent);
+    const grid = world.getComponent(player, GridMovementComponent);
+    const free = world.getComponent(player, FreeMovementComponent);
+    if (!transform || world.hasComponent(player, HopComponent)) return false;
+    const byTile = settingsStore.tileBasedMovement || !free;
+    if (byTile && grid?.isMoving) return false;
+    const direction = byTile ? grid?.direction : free?.direction;
+    if (direction !== Direction.UP && direction !== Direction.DOWN) return false;
+    const box = moverBox(world.getComponent(player, ColliderComponent));
+    const reach = GAME_CONSTANTS.TILE_SIZE / 2;
+    // Tile by tile it looks at the tile ahead; walking freely, just past its body.
+    const top = byTile ? transform.y - GAME_CONSTANTS.TILE_SIZE : transform.y + box.offsetY - box.height;
+    const y = direction === Direction.UP ? top - reach : transform.y + (byTile ? 0 : box.offsetY) + reach;
+    return this.tryClimb(player, transform, direction, transform.x, y, world, byTile, true);
+  }
+
+  /** Forgets the refused pushes that ended: the walker let go or turned away (not while a text holds it). */
+  private forgetRefused(world: World): void {
+    if (this.refused.size === 0 || gameState.isInputLocked) return;
+    for (const entity of [...this.refused.keys()]) {
+      const free = world.getComponent(entity, FreeMovementComponent);
+      const pushing = settingsStore.tileBasedMovement || !free ? !!world.getComponent(entity, GridMovementComponent)?.pendingDirection : free.vx !== 0 || free.vy !== 0;
+      if (!pushing) this.refused.delete(entity);
     }
   }
 
@@ -122,8 +216,9 @@ export class MovementSystem extends System {
    */
   private tryHop(entity: Entity, transform: TransformComponent, direction: Direction, aheadX: number, aheadY: number, world: World, byTile: boolean): boolean {
     const { dx, dy } = MOVE_OFFSETS[direction];
+    const moves = this.spatialSystem.movesOf(world, entity);
     const isLedge = (x: number, y: number) => {
-      const m = this.spatialSystem.movementAt(x, y);
+      const m = moves?.(x, y);
       return m?.kind === "ledge" && m.hop === direction;
     };
     if (!isLedge(aheadX, aheadY)) return false;
@@ -136,24 +231,30 @@ export class MovementSystem extends System {
     const tile = GAME_CONSTANTS.TILE_SIZE;
     const toX = dx === 0 ? transform.x : edge(aheadX + dx * past, dx) + dx * (tile / 2);
     const toY = dy === 0 ? transform.y : edge(aheadY + dy * past, dy) + (dy > 0 ? tile : 0);
-    if (this.spatialSystem.characterBlocks(entity, toX, toY, world)) return false;
+    const ms = HOP_MS + HOP_MS_PER_PX * Math.hypot(toX - transform.x, toY - transform.y);
+    return this.cross(entity, transform, direction, { x: toX, y: toY }, world, byTile, ms, HOP_HEIGHT, HOP_MODE) !== null;
+  }
+
+  /** Starts going to `to` in one go, when one can stand there. null = something is in the way. */
+  private cross(entity: Entity, transform: TransformComponent, direction: Direction, to: { x: number; y: number }, world: World, byTile: boolean, ms: number, height: number, mode: string): HopComponent | null {
+    const { x: toX, y: toY } = to;
+    if (this.spatialSystem.characterBlocks(entity, toX, toY, world)) return null;
     const box = moverBox(world.getComponent(entity, ColliderComponent));
     const free = byTile
       ? this.spatialSystem.isWalkable(toX, toY, entity, world)
       : this.spatialSystem.canMoveTo(toX + box.offsetX, toY + box.offsetY, box.halfW, box.height, entity, world);
-    if (!free) return false;
+    if (!free) return null;
 
-    const ms = HOP_MS + HOP_MS_PER_PX * Math.hypot(toX - transform.x, toY - transform.y);
-    world.addComponent(entity, new HopComponent(transform.x, transform.y, toX, toY, ms, HOP_HEIGHT));
+    const hop = world.addComponent(entity, new HopComponent(transform.x, transform.y, toX, toY, ms, height, mode));
     // It counts as a step to the landing: a Move Route waits for it, other characters keep off the landing.
     const grid = world.getComponent(entity, GridMovementComponent);
     if (grid) Object.assign(grid, { isMoving: true, startX: transform.x, startY: transform.y, targetX: toX, targetY: toY, progress: 0, direction });
     const walker = world.getComponent(entity, FreeMovementComponent);
     if (walker) walker.isMoving = true;
-    return true;
+    return hop;
   }
 
-  /** Moves everyone in the air on; one that was moved away meanwhile (a warp) lands where it is. */
+  /** Moves everyone in the air (or on a wall) on; one that was moved away meanwhile (a warp) lands where it is. */
   private updateHops(world: World, delta: number): void {
     for (const [entity, transform, hop] of [...world.view(TransformComponent, HopComponent)]) {
       const sprite = world.getComponent(entity, SpriteComponent);
@@ -172,8 +273,15 @@ export class MovementSystem extends System {
       if (grid) grid.isMoving = false;
       const walker = world.getComponent(entity, FreeMovementComponent);
       if (walker) walker.isMoving = false;
+      const animator = world.getComponent(entity, AnimatorComponent);
+      if (hop.clip && animator?.explicitClip === hop.clip) stopClip(animator);
       world.removeComponent(entity, HopComponent);
     }
+  }
+
+  /** Whether the map has anything to hop off or climb. */
+  private canCross(world: World): boolean {
+    return this.spatialSystem.tileMoves !== null || world.query(BridgeComponent).length > 0 || world.query(ClimbWallComponent).length > 0;
   }
 
   private isRouted(world: World, entity: Entity): boolean {
@@ -195,7 +303,7 @@ export class MovementSystem extends System {
 
     if (grid.isMoving) {
       const speed = grid.movementType === MovementType.RUN ? grid.speed * RUN_SPEED_MULTIPLIER : grid.speed;
-      const stepDist = speed * this.groundSpeed(transform) * (delta / 1000);
+      const stepDist = speed * this.groundSpeed(world, entity, transform) * (delta / 1000);
       grid.progress += stepDist / GAME_CONSTANTS.TILE_SIZE;
 
       if (grid.progress >= 1) {
@@ -217,11 +325,11 @@ export class MovementSystem extends System {
           this.tryStartGridStep(entity, transform, grid, grid.direction, world);
           if (grid.isMoving && carry > 0) {
             grid.progress = carry;
-            this.placeOnStep(transform, grid);
+            this.placeOnStep(world, entity, transform, grid);
           }
         }
       } else {
-        this.placeOnStep(transform, grid);
+        this.placeOnStep(world, entity, transform, grid);
       }
     } else {
       if (grid.pendingDirection && !isLocked) {
@@ -240,9 +348,9 @@ export class MovementSystem extends System {
   }
 
   /** Where a step has got to: on the straight line, or along the slopes a sideways step goes over. */
-  private placeOnStep(transform: TransformComponent, grid: GridMovementComponent): void {
+  private placeOnStep(world: World, entity: Entity, transform: TransformComponent, grid: GridMovementComponent): void {
     transform.x = grid.startX + (grid.targetX - grid.startX) * grid.progress;
-    const at = this.spatialSystem.tileMoves;
+    const at = this.spatialSystem.movesOf(world, entity);
     const sloped = at !== null && grid.startX !== grid.targetX && grid.startY !== grid.targetY;
     transform.y = sloped ? slopeY(at, grid.startX, grid.startY, transform.x) : grid.startY + (grid.targetY - grid.startY) * grid.progress;
   }
@@ -279,10 +387,11 @@ export class MovementSystem extends System {
 
     const nextX = transform.x + dx * TILE_SIZE;
     // A sideways step goes up or down the slopes on its way.
-    const moves = this.spatialSystem.tileMoves;
+    const moves = this.spatialSystem.movesOf(world, entity);
     const nextY = moves && dx !== 0 ? slopeY(moves, transform.x, transform.y, nextX) : transform.y + dy * TILE_SIZE;
 
     if (
+      !this.spatialSystem.edgeStops(entity, transform.x, transform.y, nextX, nextY, world) &&
       this.spatialSystem.isWalkable(nextX, nextY, entity, world) &&
       !this.spatialSystem.stepBlocked(transform.x, transform.y, nextX, nextY, entity, world) &&
       !this.spatialSystem.characterBlocks(entity, nextX, nextY, world, transform.x, transform.y)
@@ -293,7 +402,7 @@ export class MovementSystem extends System {
       grid.targetX = nextX;
       grid.targetY = nextY;
       grid.progress = 0;
-    } else if (!this.tryHop(entity, transform, direction, nextX, nextY - TILE_SIZE / 2, world, true)) {
+    } else if (!this.tryCross(entity, transform, direction, nextX, nextY - TILE_SIZE / 2, world, true)) {
       grid.isMoving = false;
       grid.bumped = tileOf(nextX, nextY);
     }
@@ -316,14 +425,14 @@ export class MovementSystem extends System {
 
     free.isMoving = true;
     const speed = free.isRunning ? free.speed * RUN_SPEED_MULTIPLIER : free.speed;
-    const dist = speed * this.groundSpeed(transform) * (delta / 1000);
+    const dist = speed * this.groundSpeed(world, entity, transform) * (delta / 1000);
 
     const len = Math.hypot(free.vx, free.vy);
     const normX = free.vx / len;
     const normY = free.vy / len;
 
     // Walking sideways on a slope goes along it: as far as on flat ground, up or down as well as sideways.
-    const moves = normX !== 0 ? this.spatialSystem.tileMoves : null;
+    const moves = normX !== 0 ? this.spatialSystem.movesOf(world, entity) : null;
     const slope = moves && slopeAt(moves, transform.x + Math.sign(normX) * 0.5, transform.y);
     const targetX = transform.x + (normX * dist) / (slope ? Math.hypot(1, slope.rise / 32) : 1);
     const targetY = transform.y + normY * dist;
@@ -351,15 +460,15 @@ export class MovementSystem extends System {
       }
     }
 
-    // A ledge it walks into the way it faces: over it.
-    if (this.spatialSystem.tileMoves) {
+    // A ledge, an open edge of a bridge or a climbable wall it walks into the way it faces: over it.
+    if (this.canCross(world)) {
       const { dx, dy } = MOVE_OFFSETS[free.direction];
       const stopped = dx !== 0 ? transform.x === fromX && normX * dx > 0 : transform.y === fromY && normY * dy > 0;
       const box = moverBox(world.getComponent(entity, ColliderComponent));
       const x = transform.x + box.offsetX + dx * (box.halfW + 2);
       const feet = transform.y + box.offsetY;
       const y = dy > 0 ? feet + 2 : dy < 0 ? feet - box.height - 2 : feet - 1;
-      if (stopped && this.tryHop(entity, transform, free.direction, x, y, world, false)) return;
+      if (stopped && this.tryCross(entity, transform, free.direction, x, y, world, false)) return;
     }
 
     // Corner assist: walking straight into a body or wall while a few pixels off the lane beside it, slide into the lane
@@ -387,7 +496,7 @@ export class MovementSystem extends System {
    * right against one may shift a pixel off it to go on. Whether it moved.
    */
   private walkSlope(entity: Entity, transform: TransformComponent, targetX: number, world: World): boolean {
-    const moves = this.spatialSystem.tileMoves;
+    const moves = this.spatialSystem.movesOf(world, entity);
     if (!moves) return false;
     const { x: fromX, y: fromY } = transform;
     for (const off of [0, 1, -1]) {

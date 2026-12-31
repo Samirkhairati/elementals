@@ -11,7 +11,7 @@ import { isUsableShape } from './collisionShapes.ts'
 import { cleanLookSet } from './look/schema.ts'
 import { cleanMapSun } from './sun.ts'
 import type { LookSet } from './look/types.ts'
-import type { CollisionLayerNode, InstanceNode, LayerNode, SceneNode } from './sceneTree.ts'
+import type { CollisionLayerNode, EntityNode, InstanceNode, LayerNode, SceneNode } from './sceneTree.ts'
 import { collisionShapeNodes, inheritedLook, mapLookOf, outsideMapLook, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
 import { nodesOfMap } from './sceneTreeMigrate.ts'
 import { expandedNodes, type SceneResolver } from './sceneInstance.ts'
@@ -87,6 +87,22 @@ function shapeObjects(layer: CollisionLayerNode, nextId: () => number): TiledObj
   })
 }
 
+type Points = { x: number; y: number }[]
+
+/** On a layer inside a Bridge node: the bridge's id (game/src/world/bridgeDecks.ts reads it). */
+const BRIDGE_PROPERTY = 'bridge'
+const isBridge = (node: SceneNode): node is EntityNode => node.type === 'entity' && node.components.Bridge !== undefined
+/** The bridge a node is on: the nearest one it is inside. */
+const bridgeAbove = (ancestors: readonly SceneNode[]): EntityNode | undefined => ancestors.findLast(isBridge)
+/** What is above a node, no further than the bridge it is on: a y-sorted Node around a bridge does not sort the deck itself. */
+const onItsBridge = <T extends SceneNode>(ancestors: readonly T[]): readonly T[] => ancestors.slice(Math.max(0, ancestors.findLastIndex(isBridge)))
+const bridgeProperty = (ancestors: readonly SceneNode[]): TiledProperty[] => {
+  const bridge = bridgeAbove(ancestors)
+  return bridge ? [{ name: BRIDGE_PROPERTY, type: 'string', value: bridge.id }] : []
+}
+const withDeckSolids = (entity: EngineEntity, solids: Points[] | undefined): EngineEntity =>
+  solids && entity.components.Bridge ? { ...entity, components: { ...entity.components, Bridge: { ...entity.components.Bridge, solids } } } : entity
+
 /**
  * A run of sprites as Tiled objects (x/y = the sprite anchor); `nextId` hands out map-unique object ids. Hidden sprites
  * are left out. What the tree passes down (opacity, y-sort) is resolved here, one value per sprite.
@@ -110,7 +126,7 @@ function imageObjects(run: SpriteRun, nextId: () => number): TiledObject[] {
     if (item.originY !== undefined && item.originY !== 1) properties.push({ name: 'originY', type: 'float', value: item.originY })
     const opacity = effectiveOpacity(item, ancestors)
     if (opacity !== 1) properties.push({ name: 'opacity', type: 'float', value: opacity })
-    if (effectiveYSort(item, ancestors)) properties.push({ name: 'ySort', type: 'bool', value: true })
+    if (effectiveYSort(item, onItsBridge(ancestors))) properties.push({ name: 'ySort', type: 'bool', value: true })
     properties.push(...lookProperty(ownLook(item)))
     // A sprite inside an entity travels with it in the game (moves, turns and hides with it).
     const owner = owningEntity(ancestors)
@@ -160,7 +176,21 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   // Nodes only organise the tree; the game gets the layers themselves, top first.
   const sceneTop = sceneLayers(nodes).reverse()
   const layers = sceneTop.filter((l): l is Extract<typeof l, { kind: 'layer' }> => l.kind === 'layer')
-  const collisionLayers = layers.filter((e): e is typeof e & { node: CollisionLayerNode } => e.node.type === 'collision')
+  // What is inside a Bridge node is on the bridge: its collision is the deck's, not the ground's.
+  const deckSolids = new Map<string, Points[]>()
+  const addDeckSolids = (bridge: EntityNode, polygons: readonly Points[]) => {
+    if (polygons.length === 0) return
+    const fromAnchor = polygons.map((p) => p.map(({ x, y }) => ({ x: x - bridge.x, y: y - bridge.y })))
+    deckSolids.set(bridge.id, [...(deckSolids.get(bridge.id) ?? []), ...fromAnchor])
+  }
+  const collisionLayers = layers.filter((e): e is typeof e & { node: CollisionLayerNode } => {
+    if (e.node.type !== 'collision') return false
+    const bridge = bridgeAbove(e.ancestors)
+    if (!bridge) return true
+    const cells = Object.keys(e.node.data || {}).map((k) => `${Number(k) % map.width},${Math.floor(Number(k) / map.width)}`)
+    addDeckSolids(bridge, [...solidCellBoxes(new Set(cells), TILE_SIZE), ...collisionShapeNodes(e.node).filter((s) => isUsableShape(s) && s.closed).map((s) => s.points)])
+    return false
+  })
   // The game reads one tile layer named `collision`: the cells of every collision layer, written where the first
   // collision layer with painted cells is (with none painted, where the first one holding no shapes either is, as an
   // empty layer; a map with only shapes gets no collision tile layer).
@@ -203,7 +233,9 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   const fineSolids = new Map<number, Set<string>>()
   for (const { node: layer, ancestors } of layers) {
     if (layer.type !== 'tile' && layer.type !== 'terrain') continue
-    const ySorted = layer.type === 'tile' && (layer.ySort === true || effectiveYSort(layer, ancestors))
+    const ySorted = layer.type === 'tile' && (layer.ySort === true || effectiveYSort(layer, onItsBridge(ancestors)))
+    const bridge = bridgeAbove(ancestors)
+    const deckCells = new Set<string>()
     const collision = !(layer.type === 'tile' && layer.collisionEnabled === false)
     const cells = new Map<number, CellExport>()
     const cellSize = cellSizeOf(layer)
@@ -217,6 +249,12 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       const row = Math.floor(idx / cols)
       const cell = exportCell(source.ts, source.firstgid, tile, col, row, { ySorted, collision, nextObjectId, cell: cellSize })
       cells.set(idx, cell)
+      if (bridge) {
+        if (cell.solid) deckCells.add(`${col},${row}`)
+        cell.solid = false
+        addDeckSolids(bridge, cell.polygons)
+        continue
+      }
       if (cell.solid && cellSize === TILE_SIZE) collisionCells.add(idx)
       else if (cell.solid) {
         const solids = fineSolids.get(cellSize) ?? new Set<string>()
@@ -225,6 +263,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       }
       tilePolygons.push(...cell.polygons)
     }
+    if (bridge) addDeckSolids(bridge, solidCellBoxes(deckCells, cellSize))
     cellExports.set(layer, cells)
   }
   for (const [cell, solids] of fineSolids) tilePolygons.push(...solidCellBoxes(solids, cell))
@@ -279,7 +318,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       const z = effectiveZ(host, hostAncestors)
       if (z !== undefined) imageLayer.properties!.push({ name: 'z', type: 'int', value: Number(z) })
       const [first] = entry.sprites
-      imageLayer.properties!.push(...lookProperty(inheritedLook(first.node, first.ancestors)), ...mapLookProperty(outside, first.node, first.ancestors))
+      imageLayer.properties!.push(...lookProperty(inheritedLook(first.node, first.ancestors)), ...mapLookProperty(outside, first.node, first.ancestors), ...bridgeProperty(first.ancestors))
       return [imageLayer]
     }
     const { node: layer, ancestors } = entry
@@ -287,6 +326,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     if (layer.type === 'pluginLayer' && options.enabledPlugins && !options.enabledPlugins.includes(pluginOfComponent(layer.kind) ?? '')) return []
     const visible = isVisible(layer, ancestors)
     if (layer.type === 'collision') {
+      if (bridgeAbove(ancestors)) return []
       const out: TiledLayer[] = []
       if (layer === tileCollisionLayer) {
         const data: number[] = new Array(map.width * map.height).fill(0)
@@ -385,9 +425,11 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     }
     if (layer.type === 'pluginLayer') props.push({ name: 'kind', type: 'string', value: layer.kind }, { name: 'plugin', type: 'string', value: pluginOfComponent(layer.kind) ?? '' })
     const moves = new LayerMovesBuilder()
-    if (cells) for (const cell of cells.values()) for (const at of cell.movement?.cells ?? []) if (at.col >= 0 && at.row >= 0 && at.col < cols && at.row < rows) moves.set(at.row * cols + at.col, cell.movement!.value)
+    // Nobody slides down or hops off the ground that is painted on a bridge: its edges say how one gets off.
+    if (cells && !bridgeAbove(ancestors)) for (const cell of cells.values()) for (const at of cell.movement?.cells ?? []) if (at.col >= 0 && at.row >= 0 && at.col < cols && at.row < rows) moves.set(at.row * cols + at.col, cell.movement!.value)
     const movesOf = moves.result()
     if (movesOf) props.push({ name: MOVES_PROPERTY, type: 'string', value: JSON.stringify(movesOf) })
+    if (isCellLayer(layer) && layer.type !== 'pluginLayer') props.push(...bridgeProperty(ancestors))
     if (Object.keys(tints).length > 0) props.push({ name: 'tileTints', type: 'string', value: JSON.stringify(tints) })
     if (Object.keys(hiddenGids).length > 0) props.push({ name: 'hiddenGids', type: 'string', value: JSON.stringify(hiddenGids) })
     if (props.length > 0) {
@@ -407,7 +449,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
       height: map.height,
       x: 0,
       y: 0,
-      properties: [{ name: 'kind', type: 'string', value: 'image' }, ...props.filter((p) => p.name === 'z' || p.name === 'look' || p.name === 'mapLook')],
+      properties: [{ name: 'kind', type: 'string', value: 'image' }, ...props.filter((p) => p.name === 'z' || p.name === 'look' || p.name === 'mapLook' || p.name === BRIDGE_PROPERTY)],
     }
     const opacity = exportLayer.opacity
     if (opacity !== 1) for (const o of pictures) o.properties?.push({ name: 'opacity', type: 'float', value: opacity })
@@ -470,7 +512,7 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
     version: '1.10',
     width: map.width,
     schemaVersion: typeof migrated.schemaVersion === 'number' ? migrated.schemaVersion : SCHEMA_VERSION,
-    entities: exportEntities(nodes, options.enabledPlugins),
+    entities: exportEntities(nodes, options.enabledPlugins).map((e) => withDeckSolids(e, deckSolids.get(e.id))),
     ...withPluginNodes(exportPluginNodes(nodes, options.enabledPlugins)),
     ...(map.vars && map.vars.length > 0 ? { vars: normalizeVarDecls(map.vars) } : {}),
   }
