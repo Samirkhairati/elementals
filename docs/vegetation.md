@@ -33,7 +33,9 @@ tools edit it), tool context `scatter` in `lib/canvasTools.ts`.
 ## Presets
 
 `vegetation` in `project/tileset-settings.json`, beside the saved patterns: `[{ id, name, recipe }]`. Renaming a picture or a tileset
-rewrites them. The project comes with **Meadow** and **Pine forest**.
+rewrites them. The project comes with **Meadow** and **Pine forest**. The pictures of
+the Meadow (`plants/`) are drawn by `scripts/tools/draw-plants.mjs`: bands of thin upright blades with pale tips, and `undergrowth`, low
+dark patches that are the ground between the bands. Without it the ground tiles show through; a higher share of it opens the field up.
 
 ## The area
 

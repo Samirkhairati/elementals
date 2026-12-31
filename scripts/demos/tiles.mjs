@@ -96,11 +96,12 @@ const FLOWER_BED = {
 // ── What grows in the Fields, also saved as presets (Properties > Presets of a Vegetation node) ──
 const plant = (name, weight = 10, extra = {}) => ({ id: name, graphicId: `plants/${name}.png`, weight, ...extra })
 const pine = (name, extra) => ({ id: name, graphicId: `forest/${name}.png`, still: 0.3, solid: { width: 18, height: 10 }, shadow: 'outline', ...extra })
+// the undergrowth is the dark ground between the bands of grass, whatever the field is painted on
 const MEADOW_RECIPE = {
-  plants: [plant('grass-tall', 40), plant('grass-wide', 40), plant('grass-short', 30), plant('flower-red', 4), plant('flower-blue', 4), plant('grass-dry', 6)],
-  spacingX: 11,
-  spacingY: 8,
-  contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#76b556' },
+  plants: [plant('undergrowth', 120), plant('grass-tall', 34), plant('grass-wide', 34), plant('grass-short', 26), plant('grass-dry', 14), plant('flower-red', 4), plant('flower-blue', 4)],
+  spacingX: 14,
+  spacingY: 6,
+  contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#8fa36c' },
   ground: 'tall grass',
 }
 const PINE_RECIPE = {
@@ -473,7 +474,7 @@ function fieldsYard() {
   const grow = (seed, name, cells, recipe, extra) => vegetation(`fields/${seed}`, name, cells, W, recipe, extra)
   const patch = (col) => rect(col, 38, col + 4, 41)
   // One tuft per spot, so the layout shows.
-  const rows = { plants: [plant('grass-tall')], spacingX: 16, spacingY: 16, flip: false, ground: 'tall grass' }
+  const rows = { plants: [plant('grass-short')], spacingX: 32, spacingY: 16, flip: false, ground: 'tall grass' }
   const pond = { x: px(25), y: px(45) }
   const blob = Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * 2 * Math.PI
@@ -492,7 +493,7 @@ function fieldsYard() {
       sign('layouts', 27, 42, 'Layouts and wind', [
         'The same tuft three times. Left: aligned, and all sway in sync. Middle: every second row shifted by half a step, and the wind goes from row to row. Right: random places, each swaying on its own.',
       ]),
-      grow('flowers', 'Flower bed', [], { plants: [plant('flower-red', 10), plant('flower-blue', 10), plant('grass-short', 8)], spacingX: 12, spacingY: 9, contact: { cover: 0.1 } }, { shapes: [blob] }),
+      grow('flowers', 'Flower bed', [], { plants: [plant('undergrowth', 20), plant('flower-red', 8), plant('flower-blue', 8), plant('grass-short', 8)], spacingX: 14, spacingY: 7, contact: { cover: 0.1 } }, { shapes: [blob] }),
       sign('shape', 30, 46, 'A drawn area', ['The flowers grow inside a shape drawn with the Pen: an area need not follow the tiles.']),
       grow('wood', 'Pine wood', [...round(42, 39, 57, 44), ...rect(48, 45, 57, 47)], PINE_RECIPE),
       sign('wood', 43, 47, 'Trees', [

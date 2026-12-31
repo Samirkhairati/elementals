@@ -3082,7 +3082,7 @@
         {
           "name": "scatter",
           "type": "string",
-          "value": "{\"recipe\":{\"plants\":[{\"id\":\"flower-red\",\"graphicId\":\"plants/flower-red.png\",\"weight\":10,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-blue\",\"graphicId\":\"plants/flower-blue.png\",\"weight\":10,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":12,\"spacingY\":9,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"\"},\"cells\":[],\"shapes\":[[906,1440,895,1465,866,1493,823,1496,777,1506,734,1485,705,1469,694,1440,705,1411,734,1395,777,1374,823,1384,866,1387,895,1415]]}"
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"undergrowth\",\"graphicId\":\"plants/undergrowth.png\",\"weight\":20,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-red\",\"graphicId\":\"plants/flower-red.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-blue\",\"graphicId\":\"plants/flower-blue.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":14,\"spacingY\":7,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"\"},\"cells\":[],\"shapes\":[[906,1440,895,1465,866,1493,823,1496,777,1506,734,1485,705,1469,694,1440,705,1411,734,1395,777,1374,823,1384,866,1387,895,1415]]}"
         }
       ]
     },
@@ -3111,7 +3111,7 @@
         {
           "name": "scatter",
           "type": "string",
-          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":10,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":16,\"spacingY\":16,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":false,\"wind\":{\"style\":\"random\",\"strength\":0.22,\"speed\":0.5,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.15,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"tall grass\"},\"cells\":[[38,34,5],[39,34,5],[40,34,5],[41,34,5]],\"shapes\":[]}"
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":10,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":32,\"spacingY\":16,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":false,\"wind\":{\"style\":\"random\",\"strength\":0.22,\"speed\":0.5,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.15,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"tall grass\"},\"cells\":[[38,34,5],[39,34,5],[40,34,5],[41,34,5]],\"shapes\":[]}"
         }
       ]
     },
@@ -3140,7 +3140,7 @@
         {
           "name": "scatter",
           "type": "string",
-          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":10,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"shifted\",\"spacingX\":16,\"spacingY\":16,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":false,\"wind\":{\"style\":\"rows\",\"strength\":0.22,\"speed\":0.5,\"delay\":0.25,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.15,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"tall grass\"},\"cells\":[[38,28,5],[39,28,5],[40,28,5],[41,28,5]],\"shapes\":[]}"
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":10,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"shifted\",\"spacingX\":32,\"spacingY\":16,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":false,\"wind\":{\"style\":\"rows\",\"strength\":0.22,\"speed\":0.5,\"delay\":0.25,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.15,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"tall grass\"},\"cells\":[[38,28,5],[39,28,5],[40,28,5],[41,28,5]],\"shapes\":[]}"
         }
       ]
     },
@@ -3169,7 +3169,7 @@
         {
           "name": "scatter",
           "type": "string",
-          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":10,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"aligned\",\"spacingX\":16,\"spacingY\":16,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":false,\"wind\":{\"style\":\"sync\",\"strength\":0.22,\"speed\":0.5,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.15,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"tall grass\"},\"cells\":[[38,22,5],[39,22,5],[40,22,5],[41,22,5]],\"shapes\":[]}"
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":10,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"aligned\",\"spacingX\":32,\"spacingY\":16,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":false,\"wind\":{\"style\":\"sync\",\"strength\":0.22,\"speed\":0.5,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.15,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"tall grass\"},\"cells\":[[38,22,5],[39,22,5],[40,22,5],[41,22,5]],\"shapes\":[]}"
         }
       ]
     },
@@ -3198,7 +3198,7 @@
         {
           "name": "scatter",
           "type": "string",
-          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":40,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-wide\",\"graphicId\":\"plants/grass-wide.png\",\"weight\":40,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":30,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-red\",\"graphicId\":\"plants/flower-red.png\",\"weight\":4,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-blue\",\"graphicId\":\"plants/flower-blue.png\",\"weight\":4,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-dry\",\"graphicId\":\"plants/grass-dry.png\",\"weight\":6,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":11,\"spacingY\":8,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.7,\"reach\":22,\"leaves\":\"#76b556\"},\"ground\":\"tall grass\"},\"cells\":[[39,4,12],[40,3,14],[41,3,14],[42,3,14],[43,3,14],[44,3,14],[45,3,14],[46,4,12],[47,6,7]],\"shapes\":[]}"
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"undergrowth\",\"graphicId\":\"plants/undergrowth.png\",\"weight\":120,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":34,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-wide\",\"graphicId\":\"plants/grass-wide.png\",\"weight\":34,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":26,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-dry\",\"graphicId\":\"plants/grass-dry.png\",\"weight\":14,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-red\",\"graphicId\":\"plants/flower-red.png\",\"weight\":4,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-blue\",\"graphicId\":\"plants/flower-blue.png\",\"weight\":4,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":14,\"spacingY\":6,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.7,\"reach\":22,\"leaves\":\"#8fa36c\"},\"ground\":\"tall grass\"},\"cells\":[[39,4,12],[40,3,14],[41,3,14],[42,3,14],[43,3,14],[44,3,14],[45,3,14],[46,4,12],[47,6,7]],\"shapes\":[]}"
         }
       ]
     },

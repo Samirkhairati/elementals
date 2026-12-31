@@ -1,11 +1,10 @@
 // The forest's trees and plants. The light comes from the upper left: tips and left sides are warm, the inside is blue-green.
-import { Art, clamp, cloud, grain, mix, noise, ramp, random, shade } from './art.mjs'
+import { Art, clamp, cloud, grain, mix, noise, ramp, random, shade, smooth } from './art.mjs'
 
 export const NEEDLES = ramp('#0c1714', '#12211a', '#182d20', '#213b26', '#2d4b2a', '#40602f', '#5b7736', '#80913f')
 export const LEAVES = ramp('#141d12', '#1f2c17', '#2f3f1c', '#455522', '#617029', '#838b33', '#a9a440', '#cdbf58')
 export const AUTUMN = ramp('#2a150d', '#46200f', '#6b3112', '#934717', '#b8621e', '#d5842b', '#eaa840', '#f5cb68')
 export const BARK = ramp('#17100c', '#261a12', '#3a281a', '#523a25', '#6e5033', '#8f6d47')
-const DRY = ramp('#1c190e', '#322a14', '#4d401d', '#6d5a28', '#8f7836', '#b39a4c')
 const FERN = ramp('#101c11', '#1b2f19', '#2b4721', '#41622a', '#5f8035', '#88a046')
 const REED = ramp('#14210f', '#24391a', '#3b5423', '#5a7330', '#819440', '#adb257')
 const LIGHT = [-0.55, -0.83]
@@ -125,7 +124,7 @@ export function bush(width, height, seed, colours = LEAVES, berries = null) {
 }
 
 /** Long blades from one foot, bending outward. */
-function blades(g, cx, foot, count, tall, spread, colours, rnd, { seeds = null } = {}) {
+function blades(g, cx, foot, count, tall, spread, colours, rnd) {
   const list = Array.from({ length: count }, (_, i) => ({ a: ((i + rnd()) / count) * 2 - 1, h: tall * rnd.between(0.55, 1) })).sort((p, q) => q.h - p.h)
   for (const { a, h } of list) {
     const x0 = cx + a * spread * 0.28, bend = a * spread * rnd.between(0.6, 1.05), tone = rnd.between(-0.12, 0.12) - a * 0.1
@@ -137,29 +136,71 @@ function blades(g, cx, foot, count, tall, spread, colours, rnd, { seeds = null }
       g.stroke(x, y, nx, ny, (k, px, py) => shade(colours, 0.12 + 0.62 * t + tone, px, py), t < 0.45 ? 2 : 1)
       x = nx; y = ny
     }
-    if (seeds && rnd() < 0.55) for (let k = 0; k < 6; k++) { g.px(x + (k % 2), y - 2 + k, shade(seeds, 0.75 - k * 0.07, k, k)); g.px(x + (k % 2) - 1, y - 1 + k, shade(seeds, 0.45, k, k)) }
   }
 }
 
-export function tallGrass(width, height, seed, colours = DRY) {
-  const g = new Art(width, height), rnd = random(seed)
-  g.contact(width / 2, height - 4, width * 0.4, 3.5)
-  blades(g, width / 2, height - 4, Math.round(width * 0.95), height - 7, width * 0.46, colours, rnd, { seeds: colours })
+/**
+ * Meadow grass for a field of vegetation (docs/vegetation.md): a band of thin upright blades with a ragged top, flat muted
+ * colours, one pale pixel on every tip and a dark mat at the foot, which is the ground between the bands once a field is full.
+ * It stands on the lower edge of its picture and has no shadow of its own. `colours` from dark to light: two for the mat, the
+ * blades', the last one for the tips. `heads`: `stalks` stalks (their own ramp `stalk`) stand out of it with a loose spike of
+ * that ramp; `tall` = how high the blades reach.
+ */
+export function meadowGrass(width, height, seed, colours, { tall = height - 2, heads = null, stalk = colours, stalks = 3, thin = 0.2 } = {}) {
+  const g = new Art(width, height), rnd = random(seed), foot = height - 1
+  const [deep, dark, ...body] = colours, tip = body.pop()
+  // blocks of blades of about one height, some higher than others; towards the sides both the tops and the feet come in
+  const edge = (x, w) => smooth(-1.5, w, Math.min(x, width - 1 - x) + (rnd() - 0.5) * 1.2)
+  const mat = Math.round(Math.min(tall * 0.45, 8))
+  for (let x = 0; x < width; x++) {
+    const side = edge(x, width * 0.32), up = mat * (0.2 + 0.8 * side) * rnd.between(0.7, 1), down = (1 - side) * 3.6 + rnd() * 1.8
+    for (let y = Math.round(foot - up); y <= foot - down; y++) g.px(x, y, shade([deep, dark], 0.35 + ((foot - y) / mat) * 0.3, x, y, 0.5))
+  }
+  for (let x = 0; x < width; x++) {
+    if (rnd() < thin) continue
+    const side = edge(x, width * 0.24)
+    const low = foot - Math.round(1 + (1 - side) * 3.5 + rnd() * 3.5)
+    const top = foot - Math.round(tall * clamp(0.42 + noise(x, seed * 7, 6, seed) * 0.75) * (0.45 + 0.55 * side) * rnd.between(0.72, 1))
+    if (low - top < 3) continue
+    const tone = rnd.between(-0.14, 0.14) + (noise(x, 3, 7, seed + 5) - 0.5) * 0.4
+    for (let y = top; y <= low; y++) {
+      const t = (low - y) / (low - top)
+      g.px(x, y, t < 0.12 ? dark : body[Math.floor(clamp(0.3 + 0.5 * t + tone, 0, 0.99) * body.length)])
+    }
+    // the tip leans one pixel to a side, or stands
+    const lean = rnd() < 0.5 ? (rnd() < 0.5 ? -1 : 1) : 0
+    g.px(x + lean, lean ? top - 1 : top, tip)
+  }
+  if (heads) for (let i = 0; i < stalks; i++) {
+    const x = Math.round(mix(2, width - 3, (i + rnd.between(0.1, 0.9)) / stalks)), y0 = Math.round(rnd.between(1, height * 0.36))
+    const end = foot - Math.round(rnd.between(3, 7))
+    for (let y = y0 + 1; y <= end; y++) g.px(x, y, stalk[Math.floor(clamp(0.95 - ((y - y0) / (end - y0)) * 0.6, 0, 0.99) * stalk.length)])
+    const long = Math.round(rnd.between(6, 10))
+    for (let k = 0; k < long; k++) {
+      const c = heads[Math.floor(clamp(1 - k / long + rnd.between(-0.25, 0.2), 0, 0.99) * heads.length)]
+      g.px(x + (k < 2 ? 0 : rnd.pick([-1, 0, 1])), y0 + k, c)
+      if (k > 1 && rnd() < 0.55) g.px(x, y0 + k, c)
+    }
+  }
   return g
 }
 
-/** A small tuft for a field of vegetation (docs/vegetation.md): it stands on the lower edge of its picture and has no shadow of its own. */
-export function tuft(width, height, seed, colours = FERN, flower = null) {
-  const g = new Art(width, height), rnd = random(seed)
-  blades(g, width / 2, height - 1, Math.round(width * 0.8), height - 2, width * 0.44, colours, rnd)
-  if (flower) {
-    for (let i = 0; i < 3; i++) {
-      const x = Math.round(mix(3, width - 4, (i + rnd()) / 3)), y = Math.round(rnd.between(2, height * 0.4))
-      g.stroke(x, y + 1, width / 2, height - 2, (t, px, py) => shade(FERN, 0.5 - t * 0.3, px, py))
-      for (const [dx, dy, t] of [[0, -1, 0.95], [-1, 0, 0.8], [1, 0, 0.55], [0, 1, 0.35]]) g.px(x + dx, y + dy, shade(flower, t, x, y, 0))
-      g.px(x, y, [240, 200, 96])
-    }
+/** The dark ground under meadow grass: a low ragged patch that lies between the bands. `colours` = two, dark and less dark. */
+export function undergrowth(width, height, seed, colours) {
+  const g = new Art(width, height), rnd = random(seed), cx = (width - 1) / 2, cy = (height - 1) / 2
+  for (let x = 0; x < width; x++) {
+    // each column ends a little higher or lower than the next, so the rim is short grass, not a line
+    const half = cy * Math.sqrt(Math.max(0, 1 - ((x - cx) / (cx + 0.5)) ** 2)), top = cy - half * rnd.between(0.65, 1), end = cy + half * rnd.between(0.75, 1)
+    for (let y = Math.round(top); y <= end; y++) g.px(x, y, shade(colours, 0.2 + cloud(x, y * 2, 9, seed) * 0.7, x, y, 0.4))
   }
+  return g
+}
+
+/** A clump of the same grass that stands alone, with its own soft shadow. */
+export function tallGrass(width, height, seed, colours) {
+  const g = new Art(width, height), band = meadowGrass(width - 2, height - 4, seed, colours, { tall: Math.round(height * 0.62), thin: 0.12 })
+  g.contact(width / 2, height - 5, width * 0.46, 4)
+  for (let y = 0; y < band.height; y++) for (let x = 0; x < band.width; x++) if (band.alpha(x, y)) g.px(x + 1, y + 1, band.data.subarray((y * band.width + x) * 4))
   return g
 }
 

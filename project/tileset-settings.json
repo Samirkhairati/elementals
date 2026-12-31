@@ -524,9 +524,18 @@
       "recipe": {
         "plants": [
           {
+            "id": "undergrowth",
+            "graphicId": "plants/undergrowth.png",
+            "weight": 120,
+            "scaleMin": 1,
+            "scaleMax": 1,
+            "still": 0,
+            "shadow": "none"
+          },
+          {
             "id": "grass-tall",
             "graphicId": "plants/grass-tall.png",
-            "weight": 40,
+            "weight": 34,
             "scaleMin": 1,
             "scaleMax": 1,
             "still": 0,
@@ -535,7 +544,7 @@
           {
             "id": "grass-wide",
             "graphicId": "plants/grass-wide.png",
-            "weight": 40,
+            "weight": 34,
             "scaleMin": 1,
             "scaleMax": 1,
             "still": 0,
@@ -544,7 +553,16 @@
           {
             "id": "grass-short",
             "graphicId": "plants/grass-short.png",
-            "weight": 30,
+            "weight": 26,
+            "scaleMin": 1,
+            "scaleMax": 1,
+            "still": 0,
+            "shadow": "none"
+          },
+          {
+            "id": "grass-dry",
+            "graphicId": "plants/grass-dry.png",
+            "weight": 14,
             "scaleMin": 1,
             "scaleMax": 1,
             "still": 0,
@@ -567,20 +585,11 @@
             "scaleMax": 1,
             "still": 0,
             "shadow": "none"
-          },
-          {
-            "id": "grass-dry",
-            "graphicId": "plants/grass-dry.png",
-            "weight": 6,
-            "scaleMin": 1,
-            "scaleMax": 1,
-            "still": 0,
-            "shadow": "none"
           }
         ],
         "layout": "random",
-        "spacingX": 11,
-        "spacingY": 8,
+        "spacingX": 14,
+        "spacingY": 6,
         "jitter": 1,
         "density": 1,
         "seed": 1,
@@ -597,7 +606,7 @@
           "cover": 0.1,
           "bend": 0.7,
           "reach": 22,
-          "leaves": "#76b556"
+          "leaves": "#8fa36c"
         },
         "ground": "tall grass"
       }
