@@ -249,6 +249,8 @@ These are not Pokémon things, so they go into the core, where every game can us
 | E14 | UI style: one theme for text boxes, choices and menus | 1 | B27, B28, all menus |
 | E15 | Ground kinds as a dropdown the plugins fill (free text today) | 1 | O3, O5, O16 |
 | E16 | A plugin's own card on the Level (map) properties | 1 | Encounters, later zone, music, weather |
+| E17 | A quick list editor: search and pictures on one side, the list on the other | 1 | Encounter groups, teams, shops |
+| E18 | A plugin can bring an editor panel of its own | 2 | Town map, later move animations |
 
 **E13, languages.** Nothing exists yet. The author writes texts as now; the editor collects them all (dialogue, choices, names, menu and
 battle texts) into a table with a column per language, and a missing translation shows the original. To keep that cheap, the plugin's own
@@ -310,7 +312,13 @@ Everything uses screens the editor already has. Where a thing is made follows fr
 * **No painted encounter layer** as in Creatures: the ground of the tile says it, and an Area covers the exceptions. One way instead of three.
 * A ready-made scene is an ordinary scene: its event can be opened and changed like any other.
 * Problems are shown: a tall grass tile on a map without a group, a trainer with an empty team, a shop with no items.
-* New for this: E15 and E16. All else (tables with lists, components, ready-made scenes, commands) is there and used by Creatures.
+* New for this: E15 to E18. All else (tables with lists, components, ready-made scenes, commands) is there and used by Creatures.
+* **Filling a list fast (E17)**: a list field of a plugin can ask for the quick editor. Left: every record with picture, search and filters; a click
+  or a drag adds it. Right: the list, sorted by dragging, its values typed in place. It opens from the Database page and from the
+  card on the map (Shopkeeper › Edit stock). One shared component for shops, encounter groups and teams, so they all look alike.
+* **A panel of its own (E18)**: today the editor builds everything from the manifest, a plugin has no editor code. For what is no
+  list or form (placing towns on the town map), a plugin gets an editor part, `editor/src/plugins/<id>/`, that registers a panel or
+  replaces one field, made of the editor's own controls.
 
 ## Order of building
 
@@ -318,12 +326,12 @@ Each step ends with something to play or see.
 
 | Step | Build | Systems | Done when |
 |---|---|---|---|
-| **1. Data** | Plugin, tables, PBS importer | D1–D8, E1–E3, E15, E16 | An Essentials data folder shows up in the Database |
+| **1. Data** | Plugin, tables, PBS importer | D1–D8, E1–E3, E15–E17 | An Essentials data folder shows up in the Database |
 | **2. A battle** | Showdown inside, the layer, a plain screen, simple AI | B1–B10, B12, B19, B27–B29, P1, P2, E14 | A battle against a trainer runs in the game, start to end |
 | **3. First playable** | Route, wild battles, catching, party, bag, healing | Everything else of priority 1 | You start in a town, cross a route, catch, win, heal, save and go on |
 | **4. Sound and feel** | Music, sounds, battle start, move animations | E5, B30, B31, D11 | It looks and sounds like a game |
 | **5. Growing** | Evolution, forms, boxes, TMs, Pokédex, shop, held items | P5–P12, I5–I8, M7–M9, B25, D13 | A team can be built over a whole game |
-| **6. The world** | Zones, weather, field moves, fishing, bicycle, badges, town map | O8–O19, S2–S4, E4 (rest), E6–E10, E12, D9, D10, M10, M11, M14 | Two towns, a gym, a cave and a sea route |
+| **6. The world** | Zones, weather, field moves, fishing, bicycle, badges, town map | O8–O19, S2–S4, E4 (rest), E6–E10, E12, E18, D9, D10, M10, M11, M14 | Two towns, a gym, a cave and a sea route |
 | **7. Full battles** | Doubles, partners, clever AI, boss events, obedience | B20–B24, B26, B38 | A gym leader and an Elite Four that are hard to beat |
 | **8. A whole game** | Title, options, credits | M12, M13, M15, E11, E13 | A short game from title to credits |
 | **9. Migration** | Maps and tilesets, then events, then trainers and items | see [essentials-study.md](essentials-study.md) | A real Essentials game can be walked through, then played |
