@@ -7,6 +7,8 @@ import { defineScript, type GameApi, type NodeRef } from "@shared/script/index.t
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import type { Entity } from "@/ecs/Entity";
+import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
+import { heroDef } from "@/test/characters";
 import { FakeContext, fakeSounds, settle } from "@/test/fakeAudio";
 import { cmd } from "@/test/rig";
 import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
@@ -113,7 +115,10 @@ describe("the audio commands", () => {
     expect(await now("playMusic", { track: "music/boss" })).toEqual(["ambience/wind", "music/boss"]);
     expect(await now("stopMusic")).toEqual(["ambience/wind"]);
     expect(await now("playAmbience", { sound: "" })).toEqual([]);
-    expect(await now("mapMusic")).toEqual(["ambience/wind", "music/town"]);
+    expect(await now("mapMusic")).toEqual([]); // the next frame starts it, by the time profile of then
+    tick();
+    await settle();
+    expect(context.heard.sort()).toEqual(["ambience/wind", "music/town"]);
   });
 
   it("Play Jingle: the music rests for it and goes on where it was", async () => {
@@ -235,6 +240,18 @@ describe("the map", () => {
     expect(audio.currentMusic).toBe("music/town");
   });
 
+  it("Map's Music right after a change of the time profile starts the new profile's track alone", async () => {
+    audio.enterMap(cleanMapAudio({ music: "music/town", profiles: { night: { music: "music/night" } } }));
+    tick();
+    audio.music("music/boss");
+    await settle();
+    const before = context.sources.length;
+    audio.mapMusic(0); // an event set the profile to night in the same frame
+    tick({ profile: "night" });
+    await settle();
+    expect(context.sources.slice(before).map((s) => s.buffer?.name)).toEqual(["music/night"]);
+  });
+
   it("a looping sound an event started ends with its map, a door closing behind the player does not", async () => {
     audio.play("sfx/alarm");
     audio.play("sfx/door");
@@ -289,6 +306,11 @@ describe("the player", () => {
         tick();
       }
     };
+    const animator = rig.world.getComponent(npc, AnimatorComponent)!;
+    animator.def = null; // a cart: nothing walks in its pictures
+    go();
+    expect(context.sources).toHaveLength(0);
+    animator.def = heroDef();
     go();
     expect(context.last("steps/stone").pan).toBeGreaterThan(0);
     const before = context.sources.length;

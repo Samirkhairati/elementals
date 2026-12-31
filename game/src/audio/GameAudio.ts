@@ -3,7 +3,7 @@
 
 import { defaultSoundDef, type AudioManifest, type MapAudio, type SoundGroup } from "@shared/audio.ts";
 import { DEFAULT_SOUND, EAR_HEIGHT, fieldOfArea, isInField, type SoundPoint } from "@shared/engine/sound.ts";
-import type { ClipSound } from "@shared/engine/characters.ts";
+import type { CharacterDef, ClipSound } from "@shared/engine/characters.ts";
 import type { SoundSettings } from "@shared/gameSettings.ts";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { EntityInfoComponent } from "@/ecs/components/EntityInfoComponent";
@@ -11,6 +11,7 @@ import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { PlatformComponent } from "@/ecs/components/PlatformComponent";
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
+import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
 import { SoundComponent, SoundZoneComponent } from "@/ecs/components/SoundComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import type { Entity } from "@/ecs/Entity";
@@ -80,6 +81,9 @@ interface Started {
   /** Play Sound started it: Stop Sound stops it, a looping one ends with its map. */
   byEvent: boolean;
 }
+
+/** Whether a character has an animation for walking, in any movement mode. */
+const walks = (def: CharacterDef | null | undefined): boolean => Object.keys(def?.bindings ?? {}).some((key) => key === "walk" || key.endsWith(".walk"));
 
 export class GameAudio implements AudioService {
   readonly mixer: Mixer;
@@ -157,8 +161,8 @@ export class GameAudio implements AudioService {
   mapMusic(fadeMs = 500): void {
     this.scape.askMusic(undefined);
     this.scape.askAmbience(undefined);
+    // From the next update on: an event may have changed the time profile just before, which only the next frame knows.
     this.fade = fadeMs;
-    this.applyTracks();
   }
 
   async jingle(sound: string): Promise<void> {
@@ -413,6 +417,8 @@ export class GameAudio implements AudioService {
       const isPlayer = entity === frame.player;
       if (!isPlayer && !settings.othersSteps) return [];
       if (frame.world.getComponent(entity, PlatformComponent) || !entityShown(frame.world, entity)) return [];
+      // A cart or a pushed boulder has no feet: what steps has a walking animation.
+      if (!isPlayer && !walks(frame.world.getComponent(entity, AnimatorComponent)?.def)) return [];
       return [{ key: isPlayer ? "player" : String(entity), entity, x: t.x, y: t.y }];
     });
     const tile = 32;
