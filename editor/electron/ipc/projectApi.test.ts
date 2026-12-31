@@ -52,6 +52,7 @@ describe('channel table', () => {
       tilesetsDir: path.join(root, 'tilesets'),
       charactersDir: path.join(root, 'database', 'characters'),
       graphicsDir: path.join(root, 'graphics'),
+      audioDir: path.join(root, 'audio'),
     });
   });
 });

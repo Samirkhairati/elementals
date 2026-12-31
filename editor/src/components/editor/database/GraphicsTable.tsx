@@ -1,169 +1,38 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Copy, Pencil, Replace, Trash2 } from 'lucide-react'
-import { folderOfId, graphicDeleteGuard, joinId, leafOfId } from '@/lib/assetOps'
+import { folderOfId, joinId, leafOfId } from '@/lib/assetOps'
 import { gifFps } from '@/lib/characterEdit'
 import { formatBytes } from '@/lib/databaseModel'
 import { graphicUsage } from '@/lib/databaseModel'
 import type { LibraryItem } from '@/lib/libraryTree'
-import { describeSelection, type LibrarySelection } from '@/lib/librarySelection'
 import { Badge, EdButton, Field } from '../ui/controls'
 import { GraphicThumb } from './browse'
 import { GifPreview } from './GifPreview'
 import { ImageViewer, type SheetCut } from './ImageViewer'
-import { LibraryBrowser, type DragPayload } from './LibraryBrowser'
-import { ChangeDialog, DeleteDialog, NameDialog } from './LibraryDialogs'
+import { ChangeDialog, DeleteDialog } from './LibraryDialogs'
+import { LibraryTable, NewFolder } from './LibraryTable'
 import { LibraryToolbar } from './LibraryToolbar'
 import { ReferencesSection } from './ReferencesSection'
 import { ReplaceGraphicDialog } from './ReplaceGraphicDialog'
 import { StatusLine } from './StatusLine'
-import { FOLDER_NAME, graphicActions, type Outcome } from './graphicActions'
+import { graphicActions } from './graphicActions'
+import type { Outcome } from './libraryActions'
 import type { DatabaseData } from './useDatabaseData'
 import { DetailHeader, DetailPage, EmptyDetail } from './parts'
 import type { LibraryControls, TableProps } from './shared'
 
-type FolderDialog = { kind: 'new'; parent: string } | { kind: 'item'; id: string } | { kind: 'many'; selection: LibrarySelection } | { kind: 'change'; folder: string } | { kind: 'delete'; folder: string } | null
+const UNUSED = 'No sprite or map uses this picture'
 
-export function GraphicsBrowser({ data, query, selected, onSelect, mode, library }: TableProps) {
+export function GraphicsBrowser({ data, ...table }: TableProps) {
   const { graphics, images } = data.sprites
   const actions = useMemo(() => graphicActions(data), [data])
   const used = useMemo(() => data.refs.counts('graphic'), [data.refs])
-  const items = useMemo<LibraryItem[]>(() => graphics.map((g) => ({ key: g.id, name: leafOfId(g.id), folder: folderOfId(g.id) })), [graphics])
-  const [dialog, setDialog] = useState<FolderDialog>(null)
-  const [outcome, setOutcome] = useState<Outcome | null>(null)
   const byId = useMemo(() => new Map(graphics.map((g) => [g.id, g])), [graphics])
-  const size = (key: string) => byId.get(key)
-  // Kept between renders: the rows of the list draw again only when these change.
+  // Kept between renders: the rows of the list draw again only when this changes.
   const thumb = useCallback((item: LibraryItem, px: number) => <GraphicThumb graphic={byId.get(item.key)} url={images[item.key]} size={px} />, [byId, images])
-  const badge = useCallback((item: LibraryItem) => (used[item.key] ? null : <Badge title="No sprite or map uses this picture">unused</Badge>), [used])
-
-  const move = async (drag: DragPayload, target: string) => {
-    if (drag.kind === 'many') {
-      const r = await actions.moveMany(drag, target)
-      if (r.message || r.error) setOutcome(r)
-      // The open picture follows its new id (or its folder's).
-      const top = actions.topLevel(drag)
-      if (r.ok && top.items.includes(selected)) onSelect(joinId(target, leafOfId(selected)))
-      else if (r.ok) {
-        const folder = top.folders.find((f) => selected.startsWith(`${f}/`))
-        if (folder) onSelect(joinId(joinId(target, leafOfId(folder)), selected.slice(folder.length + 1)))
-      }
-    } else if (drag.kind === 'item') {
-      if (folderOfId(drag.key) === target) return
-      const r = await actions.rename(drag.key, joinId(target, leafOfId(drag.key)))
-      setOutcome(r)
-      if (r.ok && selected === drag.key) onSelect(joinId(target, leafOfId(drag.key)))
-    } else {
-      const next = joinId(target, leafOfId(drag.key))
-      if (next === drag.key) return
-      const r = await actions.changeFolder(drag.key, next)
-      setOutcome(r)
-      if (r.ok && selected.startsWith(`${drag.key}/`)) onSelect(joinId(next, selected.slice(drag.key.length + 1)))
-    }
-  }
-
-  return (
-    <>
-      <StatusLine outcome={outcome} className="px-1 pb-1" />
-      <LibraryBrowser
-        items={items}
-        folders={actions.folders}
-        query={query}
-        mode={mode}
-        selected={selected}
-        onSelect={onSelect}
-        thumb={thumb}
-        badge={badge}
-        hint={(item) => (used[item.key] ? (size(item.key)?.gif ? `GIF · ${size(item.key)?.gif?.frames} fr` : `${size(item.key)?.width}×${size(item.key)?.height}`) : 'unused')}
-        onMove={(d, t) => void move(d, t)}
-        onDeleteItem={(id) => setDialog({ kind: 'item', id })}
-        onDeleteMany={(selection) => setDialog({ kind: 'many', selection })}
-        noun="picture"
-        folderActions={{ onCreate: (parent) => setDialog({ kind: 'new', parent }), onRename: (folder) => setDialog({ kind: 'change', folder }), onDelete: (folder) => setDialog({ kind: 'delete', folder }) }}
-        emptyText="No pictures yet. Import images, or drop them here."
-        library={library}
-      />
-      {dialog?.kind === 'new' && <NewFolder parent={dialog.parent} actions={actions} onDone={setOutcome} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'change' && <ChangeFolder folder={dialog.folder} actions={actions} onDone={(o, next) => { setOutcome(o); if (o.ok && selected.startsWith(`${dialog.folder}/`)) onSelect(joinId(next, selected.slice(dialog.folder.length + 1))) }} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'item' && (
-        <DeleteDialog
-          open
-          title="Delete picture?"
-          subject={dialog.id}
-          description="The picture file is removed from the project. This cannot be undone."
-          guard={actions.deleteGuard([dialog.id])}
-          blockedHint="Change those first, or rename it instead."
-          onConfirm={async () => { const r = await actions.remove(dialog.id); setOutcome(r); if (r.ok && selected === dialog.id) onSelect(''); return r.error }}
-          onClose={() => setDialog(null)}
-        />
-      )}
-      {dialog?.kind === 'many' && (
-        <DeleteDialog
-          open
-          title={`Delete ${describeSelection(dialog.selection, 'picture')}?`}
-          subject={describeSelection(actions.topLevel(dialog.selection), 'picture')}
-          description={`The files${dialog.selection.folders.length ? ' and folders' : ''} are removed from the project, ${actions.reached(dialog.selection).length} picture${actions.reached(dialog.selection).length === 1 ? '' : 's'} in all. This cannot be undone.`}
-          guard={actions.deleteGuard(actions.reached(dialog.selection))}
-          blockedHint="Change those first, or leave the pictures that are in use out of the selection."
-          onConfirm={async () => { const r = await actions.removeMany(dialog.selection); setOutcome(r); if (r.ok && (actions.reached(dialog.selection).includes(selected))) onSelect(''); return r.error }}
-          onClose={() => setDialog(null)}
-        />
-      )}
-      {dialog?.kind === 'delete' && <DeleteFolder folder={dialog.folder} data={data} actions={actions} onDone={setOutcome} onClose={() => setDialog(null)} />}
-    </>
-  )
-}
-
-function NewFolder({ parent, actions, onDone, onClose }: { parent: string; actions: ReturnType<typeof graphicActions>; onDone: (o: Outcome) => void; onClose: () => void }) {
-  return (
-    <NameDialog
-      open
-      title={parent ? `New folder in ${parent}` : 'New folder'}
-      description="Folders only organise the library; pictures inside keep working."
-      label="Folder name"
-      confirmLabel="Create"
-      validate={(v) => (FOLDER_NAME.test(v) ? (actions.folders.includes(joinId(parent, v)) ? 'That folder already exists.' : '') : 'Use letters, digits, “-” and “_”.')}
-      onSubmit={async (v) => { const r = await actions.createFolder(parent, v); onDone(r); return r.error }}
-      onClose={onClose}
-    />
-  )
-}
-
-function ChangeFolder({ folder, actions, onDone, onClose }: { folder: string; actions: ReturnType<typeof graphicActions>; onDone: (o: Outcome, newPath: string) => void; onClose: () => void }) {
-  const [name, setName] = useState(leafOfId(folder))
-  const next = joinId(folderOfId(folder), name)
-  const valid = FOLDER_NAME.test(name)
-  const plan = next === folder ? { ...actions.plan([]), ok: false } : valid ? (actions.folders.includes(next) && next !== folder ? { ...actions.planFolder(folder, next), ok: false, problem: `A folder called “${next}” already exists.` } : actions.planFolder(folder, next)) : { ...actions.plan([]), ok: false, problem: 'Use letters, digits, “-” and “_” in the name.' }
-  return (
-    <ChangeDialog
-      open
-      title={`Rename folder “${folder}”`}
-      description="Every picture inside gets a new id. Sprites and maps that use them are updated for you. To move the folder, drag it onto another folder."
-      plan={plan}
-      confirmLabel="Rename & update"
-      onConfirm={async () => { const r = await actions.changeFolder(folder, next); onDone(r, next); return r.error }}
-      onClose={onClose}
-    >
-      <Field label="Name" stack><input className="ed-input" aria-label="Folder name" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-    </ChangeDialog>
-  )
-}
-
-function DeleteFolder({ folder, data, actions, onDone, onClose }: { folder: string; data: DatabaseData; actions: ReturnType<typeof graphicActions>; onDone: (o: Outcome) => void; onClose: () => void }) {
-  const inside = data.sprites.graphics.map((g) => g.id).filter((id) => id.startsWith(`${folder}/`))
-  const guard = graphicDeleteGuard(data.refs, inside)
-  return (
-    <DeleteDialog
-      open
-      title="Delete folder?"
-      subject={folder}
-      description={inside.length ? `The folder and the ${inside.length} unused picture${inside.length === 1 ? '' : 's'} in it are removed from the project.` : 'The empty folder is removed.'}
-      guard={guard}
-      blockedHint="Change those first, or move the pictures that are in use somewhere else."
-      onConfirm={async () => { const r = await actions.removeFolder(folder); onDone(r); return r.error }}
-      onClose={onClose}
-    />
-  )
+  const hint = (id: string) => { const g = byId.get(id); return g?.gif ? `GIF · ${g.gif.frames} fr` : `${g?.width}×${g?.height}` }
+  return <LibraryTable {...table} actions={actions} used={used} thumb={thumb} hint={hint} users="Sprites and maps" unusedTitle={UNUSED} emptyText="No pictures yet. Import images, or drop them here." />
 }
 
 export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: string; tab?: string; onSelect?: (id: string) => void }) {
@@ -189,7 +58,7 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
     <DetailPage data-testid="graphic-detail">
       <DetailHeader
         title={leafOfId(id)}
-        badges={unused && <Badge title="No sprite or map uses this picture">unused</Badge>}
+        badges={unused && <Badge title={UNUSED}>unused</Badge>}
         meta={
           <>
             <span>{graphic.gif ? `GIF · ${graphic.gif.frames} frame${graphic.gif.frames === 1 ? '' : 's'} of ${graphic.gif.frameWidth}×${graphic.gif.frameHeight} px · about ${gifFps(graphic)} fps` : `${graphic.width}×${graphic.height} px`} · {formatBytes(graphic.bytes)} · {new Date(graphic.mtimeMs).toLocaleDateString()}</span>

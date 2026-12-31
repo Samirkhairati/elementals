@@ -48,7 +48,7 @@ describe('EventComponentEditor card', () => {
               cmd('1', 'showText', { text: 'Hello' }),
               cmd('2', 'setSwitch', { id: 'met', value: true }),
               cmd('3', 'warp', { map: 'town', x: 1, y: 2 }),
-              cmd('4', 'playSound', { sound: 'door' }),
+              cmd('4', 'openShop', { items: ['potion'] }),
               cmd('5', 'wait'),
               cmd('6', 'wait'),
             ],

@@ -13,14 +13,17 @@ import { engineEntityOf, entityWithComponents, type ComponentBag } from '../scen
 export type RefTarget =
   | { table: 'character'; id: string; clip?: string }
   | { table: 'graphic'; id: string }
-  | { table: 'tileset'; id: string };
+  | { table: 'tileset'; id: string }
+  | { table: 'sound'; id: string };
 
 export type RefSource =
   | { table: 'map'; mapFile: string; mapName: string; entityId: string; entityName: string; stateIndex?: number; stateName?: string; nodeId?: string; nodeType?: string; layer?: string }
   | { table: 'character'; id: string; sheet?: string; binding?: string }
-  | { table: 'prefab'; id: string };
+  | { table: 'prefab'; id: string }
+  /** Something of the whole project: a common event, the footsteps, the game settings. */
+  | { table: 'project'; id: string };
 
-export type RefWhere = 'sprite' | 'state-appearance' | 'node' | 'condition' | 'sheet' | 'binding' | 'tileset-layer' | 'image-layer';
+export type RefWhere = 'sprite' | 'state-appearance' | 'node' | 'condition' | 'sheet' | 'binding' | 'tileset-layer' | 'image-layer' | 'sound';
 
 export interface Reference {
   target: RefTarget;
@@ -50,7 +53,7 @@ export interface RefMap {
  * A map's tree, then every tree put under one of its scene instances (`added`, instances inside those too): the tree walk does
  * not look into an instance.
  */
-function treesOf(map: RefMap): SceneNode[][] {
+export function treesOf(map: RefMap): SceneNode[][] {
   const out: SceneNode[][] = [];
   const visit = (nodes: SceneNode[]) => {
     out.push(nodes);
@@ -77,7 +80,7 @@ function idsInOverrides(value: unknown, keys: readonly string[], out = new Set<s
 }
 
 /** `value` with every record in it passed through `fn` (inner ones first); the same value when nothing changed. */
-function mapRecords<T>(value: T, fn: (record: Record<string, unknown>) => Record<string, unknown>): T {
+export function mapRecords<T>(value: T, fn: (record: Record<string, unknown>) => Record<string, unknown>): T {
   if (Array.isArray(value)) {
     const next = value.map((v) => mapRecords(v, fn));
     return next.some((v, i) => v !== value[i]) ? (next as T) : value;

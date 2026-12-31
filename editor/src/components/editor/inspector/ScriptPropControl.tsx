@@ -1,11 +1,12 @@
 // The field of one exported property of a script (the Script card) or setting of a script pack (the Scripts page): a number, a
-// switch, a choice, a colour, a facing, a group, a node of the map or a tile, else text.
+// switch, a choice, a colour, a facing, a group, a sound, a node of the map or a tile, else text.
 
 import { useMemo } from 'react'
 import { isRecord } from '../../../../../shared/engine/util'
 import { cleanPropValue, type PropMeta } from '../../../../../shared/script'
 import { NumberField, Toggle, TextField } from '../ui/controls'
 import { ColorField, Select } from '../ui/fields'
+import { SoundPicker } from '../audio/SoundPicker'
 import { useEventEnv } from '../events/eventEnv'
 import { FacingPicker, GroupPicker, PickerField, type PickerItem } from '../events/pickers'
 
@@ -50,6 +51,8 @@ export function PropControl({ def, value, onChange, id }: { def: PropMeta; value
       return <FacingPicker id={id} value={String(value)} onChange={onChange} />
     case 'group':
       return <GroupPicker id={id} value={typeof value === 'string' ? value : ''} onChange={onChange} />
+    case 'sound':
+      return <SoundPicker id={id} value={typeof value === 'string' ? value : ''} onChange={onChange} label={def.label ?? prettyName(def.name)} clearLabel="None" />
     case 'node':
       return <NodePropPicker id={id} value={typeof value === 'string' ? value : ''} onChange={onChange} />
     case 'tile': {

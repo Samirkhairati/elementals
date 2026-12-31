@@ -6,7 +6,7 @@ import { describeSelection, topLevelOnly, type LibrarySelection } from '@/lib/li
 import type { OpResult } from '@/lib/opResult'
 import type { TilesetData } from '@/types/editor'
 import type { DatabaseData } from './useDatabaseData'
-import type { Outcome } from './graphicActions'
+import type { Outcome } from './libraryActions'
 import { saveMapFile } from './mapIo'
 import { loadTilesetSettings, updateTilesetSettings } from '@/lib/tilesetSettings'
 import { renameTilesetInPatterns } from '@/lib/projectDocuments'

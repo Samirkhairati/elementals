@@ -28,6 +28,7 @@ export function documentOfScene(entry: Pick<SceneEntry, 'id' | 'name' | 'file'>)
     height: file.level?.height ?? SCENE_DOC_HEIGHT,
     nodes: [file.root],
     schemaVersion: file.schemaVersion,
+    ...(file.level?.settings ? { settings: file.level.settings as MapData['settings'] } : {}),
     scene: { id, ...(file.level ? { map: { rootId: file.root.id, name: entry.name } } : {}) },
   }
   cache.set(file, doc)
@@ -47,7 +48,9 @@ export function useSceneDocuments(): MapData[] {
 export async function saveSceneOfDocument(doc: MapData): Promise<OpResult> {
   const entry = doc.scene ? sceneEntry(doc.scene.id) : undefined
   if (!entry || !doc.nodes[0]) return { ok: false, error: 'The scene is gone' }
-  const r = await writeSceneFile(entry.id, { ...entry.file, root: doc.nodes[0] })
+  // A level's settings (its music) are part of what a rename rewrites.
+  const level = entry.file.level && doc.settings !== entry.file.level.settings ? { level: { ...entry.file.level, settings: doc.settings } } : {}
+  const r = await writeSceneFile(entry.id, { ...entry.file, ...level, root: doc.nodes[0] })
   if (r.ok) noteMapWrittenElsewhere({ folderPath: SCENE_DOC_FOLDER, fileName: entry.id })
   return r
 }

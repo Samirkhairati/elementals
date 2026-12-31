@@ -4,6 +4,8 @@
  * the same stores as the Electron main process against the real project files. See docs/editor-harness.md.
  */
 
+import { AUDIO_EXTENSIONS } from '../../../shared/audio'
+
 type ElectronAPI = Window['electronAPI']
 type Result = { success: boolean; error?: string; [key: string]: unknown }
 
@@ -53,22 +55,26 @@ function pickPng(): Promise<Result> {
   })
 }
 
-/** Stand-in for the native multi-select dialog: a `multiple` file input, then stage every chosen PNG. */
-function pickPngs(): Promise<Result> {
+const IMAGE_KINDS = ['png', 'gif'] as const
+const AUDIO_KINDS = AUDIO_EXTENSIONS
+const kindOf = (name: string, kinds: readonly string[]) => kinds.find((k) => name.toLowerCase().endsWith(`.${k}`))
+
+/** Stand-in for the native multi-select dialog: a `multiple` file input, then stage every chosen file. */
+function pickFiles(kinds: readonly string[]): Promise<Result> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
     input.multiple = true
-    input.accept = '.png,.gif,image/png,image/gif'
+    input.accept = kinds.map((k) => `.${k}`).join(',')
     input.addEventListener('cancel', () => resolve({ success: false, canceled: true }))
     input.addEventListener('change', async () => {
       const chosen = Array.from(input.files ?? [])
       if (chosen.length === 0) return resolve({ success: false, canceled: true })
-      const files: { sourcePath: string; defaultName: string; ext: 'png' | 'gif'; previewUrl: string }[] = []
+      const files: { sourcePath: string; defaultName: string; ext: string; previewUrl: string }[] = []
       for (const file of chosen) {
         const staged = await stageUpload(file.name, new Uint8Array(await file.arrayBuffer()))
         if (!staged.success || typeof staged.sourcePath !== 'string') return resolve({ success: false, error: String(staged.error ?? `Could not read ${file.name}`) })
-        files.push({ sourcePath: staged.sourcePath, defaultName: file.name.replace(/\.[^.]+$/, ''), ext: /\.gif$/i.test(file.name) ? 'gif' : 'png', previewUrl: URL.createObjectURL(file) })
+        files.push({ sourcePath: staged.sourcePath, defaultName: file.name.replace(/\.[^.]+$/, ''), ext: kindOf(file.name, kinds) ?? kinds[0], previewUrl: URL.createObjectURL(file) })
       }
       resolve({ success: true, files })
     })
@@ -76,8 +82,8 @@ function pickPngs(): Promise<Result> {
   })
 }
 
-/** Stand-in for the native folder picker: a `webkitdirectory` input, then stage every PNG below the chosen folder. */
-function pickPngFolder(): Promise<Result> {
+/** Stand-in for the native folder picker: a `webkitdirectory` input, then stage every file of these kinds below the chosen folder. */
+function pickFolder(kinds: readonly string[], what: string): Promise<Result> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
@@ -85,15 +91,15 @@ function pickPngFolder(): Promise<Result> {
     input.addEventListener('cancel', () => resolve({ success: false, canceled: true }))
     input.addEventListener('change', async () => {
       const all = Array.from(input.files ?? [])
-      const chosen = all.filter((f) => /\.(png|gif)$/i.test(f.name) && !/(^|\/)\./.test(f.webkitRelativePath))
+      const chosen = all.filter((f) => kindOf(f.name, kinds) && !/(^|\/)\./.test(f.webkitRelativePath))
       if (all.length === 0) return resolve({ success: false, canceled: true })
-      if (chosen.length === 0) return resolve({ success: false, error: 'That folder has no PNG or GIF images in it.' })
-      const files: { sourcePath: string; dir: string; defaultName: string; ext: 'png' | 'gif'; previewUrl: string }[] = []
+      if (chosen.length === 0) return resolve({ success: false, error: `That folder has no ${what} in it.` })
+      const files: { sourcePath: string; dir: string; defaultName: string; ext: string; previewUrl: string }[] = []
       for (const file of chosen) {
         const staged = await stageUpload(file.name, new Uint8Array(await file.arrayBuffer()))
         if (!staged.success || typeof staged.sourcePath !== 'string') return resolve({ success: false, error: String(staged.error ?? `Could not read ${file.name}`) })
         const relative = file.webkitRelativePath || file.name
-        files.push({ sourcePath: staged.sourcePath, dir: relative.includes('/') ? relative.slice(0, relative.lastIndexOf('/')) : '', defaultName: file.name.replace(/\.[^.]+$/, ''), ext: /\.gif$/i.test(file.name) ? 'gif' : 'png', previewUrl: URL.createObjectURL(file) })
+        files.push({ sourcePath: staged.sourcePath, dir: relative.includes('/') ? relative.slice(0, relative.lastIndexOf('/')) : '', defaultName: file.name.replace(/\.[^.]+$/, ''), ext: kindOf(file.name, kinds) ?? kinds[0], previewUrl: URL.createObjectURL(file) })
       }
       resolve({ success: true, files, skipped: all.length - chosen.length, truncated: false })
     })
@@ -156,8 +162,8 @@ export function createBrowserElectronApi(): ElectronAPI {
     },
     getCharacters: () => c('get-characters'),
     pickSpriteFile: () => pickPng(),
-    pickImageFiles: () => pickPngs(),
-    pickImageFolder: () => pickPngFolder(),
+    pickImageFiles: () => pickFiles(IMAGE_KINDS),
+    pickImageFolder: () => pickFolder(IMAGE_KINDS, 'PNG or GIF images'),
     stageImage: (name: string, bytes: Uint8Array) => stageUpload(name, bytes),
     saveCharacter: (id: string, def: unknown) => c('save-character', id, def),
     renameCharacter: (id: string, newId: string) => c('rename-character', id, newId),
@@ -183,6 +189,19 @@ export function createBrowserElectronApi(): ElectronAPI {
     saveGameSettings: (settings: unknown) => c('save-game-settings', settings),
     getLooks: () => c('get-looks'),
     saveLooks: (looks: unknown) => c('save-looks', looks),
+    getAudio: () => c('get-audio'),
+    readAudio: (id: string, ext?: string) => c('read-audio', id, ext),
+    importAudio: (sourcePath: string, id: string) => c('import-audio', sourcePath, id),
+    replaceAudio: (sourcePath: string, id: string) => c('replace-audio', sourcePath, id),
+    renameAudio: (id: string, newId: string) => c('rename-audio', id, newId),
+    deleteAudio: (id: string) => c('delete-audio', id),
+    createAudioFolder: (parentId: string | null, name: string) => c('create-audio-folder', parentId, name),
+    renameAudioFolder: (folderId: string, newName: string) => c('rename-audio-folder', folderId, newName),
+    moveAudioFolder: (folderId: string, newParentId: string | null) => c('move-audio-folder', folderId, newParentId),
+    deleteAudioFolder: (folderId: string) => c('delete-audio-folder', folderId),
+    saveAudioSettings: (settings: unknown) => c('save-audio-settings', settings),
+    pickAudioFiles: () => pickFiles(AUDIO_KINDS),
+    pickAudioFolder: () => pickFolder(AUDIO_KINDS, 'sounds'),
     getMapGroups: () => c('get-map-groups'),
     saveMapGroups: (groups: unknown) => c('save-map-groups', groups),
     getPluginProject: () => c('get-plugin-project'),

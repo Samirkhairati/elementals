@@ -17,6 +17,7 @@ import * as sceneStore from './sceneStore.js';
 import * as tilesetStore from './tilesetStore.js';
 import * as tilesetSettingsStore from './tilesetSettingsStore.js';
 import * as graphicStore from './graphicStore.js';
+import * as audioStore from './audioStore.js';
 
 /**
  * Every IPC channel that only needs the project directory (no dialogs, no window), as a table of
@@ -34,6 +35,7 @@ export interface ProjectDirs {
   tilesetsDir: string;
   charactersDir: string;
   graphicsDir: string;
+  audioDir: string;
 }
 
 export function projectDirs(projectDir: string): ProjectDirs {
@@ -44,6 +46,7 @@ export function projectDirs(projectDir: string): ProjectDirs {
     tilesetsDir: path.join(root, 'tilesets'),
     charactersDir: path.join(root, 'database', 'characters'),
     graphicsDir: path.join(root, 'graphics'),
+    audioDir: path.join(root, 'audio'),
   };
 }
 
@@ -59,7 +62,7 @@ export function createProjectChannels(
   projectDir: string,
   options: { gameMapsDir?: string } = {}
 ): Record<string, ChannelFn> {
-  const { projectDir: root, mapsDir, tilesetsDir, charactersDir, graphicsDir } = projectDirs(projectDir);
+  const { projectDir: root, mapsDir, tilesetsDir, charactersDir, graphicsDir, audioDir } = projectDirs(projectDir);
   const gameMapsDir = options.gameMapsDir ?? defaultGameMapsDir(projectDir);
   const roots = { charactersDir, graphicsDir };
   const tilesetCache = new TilesetCache();
@@ -206,6 +209,24 @@ export function createProjectChannels(
     'delete-shader': async (id: string) => withAssetSync(toResult(() => lookStore.deleteShader(root, id))),
     'rename-shader': async (id: string, newId: string) => withAssetSync(toResult(() => lookStore.renameShader(root, id, newId))),
 
+    // ── sounds (project/audio and project/audio.json; every change refreshes the game's copies) ──
+    'get-audio': () =>
+      toResult(() => {
+        const result = audioStore.listAudio(root, audioDir);
+        for (const w of result.warnings) console.warn(`[audio] ${w.file}: ${w.error}`);
+        return result;
+      }),
+    'read-audio': (id: string, ext?: string) => toResult(() => audioStore.readAudio(audioDir, id, ext)),
+    'import-audio': async (sourcePath: string, id: string) => withAssetSync(toResult(() => audioStore.importAudio(audioDir, sourcePath, id))),
+    'replace-audio': async (sourcePath: string, id: string) => withAssetSync(toResult(() => audioStore.replaceAudio(audioDir, sourcePath, id))),
+    'rename-audio': async (id: string, newId: string) => withAssetSync(toResult(() => audioStore.renameAudio(audioDir, id, newId))),
+    'delete-audio': async (id: string) => withAssetSync(toResult(() => audioStore.deleteAudio(audioDir, id))),
+    'create-audio-folder': (parentId: string | null, name: string) => toResult(() => audioStore.createAudioFolder(audioDir, parentId ?? null, name)),
+    'rename-audio-folder': async (folderId: string, newName: string) => withAssetSync(toResult(() => audioStore.renameAudioFolder(audioDir, folderId, newName))),
+    'move-audio-folder': async (folderId: string, newParentId: string | null) => withAssetSync(toResult(() => audioStore.moveAudioFolder(audioDir, folderId, newParentId ?? null))),
+    'delete-audio-folder': async (folderId: string) => withAssetSync(toResult(() => audioStore.deleteAudioFolder(audioDir, folderId))),
+    'save-audio-settings': async (settings: unknown) => withAssetSync(toResult(() => audioStore.saveAudioSettings(root, settings))),
+
     // ── map groups (project/map-groups.json; saving also refreshes data/map-groups.json, which takes the levels' places too) ──
     'get-map-groups': () => toResult(() => mapGroupStore.getMapGroups(root)),
     'save-map-groups': async (groups: unknown) => withAssetSync(toResult(() => mapGroupStore.saveMapGroups(root, groups))),
@@ -278,4 +299,4 @@ export function createProjectChannels(
 }
 
 /** Channels that need a native dialog / window and therefore live in the main process only. */
-export const DIALOG_CHANNELS = ['open-script-file', 'pick-tileset-file', 'pick-sprite-file', 'pick-image-files', 'pick-image-folder', 'stage-image', 'export-map'] as const;
+export const DIALOG_CHANNELS = ['open-script-file', 'pick-tileset-file', 'pick-sprite-file', 'pick-image-files', 'pick-image-folder', 'pick-audio-files', 'pick-audio-folder', 'stage-image', 'export-map'] as const;
