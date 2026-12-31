@@ -1,7 +1,7 @@
 // The list of a Database table whose records carry their folder themselves (a plugin's collections, dialogues, speakers), and the
 // box above it that adds one.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Tree, TreeFolder, TreeItem } from '../ui/tree'
 import { useRememberedPaths } from '@/lib/openState'
@@ -27,6 +27,13 @@ interface FolderedTreeProps<T extends FolderedRecord> {
 /** Records as the one tree look: a folder per record folder (closed until opened, remembered), those without one last. */
 export function FolderedTree<T extends FolderedRecord>({ storeKey, records, selected, onSelect, forceOpen, icon, trailing }: FolderedTreeProps<T>) {
   const folders = useRememberedPaths(`tree.${storeKey}`)
+  // A record picked anywhere else than in the list (just added, opened from an event) is shown: its folder opens. Once per pick, so
+  // the folder can be closed again.
+  const folder = records.find((r) => r.id === selected)?.folder
+  useEffect(() => {
+    if (folder) folders.open([folder])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, folder])
   const byFolder = new Map<string, T[]>()
   for (const r of records) byFolder.set(r.folder ?? '', [...(byFolder.get(r.folder ?? '') ?? []), r])
   const flat = byFolder.size === 1 && byFolder.has('')

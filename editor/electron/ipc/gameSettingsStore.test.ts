@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { makeTempDirTracker } from '../__testutils__/helpers';
+import { defaultGameSettings } from '../../../shared/gameSettings';
 import { getGameSettings, saveGameSettings, validateGameSettings } from './gameSettingsStore';
 
 const tmp = makeTempDirTracker();
@@ -22,6 +23,12 @@ describe('gameSettingsStore', () => {
     saveGameSettings(dir, settings);
     expect(JSON.parse(fs.readFileSync(path.join(dir, 'game-settings.json'), 'utf8'))).toEqual(settings);
     expect(getGameSettings(dir)).toEqual({ settings });
+  });
+
+  it('keeps the default settings as they are, and languages', () => {
+    expect(validateGameSettings(defaultGameSettings())).toEqual([]);
+    expect(validateGameSettings({ text: { languages: [{ id: 'en', name: 'English' }, { id: 'de', name: 'Deutsch' }] } })).toEqual([]);
+    expect(validateGameSettings({ text: { languages: [{ id: 'en' }] } })).toHaveLength(1);
   });
 
   it('refuses anything that is not categories of numbers, switches, names and the Input Map', () => {
