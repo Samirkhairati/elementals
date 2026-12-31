@@ -35801,7 +35801,7 @@
             "recipe": {
               "plants": [
                 {
-                  "id": "40ddd1b1-5b6a-4c55-9063-88628e0f6400",
+                  "id": "grass-tall",
                   "graphicId": "plants/grass-tall.png",
                   "weight": 40,
                   "scaleMin": 1,
@@ -35810,7 +35810,7 @@
                   "shadow": "none"
                 },
                 {
-                  "id": "7f0a3105-cbad-4cf2-908f-f9292a1f207a",
+                  "id": "grass-wide",
                   "graphicId": "plants/grass-wide.png",
                   "weight": 40,
                   "scaleMin": 1,
@@ -35819,7 +35819,7 @@
                   "shadow": "none"
                 },
                 {
-                  "id": "d39230e1-71d3-43f0-b41a-eb59fe224344",
+                  "id": "grass-short",
                   "graphicId": "plants/grass-short.png",
                   "weight": 30,
                   "scaleMin": 1,
@@ -35828,7 +35828,7 @@
                   "shadow": "none"
                 },
                 {
-                  "id": "f2443298-73fa-4bc8-bd7f-1584485d7f9a",
+                  "id": "flower-red",
                   "graphicId": "plants/flower-red.png",
                   "weight": 4,
                   "scaleMin": 1,
@@ -35837,7 +35837,7 @@
                   "shadow": "none"
                 },
                 {
-                  "id": "0bfb70b0-f0e6-464c-95d0-cb1a98535fe7",
+                  "id": "flower-blue",
                   "graphicId": "plants/flower-blue.png",
                   "weight": 4,
                   "scaleMin": 1,
@@ -35846,7 +35846,7 @@
                   "shadow": "none"
                 },
                 {
-                  "id": "47d52424-6a13-435d-832f-3cc787ca1c4a",
+                  "id": "grass-dry",
                   "graphicId": "plants/grass-dry.png",
                   "weight": 6,
                   "scaleMin": 1,
@@ -36125,7 +36125,7 @@
             "recipe": {
               "plants": [
                 {
-                  "id": "2d37f692-f73a-4d1b-a925-7b5c8f678687",
+                  "id": "grass-tall",
                   "graphicId": "plants/grass-tall.png",
                   "weight": 10,
                   "scaleMin": 1,
@@ -36272,7 +36272,7 @@
             "recipe": {
               "plants": [
                 {
-                  "id": "20d7cb5a-68da-4af7-ab80-b72d79c092b7",
+                  "id": "grass-tall",
                   "graphicId": "plants/grass-tall.png",
                   "weight": 10,
                   "scaleMin": 1,
@@ -36419,7 +36419,7 @@
             "recipe": {
               "plants": [
                 {
-                  "id": "7b18463c-efab-4fee-a4e7-b9d0dde809f8",
+                  "id": "grass-tall",
                   "graphicId": "plants/grass-tall.png",
                   "weight": 10,
                   "scaleMin": 1,
@@ -36584,7 +36584,7 @@
             "recipe": {
               "plants": [
                 {
-                  "id": "347797b1-0890-42ea-bfc6-b7af5b62e2b6",
+                  "id": "flower-red",
                   "graphicId": "plants/flower-red.png",
                   "weight": 10,
                   "scaleMin": 1,
@@ -36593,7 +36593,7 @@
                   "shadow": "none"
                 },
                 {
-                  "id": "c37c14c5-e61e-4d1f-b120-cd21dd126880",
+                  "id": "flower-blue",
                   "graphicId": "plants/flower-blue.png",
                   "weight": 10,
                   "scaleMin": 1,
@@ -36602,7 +36602,7 @@
                   "shadow": "none"
                 },
                 {
-                  "id": "81260d7c-949f-4181-9aa0-f153ac708587",
+                  "id": "grass-short",
                   "graphicId": "plants/grass-short.png",
                   "weight": 8,
                   "scaleMin": 1,
@@ -37443,7 +37443,7 @@
             "recipe": {
               "plants": [
                 {
-                  "id": "c9d0bca1-b5df-4467-a76e-b65e3d86df92",
+                  "id": "pine-young",
                   "graphicId": "forest/pine-young.png",
                   "weight": 10,
                   "scaleMin": 1,
@@ -37456,7 +37456,7 @@
                   "shadow": "outline"
                 },
                 {
-                  "id": "3ff0ed26-db2e-4a8b-8436-1738660cc2f2",
+                  "id": "pine",
                   "graphicId": "forest/pine.png",
                   "weight": 5,
                   "scaleMin": 1,

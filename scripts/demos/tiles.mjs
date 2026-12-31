@@ -93,11 +93,36 @@ const FLOWER_BED = {
   // an empty cell keeps what is under it when the pattern is painted
   cells: { '0,0': garden(2, 1, 1), '1,0': garden(2, 1, 2), '2,0': garden(2, 1, 3), '0,1': garden(2, 1, 3), '2,1': garden(2, 1, 1) },
 }
+// ── What grows in the Fields, also saved as presets (Properties > Presets of a Vegetation node) ──
+const plant = (name, weight = 10, extra = {}) => ({ id: name, graphicId: `plants/${name}.png`, weight, ...extra })
+const pine = (name, extra) => ({ id: name, graphicId: `forest/${name}.png`, still: 0.3, solid: { width: 18, height: 10 }, shadow: 'outline', ...extra })
+const MEADOW_RECIPE = {
+  plants: [plant('grass-tall', 40), plant('grass-wide', 40), plant('grass-short', 30), plant('flower-red', 4), plant('flower-blue', 4), plant('grass-dry', 6)],
+  spacingX: 11,
+  spacingY: 8,
+  contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#76b556' },
+  ground: 'tall grass',
+}
+const PINE_RECIPE = {
+  plants: [pine('pine-young', { weight: 10 }), pine('pine', { weight: 5 })],
+  spacingX: 74,
+  spacingY: 50,
+  jitter: 0.6,
+  wind: { style: 'wave', strength: 0.03, speed: 0.25, delay: 0.06, pixels: true },
+  contact: { cover: 0, bend: 0 },
+}
+const PRESETS = [
+  { id: 'demo-meadow', name: 'Meadow', recipe: MEADOW_RECIPE },
+  { id: 'demo-pine-forest', name: 'Pine forest', recipe: PINE_RECIPE },
+]
+
 function settingsJson() {
   const s = cleanTilesetSettings(JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')))
   const customData = s.customData.some((l) => l.name === 'slow') ? s.customData : [...s.customData, { name: 'slow', type: 'bool' }]
   const kept = s.patterns.some((p) => p.id === FLOWER_BED.id) ? s.patterns.map((p) => (p.id === FLOWER_BED.id ? FLOWER_BED : p)) : [...s.patterns, FLOWER_BED]
-  return json(cleanTilesetSettings({ customData, patterns: kept }))
+  const saved = s.vegetation ?? []
+  const vegetation = [...saved.map((p) => PRESETS.find((q) => q.id === p.id) ?? p), ...PRESETS.filter((q) => !saved.some((p) => p.id === q.id))]
+  return json(cleanTilesetSettings({ customData, patterns: kept, vegetation }))
 }
 
 const potScene = {
@@ -445,13 +470,10 @@ function worksYard() {
 // ── fields: vegetation (rows 37-48) ───────────────────────────────────────────────────────────────
 
 function fieldsYard() {
-  const plant = (name, weight = 10, extra = {}) => ({ graphicId: `plants/${name}.png`, weight, ...extra })
-  const GRASS = [plant('grass-tall', 40), plant('grass-wide', 40), plant('grass-short', 30)]
   const grow = (seed, name, cells, recipe, extra) => vegetation(`fields/${seed}`, name, cells, W, recipe, extra)
   const patch = (col) => rect(col, 38, col + 4, 41)
   // One tuft per spot, so the layout shows.
   const rows = { plants: [plant('grass-tall')], spacingX: 16, spacingY: 16, flip: false, ground: 'tall grass' }
-  const pine = (name, extra) => ({ graphicId: `forest/${name}.png`, still: 0.3, solid: { width: 18, height: 10 }, shadow: 'outline', ...extra })
   const pond = { x: px(25), y: px(45) }
   const blob = Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * 2 * Math.PI
@@ -459,13 +481,7 @@ function fieldsYard() {
   })
   return yard({
     things: [
-      grow('meadow', 'Meadow', [...round(3, 39, 16, 46), ...rect(6, 47, 12, 47)], {
-        plants: [...GRASS, plant('flower-red', 4), plant('flower-blue', 4), plant('grass-dry', 6)],
-        spacingX: 11,
-        spacingY: 8,
-        contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#76b556' },
-        ground: 'tall grass',
-      }),
+      grow('meadow', 'Meadow', [...round(3, 39, 16, 46), ...rect(6, 47, 12, 47)], MEADOW_RECIPE),
       sign('meadow-field', 2, 38, 'Fields: vegetation', [
         'Nobody placed these tufts. This is one Vegetation node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big.',
         'Walk in: the grass hides your legs, bends away and swings back. Its ground is "tall grass", so On Terrain and encounters know it, and bits fly up at each step.',
@@ -478,14 +494,7 @@ function fieldsYard() {
       ]),
       grow('flowers', 'Flower bed', [], { plants: [plant('flower-red', 10), plant('flower-blue', 10), plant('grass-short', 8)], spacingX: 12, spacingY: 9, contact: { cover: 0.1 } }, { shapes: [blob] }),
       sign('shape', 30, 46, 'A drawn area', ['The flowers grow inside a shape drawn with the Pen: an area need not follow the tiles.']),
-      grow('wood', 'Pine wood', [...round(42, 39, 57, 44), ...rect(48, 45, 57, 47)], {
-        plants: [pine('pine-young', { weight: 10 }), pine('pine', { weight: 5 })],
-        spacingX: 74,
-        spacingY: 50,
-        jitter: 0.6,
-        wind: { style: 'wave', strength: 0.03, speed: 0.25, delay: 0.06, pixels: true },
-        contact: { cover: 0, bend: 0 },
-      }),
+      grow('wood', 'Pine wood', [...round(42, 39, 57, 44), ...rect(48, 45, 57, 47)], PINE_RECIPE),
       sign('wood', 43, 47, 'Trees', [
         'The same node with trees: far apart, the lower part of the trunk stands still, a box at the foot blocks, and each throws its own shadow. Another seed is another wood.',
       ]),
