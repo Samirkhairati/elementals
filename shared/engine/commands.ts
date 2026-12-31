@@ -927,45 +927,135 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     summarize: (p) => `Weather: ${str(p.weather, 'none')}`,
   }),
 
-  // Audio
+  // Audio (game/src/audio, docs/audio.md)
   playSound: def({
     type: 'playSound',
     label: 'Play Sound',
     category: 'audio',
-    description: 'Play a short sound effect.',
+    description: 'Plays a sound effect, everywhere the same or from where a node stands.',
     icon: 'volume-2',
     params: [
       { key: 'sound', label: 'Sound', kind: 'sound', required: true },
-      { key: 'volume', label: 'Volume', kind: 'number', min: 0, max: 1, step: 0.05 },
+      { key: 'volume', label: 'Volume', kind: 'number', min: 0, max: 2, step: 0.05, help: "Times the sound's own volume (Database › Audio)." },
+      { key: 'pitch', label: 'Pitch', kind: 'number', unit: 'x', min: 0.25, max: 4, step: 0.05, help: '1 = as recorded, 2 = an octave higher and twice as fast.' },
+      {
+        key: 'from',
+        label: 'From',
+        kind: 'select',
+        options: [
+          { label: 'Everywhere', value: 'everywhere' },
+          { label: 'A node', value: 'node' },
+        ],
+        help: 'Everywhere: the same wherever the player is. A node: louder the closer the player is to it, from the left or the right, muffled by walls.',
+      },
+      { ...TARGET_FIELD, label: 'Node', visibleWhen: { key: 'from', in: ['node'] } },
+      { key: 'radius', label: 'Heard within', kind: 'number', unit: 'tiles', min: 1, max: 64, step: 1, visibleWhen: { key: 'from', in: ['node'] } },
+      { key: 'wait', label: 'Wait until it ends', kind: 'boolean' },
     ],
-    defaultParams: { sound: '', volume: 1 },
-    status: 'planned',
-    summarize: (p) => `Play sound ${str(p.sound) || '(none)'}`,
+    defaultParams: { sound: '', volume: 1, pitch: 1, from: 'everywhere', target: 'self', radius: 12, wait: false },
+    status: 'implemented',
+    summarize: (p, ctx) => `Play sound ${str(p.sound) || '(none)'}${p.from === 'node' ? ` from ${describeTarget(p.target, ctx)}` : ''}`,
+  }),
+  stopSound: def({
+    type: 'stopSound',
+    label: 'Stop Sound',
+    category: 'audio',
+    description: 'Stops a sound that Play Sound started (a looping alarm). Without a sound: all of them.',
+    icon: 'volume-x',
+    params: [
+      { key: 'sound', label: 'Sound', kind: 'sound', help: 'None: every sound that Play Sound started.' },
+      { key: 'fadeMs', label: 'Fade out', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 100 },
+    ],
+    defaultParams: { sound: '', fadeMs: 100 },
+    status: 'implemented',
+    summarize: (p) => `Stop sound ${str(p.sound) || '(all)'}`,
+  }),
+  nodeSound: def({
+    type: 'nodeSound',
+    label: 'Node Sound',
+    category: 'audio',
+    description: "Starts or stops a node's Sound component (a machine that is switched on).",
+    icon: 'volume-2',
+    params: [
+      { ...TARGET_FIELD, label: 'Node', withComponent: 'Sound' },
+      {
+        key: 'mode',
+        label: 'Do',
+        kind: 'select',
+        options: [
+          { label: 'Start', value: 'start' },
+          { label: 'Stop', value: 'stop' },
+          { label: 'Switch over', value: 'toggle' },
+        ],
+      },
+    ],
+    defaultParams: { target: 'self', mode: 'start' },
+    status: 'implemented',
+    summarize: (p, ctx) => `${p.mode === 'stop' ? 'Stop' : p.mode === 'toggle' ? 'Switch' : 'Start'} the sound of ${describeTarget(p.target, ctx)}`,
   }),
   playMusic: def({
     type: 'playMusic',
     label: 'Play Music',
     category: 'audio',
-    description: 'Start a background music track.',
+    description: 'Fades over to another music track. It plays until the map is left, Map Music or another track.',
     icon: 'music',
     params: [
       { key: 'track', label: 'Track', kind: 'sound', required: true },
-      { key: 'fadeMs', label: 'Fade in', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 100 },
+      { key: 'fadeMs', label: 'Fade over', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 100 },
     ],
     defaultParams: { track: '', fadeMs: 500 },
-    status: 'planned',
+    status: 'implemented',
     summarize: (p) => `Play music ${str(p.track) || '(none)'}`,
   }),
   stopMusic: def({
     type: 'stopMusic',
     label: 'Stop Music',
     category: 'audio',
-    description: 'Fade out the background music.',
+    description: 'Fades out the background music. It stays silent until Play Music, Map Music or the next map.',
     icon: 'volume-x',
     params: [{ key: 'fadeMs', label: 'Fade out', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 100 }],
     defaultParams: { fadeMs: 500 },
-    status: 'planned',
+    status: 'implemented',
     summarize: (p) => `Stop music (${num(p.fadeMs)} ms)`,
+  }),
+  mapMusic: def({
+    type: 'mapMusic',
+    label: 'Map Music',
+    category: 'audio',
+    description: "Back to the map's own music and ambience, after Play Music, Stop Music or Play Ambience.",
+    icon: 'music',
+    params: [{ key: 'fadeMs', label: 'Fade over', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 100 }],
+    defaultParams: { fadeMs: 500 },
+    status: 'implemented',
+    summarize: () => "Back to the map's music",
+  }),
+  playJingle: def({
+    type: 'playJingle',
+    label: 'Play Jingle',
+    category: 'audio',
+    description: 'The music stops for a short tune (an item found, a badge) and goes on where it was.',
+    icon: 'music',
+    params: [
+      { key: 'sound', label: 'Jingle', kind: 'sound', required: true },
+      { key: 'wait', label: 'Wait until it ends', kind: 'boolean' },
+    ],
+    defaultParams: { sound: '', wait: true },
+    status: 'implemented',
+    summarize: (p) => `Play jingle ${str(p.sound) || '(none)'}`,
+  }),
+  playAmbience: def({
+    type: 'playAmbience',
+    label: 'Play Ambience',
+    category: 'audio',
+    description: 'Fades over to another background noise (wind, rain, a crowd). Without a sound: silence. Map Music goes back.',
+    icon: 'volume-2',
+    params: [
+      { key: 'sound', label: 'Ambience', kind: 'sound', help: 'None: silence.' },
+      { key: 'fadeMs', label: 'Fade over', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 100 },
+    ],
+    defaultParams: { sound: '', fadeMs: 1000 },
+    status: 'implemented',
+    summarize: (p) => (str(p.sound) ? `Play ambience ${str(p.sound)}` : 'Stop the ambience'),
   }),
 
   // RPG
@@ -1385,6 +1475,10 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
       if (typeof v !== 'number' || !Number.isFinite(v)) return bad('must be a number');
       if (field.min !== undefined && v < field.min) report('warning', 'out-of-range', `${field.label}: ${v} is below the minimum ${field.min}`);
       if (field.max !== undefined && v > field.max) report('warning', 'out-of-range', `${field.label}: ${v} is above the maximum ${field.max}`);
+      return;
+    case 'sound':
+      if (typeof v !== 'string') return bad('must be a sound');
+      if (ctx.soundIds && !ctx.soundIds.includes(v)) report('warning', 'unknown-sound', `${field.label}: there is no sound "${v}" (Database › Audio)`);
       return;
     case 'boolean':
       if (typeof v !== 'boolean') bad('must be on or off');

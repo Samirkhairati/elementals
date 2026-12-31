@@ -21,6 +21,7 @@ export * from './graphics.ts';
 export * from './references.ts';
 export * from './signals.ts';
 export * from './sight.ts';
+export * from './sound.ts';
 export * from './triggerAreas.ts';
 export * from './eventNodes.ts';
 export * from './variables.ts';

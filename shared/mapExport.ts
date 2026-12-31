@@ -10,6 +10,7 @@ import { mapPixelSize } from './mapSize.ts'
 import { isUsableShape } from './collisionShapes.ts'
 import { cleanLookSet } from './look/schema.ts'
 import { cleanMapSun } from './sun.ts'
+import { cleanMapAudio } from './audio.ts'
 import type { LookSet } from './look/types.ts'
 import type { CollisionLayerNode, InstanceNode, LayerNode, SceneNode } from './sceneTree.ts'
 import { collisionShapeNodes, inheritedLook, mapLookOf, outsideMapLook, owningEntity, walk, effectiveLook, effectiveOpacity, effectiveYSort, effectiveZ, isCellLayer, isVisible, ownLook, walkPanel } from './sceneTree.ts'
@@ -445,6 +446,8 @@ export function convertEditorMapToTiled(map: EditorMap, tilesets: TilesetInfo[],
   if (typeof playerZ === 'number' && Number.isFinite(playerZ)) mapProps.push({ name: 'playerZ', type: 'int', value: Math.round(playerZ) })
   const sun = cleanMapSun(map.settings?.sun)
   if (sun) mapProps.push({ name: 'sun', type: 'string', value: JSON.stringify(sun) })
+  const audio = cleanMapAudio(map.settings?.audio)
+  if (audio) mapProps.push({ name: 'audio', type: 'string', value: JSON.stringify(audio) })
   mapProps.push(...lookProperty(mapLookOf(nodes)))
 
   return {

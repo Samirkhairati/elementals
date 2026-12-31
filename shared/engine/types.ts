@@ -14,7 +14,7 @@ import type { VarCondition, VarDecl } from './variables.ts';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
 /** Component names used in maps (`entity.components[<name>]`). */
-export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera' | 'ShadowBody' | 'Light';
+export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera' | 'ShadowBody' | 'Light' | 'Sound' | 'SoundZone';
 
 /** Names that existed before schemaVersion 2; accepted on load and converted by `migrateEntity`. */
 export type LegacyComponentType =
@@ -222,6 +222,46 @@ export interface ShadowBodyProps {
   /** The oval's own, 0..1: a block and an outline are as dark and as soft as the light says. */
   darkness: number;
   softness: number;
+}
+
+/**
+ * Sound: something on the map that is heard from where it stands (docs/audio.md, `shared/engine/sound.ts`): a campfire, a river,
+ * birds in a tree. Distances in tiles, times in seconds.
+ */
+export interface SoundProps {
+  /** The sound's id (a path below project/audio). */
+  sound: string;
+  /** It plays by itself; off = it waits for an event or a script. */
+  playing: boolean;
+  /** Without end, again and again with a pause, or one time. */
+  mode: 'loop' | 'repeat' | 'once';
+  /** `repeat`: the pause, and how much longer it is at random. */
+  wait: number;
+  waitVary: number;
+  /** 0..2, times the sound's own. */
+  volume: number;
+  /** From one point, or from all of the node's Areas (a river): full inside them, fading from their nearest edge. */
+  from: 'point' | 'area';
+  /** Full volume up to here. */
+  inner: number;
+  /** Silent from here on. */
+  outer: number;
+  /** Walls in between muffle it. */
+  walls: boolean;
+  /** Where the point is, in pixels from the node's anchor. */
+  offsetX: number;
+  offsetY: number;
+}
+
+/** SoundZone: how it sounds while the player is in the node's Areas (a cave that echoes, under water, a shop with its own music). */
+export interface SoundZoneProps {
+  echo: 'none' | 'room' | 'hall' | 'cave';
+  echoAmount: number;
+  /** 0..1: everything loses its high tones. */
+  muffle: number;
+  /** '' = the map's. */
+  music: string;
+  ambience: string;
 }
 
 /** What a time profile may change of a light: everything but its kind. */
@@ -587,7 +627,7 @@ export type FieldKind =
   | 'stageValue' // a value of the stage chosen in the param named by `stageKey`
   | 'target' // CommandTarget picker
   | 'position' // map position picker — params use {x,y}: a tile (column, row), or pixels when the field's `freeKey` param is true
-  | 'sound'
+  | 'sound' // a sound of project/audio (its id)
   | 'item'
   | 'route' // move-route steps editor
   | 'choices' // choice option list editor
@@ -809,6 +849,8 @@ export interface ValidationContext {
   /** Size in tiles of each map id, so a warp to a tile outside the map can be reported. */
   mapSizes?: Record<string, { width: number; height: number }>;
   spriteIds?: string[];
+  /** The sounds of project/audio; absent = not checked. */
+  soundIds?: readonly string[];
   /** Animations of every known character by id: which exist and whether they repeat forever. */
   characterClips?: Record<string, Record<string, { loop: boolean }>>;
   /** Characters the event's own entity can show (its Sprite, state appearances ...); `self` clips are checked against them. */
@@ -997,6 +1039,8 @@ export interface EntityComponents {
   Camera?: CameraProps;
   ShadowBody?: ShadowBodyProps;
   Light?: LightProps;
+  Sound?: SoundProps;
+  SoundZone?: SoundZoneProps;
 }
 
 export interface EngineEntity {

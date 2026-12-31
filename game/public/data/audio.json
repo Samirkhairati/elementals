@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "sounds": [
+    {
+      "id": "ambience/night",
+      "files": [
+        "audio/ambience/night.ogg"
+      ],
+      "bytes": 81935,
+      "group": "ambience",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "ambience/rain",
+      "files": [
+        "audio/ambience/rain.ogg"
+      ],
+      "bytes": 44926,
+      "group": "ambience",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "ambience/underwater",
+      "files": [
+        "audio/ambience/underwater.ogg"
+      ],
+      "bytes": 51145,
+      "group": "ambience",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "ambience/wind",
+      "files": [
+        "audio/ambience/wind.ogg"
+      ],
+      "bytes": 72886,
+      "group": "ambience",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "jingles/item",
+      "files": [
+        "audio/jingles/item.ogg"
+      ],
+      "bytes": 28751,
+      "group": "music",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "music/cave",
+      "files": [
+        "audio/music/cave.ogg"
+      ],
+      "bytes": 312419,
+      "group": "music",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "music/night",
+      "files": [
+        "audio/music/night.ogg"
+      ],
+      "bytes": 306897,
+      "group": "music",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 3.3333,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "music/shop",
+      "files": [
+        "audio/music/shop.ogg"
+      ],
+      "bytes": 242498,
+      "group": "music",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "music/village",
+      "files": [
+        "audio/music/village.ogg"
+      ],
+      "bytes": 339122,
+      "group": "music",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 4.6154,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "sfx/alarm",
+      "files": [
+        "audio/sfx/alarm.ogg"
+      ],
+      "bytes": 13366,
+      "group": "sounds",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "sfx/bump",
+      "files": [
+        "audio/sfx/bump.ogg"
+      ],
+      "bytes": 1532,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.05,
+      "limit": 1
+    },
+    {
+      "id": "sfx/door",
+      "files": [
+        "audio/sfx/door.ogg"
+      ],
+      "bytes": 3372,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "sfx/lever",
+      "files": [
+        "audio/sfx/lever.ogg"
+      ],
+      "bytes": 2210,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "sfx/pickup",
+      "files": [
+        "audio/sfx/pickup.ogg"
+      ],
+      "bytes": 3561,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.02,
+      "limit": 4
+    },
+    {
+      "id": "sfx/swing",
+      "files": [
+        "audio/sfx/swing.ogg"
+      ],
+      "bytes": 1876,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/grass-1",
+      "files": [
+        "audio/steps/grass-1.ogg"
+      ],
+      "bytes": 1104,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/grass-2",
+      "files": [
+        "audio/steps/grass-2.ogg"
+      ],
+      "bytes": 1100,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/grass-3",
+      "files": [
+        "audio/steps/grass-3.ogg"
+      ],
+      "bytes": 1120,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/sand-1",
+      "files": [
+        "audio/steps/sand-1.ogg"
+      ],
+      "bytes": 1212,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/sand-2",
+      "files": [
+        "audio/steps/sand-2.ogg"
+      ],
+      "bytes": 1217,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/sand-3",
+      "files": [
+        "audio/steps/sand-3.ogg"
+      ],
+      "bytes": 1212,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/stone-1",
+      "files": [
+        "audio/steps/stone-1.ogg"
+      ],
+      "bytes": 683,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/stone-2",
+      "files": [
+        "audio/steps/stone-2.ogg"
+      ],
+      "bytes": 676,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/stone-3",
+      "files": [
+        "audio/steps/stone-3.ogg"
+      ],
+      "bytes": 675,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/water-1",
+      "files": [
+        "audio/steps/water-1.ogg"
+      ],
+      "bytes": 1938,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/water-2",
+      "files": [
+        "audio/steps/water-2.ogg"
+      ],
+      "bytes": 1908,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/water-3",
+      "files": [
+        "audio/steps/water-3.ogg"
+      ],
+      "bytes": 1907,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/wood-1",
+      "files": [
+        "audio/steps/wood-1.ogg"
+      ],
+      "bytes": 1158,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/wood-2",
+      "files": [
+        "audio/steps/wood-2.ogg"
+      ],
+      "bytes": 1373,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "steps/wood-3",
+      "files": [
+        "audio/steps/wood-3.ogg"
+      ],
+      "bytes": 1387,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.06,
+      "limit": 4
+    },
+    {
+      "id": "ui/close",
+      "files": [
+        "audio/ui/close.ogg"
+      ],
+      "bytes": 980,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "ui/move",
+      "files": [
+        "audio/ui/move.ogg"
+      ],
+      "bytes": 909,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 2
+    },
+    {
+      "id": "ui/pick",
+      "files": [
+        "audio/ui/pick.ogg"
+      ],
+      "bytes": 1530,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "ui/text",
+      "files": [
+        "audio/ui/text.ogg"
+      ],
+      "bytes": 443,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.04,
+      "limit": 2
+    },
+    {
+      "id": "voices/growl",
+      "files": [
+        "audio/voices/growl.ogg"
+      ],
+      "bytes": 5909,
+      "group": "voices",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.05,
+      "limit": 4
+    },
+    {
+      "id": "voices/squeak",
+      "files": [
+        "audio/voices/squeak.ogg"
+      ],
+      "bytes": 4089,
+      "group": "voices",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.05,
+      "limit": 4
+    },
+    {
+      "id": "world/bell",
+      "files": [
+        "audio/world/bell.ogg"
+      ],
+      "bytes": 27057,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "world/bird",
+      "files": [
+        "audio/world/bird.ogg"
+      ],
+      "bytes": 5438,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0.08,
+      "limit": 4
+    },
+    {
+      "id": "world/campfire",
+      "files": [
+        "audio/world/campfire.ogg"
+      ],
+      "bytes": 41281,
+      "group": "sounds",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "world/machine",
+      "files": [
+        "audio/world/machine.ogg"
+      ],
+      "bytes": 16461,
+      "group": "sounds",
+      "volume": 0.7,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "world/river",
+      "files": [
+        "audio/world/river.ogg"
+      ],
+      "bytes": 39200,
+      "group": "sounds",
+      "volume": 1,
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    },
+    {
+      "id": "world/thunder",
+      "files": [
+        "audio/world/thunder.ogg"
+      ],
+      "bytes": 19544,
+      "group": "sounds",
+      "volume": 1,
+      "loop": false,
+      "loopStart": 0,
+      "loopEnd": 0,
+      "pitchVary": 0,
+      "limit": 4
+    }
+  ],
+  "footsteps": {
+    "kinds": {
+      "grass": [
+        "steps/grass-1",
+        "steps/grass-2",
+        "steps/grass-3"
+      ],
+      "tall grass": [
+        "steps/grass-1",
+        "steps/grass-2",
+        "steps/grass-3"
+      ],
+      "path": [
+        "steps/stone-1",
+        "steps/stone-2",
+        "steps/stone-3"
+      ],
+      "stone": [
+        "steps/stone-1",
+        "steps/stone-2",
+        "steps/stone-3"
+      ],
+      "sand": [
+        "steps/sand-1",
+        "steps/sand-2",
+        "steps/sand-3"
+      ],
+      "water": [
+        "steps/water-1",
+        "steps/water-2",
+        "steps/water-3"
+      ],
+      "wood": [
+        "steps/wood-1",
+        "steps/wood-2",
+        "steps/wood-3"
+      ]
+    },
+    "other": [
+      "steps/stone-1",
+      "steps/stone-2",
+      "steps/stone-3"
+    ]
+  }
+}

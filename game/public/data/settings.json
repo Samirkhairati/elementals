@@ -26,6 +26,23 @@
     "softness": 1,
     "characters": false
   },
+  "sound": {
+    "master": 1,
+    "music": 0.8,
+    "sounds": 1,
+    "ambience": 0.8,
+    "voices": 1,
+    "duck": 0.5,
+    "menuMuffle": true,
+    "pan": 0.6,
+    "steps": 0.6,
+    "othersSteps": true,
+    "text": "",
+    "bump": "",
+    "menuMove": "",
+    "menuPick": "",
+    "menuClose": ""
+  },
   "controls": {
     "actions": [
       {

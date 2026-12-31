@@ -51,6 +51,29 @@ export interface SunSettings {
   characters: boolean
 }
 
+export interface SoundSettings {
+  /** 0..1: everything, then each group (shared/audio.ts). */
+  master: number
+  music: number
+  sounds: number
+  ambience: number
+  voices: number
+  /** How loud music and ambience stay during a dialogue. */
+  duck: number
+  menuMuffle: boolean
+  /** How far to the side a sound at the edge of the screen is. */
+  pan: number
+  /** Volume of footsteps, and whether other characters' are heard. */
+  steps: number
+  othersSteps: boolean
+  /** Sound ids; '' = none. */
+  text: string
+  bump: string
+  menuMove: string
+  menuPick: string
+  menuClose: string
+}
+
 export interface PlayerSettings {
   /** The scene the player is made from (its id in project/scenes); '' or one the game does not have = the built-in player. */
   scene: string
@@ -67,6 +90,7 @@ export interface GameSettings {
   movement: MovementSettings
   player: PlayerSettings
   sun: SunSettings
+  sound: SoundSettings
   controls: ControlsSettings
 }
 
@@ -95,12 +119,13 @@ export interface ToggleSetting extends FieldBase {
 
 /**
  * A name picked from what the project has: a scene (`pick: 'scene'`, its id), a script (`pick: 'script'`, its id; only those
- * implementing `hook` are offered when it is given) or a time profile (`pick: 'lookProfile'`, project/looks.json). '' = none.
+ * implementing `hook` are offered when it is given), a time profile (`pick: 'lookProfile'`, project/looks.json) or a sound
+ * (`pick: 'sound'`, project/audio). '' = none.
  */
 export interface PickSetting extends FieldBase {
   kind: 'pick'
   default: string
-  pick: 'scene' | 'script' | 'lookProfile'
+  pick: 'scene' | 'script' | 'lookProfile' | 'sound'
   /** With `pick: 'script'`: the hook (`<pluginId>.<name>`) the script implements. */
   hook?: string
   /** What '' is called in the list (default "None"). */
@@ -327,6 +352,147 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
         label: 'Characters',
         info: 'The player and every other entity with a sprite throw their own shadow, without a Shadow Body. Off is right for maps that are indoors; a script can switch it on for one map (game.sun.use).',
         default: false,
+      },
+    ],
+  },
+  {
+    id: 'sound',
+    label: 'Sound',
+    description: 'How loud the game is and the sounds that belong to no map. Import and set up sounds in Database > Audio.',
+    fields: [
+      {
+        key: 'master',
+        kind: 'number',
+        label: 'Volume',
+        info: 'Of everything. This and the four below are where the game starts; the player changes them in the menu (Settings), and their choice is kept in the browser.',
+        default: 1,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'music',
+        kind: 'number',
+        label: 'Music',
+        info: 'The volume of the group Music.',
+        default: 0.8,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'sounds',
+        kind: 'number',
+        label: 'Sounds',
+        info: 'The volume of the group Sounds: effects, footsteps, the menu.',
+        default: 1,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'ambience',
+        kind: 'number',
+        label: 'Ambience',
+        info: 'The volume of the group Ambience: wind, rain, a river.',
+        default: 0.8,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'voices',
+        kind: 'number',
+        label: 'Voices',
+        info: 'The volume of the group Voices: speech and cries.',
+        default: 1,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'duck',
+        kind: 'number',
+        label: 'Music while talking',
+        info: 'How loud music and ambience stay while a dialogue box is open. 1: as loud as always.',
+        default: 0.5,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'menuMuffle',
+        kind: 'toggle',
+        label: 'Muffled in the menu',
+        info: 'While the menu is open the game sounds as if through a wall.',
+        default: true,
+      },
+      {
+        key: 'pan',
+        kind: 'number',
+        label: 'Left and right',
+        info: 'How far to one side a sound at the edge of the screen is. 0: always in the middle; 1: in one ear only, which is unpleasant with headphones.',
+        default: 0.6,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'steps',
+        kind: 'number',
+        label: 'Footsteps',
+        info: 'How loud footsteps are. Which sound a step makes on which ground is set in Database > Audio > Footsteps. 0: none.',
+        default: 0.6,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'othersSteps',
+        kind: 'toggle',
+        label: 'Footsteps of others',
+        info: 'Characters that walk near the player are heard too, from where they are.',
+        default: true,
+      },
+      {
+        key: 'text',
+        kind: 'pick',
+        pick: 'sound',
+        label: 'Text',
+        info: 'A short blip while a text appears in the dialogue box.',
+        default: '',
+      },
+      {
+        key: 'bump',
+        kind: 'pick',
+        pick: 'sound',
+        label: 'Bump',
+        info: 'When the player walks against something.',
+        default: '',
+      },
+      {
+        key: 'menuMove',
+        kind: 'pick',
+        pick: 'sound',
+        label: 'Menu: move',
+        info: 'When another row of the menu or a choice is selected.',
+        default: '',
+      },
+      {
+        key: 'menuPick',
+        kind: 'pick',
+        pick: 'sound',
+        label: 'Menu: choose',
+        info: 'When something is chosen, and when the menu opens.',
+        default: '',
+      },
+      {
+        key: 'menuClose',
+        kind: 'pick',
+        pick: 'sound',
+        label: 'Menu: close',
+        info: 'When the menu closes.',
+        default: '',
       },
     ],
   },

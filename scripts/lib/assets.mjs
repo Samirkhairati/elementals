@@ -16,6 +16,7 @@
 //   data/shaders.json + shaders/<id>.frag  the user shaders of looks (project/shaders/**/*.frag)
 //   data/plugins.json                   the enabled plugins with their settings and records (project/plugins.json +
 //                                       project/plugins/<pluginId>/<collectionId>.json, cleaned; see docs/plugins.md)
+//   audio/<path> + data/audio.json      every sound (project/audio/**) and what project/audio.json says about it (see audio.mjs)
 //   data/map-groups.json                the map groups (project/map-groups.json) with each grouped map's box by game id
 //   data/autoloads.json                 the scripts that live for the whole game (project/autoloads.json, cleaned, then the
 //                                       autoloads of the enabled script packs)
@@ -57,6 +58,7 @@ import {
   validateDatabaseStrict,
 } from './assets-validate.mjs'
 import { atomicWriteFile } from './atomicWrite.mjs'
+import { AUDIO_OUT, loadAudio } from './audio.mjs'
 import { listScriptFiles, readScriptMetadataSync, resourceDefsOf, scriptIdOf } from './script-meta.mjs'
 import { loadSceneEntries, loadTilesets, slugify } from './maps.mjs'
 import { convertEditorMapToTiled, exportSceneEntities } from '../../shared/mapExport.ts'
@@ -454,6 +456,17 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
     if (!expected.has(rel)) actions.push({ rel, kind: 'shader', status: STATUS.STALE, content: null })
   }
 
+  // sounds: every file below project/audio, and what the project says about each
+  const audio = loadAudio(projectDir, listFilesDeep)
+  errors.push(...audio.errors)
+  warnings.push(...audio.warnings)
+  for (const f of audio.files) add(`${AUDIO_OUT}/${f.rel}`, 'sound', f.bytes)
+  add('data/audio.json', 'manifest', toJson(audio.manifest))
+  for (const full of listFilesDeep(path.join(publicDir, AUDIO_OUT))) {
+    const rel = posix(path.relative(publicDir, full))
+    if (!expected.has(rel)) actions.push({ rel, kind: 'sound', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, AUDIO_OUT) })
+  }
+
   // plugins: the enabled ones, their settings and their records, cleaned against the installed manifests
   errors.push(...checkPlugins(INSTALLED_PLUGINS).map((p) => `installed plugins: ${p}`))
   const pluginData = loadPluginData(projectDir)
@@ -764,6 +777,7 @@ Generates what the game loads from the authored project data:
   game/public/data/tilesets.json            every tileset PNG the game has
   game/public/data/looks.json               time profiles (project/looks.json)
   game/public/data/shaders.json             user shaders of looks (project/shaders/**/*.frag -> game/public/shaders/)
+  game/public/data/audio.json               every sound of project/audio (-> game/public/audio/) and its settings (project/audio.json)
   game/public/data/plugins.json             enabled plugins, settings and records (project/plugins.json, project/plugins/)
   game/public/data/map-groups.json          map groups and where each grouped map sits (project/map-groups.json, levels)
   game/public/data/autoloads.json           scripts that live for the whole game (project/autoloads.json)

@@ -176,6 +176,15 @@ export function validateEntity(entity: unknown, ctx: ValidationContext = {}): En
       add('warning', 'dangling-sprite', `Sprite asset "${props.asset}" does not exist`, `${base}.asset`);
     }
 
+    if (type === 'Sound' || type === 'SoundZone') {
+      if (type === 'Sound' && !props.sound) add('warning', 'no-sound', 'The Sound component has no sound picked', `${base}.sound`);
+      if ((type === 'SoundZone' || props.from === 'area') && !isRecord(components.Area)) add('warning', 'needs-area', `The ${type === 'Sound' ? 'Sound comes from' : 'Sound Zone works in'} the node's Areas, but it has none: add one with Add Child Node › Area`, base);
+      for (const key of ['sound', 'music', 'ambience']) {
+        const id = props[key];
+        if (typeof id === 'string' && id !== '' && ctx.soundIds && !ctx.soundIds.includes(id)) add('warning', 'unknown-sound', `There is no sound "${id}" (Database › Audio)`, `${base}.${key}`);
+      }
+    }
+
     if (type === 'Event') validateEvent(props, base, { ...ctx, ...(ctx.hasArea === undefined ? { hasArea: isRecord(components.Area) } : {}), ...(ctx.hasSight === undefined ? { hasSight: isRecord(components.Sight) } : {}) }, add);
   }
 
