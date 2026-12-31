@@ -192,3 +192,8 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **The editor can show what the game hides**: the canvas draws the scene tree in list order, the game by `z`. A new Node at the top of the
   map has z 0 and no YSort, a new map's ground layer z 1, so a picture placed there shows in the editor and lies under the ground in the
   game (seen with a truck on `test-2`). A warning on such a row, or a new Node starting above the layers below it, would catch it.
+- **Traversal, known limits** (docs/traversal-plan.md): pathfinding (Go to tile, AI) knows slopes, ledges, climbs and bridges only in part;
+  followers stop at ledges; the still maps of a group carry no tile movement or bridge levels; a climb that ends on a deck counts as on the
+  ground; a climbable wall's Needs is for the player only, and others always start a climb by walking into it.
+- **A new ready-made node starts at 0, 0**: a Bridge, Climbable Wall or Light from Add Child Node lands on the map's corner, often out of
+  view. It should start in the middle of what is on screen (`viewStore` of `useCanvasViewport`, not reachable from `createNode`).

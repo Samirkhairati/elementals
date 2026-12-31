@@ -66,7 +66,7 @@ Each character has a **level**, a plain number: 0 = the ground, else the height 
 |---|---|---|
 | **End** (green) | get on and off | blocked |
 | **Rail** (red) | blocked | open |
-| **Drop** (orange) | step off, down to the ground | open |
+| **Drop** (orange) | a hop down to the tile past the edge | open |
 
 * Fields: **Runs** (Left–right / Up–down: fills in the four edges), the edge of each side, **Height** (2 = passes over a bridge of height 1).
 * An End takes you on from the ground only: on a bridge, crossing another one changes nothing.
@@ -81,6 +81,7 @@ bridge (**Leads to**), slopes on a deck.
 
 - [x] 1 Slope and Ledge: contract, export, game, editor card + paint, view on the map
 - [x] 2 Climb
-- [ ] 3 Climbable Wall
-- [ ] 4 Bridge
-- [ ] Demo stations, docs (tilesets, engine-design, game-runtime, demo-maps, tutorial), `npm run verify`
+- [x] 3 Climbable Wall
+- [x] 4 Bridge
+- [x] Demo stations (Tile Valley's south yard), docs (tilesets, engine-design, demo-maps)
+- [ ] A step in `tilesets-tutorial.md`
