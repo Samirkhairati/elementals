@@ -387,6 +387,12 @@ Every sprite has a character (`SpriteRegistry` holds v2 `CharacterDef`s; the v1 
 * **Modes**: `setMovementMode` {target, mode} sets `AnimatorComponent.mode`; the animator then prefers `<mode>.<activity>` bindings
   (`swim.walk`, ...) and falls back to the plain ones. A `changeSprite` between characters with different profiles logs a warning.
 
+## Sound (`game/src/audio`, docs/audio.md)
+
+`GameAudio` is all of it: made by the `Game` scene with `data/audio.json`, updated once per frame after the world, handed to the interpreter as
+`runtime.audio` and to scripts as `game.audio`. It outlives a change of map, so music does too. A mixer of its own on Phaser's Web Audio context;
+nothing uses `this.sound`. Tests play into `test/fakeAudio.ts`.
+
 ## The game menu (`game/src/menu`)
 
 One menu for everything the player or the author can pick while the game runs: the menu key (Enter by default) or the button in the

@@ -237,7 +237,7 @@ These are not Pokémon things, so they go into the core, where every game can us
 | E2 | Plugin records in separate files, loaded when needed | 1 | 1,000 species are too much for one file |
 | E3 | Bigger record pages: tabs and groups | 1 | A species has some 40 fields |
 | E4 | Tiles that move the player | 1 | O5, O16 |
-| E5 | Music, sounds, cries (the commands exist but do nothing) | 2 | Everything; first in priority 2 |
+| E5 | Music, sounds, cries: the core has them (docs/audio.md; `game.audio`, the commands, the group Voices for cries); left: the battle's own sounds and the cries' files | 2 | Everything; first in priority 2 |
 | E6 | Weather on the map (the same) | 2 | O10 |
 | E7 | Enter a text or a number | 2 | M14, shop |
 | E8 | More Move Route steps: jump, toward, away, random, through | 2 | Cutscenes, migration |

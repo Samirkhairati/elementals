@@ -4,7 +4,7 @@ import { defineScript, prop } from 'elementals'
 
 export default defineScript({
   props: {
-    sound: prop.text('world/bell', { info: 'The sound it plays (its name in Database › Audio).' }),
+    sound: prop.sound('world/bell', { info: 'The sound it plays.' }),
     semitones: prop.number(0, { info: 'How much higher it plays: 12 is an octave.', min: -24, max: 24, step: 1 }),
   },
 

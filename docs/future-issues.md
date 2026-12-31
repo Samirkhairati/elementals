@@ -156,6 +156,14 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **A Look above something costs a second drawing** of the scene each frame (`look/LookReach.ts`), and the light over what is left alone is not
   graded either: a god ray over an ungraded ground keeps its own colour there.
 
+## Sound (docs/audio.md)
+
+- **Every sound is shipped**: a script may name any of them, so `assets:sync` copies all of `project/audio`. A list of what maps, events and
+  scripts name, with a warning for the rest, would keep a big project small.
+- **Long tracks are decoded whole** (about 20 MB a minute in memory). Streaming them would need an `<audio>` element, which cannot loop
+  between two points without a gap.
+- **Renaming a sound does not change script code** (`'sfx/door'` in a `.ts` file); `scripts:check` could flag names that no file has.
+
 ## Tilesets and terrains (docs/tilesets.md)
 
 - **Animated tiles drawn as pictures stand still**: a tile that is big, has a texture origin or a z, or sits on a y-sorted

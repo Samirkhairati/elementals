@@ -238,7 +238,9 @@ logs and skips it until the system exists)
 * ○ `tintScreen`, ○ `setWeather`.
 
 **Audio**
-* ○ `playSound` {sound}; ○ `playMusic` {track, fadeMs}; ○ `stopMusic` {fadeMs}.
+* ● `playSound` {sound, volume, pitch, from: everywhere|node, target, radius, wait}; ● `stopSound` {sound, fadeMs}; ● `nodeSound` {target, mode:
+  start|stop|toggle} (a Node's Sound component); ● `playMusic` {track, fadeMs}; ● `stopMusic` {fadeMs}; ● `mapMusic` {fadeMs}; ● `playJingle`
+  {sound, wait}; ● `playAmbience` {sound, fadeMs}. The components Sound and Sound Zone, music and the mixer: docs/audio.md.
 
 **RPG**
 * ● `giveItem` {item, qty}; ● `removeItem`; ○ `openShop` {items[]}; ○ `startQuest` / `completeQuest`.
