@@ -8862,6 +8862,432 @@
           ]
         }
       }
+    },
+    {
+      "id": "scene/c52d62fd-ecea-44dd-b595-50fe9abbccf5",
+      "name": "Storyteller",
+      "x": 768,
+      "y": 928,
+      "components": {
+        "Transform": {
+          "x": 768,
+          "y": 928,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-green",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "cdc6aa82-0a64-4e86-9cd9-62d22000e74d",
+              "name": "Tell",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "76ff85c5-4a79-4c4f-b6d2-d160ed6d2f71",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ddb50abb-cc1f-42d2-b5ba-9f825df791d5"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ddb50abb-cc1f-42d2-b5ba-9f825df791d5",
+                    "type": "showDialogue",
+                    "params": {
+                      "dialogue": "lab-story-offer"
+                    },
+                    "out": {
+                      "yes": "492c908b-5c3d-4dd5-a536-cc172c5e0f3b",
+                      "no": "bca241a4-203d-46e4-8ff3-b3fd636a5f2c",
+                      "cancel": "bca241a4-203d-46e4-8ff3-b3fd636a5f2c"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "492c908b-5c3d-4dd5-a536-cc172c5e0f3b",
+                    "type": "setVar",
+                    "params": {
+                      "ref": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": "lab_stories"
+                      },
+                      "op": "add",
+                      "operand": "const",
+                      "value": 1,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
+                    },
+                    "out": {
+                      "next": "7f8c03aa-8b29-4041-b390-d2cbd7626cec"
+                    },
+                    "x": 600,
+                    "y": -80
+                  },
+                  {
+                    "id": "7f8c03aa-8b29-4041-b390-d2cbd7626cec",
+                    "type": "showDialogue",
+                    "params": {
+                      "dialogue": "lab-story"
+                    },
+                    "out": {},
+                    "x": 880,
+                    "y": -80
+                  },
+                  {
+                    "id": "bca241a4-203d-46e4-8ff3-b3fd636a5f2c",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "storyteller",
+                      "text": "Another time, then."
+                    },
+                    "out": {},
+                    "x": 600,
+                    "y": 140
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "npc"
+      ]
+    },
+    {
+      "id": "scene/bd3668c5-ecd9-450a-93e7-534cae98cde6",
+      "name": "Sign: Show Dialogue",
+      "x": 704,
+      "y": 928,
+      "components": {
+        "Transform": {
+          "x": 704,
+          "y": 928,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "8282a38f-1dc2-4999-aa11-e3912007c1db",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "1c61ec40-f495-46e7-9f99-d1edfcb96f50",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "5eca115d-b5ad-41f0-a895-327160455928"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "5eca115d-b5ad-41f0-a895-327160455928",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Show Dialogue",
+                      "text": "The storyteller plays dialogues of the database (Database › Dialogues): their lines, then the choices, each an output of the Show Dialogue node."
+                    },
+                    "out": {
+                      "next": "e38258aa-5339-47c9-978c-3ae31205188e"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "e38258aa-5339-47c9-978c-3ae31205188e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Show Dialogue",
+                      "text": "The name, its colour and the portrait are his speaker's (Database › Speakers). {player} and the counted stories are text codes."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/1a564f49-3253-45a3-95ff-329d06ad68d8",
+      "name": "Gossip",
+      "x": 192,
+      "y": 928,
+      "components": {
+        "Transform": {
+          "x": 192,
+          "y": 928,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-red",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d356f7d0-406d-4103-96be-4a8f4c67523c",
+              "name": "Chat",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "63dc5cf8-bb41-49c0-b1a5-26508eaddb7f",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fc3b4d61-5bc0-4753-9971-5fa6f7c32e61"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "fc3b4d61-5bc0-4753-9971-5fa6f7c32e61",
+                    "type": "showDialogue",
+                    "params": {
+                      "dialogue": "lab-gossip"
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "groups": [
+        "npc"
+      ]
+    },
+    {
+      "id": "scene/089e15fa-4d88-43a8-91e5-e2d369f56d74",
+      "name": "Sign: One line each time",
+      "x": 128,
+      "y": 928,
+      "components": {
+        "Transform": {
+          "x": 128,
+          "y": 928,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "a89474bf-7b55-41e4-a5d7-8208d3100712",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "83007a96-8db5-4648-989b-8c0ff92f0ac9",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fc110029-ca74-48dc-8e6a-8fe55aa51e11"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "fc110029-ca74-48dc-8e6a-8fe55aa51e11",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "One line each time",
+                      "text": "One dialogue, one Show Dialogue node: the dialogue's “Plays” setting makes it say the next line each time."
+                    },
+                    "out": {
+                      "next": "95ecf4f2-bce4-4e22-8d5d-f89f54881602"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "95ecf4f2-bce4-4e22-8d5d-f89f54881602",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "One line each time",
+                      "text": "Add a language in Game Settings › Languages, then translate every text of the game in Database › Translations."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
     }
   ]
 }

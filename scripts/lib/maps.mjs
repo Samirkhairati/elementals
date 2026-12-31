@@ -14,7 +14,9 @@ import { collectScenes, resolverOf } from '../../shared/scenes.ts'
 import { mapOfScene, mapSceneMapId } from '../../shared/mapScene.ts'
 import { INSTALLED_PLUGINS } from '../../shared/plugins/installed.ts'
 import { normalizePluginProject } from '../../shared/plugins/registry.ts'
+import { setLoadedDialogues } from '../../shared/text/dialogues.ts'
 import { atomicWriteFile } from './atomicWrite.mjs'
+import { readDialogues } from './dialogues.mjs'
 
 // Re-exported: the writes below go through it, and the tests exercise it from here.
 export { atomicWriteFile }
@@ -206,6 +208,8 @@ export function loadEnabledPlugins(file) {
 
 export function checkMaps({ mapsDir, tilesetsDir, gameDir, scenesDir, prefabsFile }) {
   const tilesets = loadTilesets(tilesetsDir)
+  // The choices of a dialogue are outputs of the nodes that show it.
+  setLoadedDialogues(readDialogues(path.dirname(mapsDir)).dialogues)
   // Instances are flattened with the project's scenes (beside the maps unless told otherwise).
   const sceneEntries = loadSceneEntries(scenesDir ?? path.join(path.dirname(mapsDir), 'scenes'), prefabsFile ?? path.join(path.dirname(mapsDir), 'prefabs.json'))
   const scenes = resolverOf(sceneEntries)

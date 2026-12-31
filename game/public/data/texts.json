@@ -1,5 +1,99 @@
 {
   "version": 1,
-  "dialogues": [],
-  "speakers": []
+  "dialogues": [
+    {
+      "version": 1,
+      "id": "lab-gossip",
+      "name": "Gossip",
+      "folder": "Event Lab",
+      "play": "next",
+      "lines": [
+        {
+          "id": "l1",
+          "speaker": "Gossip",
+          "text": "I say something else each time you talk to me."
+        },
+        {
+          "id": "l2",
+          "speaker": "Gossip",
+          "text": "My lines are one dialogue that plays “The next one each time”."
+        },
+        {
+          "id": "l3",
+          "speaker": "Gossip",
+          "text": "That was all I know. I start over now!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "version": 1,
+      "id": "lab-story",
+      "name": "Story: the red gate",
+      "folder": "Event Lab",
+      "play": "all",
+      "lines": [
+        {
+          "id": "l1",
+          "speaker": "storyteller",
+          "text": "Long ago a gate stood here,{pause:400} and nobody knew who had built it."
+        },
+        {
+          "id": "l2",
+          "speaker": "",
+          "text": "He looks at the wall behind you."
+        },
+        {
+          "id": "l3",
+          "speaker": "storyteller",
+          "text": "They painted it red so that it would be found again.{pause:400} It never was."
+        },
+        {
+          "id": "l4",
+          "speaker": "storyteller",
+          "text": "Stories told so far: {var:lab_stories}."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "version": 1,
+      "id": "lab-story-offer",
+      "name": "Story: the offer",
+      "folder": "Event Lab",
+      "play": "all",
+      "lines": [
+        {
+          "id": "l1",
+          "speaker": "storyteller",
+          "text": "Ah, {player}! Sit down for a moment."
+        },
+        {
+          "id": "l2",
+          "speaker": "storyteller",
+          "text": "Shall I tell you about the {color:red}red gate{/color}?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "yes",
+          "label": "Yes, please"
+        },
+        {
+          "id": "no",
+          "label": "Not now"
+        }
+      ],
+      "cancel": true
+    }
+  ],
+  "speakers": [
+    {
+      "id": "storyteller",
+      "name": "Storyteller",
+      "folder": "Event Lab",
+      "color": "#2f7d4f",
+      "portrait": "portraits/storyteller.png"
+    }
+  ]
 }

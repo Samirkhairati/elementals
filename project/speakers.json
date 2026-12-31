@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "speakers": [
+    {
+      "id": "storyteller",
+      "name": "Storyteller",
+      "folder": "Event Lab",
+      "color": "#2f7d4f",
+      "portrait": "portraits/storyteller.png"
+    }
+  ]
+}

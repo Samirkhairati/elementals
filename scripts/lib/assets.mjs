@@ -60,13 +60,14 @@ import {
   validateDatabaseStrict,
 } from './assets-validate.mjs'
 import { atomicWriteFile } from './atomicWrite.mjs'
+import { readDialogues } from './dialogues.mjs'
 import { listScriptFiles, readScriptMetadataSync, resourceDefsOf, scriptIdOf } from './script-meta.mjs'
 import { loadSceneEntries, loadTilesets, slugify } from './maps.mjs'
 import { convertEditorMapToTiled, exportSceneEntities } from '../../shared/mapExport.ts'
 import { PLAY_START_PROPERTY, mapSceneMapId, playMapOfScene } from '../../shared/mapScene.ts'
 import { cleanGroupRef, gameMapGroups, normalizeMapGroups, overlappingMaps } from '../../shared/mapGroups.ts'
 import { resolverOf } from '../../shared/scenes.ts'
-import { normalizeDialogue, normalizeSpeakers, setLoadedDialogues } from '../../shared/text/dialogues.ts'
+import { normalizeSpeakers, setLoadedDialogues } from '../../shared/text/dialogues.ts'
 import { gameTranslations, normalizeTranslations } from '../../shared/text/languages.ts'
 import { autoloadsWithPacks, cleanPacksFile, gamePacks, packIdOfScript } from '../../shared/script/packs.ts'
 
@@ -90,7 +91,6 @@ export const SCRIPTS_SRC = 'scripts'
 export const AUTOLOADS_FILE = 'autoloads.json'
 export const PACKS_FILE = 'packs.json'
 export const MAP_GROUPS_FILE = 'map-groups.json'
-export const DIALOGUES_SRC = 'dialogues'
 export const SPEAKERS_FILE = 'speakers.json'
 export const TRANSLATIONS_SRC = 'translations'
 export const TRANSLATIONS_OUT = 'data/translations'
@@ -324,20 +324,8 @@ export function loadPluginData(projectDir, manifests = INSTALLED_PLUGINS) {
 
 /** The dialogues (sorted by id), the speakers and the pictures of their portraits ({ graphic id: Buffer }). */
 export function loadTexts(projectDir) {
-  const errors = []
+  const { dialogues, errors } = readDialogues(projectDir)
   const warnings = []
-  const dialogues = []
-  for (const full of listFilesDeep(path.join(projectDir, DIALOGUES_SRC), (f) => f.endsWith('.json'))) {
-    const rel = posix(path.relative(projectDir, full))
-    try {
-      const dialogue = normalizeDialogue(JSON.parse(fs.readFileSync(full, 'utf8')))
-      if (!dialogue || path.basename(full, '.json') !== dialogue.id) errors.push(`${rel}: its id does not match the file name`)
-      else dialogues.push(dialogue)
-    } catch (e) {
-      errors.push(`${rel}: not valid JSON: ${e.message}`)
-    }
-  }
-  dialogues.sort((a, b) => byName(a.id, b.id))
   let speakers = []
   const bytes = readIfExists(path.join(projectDir, SPEAKERS_FILE))
   if (bytes !== null) {
