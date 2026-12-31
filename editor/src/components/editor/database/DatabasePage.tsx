@@ -1,6 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Sparkles, Swords, Table2, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
+import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Sparkles, Speech, Swords, Table2, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
 import { GROUP_LABELS, characterCounts, databaseTables, getTable, unusedGraphics, type DatabaseTable, type TableGroup } from '@/lib/databaseModel'
 import { collectionView } from '@/plugins/CollectionTable'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
@@ -14,13 +14,16 @@ import { ViewToggle, useViewMode } from './browse'
 import { FlagsTable } from './FlagsTable'
 import { GraphicDetail, GraphicsBrowser, GraphicsToolbar } from './GraphicsTable'
 import { ShadersPage } from './ShadersPage'
+import { DialogueDetail, DialoguesBrowser, DialoguesToolbar } from './DialoguesTable'
+import { SpeakerDetail, SpeakersBrowser, SpeakersToolbar } from './SpeakersTable'
+import { useTexts, type TextProject } from '@/lib/textProject'
 import { MapDetail, MapsBrowser } from './MapsTable'
 import { TilesetDetail, TilesetsBrowser, TilesetsToolbar } from './TilesetsTable'
 import { ImportDialog } from './ImportDialog'
 import { acceptable, dropCandidates, graphicImporter, looseFiles, pickCandidates, pickFolderCandidates, tilesetImporter, type Candidate, type ImportResult, type Importer } from './importFlow'
 import type { LibraryControls, TableProps } from './shared'
 
-const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Zap, Flame, Swords, Puzzle, Scroll, Table2 }
+const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Speech, Zap, Flame, Swords, Puzzle, Scroll, Table2 }
 
 export interface DatabaseSearch {
   table?: string
@@ -56,16 +59,20 @@ const VIEWS: Record<string, TableView> = {
   tilesets: { Browser: TilesetsBrowser, Detail: TilesetDetail, Toolbar: TilesetsToolbar, tiles: true, importer: tilesetImporter },
   characters: { Browser: CharactersBrowser, Detail: CharacterDetail, Toolbar: CharactersToolbar, tiles: true },
   maps: { Browser: MapsBrowser, Detail: MapDetail },
+  dialogues: { Browser: DialoguesBrowser, Detail: DialogueDetail, Toolbar: DialoguesToolbar },
+  speakers: { Browser: SpeakersBrowser, Detail: SpeakerDetail, Toolbar: SpeakersToolbar },
   shaders: { Browser: () => null, Detail: () => null, full: ShadersPage },
   flags: { Browser: () => null, Detail: () => null, full: FlagsTable },
 }
 
-function counterFor(table: DatabaseTable, data: DatabaseData, records: Record<string, readonly unknown[]>): { label: string; tone?: 'warn' } | null {
+function counterFor(table: DatabaseTable, data: DatabaseData, records: Record<string, readonly unknown[]>, texts: TextProject): { label: string; tone?: 'warn' } | null {
   const { characters, graphics } = data.sprites
   if (table.plugin) return { label: String(records[table.id]?.length ?? 0) }
   switch (table.id) {
     case 'graphics': return { label: String(graphics.length) }
     case 'tilesets': return { label: String(data.tilesets.length) }
+    case 'dialogues': return { label: String(texts.dialogues.length) }
+    case 'speakers': return { label: String(texts.speakers.length) }
     case 'maps': return { label: String(data.maps.length) }
     case 'characters': {
       const counts = Object.values(characterCounts(characters, graphics))
@@ -231,7 +238,8 @@ const TableNav = memo(function TableNav({ tables, data, records, picked, onPick 
   }, [tables])
   const planned = tables.filter((t) => t.status === 'planned')
   // Counting checks every sprite for problems: only when the data changed, not on every pick.
-  const counters = useMemo(() => new Map(tables.map((t) => [t.id, counterFor(t, data, records)])), [tables, data, records])
+  const texts = useTexts()
+  const counters = useMemo(() => new Map(tables.map((t) => [t.id, counterFor(t, data, records, texts)])), [tables, data, records, texts])
 
   const row = (t: DatabaseTable) => {
     const Icon = ICONS[t.icon] ?? (t.plugin ? Puzzle : Image)

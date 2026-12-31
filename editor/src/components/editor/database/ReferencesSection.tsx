@@ -16,7 +16,7 @@ interface Props {
 export function ReferencesSection({ title = 'Used by', refs, empty }: Props) {
   const rows = useMemo(() => {
     const seen = new Set<string>()
-    const out: { key: string; label: string; kind: 'sprite' | 'map' | 'other'; id?: string }[] = []
+    const out: UseRow[] = []
     for (const r of refs) {
       if (seen.has(r.label)) continue
       seen.add(r.label)
@@ -26,6 +26,18 @@ export function ReferencesSection({ title = 'Used by', refs, empty }: Props) {
     }
     return out
   }, [refs])
+  return <UsesSection title={title} rows={rows} empty={empty} />
+}
+
+export interface UseRow {
+  key: string
+  label: string
+  kind: 'sprite' | 'map' | 'dialogue' | 'other'
+  id?: string
+}
+
+/** One line per place, with a link to it. */
+export function UsesSection({ title = 'Used by', rows, empty }: { title?: string; rows: readonly UseRow[]; empty: string }) {
   return (
     <DetailSection title={title} count={rows.length} data-testid="references">
       {rows.length === 0 ? <p className="ed-hint">{empty}</p> : (
@@ -34,6 +46,7 @@ export function ReferencesSection({ title = 'Used by', refs, empty }: Props) {
             <li key={r.key} className="flex items-center gap-2 text-ed-label">
               <span className="min-w-0 flex-1 truncate" title={r.label}>{r.label}</span>
               {r.kind === 'sprite' && <Link to="/database" search={{ table: 'characters', id: r.id } as never} className="ed-hint underline" title="Open this sprite">Open sprite</Link>}
+              {r.kind === 'dialogue' && <Link to="/database" search={{ table: 'dialogues', id: r.id } as never} className="ed-hint underline" title="Open this dialogue">Open dialogue</Link>}
               {r.kind === 'map' && <Link to="/editor" className="ed-hint underline" title="Open it in the Map Editor" onClick={() => { if (r.id && sceneEntry(r.id)) requestOpenScene(r.id) }}>Open editor</Link>}
             </li>
           ))}

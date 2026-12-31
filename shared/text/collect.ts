@@ -23,6 +23,8 @@ export interface TextPlace {
   /** The dialogue or speaker it belongs to. */
   dialogue?: string
   speaker?: string
+  /** The scene or level it is in. */
+  scene?: string
 }
 
 export interface TextEntry {
@@ -46,11 +48,18 @@ export interface TextCollection {
   records: readonly Record<string, unknown>[]
 }
 
+export interface TextDocument {
+  name: string
+  data: unknown
+  /** The id of the scene or level it is. */
+  scene?: string
+}
+
 export interface TextInput {
   dialogues: readonly Dialogue[]
   speakers: readonly Speaker[]
   /** Levels, scenes, common events, prefabs: anything holding events, as stored. */
-  documents: readonly { name: string; data: unknown }[]
+  documents: readonly TextDocument[]
   collections: readonly TextCollection[]
   pluginTexts: readonly { id: string; name: string; texts: Readonly<Record<string, string>> }[]
 }
@@ -78,6 +87,43 @@ export function textsOfCommand(type: string, params: Record<string, unknown>, is
   return out.filter((t) => isTranslatable(t.text))
 }
 
+/** A command of an event, and the node whose event it is in ('' = none: a common event). */
+export interface PlacedCommand {
+  type: string
+  params: Record<string, unknown>
+  node: string
+}
+
+const commandCache = new WeakMap<object, readonly PlacedCommand[]>()
+
+/**
+ * Every command of a document (a level, a scene, a common event), read as it is stored: what a scene's instance overrides and the
+ * oldest command lists are found too. Kept per object, so a document that did not change is read once.
+ */
+export function commandsIn(data: unknown): readonly PlacedCommand[] {
+  if (typeof data !== 'object' || data === null) return []
+  const known = commandCache.get(data)
+  if (known) return known
+  const out: PlacedCommand[] = []
+  const walk = (value: unknown, node: string): void => {
+    if (Array.isArray(value)) {
+      for (const v of value) walk(v, node)
+      return
+    }
+    if (!isRecord(value)) return
+    if (typeof value.type === 'string' && isRecord(value.params)) out.push({ type: value.type, params: value.params, node })
+    const isNode = typeof value.name === 'string' && value.name !== '' && (Array.isArray(value.children) || isRecord(value.components))
+    const here = isNode ? String(value.name) : node
+    // (a TileMap's cells are many and hold no events)
+    for (const [k, v] of Object.entries(value)) if (typeof v === 'object' && v !== null && !(k === 'data' && value.type === 'tile')) walk(v, here)
+  }
+  walk(data, '')
+  commandCache.set(data, out)
+  return out
+}
+
+export const placeLabel = (document: string, node: string): string => (node && node !== document ? `${document} › ${node}` : document)
+
 /** The rows in group order; a text said in several places is one row that lists them. */
 export function collectTexts(input: TextInput): TextEntry[] {
   const rows = new Map<string, TextEntry>()
@@ -99,21 +145,12 @@ export function collectTexts(input: TextInput): TextEntry[] {
     for (const c of d.choices) add('dialogues', dialogueChoiceKey(d.id, c.id), c.label, place, { note: 'Choice' })
   }
 
-  // A document is walked as it is stored, so what an instance overrides and the oldest command lists are found too.
-  const walk = (value: unknown, place: string): void => {
-    if (Array.isArray(value)) {
-      for (const v of value) walk(v, place)
-      return
+  for (const doc of input.documents) {
+    for (const c of commandsIn(doc.data)) {
+      const place: TextPlace = { label: placeLabel(doc.name, c.node), ...(doc.scene ? { scene: doc.scene } : {}) }
+      for (const t of textsOfCommand(c.type, c.params, isSpeaker)) inline(t.text, t.note, place)
     }
-    if (!isRecord(value)) return
-    if (typeof value.type === 'string' && isRecord(value.params)) {
-      for (const t of textsOfCommand(value.type, value.params, isSpeaker)) inline(t.text, t.note, { label: place })
-    }
-    const isNode = typeof value.name === 'string' && value.name !== '' && (Array.isArray(value.children) || isRecord(value.components))
-    const here = isNode ? `${place.split(' › ')[0]} › ${String(value.name)}` : place
-    for (const v of Object.values(value)) if (typeof v === 'object' && v !== null) walk(v, here)
   }
-  for (const doc of input.documents) walk(doc.data, doc.name)
 
   for (const s of input.speakers) add('speakers', speakerKey(s.id), s.name, { label: s.folder ? `${s.folder}/${s.name}` : s.name, speaker: s.id })
 
