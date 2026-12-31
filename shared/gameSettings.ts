@@ -5,6 +5,7 @@
 // Pure: no DOM or Node imports.
 
 import { isRecord } from './engine/util.ts'
+import { normalizeLanguages, type Language } from './text/languages.ts'
 import { defaultInputMap, normalizeInputMap, type InputAction } from './inputMap.ts'
 
 export interface DisplaySettings {
@@ -52,6 +53,8 @@ export interface SunSettings {
 }
 
 export interface PlayerSettings {
+  /** What `{player}` is in texts, until the game variable `playerName` holds another. */
+  name: string
   /** The scene the player is made from (its id in project/scenes); '' or one the game does not have = the built-in player. */
   scene: string
 }
@@ -61,6 +64,11 @@ export interface ControlsSettings {
   actions: InputAction[]
 }
 
+export interface TextSettings {
+  /** The languages of the game; the first is the one the author writes in (shared/text/languages.ts). */
+  languages: Language[]
+}
+
 export interface GameSettings {
   display: DisplaySettings
   camera: CameraSettings
@@ -68,6 +76,7 @@ export interface GameSettings {
   player: PlayerSettings
   sun: SunSettings
   controls: ControlsSettings
+  text: TextSettings
 }
 
 export type SettingCategoryId = keyof GameSettings
@@ -107,7 +116,15 @@ export interface PickSetting extends FieldBase {
   none?: string
 }
 
-export type SettingField = NumberSetting | ToggleSetting | PickSetting
+/** A short text typed in. */
+export interface TextSetting extends FieldBase {
+  kind: 'text'
+  default: string
+  maxLength: number
+  placeholder?: string
+}
+
+export type SettingField = NumberSetting | ToggleSetting | PickSetting | TextSetting
 
 /** A setting's value as stored. */
 export type SettingValue = number | boolean | string
@@ -117,11 +134,16 @@ export interface InputMapSetting extends FieldBase {
   kind: 'inputMap'
 }
 
-/** A row of the game settings: a plain setting or the Input Map. */
-export type GameSettingField = SettingField | InputMapSetting
+/** The game's languages (Game Settings only), cleaned by `normalizeLanguages`. */
+export interface LanguagesSetting extends FieldBase {
+  kind: 'languages'
+}
+
+/** A row of the game settings: a plain setting, the Input Map or the languages. */
+export type GameSettingField = SettingField | InputMapSetting | LanguagesSetting
 
 /** A game setting's value as stored. */
-export type GameSettingValue = SettingValue | InputAction[]
+export type GameSettingValue = SettingValue | InputAction[] | Language[]
 
 export interface SettingCategory {
   id: SettingCategoryId
@@ -237,6 +259,14 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
     description: 'Who the player is.',
     fields: [
       {
+        key: 'name',
+        kind: 'text',
+        label: 'Name',
+        info: 'What {player} in a text shows. A game that asks for a name sets the game variable playerName (a text): once it holds something, {player} shows that.',
+        default: 'Player',
+        maxLength: 24,
+      },
+      {
         key: 'scene',
         kind: 'pick',
         pick: 'scene',
@@ -343,6 +373,19 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
       },
     ],
   },
+  {
+    id: 'text',
+    label: 'Languages',
+    description: 'The languages the player can pick in the game menu.',
+    fields: [
+      {
+        key: 'languages',
+        kind: 'languages',
+        label: 'Languages',
+        info: 'The first is the one you write in. Every other one gets a column in Database › Translations; a text without a translation shows as you wrote it. The game font has the letters of the European languages written in the Latin alphabet; others need another font.',
+      },
+    ],
+  },
 ]
 
 type Bag = Record<string, unknown>
@@ -352,7 +395,7 @@ export function defaultGameSettings(): GameSettings {
   const out: Record<string, Bag> = {}
   for (const cat of GAME_SETTINGS_SCHEMA) {
     out[cat.id] = {}
-    for (const f of cat.fields) out[cat.id][f.key] = f.kind === 'inputMap' ? defaultInputMap() : f.default
+    for (const f of cat.fields) out[cat.id][f.key] = f.kind === 'inputMap' ? defaultInputMap() : f.kind === 'languages' ? normalizeLanguages(undefined) : f.default
   }
   return out as unknown as GameSettings
 }
@@ -360,6 +403,7 @@ export function defaultGameSettings(): GameSettings {
 /** One setting value from anything: a number clamped and put on its step grid, a switch as is; anything else is the default. */
 export function cleanSettingValue(value: unknown, f: SettingField): SettingValue {
   if (f.kind === 'number') return cleanNumber(value, f)
+  if (f.kind === 'text') return typeof value === 'string' ? value.trim().slice(0, f.maxLength) : f.default
   if (f.kind === 'pick') return typeof value === 'string' ? value.trim() : f.default
   return typeof value === 'boolean' ? value : f.default
 }
@@ -390,7 +434,7 @@ export function normalizeGameSettings(raw: unknown): GameSettings {
     out[cat.id] = {}
     for (const f of cat.fields) {
       // The Input Map reads the whole category: before it, `controls` held one key for action, menu and run.
-      out[cat.id][f.key] = f.kind === 'inputMap' ? normalizeInputMap(bag) : cleanSettingValue(bag[f.key], f)
+      out[cat.id][f.key] = f.kind === 'inputMap' ? normalizeInputMap(bag) : f.kind === 'languages' ? normalizeLanguages(bag[f.key]) : cleanSettingValue(bag[f.key], f)
     }
   }
   return out as unknown as GameSettings

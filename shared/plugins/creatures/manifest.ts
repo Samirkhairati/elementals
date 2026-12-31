@@ -4,6 +4,7 @@
 // script can decide them with) and the Trainer prefab. Pure.
 
 import { definePlugin, num, opts, recordLabel, str } from '../sdk.ts';
+import { BATTLE_TEXTS } from './battle.ts';
 import { trainerPrefab } from './prefabs.ts';
 import type { FieldDef } from '../../engine/types.ts';
 
@@ -85,6 +86,8 @@ export const creaturesManifest = definePlugin({
     { id: CREATURE_HOOKS.creatureGiven, label: 'A creature was given', description: 'Gets { creature, to }: the creature and where it went (party or storage).', mode: 'all' },
     { id: CREATURE_HOOKS.battle, label: 'Decide a battle', description: 'Gets { kind, trainer, foes, party } before a battle and returns "won" or "lost" to decide it (or nothing to play it).', mode: 'first' },
   ],
+
+  texts: { ...BATTLE_TEXTS },
 
   collections: [
     {
@@ -178,6 +181,7 @@ export const creaturesManifest = definePlugin({
         { key: 'rate', label: 'Chance per step', kind: 'number', min: 0, max: 100, step: 1, unit: '%' },
         ENCOUNTER_ENTRIES,
       ],
+      namesShown: false,
       defaults: { ground: 'grass', rate: 10, entries: [] },
     },
   ],

@@ -5,6 +5,31 @@
 
 import type { PluginRecord } from '../types.ts';
 
+/** What a battle says, by id (the manifest's `texts`: a row each on the Translations page). */
+export const BATTLE_TEXTS = {
+  wild: 'A wild {name} appeared!',
+  sentOut: '{trainer} sent out {name}!',
+  theTrainer: 'The trainer',
+  theFoe: 'The foe',
+  theTrainerBeaten: 'the trainer',
+  used: '{name} used {move}!',
+  missed: 'It missed!',
+  strong: "It's super effective!",
+  weak: "It's not very effective...",
+  fainted: '{name} fainted!',
+  go: 'Go, {name}!',
+  won: 'You won!',
+  beat: 'You beat {trainer}!',
+  lost: 'You have no creatures left that can fight...',
+} as const;
+
+export type BattleTextId = keyof typeof BATTLE_TEXTS;
+/** Gives a battle text with its values in it. */
+export type BattleSay = (id: BattleTextId, values?: Record<string, string>) => string;
+
+/** The texts as written (English). */
+export const sayInEnglish: BattleSay = (id, values = {}) => BATTLE_TEXTS[id].replace(/\{([a-z]+)\}/g, (all, key: string) => values[key] ?? all);
+
 /** HP at a level from the species' base HP (the classic formula, without individual values). */
 export function maxHpFor(baseHp: number, level: number): number {
   return Math.floor((2 * baseHp * level) / 100) + level + 10;
@@ -129,13 +154,15 @@ export interface BattleState {
   foe: Battler[];
   turn: number;
   log: string[];
+  /** Says it in the player's language. */
+  say: BattleSay;
   outcome: BattleOutcome | null;
 }
 
-export function startBattle(kind: 'trainer' | 'wild', foeName: string, player: Battler[], foe: Battler[]): BattleState {
-  const state: BattleState = { kind, foeName, player, foe, turn: 0, log: [], outcome: null };
+export function startBattle(kind: 'trainer' | 'wild', foeName: string, player: Battler[], foe: Battler[], say: BattleSay = sayInEnglish): BattleState {
+  const state: BattleState = { kind, foeName, player, foe, turn: 0, log: [], say, outcome: null };
   const first = active(foe);
-  if (first) state.log.push(kind === 'wild' ? `A wild ${first.name} appeared!` : `${foeName || 'The trainer'} sent out ${first.name}!`);
+  if (first) state.log.push(kind === 'wild' ? say('wild', { name: first.name }) : say('sentOut', { trainer: foeName || say('theTrainer'), name: first.name }));
   settle(state);
   return state;
 }
@@ -163,21 +190,21 @@ export function foeMove(foe: Battler, target: Battler, data: BattleData): number
 }
 
 function attack(state: BattleState, by: Battler, target: Battler, move: BattleMove, data: BattleData, random: () => number): void {
-  state.log.push(`${by.name} used ${move.name}!`);
+  state.log.push(state.say('used', { name: by.name, move: move.name }));
   if (random() * 100 >= move.accuracy) {
-    state.log.push('It missed!');
+    state.log.push(state.say('missed'));
     return;
   }
   const factor = elementFactor(move.element, target.elements, data);
   const dmg = damageOf(by, target, move, data, random());
   target.hp = Math.max(0, target.hp - dmg);
-  if (factor > 1) state.log.push("It's super effective!");
-  else if (factor < 1) state.log.push("It's not very effective...");
+  if (factor > 1) state.log.push(state.say('strong'));
+  else if (factor < 1) state.log.push(state.say('weak'));
   if (target.hp === 0) {
-    state.log.push(`${target.name} fainted!`);
+    state.log.push(state.say('fainted', { name: target.name }));
     const sides = state.player.includes(target) ? state.player : state.foe;
     const next = active(sides);
-    if (next) state.log.push(sides === state.player ? `Go, ${next.name}!` : `${state.foeName || 'The foe'} sent out ${next.name}!`);
+    if (next) state.log.push(sides === state.player ? state.say('go', { name: next.name }) : state.say('sentOut', { trainer: state.foeName || state.say('theFoe'), name: next.name }));
   }
 }
 
@@ -198,8 +225,8 @@ export function playTurn(state: BattleState, moveIndex: number, data: BattleData
     attack(state, by, target, move, data, random);
   }
   settle(state);
-  if (state.outcome === 'won') state.log.push(state.kind === 'wild' ? 'You won!' : `You beat ${state.foeName || 'the trainer'}!`);
-  if (state.outcome === 'lost') state.log.push('You have no creatures left that can fight...');
+  if (state.outcome === 'won') state.log.push(state.kind === 'wild' ? state.say('won') : state.say('beat', { trainer: state.foeName || state.say('theTrainerBeaten') }));
+  if (state.outcome === 'lost') state.log.push(state.say('lost'));
 }
 
 /** Plays the battle to its end, the player always picking its strongest move (a game without the battle scene, tests). */

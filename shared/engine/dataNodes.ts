@@ -21,6 +21,8 @@ export interface DataEnv {
   input(name: string): unknown;
   /** A custom data layer's value of the topmost tile at a cell (docs/tilesets.md); absent = the game has no tile data. */
   tileData?(col: number, row: number, name: string): unknown;
+  /** A text of the game in the player's language; absent = as written. */
+  translate?(text: string): string;
 }
 
 const PIN_OF_VAR: Record<VarType, PinType> = { bool: 'bool', number: 'number', text: 'text', stage: 'text', enum: 'text', node: 'node', position: 'position', list: 'list' };
@@ -274,7 +276,7 @@ export const DATA_NODE_DEFS: Record<string, CommandDef> = {
     description: 'A text with values put in: {a}, {b}, {c} and {d} are replaced by the inputs (wire numbers, names, positions into them).',
     icon: 'text-cursor-input',
     params: [
-      { key: 'template', label: 'Text', kind: 'textarea', placeholder: 'You have {a} coins.' },
+      { key: 'template', label: 'Text', kind: 'textarea', translate: true, placeholder: 'You have {a} coins.' },
       { key: 'a', label: 'a', kind: 'anyValue' },
       { key: 'b', label: 'b', kind: 'anyValue' },
       { key: 'c', label: 'c', kind: 'anyValue' },
@@ -485,7 +487,7 @@ export function evaluateDataNode(node: { type: string; params: Record<string, un
       return { value: p.metric === 'steps' ? Math.abs(dx) + Math.abs(dy) : Math.hypot(dx, dy) };
     }
     case 'formatText':
-      return { value: str(p.template).replace(/\{([a-d])\}/g, (_m, k: string) => varValueText(p[k])) };
+      return { value: (env.translate?.(str(p.template)) ?? str(p.template)).replace(/\{([a-d])\}/g, (_m, k: string) => varValueText(p[k])) };
     case 'listLength':
       return { value: listOf(p.list).length };
     case 'listItem': {
