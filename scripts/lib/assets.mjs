@@ -11,6 +11,9 @@
 //   data/database.json                  the global switches / variables
 //   data/settings.json                  the game settings (project/game-settings.json, cleaned; the defaults without one)
 //   data/common.json                    the common events (project/common/<id>.json), sorted by id
+//   data/texts.json                     the dialogues (project/dialogues/<id>.json) and speakers (project/speakers.json), docs/dialogues.md
+//   data/translations/<language>.json   the translations of each language of the settings (project/translations/<language>.json)
+//   graphics/<graphicId>                (also) the portraits of the speakers
 //   data/tilesets.json                  every tileset PNG the game has (name = file stem)
 //   data/looks.json                     the time profiles (project/looks.json, cleaned; the default profiles without one)
 //   data/shaders.json + shaders/<id>.frag  the user shaders of looks (project/shaders/**/*.frag)
@@ -63,6 +66,8 @@ import { convertEditorMapToTiled, exportSceneEntities } from '../../shared/mapEx
 import { PLAY_START_PROPERTY, mapSceneMapId, playMapOfScene } from '../../shared/mapScene.ts'
 import { cleanGroupRef, gameMapGroups, normalizeMapGroups, overlappingMaps } from '../../shared/mapGroups.ts'
 import { resolverOf } from '../../shared/scenes.ts'
+import { normalizeDialogue, normalizeSpeakers, setLoadedDialogues } from '../../shared/text/dialogues.ts'
+import { gameTranslations, normalizeTranslations } from '../../shared/text/languages.ts'
 import { autoloadsWithPacks, cleanPacksFile, gamePacks, packIdOfScript } from '../../shared/script/packs.ts'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -85,6 +90,10 @@ export const SCRIPTS_SRC = 'scripts'
 export const AUTOLOADS_FILE = 'autoloads.json'
 export const PACKS_FILE = 'packs.json'
 export const MAP_GROUPS_FILE = 'map-groups.json'
+export const DIALOGUES_SRC = 'dialogues'
+export const SPEAKERS_FILE = 'speakers.json'
+export const TRANSLATIONS_SRC = 'translations'
+export const TRANSLATIONS_OUT = 'data/translations'
 export const RESOURCES_SRC = 'resources'
 export const RESOURCES_OUT = 'data/resources'
 export const SCENES_SRC = 'scenes'
@@ -313,6 +322,44 @@ export function loadPluginData(projectDir, manifests = INSTALLED_PLUGINS) {
   return { project, collections, errors, warnings }
 }
 
+/** The dialogues (sorted by id), the speakers and the pictures of their portraits ({ graphic id: Buffer }). */
+export function loadTexts(projectDir) {
+  const errors = []
+  const warnings = []
+  const dialogues = []
+  for (const full of listFilesDeep(path.join(projectDir, DIALOGUES_SRC), (f) => f.endsWith('.json'))) {
+    const rel = posix(path.relative(projectDir, full))
+    try {
+      const dialogue = normalizeDialogue(JSON.parse(fs.readFileSync(full, 'utf8')))
+      if (!dialogue || path.basename(full, '.json') !== dialogue.id) errors.push(`${rel}: its id does not match the file name`)
+      else dialogues.push(dialogue)
+    } catch (e) {
+      errors.push(`${rel}: not valid JSON: ${e.message}`)
+    }
+  }
+  dialogues.sort((a, b) => byName(a.id, b.id))
+  let speakers = []
+  const bytes = readIfExists(path.join(projectDir, SPEAKERS_FILE))
+  if (bytes !== null) {
+    try {
+      speakers = normalizeSpeakers(JSON.parse(bytes.toString('utf8')))
+    } catch (e) {
+      errors.push(`${SPEAKERS_FILE}: not valid JSON: ${e.message}`)
+    }
+  }
+  const portraits = {}
+  for (const s of speakers) {
+    const id = s.portrait
+    if (!id || portraits[id] !== undefined) continue
+    const picture = isValidGraphicId(id) && !isGifGraphicId(id) ? readIfExists(path.join(projectDir, GRAPHICS_SRC, id)) : null
+    if (picture) portraits[id] = picture
+    else warnings.push(`${SPEAKERS_FILE}: the portrait "${id}" of "${s.name}" is not a picture of the graphics library`)
+  }
+  // A portrait the game would not find is left out, so it draws the box without one.
+  speakers = speakers.map(({ portrait, ...s }) => (portrait && portraits[portrait] ? { ...s, portrait } : s))
+  return { dialogues, speakers, portraits, errors, warnings }
+}
+
 function readIfExists(file) {
   try {
     return fs.readFileSync(file)
@@ -405,6 +452,31 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
   }
   const common = buildCommonManifest(commonRaw)
   for (const id of findCommonCycles(common.events)) errors.push(`common/${id}.json: common events call each other in a loop`)
+
+  // texts: the dialogues and speakers in one file, a file per language of the settings
+  const texts = loadTexts(projectDir)
+  errors.push(...texts.errors)
+  warnings.push(...texts.warnings)
+  setLoadedDialogues(texts.dialogues)
+  for (const [id, bytes] of Object.entries(texts.portraits)) {
+    if (chars.graphics[id] === undefined && placed.pictures[id] === undefined) add(`${GRAPHICS_OUT}/${id}`, 'graphic', bytes)
+  }
+  for (const { id } of settings.text.languages) {
+    let raw = null
+    const bytes = readIfExists(path.join(projectDir, TRANSLATIONS_SRC, `${id}.json`))
+    if (bytes !== null) {
+      try {
+        raw = JSON.parse(bytes.toString('utf8'))
+      } catch (e) {
+        errors.push(`${TRANSLATIONS_SRC}/${id}.json: not valid JSON: ${e.message}`)
+      }
+    }
+    add(`${TRANSLATIONS_OUT}/${id}.json`, 'translation', toJson(gameTranslations(normalizeTranslations(raw))))
+  }
+  for (const full of listFilesDeep(path.join(publicDir, TRANSLATIONS_OUT), (f) => f.endsWith('.json'))) {
+    const rel = posix(path.relative(publicDir, full))
+    if (!expected.has(rel)) actions.push({ rel, kind: 'translation', status: STATUS.STALE, content: null, pruneRoot: path.join(publicDir, TRANSLATIONS_OUT) })
+  }
 
   // tilesets: copy the ones the game lacks, then list everything the game has
   const gameTilesetsDir = path.join(publicDir, TILESETS_OUT)
@@ -677,6 +749,7 @@ export function planSync({ projectDir, publicDir, force = false, scriptsOutDir }
   add('data/database.json', 'manifest', toJson(database))
   add('data/settings.json', 'manifest', toJson(settings))
   add('data/common.json', 'manifest', toJson(common))
+  add('data/texts.json', 'manifest', toJson({ version: 1, dialogues: texts.dialogues, speakers: texts.speakers }))
   add(
     'data/tilesets.json',
     'manifest',
@@ -761,6 +834,8 @@ Generates what the game loads from the authored project data:
   game/public/data/database.json            global switches and variables
   game/public/data/settings.json            game settings (project/game-settings.json)
   game/public/data/common.json              common events (project/common/<id>.json)
+  game/public/data/texts.json               dialogues and speakers (project/dialogues/<id>.json, project/speakers.json)
+  game/public/data/translations/<id>.json   the translations of each language (project/translations/<id>.json)
   game/public/data/tilesets.json            every tileset PNG the game has
   game/public/data/looks.json               time profiles (project/looks.json)
   game/public/data/shaders.json             user shaders of looks (project/shaders/**/*.frag -> game/public/shaders/)

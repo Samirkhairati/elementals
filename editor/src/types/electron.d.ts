@@ -93,6 +93,12 @@ interface ElectronAPI {
   saveLooks: (looks: unknown) => Promise<({ success: true; looks: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getMapGroups: () => Promise<({ success: true; groups: unknown | null }) | IpcFailure>;
   saveMapGroups: (groups: unknown) => Promise<({ success: true; groups: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  /** Dialogues, speakers and translations as stored (docs/dialogues.md). */
+  getTexts: () => Promise<({ success: true; dialogues: unknown[]; speakers: unknown | null; translations: Record<string, unknown>; warnings: { file: string; error: string }[] }) | IpcFailure>;
+  saveDialogue: (dialogue: unknown) => Promise<({ success: true; dialogue: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  deleteDialogue: (id: string) => Promise<({ success: true; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  saveSpeakers: (speakers: unknown) => Promise<({ success: true; speakers: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
+  saveTranslations: (language: string, translations: unknown) => Promise<({ success: true; translations: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getPluginProject: () => Promise<({ success: true; project: unknown | null }) | IpcFailure>;
   savePluginProject: (project: unknown) => Promise<({ success: true; project: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   getPluginCollections: () => Promise<({ success: true; collections: Record<string, unknown>; warnings: { file: string; error: string }[] }) | IpcFailure>;

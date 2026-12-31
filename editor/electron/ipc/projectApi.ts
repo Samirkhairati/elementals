@@ -9,6 +9,7 @@ import { syncGameAssets, type AssetSyncSummary } from './gameAssets.js';
 import * as gameSettingsStore from './gameSettingsStore.js';
 import * as lookStore from './lookStore.js';
 import * as mapGroupStore from './mapGroupStore.js';
+import * as textStore from './textStore.js';
 import * as pluginStore from './pluginStore.js';
 import * as prefabStore from './prefabStore.js';
 import * as scriptStore from './scriptStore.js';
@@ -209,6 +210,18 @@ export function createProjectChannels(
     // ── map groups (project/map-groups.json; saving also refreshes data/map-groups.json, which takes the levels' places too) ──
     'get-map-groups': () => toResult(() => mapGroupStore.getMapGroups(root)),
     'save-map-groups': async (groups: unknown) => withAssetSync(toResult(() => mapGroupStore.saveMapGroups(root, groups))),
+
+    // ── texts (project/dialogues/<id>.json, speakers.json and translations/<language>.json; saving refreshes data/texts.json and data/translations) ──
+    'get-texts': () =>
+      toResult(() => {
+        const result = textStore.getTexts(root);
+        for (const w of result.warnings) console.warn(`[texts] ${w.file}: ${w.error}`);
+        return result;
+      }),
+    'save-dialogue': async (dialogue: unknown) => withAssetSync(toResult(() => textStore.saveDialogue(root, dialogue))),
+    'delete-dialogue': async (id: string) => withAssetSync(toResult(() => textStore.deleteDialogue(root, id))),
+    'save-speakers': async (speakers: unknown) => withAssetSync(toResult(() => textStore.saveSpeakers(root, speakers))),
+    'save-translations': async (language: string, translations: unknown) => withAssetSync(toResult(() => textStore.saveTranslations(root, language, translations))),
 
     // ── plugins (project/plugins.json and project/plugins/<pluginId>/<collectionId>.json; saving refreshes data/plugins.json) ──
     'get-plugin-project': () => toResult(() => pluginStore.getPluginProject(root)),

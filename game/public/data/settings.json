@@ -14,6 +14,7 @@
     "turnDelayMs": 50
   },
   "player": {
+    "name": "Player",
     "scene": "player"
   },
   "sun": {
@@ -79,6 +80,14 @@
         "keys": [
           "X"
         ]
+      }
+    ]
+  },
+  "text": {
+    "languages": [
+      {
+        "id": "en",
+        "name": "English"
       }
     ]
   }

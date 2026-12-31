@@ -268,7 +268,9 @@ describe('sync', () => {
         'data/scenes.json',
         'data/settings.json',
         'data/shaders.json',
+        'data/texts.json',
         'data/tilesets.json',
+        'data/translations/en.json',
         'graphics/props/ball.png',
         'graphics/sprites/characters/hero/run.png',
         'graphics/sprites/characters/hero/walk.png',
@@ -769,5 +771,37 @@ describe('plugins', () => {
     const sb = sandbox()
     fs.writeFileSync(path.join(sb.projectDir, 'plugins.json'), '{nope')
     assert.match(errorsOf(sb), /plugins.json: not valid JSON/)
+  })
+})
+
+describe('texts', () => {
+  test('writes dialogues, speakers, portraits and a file per language', () => {
+    const sb = sandbox()
+    assert.deepEqual((sb.sync(), sb.json('data/texts.json')), { version: 1, dialogues: [], speakers: [] })
+    assert.deepEqual(sb.json('data/translations/en.json'), { version: 1, texts: {} })
+
+    const file = (rel) => path.join(sb.projectDir, rel)
+    writeJson(file('game-settings.json'), { text: { languages: [{ id: 'en', name: 'English' }, { id: 'de', name: 'Deutsch' }] } })
+    writeJson(file('dialogues/intro.json'), { id: 'intro', name: 'Intro', lines: [{ id: 'l1', speaker: 'oak', text: 'Hi' }] })
+    writeJson(file('speakers.json'), { speakers: [{ id: 'oak', name: 'Oak', portrait: 'portraits/oak.png' }, { id: 'kid', name: 'Kid', portrait: 'portraits/gone.png' }] })
+    writeJson(file('translations/de.json'), { texts: { '#dialogue/intro/l1': { text: 'Hallo', from: 'Hi' } } })
+    sb.graphic('portraits/oak.png', 64, 64)
+    const { plan } = sb.sync()
+    assert.deepEqual(plan.errors, [])
+    assert.ok(plan.warnings.some((w) => w.includes('gone.png')))
+    const texts = sb.json('data/texts.json')
+    assert.equal(texts.dialogues[0].lines[0].text, 'Hi')
+    assert.deepEqual(texts.speakers, [{ id: 'oak', name: 'Oak', portrait: 'portraits/oak.png' }, { id: 'kid', name: 'Kid' }])
+    assert.ok(fs.existsSync(path.join(sb.publicDir, 'graphics/portraits/oak.png')))
+    assert.deepEqual(sb.json('data/translations/de.json').texts, { '#dialogue/intro/l1': 'Hallo' })
+
+    writeJson(file('game-settings.json'), {})
+    sb.sync()
+    assert.ok(!fs.existsSync(path.join(sb.publicDir, 'data/translations/de.json')))
+  })
+  test('reports a dialogue whose id is not its file name', () => {
+    const sb = sandbox()
+    writeJson(path.join(sb.projectDir, 'dialogues/intro.json'), { id: 'other', name: 'Intro' })
+    assert.match(errorsOf(sb), /dialogues\/intro\.json/)
   })
 })
