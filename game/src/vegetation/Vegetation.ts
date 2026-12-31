@@ -17,7 +17,7 @@ import { plantPictures, type PlantPictures } from "@shared/scatter/pictures.ts";
 import { inArea } from "@shared/scatter/place.ts";
 import type { ScatterPlant } from "@shared/scatter/recipe.ts";
 import { ScatterRenderer, type ScatterMesh } from "@shared/scatter/renderer.ts";
-import { plantShadows, type PlantShadow } from "./plantShadows";
+import { plantShadows, type PlantShadow as ThrownShadow } from "@shared/scatter/shadows.ts";
 
 type Camera = Phaser.Cameras.Scene2D.Camera;
 type Matrix = Phaser.GameObjects.Components.TransformMatrix;
@@ -124,9 +124,9 @@ export class Vegetation {
   }
 
   /** What the light needs of the plants that throw shadows. */
-  shadows(): PlantShadow[] {
+  shadows(): ThrownShadow[] {
     if (!this.renderer) return [];
-    const out: PlantShadow[] = [];
+    const out: ThrownShadow[] = [];
     for (const m of this.meadows) {
       if (m.def.recipe.plants.every((p) => p.shadow === "none")) continue;
       const mesh = this.meshOf(m, true);
@@ -293,7 +293,8 @@ export class Vegetation {
   private drawStill(waiting: Vegetation["waiting"], matrix: Matrix, camera: Camera): void {
     const ctx = (this.scene.game.renderer as Phaser.Renderer.Canvas.CanvasRenderer).currentContext;
     ctx.save();
-    matrix.copyToContext(ctx);
+    // (set, not multiplied: Phaser leaves the last camera on the context)
+    matrix.setToContext(ctx);
     ctx.imageSmoothingEnabled = false;
     for (const { meadow, first, last } of waiting) {
       ctx.globalAlpha = meadow.def.opacity * camera.alpha;

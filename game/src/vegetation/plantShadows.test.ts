@@ -3,7 +3,7 @@ import { ScatterField, stripAt } from "@shared/scatter/field.ts";
 import { planAtlas } from "@shared/scatter/atlas.ts";
 import { scatterArea } from "@shared/scatter/place.ts";
 import { cleanRecipe, type PlantShadow } from "@shared/scatter/recipe.ts";
-import { PLANT_SHADOWS_MAX, plantShadows } from "./plantShadows";
+import { PLANT_SHADOWS_MAX, plantShadows } from "@shared/scatter/shadows.ts";
 
 const texture = {} as WebGLTexture;
 const everything = { x: 0, y: 0, width: 2000, height: 2000 };

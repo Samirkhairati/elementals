@@ -19,7 +19,7 @@ import { lampsOf, sunNodeOf } from "./lights";
 import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
 import { outlinesOf, type DrawnPicture, type Outline } from "./shadowPictures";
 import { sunState } from "./sunState";
-import type { PlantShadow } from "@/vegetation/plantShadows";
+import type { PlantShadow } from "@shared/scatter/shadows.ts";
 
 /** Above every layer and character, below the debug grid. */
 const LIGHT_DEPTH = 99;

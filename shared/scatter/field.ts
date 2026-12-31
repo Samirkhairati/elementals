@@ -80,6 +80,23 @@ export class ScatterField {
     return this.blocks.has(index)
   }
 
+  /**
+   * Takes over the blocks of the field this one was a moment ago (somebody paints) in which nothing changed, and says which those
+   * are, so a stroke only works out what it touched.
+   */
+  adopt(before: ScatterField): Set<number> {
+    const same = new Set<number>()
+    if (before.recipe !== this.recipe || before.share !== this.share || before.area.shapes.length > 0 || this.area.shapes.length > 0) return same
+    for (const [index, block] of before.blocks) {
+      const top = (index * BLOCK_HEIGHT) / TILE
+      const rows = Array.from({ length: BLOCK_HEIGHT / TILE }, (_, i) => top + i)
+      if (!rows.every((row) => sameRuns(before.area.rows.get(row), this.area.rows.get(row)))) continue
+      this.blocks.set(index, block)
+      same.add(index)
+    }
+    return same
+  }
+
   /** The plants of a block, worked out once. */
   block(index: number): PlantBlock {
     let block = this.blocks.get(index)
@@ -109,6 +126,9 @@ export class ScatterField {
     }
   }
 }
+
+type Runs = ReturnType<ScatterArea['rows']['get']>
+const sameRuns = (a: Runs, b: Runs): boolean => a === b || (!!a && !!b && a.length === b.length && a.every(([start, n], i) => start === b[i][0] && n === b[i][1]))
 
 /**
  * Four corners per plant for the graphics card, in the order given. `places`: each kind's part of the texture (a texel is a map

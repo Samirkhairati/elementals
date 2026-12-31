@@ -24,6 +24,7 @@ import { runDrawOrder, sceneLayers, type SpriteRun } from './sceneLayers.ts'
 import { cleanTerrainKinds, terrainTileKey } from './terrain.ts'
 import { exportCell, exportTileset, polygonObject, solidCellBoxes, type CellExport } from './tileExport.ts'
 import { SCATTER_KIND, scatterProperty } from './scatter/exported.ts'
+import { scatterShapes } from './scatter/node.ts'
 import { CELL_SIZES, CELL_SIZE_PROPERTY, cellSizeOf, cellsPerTile } from './cellKeys.ts'
 
 
@@ -90,7 +91,6 @@ function shapeObjects(layer: CollisionLayerNode, nextId: () => number): TiledObj
 /** Vegetation: its recipe and area; the plants are worked out by the game (scatter/exported.ts). */
 function scatterLayer(node: ScatterNode, map: Pick<EditorMap, 'width' | 'height'>, at: { id: number; visible: boolean; opacity: number; z: number; more: TiledProperty[] }): TiledLayer {
   const cells = Object.keys(node.data ?? {}).map(Number).filter((k) => k >= 0 && k < map.width * map.height).map((k) => ({ col: k % map.width, row: Math.floor(k / map.width) }))
-  const shapes = node.children.flatMap((c) => (c.type === 'collisionShape' && c.visible !== false && c.closed && isUsableShape(c) ? [c.points] : []))
   return {
     id: at.id,
     name: node.name,
@@ -102,7 +102,7 @@ function scatterLayer(node: ScatterNode, map: Pick<EditorMap, 'width' | 'height'
     height: map.height,
     x: 0,
     y: 0,
-    properties: [{ name: 'kind', type: 'string', value: SCATTER_KIND }, { name: 'z', type: 'int', value: at.z }, { name: 'scatter', type: 'string', value: scatterProperty(node.recipe, cells, shapes) }, ...at.more],
+    properties: [{ name: 'kind', type: 'string', value: SCATTER_KIND }, { name: 'z', type: 'int', value: at.z }, { name: 'scatter', type: 'string', value: scatterProperty(node.recipe, cells, scatterShapes(node)) }, ...at.more],
   }
 }
 

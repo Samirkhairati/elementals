@@ -26,6 +26,8 @@ export interface ScatterView {
   toClip: { x: readonly [number, number, number]; y: readonly [number, number, number] }
   /** Seconds. */
   time: number
+  /** The wind is off (the editor's View menu). */
+  still?: boolean
   pushes: readonly Push[]
   /** Where the node's map begins, map pixels: a map beside the one played stands somewhere else. */
   offset?: { x: number; y: number }
@@ -94,7 +96,7 @@ export class ScatterRenderer {
     gl.uniform3f(uniform.uX, x[0], x[1], x[2] + x[0] * ox + x[1] * oy)
     gl.uniform3f(uniform.uY, y[0], y[1], y[2] + y[0] * ox + y[1] * oy)
     const wind = windAt(recipe.wind, view.time, { x: ox + (view.origin?.x ?? 0), y: oy + (view.origin?.y ?? 0) })
-    gl.uniform4f(uniform.uWind, wind.cycle, wind.strength, wind.delayX, wind.delayY)
+    gl.uniform4f(uniform.uWind, wind.cycle, view.still ? 0 : wind.strength, wind.delayX, wind.delayY)
     gl.uniform1f(uniform.uOwn, wind.own)
     const count = recipe.contact.bend > 0 ? Math.min(view.pushes.length, this.pushes.length / 3) : 0
     for (let i = 0; i < count; i++) {
@@ -139,6 +141,16 @@ export class ScatterRenderer {
     }
     for (const name of ATTRIBUTES) gl.disableVertexAttribArray(at[name])
     return drawn
+  }
+
+  /** The mesh shows another field of the same pictures from now on; the blocks in `same` stay on the graphics card. */
+  renew(mesh: ScatterMesh, field: ScatterField, same: ReadonlySet<number>): void {
+    mesh.field = field
+    for (const [index, buffer] of mesh.buffers) {
+      if (same.has(index)) continue
+      this.gl.deleteBuffer(buffer)
+      mesh.buffers.delete(index)
+    }
   }
 
   /** Takes a node's plants off the graphics card. */
