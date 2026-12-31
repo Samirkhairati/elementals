@@ -256,6 +256,7 @@ describe('sync', () => {
     assert.deepEqual(
       applied.map((a) => a.rel).filter((rel) => !rel.startsWith('data/scenes/') && !rel.startsWith('data/scene-maps/')).sort(),
       [
+        'data/audio.json',
         'data/autoloads.json',
         'data/characters.json',
         'data/common.json',
