@@ -624,6 +624,35 @@
       "y": 0
     },
     {
+      "id": 2,
+      "name": "Glade",
+      "objects": [],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 20,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "scatter"
+        },
+        {
+          "name": "z",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "scatter",
+          "type": "string",
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":30,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-wide\",\"graphicId\":\"plants/grass-wide.png\",\"weight\":40,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":30,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":11,\"spacingY\":8,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.7,\"reach\":22,\"leaves\":\"#76b556\"},\"ground\":\"grove grass\"},\"cells\":[[14,10,4],[15,10,4],[16,10,4],[17,10,4]],\"shapes\":[]}"
+        }
+      ]
+    },
+    {
       "data": [
         0,
         0,
@@ -1227,7 +1256,7 @@
         0
       ],
       "height": 20,
-      "id": 2,
+      "id": 3,
       "name": "Terrain",
       "opacity": 1,
       "type": "tilelayer",
@@ -1852,7 +1881,7 @@
         0
       ],
       "height": 20,
-      "id": 3,
+      "id": 4,
       "name": "Encounters",
       "opacity": 1,
       "type": "tilelayer",
@@ -2477,7 +2506,7 @@
         113
       ],
       "height": 20,
-      "id": 4,
+      "id": 5,
       "name": "stones",
       "opacity": 1,
       "type": "tilelayer",
@@ -3090,7 +3119,7 @@
         0
       ],
       "height": 20,
-      "id": 5,
+      "id": 6,
       "name": "mats",
       "opacity": 1,
       "type": "tilelayer",
@@ -3703,7 +3732,7 @@
         0
       ],
       "height": 20,
-      "id": 6,
+      "id": 7,
       "name": "reeds",
       "opacity": 1,
       "type": "tilelayer",
@@ -4316,7 +4345,7 @@
         0
       ],
       "height": 20,
-      "id": 7,
+      "id": 8,
       "name": "thicket",
       "opacity": 1,
       "type": "tilelayer",
@@ -4929,7 +4958,7 @@
         0
       ],
       "height": 20,
-      "id": 8,
+      "id": 9,
       "name": "water",
       "opacity": 1,
       "type": "tilelayer",
@@ -5542,7 +5571,7 @@
         0
       ],
       "height": 20,
-      "id": 9,
+      "id": 10,
       "name": "sand",
       "opacity": 1,
       "type": "tilelayer",
@@ -6155,7 +6184,7 @@
         119
       ],
       "height": 20,
-      "id": 10,
+      "id": 11,
       "name": "ground",
       "opacity": 1,
       "type": "tilelayer",
@@ -6165,7 +6194,7 @@
       "y": 0
     }
   ],
-  "nextlayerid": 11,
+  "nextlayerid": 12,
   "nextobjectid": 1,
   "orientation": "orthogonal",
   "renderorder": "right-down",
@@ -7182,6 +7211,91 @@
                     },
                     "out": {},
                     "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d4d9bae0-bd3d-427b-aa2e-e962d713b46d",
+      "name": "Sign: Encounters in Vegetation",
+      "x": 304,
+      "y": 576,
+      "components": {
+        "Transform": {
+          "x": 304,
+          "y": 576,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "0b47ab12-6d22-4d11-8d34-dbb62d222948",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "754ca9e7-f6ff-49d4-bf95-6214f9f8f324",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "351866d2-8f42-41cc-b2bf-3d8328f0fa77"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "351866d2-8f42-41cc-b2bf-3d8328f0fa77",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Encounters in Vegetation",
+                      "text": "The grass to the right is a Vegetation node. Its Ground (Properties > Walking through) is \"grove grass\" too, so the same Encounter table, Grove meadow, finds it: wild creatures without a layer of their own."
+                    },
+                    "out": {},
+                    "x": 280,
                     "y": 0
                   }
                 ],
