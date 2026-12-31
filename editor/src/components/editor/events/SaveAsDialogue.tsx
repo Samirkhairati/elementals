@@ -9,6 +9,9 @@ import { inputClass, SmallButton } from './primitives'
 
 const note = (n: GraphNode): string => (typeof n.params.context === 'string' ? n.params.context : '')
 
+/** The form opens at the end of a panel that scrolls. */
+const intoView = (el: HTMLElement | null): void => el?.scrollIntoView?.({ block: 'nearest' })
+
 /** Under a Show Text (or the choices after one): puts what is said into a dialogue of the database, played here in its place. */
 export function SaveAsDialogue({ graph, nodeId, onChange }: { graph: EventGraph; nodeId: string; onChange: (graph: EventGraph, select?: string | null) => void }) {
   const env = useEventEnv()
@@ -36,6 +39,7 @@ export function SaveAsDialogue({ graph, nodeId, onChange }: { graph: EventGraph;
   const said = `${texts.lines.length} ${texts.lines.length === 1 ? 'text' : 'texts'}${texts.choices.length > 0 ? ' and the choices' : ''}`
   return (
     <form
+      ref={intoView}
       className="mt-2 space-y-1.5 rounded border border-border bg-background/40 p-2"
       onSubmit={(e) => {
         e.preventDefault()

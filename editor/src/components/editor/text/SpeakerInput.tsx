@@ -28,7 +28,7 @@ export function SpeakerInput({ id, value, onChange, className, onKeyDown, ...res
         suggestions={speakers.map((s) => s.name)}
         onCommit={(typed) => onChange(speakerRef(speakers, typed))}
         onKeyDown={onKeyDown}
-        style={known?.color ? { color: known.color } : undefined}
+        style={known?.color ? { boxShadow: `inset 3px 0 ${known.color}` } : undefined}
       />
       {value !== '' && !known && (
         <IconButton title={`Add ${value} to the speakers (a colour, a portrait, translations)`} onClick={() => onChange(addSpeaker(value.replaceAll('/', ' ')))}>

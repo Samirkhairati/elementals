@@ -30,10 +30,10 @@ describe('the player scene', () => {
   })
 
   it('Game Settings › Player scene picks a scene, the shipped one by default; "" is the built-in player', () => {
-    expect(defaultGameSettings().player).toEqual({ scene: PLAYER_SCENE_ID })
+    expect(defaultGameSettings().player).toEqual({ scene: PLAYER_SCENE_ID, name: 'Player' })
     expect(normalizeGameSettings({ player: { scene: ' hero ' } }).player.scene).toBe('hero')
     expect(normalizeGameSettings({ movement: {} }).player.scene).toBe(PLAYER_SCENE_ID)
-    const field = GAME_SETTINGS_SCHEMA.find((c) => c.id === 'player')!.fields[0]
+    const field = GAME_SETTINGS_SCHEMA.find((c) => c.id === 'player')!.fields.find((f) => f.key === 'scene')!
     expect(field).toMatchObject({ kind: 'pick', pick: 'scene' })
     if (field.kind !== 'pick') throw new Error('not a pick')
     expect(pickSettingOptions(field, '', { scenes: [{ id: 'player', name: 'Player' }], scripts: {} }).map((o) => o.label)).toEqual(['Built-in player', 'Player (player)'])

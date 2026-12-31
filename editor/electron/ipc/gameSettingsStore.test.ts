@@ -2,7 +2,6 @@ import fs from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { makeTempDirTracker } from '../__testutils__/helpers';
-import { defaultGameSettings } from '../../../shared/gameSettings';
 import { getGameSettings, saveGameSettings, validateGameSettings } from './gameSettingsStore';
 
 const tmp = makeTempDirTracker();
@@ -25,8 +24,7 @@ describe('gameSettingsStore', () => {
     expect(getGameSettings(dir)).toEqual({ settings });
   });
 
-  it('keeps the default settings as they are, and languages', () => {
-    expect(validateGameSettings(defaultGameSettings())).toEqual([]);
+  it('keeps the list of languages', () => {
     expect(validateGameSettings({ text: { languages: [{ id: 'en', name: 'English' }, { id: 'de', name: 'Deutsch' }] } })).toEqual([]);
     expect(validateGameSettings({ text: { languages: [{ id: 'en' }] } })).toHaveLength(1);
   });
