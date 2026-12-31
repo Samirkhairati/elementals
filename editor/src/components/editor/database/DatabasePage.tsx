@@ -1,6 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Sparkles, Speech, Swords, Table2, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
+import { Bug, Flame, Grid3x3, Image, Languages, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Sparkles, Speech, Swords, Table2, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
 import { GROUP_LABELS, characterCounts, databaseTables, getTable, unusedGraphics, type DatabaseTable, type TableGroup } from '@/lib/databaseModel'
 import { collectionView } from '@/plugins/CollectionTable'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
@@ -17,13 +17,14 @@ import { ShadersPage } from './ShadersPage'
 import { DialogueDetail, DialoguesBrowser, DialoguesToolbar } from './DialoguesTable'
 import { SpeakerDetail, SpeakersBrowser, SpeakersToolbar } from './SpeakersTable'
 import { useTexts, type TextProject } from '@/lib/textProject'
+import { TranslationsPage } from './TranslationsPage'
 import { MapDetail, MapsBrowser } from './MapsTable'
 import { TilesetDetail, TilesetsBrowser, TilesetsToolbar } from './TilesetsTable'
 import { ImportDialog } from './ImportDialog'
 import { acceptable, dropCandidates, graphicImporter, looseFiles, pickCandidates, pickFolderCandidates, tilesetImporter, type Candidate, type ImportResult, type Importer } from './importFlow'
 import type { LibraryControls, TableProps } from './shared'
 
-const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Speech, Zap, Flame, Swords, Puzzle, Scroll, Table2 }
+const ICONS: Record<string, LucideIcon> = { Image, Languages, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Speech, Zap, Flame, Swords, Puzzle, Scroll, Table2 }
 
 export interface DatabaseSearch {
   table?: string
@@ -61,6 +62,7 @@ const VIEWS: Record<string, TableView> = {
   maps: { Browser: MapsBrowser, Detail: MapDetail },
   dialogues: { Browser: DialoguesBrowser, Detail: DialogueDetail, Toolbar: DialoguesToolbar },
   speakers: { Browser: SpeakersBrowser, Detail: SpeakerDetail, Toolbar: SpeakersToolbar },
+  translations: { Browser: () => null, Detail: () => null, full: TranslationsPage },
   shaders: { Browser: () => null, Detail: () => null, full: ShadersPage },
   flags: { Browser: () => null, Detail: () => null, full: FlagsTable },
 }

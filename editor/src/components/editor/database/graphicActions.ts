@@ -1,6 +1,7 @@
 // What the Graphics table does with the library: rename, move and delete pictures and folders, each one planned
 // first (so the dialog can show what gets rewritten) and applied through lib/assetOps.
 
+import { movePortraits } from '@/lib/textProject'
 import { allFolders, applyAssetPlan, canMoveFolder, folderChanges, folderOfId, graphicDeleteGuard, joinId, leafOfId, planGraphicChanges, summarizeReferences, type AssetPlan, type IdChange } from '@/lib/assetOps'
 import { describeSelection, topLevelOnly, type LibrarySelection } from '@/lib/librarySelection'
 import type { OpResult } from '@/lib/opResult'
@@ -27,6 +28,7 @@ export function graphicActions(data: DatabaseData) {
 
   const run = async (p: AssetPlan, diskOp: () => Promise<OpResult>, what: string): Promise<Outcome> => {
     const r = await applyAssetPlan(p, diskOp, io)
+    if (r.ok) movePortraits(p.changes)
     await data.reload()
     const refs = p.references.length
     return { ok: r.ok, error: r.error, message: r.ok ? `${what}${refs ? `; ${summarizeReferences(p.references)} updated` : ''}.` : '' }

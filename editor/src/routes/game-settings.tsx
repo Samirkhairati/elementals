@@ -1,5 +1,5 @@
 import { useGameSettings } from '@/hooks/useGameSettings'
-import { EdButton, Field, NumberField, Section, Toggle } from '@/components/editor/ui/controls'
+import { EdButton, Field, NumberField, Section, TextField, Toggle } from '@/components/editor/ui/controls'
 import { Select } from '@/components/editor/ui/fields'
 import { useSceneLibrary } from '@/lib/sceneLibrary'
 import { pickSettingOptions } from '@/lib/pickSettingOptions'
@@ -7,6 +7,8 @@ import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { useScriptProject } from '@/scripts/scriptProject'
 import { InputMapEditor } from '@/components/settings/InputMapEditor'
 import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type GameSettingValue, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
+import type { Language } from '../../../shared/text/languages'
+import { LanguagesEditor } from '@/components/settings/LanguagesEditor'
 import type { InputAction } from '../../../shared/inputMap'
 import { KeepScroll } from '@/components/editor/ui/KeepScroll'
 
@@ -48,6 +50,8 @@ export function GameSettingsPage() {
                   const value = (settings[category.id] as unknown as Record<string, GameSettingValue>)[field.key]
                   return field.kind === 'inputMap' ? (
                     <InputMapEditor key={field.key} info={field.info} actions={value as InputAction[]} onChange={(next) => set(category.id, field.key, next)} />
+                  ) : field.kind === 'languages' ? (
+                    <LanguagesEditor key={field.key} info={field.info} languages={value as Language[]} onChange={(next) => set(category.id, field.key, next)} />
                   ) : (
                     <SettingRow key={field.key} field={field} value={value as SettingValue} onChange={(next) => set(category.id, field.key, next)} />
                   )
@@ -78,6 +82,8 @@ export function SettingRow({ field, value, onChange }: { field: SettingField; va
         <PickSettingSelect id={id} field={field} value={typeof value === 'string' ? value : field.default} onChange={onChange} />
       ) : field.kind === 'toggle' ? (
         <Toggle id={id} aria-label={field.label} checked={value === true} onChange={onChange} />
+      ) : field.kind === 'text' ? (
+        <TextField id={id} aria-label={field.label} className="w-48" placeholder={field.placeholder ?? field.default} value={typeof value === 'string' ? value : field.default} onCommit={(text) => onChange(text.trim().slice(0, field.maxLength))} />
       ) : (
         <NumberField
           id={id}

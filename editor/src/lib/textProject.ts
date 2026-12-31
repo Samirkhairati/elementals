@@ -135,6 +135,12 @@ export function editSpeaker(id: string, patch: Partial<Omit<Speaker, 'id'>>): vo
   putSpeakers(normalizeSpeakers({ speakers: state.speakers.map((s) => (s.id === id ? { ...s, ...patch } : s)) }))
 }
 
+/** Graphics got other ids: the speakers whose portraits they are follow. */
+export function movePortraits(changes: readonly { from: string; to: string }[]): void {
+  const to = new Map(changes.map((c) => [c.from, c.to]))
+  if (state.speakers.some((s) => s.portrait && to.has(s.portrait))) putSpeakers(state.speakers.map((s) => (s.portrait && to.has(s.portrait) ? { ...s, portrait: to.get(s.portrait) } : s)))
+}
+
 export function removeSpeaker(id: string): void {
   putSpeakers(state.speakers.filter((s) => s.id !== id))
 }

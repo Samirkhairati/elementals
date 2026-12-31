@@ -5,6 +5,7 @@ import { useSpriteAssets, type UseSpriteAssets } from '@/hooks/useSpriteAssets'
 import { buildProjectReferences, type ProjectReferences } from '@/lib/referenceIndex'
 import { useTilesetOps, type TilesetOps } from './useTilesetOps'
 import { readTilesets } from '@/lib/autotiles'
+import { useTexts } from '@/lib/textProject'
 import { useSceneDocuments } from '@/lib/projectDocuments'
 import type { AutotileSet } from '../../../../../shared/autotile'
 import type { TilesetMetaPatch } from '../../../../../shared/tileset'
@@ -86,8 +87,9 @@ export function useDatabaseData(): DatabaseData {
     }
   }, [])
   const scenes = useSceneDocuments()
+  const { speakers } = useTexts()
   const maps = useMemo(() => [...scenes.filter((s) => s.scene?.map), ...mapFiles], [scenes, mapFiles])
   const documents = useMemo(() => [...scenes, ...mapFiles], [scenes, mapFiles])
-  const refs = useMemo(() => buildProjectReferences(documents as never, Object.values(sprites.characters).map((c) => ({ id: c.id, def: c.def }))), [documents, sprites.characters])
+  const refs = useMemo(() => buildProjectReferences(documents as never, Object.values(sprites.characters).map((c) => ({ id: c.id, def: c.def })), speakers), [documents, sprites.characters, speakers])
   return useMemo(() => ({ sprites, tilesets, tilesetFolders, tilesetOps, maps, mapFiles, documents, refs, reload, saveAutotiles, saveTilesetMeta }), [sprites, tilesets, tilesetFolders, tilesetOps, maps, mapFiles, documents, refs, reload, saveAutotiles, saveTilesetMeta])
 }

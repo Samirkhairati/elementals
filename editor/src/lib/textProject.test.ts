@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadedDialogue } from '../../../shared/text/dialogues'
 import { inlineKey } from '../../../shared/text/languages'
-import { addDialogue, addSpeaker, carryTranslations, editDialogue, editSpeaker, flushTexts, getTextProject, loadTexts, removeDialogue, resetTexts, translateText } from './textProject'
+import { addDialogue, addSpeaker, carryTranslations, editDialogue, editSpeaker, flushTexts, getTextProject, loadTexts, movePortraits, removeDialogue, resetTexts, translateText } from './textProject'
 
 const ok = () => Promise.resolve({ success: true })
 const api = {
@@ -59,6 +59,12 @@ describe('textProject', () => {
     await flushTexts()
     expect(getTextProject().speakers[1]).toEqual({ id: 'may', name: 'May', folder: 'town' })
     expect(api.saveSpeakers).toHaveBeenCalledTimes(1)
+  })
+
+  it('a portrait follows its graphic', () => {
+    editSpeaker('oak', { portrait: 'faces/oak.png' })
+    movePortraits([{ from: 'faces/oak.png', to: 'people/oak.png' }])
+    expect(getTextProject().speakers[0].portrait).toBe('people/oak.png')
   })
 
   it('translates a text, takes it out again, and carries it along when the words change', async () => {

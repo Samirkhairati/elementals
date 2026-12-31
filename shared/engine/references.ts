@@ -18,9 +18,10 @@ export type RefTarget =
 export type RefSource =
   | { table: 'map'; mapFile: string; mapName: string; entityId: string; entityName: string; stateIndex?: number; stateName?: string; nodeId?: string; nodeType?: string; layer?: string }
   | { table: 'character'; id: string; sheet?: string; binding?: string }
+  | { table: 'speaker'; id: string }
   | { table: 'prefab'; id: string };
 
-export type RefWhere = 'sprite' | 'state-appearance' | 'node' | 'condition' | 'sheet' | 'binding' | 'tileset-layer' | 'image-layer';
+export type RefWhere = 'sprite' | 'state-appearance' | 'node' | 'condition' | 'sheet' | 'binding' | 'tileset-layer' | 'image-layer' | 'portrait';
 
 export interface Reference {
   target: RefTarget;
@@ -155,6 +156,8 @@ export interface ReferenceInput {
   maps: readonly RefMap[];
   characters: readonly { id: string; def: CharacterDef }[];
   prefabs?: readonly RefPrefab[];
+  /** The speakers of the dialogues (their portraits are graphics). */
+  speakers?: readonly { id: string; name: string; portrait?: string }[];
 }
 
 export interface ReferenceIndex {
@@ -259,6 +262,10 @@ export function buildReferenceIndex(input: ReferenceInput): ReferenceIndex {
     for (const [binding, clip] of Object.entries(c.def.bindings ?? {})) {
       all.push({ target: { table: 'character', id: c.id, clip }, source: { table: 'character', id: c.id, binding }, where: 'binding', label: `${c.def.name || c.id} › binding ${binding}` });
     }
+  }
+
+  for (const s of input.speakers ?? []) {
+    if (s.portrait) all.push({ target: { table: 'graphic', id: s.portrait }, source: { table: 'speaker', id: s.id }, where: 'portrait', label: `Speaker ${s.name} › portrait` });
   }
 
   for (const p of input.prefabs ?? []) {
