@@ -60,6 +60,7 @@ const NODE_HELP: Record<SceneNodeType, string> = {
   pluginNode: 'Its box (in pixels, bottom-centred on its anchor) and its fields come from the plugin; the game part of the plugin makes it after the map loads. Inside an entity it travels with it. Left out of the export while its plugin is off.',
   objects: 'An old layer kind, kept so old maps open. Use Nodes and Sprites instead.',
   picture: 'Crops are regions of the one shared picture, never copies. Lock pictures to their layer (top toolbar) picks a sprite on the canvas only while its own Node is active; a Node with Pick as one is picked whole.',
+  scatter: 'Paint its area with the brush or draw it with the shape tools, then set in the Properties panel what grows there, how close, how it is laid out, how the wind moves it and what happens when somebody walks through. The plants are worked out from the seed: the same map always grows the same ones, and painting one corner does not move the others. A special tree with an event of its own is a scene, not a plant.',
   look: 'One per TileMap, Sprite, Node or map. In a Node or at the top of the map it reaches the rows above it and leaves the ones below it alone: drag it to the bottom to grade everything. Profiles (project looks) switch all looks at once.',
   collision: 'Paint tiles or draw shapes (+ Tiles / + Shape / + Rect in the Collision panel). Every StaticBody of the map exports into the one collision layer the game reads.',
   collisionTiles: 'Painting with the collision tools puts cells into the picked set.',
@@ -133,6 +134,10 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   pluginNode: info('pluginNode', 'Plugin node', 'A node of a type a plugin adds: a box on the map with settings of its own', 'puzzle', '#a3a3a3', false, 'scene'),
   objects: info('objects', 'Objects Layer', 'Kept for old maps', 'box', '#fbbf24', false, 'drawing', true, false, LAYER_Z),
   picture: info('picture', 'Sprite', 'A picture or the first frame of a sprite, placed anywhere', 'image', '#a78bfa', true, 'drawing', true, true, SPRITE_PROPS),
+  scatter: info('scatter', 'Vegetation', 'Grass, flowers or trees that fill an area you paint or draw', 'sprout', '#4ade80', true, 'drawing', true, false, [
+    ...LAYER_Z,
+    opacityProp('Vegetation opacity'),
+  ]),
   look: info('look', 'Look', 'Colour grading and drop shadow: of the TileMap or Sprite it is in, or of the rows above it in a Node or the map', 'palette', '#f472b6', false, 'drawing'),
   collision: info('collision', 'StaticBody', "The map's collision: painted tiles and shapes the player cannot cross", 'brick-wall', '#f87171', true, 'collision', true),
   collisionTiles: info('collisionTiles', 'Collision Tiles', 'A named set of the painted collision tiles', 'grid-3x3', '#fca5a5', false, 'collision'),

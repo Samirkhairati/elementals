@@ -39,10 +39,12 @@ const overlaps = (a: DepthRect, b: DepthRect): boolean => a.left < b.right && b.
  * building drawn early but standing low (anchor 618) and one drawn later standing higher (anchor 370) can never both be
  * right for a character between them: it would be behind one of them however it stands. Kahn's topological sort with
  * the overlapping pairs as edges, always taking the free picture that stands highest (ties: the earlier one).
+ *
+ * The items from `looseFrom` on (the strips of vegetation, vegetation/) are stacked by nobody: they only go by their y.
  */
-export function ySortDrawOrder(ys: readonly number[], rects: readonly DepthRect[]): number[] {
-  const n = ys.length;
-  if (rects.length !== n) return Array.from({ length: n }, (_, k) => k);
+export function ySortDrawOrder(ys: readonly number[], rects: readonly DepthRect[], looseFrom = ys.length): number[] {
+  const n = looseFrom;
+  if (rects.length !== ys.length) return ys.map((_, k) => k);
   const after: number[][] = Array.from({ length: n }, () => []);
   const waiting = new Array<number>(n).fill(0);
   for (let i = 0; i < n; i++) {
@@ -55,6 +57,8 @@ export function ySortDrawOrder(ys: readonly number[], rects: readonly DepthRect[
   }
   const free: number[] = [];
   for (let k = 0; k < n; k++) if (waiting[k] === 0) free.push(k);
+  const loose = ys.map((_, k) => k).slice(n).sort((a, b) => ys[a] - ys[b] || a - b);
+  let nextLoose = 0;
   const order: number[] = [];
   while (free.length > 0) {
     let best = 0;
@@ -63,10 +67,12 @@ export function ySortDrawOrder(ys: readonly number[], rects: readonly DepthRect[
       const b = free[best];
       if (ys[a] < ys[b] || (ys[a] === ys[b] && a < b)) best = f;
     }
+    while (nextLoose < loose.length && ys[loose[nextLoose]] < ys[free[best]]) order.push(loose[nextLoose++]);
     const k = free.splice(best, 1)[0];
     order.push(k);
     for (const j of after[k]) if (--waiting[j] === 0) free.push(j);
   }
+  for (; nextLoose < loose.length; nextLoose++) order.push(loose[nextLoose]);
   return order;
 }
 
@@ -107,20 +113,44 @@ export class YSortField {
     return this.band + (index + 1) / (this.ys.length + 1);
   }
 
-  /** Place (0..n) in `order` (indices into the pictures) with the fewest wrong pictures for a character at `y`; slot j = after the j-th. */
-  private bestPlace(y: number, order: readonly number[]): number {
+  /**
+   * The place (0..n, j = after the j-th picture) with the fewest wrong pictures for a character at `y`, counting only the ones
+   * `box` overlaps when it is given; `low` / `high` are the places between which that stays the same, null when none counts.
+   * (Called for every character every frame, with a map full of vegetation over thousands of strips: no lists are made.)
+   */
+  private bestPlace(y: number, box?: DepthRect): { place: number; low: number; high: number } | null {
+    const { ys, rects } = this;
+    const n = ys.length;
+    const counts = (k: number) => box === undefined || overlaps(box, rects[k]!);
     let wrong = 0;
-    for (const k of order) if (this.ys[k] < y) wrong++;
+    let any = false;
+    for (let k = 0; k < n; k++) {
+      if (!counts(k)) continue;
+      any = true;
+      if (ys[k] < y) wrong++;
+    }
+    if (!any) return null;
     let best = wrong;
     let place = 0;
-    for (let j = 0; j < order.length; j++) {
-      wrong += this.ys[order[j]] < y ? -1 : 1;
+    let low = 0;
+    let high = n;
+    // The place is known, the next picture that counts ends it.
+    let open = true;
+    for (let k = 0; k < n; k++) {
+      if (!counts(k)) continue;
+      if (open) {
+        high = k;
+        open = false;
+      }
+      wrong += ys[k] < y ? -1 : 1;
       if (wrong < best) {
         best = wrong;
-        place = j + 1;
+        place = low = k + 1;
+        high = n;
+        open = true;
       }
     }
-    return place;
+    return { place, low, high };
   }
 
   /**
@@ -130,21 +160,11 @@ export class YSortField {
   public entityDepth(depth: number, y: number, box?: DepthRect): number {
     const n = this.ys.length;
     if (n === 0 || depth !== this.band) return sortDepth(depth, y);
-    const all = Array.from({ length: n }, (_, k) => k);
     // Where plain y-sorting against every picture would put it: keeps characters in y order when nothing overlaps.
-    const natural = this.bestPlace(y, all);
-    let slot = natural;
-    if (box && this.rects.length === n) {
-      const touched = all.filter((k) => overlaps(box, this.rects[k]!));
-      if (touched.length > 0) {
-        const j = this.bestPlace(y, touched);
-        // Any slot between the neighbours it must stay between is equal for the pictures it touches; take the
-        // one closest to the natural one.
-        const low = j === 0 ? 0 : touched[j - 1] + 1;
-        const high = j === touched.length ? n : touched[j];
-        slot = Math.min(Math.max(natural, low), high);
-      }
-    }
+    const natural = this.bestPlace(y)?.place ?? 0;
+    // Any place between the pictures it must stay between is equal for the ones it touches: the one closest to the natural one.
+    const touched = box && this.rects.length === n ? this.bestPlace(y, box) : null;
+    const slot = touched ? Math.min(Math.max(natural, touched.low), touched.high) : natural;
     // Inside the gap, characters still sort by y among themselves (strictly between its two pictures).
     const within = 0.005 + 0.99 * Math.min(Math.max(y, 0) / Y_SORT_RANGE, 1);
     return this.band + (slot + within) / (n + 1);
