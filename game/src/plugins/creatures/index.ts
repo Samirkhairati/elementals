@@ -18,6 +18,7 @@ import { num, str } from "@/events/commands/params";
 import type { GamePlugin } from "../types";
 import { Party, type OwnedCreature } from "./party";
 import { readTrainerTeam, TrainerTeamComponent, type TrainerTeamMember } from "./TrainerTeamComponent";
+import { eventTextScope, textRequest } from "@/text/say";
 
 /** The API other plugins get with `ctx.use("creatures.party")`. */
 export type CreaturesPartyApi = Party;
@@ -92,7 +93,7 @@ export const creaturesGamePlugin: GamePlugin = {
       const asked = await ctx.scripts.ask(CREATURE_HOOKS.battle, { kind, trainer: options.trainer ?? "", foes: known.map((f) => ({ ...f })), party: party.party.map(info) }, { script: rule });
       if (asked === "won" || asked === "lost") return asked;
       const mine = party.party.map((c) => makeBattler(c.species, c.level, data, { uid: c.uid, nickname: c.nickname, hp: c.hp }));
-      const state = startBattle(kind, options.foeName ?? "", mine, known.map((f) => makeBattler(f.species, f.level, data)));
+      const state = startBattle(kind, options.foeName ?? "", mine, known.map((f) => makeBattler(f.species, f.level, data)), (id, values) => ctx.text(id, values));
       const seed = (Date.now() ^ (++battles * 2654435761)) >>> 0;
       let played: unknown;
       try {
@@ -150,7 +151,7 @@ export const creaturesGamePlugin: GamePlugin = {
       const outcome = await rt.guard(battle(kind, foes, { trainer, foeName, signal: rt.signal }));
       if (outcome === null) return { port: "won" } as const;
       const defeatText = kind === "trainer" ? str(ctx.record(CREATURE_COLLECTIONS.trainers, trainer) ?? {}, "defeatText") : "";
-      if (outcome === "won" && defeatText && params.sayDefeat !== false) await rt.guard(rt.ctx.ui.showText({ speaker: foeName, text: defeatText }, rt.signal));
+      if (outcome === "won" && defeatText && params.sayDefeat !== false) await rt.guard(rt.ctx.ui.showText(textRequest(eventTextScope(rt.ctx), foeName, defeatText), rt.signal));
       if (outcome === "lost" && params.canLose !== true) {
         party.healAll();
         if (healSpot && rt.ctx.maps.hasMap(healSpot.map)) await rt.guard(rt.ctx.maps.warp({ map: healSpot.map, x: healSpot.col, y: healSpot.row, fade: true }));

@@ -37,6 +37,7 @@ export const MANIFEST_KEYS = {
   resources: "manifest:resources",
   scenes: "manifest:scenes",
   mapGroups: "manifest:mapGroups",
+  texts: "manifest:texts",
 } as const;
 
 /** Cache key of what a scene spawns (`data/scenes/<id>.json`). */
@@ -59,6 +60,7 @@ export const MANIFEST_URLS = {
   resources: "data/resources.json",
   scenes: "data/scenes.json",
   mapGroups: "data/map-groups.json",
+  texts: "data/texts.json",
 } as const;
 
 /** Where what a scene spawns is (`id` as `data/scenes.json` lists it). */

@@ -243,9 +243,9 @@ describe('dialogue text helpers', () => {
     expect(paginateLines('a\nb', 0)).toEqual(['a', 'b']);
   });
   it('normalises legacy string and object payloads', () => {
-    expect(normalizeDialogue('hi')).toEqual({ speaker: '', text: 'hi' });
-    expect(normalizeDialogue({ speaker: ' Ann ', text: 't' })).toEqual({ speaker: 'Ann', text: 't' });
-    expect(normalizeDialogue(undefined)).toEqual({ speaker: '', text: '' });
+    expect(normalizeDialogue('hi')).toMatchObject({ speaker: '', text: 'hi' });
+    expect(normalizeDialogue({ speaker: ' Ann ', text: 't' })).toMatchObject({ speaker: 'Ann', text: 't' });
+    expect(normalizeDialogue(undefined)).toMatchObject({ speaker: '', text: '' });
   });
   it('moveCursor wraps both ways', () => {
     expect(moveCursor(0, -1, 3)).toBe(2);

@@ -3,6 +3,8 @@ import type { ConditionContext } from "./conditions";
 import type { Entity } from "@/ecs/Entity";
 import type { PlayHandle, PlayOptions, SpeedChange } from "@/sprites/animatorOps";
 import type { AppearancePersist } from "./AppearanceOverrides";
+import type { TextColorSpan, TextPause } from "@shared/text/codes.ts";
+import type { GameTexts } from "@/text/GameTexts";
 import type { GameFlags } from "./GameFlags";
 import type { Inventory } from "./Inventory";
 
@@ -21,10 +23,20 @@ export interface ChoicesRequest {
   allowCancel: boolean;
 }
 
+/** A text for the dialogue box, in the player's language and with its codes worked out (text/say.ts makes them). */
+export interface TextRequest {
+  speaker: string;
+  text: string;
+  speakerColor?: string;
+  portrait?: string;
+  colors?: TextColorSpan[];
+  pauses?: TextPause[];
+}
+
 /** Screen-facing services (dialogue box, choice menu, fades). Every call must settle when `signal` aborts. */
 export interface EventUI {
   /** Resolves when the player dismissed the text. */
-  showText(request: { speaker: string; text: string }, signal: AbortSignal): Promise<void>;
+  showText(request: TextRequest, signal: AbortSignal): Promise<void>;
   /** Resolves with the chosen option index, or -1 when cancelled. */
   showChoices(request: ChoicesRequest, signal: AbortSignal): Promise<number>;
   fadeScreen(mode: "in" | "out", ms: number, signal: AbortSignal): Promise<void>;
@@ -155,6 +167,8 @@ export interface EventContext {
   flags: GameFlags;
   inventory: Inventory;
   ui: EventUI;
+  /** The dialogues, speakers and translations. */
+  texts: GameTexts;
   clock: EventClock;
   ops: EntityOps;
   maps: MapService;

@@ -1,20 +1,28 @@
-import { Scene, GameObjects, Tweens } from "phaser";
+import { Scene, GameObjects, Textures, Tweens, type Time } from "phaser";
 import { EventBus, Events } from "@/utils/EventBus";
 import {
   breakLongWords,
   dialogueBoxMetrics,
+  dialogueTextArea,
+  marksOfPages,
   normalizeDialogue,
   paginateLines,
+  type DialogueContent,
   type DialoguePayload,
+  type PageMarks,
 } from "./dialogueText";
 import { DIALOGUE_COLORS, drawDialoguePanel } from "./dialoguePanel";
 import { UI_FONT } from "@/ui/font";
+import { pictureTextureKey } from "@/world/imageLayers";
+
+const colorNumber = (hex: string): number => parseInt(hex.slice(1), 16);
 
 /**
- * Dialogue box with an optional speaker plate. Long text is word-wrapped to the box (bitmap font) and
+ * Dialogue box with an optional speaker plate (its name in the speaker's colour) and portrait. Long text is word-wrapped to the box (bitmap font) and
  * split into pages; `advance()` shows the next page and returns false after the last one (the caller
  * then closes the box). Tapping the box does the same as the action key. A bobbing arrow at the bottom
- * right says there is more; a small square marks the last page. The box slides in when it opens.
+ * right says there is more; a small square marks the last page. The box slides in when it opens. A `{pause:500}` holds the rest
+ * of its page back; the action key brings it at once. Colours need WebGL: the canvas renderer draws them in ink.
  */
 export class DialogueHUD {
   private scene: Scene;
@@ -28,8 +36,11 @@ export class DialogueHUD {
   private openTimestamp: number = 0;
   private pages: string[] = [""];
   private pageIndex = 0;
-  private speaker = "";
-  private fullText = "";
+  private marks: PageMarks[] = [{ colors: [], pauses: [] }];
+  private content: DialogueContent = normalizeDialogue("");
+  private readonly portrait: GameObjects.Image;
+  /** Waiting for a pause of the page to end. */
+  private pause: Time.TimerEvent | null = null;
   private maxLines = 3;
   /** Text size and line height, from the window's size (dialogueBoxMetrics). */
   private line = 48;
@@ -61,6 +72,9 @@ export class DialogueHUD {
     this.textObject = this.scene.add.bitmapText(0, 0, UI_FONT, "", this.line);
     this.container.add(this.textObject);
 
+    this.portrait = this.scene.add.image(0, 0, "__DEFAULT").setVisible(false);
+    this.container.add(this.portrait);
+
     this.speakerText = this.scene.add.bitmapText(0, 0, UI_FONT, "", this.line);
     this.container.add(this.speakerText);
 
@@ -74,10 +88,8 @@ export class DialogueHUD {
   }
 
   public show(payload: DialoguePayload) {
-    const { speaker, text } = normalizeDialogue(payload);
+    this.content = normalizeDialogue(payload);
     this.openTimestamp = Date.now();
-    this.speaker = speaker;
-    this.fullText = text;
     this.isVisible = true;
     this.container.setVisible(true);
     this.layout();
@@ -85,8 +97,12 @@ export class DialogueHUD {
     this.playOpenAnimation();
   }
 
-  /** Shows the next page. Returns false when the last page was already showing (nothing changed). */
+  /** Shows the rest of the page, or the next one. Returns false when the last page was already showing (nothing changed). */
   public advance(): boolean {
+    if (this.pause) {
+      this.showText();
+      return true;
+    }
     if (this.pageIndex >= this.pages.length - 1) return false;
     this.showPage(this.pageIndex + 1);
     return true;
@@ -94,6 +110,7 @@ export class DialogueHUD {
 
   public hide() {
     this.isVisible = false;
+    this.stopPause();
     this.scene.tweens.killTweensOf(this.container);
     this.indicatorTween?.stop();
     this.indicatorTween = undefined;
@@ -102,6 +119,7 @@ export class DialogueHUD {
 
   public destroy() {
     this.scene.scale.off("resize", this.onResize, this);
+    this.stopPause();
     this.scene.tweens.killTweensOf(this.container);
     this.indicatorTween?.stop();
     this.container.destroy();
@@ -122,7 +140,24 @@ export class DialogueHUD {
 
   private showPage(index: number) {
     this.pageIndex = Math.max(0, Math.min(index, this.pages.length - 1));
-    this.textObject.setText(this.pages[this.pageIndex]);
+    this.showText(0);
+  }
+
+  private stopPause() {
+    this.pause?.remove();
+    this.pause = null;
+  }
+
+  /** Shows the page up to its pause number `pause` and goes on when it is over; without one, all of it. */
+  private showText(pause = Infinity) {
+    this.stopPause();
+    const page = this.pages[this.pageIndex];
+    const marks = this.marks[this.pageIndex];
+    const wait = this.isVisible ? marks.pauses[pause] : undefined;
+    this.textObject.setText(wait ? page.slice(0, wait.at) : page);
+    this.textObject.setCharacterTint(0, -1, true, -1); // the last page's colours
+    for (const c of marks.colors) if (!wait || c.start < wait.at) this.textObject.setCharacterTint(c.start, c.length, true, colorNumber(c.color));
+    if (wait) this.pause = this.scene.time.delayedCall(wait.ms, () => this.showText(pause + 1));
     this.drawIndicator();
   }
 
@@ -143,35 +178,47 @@ export class DialogueHUD {
     this.background.clear();
     drawDialoguePanel(this.background, boxX, boxY, boxWidth, boxHeight, { radius: 18 });
 
-    if (this.speaker) {
-      this.speakerText.setText(this.speaker);
+    const { speaker, speakerColor } = this.content;
+    if (speaker) {
+      this.speakerText.setText(speaker);
+      // (-1 takes the colour off again)
+      this.speakerText.setCharacterTint(0, -1, true, speakerColor ? colorNumber(speakerColor) : -1);
       const plateW = this.speakerText.width + inset * 1.4;
       const plateH = m.line + 12;
       const plateY = boxY - plateH + 10;
-      drawDialoguePanel(this.background, boxX + 20, plateY, plateW, plateH, { radius: 12, fill: DIALOGUE_COLORS.plate, alpha: 1 });
+      drawDialoguePanel(this.background, boxX + 20, plateY, plateW, plateH, { radius: 12, fill: speakerColor ? DIALOGUE_COLORS.paper : DIALOGUE_COLORS.plate, alpha: 1 });
       this.speakerText.setPosition(boxX + 20 + inset * 0.7, plateY + 6);
       this.speakerText.setVisible(true);
     } else {
       this.speakerText.setVisible(false);
     }
 
-    this.textObject.setPosition(boxX + inset, boxY + m.padding);
-    // the last stretch of the line is the arrow's
-    const maxWidth = boxWidth - inset * 2 - m.line * 0.6;
+    const picture = this.content.portrait ? pictureTextureKey(this.content.portrait) : "";
+    const area = dialogueTextArea(m, picture !== "" && this.scene.textures.exists(picture));
+    this.portrait.setVisible(area.portrait !== null);
+    if (area.portrait) {
+      const { x, y, size } = area.portrait;
+      this.portrait.setTexture(picture).setPosition(boxX + x + size / 2, boxY + y + size / 2);
+      this.portrait.texture.setFilter(Textures.FilterMode.NEAREST);
+      this.portrait.setScale(size / Math.max(this.portrait.width, this.portrait.height));
+    }
+
+    this.textObject.setPosition(boxX + area.left, boxY + area.top);
+    const maxWidth = area.width;
     this.textObject.setMaxWidth(maxWidth);
 
     if (paginate) {
       // words wider than the box (a path) are cut first: the bitmap font wraps only at spaces
       this.textObject.setMaxWidth(0);
-      const text = breakLongWords(this.fullText, maxWidth, (s) => this.textObject.setText(s).width);
+      const text = breakLongWords(this.content.text, maxWidth, (s) => this.textObject.setText(s).width);
       this.textObject.setMaxWidth(maxWidth);
       this.textObject.setText(text);
       const wrapped = this.textObject.getTextBounds().wrappedText;
       this.pages = paginateLines(wrapped, this.maxLines);
+      this.marks = marksOfPages(this.pages, this.content.colors, this.content.pauses);
       this.pageIndex = Math.min(this.pageIndex, this.pages.length - 1);
-      this.textObject.setText(this.pages[this.pageIndex]);
     }
-    this.drawIndicator();
+    this.showText();
   }
 
   /** The "more" arrow (bobbing) or the "last page" square, at the bottom right of the box. */
@@ -185,6 +232,7 @@ export class DialogueHUD {
     this.indicatorTween?.stop();
     this.indicatorTween = undefined;
     this.indicator.clear();
+    if (this.pause) return;
     this.indicator.setPosition(0, 0);
     this.indicator.fillStyle(DIALOGUE_COLORS.ink, 1);
     if (more) {

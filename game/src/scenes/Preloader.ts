@@ -14,6 +14,8 @@ import { bootParams } from "@/core/bootParams";
 import { settingsStore } from "@/core/SettingsStore";
 import { applyFrameRateLimit, type LimitableLoop } from "@/core/frameRate";
 import { addUiFont } from "@/ui/font";
+import { gameTexts } from "@/text/GameTexts";
+import { startLanguage } from "@/text/language";
 import { readShaderManifest, shaderTextKey } from "@/look/shaderManifest";
 
 export class Preloader extends Scene {
@@ -35,6 +37,8 @@ export class Preloader extends Scene {
     applyFrameRateLimit(this.game.loop as unknown as LimitableLoop, bootParams.maxFps ?? settingsStore.display.maxFps);
     setGameDatabase(this.cache.json.get(MANIFEST_KEYS.database));
     setGameCommonEvents(this.cache.json.get(MANIFEST_KEYS.common));
+    gameTexts.load(this.cache.json.get(MANIFEST_KEYS.texts));
+    gameTexts.setLanguages(settingsStore.text.languages);
     const tilesets = setGameTilesets(this.cache.json.get(MANIFEST_KEYS.tilesets));
 
     this.load.on("loaderror", (file: { key: string; url: string }) => {
@@ -68,17 +72,18 @@ export class Preloader extends Scene {
     const wanted = startMapKey(MAPS, bootParams).key;
     const first = this.cache.tilemap.get(wanted) ? wanted : MAPS[0].key;
     const raw = this.cache.tilemap.get(first)?.data;
-    await Promise.all([this.loadPictures(), addUiFont(this)]);
+    await Promise.all([this.loadPictures(), addUiFont(this), startLanguage(gameTexts, bootParams.language)]);
     // The player scene's characters too (Game Settings › Player scene); the scenes are loaded by now.
     const player = pickedPlayerScene(settingsStore.player.scene, (id) => readSceneFile(this.cache.json.get(sceneKey(id)))?.entities);
     await new CharacterLoader(spriteRegistry, phaserLoaderPort(this)).ensure(charactersForMap(raw, playerSceneCharacters(player)));
     this.scene.start("Game");
   }
 
-  /** The pictures placed on image layers, one texture per file for every map (crops are frames of it, see world/imageLayers.ts). */
+  /** The pictures placed on image layers and the speakers' portraits, one texture per file for every map (crops are frames of it, see world/imageLayers.ts). */
   private loadPictures(): Promise<void> {
     const ids = new Set<string>();
     for (const map of MAPS) for (const id of imagePictureIds(this.cache.tilemap.get(map.key)?.data)) ids.add(id);
+    for (const s of gameTexts.speakers) if (s.portrait) ids.add(s.portrait);
     const missing = [...ids].filter((id) => !this.textures.exists(pictureTextureKey(id)));
     if (missing.length === 0) return Promise.resolve();
     this.load.setPath("");

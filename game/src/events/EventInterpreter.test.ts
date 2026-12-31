@@ -512,7 +512,7 @@ describe('cancellation', () => {
   it('cancel before the run started cancels at once', async () => {
     const e = rig.add({ states: [state([cmd('setSwitch', { id: 's1', value: true })])] });
     const interpreter = new EventInterpreter(rig.world.getComponent(e, (await import('@/ecs/components/EventComponent')).EventComponent)!.states[0].graph, {
-      entity: e, entityId: 'x', getMapId: () => 'test', flags: rig.runtime.flags, inventory: rig.runtime.inventory, ui: rig.ui,
+      entity: e, entityId: 'x', getMapId: () => 'test', flags: rig.runtime.flags, inventory: rig.runtime.inventory, ui: rig.ui, texts: rig.texts,
       clock: rig.runtime.clock, ops: rig.runtime.ops, maps: rig.maps, emit: () => {}, warn: () => {}, warnOnce: () => {}, random: () => 0,
     });
     interpreter.cancel();
@@ -539,7 +539,7 @@ describe('graph interpreter', () => {
   function interpret(graph: EventGraph): EventInterpreter {
     const e = rig.add({ states: [state([])] });
     return new EventInterpreter(graph, {
-      entity: e, entityId: 'x', getMapId: () => 'test', flags: rig.runtime.flags, inventory: rig.runtime.inventory, ui: rig.ui,
+      entity: e, entityId: 'x', getMapId: () => 'test', flags: rig.runtime.flags, inventory: rig.runtime.inventory, ui: rig.ui, texts: rig.texts,
       clock: rig.runtime.clock, ops: rig.runtime.ops, maps: rig.maps, emit: () => {}, warn: (m) => rig.warnings.push(m), warnOnce: (_k, m) => rig.warnings.push(m), random: () => 0,
     });
   }

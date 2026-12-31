@@ -58,6 +58,8 @@ import type { AutoloadEntry } from "./data";
 import { scriptErrors, scriptLogs, type ScriptErrors, type ScriptLogs } from "./errors";
 import { scriptTimings, type ScriptTimings } from "./timings";
 import type { GamePack } from "@shared/script/packs.ts";
+import { inlineText, playDialogue } from "@/text/say";
+import { DIALOGUE_CANCEL } from "@shared/text/dialogues.ts";
 import { NodeRefImpl, easing, scriptVarType, varsProxy, type NodeEnv } from "./nodeRef";
 import { withScripts, type ScriptRegistry, type ScriptSource } from "./registry";
 import { ScriptSystem } from "./ScriptSystem";
@@ -166,6 +168,8 @@ export class ScriptHost {
   private readonly world: World;
   private readonly runtime: EventRuntime;
   private readonly registry: ScriptSource;
+  /** The resource tables the scripts declare. */
+  private readonly tables: Pick<ScriptRegistry, "resources">;
   private readonly triggers?: Pick<TriggerSystem, "fire" | "sees">;
   private readonly random: RandomApi;
   private readonly terrainAt: (col: number, row: number) => string;
@@ -195,6 +199,7 @@ export class ScriptHost {
   constructor(options: ScriptHostOptions) {
     this.world = options.world;
     this.runtime = options.runtime;
+    this.tables = options.registry;
     this.registry = withScripts(options.registry, new Map(options.plugins?.scripts?.() ?? []));
     this.triggers = options.triggers;
     this.terrainAt = options.terrainAt ?? (() => "");
@@ -742,6 +747,7 @@ export class ScriptHost {
       const result = await runtime.runGraph(graph, self, { other, signal, blocking: options.blocking });
       return result === "completed";
     };
+    const scopeOf = (node: NodeRef | null = ref(owner?.entity ?? undefined)) => runtime.textScope(node?.id ?? "");
     const shownTexts = new Set<string>();
     return {
       get player() {
@@ -816,7 +822,7 @@ export class ScriptHost {
       },
       random: this.random,
       ui: {
-        toast: (text, ms = 2000) => EventBus.emit(Events.UI_TOAST, { text: String(text), ms: Math.max(0, Number(ms) || 0) }),
+        toast: (text, ms = 2000) => EventBus.emit(Events.UI_TOAST, { text: inlineText(scopeOf(), String(text)), ms: Math.max(0, Number(ms) || 0) }),
         text: (id, text, options = {}) => {
           const key = String(id);
           EventBus.emit(Events.UI_TEXT, { id: key, text: text === null ? null : String(text), options });
@@ -841,7 +847,28 @@ export class ScriptHost {
         const entity = (node as NodeRefImpl | null)?.entity ?? null;
         return entity === null || !world.isAlive(entity) ? null : runtime.ops.stepsToTile(entity, to);
       },
-      resources: (id) => this.resources.get(id) ?? this.plugins?.collection?.(id) ?? [],
+      get language() {
+        return runtime.texts.language;
+      },
+      dialogue: async (id, node) => {
+        const dialogue = runtime.texts.dialogue(String(id));
+        if (!dialogue) {
+          this.warnOnce(`dialogue:${id}`, `[Script] game.dialogue: there is no dialogue "${id}"`);
+          return null;
+        }
+        const release = env.lock();
+        try {
+          const choice = await playDialogue(scopeOf(node), dialogue, signal);
+          return choice === DIALOGUE_CANCEL ? null : choice;
+        } finally {
+          release();
+        }
+      },
+      resources: (id) => {
+        const own = this.resources.get(id);
+        const def = own && this.tables.resources().find((r) => r.id === id);
+        return (own && def ? runtime.texts.table(id, def.fields, own) : own) ?? this.plugins?.collection?.(id) ?? [];
+      },
       autoload: ((name: string) => this.autoload(name)) as GameApi["autoload"],
       pack: ((id: string) => {
         const p = this.packs.get(String(id));

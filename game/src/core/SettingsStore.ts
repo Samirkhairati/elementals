@@ -11,6 +11,7 @@ import {
   type MovementSettings,
   type PlayerSettings,
   type SunSettings,
+  type TextSettings,
 } from "@shared/gameSettings.ts";
 
 export type { CameraSettings, ControlsSettings, DisplaySettings, MovementSettings, PlayerSettings };
@@ -42,6 +43,8 @@ export interface GameSettingsState {
   sun: SunSettings;
   /** The Input Map (Game Settings › Controls). */
   controls: ControlsSettings;
+  /** The languages (Game Settings › Languages). */
+  text: TextSettings;
 }
 
 type Listener = (state: Readonly<GameSettingsState>) => void;
@@ -67,6 +70,7 @@ export class SettingsStore {
     player: defaultGameSettings().player,
     sun: defaultGameSettings().sun,
     controls: defaultGameSettings().controls,
+    text: defaultGameSettings().text,
   };
 
   private listeners: Set<Listener> = new Set();
@@ -167,9 +171,15 @@ export class SettingsStore {
     this._state.player = settings.player;
     this._state.sun = settings.sun;
     this._state.controls = settings.controls;
+    this._state.text = settings.text;
     this._state.tileBasedMovement = settings.movement.tileBased;
     this.notify();
     return settings;
+  }
+
+  /** The languages of the game. */
+  public get text(): Readonly<TextSettings> {
+    return this._state.text;
   }
 
   /** The Input Map: the actions and their keys (input/keys.ts reads it). */

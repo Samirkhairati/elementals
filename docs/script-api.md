@@ -395,6 +395,8 @@ How `game.run` runs a command.
 | `readonly ui: UiApi` |  |
 | `spawn(scene: string, at: TileRef \| Point): Promise<NodeRef \| null>` | Puts a copy of a scene (`project/scenes/<id>.json`, e.g. `'demo/villager'`) on the map with its origin at a tile (its anchor) or at map pixels, and resolves with its root node (null: no such scene, or one with no entities: sprites and tiles of a scene are not spawned). The copy lives until it is destroyed or the map is left; its ids are `<scene>#<n>/<id>`. |
 | `findPath(node: NodeRef, to: TileRef): Facing[] \| null` | The steps a node would walk to a tile, around what is in the way (null: it cannot get there). |
+| `dialogue(id: string, node?: NodeRef): Promise<string \| null>` | Plays a dialogue of Database › Dialogues with the player's input locked: `await this.game.dialogue('shop-hello')`. Resolves with the id of the choice picked, null when it has none, was cancelled or does not exist. `node`: whose variables `{var:self.name}` reads and whose turns are counted (default: the script's own). |
+| `readonly language: string` | The id of the language the player plays in (`'de'`, Game Settings › Languages). |
 | `resources(id: string): readonly ResourceRecord[]` | The records of a resource table. |
 | `autoload<D = unknown>(name: string): (unknown extends D ? AutoloadHandle : AutoloadOf<D>) \| null` |  |
 | `pack<D = unknown>(id: string): PackHandle<D extends PackDef<infer S> ? S : PropDefs> \| null` | A script pack of the project (its folder: `'weather'`): name, whether it is enabled and its settings as the Scripts page set them (`game.pack<typeof WeatherPack>('weather').settings.rainChance` is typed); null when there is no such pack. |
@@ -532,6 +534,7 @@ A table of typed records (shown on the Database page, stored in `project/resourc
 | `icon?: string` | Lucide icon name in PascalCase. |
 | `info?: string` | Shown in the (i) of the table. |
 | `fields: FieldDef[]` | The fields of a record besides `id`, `name` and `folder`. |
+| `namesShown?: boolean` | false: a record's name is for the author only (it gets no row on the Translations page). |
 | `defaults: Record<string, unknown>` | Values a new record starts with. |
 
 ### `ResourceInput`

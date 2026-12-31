@@ -4,6 +4,7 @@
 import { settingsStore } from "@/core/SettingsStore";
 import { actionKeysOf, keyLabel } from "@shared/inputMap.ts";
 import { el, setText } from "@/ui/domLayer";
+import { gameTexts } from "@/text/GameTexts";
 import { iconPath } from "./icons";
 import type { MenuModel } from "./MenuModel";
 import type { MenuItem, MenuPage } from "./types";
@@ -48,6 +49,9 @@ function button(className: string, onClick: () => void): HTMLButtonElement {
   return b;
 }
 
+/** A word of the menu in the player's language. */
+const say = (text: string): string => (text ? gameTexts.ui(text) : text);
+
 const keycap = (key: string): HTMLElement => el("kbd", "menu-key", keyLabel(key));
 
 export class MenuView {
@@ -63,6 +67,9 @@ export class MenuView {
   private readonly status = el("p", "menu-status");
   private readonly hints = el("div", "menu-hints");
   private readonly searchHint = el("span", "menu-hint");
+  private readonly closer: HTMLButtonElement;
+  /** The language the hints were drawn in. */
+  private hintsIn = "";
   private pageRows = new Map<string, HTMLElement>();
   private rows = new Map<string, Row>();
   /** What the rows were made for. */
@@ -91,7 +98,7 @@ export class MenuView {
     this.list.setAttribute("role", "listbox");
     this.status.setAttribute("role", "status");
     const closer = button("menu-close", () => events.close());
-    closer.textContent = "Close";
+    this.closer = closer;
 
     const heading = el("div", "menu-heading");
     heading.append(this.title, this.description);
@@ -110,17 +117,17 @@ export class MenuView {
 
   public setOpen(open: boolean): void {
     this.root.hidden = !open;
-    if (open) this.drawHints();
+    if (open) this.hints.replaceChildren();
     else this.search.blur();
   }
 
   public setButton(shown: boolean, key: string): void {
     this.opener.classList.toggle("is-shown", shown);
-    this.opener.replaceChildren("Menu", ...(key ? [keycap(key)] : []));
+    this.opener.replaceChildren(say("Menu"), ...(key ? [keycap(key)] : []));
   }
 
   public setStatus(text: string): void {
-    setText(this.status, text);
+    setText(this.status, say(text));
   }
 
   public focusSearch(): void {
@@ -140,10 +147,11 @@ export class MenuView {
 
   public render(model: MenuModel): void {
     this.root.dataset.focus = model.focus;
+    if (this.hintsIn !== gameTexts.language || !this.hints.hasChildNodes()) this.drawHints();
     this.drawPages(model);
     const page = model.page;
-    setText(this.title, page?.label ?? "");
-    setText(this.description, page?.description ?? "");
+    setText(this.title, say(page?.label ?? ""));
+    setText(this.description, say(page?.description ?? ""));
     this.search.hidden = !page?.search;
     this.search.placeholder = page?.search ?? "";
     this.searchHint.hidden = !page?.search;
@@ -152,14 +160,14 @@ export class MenuView {
   }
 
   private drawPages(model: MenuModel): void {
-    const drawn = JSON.stringify(model.pages.map((p) => [p.id, p.label]));
+    const drawn = JSON.stringify(model.pages.map((p) => [p.id, say(p.label)]));
     if (drawn !== this.pagesDrawn) {
       this.pagesDrawn = drawn;
       this.pageRows = new Map(
         model.pages.map((page) => {
           const row = button("menu-page", () => this.events.page(page.id));
           if (page.icon) row.append(icon(page.icon));
-          row.append(el("span", "", page.label));
+          row.append(el("span", "", say(page.label)));
           return [page.id, row];
         }),
       );
@@ -193,8 +201,8 @@ export class MenuView {
 
   private makeRow(item: MenuItem): Row {
     if (item.kind === "heading") {
-      const root = el("h2", "menu-group", item.label);
-      return { root, update: (now) => setText(root, now.label) };
+      const root = el("h2", "menu-group", say(item.label));
+      return { root, update: (now) => setText(root, say(now.label)) };
     }
     const { id } = item;
     const root = el("div", "menu-item");
@@ -235,7 +243,7 @@ export class MenuView {
       stepper.append(arrow(-1), value, arrow(1));
       root.append(stepper);
       updateValue = (now) => {
-        if (now.kind === "choice") setText(value, now.options.find((o) => o.value === now.get())?.label ?? now.get());
+        if (now.kind === "choice") setText(value, say(now.options.find((o) => o.value === now.get())?.label ?? now.get()));
       };
     } else {
       const badge = el("span", "menu-badge");
@@ -251,8 +259,8 @@ export class MenuView {
       root,
       update: (now, selected) => {
         if (now.kind === "heading") return;
-        setText(label, now.label);
-        setText(detail, now.detail ?? "");
+        setText(label, say(now.label));
+        setText(detail, say(now.detail ?? ""));
         detail.hidden = !now.detail;
         root.classList.toggle("is-selected", selected);
         root.classList.toggle("is-focused", this.root.dataset.focus === "items");
@@ -265,12 +273,14 @@ export class MenuView {
   }
 
   private drawHints(): void {
+    this.hintsIn = gameTexts.language;
+    this.closer.textContent = say("Close");
     const map = settingsStore.controls.actions;
     const hint = (keys: string[], label: string) => {
       const node = el("span", "menu-hint");
       node.append(...keys.map(keycap), label);
       return node;
     };
-    this.hints.replaceChildren(hint(["UP", "DOWN", "LEFT", "RIGHT"], "Move"), hint(["ENTER"], "Pick"), hint([actionKeysOf(map, "cancel")?.[0] ?? "ESCAPE"], "Back"), this.searchHint);
+    this.hints.replaceChildren(hint(["UP", "DOWN", "LEFT", "RIGHT"], say("Move")), hint(["ENTER"], say("Pick")), hint([actionKeysOf(map, "cancel")?.[0] ?? "ESCAPE"], say("Back")), this.searchHint);
   }
 }

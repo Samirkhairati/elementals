@@ -190,6 +190,8 @@ export interface GamePluginContext {
   terrainAt(col: number, row: number): string;
   /** The project's scripts, through hooks. */
   readonly scripts: PluginScripts;
+  /** One of the plugin's own texts (its manifest's `texts`) in the player's language, with `{name}` filled in from `values`. */
+  text(id: string, values?: Readonly<Record<string, string | number>>): string;
   /** Offers an API to other plugins as `<pluginId>.<name>`. */
   provide<T>(name: string, api: T): void;
   /** An API another plugin provided (`<pluginId>.<name>`), when that plugin is enabled and was set up first. */

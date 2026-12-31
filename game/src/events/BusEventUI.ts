@@ -1,5 +1,5 @@
 import { EventBus, Events } from "@/utils/EventBus";
-import type { ChoicesRequest, EventUI } from "./types";
+import type { ChoicesRequest, EventUI, TextRequest } from "./types";
 
 /** Camera-level effects (implemented by the Game scene). */
 export interface ScreenEffects {
@@ -11,7 +11,7 @@ let nextChoiceId = 1;
 
 /**
  * EventUI that talks to the HUD scene over the EventBus:
- *  - showText   -> SHOW_DIALOGUE {speaker, text}, resolves on DIALOGUE_CLOSED (the HUD pages the text
+ *  - showText   -> SHOW_DIALOGUE (the request), resolves on DIALOGUE_CLOSED (the HUD pages the text
  *                  and closes after the last page on the action key / a tap);
  *  - showChoices-> SHOW_CHOICES {id, options, allowCancel}, resolves on CHOICE_SELECTED (id, index);
  *  - aborting closes whichever box is open, so a cancelled event never leaves UI behind.
@@ -23,7 +23,7 @@ export class BusEventUI implements EventUI {
     this.screen = screen;
   }
 
-  public showText(request: { speaker: string; text: string }, signal: AbortSignal): Promise<void> {
+  public showText(request: TextRequest, signal: AbortSignal): Promise<void> {
     return new Promise<void>((resolve) => {
       if (signal.aborted) return resolve();
       const finish = () => {
@@ -37,7 +37,7 @@ export class BusEventUI implements EventUI {
       };
       EventBus.on(Events.DIALOGUE_CLOSED, finish);
       signal.addEventListener("abort", onAbort, { once: true });
-      EventBus.emit(Events.SHOW_DIALOGUE, { speaker: request.speaker, text: request.text });
+      EventBus.emit(Events.SHOW_DIALOGUE, { ...request });
     });
   }
 

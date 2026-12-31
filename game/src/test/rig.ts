@@ -18,7 +18,8 @@ import type { ExpandContext } from "@/ecs/expand";
 import { hydrateMapEntities } from "@/ecs/spawner";
 import { gameState } from "@/core/GameState";
 import { EventRuntime } from "@/events/EventRuntime";
-import type { ChoicesRequest, EventUI, MapService, WarpRequest } from "@/events/types";
+import { GameTexts } from "@/text/GameTexts";
+import type { ChoicesRequest, EventUI, MapService, TextRequest, WarpRequest } from "@/events/types";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { testSprites } from "./helpers";
 import { CameraController, cameraWorldOf } from "@/world/CameraController";
@@ -29,7 +30,7 @@ export const flush = () => new Promise<void>((resolve) => setImmediate(resolve))
 
 /** Scripted UI: text waits for `dismiss()` unless `autoDismiss`; choices wait for `answer(i)` or use `choiceAnswers`. */
 export class FakeUI implements EventUI {
-  texts: { speaker: string; text: string }[] = [];
+  texts: TextRequest[] = [];
   choices: ChoicesRequest[] = [];
   fades: { mode: string; ms: number }[] = [];
   shakes: { power: number; ms: number }[] = [];
@@ -40,7 +41,7 @@ export class FakeUI implements EventUI {
   private textWaiters: Array<() => void> = [];
   private choiceWaiters: Array<(i: number) => void> = [];
 
-  showText(request: { speaker: string; text: string }, signal: AbortSignal): Promise<void> {
+  showText(request: TextRequest, signal: AbortSignal): Promise<void> {
     this.texts.push(request);
     if (this.autoDismiss) return Promise.resolve();
     return new Promise((resolve) => {
@@ -207,10 +208,12 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
   const emitted: Array<{ event: string; payload: unknown }> = [];
   const expandCtx: ExpandContext = { sprites, warn: (m) => warnings.push(m) };
   const common = new Map<string, CommonEvent>();
+  const texts = new GameTexts();
   const runtime = new EventRuntime({
     world,
     sprites,
     ui,
+    texts,
     maps,
     database: TEST_DB,
     commonEvent: (id) => common.get(id),
@@ -244,6 +247,8 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
     world,
     sprites,
     ui,
+    /** The dialogues, speakers and translations of the rig (`texts.load({ dialogues, speakers })`). */
+    texts,
     maps,
     runtime,
     camera,

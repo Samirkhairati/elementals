@@ -113,7 +113,7 @@ export function makeScriptRig(options: ScriptRigOptions = {}) {
   let plugins: PluginHost | null = null;
   const graphics: FakeGraphics[] = [];
   if (options.plugins) {
-    plugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: buildPluginBundle(options.plugins.project, options.plugins.records ?? {}, INSTALLED_PLUGINS), warn: (m) => rig.warnings.push(m) });
+    plugins = new PluginHost({ manifests: INSTALLED_PLUGINS, texts: rig.texts, plugins: GAME_PLUGINS, bundle: buildPluginBundle(options.plugins.project, options.plugins.records ?? {}, INSTALLED_PLUGINS), warn: (m) => rig.warnings.push(m) });
     plugins.activate({ world: rig.world, runtime: rig.runtime, triggers, spatial, bus: { on: () => () => {}, emit: () => {} }, scenes: { add: () => {}, run: () => Promise.resolve(undefined) }, graphics: () => {
       const g = new FakeGraphics();
       graphics.push(g);

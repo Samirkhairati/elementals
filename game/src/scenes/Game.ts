@@ -55,6 +55,8 @@ import { debugAvailable, debugView, type DebugView } from "@/core/debugView";
 import { applyFrameRateLimit, type LimitableLoop } from "@/core/frameRate";
 import { debugPage, mapsPage, savePage, settingsPage } from "@/menu/pages";
 import { gameMenu } from "@/menu/registry";
+import { gameTexts } from "@/text/GameTexts";
+import { pickLanguage } from "@/text/language";
 import { mapTitle, readMapProps } from "@/world/mapProps";
 import { dashes, entityColliderView, mapColliderView, rectCorners, type ColliderKind, type ColliderView } from "@/world/colliderView";
 import { ToolView } from "@/world/toolView";
@@ -291,7 +293,7 @@ export class Game extends Scene {
     this.world.addSystem(new AttachedImagesSystem({ items: () => this.imageLayers.items, spriteDepth: (e) => this.renderBridgeSystem.getSprite(e)?.depth, sortDepth: (d, y, box) => this.imageLayers.ySort.entityDepth(d, y, box) }));
 
     // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.
-    this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins) });
+    this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins), texts: gameTexts });
     this.gamePlugins.activate({ world: this.world, runtime: this.runtime, scenes: phaserScenes(this), bus: eventBusPort, triggers: this.triggerSystem, spatial: this.spatialSystem, graphics: () => this.add.graphics(), menu: gameMenu });
 
     // Scripts: after the plugins, before the first map, so the autoloads exist and the scripts of the map start with it.
@@ -405,6 +407,7 @@ export class Game extends Scene {
             applyFrameRateLimit(this.game.loop as unknown as LimitableLoop, fps);
           },
         },
+        language: { list: gameTexts.languages, get: () => gameTexts.language, set: (id) => void pickLanguage(gameTexts, id) },
         fullscreen: this.scale.fullscreen.available
           ? { get: () => this.scale.isFullscreen, set: (on) => (on ? this.scale.startFullscreen() : this.scale.stopFullscreen()) }
           : null,
