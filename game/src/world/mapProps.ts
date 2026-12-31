@@ -3,6 +3,7 @@
 // depth y-sorted pictures sort at). Pure, so it is tested without Phaser.
 
 import { mapPixelSize } from "@shared/mapSize.ts";
+import { cleanMapAudio, type MapAudio } from "@shared/audio.ts";
 import type { SunOverride } from "@shared/script/types.ts";
 import { cleanMapSun } from "@shared/sun.ts";
 import { GAME_CONSTANTS } from "@/constants/game";
@@ -16,12 +17,15 @@ export interface MapProps {
   playerZ: number;
   /** The map's own light; absent = the game settings'. */
   sun?: SunOverride;
+  /** Its music, ambience and echo. */
+  audio?: MapAudio;
 }
 
-function mapSun(value: unknown): SunOverride | undefined {
+/** A property the exporter writes as JSON, cleaned. */
+function fromJson<T>(value: unknown, clean: (raw: unknown) => T | undefined): T | undefined {
   if (typeof value !== "string") return undefined;
   try {
-    return cleanMapSun(JSON.parse(value));
+    return clean(JSON.parse(value));
   } catch {
     return undefined;
   }
@@ -39,6 +43,7 @@ export function readMapProps(raw: unknown): MapProps {
   const width = num(map.width) ?? 1;
   const height = num(map.height) ?? 1;
   const size = mapPixelSize({ width, height, pixelWidth: num(props.pixelWidth), pixelHeight: num(props.pixelHeight) });
-  const sun = mapSun(props.sun);
-  return { pixelWidth: size.width, pixelHeight: size.height, playerZ: num(props.playerZ) ?? GAME_CONSTANTS.PLAYER_DEPTH, ...(sun ? { sun } : {}) };
+  const sun = fromJson(props.sun, cleanMapSun);
+  const audio = fromJson(props.audio, cleanMapAudio);
+  return { pixelWidth: size.width, pixelHeight: size.height, playerZ: num(props.playerZ) ?? GAME_CONSTANTS.PLAYER_DEPTH, ...(sun ? { sun } : {}), ...(audio ? { audio } : {}) };
 }

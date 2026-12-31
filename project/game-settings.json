@@ -12,5 +12,12 @@
     "tileBased": false,
     "playerSpeed": 150,
     "turnDelayMs": 50
+  },
+  "sound": {
+    "text": "ui/text",
+    "bump": "sfx/bump",
+    "menuMove": "ui/move",
+    "menuPick": "ui/pick",
+    "menuClose": "ui/close"
   }
 }

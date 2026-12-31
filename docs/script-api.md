@@ -47,6 +47,7 @@ Exported property builders: `prop.number(3, { info: 'How many floors' })`. Each 
 | `prop.group(def = '', options?: PropOptions): PropDef<string, 'group'>` | A group name. |
 | `prop.facing(def: Facing = 'down', options?: PropOptions): PropDef<Facing, 'facing'>` |  |
 | `prop.color(def = '#ffffff', options?: PropOptions): PropDef<string, 'color'>` | A colour as `#rrggbb`. |
+| `prop.sound(def = '', options?: PropOptions): PropDef<string, 'sound'>` | A sound of Database › Audio, by its name (`'sfx/door'`): for `game.audio.play`. |
 
 ## Basics
 
@@ -99,7 +100,7 @@ export type VarsApi = Record<string, ScriptVarValue | undefined>;
 The kinds of exported property; the editor shows a field of that kind, the script reads the value in `this.props`.
 
 ```ts
-export type PropKind = 'number' | 'text' | 'bool' | 'select' | 'node' | 'tile' | 'group' | 'facing' | 'color';
+export type PropKind = 'number' | 'text' | 'bool' | 'select' | 'node' | 'tile' | 'group' | 'facing' | 'color' | 'sound';
 ```
 
 ### `PropDef<T = unknown, K extends PropKind = PropKind>`
@@ -259,6 +260,44 @@ The game's camera (`game.camera`; the Camera component, docs/engine-design.md "C
 | `shake(power?: number, ms?: number): Promise<void>` |  |
 | `fade(mode: 'in' \| 'out', ms?: number): Promise<void>` |  |
 
+### `SoundHandle`
+
+A sound that `game.audio.play` started.
+
+| Member | |
+|---|---|
+| `readonly playing: boolean` |  |
+| `readonly done: Promise<void>` | Resolves when it ended (at once when there is no such sound, or the player has not pressed a key yet). |
+| `stop(ms?: number): void` | Fades it out over `ms` (default 100). |
+
+### `PlayOptions`
+
+| Member | |
+|---|---|
+| `volume?: number` | Times the sound's own volume (Database › Audio); default 1. |
+| `pitch?: number` | 2 = an octave higher and twice as fast; default 1. |
+| `from?: NodeRef \| TileRef \| Point` | Where it comes from: a node (it moves with it), a tile or a map point. Without it, the same everywhere. |
+| `radius?: number` | How far away it is heard, in tiles (default 12), with `from`. |
+
+### `AudioApi`
+
+Sounds and music (`game.audio`; docs/audio.md). A sound's name is its path below `project/audio` without the extension:
+`this.game.audio.play('sfx/door', { from: this.node })`.
+
+| Member | |
+|---|---|
+| `play(sound: string, options?: PlayOptions): SoundHandle` |  |
+| `stop(sound?: string, ms?: number): void` | Fades out what `play` and Play Sound started: one sound, or all of them. |
+| `music(track: string \| null, ms?: number): void` | Fades over to a track (null = silence) over `ms` (default 500), until the map is left or `mapMusic()`. |
+| `ambience(sound: string \| null, ms?: number): void` | The same for the ambience (default 1000 ms). |
+| `mapMusic(ms?: number): void` | Back to the map's own music and ambience. |
+| `jingle(sound: string): Promise<void>` | The music stops for a short tune and goes on where it was; resolves when the tune ended. |
+| `readonly currentMusic: string \| null` | The track that plays (null = none). |
+| `node(node: NodeRef, on?: boolean): boolean` | Starts or stops a node's Sound component (without `on`: switches it over); false when the node has none. |
+| `muffle(amount: number, ms?: number): void` | Takes the high tones out of everything, over `ms`: 0 = clear, 1 = as under water. |
+| `volume(group: SoundGroup \| 'master'): number` | The player's volume of a group, 0 to 1 (`'master'` = everything). |
+| `setVolume(group: SoundGroup \| 'master', volume: number): void` | Sets it, as the slider in the menu does; it is kept in the browser. |
+
 ### `LookApi`
 
 The time profile every look and light follows (`game.look`; project/looks.json, docs/looks.md): morning, night, rain... The clock picks it by the profiles' hours until `setProfile` does.
@@ -389,6 +428,7 @@ How `game.run` runs a command.
 | `readonly map: { readonly id: string; readonly vars: VarsApi; /** Goes to another map (or moves the player on this one). */ change(id: string, tile?: TileRef, facing?: Facing): Promise<void>; }` |  |
 | `readonly input: { /** Runs 'fn' when the player presses the action (any of its keys) or the key (not while input is locked). Returns the way to stop. */ on(key: KeyName, fn: () => void): () => void; /** Whether a key of the action, or the key, is held down now. */ held(key: KeyName): boolean; /** The direction the player holds (the up / down / left / right action pressed last), or null. */ readonly direction: Facing \| null; readonly locked: boolean; }` |  |
 | `readonly camera: CameraApi` |  |
+| `readonly audio: AudioApi` |  |
 | `readonly look: LookApi` |  |
 | `readonly sun: SunApi` | The sun: the hour of the day the shadows fall by. |
 | `readonly random: RandomApi` |  |

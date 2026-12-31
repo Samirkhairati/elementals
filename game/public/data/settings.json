@@ -37,11 +37,11 @@
     "pan": 0.6,
     "steps": 0.6,
     "othersSteps": true,
-    "text": "",
-    "bump": "",
-    "menuMove": "",
-    "menuPick": "",
-    "menuClose": ""
+    "text": "ui/text",
+    "bump": "sfx/bump",
+    "menuMove": "ui/move",
+    "menuPick": "ui/pick",
+    "menuClose": "ui/close"
   },
   "controls": {
     "actions": [

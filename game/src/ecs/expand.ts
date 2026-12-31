@@ -27,6 +27,7 @@ import { EventComponent } from "./components/EventComponent";
 import { ScriptComponent } from "./components/ScriptComponent";
 import { CameraComponent } from "./components/CameraComponent";
 import { LightComponent } from "./components/LightComponent";
+import { SoundComponent, SoundZoneComponent } from "./components/SoundComponent";
 import { ShadowBodyComponent } from "./components/ShadowBodyComponent";
 import { isOffGrid } from "@shared/engine/placement.ts";
 import { expanderOfPluginComponent, isPluginComponentKind } from "./pluginComponents";
@@ -100,6 +101,7 @@ export function expandMovement(props: MovementProps, facing: SpriteProps["facing
  *  - Event     -> EventComponent (states; the state selector applies state overrides later)
  *  - Script    -> ScriptComponent (the ScriptSystem runs the project script on it)
  *  - Camera    -> CameraComponent (the Game scene's camera follows the current one)
+ *  - Sound, SoundZone -> SoundComponent, SoundZoneComponent (audio/GameAudio plays them)
  *  - plugin components (`creatures.trainerTeam`...) -> what their plugin's `components` hook makes (ecs/pluginComponents.ts)
  *  - `groups`  -> GroupsComponent
  *  - `parent`  -> ParentComponent (it moves, turns and hides with the entity it sits in)
@@ -174,6 +176,8 @@ export function expandEntity(entity: EngineEntity, ctx: ExpandContext = defaultE
 
   if (components.ShadowBody !== undefined) out.push(new ShadowBodyComponent(normalizeProps("ShadowBody", components.ShadowBody)));
   if (components.Light !== undefined) out.push(new LightComponent(normalizeProps("Light", components.Light)));
+  if (components.Sound !== undefined) out.push(new SoundComponent(normalizeProps("Sound", components.Sound)));
+  if (components.SoundZone !== undefined) out.push(new SoundZoneComponent(normalizeProps("SoundZone", components.SoundZone)));
 
   // Plugin components: the plugin that owns the kind (while it runs) makes their runtime components.
   for (const [type, props] of Object.entries(components)) {

@@ -459,7 +459,7 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
         kind: 'pick',
         pick: 'sound',
         label: 'Text',
-        info: 'A short blip while a text appears in the dialogue box.',
+        info: 'A short blip when a text, or its next page, appears in the dialogue box.',
         default: '',
       },
       {

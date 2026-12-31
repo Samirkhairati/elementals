@@ -6,6 +6,7 @@ import { COLLIDERS_KEY, type DebugView } from "@/core/debugView";
 import type { SaveSnapshot } from "@/core/saveGame";
 import type { LookProfile } from "@shared/look/types.ts";
 import { CLOCK_PROFILE, timedProfiles } from "@shared/timeProfiles.ts";
+import type { VolumeKey } from "@/audio/volumes";
 import { MENU_ICONS } from "./icons";
 import type { MenuItem, MenuOption, MenuPage, MenuToggle } from "./types";
 
@@ -98,17 +99,27 @@ export interface SettingsPageDeps {
   /** Fits the view into the window again. */
   refreshView(): void;
   frameRate: { get(): number; set(maxFps: number): void };
+  /** null where the browser has no sound. */
+  volume: { get(what: VolumeKey): number; set(what: VolumeKey, volume: number): void } | null;
   /** null where the browser has no full screen. */
   fullscreen: { get(): boolean; set(on: boolean): void } | null;
 }
 
-export function settingsPage({ store, refreshView, frameRate, fullscreen }: SettingsPageDeps): MenuPage {
+const VOLUMES: readonly (readonly [VolumeKey, string])[] = [
+  ["master", "Everything"],
+  ["music", "Music"],
+  ["sounds", "Sounds"],
+  ["ambience", "Ambience"],
+  ["voices", "Voices"],
+];
+
+export function settingsPage({ store, refreshView, frameRate, volume, fullscreen }: SettingsPageDeps): MenuPage {
   return {
     id: "settings",
     label: "Settings",
     icon: MENU_ICONS.settings,
     order: 80,
-    description: "For this session; the project's own are in the editor",
+    description: "Volumes are kept in this browser, the rest is for this session",
     items: () => [
       ...(fullscreen ? [{ kind: "toggle", id: "fullscreen", label: "Full screen", get: fullscreen.get, set: fullscreen.set } satisfies MenuItem] : []),
       {
@@ -144,6 +155,15 @@ export function settingsPage({ store, refreshView, frameRate, fullscreen }: Sett
         get: () => String(frameRate.get()),
         set: (value) => frameRate.set(Number(value)),
       },
+      ...(volume
+        ? [
+            { kind: "heading", id: "h-volume", label: "Volume" } satisfies MenuItem,
+            ...VOLUMES.map(
+              ([what, label]) =>
+                ({ kind: "slider", id: `volume-${what}`, label, min: 0, max: 1, step: 0.05, get: () => volume.get(what), set: (v) => volume.set(what, v), text: (v) => `${Math.round(v * 100)}%` }) satisfies MenuItem,
+            ),
+          ]
+        : []),
     ],
   };
 }

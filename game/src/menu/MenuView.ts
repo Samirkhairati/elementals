@@ -17,6 +17,8 @@ export interface MenuViewEvents {
   hover(id: string): void;
   use(id: string): void;
   step(id: string, delta: -1 | 1): void;
+  /** The pointer on a slider: `at` is 0 (left end) to 1. */
+  slide(id: string, at: number): void;
   search(query: string): void;
   searchKey(event: KeyboardEvent): void;
 }
@@ -236,6 +238,32 @@ export class MenuView {
       root.append(stepper);
       updateValue = (now) => {
         if (now.kind === "choice") setText(value, now.options.find((o) => o.value === now.get())?.label ?? now.get());
+      };
+    } else if (item.kind === "slider") {
+      const value = el("span", "menu-value is-number");
+      const fill = el("span", "menu-bar-fill");
+      const bar = el("span", "menu-bar");
+      bar.append(fill);
+      const to = (e: PointerEvent) => {
+        const box = bar.getBoundingClientRect();
+        if (box.width > 0) this.events.slide(id, Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)));
+      };
+      bar.addEventListener("pointerdown", (e) => {
+        bar.setPointerCapture(e.pointerId);
+        to(e);
+      });
+      bar.addEventListener("pointermove", (e) => {
+        if (bar.hasPointerCapture(e.pointerId)) to(e);
+      });
+      bar.addEventListener("click", (e) => e.stopPropagation());
+      const control = el("span", "menu-slider");
+      control.append(bar, value);
+      root.append(control);
+      updateValue = (now) => {
+        if (now.kind !== "slider") return;
+        const v = now.get();
+        fill.style.width = `${(100 * (v - now.min)) / (now.max - now.min)}%`;
+        setText(value, now.text(v));
       };
     } else {
       const badge = el("span", "menu-badge");

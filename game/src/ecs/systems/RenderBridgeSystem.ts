@@ -48,6 +48,8 @@ export class RenderBridgeSystem extends System {
   private revisions: Map<Entity, number> = new Map();
   private warnedAnimations: Set<string> = new Set();
   private lastFrame: Map<Entity, string> = new Map();
+  /** Told each frame of a clip a sprite shows, from 0 (the sounds of an animation). */
+  public frameShown: ((entity: Entity, clip: string, frame: number) => void) | null = null;
 
   /** Where characters stand among the map's y-sorted pictures (empty: plain y-sorting). */
   private ySort: YSortField;
@@ -175,6 +177,7 @@ export class RenderBridgeSystem extends System {
     if (seen === id && last?.kind === "frame" && last.frame === frame) return;
     this.lastFrame.set(entity, id);
     animator.mark({ clip: animator.currentClip, kind: "frame", frame });
+    this.frameShown?.(entity, animator.currentClip, frame);
   }
 
   private playIfExists(sprite: GameObjects.Sprite, key: string, ignoreIfPlaying: boolean): void {

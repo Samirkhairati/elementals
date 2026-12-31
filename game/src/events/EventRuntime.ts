@@ -19,7 +19,7 @@ import { GameClock } from "./GameClock";
 import { StateSelector } from "./StateSelector";
 import { WorldEntityOps } from "./WorldEntityOps";
 import { EventInterpreter, type RunResult } from "./EventInterpreter";
-import type { CameraService, EventContext, EventUI, MapService, SaveService, SceneService, ScriptBridge } from "./types";
+import type { AudioService, CameraService, EventContext, EventUI, MapService, SaveService, SceneService, ScriptBridge } from "./types";
 
 const NO_SIGNALS: SentSignal[] = [];
 /** The Self of a graph run with no node (an autoload's `game.run`): no component is found on it. */
@@ -137,6 +137,8 @@ export class EventRuntime {
   public saves: SaveService | null = null;
   /** The game's camera (the Game scene sets it): the camera commands and `game.camera`. */
   public camera: CameraService | null = null;
+  /** The game's sound (the Game scene sets it): the audio commands and `game.audio`. */
+  public audio: AudioService | null = null;
   /** Scenes at runtime (the Game scene sets it): Spawn Scene / Destroy Node and `game.spawn` / `node.destroy()`. */
   public scenes: SceneService | null = null;
   private readonly signalListeners = new Set<(signal: SentSignal) => void>();
@@ -553,6 +555,7 @@ export class EventRuntime {
       ...(this.scriptBridge ? { scripts: this.scriptBridge } : {}),
       ...(this.saves ? { saves: this.saves } : {}),
       ...(this.camera ? { camera: this.camera } : {}),
+      ...(this.audio ? { audio: this.audio } : {}),
       ...(this.scenes ? { scenes: this.scenes } : {}),
       pluginCondition: this.pluginCondition,
     };

@@ -17,6 +17,8 @@ import { cameraBounds, cameraLimits } from "@shared/engine/camera.ts";
 import type { CameraProps } from "@shared/engine/types.ts";
 import { MapLighting } from "@/lighting/MapLighting";
 import { sunState } from "@/lighting/sunState";
+import { GameAudio, savedVolumes, setVolume, type UiCue } from "@/audio";
+import { readAudioManifest } from "@shared/audio.ts";
 import { InputManager } from "@/components/InputManager";
 import { MAPS } from "@/constants/assets";
 import { playStartOf, startMapKey } from "@/world/startMap";
@@ -48,6 +50,7 @@ import {
 import { legacyInteractableEntities } from "@/ecs/legacyInteractables";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { EmoteBubbles } from "@/components/EmoteBubbles";
+import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
 import { ColliderComponent } from "@/ecs/components/ColliderComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
 import { EventComponent } from "@/ecs/components/EventComponent";
@@ -98,6 +101,8 @@ export interface GameDebugHandle {
   scripts: ScriptHost;
   /** The graph debugger: breakpoints by node id, continue / step, snapshots. */
   debugger: GraphDebugger;
+  /** The game's sound (null without Web Audio). */
+  audio: GameAudio | null;
   /** What debug mode draws on top: `debug.colliders = true` shows the collider view (also F2). */
   debug: DebugView;
   spawn(defs: unknown[]): Entity[];
@@ -166,6 +171,8 @@ export class Game extends Scene {
   private looks: LookRuntime | null = null;
   /** Shadows, lamps and god rays (lighting/). */
   private lighting: MapLighting | null = null;
+  /** Music, ambience and every sound (audio/); null where the browser has no Web Audio. */
+  private audio: GameAudio | null = null;
   /** The project's enabled plugins (game/src/plugins): their commands, conditions, systems and hooks. */
   private gamePlugins!: PluginHost;
   /** The project's scripts (game/src/scripting): one instance per node with a Script, and the autoloads. */
@@ -224,6 +231,8 @@ export class Game extends Scene {
       spriteOf: (entity) => this.renderBridgeSystem.getSprite(entity),
     });
 
+    this.audio = this.makeAudio();
+
     // Event runtime: state/states/interpreters + the system that decides when they start
     const maps: MapService = {
       hasMap: (id) => this.mapKeyFor(id) !== undefined,
@@ -242,6 +251,7 @@ export class Game extends Scene {
     this.runtime.ops.setStepQuery(this.spatialSystem);
     this.cameraControl = new CameraController(cameraWorldOf(this.world, () => this.playerEntity));
     this.runtime.camera = this.cameraControl;
+    this.runtime.audio = this.audio;
     // Scenes at runtime (Spawn Scene, game.spawn): a copy of what data/scenes/<id>.json lists, its characters loaded first.
     this.runtime.scenes = new SceneSpawner({
       world: this.world,
@@ -379,6 +389,58 @@ export class Game extends Scene {
     this.events.on('destroy', this.cleanup, this);
   }
 
+  /** The mixer on Phaser's audio context, which waits for the first key or click and rests while the window is in the background. */
+  private makeAudio(): GameAudio | null {
+    const context = "context" in this.sound ? (this.sound.context as AudioContext) : null;
+    if (!context) return null;
+    settingsStore.setSound(savedVolumes());
+    const probe = document.createElement("audio");
+    const audio = new GameAudio({
+      context,
+      manifest: readAudioManifest(this.cache.json.get(MANIFEST_KEYS.audio)),
+      ports: {
+        fetch: async (url) => {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`${response.status}`);
+          return response.arrayBuffer();
+        },
+        decode: (data) => context.decodeAudioData(data),
+        canPlay: (mime) => probe.canPlayType(mime) !== "",
+        warn: (m) => console.warn(m),
+      },
+      settings: () => settingsStore.sound,
+      setVolume: (what, volume) => setVolume(settingsStore, what, volume),
+    });
+    void audio.bank.preload();
+    this.renderBridgeSystem.frameShown = (entity, clip, frame) => audio.clipFrame(entity, this.world.getComponent(entity, AnimatorComponent)?.def?.clips[clip]?.sounds, frame);
+    const on = <A extends unknown[]>(event: string, run: (...args: A) => void) => {
+      EventBus.on(event, run);
+      this.disposers.push(() => void EventBus.off(event, run));
+    };
+    on(Events.UI_CUE, (cue: UiCue) => audio.cue(cue));
+    on(Events.MENU_OPEN, (open: boolean) => audio.setMenuOpen(open));
+    for (const event of [Events.SHOW_DIALOGUE, Events.SHOW_CHOICES]) on(event, () => audio.setTalking(true));
+    for (const event of [Events.DIALOGUE_CLOSED, Events.CHOICE_SELECTED, Events.HIDE_CHOICES]) on(event, () => audio.setTalking(false));
+    return audio;
+  }
+
+  private updateAudio(delta: number): void {
+    if (!this.audio) return;
+    const { x, y, width } = this.cameras.main.worldView;
+    this.audio.update({
+      delta,
+      map: this.currentMapKey,
+      world: this.world,
+      around: this.connected.still,
+      player: this.playerEntity,
+      view: { x: x + width / 2, y: y + this.cameras.main.worldView.height / 2, width },
+      // Past the edge of the map nothing is known of the walls: what sounds in a connected map is heard.
+      isWall: (px, py) => !this.mapSystem.collisions.isOutside(px, py) && this.spatialSystem.isWall(px, py),
+      groundAt: (col, row) => this.mapSystem.terrain.kindAt(col, row),
+      profile: lookState.profile,
+    });
+  }
+
   /** The core's pages of the game menu (menu/pages.ts); plugins add theirs through their `menu`. */
   private addMenuPages() {
     const raw = (key: string) => this.cache.tilemap.get(key)?.data;
@@ -397,6 +459,7 @@ export class Game extends Scene {
       savePage({ saves: this.saves, mapName }),
       settingsPage({
         store: settingsStore,
+        volume: this.audio && { get: (what) => settingsStore.sound[what], set: (what, volume) => setVolume(settingsStore, what, volume) },
         refreshView: () => this.handleResize({ width: this.scale.width, height: this.scale.height }),
         frameRate: {
           get: () => maxFps,
@@ -454,6 +517,7 @@ export class Game extends Scene {
       this.world?.destroy();
       this.looks?.destroy();
       this.lighting?.destroy();
+      this.audio?.destroy();
       this.connected?.clear();
       const w = window as unknown as { __game?: GameDebugHandle };
       if (w.__game?.scene === this) delete w.__game;
@@ -481,6 +545,7 @@ export class Game extends Scene {
     const mapProps = this.mapSystem.props;
     this.imageLayers.show(rawMapData, { ySortDepth: mapProps?.playerZ });
     sunState.enterMap(mapProps?.sun);
+    this.audio?.enterMap(mapProps?.audio);
     this.lighting?.mapEntered();
     this.showLooks(map, rawMapData);
 
@@ -1006,6 +1071,7 @@ export class Game extends Scene {
       plugins: this.gamePlugins,
       scripts: this.scripts,
       debugger: this.graphDebugger,
+      audio: this.audio,
       debug: debugView,
       spawn: (defs) => {
         const result = hydrateMapEntities(this.world, defs);
@@ -1032,6 +1098,7 @@ export class Game extends Scene {
     this.gamePlugins?.update(delta);
     this.mapSystem?.update(delta);
     this.updateCameraLag(delta);
+    this.updateAudio(delta);
     lookState.setHour(sunState.clock);
     lookState.update(delta);
     this.looks?.update(delta);

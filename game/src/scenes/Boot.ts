@@ -33,6 +33,8 @@ export class Boot extends Scene {
     this.load.json(MANIFEST_KEYS.scenes, MANIFEST_URLS.scenes);
     // The map groups: which maps touch, for walking from one into the next (world/connectedMaps.ts)
     this.load.json(MANIFEST_KEYS.mapGroups, MANIFEST_URLS.mapGroups);
+    // Every sound and what the project says about it (audio/; the files load when they are needed)
+    this.load.json(MANIFEST_KEYS.audio, MANIFEST_URLS.audio);
     this.load.on("loaderror", (file: { key: string; url: string }) => {
       console.error(`[Boot] failed to load "${file.key}" (${file.url})`);
     });

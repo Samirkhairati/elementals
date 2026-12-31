@@ -2,6 +2,7 @@ import type { CommandTarget, CommonEvent, Facing, GraphNode, PluginCondition, Ro
 import type { ConditionContext } from "./conditions";
 import type { Entity } from "@/ecs/Entity";
 import type { PlayHandle, PlayOptions, SpeedChange } from "@/sprites/animatorOps";
+import type { SoundGroup } from "@shared/audio.ts";
 import type { AppearancePersist } from "./AppearanceOverrides";
 import type { GameFlags } from "./GameFlags";
 import type { Inventory } from "./Inventory";
@@ -140,6 +141,51 @@ export interface CameraService {
   readonly frame: { readonly look: { x: number; y: number } | null; readonly zoom: number; readonly following: Entity | null };
 }
 
+/** How Play Sound (`game.audio.play`) plays a sound. */
+export interface PlaySoundOptions {
+  /** Times the sound's own volume. */
+  volume?: number;
+  /** 2 = an octave higher and twice as fast. */
+  pitch?: number;
+  /** It comes from this entity (and moves with it) or this map point; absent = the same everywhere. */
+  from?: Entity | { x: number; y: number };
+  /** How far (tiles) it is heard, with `from`. */
+  radius?: number;
+}
+
+export interface PlayingSound {
+  readonly playing: boolean;
+  /** Resolves when it ended (at once when it did not play). */
+  readonly done: Promise<void>;
+  stop(fadeMs?: number): void;
+}
+
+/** The game's sound (audio/GameAudio): the audio commands, `game.audio` and the plugins use it. */
+export interface AudioService {
+  has(sound: string): boolean;
+  /** Whether it repeats until stopped. */
+  loops(sound: string): boolean;
+  play(sound: string, options?: PlaySoundOptions): PlayingSound;
+  /** Stops what `play` started: one sound, or all (''). */
+  stop(sound: string, fadeMs?: number): void;
+  /** Fades over to a track ('' = silence) until the map is left. */
+  music(track: string, fadeMs?: number): void;
+  ambience(sound: string, fadeMs?: number): void;
+  /** Back to the map's own music and ambience. */
+  mapMusic(fadeMs?: number): void;
+  /** The music stops for it and goes on afterwards; resolves when it ended. */
+  jingle(sound: string): Promise<void>;
+  /** Starts, stops or switches over (`undefined`) an entity's Sound; false when it has none. */
+  node(entity: Entity, on?: boolean): boolean;
+  /** Takes the high tones out of everything (0 = clear, 1 = under water) over `ms`. */
+  muffle(amount: number, ms?: number): void;
+  /** 0..1, as the player's sliders. */
+  volume(what: SoundGroup | "master"): number;
+  setVolume(what: SoundGroup | "master", volume: number): void;
+  /** The track that plays, '' = none. */
+  readonly currentMusic: string;
+}
+
 /** Everything a running event can touch. Built by the EventRuntime; faked in tests. */
 export interface EventContext {
   /** The event's own entity. */
@@ -177,6 +223,8 @@ export interface EventContext {
   saves?: SaveService;
   /** The game's camera; without it the camera commands are skipped with a warning. */
   camera?: CameraService;
+  /** The game's sound; without it (no Web Audio) the audio commands are skipped with a warning. */
+  audio?: AudioService;
   /** Scenes at runtime; without it Spawn Scene and Destroy Node are skipped with a warning. */
   scenes?: SceneService;
   /** The graph debugger (debugger.ts): told which node each run is on, may hold a run at a breakpoint. */

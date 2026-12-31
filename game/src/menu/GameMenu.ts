@@ -21,6 +21,8 @@ export class GameMenu {
   private sinceRefresh = 0;
   /** Counts openings, so an action that finishes after the menu was closed says nothing in the next one. */
   private session = 0;
+  /** What was selected when the menu was last drawn. */
+  private place = "";
 
   constructor(parent: HTMLElement, registry: MenuRegistry) {
     this.model = new MenuModel(registry);
@@ -37,6 +39,12 @@ export class GameMenu {
         this.model.selectItem(id);
         this.then(() => this.model.side(delta));
       },
+      slide: (id, at) =>
+        this.then(() => {
+          this.model.selectItem(id);
+          const item = this.model.selected;
+          if (item?.kind === "slider" && !item.disabled) this.model.slide(item, item.min + at * (item.max - item.min));
+        }),
       search: (query) => this.then(() => this.model.setQuery(query)),
       searchKey: (event) => this.onSearchKey(event),
     });
@@ -64,6 +72,9 @@ export class GameMenu {
     this.model.open();
     this.view.setOpen(true);
     this.view.render(this.model);
+    this.place = this.whereNow();
+    EventBus.emit(Events.UI_CUE, "pick");
+    EventBus.emit(Events.MENU_OPEN, true);
   }
 
   public close(): void {
@@ -72,6 +83,8 @@ export class GameMenu {
     keyCapture.handler = null;
     gameState.setInputLocked(false, LOCK);
     this.view.setOpen(false);
+    EventBus.emit(Events.UI_CUE, "close");
+    EventBus.emit(Events.MENU_OPEN, false);
   }
 
   /** Every frame. */
@@ -97,6 +110,14 @@ export class GameMenu {
   private then(change: () => void): void {
     change();
     this.view.render(this.model);
+    const place = this.whereNow();
+    if (this.opened && place !== this.place) EventBus.emit(Events.UI_CUE, "move");
+    this.place = place;
+  }
+
+  /** The selected page and item: another one makes the menu's sound. */
+  private whereNow(): string {
+    return [this.model.page?.id, this.model.focus, this.model.focus === "items" ? this.model.selected?.id : ""].join("/");
   }
 
   private readonly onKey = (key: string, actions: readonly string[], event: KeyboardEvent): void => {
@@ -144,6 +165,8 @@ export class GameMenu {
   private confirm(): void {
     const action = this.model.confirm();
     this.view.render(this.model);
+    this.place = this.whereNow();
+    if (this.model.selected || action) EventBus.emit(Events.UI_CUE, "pick");
     if (action) void this.run(action);
   }
 

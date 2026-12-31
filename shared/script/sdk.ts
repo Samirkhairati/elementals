@@ -97,6 +97,8 @@ export const prop = {
   facing: (def: Facing = 'down', options?: PropOptions): PropDef<Facing, 'facing'> => withOptions('facing', def, options),
   /** A colour as `#rrggbb`. */
   color: (def = '#ffffff', options?: PropOptions): PropDef<string, 'color'> => withOptions('color', def, options),
+  /** A sound of Database › Audio, by its name (`'sfx/door'`): for `game.audio.play`. */
+  sound: (def = '', options?: PropOptions): PropDef<string, 'sound'> => withOptions('sound', def, options),
 };
 
 // ── property values ─────────────────────────────────────────────────────────────────────────────

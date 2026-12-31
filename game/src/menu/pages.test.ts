@@ -56,7 +56,7 @@ describe("Settings", () => {
   it("changes the running game and leaves full screen out where there is none", () => {
     const refreshView = vi.fn();
     let fps = 75;
-    const page = settingsPage({ store: settingsStore, refreshView, frameRate: { get: () => fps, set: (n) => (fps = n) }, fullscreen: null });
+    const page = settingsPage({ store: settingsStore, refreshView, frameRate: { get: () => fps, set: (n) => (fps = n) }, volume: null, fullscreen: null });
     expect(item(page, "fullscreen")).toBeUndefined();
     item<MenuChoice>(page, "movement").set("free");
     expect(settingsStore.tileBasedMovement).toBe(false);

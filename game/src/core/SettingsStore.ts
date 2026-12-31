@@ -10,10 +10,11 @@ import {
   type GameSettings,
   type MovementSettings,
   type PlayerSettings,
+  type SoundSettings,
   type SunSettings,
 } from "@shared/gameSettings.ts";
 
-export type { CameraSettings, ControlsSettings, DisplaySettings, MovementSettings, PlayerSettings };
+export type { CameraSettings, ControlsSettings, DisplaySettings, MovementSettings, PlayerSettings, SoundSettings };
 
 /** What debug mode shows (`?debug=1`, or the game menu's Debug page): nothing while `enabled` is off. */
 export interface DebugSettings {
@@ -40,6 +41,8 @@ export interface GameSettingsState {
   player: PlayerSettings;
   /** Sun and shadows (Game Settings › Sun and shadows). */
   sun: SunSettings;
+  /** Volumes (with the player's own over the project's, audio/volumes.ts), footsteps, the menu's sounds. */
+  sound: SoundSettings;
   /** The Input Map (Game Settings › Controls). */
   controls: ControlsSettings;
 }
@@ -66,6 +69,7 @@ export class SettingsStore {
     movement: defaultGameSettings().movement,
     player: defaultGameSettings().player,
     sun: defaultGameSettings().sun,
+    sound: defaultGameSettings().sound,
     controls: defaultGameSettings().controls,
   };
 
@@ -152,6 +156,16 @@ export class SettingsStore {
     return this._state.sun;
   }
 
+  public get sound(): Readonly<SoundSettings> {
+    return this._state.sound;
+  }
+
+  /** Changes the volumes for this player (kept by audio/volumes.ts); the project's settings stay as they are. */
+  public setSound(patch: Partial<SoundSettings>): void {
+    this._state.sound = { ...this._state.sound, ...patch };
+    this.notify();
+  }
+
   /** The view in world pixels (16:9) for the current "tiles across" setting. */
   public get view(): { width: number; height: number; tilesX: number; tilesY: number } {
     const { width, height } = viewSizeForTiles(this._state.display.visibleTilesX, GAME_CONSTANTS.TILE_SIZE);
@@ -166,6 +180,7 @@ export class SettingsStore {
     this._state.movement = settings.movement;
     this._state.player = settings.player;
     this._state.sun = settings.sun;
+    this._state.sound = settings.sound;
     this._state.controls = settings.controls;
     this._state.tileBasedMovement = settings.movement.tileBased;
     this.notify();
