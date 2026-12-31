@@ -35,6 +35,9 @@ import { GraphCanvas } from './GraphCanvas'
 import { StateTabs } from './StateTabs'
 import { StateSettings } from './StateSettings'
 import { ParamForm } from './ParamForm'
+import { SaveAsDialogue } from './SaveAsDialogue'
+import { LanguageSwitch } from '../text/LanguageSwitch'
+import { carryCommandTexts, hasOwnTexts } from '@/lib/textPlaces'
 import { DebugBar } from './DebugBar'
 import { gameDebugStore, useGameDebug, viewForGraph } from '@/lib/graphDebug'
 import { GraphWireProvider, type GraphWireInfo } from './ParamSource'
@@ -307,6 +310,7 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
                 {def?.status === 'planned' && <p className="mt-1 text-muted-foreground">Planned: you can place it now; the game skips it until that system exists.</p>}
               </InfoTip>
             </div>
+            {hasOwnTexts(selected.type) && <LanguageSwitch className="mt-1 w-36" />}
             {viewScript && (
               <div className="mt-1.5">
                 <ScriptQuickView scriptId={viewScript} method={viewMethod} />
@@ -338,9 +342,13 @@ export function EventEditor({ states: statesProp, onChange, className, common = 
               command={selected}
               onPatch={(patch) => {
                 const cur = statesRef.current.find((p) => p.id === state.id)
-                if (cur) commit(updateState(statesRef.current, state.id, { graph: updateNodeParams(cur.graph, selected.id, patch) }))
+                const node = cur && getNode(cur.graph, selected.id)
+                if (!node) return
+                carryCommandTexts(node.type, node.params, { ...node.params, ...patch })
+                commit(updateState(statesRef.current, state.id, { graph: updateNodeParams(cur.graph, selected.id, patch) }))
               }}
             />
+            <SaveAsDialogue key={`save-${selected.id}`} graph={state.graph} nodeId={selected.id} onChange={onGraphChange} />
           </GraphWireProvider>
         )}
       </div>
