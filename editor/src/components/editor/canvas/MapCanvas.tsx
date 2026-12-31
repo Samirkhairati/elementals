@@ -50,7 +50,7 @@ import { CanvasNavigator, type ViewportHandle } from './CanvasNavigator'
 import { PendingEntityPlacement } from '@/hooks/editor/useEntityPlacement'
 import { hiddenNodeTypes, useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } from '../../../../../shared/sceneTree'
-import { ARROW_DELTAS } from '@/lib/imageNudge'
+import { ARROW_DELTAS, keepsArrows } from '@/lib/imageNudge'
 import { nudgePicked, pickHandle } from '@/lib/nudgeTarget'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
 import type { CameraProps, LightProps, ShadowBodyProps, SightProps } from '../../../../../shared/engine/types'
@@ -353,8 +353,7 @@ export function MapCanvas({
       const delta = ARROW_DELTAS[e.key]
       const n = nudge.current
       if (!delta || e.ctrlKey || e.metaKey || e.altKey || n.placingAnything) return
-      const target = e.target as HTMLElement | null
-      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="slider"]')) return
+      if (keepsArrows(e.target)) return
       const step = e.shiftKey ? 32 : 1
       if (nudgePicked(delta.dx * step, delta.dy * step)) {
         e.preventDefault()
