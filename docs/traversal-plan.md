@@ -22,7 +22,7 @@ part of E10 of [pokemon-plugin-plan.md](pokemon-plugin-plan.md); it is core, not
 | Kind | Fields | In the game |
 |---|---|---|
 | `slope` | `up` (left / right: the high side), `rise` (px per 32 px walked sideways: Gentle 16, Steep 32, or custom), `speed` | walking sideways also goes up / down |
-| `ledge` | `hop` (the way one hops), `speed` | walked into that way: a hop to the first tile past the ledge. Any other way it is solid |
+| `ledge` | `hop` (the way one hops) | walked into that way: a hop to the first tile past the ledge. Any other way it is solid |
 | `climb` | `speed` | the character faces up and plays its `climb.walk` / `climb.idle` bindings |
 
 * **Editor**: Database › Tilesets › Select, card **Movement**; the same as a property of the **Paint** tab, to give it to a whole staircase
@@ -79,8 +79,8 @@ bridge (**Leads to**), slopes on a deck.
 
 ## Checklist
 
-- [ ] 1 Slope and Ledge: contract, export, game, editor card + paint, view on the map
-- [ ] 2 Climb
+- [x] 1 Slope and Ledge: contract, export, game, editor card + paint, view on the map
+- [x] 2 Climb
 - [ ] 3 Climbable Wall
 - [ ] 4 Bridge
 - [ ] Demo stations, docs (tilesets, engine-design, game-runtime, demo-maps, tutorial), `npm run verify`

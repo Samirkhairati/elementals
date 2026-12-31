@@ -30,6 +30,7 @@ import { drawnAnchor, KonvaEntities, type Visuals } from './konva/KonvaEntities'
 import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaLights } from './konva/KonvaLights'
+import { KonvaTileMovement } from './konva/KonvaTileMovement'
 import { KonvaShadowBodies } from './konva/KonvaShadowBodies'
 import { useMapLight } from '@/lib/look/useMapLight'
 import { KonvaSightHandles } from './konva/KonvaSightHandles'
@@ -563,6 +564,8 @@ export function MapCanvas({
                 cellSize={cellSizeOf(activeLayer)}
                 paintingEnabled={!isImageLayerActive && isPaintTool(activeTool)}
               />
+
+              {view.movement && segments.map((seg) => (seg.kind === 'layers' ? <KonvaTileMovement key={seg.key} layers={seg.layers} activeMap={activeMap} /> : null))}
 
               {/* Pick / drag handles of the active image layer (above the art; the entities' own handles are above these) */}
               <KonvaImageItems

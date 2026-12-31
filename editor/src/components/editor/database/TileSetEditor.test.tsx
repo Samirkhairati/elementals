@@ -197,3 +197,33 @@ describe('TileSetEditor › Paint', () => {
     expect(saved(onSave).tiles).toEqual({ '1,1': { collision: 'full' } })
   })
 })
+
+describe('TileSetEditor › Movement', () => {
+  it('sets a tile\'s slope in Select: side, steepness and speed; None takes it out', () => {
+    const { onSave } = setup('select')
+    drag([40, 8])
+    fireEvent.click(screen.getByRole('radio', { name: 'Slope' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Left' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Gentle' }))
+    commit('Walking speed', '0.8')
+    expect(saved(onSave).tiles).toEqual({ '1,0': { movement: { kind: 'slope', up: 'left', rise: 16, speed: 0.8 } } })
+    expect(screen.getByTestId('movement-slope')).toBeTruthy()
+    commit('Up per tile', '24')
+    expect(saved(onSave).tiles?.['1,0'].movement).toMatchObject({ rise: 24 })
+    expect((screen.getByRole('radio', { name: 'Custom' }) as HTMLElement).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(within(screen.getByTestId('tile-movement')).getByRole('radio', { name: 'None' }))
+    expect(saved(onSave)).toEqual({ tiles: null })
+  })
+
+  it('paints a movement on many tiles with one drag; right-click clears it', () => {
+    const { onSave } = setup('paint')
+    fireEvent.click(screen.getByLabelText('Paint property'))
+    fireEvent.click(screen.getByRole('option', { name: 'Movement' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Ledge' }))
+    drag([8, 8], [[40, 8], [72, 8]])
+    const ledge = { movement: { kind: 'ledge', hop: 'down' } }
+    expect(saved(onSave).tiles).toEqual({ '0,0': ledge, '1,0': ledge, '2,0': ledge })
+    drag([40, 8], [40, 8], 2)
+    expect(saved(onSave).tiles).toEqual({ '0,0': ledge, '2,0': ledge })
+  })
+})

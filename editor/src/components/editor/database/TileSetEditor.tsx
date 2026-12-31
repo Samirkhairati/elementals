@@ -52,12 +52,14 @@ import { CellSizeChecks } from '../ui/cellSize'
 import { ZoomPane } from '../ui/ZoomPane'
 import { TileCanvas } from '../panels/AlternativesStrip'
 import { TextureOriginField } from './TextureOriginField'
+import { MOVEMENT_INFO, MovementMark, TileMovementFields } from './TileMovementFields'
+import { DEFAULT_TILE_MOVEMENT, type TileMovement } from '../../../../../shared/tileMovement'
 
 const SAVE_DELAY = 350
 const HISTORY = 100
 
 export type TileSetMode = 'setup' | 'select' | 'paint'
-type PaintProp = 'collision' | 'probability' | 'z' | 'modulate' | `data:${string}`
+type PaintProp = 'collision' | 'movement' | 'probability' | 'z' | 'modulate' | `data:${string}`
 interface Rect { x0: number; y0: number; x1: number; y1: number }
 /** Whether a tile of `size` cells at `at` lies on the picture. */
 const fitsAtlas = (at: Point, size: { w: number; h: number }, cols: number, rows: number) => at.x + size.w <= cols && at.y + size.h <= rows
@@ -112,6 +114,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
   const [hover, setHover] = useState<Point | null>(null)
   const [prop, setProp] = useState<PaintProp>('collision')
   const [value, setValue] = useState<TileDataValue>('full')
+  const [movement, setMovement] = useState<TileMovement>(DEFAULT_TILE_MOVEMENT.slope)
   const settings = useTilesetSettings()
   const layers = useMemo(() => dataLayersOf(settings), [settings])
   const { atlas, tiles, cellSizes } = state
@@ -186,6 +189,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
   const layerOf = (p: PaintProp): CustomDataLayer | undefined => (p.startsWith('data:') ? layers.find((l) => `data:${l.name}` === p) : undefined)
   const paintPatch = (data: TileData | undefined, clear: boolean): Partial<TileData> => {
     if (prop === 'collision') return { collision: clear || value !== 'full' ? undefined : 'full' }
+    if (prop === 'movement') return { movement: clear ? undefined : movement }
     if (prop === 'probability') return { probability: clear ? undefined : Number(value) }
     if (prop === 'z') return { z: clear ? undefined : Number(value) }
     if (prop === 'modulate') return { modulate: clear || !value ? undefined : String(value) }
@@ -327,7 +331,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
         )}
 
         {mode === 'paint' && (
-          <PaintControls layers={layers} prop={prop} value={value} onProp={(p, v) => { setProp(p); setValue(v) }} onValue={setValue} />
+          <PaintControls layers={layers} prop={prop} value={value} onProp={(p, v) => { setProp(p); setValue(v) }} onValue={setValue} movement={movement} onMovement={setMovement} />
         )}
       </div>
 
@@ -355,6 +359,7 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
                       <g key={key} data-tile={key}>
                         {d.size && <rect {...b} fill="none" stroke="#7dd3fc" strokeWidth={2} data-testid="big-tile-outline" />}
                         {mode === 'paint' && <PaintOverlay prop={prop} data={d} b={b} zoom={zoom} />}
+                        {mode !== 'paint' && d.movement && <MovementMark movement={d.movement} box={{ x: b.x, y: b.y, w: b.width, h: b.height }} />}
                         {mode !== 'paint' && d.collision && <rect x={b.x + 2} y={b.y + 2} width={6} height={6} fill="#ef4444" />}
                         {mode !== 'paint' && d.animation && <circle cx={b.x + b.width - 5} cy={b.y + 5} r={3} fill="#a855f7" />}
                       </g>
@@ -386,16 +391,17 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
 
 // ── Paint ─────────────────────────────────────────────────────────────────────────────────────────
 
-function PaintControls({ layers, prop, value, onProp, onValue }: { layers: CustomDataLayer[]; prop: PaintProp; value: TileDataValue; onProp: (p: PaintProp, v: TileDataValue) => void; onValue: (v: TileDataValue) => void }) {
+function PaintControls({ layers, prop, value, onProp, onValue, movement, onMovement }: { movement: TileMovement; onMovement: (m: TileMovement) => void; layers: CustomDataLayer[]; prop: PaintProp; value: TileDataValue; onProp: (p: PaintProp, v: TileDataValue) => void; onValue: (v: TileDataValue) => void }) {
   const options = [
     { value: 'collision' as PaintProp, label: 'Physics: collision', group: 'Tile' },
+    { value: 'movement' as PaintProp, label: 'Movement', group: 'Tile' },
     { value: 'probability' as PaintProp, label: 'Probability', group: 'Tile' },
     { value: 'z' as PaintProp, label: 'Z index', group: 'Tile' },
     { value: 'modulate' as PaintProp, label: 'Modulate', group: 'Tile' },
     ...layers.map((l) => ({ value: `data:${l.name}` as PaintProp, label: `${l.name} (${l.type})`, group: 'Custom data' })),
   ]
   const layer = prop.startsWith('data:') ? layers.find((l) => `data:${l.name}` === prop) : undefined
-  const defaults: Record<string, TileDataValue> = { collision: 'full', probability: 0.5, z: 1, modulate: '#ff8080' }
+  const defaults: Record<string, TileDataValue> = { collision: 'full', probability: 0.5, z: 1, modulate: '#ff8080', movement: '' }
   const pick = (p: PaintProp) => {
     const l = p.startsWith('data:') ? layers.find((x) => `data:${x.name}` === p) : undefined
     onProp(p, l ? (l.type === 'bool' ? true : l.type === 'string' ? '' : 0) : defaults[p])
@@ -409,6 +415,8 @@ function PaintControls({ layers, prop, value, onProp, onValue }: { layers: Custo
       <Field label="Value" stack>
         {prop === 'collision' ? (
           <Segmented<string> aria-label="Collision value" value={String(value)} onChange={onValue} options={[{ value: 'full', label: 'Solid' }, { value: 'none', label: 'None' }]} />
+        ) : prop === 'movement' ? (
+          <TileMovementFields value={movement} onChange={(m) => m && onMovement(m)} allowNone={false} />
         ) : prop === 'modulate' ? (
           <ColorField aria-label="Modulate value" value={String(value)} onChange={onValue} />
         ) : prop === 'probability' || prop === 'z' || layer?.type === 'int' || layer?.type === 'float' ? (
@@ -436,6 +444,7 @@ function PaintOverlay({ prop, data, b, zoom }: { prop: PaintProp; data: TileData
     }
     return null
   }
+  if (prop === 'movement') return data.movement ? <MovementMark movement={data.movement} box={{ x: b.x, y: b.y, w: b.width, h: b.height }} /> : null
   if (prop === 'probability') return data.probability !== undefined ? text(`×${data.probability}`) : null
   if (prop === 'z') return data.z ? text(`z${data.z}`) : null
   if (prop === 'modulate') return data.modulate ? <rect x={b.x + 3} y={b.y + 3} width={10} height={10} fill={data.modulate} stroke="black" /> : null
@@ -550,6 +559,10 @@ function TileInspector({ tileset, at, data, layers, cols, rows, onPatch }: { col
 
       <Card title="Physics" collapsible defaultOpen openKey="tileset.physics" info="Godot's physics layer: what of the tile blocks the player wherever it is painted (unless its layer's Collision is off).">
         <CollisionEditor tileset={tileset} tile={tile} size={size} collision={data?.collision} onChange={(collision) => onPatch({ collision })} />
+      </Card>
+
+      <Card title="Movement" collapsible defaultOpen openKey="tileset.movement" info={MOVEMENT_INFO}>
+        <TileMovementFields value={data?.movement} onChange={(movement) => onPatch({ movement })} />
       </Card>
 
       <Card title="Animation" collapsible defaultOpen openKey="tileset.animation" info="Godot's atlas animation: frame 1 is this tile, the next frames are the tiles to its right (wrapping every Columns frames to the next row). The picture shows them numbered in purple; red = past its edge.">
