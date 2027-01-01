@@ -648,7 +648,7 @@
         {
           "name": "scatter",
           "type": "string",
-          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":30,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-wide\",\"graphicId\":\"plants/grass-wide.png\",\"weight\":40,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":30,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":18,\"spacingY\":10,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.7,\"reach\":22,\"leaves\":\"#8fa36c\"},\"ground\":\"grove grass\"},\"cells\":[[14,10,4],[15,10,4],[16,10,4],[17,10,4]],\"shapes\":[]}"
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":30,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-wide\",\"graphicId\":\"plants/grass-wide.png\",\"weight\":40,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":30,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":20,\"spacingY\":11,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.7,\"reach\":22,\"leaves\":\"#8fa36c\"},\"ground\":\"grove grass\"},\"cells\":[[14,10,4],[15,10,4],[16,10,4],[17,10,4]],\"shapes\":[]}"
         }
       ]
     },
@@ -7225,7 +7225,7 @@
     },
     {
       "id": "d4d9bae0-bd3d-427b-aa2e-e962d713b46d",
-      "name": "Sign: Encounters in Vegetation",
+      "name": "Sign: Encounters in a Scatter",
       "x": 304,
       "y": 576,
       "components": {
@@ -7291,8 +7291,8 @@
                     "id": "351866d2-8f42-41cc-b2bf-3d8328f0fa77",
                     "type": "showText",
                     "params": {
-                      "speaker": "Encounters in Vegetation",
-                      "text": "The grass to the right is a Vegetation node. Its Ground (Properties > Walking through) is \"grove grass\" too, so the same Encounter table, Grove meadow, finds it: wild creatures without a layer of their own."
+                      "speaker": "Encounters in a Scatter",
+                      "text": "The grass to the right is a Scatter node. Its Ground (Properties > Walking through) is \"grove grass\" too, so the same Encounter table, Grove meadow, finds it: wild creatures without a layer of their own."
                     },
                     "out": {},
                     "x": 280,

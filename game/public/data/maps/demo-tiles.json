@@ -3082,7 +3082,7 @@
         {
           "name": "scatter",
           "type": "string",
-          "value": "{\"recipe\":{\"plants\":[{\"id\":\"flower-red\",\"graphicId\":\"plants/flower-red.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-blue\",\"graphicId\":\"plants/flower-blue.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":18,\"spacingY\":11,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"\"},\"cells\":[],\"shapes\":[[906,1440,895,1465,866,1493,823,1496,777,1506,734,1485,705,1469,694,1440,705,1411,734,1395,777,1374,823,1384,866,1387,895,1415]]}"
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"flower-red\",\"graphicId\":\"plants/flower-red.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-blue\",\"graphicId\":\"plants/flower-blue.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":8,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":20,\"spacingY\":12,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.6,\"reach\":20,\"leaves\":\"\"},\"ground\":\"\"},\"cells\":[],\"shapes\":[[906,1440,895,1465,866,1493,823,1496,777,1506,734,1485,705,1469,694,1440,705,1411,734,1395,777,1374,823,1384,866,1387,895,1415]]}"
         }
       ]
     },
@@ -3198,7 +3198,7 @@
         {
           "name": "scatter",
           "type": "string",
-          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":34,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-wide\",\"graphicId\":\"plants/grass-wide.png\",\"weight\":34,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":26,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-dry\",\"graphicId\":\"plants/grass-dry.png\",\"weight\":14,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-red\",\"graphicId\":\"plants/flower-red.png\",\"weight\":4,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-blue\",\"graphicId\":\"plants/flower-blue.png\",\"weight\":4,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":18,\"spacingY\":10,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.7,\"reach\":22,\"leaves\":\"#8fa36c\"},\"ground\":\"tall grass\"},\"cells\":[[39,4,12],[40,3,14],[41,3,14],[42,3,14],[43,3,14],[44,3,14],[45,3,14],[46,4,12],[47,6,7]],\"shapes\":[]}"
+          "value": "{\"recipe\":{\"plants\":[{\"id\":\"grass-tall\",\"graphicId\":\"plants/grass-tall.png\",\"weight\":34,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-wide\",\"graphicId\":\"plants/grass-wide.png\",\"weight\":34,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-short\",\"graphicId\":\"plants/grass-short.png\",\"weight\":26,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"grass-dry\",\"graphicId\":\"plants/grass-dry.png\",\"weight\":14,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-red\",\"graphicId\":\"plants/flower-red.png\",\"weight\":4,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"},{\"id\":\"flower-blue\",\"graphicId\":\"plants/flower-blue.png\",\"weight\":4,\"scaleMin\":1,\"scaleMax\":1,\"still\":0,\"shadow\":\"none\"}],\"layout\":\"random\",\"spacingX\":20,\"spacingY\":11,\"jitter\":1,\"density\":1,\"seed\":1,\"flip\":true,\"wind\":{\"style\":\"wave\",\"strength\":0.15,\"speed\":0.4,\"delay\":0.12,\"pixels\":true},\"contact\":{\"among\":true,\"cover\":0.1,\"bend\":0.7,\"reach\":22,\"leaves\":\"#8fa36c\"},\"ground\":\"tall grass\"},\"cells\":[[39,4,12],[40,3,14],[41,3,14],[42,3,14],[43,3,14],[44,3,14],[45,3,14],[46,4,12],[47,6,7]],\"shapes\":[]}"
         }
       ]
     },
@@ -178818,7 +178818,7 @@
     },
     {
       "id": "493d5b2d-323c-4ead-84f5-9d2f50448fd3",
-      "name": "Sign: Fields: vegetation",
+      "name": "Sign: Fields: Scatter",
       "x": 80,
       "y": 1248,
       "components": {
@@ -178884,8 +178884,8 @@
                     "id": "ab8061cb-7404-4b90-be7d-3957887d1e24",
                     "type": "showText",
                     "params": {
-                      "speaker": "Fields: vegetation",
-                      "text": "Nobody placed these tufts. This is one Vegetation node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big."
+                      "speaker": "Fields: Scatter",
+                      "text": "Nobody placed these tufts. This is one Scatter node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big."
                     },
                     "out": {
                       "next": "f8f61c24-8143-4097-9e5b-177253b04851"
@@ -178897,7 +178897,7 @@
                     "id": "f8f61c24-8143-4097-9e5b-177253b04851",
                     "type": "showText",
                     "params": {
-                      "speaker": "Fields: vegetation",
+                      "speaker": "Fields: Scatter",
                       "text": "Walk in: the grass hides your legs, bends away and swings back. Its ground is \"tall grass\", so On Terrain and encounters know it, and bits fly up at each step."
                     },
                     "out": {},

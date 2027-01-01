@@ -175,7 +175,7 @@ function strand(g, x, foot, tall, bend, body, tip, tone) {
  * strands', the last one for the tips. `bent`: the share that bends, `thin`: the share of gaps between them, `tall`: how high they
  * reach. `heads`: `stalks` stalks (their own ramp `stalk`) stand out of it with a loose spike of that ramp.
  */
-export function meadowGrass(cols, rows, seed, colours, { tall = rows - 1, heads = null, stalk = colours, stalks = 2, thin = 0.34, bent = 0.3 } = {}) {
+export function meadowGrass(cols, rows, seed, colours, { tall = rows - 1, heads = null, stalk = colours, stalks = 2, thin = 0.34, bent = 0.34 } = {}) {
   const g = new Art(cols, rows), rnd = random(seed), foot = rows - 1
   const body = [...colours], tip = body.pop()
   const list = []
@@ -191,8 +191,16 @@ export function meadowGrass(cols, rows, seed, colours, { tall = rows - 1, heads 
     const side = smooth(0, 3.5, Math.min(x, cols - 1 - x) + rnd() * 2)
     const high = Math.round(tall * (0.66 + 0.34 * side) * (before % 2 ? rnd.between(0.72, 1) : rnd.between(0.4, 0.75)))
     const low = foot - Math.round((1 - side) * 1.4 + rnd() * 1.4)
-    const over = rnd() < bent && high > 4 ? (rnd() < 0.55 ? 2 : 1) * (rnd() < 0.85 ? 1 : -1) : 0
-    list.push({ x, low, high: Math.max(3, high), over, tone: rnd.between(-0.2, 0.06) })
+    list.push({ x, low, high: Math.max(3, high), over: 0, tone: rnd.between(-0.2, 0.06) })
+  }
+  // the higher strands bend, a share of them, mostly to one side; never two beside each other
+  const order = list.map((strand) => ({ strand, pick: strand.high + rnd() * tall * 0.6 })).sort((p, q) => q.pick - p.pick)
+  let left = Math.round(list.length * bent)
+  for (const { strand: s } of order) {
+    if (left === 0) break
+    if (s.high < 4 || list.some((o) => o.over && Math.abs(o.x - s.x) < 2)) continue
+    s.over = (rnd() < 0.6 ? 2 : 1) * (rnd() < 0.8 ? 1 : -1)
+    left--
   }
   // the bent tips last: they lie over the strands beside them
   for (const s of list) strand(g, s.x, s.low, s.high, 0, body, tip, s.tone)

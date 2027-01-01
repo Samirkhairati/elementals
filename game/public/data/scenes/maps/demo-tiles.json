@@ -3127,7 +3127,7 @@
     },
     {
       "id": "scene/493d5b2d-323c-4ead-84f5-9d2f50448fd3",
-      "name": "Sign: Fields: vegetation",
+      "name": "Sign: Fields: Scatter",
       "x": 64,
       "y": 1216,
       "components": {
@@ -3194,8 +3194,8 @@
                     "id": "ab8061cb-7404-4b90-be7d-3957887d1e24",
                     "type": "showText",
                     "params": {
-                      "speaker": "Fields: vegetation",
-                      "text": "Nobody placed these tufts. This is one Vegetation node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big."
+                      "speaker": "Fields: Scatter",
+                      "text": "Nobody placed these tufts. This is one Scatter node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big."
                     },
                     "out": {
                       "next": "f8f61c24-8143-4097-9e5b-177253b04851"
@@ -3207,7 +3207,7 @@
                     "id": "f8f61c24-8143-4097-9e5b-177253b04851",
                     "type": "showText",
                     "params": {
-                      "speaker": "Fields: vegetation",
+                      "speaker": "Fields: Scatter",
                       "text": "Walk in: the grass hides your legs, bends away and swings back. Its ground is \"tall grass\", so On Terrain and encounters know it, and bits fly up at each step."
                     },
                     "out": {},

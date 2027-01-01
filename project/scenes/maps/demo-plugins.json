@@ -5980,8 +5980,8 @@
                 }
               ],
               "layout": "random",
-              "spacingX": 18,
-              "spacingY": 10,
+              "spacingX": 20,
+              "spacingY": 11,
               "jitter": 1,
               "density": 1,
               "seed": 1,
@@ -6011,7 +6011,7 @@
           {
             "id": "d4d9bae0-bd3d-427b-aa2e-e962d713b46d",
             "type": "entity",
-            "name": "Sign: Encounters in Vegetation",
+            "name": "Sign: Encounters in a Scatter",
             "x": 288,
             "y": 544,
             "components": {
@@ -6050,8 +6050,8 @@
                           "id": "351866d2-8f42-41cc-b2bf-3d8328f0fa77",
                           "type": "showText",
                           "params": {
-                            "speaker": "Encounters in Vegetation",
-                            "text": "The grass to the right is a Vegetation node. Its Ground (Properties > Walking through) is \"grove grass\" too, so the same Encounter table, Grove meadow, finds it: wild creatures without a layer of their own."
+                            "speaker": "Encounters in a Scatter",
+                            "text": "The grass to the right is a Scatter node. Its Ground (Properties > Walking through) is \"grove grass\" too, so the same Encounter table, Grove meadow, finds it: wild creatures without a layer of their own."
                           },
                           "out": {},
                           "x": 280,

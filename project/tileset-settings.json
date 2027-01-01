@@ -517,7 +517,7 @@
       }
     }
   ],
-  "vegetation": [
+  "scatter": [
     {
       "id": "demo-meadow",
       "name": "Meadow",
@@ -579,8 +579,8 @@
           }
         ],
         "layout": "random",
-        "spacingX": 18,
-        "spacingY": 10,
+        "spacingX": 20,
+        "spacingY": 11,
         "jitter": 1,
         "density": 1,
         "seed": 1,
