@@ -40,22 +40,22 @@ click a Vegetation row of those maps to see its settings.
    has no plants.
 4. In the Properties panel, card **Presets**, click **Meadow**.
 
-![The meadow, with its recipe on the right](images/vegetation/first-meadow.webp)
+![The meadow of Tile Valley, with its recipe on the right](images/vegetation/first-meadow.webp)
 
-The whole area fills up and sways. Keep painting and the meadow grows with the brush. The plants that are already there stay where
+The whole area fills up. Keep painting and the meadow grows with the brush. The plants that are already there stay where
 they are.
 
 The tools are those of a TileMap: **Brush**, **Line**, **Eraser**, **Rectangle**, **Bucket**. Take the Eraser to cut a path through.
 
-> To see the ground without the plants for a moment: **View** in the top toolbar › Vegetation. The wind has a switch there too. They
-> change only what the editor shows.
+> To see them sway, press **Animation** in the top toolbar. It is off at first, which is easiest on the computer. To see the ground without
+> the plants for a moment: **View** › Vegetation. Both change only what the editor shows; in the game the wind always blows.
 
 ## Lesson 2: See it in the game
 
 Press **Play** (the triangle at the right of the top toolbar). It exports the map and opens the game on it. The game has to be running
 (`npm run dev`).
 
-Walk in: the grass hides your legs, leans away from you and swings back. **The editor never shows these**, so come back
+Walk in: the grass hides your legs, leans away from you and swings back. Your shadow falls only from the part of you that stands out. **The editor never shows these**, so come back
 here whenever you change something in Lesson 6.
 
 To only update the game's copy of the map, select the map's top row and click **Export to Game** in the Level card.
@@ -85,8 +85,8 @@ button on its row, drag a box around the part you want, and **Apply crop**.
 
 ![Cropping the mushroom out of a tileset](images/vegetation/crop.webp)
 
-**How the Meadow is made:** most of it is `undergrowth`, low dark patches that are the ground between the grass. Raise its weight for a
-more open field; raise `grass-dry` for a more golden one.
+**How the Meadow is made:** four kinds of grass and two flowers that are rare. Raise the weight of `grass-dry` for a more golden field, of
+the flowers for a brighter one.
 
 ## Lesson 4: Layout and density
 
@@ -102,13 +102,14 @@ Card **Layout**:
 * **Turn half**: mirrors about every second plant, so the same picture repeats less.
 * **Seed**: the dice button gives another arrangement of the same recipe.
 
-For thick grass, bring **Down** to about half of Across or less, so that each row covers the feet of the one behind it. The Meadow uses 14 and 6.
+For thick grass, bring **Down** to about half of Across or less, so that each row covers the feet of the one behind it. The Meadow uses 18 and 10; 14 and 6 is a
+closed carpet.
 
 ## Lesson 5: Wind
 
 ![The Layout, Wind and Walking through cards](images/vegetation/wind-walking.webp)
 
-Card **Wind**, the field **Sway**:
+Press **Animation** in the top toolbar to see it here. Card **Wind**, the field **Sway**:
 
 | Sway | Looks like |
 |---|---|
@@ -151,7 +152,7 @@ A node can have painted tiles and several shapes at once. An open line grows not
 1. Add a Vegetation node, draw or paint a large area.
 2. Preset **Pine forest**.
 
-![A wood grown in a drawn shape, with the settings of one tree](images/vegetation/wood.webp)
+![The pine wood of Tile Valley, with the settings of one tree](images/vegetation/wood.webp)
 
 It is the same node with other numbers. To set up trees of your own, take these from it:
 
@@ -227,10 +228,11 @@ colours there.
 |---|---|
 | The area is green but nothing grows | The recipe has no plants yet (Lesson 1, step 4), or every weight or the Density is 0 |
 | I drew a shape and nothing grows | The line is still open. Click its first corner with the Pen |
-| The ground shows between the tufts | Lower **Across** and **Down**, raise Density, or add `plants/undergrowth` with a high weight |
+| The ground shows between the tufts | Lower **Across** and **Down**, or raise Density |
 | The plants stand in visible rows | Pattern Random, Scatter 100 %, Turn half on, and a second or third picture |
 | Plants float above the ground | Empty rows at the bottom of the picture. Crop them off |
-| The plants do not move in the editor | View › Wind is off, or Sway is None |
+| The plants do not move in the editor | **Animation** in the top toolbar is off, or Sway is None |
+| The editor is slow | Turn **Animation** off; use outline shadows for trees only |
 | Grass does not bend in the editor | It only does in the game: press Play |
 | Nothing bends in the game | Bend is 0, or the game was opened with `?renderer=canvas` |
 | The game still shows the old meadow | The game has its own copy of the map: Play, or Export to Game |

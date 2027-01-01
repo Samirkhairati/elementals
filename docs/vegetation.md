@@ -26,8 +26,9 @@ Demo: the **Fields** of Tile Valley (`demo-tiles`, the bottom row) and the glade
 | **Wind** | none, all in sync, row by row, a wave, each on its own; strength, speed, delay, whole pixels |
 | **Walking through** | standing among the plants, hidden legs, bending and its reach, the bits that fly up, the ground kind |
 
-A slider shows its result while it is dragged and is one undo step. The **View** menu switches Vegetation and its Wind off. Bending
-and hidden legs are only seen in the game (Play).
+A slider shows its result while it is dragged and is one undo step. The **View** menu hides Vegetation; **Animation** in the
+toolbar moves it, with everything else that moves by itself (off at first: a map that stands still costs next to nothing). Bending and
+hidden legs are only seen in the game (Play).
 
 Code: `panels/VegetationCard.tsx`, `lib/vegetation.ts` (drawing), `lib/areaView.ts` (the area as a collision layer, so the collision
 tools edit it), tool context `scatter` in `lib/canvasTools.ts`.
@@ -36,8 +37,8 @@ tools edit it), tool context `scatter` in `lib/canvasTools.ts`.
 
 `vegetation` in `project/tileset-settings.json`, beside the saved patterns: `[{ id, name, recipe }]`. Renaming a picture or a tileset
 rewrites them. The project comes with **Meadow** and **Pine forest**. The pictures of
-the Meadow (`plants/`) are drawn by `scripts/tools/draw-plants.mjs`: bands of thin upright blades with pale tips, and `undergrowth`, low
-dark patches that are the ground between the bands. Without it the ground tiles show through; a higher share of it opens the field up.
+the Meadow (`plants/`) are drawn by `scripts/tools/draw-plants.mjs`: bands of thin upright blades with pale tips and nothing under them,
+so the map's own ground shows between the tufts.
 
 ## The area
 
@@ -80,6 +81,11 @@ it a still part, no bend and wide spacing. The preset Pine forest is set up like
 `shared/scatter/shadows.ts` gives them to the light renderer (docs/lighting.md): `outline` is the plant's own shape, `spot` a soft
 oval. They do not sway. An outline costs as much as a tree's, so one node gives at most 400 in view: use `none` for grass.
 
+**Who stands among plants** throws only the shadow of what stands out of them, from there, onto them (`outOfPlants` in
+`game/src/lighting/shadowPictures.ts`). How high the plants hide somebody is worked out from the recipe (`shared/scatter/cover.ts`: height,
+rows, gaps, Hide legs), so it does not flicker from step to step, and grows over the first few pixels into the field. Plants that block or
+throw a shadow of their own hide nobody's feet.
+
 ## How it is drawn
 
 One renderer in plain WebGL (`shared/scatter/renderer.ts`) draws in the game and in the editor.
@@ -98,8 +104,11 @@ Measured in the dev build on an Apple laptop:
 | Editor, first time in view | 23,700 | 60 ms, once |
 | Editor, painting a cell | 23,700 | 5.5 ms |
 
-In the editor the plants are drawn on a hidden canvas and copied to the map's. While the wind blows only the layers with vegetation
-in view are drawn again; without WebGL they are drawn standing still.
+In the editor the plants are drawn on a hidden WebGL canvas and copied to the map's. The copy is what costs (1 to 2 ms each, however
+little is on it), so all nodes in view are drawn together on one **sheet** (`drawSheet` in `lib/vegetation.ts`), which stays until the view, a
+recipe or the wind's time changes: plants that stand still are only a picture. The wind redraws the map 15 times a second (24 when it does
+not move by whole pixels), and only while plants that sway are in view. What the map's light costs then: docs/looks.md "What an open map
+costs". Without WebGL they are drawn standing still.
 
 ## In the game
 

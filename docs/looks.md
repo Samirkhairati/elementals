@@ -104,15 +104,19 @@ pixel per map pixel; the map's look grades the canvas's content Konva layer righ
 The canvas draws what lies below the map's look in a group of its own (`below-look`; the `bare` segments of `drawPlan`), and the graded picture is
 laid only where the group above it has drawn something.
 
-What an open map costs while Preview animation is on:
+What an open map costs, above all while Animation (the toolbar's switch, `lookView.animate`) is on. It moves plants in the wind, animated
+tiles, shaders and the light; off, as at first, a map is only drawn when something changes:
 
 * **Only what is on screen draws.** A map tab behind another, or the Map Editor behind another view, holds its layers back
   (`hooks/editor/canvas/useStageShown.ts`) and draws once, before the first paint, when it is shown again. In a split view both maps draw.
 * **Only what moves is drawn again.** The drawn map stays on the graphics card (`LookGL.keepScene`); when nothing but its light or its
   map look moves, a frame is those passes over it (`gradeMapLayer` with `still`), and the layer itself is not drawn. Light and look go from
   one texture to the next there and back to the canvas once.
-* **Still tile layers are pictures.** When something on the map does move (an animated tile, a Node's shader), a tile layer without an
-  animated tile that is drawn twice alike is kept as a picture (`lib/stillDrawing.ts`, up to 48 million pixels, given back after 10 s).
+* **Still tile layers are pictures.** A tile layer without an animated tile that is drawn twice alike is kept as a picture
+  (`lib/stillDrawing.ts`, up to 48 million pixels, given back after 10 s) that reaches 192 pixels past the view, so a pan slides it along.
+* **Light is worked out only when it changes.** Shadows and rays are the costly part; `LookGL.renderLight` keeps them while the frame says the
+  same (`sameFrame`): a brush stroke, plants in the wind and animated tiles leave them as they are. A panned map is lit for 160 pixels
+  more on every side, and one zoomed out no finer than the screen shows it (`grain` of `LightRenderer.prepare`).
 * The canvas of `LookGL` only grows (`drawTo` takes the part drawn on): pictures and the whole map take turns on it, and each new size
   was a new buffer.
 
@@ -147,7 +151,7 @@ blur of the whole layer. Shadows fall on what is drawn below the subject; layers
   and so does picking another node. **Show mask**: off, red, black and white. A Colour part has an eyedropper
   (looks are hidden while picking, so it samples the original colours).
 * **Top toolbar**: the **time profile** menu picks the profile the canvas shows and the panels edit; **View** switches Looks and Shaders off
-  (`lookView.enabled`, `lookView.shaders`: off = the colours alone); the play button is Preview animation (`look/PreviewAnimation.tsx`: shaders, grain and everything in the light that moves). It redraws the canvas only while something shown moves (an animated shader or grain), at 30 fps at most, 8 while the window is not focused, and not at all while it is hidden (`editor/src/lib/frameLoop.ts`, also used by the sprite, GIF and shader previews).
+  (`lookView.enabled`, `lookView.shaders`: off = the colours alone); **Animation** beside it (`look/PreviewAnimation.tsx`) moves all that moves by itself: plants in the wind, animated tiles, shaders, grain and the light. It redraws the canvas only while something shown moves (an animated shader or grain), at 30 fps at most, 8 while the window is not focused, and not at all while it is hidden (`editor/src/lib/frameLoop.ts`, also used by the sprite, GIF and shader previews).
 * **Database › Shaders** (`database/ShadersPage.tsx`): write, preview and check user shaders.
 
 ## User shaders (`project/shaders/<id>.frag`)
