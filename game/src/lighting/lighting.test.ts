@@ -159,6 +159,17 @@ describe("the shadows of sprite outlines", () => {
     expect(outlinesOf(rig.world, { ...none, spriteOf: () => drawn(), characters: true })).toHaveLength(1);
   });
 
+  it("among plants only what stands out of them throws one, from where it comes out", () => {
+    rig = makeScriptRig();
+    rig.add({ id: "npc", col: 2, row: 5 });
+    const shadow = (cover: number) => outlinesOf(rig.world, { ...none, spriteOf: () => drawn({ y: 192, displayHeight: 40 }), characters: true, coverAt: (x, y) => (x === 80 && y === 192 ? cover : 0) })[0];
+    expect(shadow(0)).toMatchObject({ top: 152, bottom: 192, foot: 192 });
+    expect(shadow(0).shown).toBeUndefined();
+    expect(shadow(10)).toMatchObject({ top: 152, bottom: 182, foot: 182, shown: 0.75 });
+    // never all of it
+    expect(shadow(100)).toMatchObject({ bottom: 168, foot: 168, shown: 0.4 });
+  });
+
   it("a Shadow Body on a character, or on a node of it, replaces the automatic one", () => {
     rig = makeScriptRig();
     rig.add({ id: "own", col: 2, row: 5, components: { ShadowBody: {} } });

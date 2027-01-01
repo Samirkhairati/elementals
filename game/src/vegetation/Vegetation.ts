@@ -11,6 +11,7 @@ import { layerDepth } from "@/ecs/depth";
 import { outsideLook } from "@/look/outsideLook";
 import { pictureTextureKey, type LooseGuest } from "@/world/imageLayers";
 import { readScatters, type ExportedScatter } from "@shared/scatter/exported.ts";
+import { coverHeight, standsIn } from "@shared/scatter/cover.ts";
 import { ScatterField, blockOf, stripStands } from "@shared/scatter/field.ts";
 import { Footprints, type Push } from "@shared/scatter/motion.ts";
 import { plantPictures, type PlantPictures } from "@shared/scatter/pictures.ts";
@@ -52,6 +53,8 @@ interface Meadow {
   pictures: PlantPictures;
   mesh: ScatterMesh | null;
   offset: { x: number; y: number };
+  /** How high it hides who stands in it, pixels above the feet. */
+  cover: number;
   /** Among the characters: an object per strip. Else one for all of it. */
   strips: Strip[];
   whole: Phaser.GameObjects.Extern | null;
@@ -137,6 +140,13 @@ export class Vegetation {
     return out;
   }
 
+  /** How much of somebody whose feet are at (x, y) the plants hide, pixels above the feet. */
+  coverAt(x: number, y: number): number {
+    let most = 0;
+    for (const m of this.meadows) if (m.cover > most) most = Math.max(most, m.cover * standsIn(m.def.area, x - m.offset.x, y - m.offset.y));
+    return most;
+  }
+
   destroy(): void {
     this.renderer?.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.forget);
     for (const m of [...this.meadows]) this.remove(m);
@@ -150,7 +160,7 @@ export class Vegetation {
     const pictures = plantPictures(def.recipe.plants, (p) => this.pictureOf(p, def.name), makeCanvas);
     const { places } = pictures.atlas;
     if (places.every((p) => p === null)) return null;
-    const meadow: Meadow = { def, field: new ScatterField(def.recipe, def.area, places), pictures, mesh: null, offset: { ...offset }, strips: [], whole: null, first: 0, last: -1 };
+    const meadow: Meadow = { def, field: new ScatterField(def.recipe, def.area, places), pictures, mesh: null, offset: { ...offset }, cover: coverHeight(def.recipe, places), strips: [], whole: null, first: 0, last: -1 };
     const { field } = meadow;
     if (def.recipe.contact.among) {
       for (let strip = field.first; strip <= field.last; strip++) {

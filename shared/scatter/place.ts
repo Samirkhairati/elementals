@@ -5,7 +5,7 @@
 import { pointInPolygon, type ShapePoint } from '../collisionShapes.ts'
 import type { ScatterPlant, ScatterRecipe } from './recipe.ts'
 
-const TILE = 32
+export const TILE = 32
 
 /** One plant: its foot in map pixels. */
 export interface Plant {

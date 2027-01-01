@@ -1048,7 +1048,7 @@ export class Game extends Scene {
     lookState.update(delta);
     this.looks?.update(delta);
     if (this.world) this.vegetation.update(this.world, this.connected.origin, delta);
-    if (this.world) this.lighting?.update(this.world, { grounds: this.grounds(), maps: this.connected.still.map((m) => ({ key: m.key, world: m.world, ...m.drawn })), plants: this.vegetation.shadows(), origin: this.connected.origin });
+    if (this.world) this.lighting?.update(this.world, { grounds: this.grounds(), maps: this.connected.still.map((m) => ({ key: m.key, world: m.world, ...m.drawn })), plants: this.vegetation.shadows(), coverAt: (x, y) => this.vegetation.coverAt(x, y), origin: this.connected.origin });
     this.redrawDebugOverlay();
     this.drawColliders();
     const { enabled, showGrid } = settingsStore.debug;

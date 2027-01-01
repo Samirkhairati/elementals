@@ -46,6 +46,8 @@ export interface Surroundings {
   maps: readonly MapBeside[];
   /** The shadows of the vegetation of all of them. */
   plants?: readonly PlantShadow[];
+  /** How much of somebody standing at a place the plants hide, pixels above the feet. */
+  coverAt?: (x: number, y: number) => number;
   /** Where the map lies in its group, so clouds and rays go on across an edge. */
   origin: { x: number; y: number };
 }
@@ -125,7 +127,7 @@ export class MapLighting {
       boxes: maps.flatMap((m) => shadowBoxesOf(m.world, m.key)),
       ovals: [...maps.flatMap((m) => shadowOvalsOf(m.world)), ...(around.plants ?? []).flatMap((p) => p.oval ?? [])],
       pictures: [
-        ...maps.flatMap((m) => picturesOf(outlinesOf(m.world, { pictures: m.pictures(), spriteOf: m.spriteOf, characters: settings.characters, map: m.key }))),
+        ...maps.flatMap((m) => picturesOf(outlinesOf(m.world, { pictures: m.pictures(), spriteOf: m.spriteOf, characters: settings.characters, map: m.key, coverAt: around.coverAt }))),
         ...(around.plants ?? []).flatMap((p) => (p.picture ? [{ depth: p.depth, picture: p.picture }] : [])),
       ]
         .sort((a, b) => a.depth - b.depth)
@@ -207,10 +209,11 @@ export class MapLighting {
 
 /** The outlines with the texture and the part of it they show, and where each is in the draw order. */
 function picturesOf(outlines: readonly Outline[]): { depth: number; picture: LightPicture }[] {
-  return outlines.flatMap(({ image, ...place }) => {
+  return outlines.flatMap(({ image, shown = 1, ...place }) => {
     const texture = (image.frame.glTexture as unknown as { webGLTexture?: WebGLTexture | null } | null)?.webGLTexture;
     if (!texture) return [];
     const { u0, v0, u1, v1 } = image.frame;
-    return [{ depth: image.depth, picture: { ...place, texture, uv: [image.flipX ? u1 : u0, image.flipY ? v1 : v0, image.flipX ? u0 : u1, image.flipY ? v0 : v1] as const } }];
+    const [top, bottom] = image.flipY ? [v1, v0] : [v0, v1];
+    return [{ depth: image.depth, picture: { ...place, texture, uv: [image.flipX ? u1 : u0, top, image.flipX ? u0 : u1, top + (bottom - top) * shown] as const } }];
   });
 }
