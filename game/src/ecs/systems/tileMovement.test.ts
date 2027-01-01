@@ -174,18 +174,14 @@ describe('sideways stairs', () => {
       return { done: done(), stopped, turns, line };
     };
 
-    for (const [name, shapes] of [['straight', straight], ['stepped', stepped]] as const) {
-      it(`goes along ${name} walls without stopping, a zigzag or a way out at the side`, () => {
-        for (const from of [[80, 120], [240, 265]] as [number, number][]) {
-          for (const vy of [-1, 0, 1]) {
-            const { done, stopped, turns, line } = walk(shapes, from, from[0] < 100 ? 1 : -1, vy);
-            expect({ done, stopped, turns: turns <= 2 }, `from ${from}, vy ${vy}`).toEqual({ done: true, stopped: 0, turns: true });
-            expect(Math.min(...line), `from ${from}, vy ${vy}`).toBeGreaterThan(4);
-            expect(Math.max(...line), `from ${from}, vy ${vy}`).toBeLessThan(62);
-          }
-        }
-      });
-    }
+    const walks = [['straight', straight], ['stepped', stepped]].flatMap(([name, shapes]) =>
+      [[80, 120], [240, 265]].flatMap((from) => [-1, 0, 1].map((vy) => ({ name, shapes, from, vy })))) as { name: string; shapes: CollisionShape[]; from: [number, number]; vy: number }[];
+    it.each(walks)('goes along $name walls from $from, vy $vy, without stopping, a zigzag or a way out at the side', ({ shapes, from, vy }) => {
+      const { done, stopped, turns, line } = walk(shapes, from, from[0] < 100 ? 1 : -1, vy);
+      expect({ done, stopped, turns: turns <= 2 }).toEqual({ done: true, stopped: 0, turns: true });
+      expect(Math.min(...line)).toBeGreaterThan(4);
+      expect(Math.max(...line)).toBeLessThan(62);
+    });
   });
 
   it('are walked at the speed of flat ground, along the slope; the tile\'s speed slows it', () => {
