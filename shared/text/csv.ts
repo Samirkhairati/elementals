@@ -2,7 +2,7 @@
 
 import type { TextEntry } from './collect.ts'
 import { TEXT_GROUPS } from './collect.ts'
-import { inlineKey, isPlacedKey, translationStatus, type Language, type Translations } from './languages.ts'
+import { contextOfKey, inlineKey, isPlacedKey, translationStatus, type Language, type Translations } from './languages.ts'
 
 const STATUS_WORDS = { missing: 'Missing', check: 'Check again', done: 'Done' } as const
 
@@ -18,7 +18,7 @@ export function translationsToCsv(entries: readonly TextEntry[], to: Language, t
       isPlacedKey(e.key) ? e.key : '',
       TEXT_GROUPS.find((g) => g.id === e.group)?.label ?? e.group,
       e.places.map((p) => p.label).join(', '),
-      e.note ?? '',
+      e.note || contextOfKey(e.key),
       e.source,
       t?.text ?? '',
       STATUS_WORDS[translationStatus(e, t)],

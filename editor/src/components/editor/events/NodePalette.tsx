@@ -97,7 +97,8 @@ export function NodePalette({ x, y, onPick, onClose, title = 'Add a node', event
   const jumped = useRef<string | undefined>(undefined)
 
   useEffect(() => inputRef.current?.focus({ preventScroll: true }), [])
-  useEffect(() => setActive(0), [q])
+  // A search starts on the node named so, not on one that only mentions the words: Enter adds what was typed.
+  useEffect(() => setActive(q ? Math.max(0, shown.findIndex((e) => e.label.toLowerCase().includes(q))) : 0), [q, shown])
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' })
   }, [active])

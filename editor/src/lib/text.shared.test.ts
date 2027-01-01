@@ -176,4 +176,11 @@ describe('the texts of a project', () => {
     expect(importTranslations('a,b\n1,2', de, entries, {}).error).toContain('original')
     expect(parseCsv('a\tb\r\n"x\ty"\tz')).toEqual([['a', 'b'], ['x\ty', 'z']])
   })
+  it('reads back every text it writes, the words of the game menu too', () => {
+    const de = { id: 'de', name: 'Deutsch' }
+    const entries = collectTexts({ documents: [], dialogues: [], speakers: [], collections: [], pluginTexts: [] })
+    expect(entries.length).toBeGreaterThan(10)
+    const all = Object.fromEntries(entries.map((e) => [e.key, { text: `${e.source} (de)` }]))
+    expect(importTranslations(translationsToCsv(entries, de, all), de, entries, {})).toMatchObject({ changed: entries.length, unknown: 0 })
+  })
 })
