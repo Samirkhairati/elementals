@@ -22,6 +22,9 @@ function formatErrors(title: string, errors: string[]): string {
   return `${title}\n${shown.join('\n')}`
 }
 
+/** The name the exported map carries (the game's Maps page shows it): a level's own one, not its scene id, which is an open level's `name`. */
+export const gameNameOf = (m: Pick<MapData, 'name' | 'scene'>): string => m.scene?.map?.name || m.name
+
 export type BuiltMap = { ok: true; json: string } | { ok: false; error: string }
 
 /** Validates the map and converts it to the Tiled JSON the game loads. Never throws; failures come back as `error`. */
@@ -31,9 +34,8 @@ export async function buildGameMapJson(
   activeMap: MapData | null
 ): Promise<BuiltMap> {
   // The open map is the one being edited: its scene tree is the latest, whatever the copy in the maps list says.
-  const mapToExport: EditorMap = (activeMap && mapToExportRaw.fileName === activeMap.fileName)
-    ? { ...mapToExportRaw, nodes: activeMap.nodes }
-    : mapToExportRaw
+  const open = activeMap && mapToExportRaw.fileName === activeMap.fileName ? activeMap : mapToExportRaw
+  const mapToExport: EditorMap = { ...mapToExportRaw, name: gameNameOf(open), nodes: open.nodes }
 
   // Measure the images of the tilesets the map actually uses.
   const used = new Set(collectUsedTilesetIds(mapToExport, currentSceneResolver))
@@ -78,7 +80,7 @@ export async function exportMap(
     return
   }
 
-  const res = await window.electronAPI.exportMap(built.json, mapToExportRaw.name + '.json')
+  const res = await window.electronAPI.exportMap(built.json, gameNameOf(mapToExportRaw) + '.json')
   if (res && res.error && res.error !== 'Canceled') {
     alert('Export failed: ' + res.error)
   }
