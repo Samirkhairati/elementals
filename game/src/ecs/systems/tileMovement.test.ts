@@ -139,6 +139,55 @@ describe('sideways stairs', () => {
     });
   });
 
+  describe('with up or down held as well', () => {
+    const CELLS = Object.fromEntries([3, 4, 5, 6].flatMap((c) => [0, 1, 2].map((r) => [`${c},${c + r}`, LEFT_HIGH])));
+    const solid = (id: string, points: [number, number][]): CollisionShape => ({ id, points: points.map(([x, y]) => ({ x, y })), closed: true });
+    const rail = solid('the landing\'s rail', [[0, 60], [96, 60], [96, 97], [0, 97]]);
+    /** The flight goes down from (96, 96) to (224, 224): solid behind it and below it, along the slope or in 16 px steps. */
+    const straight = [rail, solid('behind', [[97, 96], [224, 96], [224, 223]]), solid('below', [[96, 150], [224, 278], [224, 340], [96, 340]])];
+    const stepped = [rail, ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [
+      solid(`behind ${i}`, [[96 + i * 16, 60], [112 + i * 16, 60], [112 + i * 16, 97 + i * 16], [96 + i * 16, 97 + i * 16]]),
+      solid(`below ${i}`, [[96 + i * 16, 154 + i * 16], [112 + i * 16, 154 + i * 16], [112 + i * 16, 340], [96 + i * 16, 340]]),
+    ])];
+    const walk = (shapes: CollisionShape[], from: [number, number], vx: number, vy: number) => {
+      const p = makeMap(CELLS, [], true, shapes).walker(1, 2);
+      p.world.getComponent(p.e, ColliderComponent)!.width = 16;
+      [p.t.x, p.t.y] = from;
+      [p.free!.vx, p.free!.vy] = [vx, vy];
+      p.free!.direction = vx > 0 ? Direction.RIGHT : Direction.LEFT;
+      let stopped = 0;
+      let turns = 0;
+      let last = 0;
+      const line: number[] = []; // how far off the slope's line, along the flight
+      const done = () => (vx > 0 ? p.t.x >= 224 : p.t.x <= 96);
+      for (let i = 0; i < 200 && !done(); i++) {
+        const [x, y] = [p.t.x, p.t.y];
+        p.world.update(16);
+        if (Math.abs(p.t.x - x) < 0.01) stopped++;
+        if (p.t.x > 104 && p.t.x < 216) line.push(p.t.y - p.t.x);
+        const aside = p.t.y - y - (p.t.x - x); // off the line of the slope
+        if (x > 96 && p.t.x > 96 && x < 224 && p.t.x < 224 && Math.abs(aside) > 0.1) {
+          if (Math.sign(aside) === -last) turns++;
+          last = Math.sign(aside);
+        }
+      }
+      return { done: done(), stopped, turns, line };
+    };
+
+    for (const [name, shapes] of [['straight', straight], ['stepped', stepped]] as const) {
+      it(`goes along ${name} walls without stopping, a zigzag or a way out at the side`, () => {
+        for (const from of [[80, 120], [240, 265]] as [number, number][]) {
+          for (const vy of [-1, 0, 1]) {
+            const { done, stopped, turns, line } = walk(shapes, from, from[0] < 100 ? 1 : -1, vy);
+            expect({ done, stopped, turns: turns <= 2 }, `from ${from}, vy ${vy}`).toEqual({ done: true, stopped: 0, turns: true });
+            expect(Math.min(...line), `from ${from}, vy ${vy}`).toBeGreaterThan(4);
+            expect(Math.max(...line), `from ${from}, vy ${vy}`).toBeLessThan(62);
+          }
+        }
+      });
+    }
+  });
+
   it('are walked at the speed of flat ground, along the slope; the tile\'s speed slows it', () => {
     const along = (speed?: number) => {
       const p = makeMap({ '3,3': { ...LEFT_HIGH, ...(speed ? { speed } : {}) }, '4,4': LEFT_HIGH }).walker(1, 2);

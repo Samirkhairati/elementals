@@ -39,6 +39,8 @@ const LANE_ASSIST = 8;
 /** How far (px) a walker on a slope may shift to get past a wall's corner, and how much of each step it drifts (`slopeDrift`). */
 const SLOPE_REACH = 20;
 const SLOPE_DRIFT = 0.75;
+/** How much (px) the next tile has to go up or down for a walker on flat ground to line up with the stairs that begin there. */
+const SLOPE_MEETS = 8;
 /** A hop over a ledge: how long it takes (a base and a part per pixel) and how high its arc is. */
 const HOP_MS = 140;
 const HOP_MS_PER_PX = 2.6;
@@ -447,7 +449,9 @@ export class MovementSystem extends System {
 
     // Sliding collision, one axis at a time: a blocked axis goes as far as it can (up to the wall or the other
     // character), so it stops right against what is in the way, not up to a frame's step short of it.
-    if (moves && slopeY(moves, transform.x, transform.y, targetX) !== transform.y) {
+    const sign = Math.sign(normX);
+    const onSlope = moves !== null && (slopeY(moves, transform.x, transform.y, targetX) !== transform.y || this.meetsSlope(entity, moves, transform, sign, world));
+    if (onSlope) {
       moved = this.walkSlope(entity, transform, targetX, world);
     } else if (normX !== 0) {
       const x = this.furthest(transform.x, targetX, (to) => this.spatialSystem.canMoveBody(entity, transform.x, transform.y, to, transform.y, world));
@@ -457,7 +461,19 @@ export class MovementSystem extends System {
       }
     }
     if (normY !== 0) {
-      const y = this.furthest(transform.y, transform.y + (targetY - fromY), (to) => this.spatialSystem.canMoveBody(entity, transform.x, transform.y, transform.x, to, world));
+      // Along a slope, only as near to a wall beside it as the way on stays clear: pushed right against one that goes in steps,
+      // it would be caught at the next of them.
+      const keepClear = onSlope && moves !== null && this.slopeClear(entity, moves, transform.x, transform.y, sign, world);
+      const towardWall = onSlope && moves !== null && !keepClear && this.slopeDrift(entity, moves, transform.x, transform.y, sign, world) * normY < 0;
+      const y = towardWall
+        ? transform.y
+        : this.furthest(
+            transform.y,
+            transform.y + (targetY - fromY),
+            (to) =>
+              this.spatialSystem.canMoveBody(entity, transform.x, transform.y, transform.x, to, world) &&
+              (!keepClear || this.slopeClear(entity, moves!, transform.x, to, sign, world))
+          );
       if (y !== transform.y) {
         transform.y = y;
         moved = true;
@@ -522,20 +538,52 @@ export class MovementSystem extends System {
     return true;
   }
 
+  /** Whether a staircase begins within the next tile, but a wall beside it is in the way from this height: the time to drift clear of it. */
+  private meetsSlope(entity: Entity, moves: MovementAt, { x, y }: TransformComponent, sign: number, world: World): boolean {
+    if (sign === 0) return false;
+    const climbs = (off: number) => Math.abs(slopeY(moves, x, y + off, x + sign * GAME_CONSTANTS.TILE_SIZE) - (y + off)) >= SLOPE_MEETS;
+    if (![0, 8, -8, 16, -16].some(climbs)) return false;
+    const off = this.slopeDrift(entity, moves, x, y, sign, world);
+    return off !== 0 && climbs(off);
+  }
+
+  /** Whether the way along the slope from (x, y) is clear of walls for a tile. Characters do not count: those are bumped, not walked around. */
+  private slopeClear(entity: Entity, moves: MovementAt, x: number, y: number, sign: number, world: World): boolean {
+    const free = (toX: number, toY: number) =>
+      this.spatialSystem.canMoveBody(entity, x, y, toX, toY, world) || this.spatialSystem.characterBlocks(entity, toX, toY, world, x, y);
+    let [wasX, wasY] = [x, y];
+    // points on a grid of the map, not counted from the walker: what is clear does not change from frame to frame on the way
+    const first = sign > 0 ? Math.floor(x / 2) + 1 : Math.ceil(x / 2) - 1;
+    for (let i = 0; i < GAME_CONSTANTS.TILE_SIZE / 2; i++) {
+      const toX = (first + sign * i) * 2;
+      const toY = slopeY(moves, x, y, toX);
+      // across first and up or down first: a wall's corner between two points counts as well
+      if (!free(toX, wasY) || !free(wasX, toY)) return false;
+      [wasX, wasY] = [toX, toY];
+    }
+    return true;
+  }
+
   /**
    * How far (px, up or down) the way along the slope has to shift to be clear of the walls of the next tile; 0 = it is clear,
-   * or no shift up to `SLOPE_REACH` helps. Characters in the way do not count: those are bumped, not walked around.
+   * or no shift up to `SLOPE_REACH` helps.
    */
   private slopeDrift(entity: Entity, moves: MovementAt, x: number, y: number, sign: number, world: World): number {
-    const free = (fromY: number, toX: number, toY: number) =>
-      this.spatialSystem.canMoveBody(entity, x, fromY, toX, toY, world) || this.spatialSystem.characterBlocks(entity, toX, toY, world, x, fromY);
-    const clear = (off: number) => {
-      for (let to = 2; to <= GAME_CONSTANTS.TILE_SIZE; to += 2) if (!free(y + off, x + sign * to, slopeY(moves, x, y + off, x + sign * to))) return false;
-      return true;
-    };
+    const clear = (off: number) => this.slopeClear(entity, moves, x, y + off, sign, world);
     if (clear(0)) return 0;
     for (let off = 1; off <= SLOPE_REACH; off++) {
-      for (const side of [1, -1]) if (free(y, x, y + off * side) && clear(off * side)) return off * side;
+      for (const side of [1, -1]) {
+        if (!this.spatialSystem.canMoveBody(entity, x, y, x, y + off * side, world) || !clear(off * side)) continue;
+        // no further than it has to: a whole pixel too far shows as a twitch when walking right along a wall
+        let near = off - 1;
+        let far = off;
+        for (let i = 0; i < 5; i++) {
+          const mid = (near + far) / 2;
+          if (clear(mid * side)) far = mid;
+          else near = mid;
+        }
+        return far * side;
+      }
     }
     return 0;
   }
