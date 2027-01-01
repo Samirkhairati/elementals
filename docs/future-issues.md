@@ -204,6 +204,8 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **A Node's animated shader redraws the whole canvas**: a picture or layer whose own look moves with time makes the content layer draw 30
   times a second (its tile layers come from pictures, `lib/stillDrawing.ts`, the rest is drawn). Only the part it covers would do.
 - **Hidden map tabs still render in React**: they do not draw, but `MapCanvas` of every open tab runs when the editor's state changes.
+- **A Node's look does not reach Scatter plants**: the look of a Node (and its masks) colours the TileMaps and sprites in it, not the plants of a
+  Scatter node (`sceneIndex.ts` and `mapExport.ts` give them no layer look); only the map's look does.
 - **The editor can show what the game hides**: the canvas draws the scene tree in list order, the game by `z`. A new Node at the top of the
   map has z 0 and no YSort, a new map's ground layer z 1, so a picture placed there shows in the editor and lies under the ground in the
   game (seen with a truck on `test-2`). A warning on such a row, or a new Node starting above the layers below it, would catch it.

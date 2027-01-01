@@ -182,7 +182,8 @@ The Scene panel rows can be rearranged by dragging a row onto another (in front 
 The top toolbar's **View** menu (`layout/ViewMenu.tsx`, settings `hooks/editor/canvas/canvasView.ts`) picks what the canvas shows: every kind of
 node (TileMaps, Sprites, AnimatedSprites, StaticBodies, Areas, Lights, plugin layers and nodes), Looks, Shaders, Light and shadows, and the marks
 (anchors, names, event badges). It is view-only and remembered per browser: the map, the eyes in the Scene panel and the game stay as they are, and
-**what is selected always shows** (`withoutTypes` in `lib/sceneIndex.ts` hides the types in the canvas's index only). A new node type belongs in
+**what is selected always shows** (`withoutTypes` in `lib/sceneIndex.ts` hides the types in the canvas's index only). What the open map has none of
+is grey, with the reason as its tooltip (`lib/viewParts.ts`). A new node type belongs in
 `TYPES_OF` there. Its **Clip to map** hides whatever is drawn past the map's edge (pictures and sprites that run off it); it is view-only, off by default, and remembered per browser like the other View toggles.
 
 ### Map tools

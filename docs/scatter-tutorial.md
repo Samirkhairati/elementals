@@ -99,6 +99,10 @@ plant**. The box keeps to whole tiles; switch **Whole tiles** off to take any pa
 **How the Meadow is made:** four kinds of grass and two flowers that are rare. Raise the weight of `grass-dry` for a more golden field, of
 the flowers for a brighter one.
 
+There is more grass in `plants/` to mix in: bright dry yellow (`grass-gold`), light green (`grass-light`), and other heights of each
+(`-short`, `-high`; `grass-stubble` is the lowest, `grass-giant` and `grass-dry-giant` are two tiles high). The presets **Golden meadow**,
+**Light meadow**, **Wild grass, very tall** and **Short grass** are made of them.
+
 ## Lesson 4: Layout and density
 
 ![Aligned, shifted and random, with a drawn flower bed below](images/scatter/layouts.webp)
@@ -133,7 +137,8 @@ Press **Animation** in the top toolbar to see it here. Card **Wind**, the field 
 * **Strength**: how far the top moves, as a part of the plant's height. 15 % is a breeze; trees want about 3 %.
 * **Speed**: swings per second. Large things look right when slow.
 * **Delay** (row by row and wave): how much later the next row or tile swings. Small is one long, slow wave; big is many short ones.
-* **Whole pixels**: moves in steps of the picture's own pixels, so pixel art stays sharp. Off is smoother.
+* **Movement**: **Pixels** moves every row of the picture in whole pixels, like hand-drawn pixel animation: best for grass and flowers.
+  **Smooth** leans the whole plant without steps and with soft edges: best for trees and everything big.
 
 ## Lesson 6: Walking through
 
@@ -168,7 +173,7 @@ A node can have painted tiles and several shapes at once. An open line grows not
 It is the same node with other numbers. To set up trees of your own, take these from it:
 
 * **Across** and **Down** far apart (74 and 50), **Spread** 60 %, so that trees do not stand on top of each other.
-* **Still part** 30 %, so that the trunk stands still and the top sways. Strength 3 %, speed 0.25.
+* **Still part** 30 %, so that the trunk stands still and the top sways. Strength 3 %, speed 0.25, **Movement** on Smooth.
 * **Blocks** on, with a small box (18 x 10): people bump into the trunk but walk behind the branches.
 * **Shadow** Outline.
 * **Bend** 0: nobody pushes a tree aside.

@@ -25,7 +25,7 @@ Demo: the **Fields** of Tile Valley (`demo-tiles`, the bottom row) and the glade
 | **Plants** | the pictures. **Add plant** opens the picture browser: the graphics library, the tilesets (then pick the part that grows, whole tiles at a time), or a new picture (file, drop, paste). Each plant shows its picture to zoom and pan, and has **Crop**, scale, how much smaller some may be, weight, the still part (a trunk), a box that blocks, the shadow |
 | **Area** | the cells the brush paints with |
 | **Layout** | aligned, shifted (like bricks) or random; the spacing across and down, the spread, density, mirroring, the seed |
-| **Wind** | none, all in sync, row by row, a wave, each on its own; strength, speed, delay, whole pixels |
+| **Wind** | none, all in sync, row by row, a wave, each on its own; strength, speed, delay, movement (Pixels or Smooth) |
 | **Walking through** | standing among the plants, hidden legs, bending and its reach, the bits that fly up, the ground kind |
 
 A slider shows its result while it is dragged and is one undo step. The **View** menu hides Scatter; **Animation** in the
@@ -39,8 +39,9 @@ tools edit it), `lib/scatterPaint.ts` (painting it), tool context `scatter` in `
 
 `scatter` in `project/tileset-settings.json`, beside the saved patterns: `[{ id, name, recipe }]`. Renaming a picture or a tileset
 rewrites them. Deleting one asks first and can be undone; nodes that used it keep their own copy. (The list was called `vegetation`
-before the node had its name; that is still read.) The project comes with **Meadow** and **Pine forest**. The pictures of
-the Meadow (`plants/`) are drawn by `scripts/tools/draw-plants.mjs`: bands of upright strands with nothing under them, so the map's
+before the node had its name; that is still read.) The project comes with **Meadow**, **Golden meadow** (bright
+dry yellow), **Light meadow** (light green), **Wild grass, very tall** (up to two tiles high), **Short grass** and **Pine forest**. The
+grass pictures (`plants/`: green, dry, `gold` and `light`, each in several heights from `stubble` and `short` to `high` and `giant`) are drawn by `scripts/tools/draw-plants.mjs`: bands of upright strands with nothing under them, so the map's
 own ground shows between the tufts. Every strand is two map pixels wide, one pixel of a character 14 pixels across (`STRAND` in
 `forest/plants.mjs`), and about a third of them bend over at the tip.
 
@@ -65,8 +66,12 @@ column and row, so painting one corner never moves the plants elsewhere, and a f
 ## Wind
 
 `shared/scatter/motion.ts` decides when and how hard, `shaders.ts` does it for every plant: the top moves, the foot does not, and
-`still` keeps the lower part of a plant where it is. `delay` is how much later the next tile (`wave`) or row (`rows`) swings. With
-**whole pixels** the picture is moved in steps of its own pixels.
+`still` keeps the lower part of a plant where it is. `delay` is how much later the next tile (`wave`) or row (`rows`) swings. The
+recipe's `wind.pixels` is the card's **Movement**:
+
+* **Pixels** (`true`, as at first): every row of the picture moves by whole pixels of its own. Right for grass and other small plants.
+* **Smooth** (`false`): the plant leans as a whole and its edges are blended over one pixel of the **screen** (`smoothly` in `shaders.ts`,
+  which needs the view's `scale`), so nothing steps or flickers, and a picture that stands still looks as sharp as before. For trees.
 
 ## Walking through
 
@@ -115,8 +120,8 @@ Measured in the dev build on an Apple laptop:
 
 In the editor the plants are drawn on a hidden WebGL canvas and copied to the map's. The copy is what costs (1 to 2 ms each, however
 little is on it), so all nodes in view are drawn together on one **sheet** (`drawSheet` in `lib/scatter.ts`), which stays until the view, a
-recipe or the wind's time changes: plants that stand still are only a picture. The wind redraws the map 15 times a second (24 when it does
-not move by whole pixels), and only while plants that sway are in view. What the map's light costs then: docs/looks.md "What an open map
+recipe or the wind's time changes: plants that stand still are only a picture. The wind redraws the map 15 times a second (30 when
+something in view moves smoothly), and only while plants that sway are in view. What the map's light costs then: docs/looks.md "What an open map
 costs". Without WebGL they are drawn standing still.
 
 ## In the game
