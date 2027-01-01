@@ -453,15 +453,16 @@ An **Instance** node:
   `addLevelProblem` / `levelSizeOf` / `withLevel` / `withoutLevel` in `lib/sceneDocument.ts`: only a scene rooted at a Node can be a
   level; its bounds reach from the first tile, where its origin stands, to the right and bottom of what it holds; Remove level is
   refused while it holds terrain or plugin layers). A level scene row's menu has Export to Game too.
-* **Convert maps to scenes** (docs/scenes-and-maps-plan.md phase 4, decision 1): the `maps` folder's menu (all maps) or the Level card
+* **Convert maps to scenes** (docs/scenes-and-maps-plan.md phase 4, decision 1): the menu of the Scenes list's free space under Maps (all maps) or the Level card
   (one map) shows the dry run (`ConvertMapsDialog`), then writes each map as the level scene `scenes/maps/<path>` and removes the map
   file; the game id stays (`planLevelConversion`, `shared/levelConvert.ts`; a map whose scene exists is left alone). From the command
   line: `npm run maps:convert` (a dry run) and `npm run maps:convert -- --write` (`--only <game id>`, `--project <dir>`). Every
   project map exports the same after it (`levelConvert.shared.test.ts`); never run on load. The project's maps are converted
   (docs/scenes-and-maps-plan.md phase 5).
-* **New Map** (the Scenes list's +, the maps folder's menu, a level folder's menu) makes a level scene, `newLevel`
+* **New Map** (the Scenes list's + and menus while it shows Maps) makes a level scene, `newLevel`
   (`shared/levelConvert.ts`): a map with nothing in it, in `scenes/maps/<folder>/<name>`; folders typed before the name
-  (`caves/Deep Cave`) are made with it. A level has no play map: Play exports it and opens `?map=<game id>`.
+  (`caves/Deep Cave`) are made with it. The Scenes list shows **Maps** (every level, wherever its folder is) or **Scenes** (the rest),
+  one at a time; the switch on top follows what is being edited. A level has no play map: Play exports it and opens `?map=<game id>`.
 * **Export**: `convertEditorMapToTiled(map, tilesets, scenes)` expands instances first, so a map with an instance exports exactly like the
   same map with the instance replaced by its expansion (golden test `mapExport.instances.shared.test.ts`). `scripts/export-maps.mjs` and
   `maps:check` load `project/scenes/**.json`, then `prefabs.json` (built-ins when absent); the editor's Export passes its library.

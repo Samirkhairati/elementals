@@ -288,15 +288,16 @@ export class LookGL {
 
   /**
    * Lights the kept map (which shows `uvToWorld`) by a frame: `render` and `show` take it as 'lit', the light map is in `this.light`.
-   * False when there is nothing to light (the light map is null then). `read`: a look reads the light map.
+   * False when there is nothing to light (the light map is null then). `read`: a look reads the light map. `room`: the whole map, when its
+   * light stands still: panning and zooming then find it worked out.
    */
-  renderLight(uvToWorld: readonly [number, number, number, number], frame: LightFrame, read = false): boolean {
+  renderLight(uvToWorld: readonly [number, number, number, number], frame: LightFrame, read = false, room?: LightFrame['area']): boolean {
     this.light = null
     const { gl, scene } = this
     if (!scene || this.lightFailed || gl.isContextLost()) return false
     try {
       this.lights ??= new LightRenderer(gl)
-      if (!this.lights.prepare(frame, read)) return false
+      if (!this.lights.prepare(frame, read, room)) return false
       const map = this.lights.map!
       this.light = { tex: map.texture, rect: map.rect }
       const lit = (this.litScene = this.sized(this.litScene, scene.w, scene.h))

@@ -46,10 +46,10 @@ npm run dev
 * Use headphones if you can: left and right are much clearer.
 * **The game is silent until you press a key or click.** Every browser does this. The music starts at that moment.
 
-In the editor the map is in the Scenes list under `maps`. `npm run demo:audio` builds it again from code and replaces your own changes to it,
+In the editor the map is in the Scenes list under **Maps**. `npm run demo:audio` builds it again from code and replaces your own changes to it,
 so try things out on a map of your own:
 
-1. In the Scenes panel, press **+** › **New Map…**, name it `Sound Lesson` and press **Create**.
+1. In the Scenes panel, pick **Maps** on top, press **+** (New Map…), name it `Sound Lesson` and press **Create**.
 2. Paint some grass, so that you see where you walk (right-click the map's top row in the Scene panel › **Add Child Node** ›
    **TileMapLayer**).
 3. To try it, press **Play** (the triangle at the top right). It exports the map and opens the game on it. Do this after each lesson.

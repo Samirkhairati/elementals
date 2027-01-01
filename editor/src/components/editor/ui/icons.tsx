@@ -22,6 +22,7 @@ import {
   Flag,
   FlaskConical,
   Flame,
+  Flower,
   Footprints,
   Gem,
   Ghost,
@@ -31,6 +32,7 @@ import {
   Image as ImageIcon,
   KeyRound,
   Leaf,
+  Map as MapIcon,
   MapPin,
   MessageCircle,
   Moon,
@@ -53,7 +55,9 @@ import {
   Sun,
   Swords,
   Tag as TagIcon,
+  Tent,
   TreePine,
+  Trees,
   User,
   Video,
   Zap,
@@ -64,7 +68,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-const ICONS: Record<string, LucideIcon> = {
+/** A name that is not here is drawn as a box: scenes, prefabs and node types may only use these. */
+export const ICONS: Record<string, LucideIcon> = {
   'file-code': FileCode2,
   box: Box,
   'arrow-down-wide-narrow': ArrowDownWideNarrow,
@@ -125,6 +130,10 @@ const ICONS: Record<string, LucideIcon> = {
   sunrise: Sunrise,
   'volume-2': Volume2,
   'audio-lines': AudioLines,
+  map: MapIcon,
+  tent: Tent,
+  flower: Flower,
+  trees: Trees,
 }
 
 /** Icons an entity can be given (Tag component) for its marker on the map and its rows in the lists. */
