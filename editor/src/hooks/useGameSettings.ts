@@ -3,6 +3,7 @@ import { defaultGameSettings, normalizeGameSettings, withSetting, type GameSetti
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS, type SaveQueue } from '@/lib/saveQueue'
 import { runIpc } from '@/lib/opResult'
 import { registerFileHolder } from '@/lib/fileHolders'
+import { useReloadOnRestore } from '@/lib/projectHistory'
 import { noteGameSettings } from '@/lib/gameView'
 
 export interface UseGameSettingsOptions {
@@ -63,6 +64,17 @@ export function useGameSettings(options: UseGameSettingsOptions = {}): UseGameSe
     setError(null)
     setSyncNote(result.skipped)
   }, [])
+
+  useReloadOnRestore(['game-settings.json'], async () => {
+    const result = await runIpc(
+      () => window.electronAPI?.getGameSettings(),
+      (r) => ({ stored: r.settings })
+    )
+    if (!result.ok) return setError(result.error)
+    ref.current = normalizeGameSettings(result.stored)
+    noteGameSettings(ref.current)
+    setSettings(ref.current)
+  })
 
   useEffect(() => {
     let cancelled = false

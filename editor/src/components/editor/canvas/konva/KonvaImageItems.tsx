@@ -100,7 +100,7 @@ function instanceOwner(index: SceneIndex, pictureId: string, picked: readonly st
     : index.byId.get(pictureId)?.ancestors.find((a) => isBranch(a) && typeof a.prefab === 'string' && a.prefab !== '')
   const at = root ? nodeAnchor(root) : null
   if (!root || !at) return null
-  const bodies = walk([root]).filter((e) => e.node.type === 'collision').map((e) => e.node.id)
+  const bodies = walk([root]).filter((e) => e.node.type === 'collision' || e.node.type === 'scatter').map((e) => e.node.id)
   return { id: root.id, x: at.x, y: at.y, pictures: [...pictureIdsBelow(root), ...bodies] }
 }
 

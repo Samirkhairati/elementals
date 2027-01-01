@@ -12,6 +12,7 @@ import { SetupTab } from './SetupTab'
 import { SheetsTab } from './SheetsTab'
 import { EmptyDetail } from '../parts'
 import { saveMapFile } from '../mapIo'
+import { asOneStep } from '@/lib/projectHistory'
 import { KeepScroll } from '../../ui/KeepScroll'
 
 type Tab = 'animations' | 'sheets' | 'setup' | 'used-by'
@@ -43,7 +44,7 @@ export function CharacterEditor({ data, id, tab: tabParam, onSelect }: { data: D
 
   if (!stored || !draft || !check) return <EmptyDetail>Pick a sprite on the left, or create one with “New sprite…”.</EmptyDetail>
 
-  const save = async () => {
+  const save = () => asOneStep(`Change sprite "${draft.name || id}"`, async () => {
     const r = await data.sprites.saveCharacter(id, draft)
     if (!r.ok) return setError(r.error)
     // renamed animations: every map that named the old one is rewritten
@@ -55,7 +56,7 @@ export function CharacterEditor({ data, id, tab: tabParam, onSelect }: { data: D
     setRenames([])
     setError(failed.length ? `Saved, but these maps could not be updated: ${failed.join(', ')}` : '')
     if (renames.length > 0) await data.reload()
-  }
+  })
   const errors = check.issues.filter((i) => i.severity === 'error')
   const warnings = check.issues.filter((i) => i.severity !== 'error')
 

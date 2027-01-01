@@ -4,7 +4,8 @@
 import { pictureSubject, WORLD_SUBJECT, type LookPlacement } from '../../../../shared/look/shader'
 import type { CompiledLook, LookLayer } from '../../../../shared/look/compile'
 import type { ShaderInfo, ShaderUse } from '../../../../shared/look/index'
-import { lookGL, type LookGL, type ShaderPass } from './lookGL'
+import { lookGL, type KeptPicture, type LookGL, type ShaderPass } from './lookGL'
+import { getLookDraft, onLookDraft } from './lookDraft'
 import { compileCached } from './lookSubjects'
 import { getLookLibrary } from './lookLibrary'
 import { getLookView, type LookViewState } from './lookView'
@@ -14,10 +15,10 @@ type Box = { x: number; y: number; w: number; h: number }
 /** The time animated shaders and grain see (frozen at 0 unless the view animates). */
 export const lookTime = (view: LookViewState = getLookView()): number => (view.animate ? performance.now() / 1000 : 0)
 
-/** The mask preview of a subject, when its mask is the one being edited. */
-export function previewFor(subject: string, compiled: CompiledLook, view: LookViewState = getLookView()): LookPlacement['preview'] {
+/** The mask preview of something drawn, when the mask being edited is one of a look it is drawn with (`masked`). */
+export function previewFor(masked: boolean, compiled: CompiledLook, view: LookViewState = getLookView()): LookPlacement['preview'] {
   const m = view.mask
-  if (!m || m.subject !== subject || view.tuning || view.overlay === 'off') return null
+  if (!m || !masked || view.tuning || view.overlay === 'off') return null
   const index = compiled.maskIndex[m.maskId]
   return index === undefined ? null : { mask: index, mode: view.overlay === 'bw' ? 'bw' : 'overlay' }
 }
@@ -140,7 +141,7 @@ export interface PictureDraw {
  * Draws a picture with its looks (own look in its own pixels, layer look in map pixels). Returns false when there is
  * nothing to grade (the caller draws it plainly).
  */
-export function drawGradedPicture(ctx: CanvasRenderingContext2D, p: PictureDraw, stack: LookLayer[], subject: string, mapSize: { w: number; h: number }): boolean {
+export function drawGradedPicture(ctx: CanvasRenderingContext2D, p: PictureDraw, stack: LookLayer[], masked: boolean, mapSize: { w: number; h: number }): boolean {
   const view = getLookView()
   if (!view.enabled || stack.length === 0) return false
   const gl = lookGL()
@@ -155,7 +156,7 @@ export function drawGradedPicture(ctx: CanvasRenderingContext2D, p: PictureDraw,
   const padOwn = Math.ceil(pad * kx)
   const padWorld = padOwn / kx
   const animated = drawnFresh(compiled, view)
-  const preview = previewFor(subject, compiled, view)
+  const preview = previewFor(masked, compiled, view)
   const key = `${p.key}|${compiled.key}|${p.box.x},${p.box.y},${p.box.w},${p.box.h}|${p.mirrorX ? 1 : 0}${p.mirrorY ? 1 : 0}|${preview ? `${preview.mask}${preview.mode}` : ''}|${libVersion(lib)}`
   let entry = animated ? undefined : pictureCache.get(key)
   if (!entry) {
@@ -279,6 +280,39 @@ export function paddedArea(area: Box, bounds: Box | undefined, res: number): Box
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
 }
 
+/**
+ * The tiles of layers as they were painted, on the graphics card, while a look is dragged: every step grades them anew, but painting
+ * and sending them each time was most of the work. Given back when the drag ends.
+ */
+const draggedTiles = new Map<string, { data: unknown; key: string; kept: KeptPicture; pixels: number }>()
+const DRAGGED_PIXELS = 32_000_000
+
+onLookDraft(() => {
+  if (getLookDraft() || draggedTiles.size === 0) return
+  const gl = lookGL()
+  for (const { kept } of draggedTiles.values()) gl?.release(kept)
+  draggedTiles.clear()
+})
+
+/** The tiles of `id` in `box`, kept or painted now (and kept if there is room). */
+function tilesToGrade(gl: LookGL, id: string, from: AreaCacheKey | undefined, box: Box, w: number, h: number, paint: () => HTMLCanvasElement): KeptPicture | HTMLCanvasElement {
+  if (!from || !getLookDraft()) return paint()
+  const key = `${from.version}|${box.x},${box.y},${box.w},${box.h}|${w}x${h}`
+  const hit = draggedTiles.get(id)
+  if (hit && hit.key === key && hit.data === from.data) return hit.kept
+  if (hit) {
+    gl.release(hit.kept)
+    draggedTiles.delete(id)
+  }
+  const painted = paint()
+  let used = w * h
+  for (const t of draggedTiles.values()) used += t.pixels
+  if (used > DRAGGED_PIXELS) return painted
+  const kept = gl.keep(painted)
+  draggedTiles.set(id, { data: from.data, key, kept, pixels: w * h })
+  return kept
+}
+
 /** What identifies a tile layer's graded result: the layer (subject), its tiles (by identity) and anything else that changes how it draws. */
 export interface AreaCacheKey {
   data: unknown
@@ -298,7 +332,7 @@ export function drawGradedArea(
   ctx: CanvasRenderingContext2D,
   area: Box,
   stack: LookLayer[],
-  subject: string,
+  { id: subject, masked }: { id: string; masked: boolean },
   mapSize: { w: number; h: number },
   view: Box,
   paint: (c: CanvasRenderingContext2D, box: Box) => void,
@@ -311,7 +345,7 @@ export function drawGradedArea(
   const compiled = compileCached(stack, { subjectSize: mapSize, mapSize })
   if (compiled.neutral && compiled.shaders.length === 0) return false
   const moves = drawnFresh(compiled, lv)
-  const preview = previewFor(subject, compiled, lv)
+  const preview = previewFor(masked, compiled, lv)
   // only a vignette is placed by the view frame; everything else is graded in map space
   const framed = compiled.vignette[0] !== 0
   const key = cacheAs && !moves
@@ -326,31 +360,36 @@ export function drawGradedArea(
     ctx.restore()
     return true
   }
-  // a grade kept for later covers a margin around the view, so the next frames of a pan or zoom reuse it
-  const box = key ? paddedArea(area, cacheAs!.bounds, res) : area
+  // a grade kept for later covers a margin around the view, so the next frames of a pan or zoom reuse it (one that changes with the
+  // next step of a drag is not)
+  const dragged = getLookDraft() !== null
+  const box = key && !dragged ? paddedArea(area, cacheAs!.bounds, res) : area
   const k = areaScale(box)
   const w = Math.max(1, Math.ceil(box.w * k))
   const h = Math.max(1, Math.ceil(box.h * k))
-  tileCanvas ??= document.createElement('canvas')
-  if (tileCanvas.width !== w) tileCanvas.width = w
-  if (tileCanvas.height !== h) tileCanvas.height = h
-  const tctx = tileCanvas.getContext('2d')!
-  tctx.setTransform(1, 0, 0, 1, 0, 0)
-  tctx.clearRect(0, 0, w, h)
-  tctx.imageSmoothingEnabled = false
-  tctx.setTransform(k, 0, 0, k, -box.x * k, -box.y * k)
-  paint(tctx, box)
+  const tiles = tilesToGrade(gl, subject, cacheAs, box, w, h, () => {
+    tileCanvas ??= document.createElement('canvas')
+    if (tileCanvas.width !== w) tileCanvas.width = w
+    if (tileCanvas.height !== h) tileCanvas.height = h
+    const tctx = tileCanvas.getContext('2d')!
+    tctx.setTransform(1, 0, 0, 1, 0, 0)
+    tctx.clearRect(0, 0, w, h)
+    tctx.imageSmoothingEnabled = false
+    tctx.setTransform(k, 0, 0, k, -box.x * k, -box.y * k)
+    paint(tctx, box)
+    return tileCanvas
+  })
   const uvToWorld: [number, number, number, number] = [box.x, box.y, w / k, h / k]
   const time = lookTime(lv)
   const ok = gl.render(
-    tileCanvas,
+    tiles,
     w,
     h,
     { compiled, uvToWorld, snap: true, placement: { subject: WORLD_SUBJECT, frame: view, time, preview } },
     shaderPasses(compiled, uvToWorld, time)
   )
   if (!ok) return false
-  if (key) rememberArea(subject, cacheAs!.data, key, gl, w, h, box, k)
+  if (key && !dragged) rememberArea(subject, cacheAs!.data, key, gl, w, h, box, k)
   ctx.save()
   ctx.imageSmoothingEnabled = false
   gl.drawTo(ctx, box.x, box.y, w / k, h / k)

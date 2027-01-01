@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds Tile Valley (the level scene project/scenes/maps/demo-tiles.json): everything the tiles, terrains, pictures and looks of a
-// map can do, in six yards around a cobbled road (docs/tilesets.md, docs/looks.md, docs/maps.md) and a low one south of them:
+// map can do, in six yards around a cobbled road (docs/tilesets.md, docs/looks.md, docs/maps.md) and two low ones south of them:
 //
 //   Garden (top left)      one tileset, garden16 (16 px art, margins): big tiles, alternatives, probability, animations, collision,
 //                          custom data, a pattern, a scene placed like a tile;
@@ -10,7 +10,8 @@
 //   Trails (bottom middle) TileMaps of 32, 16 and 8 px cells;
 //   Works (bottom right)   concrete walls, their stairs (saved patterns; slopes), a pipe walkway;
 //   Crossings (the south)  a rock wall across the map and the ways over it: stairs, a ladder, vines, climbable walls; ledges to hop
-//                          off, and two bridges, one over the other (docs/traversal-plan.md).
+//                          off, and two bridges, one over the other (docs/traversal-plan.md);
+//   Fields (south of them) scatter: a meadow to walk through, the layouts and winds side by side, a pine wood.
 //
 // Past the left edge and above the map the editor shows sketches that the game does not get (docs/maps.md "The infinite canvas").
 // The right edge is connected to the Scene Village (scripts/demos/scenes.mjs, the map group in kit.mjs `NEIGHBOURS`).
@@ -43,7 +44,7 @@ const { w: W, h: H } = NEIGHBOURS[MAP_ID]
 const SETTINGS_FILE = path.join(PROJECT, 'tileset-settings.json')
 const FLOWER_SCENE = 'demo/garden-flower'
 const kit = demoKit('tile-valley')
-const { idOf, state, choiceState, graphState, entity, sign, wayOut, tileLayer, collisionLayer } = kit
+const { idOf, state, choiceState, graphState, entity, sign, wayOut, tileLayer, collisionLayer, scatterNode } = kit
 
 // ── tools ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -96,11 +97,48 @@ const FLOWER_BED = {
   // an empty cell keeps what is under it when the pattern is painted
   cells: { '0,0': garden(2, 1, 1), '1,0': garden(2, 1, 2), '2,0': garden(2, 1, 3), '0,1': garden(2, 1, 3), '2,1': garden(2, 1, 1) },
 }
+// ── What grows in the Fields, also saved as presets (Properties > Presets of a Scatter node) ──
+const plant = (name, weight = 10, extra = {}) => ({ id: name, graphicId: `plants/${name}.png`, weight, ...extra })
+const pine = (name, extra) => ({ id: name, graphicId: `forest/${name}.png`, still: 0.3, solid: { width: 18, height: 10 }, shadow: 'outline', ...extra })
+const MEADOW_RECIPE = {
+  plants: [plant('grass-tall', 34), plant('grass-wide', 34), plant('grass-short', 26), plant('grass-dry', 14), plant('flower-red', 4), plant('flower-blue', 4)],
+  spacingX: 20,
+  spacingY: 11,
+  contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#8fa36c' },
+  ground: 'tall grass',
+}
+const PINE_RECIPE = {
+  plants: [pine('pine-young', { weight: 10 }), pine('pine', { weight: 5 })],
+  spacingX: 74,
+  spacingY: 50,
+  jitter: 0.6,
+  wind: { style: 'wave', strength: 0.03, speed: 0.25, delay: 0.06, pixels: false },
+  contact: { cover: 0, bend: 0 },
+}
+/** Dried meadow, bright yellow, of every height; light young grass; grass over one's head. Presets only: no field of this map has them. */
+const field = (plants, spacingX, spacingY, leaves, contact = {}) => ({ plants, spacingX, spacingY, contact: { cover: 0.1, bend: 0.7, reach: 22, leaves, ...contact }, ground: 'tall grass' })
+const GOLDEN_RECIPE = field([plant('grass-gold', 40), plant('grass-gold-high', 14), plant('grass-gold-short', 24), plant('grass-dry', 14)], 20, 11, '#c7b85b')
+const LIGHT_RECIPE = field([plant('grass-light', 40), plant('grass-light-high', 8), plant('grass-light-short', 30), plant('grass-tall', 8), plant('flower-blue', 3)], 20, 11, '#97b761')
+const WILD_RECIPE = field([plant('grass-giant', 26), plant('grass-high', 34), plant('grass-dry-giant', 8), plant('grass-tall', 20)], 20, 12, '#8fa36c', { cover: 0.35, reach: 26 })
+const SHORT_RECIPE = field([plant('grass-stubble', 40), plant('grass-short', 24), plant('grass-light-short', 14)], 20, 11, '', { cover: 0 })
+const THIN_RECIPE = field([plant('grass-tall-sparse', 34), plant('grass-short-sparse', 30), plant('grass-light-sparse', 10), plant('grass-dry-sparse', 12), plant('flower-red', 3)], 24, 14, '#8fa36c')
+const PRESETS = [
+  { id: 'demo-meadow', name: 'Meadow', recipe: MEADOW_RECIPE },
+  { id: 'demo-golden-meadow', name: 'Golden meadow', recipe: GOLDEN_RECIPE },
+  { id: 'demo-light-meadow', name: 'Light meadow', recipe: LIGHT_RECIPE },
+  { id: 'demo-wild-grass', name: 'Wild grass, very tall', recipe: WILD_RECIPE },
+  { id: 'demo-short-grass', name: 'Short grass', recipe: SHORT_RECIPE },
+  { id: 'demo-thin-meadow', name: 'Thin meadow', recipe: THIN_RECIPE },
+  { id: 'demo-pine-forest', name: 'Pine forest', recipe: PINE_RECIPE },
+]
+
 function settingsJson() {
   const s = cleanTilesetSettings(JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')))
   const customData = s.customData.some((l) => l.name === 'slow') ? s.customData : [...s.customData, { name: 'slow', type: 'bool' }]
   const kept = s.patterns.some((p) => p.id === FLOWER_BED.id) ? s.patterns.map((p) => (p.id === FLOWER_BED.id ? FLOWER_BED : p)) : [...s.patterns, FLOWER_BED]
-  return json(cleanTilesetSettings({ customData, patterns: kept }))
+  const saved = s.scatter ?? []
+  const scatter = [...saved.map((p) => PRESETS.find((q) => q.id === p.id) ?? p), ...PRESETS.filter((q) => !saved.some((p) => p.id === q.id))]
+  return json(cleanTilesetSettings({ customData, patterns: kept, scatter }))
 }
 
 const potScene = {
@@ -460,7 +498,7 @@ function crossingsYard() {
   const column = (col, x) => [0, 1, 2].map((i) => [col, WALL + i, tile(x + i, 0)])
   const ways = new Map([[19, 9], [20, 9], [39, 9], [40, 9], [24, 3], [34, 6], [35, 6]])
   const wall = rect(1, 0, W - 2, 0).flatMap(([c]) => column(c, ways.get(c) ?? 0))
-  const stream = rect(26, WALL + 3, 28, H - 2)
+  const stream = rect(26, WALL + 3, 28, 50)
 
   const climbWall = (seed, name, col, cols, props) =>
     entity(seed, name, col, WALL + 2, { ClimbWall: createDefaultComponent('ClimbWall', { width: cols * 32, height: 96, offsetX: (cols - 1) * 16, ...props }) }, {
@@ -519,15 +557,53 @@ function crossingsYard() {
   })
 }
 
+
+// ── fields: scatter (rows 53-64, behind the road at LANE) ───────────────────────────────────────────
+
+const LANE = 51
+
+function fieldsYard() {
+  const grow = (seed, name, cells, recipe, extra) => scatterNode(`fields/${seed}`, name, cells, W, recipe, extra)
+  const patch = (col) => rect(col, 54, col + 4, 57)
+  // One tuft per spot, so the layout shows.
+  const rows = { plants: [plant('grass-short')], spacingX: 32, spacingY: 16, flip: false, ground: 'tall grass' }
+  const pond = { x: px(25), y: px(61) }
+  const blob = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * 2 * Math.PI
+    return { x: Math.round(pond.x + px(3.3) * Math.cos(a)), y: Math.round(pond.y + px(2.1) * Math.sin(a) * (i % 2 ? 0.85 : 1)) }
+  })
+  return yard({
+    things: [
+      grow('meadow', 'Meadow', [...round(3, 55, 16, 62), ...rect(6, 63, 12, 63)], MEADOW_RECIPE),
+      sign('meadow-field', 2, 54, 'Fields: Scatter', [
+        'Nobody placed these tufts. This is one Scatter node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big.',
+        'Walk in: the grass hides your legs, bends away and swings back. Its ground is "tall grass", so On Terrain and encounters know it, and bits fly up at each step.',
+      ]),
+      grow('aligned', 'Aligned, all in sync', patch(22), { ...rows, layout: 'aligned', wind: { style: 'sync', strength: 0.22, speed: 0.5 } }),
+      grow('shifted', 'Shifted, row by row', patch(28), { ...rows, layout: 'shifted', wind: { style: 'rows', strength: 0.22, speed: 0.5, delay: 0.25 } }),
+      grow('random', 'Random, each on its own', patch(34), { ...rows, layout: 'random', wind: { style: 'random', strength: 0.22, speed: 0.5 } }),
+      sign('layouts', 27, 58, 'Layouts and wind', [
+        'The same tuft three times. Left: aligned, and all sway in sync. Middle: every second row shifted by half a step, and the wind goes from row to row. Right: random places, each swaying on its own.',
+      ]),
+      grow('flowers', 'Flower bed', [], { plants: [plant('flower-red', 8), plant('flower-blue', 8), plant('grass-short', 8)], spacingX: 20, spacingY: 12, contact: { cover: 0.1 } }, { shapes: [blob] }),
+      sign('shape', 30, 62, 'A drawn area', ['The flowers grow inside a shape drawn with the Pen: an area need not follow the tiles.']),
+      grow('wood', 'Pine wood', [...round(42, 55, 57, 60), ...rect(48, 61, 57, 63)], PINE_RECIPE),
+      sign('wood', 43, 63, 'Trees', [
+        'The same node with trees: far apart, the lower part of the trunk stands still, a box at the foot blocks, and each throws its own shadow. Another seed is another wood.',
+      ]),
+    ],
+  })
+}
+
 // ── the map ─────────────────────────────────────────────────────────────────────────────────────
 
 function valleyMap() {
-  const yards = [gardenYard(), meadowYard(), cliffYard(), studioYard(), trailYard(), worksYard(), crossingsYard()]
+  const yards = [gardenYard(), meadowYard(), cliffYard(), studioYard(), trailYard(), worksYard(), crossingsYard(), fieldsYard()]
   const all = (part) => yards.flatMap((y) => y[part])
   // the right edge is open where the village lies on it (its own trees close a part of that)
   const border = minus(outline(0, 0, W - 1, H - 1), rect(W - 1, 14, W - 1, 21))
   // the road: it runs on past the left edge, where only the editor shows it
-  const road = [...rect(-8, 17, W + 1, 18), ...rect(19, 1, 20, H - 2), ...rect(39, 1, 40, H - 2)]
+  const road = [...rect(-8, 17, W + 1, 18), ...rect(19, 1, 20, H - 2), ...rect(39, 1, 40, H - 2), ...rect(1, LANE, W - 2, LANE + 1)]
   const sketches = [...at(rect(-10, 4, -3, 11), T.water), ...at(rect(-8, 6, -5, 9), T.sand), ...at(rect(-7, 7, -6, 8), T.grass), ...at(rect(22, -7, 32, -3), T.stone), ...at(rect(23, -6, 31, -4), T.water)]
   return {
     name: 'Tile Valley',
@@ -558,7 +634,7 @@ function valleyMap() {
         name: 'Stations',
         children: [
           sign('welcome', 4, 19, 'Tile Valley', [
-            'Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. South of them all: a wall to climb, ledges, bridges. Each sign says how its corner is made.',
+            'Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. South of them all: a wall to climb, ledges, bridges, and behind a road of its own the fields. Each sign says how its corner is made.',
             'The road goes on into the Scene Village on the right: another map, with no warp between them.',
           ]),
           sign('canvas', 2, 19, 'Off the map', [

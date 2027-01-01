@@ -7,6 +7,7 @@ import { cleanLooksFile } from '../../../../shared/look/schema'
 import { parseShader, type ShaderInfo } from '../../../../shared/look/userShaders'
 import type { LooksFile } from '../../../../shared/look/types'
 import { runIpc } from '@/lib/opResult'
+import { reloadOnRestore } from '@/lib/projectHistory'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS } from '@/lib/saveQueue'
 
 export interface LookLibrary {
@@ -72,6 +73,8 @@ export function updateLooksFile(change: (file: LooksFile) => LooksFile): void {
     set({ error: r.ok ? null : r.error })
   })
 }
+
+reloadOnRestore(['looks.json', 'shaders/'], () => (state.loaded ? loadLookLibrary(true) : undefined))
 
 export function flushLookLibrary(): Promise<void> {
   return queue.flushAll()

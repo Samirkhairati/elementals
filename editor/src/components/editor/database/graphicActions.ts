@@ -2,7 +2,9 @@
 
 import { applyAssetPlan, graphicDeleteGuard, planGraphicChanges, type AssetPlan } from '@/lib/assetOps'
 import { moveThemePictures } from '@/lib/gameView'
+import { renameInPresets } from '@/lib/projectDocuments'
 import { movePortraits } from '@/lib/textProject'
+import { loadTilesetSettings, updateTilesetSettings } from '@/lib/tilesetSettings'
 import { libraryActions } from './libraryActions'
 import type { DatabaseData } from './useDatabaseData'
 import { saveMapFile } from './mapIo'
@@ -20,6 +22,9 @@ export function graphicActions(data: DatabaseData) {
       const r = await applyAssetPlan(plan, diskOp, { saveCharacter: (id, def) => s.saveCharacter(id, def), saveMap: saveMapFile })
       if (!r.ok) return r
       movePortraits(plan.changes)
+      // the saved Scatter recipes name their pictures too
+      await loadTilesetSettings()
+      updateTilesetSettings((s) => plan.changes.reduce((next, c) => renameInPresets(next, 'graphicId', c.from, c.to), s))
       const themes = await moveThemePictures(plan.changes)
       return themes ? { ok: false, error: `The change was made but the themes of the game's windows could not be updated: ${themes}` } : r
     },

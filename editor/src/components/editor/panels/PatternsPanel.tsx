@@ -16,6 +16,7 @@ import { updateTilesetSettings, useTilesetSettings } from '@/lib/tilesetSettings
 import { offeredPatterns } from '@/lib/cellSizeLayers'
 import { LeftOutNote } from '../ui/cellSize'
 import { EdButton, SectionTitle } from '../ui/controls'
+import { useAskDelete } from '../ui/InlineConfirm'
 import { RenameInput } from '../ui/RenameInput'
 import { Tree, TreeItem, TreeRowButton } from '../ui/tree'
 import { NamedIcon } from '../ui/icons'
@@ -67,6 +68,7 @@ export function PatternsPanel({ tilesets, cellSize = null, brush, picked, onPick
   const { patterns } = useTilesetSettings()
   const listed = offeredPatterns(patterns, tilesets, cellSize)
   const [renaming, setRenaming] = useState<string | null>(null)
+  const { ask, box } = useAskDelete()
   const canSave = !!brush && brush.tiles.some((t) => t && t.tilesetId !== '__collision__')
   const save = () => {
     if (!brush) return
@@ -105,11 +107,12 @@ export function PatternsPanel({ tilesets, cellSize = null, brush, picked, onPick
               icon={<PatternThumb pattern={p} tilesets={tilesets} />}
               onClick={() => onPick(p.id)}
               onDoubleClick={() => setRenaming(p.id)}
-              actions={<TreeRowButton title={`Delete ${p.name}`} onClick={() => remove(p.id)}><Trash2 /></TreeRowButton>}
+              actions={<TreeRowButton title={`Delete ${p.name}`} danger onClick={() => ask({ name: p.name, text: 'Tiles painted with it stay.', confirm: () => remove(p.id) })}><Trash2 /></TreeRowButton>}
             />
           ))}
         </Tree>
       )}
+      {box}
       {onPlaceScene && scenes.length > 0 && (
         <div className="flex max-h-[45%] shrink-0 flex-col border-t border-border/50 pt-1" data-testid="scene-tiles">
           <SectionTitle info="Godot's scene tiles: pick a scene, then every click on the map places an instance of it (snapped with the magnet). Esc or a right-click stops.">Scene tiles</SectionTitle>

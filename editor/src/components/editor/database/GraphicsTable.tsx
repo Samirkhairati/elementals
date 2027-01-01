@@ -122,7 +122,7 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
           open
           title="Delete picture?"
           subject={id}
-          description="The picture file is removed from the project. This cannot be undone."
+          description="The picture file is removed from the project. Undo (Ctrl/Cmd+Z) brings it back."
           guard={actions.deleteGuard([id])}
           blockedHint="Change those first, or rename it instead."
           onConfirm={async () => { const r = await actions.remove(id); setOutcome(r); if (r.ok) onSelect?.(''); return r.error }}

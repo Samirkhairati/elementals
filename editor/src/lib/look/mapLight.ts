@@ -10,11 +10,15 @@ import { shadowBox, shadowOval } from '../../../../shared/engine/shadowBody'
 import { SIDES, traversalBox } from '../../../../shared/engine/traversal'
 import { deckShadows } from '../../../../shared/light/bridgeShadow'
 import { lampOf, lightAnimates, lightLevel, raysOf, skyOf, type LightFrame, type LightPicture, type NodePlace } from '../../../../shared/light/frame'
-import { owningEntity, type PictureNode, type SceneNode } from '../../../../shared/sceneTree'
+import { recipeOf } from '../../../../shared/scatter/recipe'
+import { plantShadows } from '../../../../shared/scatter/shadows'
+import { owningEntity, type PictureNode, type ScatterNode, type SceneNode } from '../../../../shared/sceneTree'
 import { sunAt } from '../../../../shared/sun'
 import type { SunPreview } from '../gameView'
 import { resolveImageItem } from '../imageItems'
-import type { SceneIndex } from '../sceneIndex'
+import { shown, type SceneIndex } from '../sceneIndex'
+import { grownPlants } from '../scatter'
+import { getCanvasViewRect } from './lookView'
 import { resolveSprite, type ResolvedSprite } from '../spriteImages'
 
 interface Standing {
@@ -34,6 +38,8 @@ export interface MapLights {
   outlines: (Standing & { props: ShadowBodyProps; picture: PictureNode | null })[]
   /** Entities with a sprite and no Shadow Body anywhere in them: they throw one when the light says so. */
   characters: Standing[]
+  /** The shown Scatter nodes some of whose plants throw shadows. */
+  plants: ScatterNode[]
 }
 
 /** The shown pictures that travel with an entity: the ones below it, not those of an entity inside it. */
@@ -41,9 +47,13 @@ function picturesOf(nodes: readonly SceneNode[]): PictureNode[] {
   return nodes.flatMap((n) => (n.visible === false ? [] : n.type === 'picture' ? [n] : n.type === 'group' ? picturesOf(n.children) : []))
 }
 
+/** The shown Scatter nodes with a plant that throws a shadow. */
+const shadyPlants = (index: SceneIndex): ScatterNode[] =>
+  index.layers.filter((l): l is ScatterNode => l.type === 'scatter' && shown(index, l.id) && recipeOf(l.recipe).plants.some((p) => p.shadow !== 'none'))
+
 /** `entities`: the shown ones. */
 export function collectLights(index: SceneIndex, entities: readonly EntityData[]): MapLights {
-  const out: MapLights = { sun: null, lamps: [], blocks: [], ovals: [], bridges: [], outlines: [], characters: [] }
+  const out: MapLights = { sun: null, lamps: [], blocks: [], ovals: [], bridges: [], outlines: [], characters: [], plants: shadyPlants(index) }
   const chain = new Map<string, string[]>()
   const bodies: string[] = []
   const standing: { s: Standing; body: ShadowBodyProps | null }[] = []
@@ -115,12 +125,20 @@ export interface LightView {
   sun: SunPreview
   /** The time profile in view. */
   profile: string | null
+  /** What the plants of the map are drawn from, and how many tiles wide it is. */
+  tilesets?: Record<string, HTMLImageElement>
+  mapWidth?: number
 }
+
+/** How far outside the view a plant's shadow may begin, and the steps the part of the map they are looked for in goes by: a pan does not change it each time. */
+const SHADOW_REACH = 448
+const SHADOW_STEP = 256
+const down = (v: number) => Math.floor(v / SHADOW_STEP) * SHADOW_STEP
 
 type TextureOf = (img: TexImageSource & object) => WebGLTexture | null
 
 /** The frame to draw at a time (seconds; 0 = standing still), without the part of the map it is for. */
-export function lightFrame({ lights, assets, at, sun: preview, profile }: LightView, time: number, textureOf: TextureOf): Omit<LightFrame, 'area'> {
+export function lightFrame({ lights, assets, at, sun: preview, profile, tilesets = {}, mapWidth = 0 }: LightView, time: number, textureOf: TextureOf): Omit<LightFrame, 'area'> {
   const { settings, hour } = preview
   const sun = sunAt(hour, settings)
   const node = lights.sun && draftOf(lights.sun.id, lightIn(lights.sun.props, profile))
@@ -154,13 +172,24 @@ export function lightFrame({ lights, assets, at, sun: preview, profile }: LightV
     add(r, picture.x + p.x - entity.x, picture.y + p.y - entity.y, p.y + props.offsetY, props.casts, place, !!picture.flipX !== !!r?.flipX, !!picture.flipY)
   }
   if (settings.characters) for (const { entity, place } of lights.characters) sprite(entity, 0, true, place)
+  // Plants near the view: what stands outside it may throw its shadow into it.
+  const plants = lights.plants.flatMap((node) => {
+    const grown = grownPlants(node, mapWidth, { tilesets, assets })
+    const texture = grown && textureOf(grown.pictures.canvas)
+    const view = getCanvasViewRect()
+    if (!grown || !texture || !view) return []
+    const [x, y] = [down(view.x - SHADOW_REACH), down(view.y - SHADOW_REACH)]
+    const near = { x, y, width: down(view.x + view.w + SHADOW_REACH) + SHADOW_STEP - x, height: down(view.y + view.h + SHADOW_REACH) + SHADOW_STEP - y }
+    return plantShadows(grown.field, { atlas: grown.pictures.atlas, texture }, near, { x: 0, y: 0 }, () => 0)
+  })
+  for (const p of plants) if (p.picture) pictures.push(p.picture)
   pictures.sort((a, b) => a.foot - b.foot)
   return {
     boxes: lights.blocks.map(({ entity, place, props }) => ({ ...shadowBox(draftOf(entity.id, props), at(entity).x, at(entity).y), node: place })),
     pictures,
     sun,
     softness: settings.softness,
-    ovals: lights.ovals.map(({ entity, props }) => shadowOval(draftOf(entity.id, props), at(entity).x, at(entity).y)),
+    ovals: [...lights.ovals.map(({ entity, props }) => shadowOval(draftOf(entity.id, props), at(entity).x, at(entity).y)), ...plants.flatMap((p) => p.oval ?? [])],
     decks: deckShadows(
       lights.bridges.map(({ entity, props }) => {
         const b = traversalBox(props, at(entity))

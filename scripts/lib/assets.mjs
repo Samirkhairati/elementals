@@ -42,7 +42,7 @@ import { fileURLToPath } from 'node:url'
 import { deflateSync } from 'node:zlib'
 import { readPngSize } from '../../shared/png.ts'
 import { gifSheetFile } from '../../shared/gifSheet.ts'
-import { picturesOfMap } from '../../shared/sceneTreeMigrate.ts'
+import { graphicIdsOfMap } from '../../shared/sceneTreeMigrate.ts'
 import { normalizeGameSettings } from '../../shared/gameSettings.ts'
 import { themePictures } from '../../shared/uiTheme.ts'
 import { cleanLooksFile } from '../../shared/look/schema.ts'
@@ -171,7 +171,7 @@ export function listFilesDeep(dir, filter = () => true) {
 // ── pictures placed on image layers ────────────────────────────────────────
 
 /**
- * Pictures that the project's maps and scenes place (`graphicId`, one file each however many crops use it):
+ * Pictures that the project's maps and scenes place or scatter (`graphicId`, one file each however many crops use it):
  * { id: Buffer }. Ids that are invalid or missing are reported, not copied.
  */
 export function loadMapPictures(projectDir) {
@@ -194,9 +194,8 @@ export function loadMapPictures(projectDir) {
     }
     if (!map) continue
     // Pictures are nodes of the map's tree (schema 6); a schema 5 map's `images` are read through the same migration.
-    for (const item of picturesOfMap(map)) {
-      const id = item.graphicId
-      if (typeof id !== 'string' || pictures[id] !== undefined) continue
+    for (const id of graphicIdsOfMap(map)) {
+      if (pictures[id] !== undefined) continue
       if (!isValidGraphicId(id)) {
         warnings.push(`${rel}: image "${id}" is not a valid graphic id`)
         continue

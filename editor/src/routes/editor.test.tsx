@@ -80,11 +80,11 @@ describe('EditorPage wiring', () => {
     })
     // The open map keeps offset cells (lib/mapCells.ts): column 2, row 3.
     expect(ground().data).toEqual({ '2,3': { tilesetId: 'ts', x: 1, y: 1 } })
-    expect(ctx.historyLength).toBe(3) // initial, entity, paint
-    expect(ctx.historyIndex).toBe(2)
+    expect(ctx.canUndo).toBe(true)
+    expect(ctx.canRedo).toBe(false)
 
     // First undo reverts the paint only; the entity survives.
-    act(() => ctx.handleUndo())
+    await act(async () => ctx.handleUndo())
     expect(ground().data).toBeUndefined()
     expect(ctx.entities.map(e => e.name)).toEqual(['Hero'])
     expect(ctx.activeMap?.nodes).toHaveLength(2)
@@ -105,15 +105,15 @@ describe('EditorPage wiring', () => {
     expect(firstPayload.nodes[0]).not.toHaveProperty('cellAnchor')
 
     // Second undo removes the entity as well.
-    act(() => ctx.handleUndo())
+    await act(async () => ctx.handleUndo())
     expect(ctx.entities).toEqual([])
     expect(ctx.selectedEntityId).toBeNull()
-    expect(ctx.historyIndex).toBe(0)
+    expect(ctx.canUndo).toBe(false)
 
     // Redo brings both back in order.
-    act(() => ctx.handleRedo())
+    await act(async () => ctx.handleRedo())
     expect(ctx.entities.map(e => e.name)).toEqual(['Hero'])
-    act(() => ctx.handleRedo())
+    await act(async () => ctx.handleRedo())
     expect(ground().data).toEqual({ '2,3': { tilesetId: 'ts', x: 1, y: 1 } })
 
     await waitFor(() => expect(saveMap).toHaveBeenCalledTimes(2), { timeout: 1500 })
@@ -133,7 +133,6 @@ describe('EditorPage wiring', () => {
     })
     expect(ctx.entities).toHaveLength(2)
     expect(layers()).toHaveLength(2)
-    expect(ctx.historyLength).toBe(4) // initial + 3 commits
 
     await waitFor(() => expect(saveMap).toHaveBeenCalledTimes(1), { timeout: 1500 })
     await sleep(SAVE_DELAY + 100)
@@ -148,10 +147,8 @@ describe('EditorPage wiring', () => {
     act(() => ctx.createNode('group', null))
     await waitFor(() => expect(saveMap).toHaveBeenCalledTimes(1), { timeout: 1500 })
     const group = ctx.activeMap!.nodes.find(n => n.type === 'group')!
-    const steps = ctx.historyLength
     const nodes = ctx.activeMap!.nodes
     act(() => toggleNodeOpen(sceneOpenKey(ctx.activeMap), group.id))
-    expect(ctx.historyLength).toBe(steps)
     expect(ctx.activeMap!.nodes).toBe(nodes)
     await sleep(SAVE_DELAY + 100)
     expect(saveMap).toHaveBeenCalledTimes(1)
@@ -165,7 +162,7 @@ describe('EditorPage wiring', () => {
     const hero = ctx.entities[0]
     act(() => ctx.moveNodes([hero.id], group.id, 'inside'))
     expect(sceneIndex(ctx.activeMap!.nodes).byId.get(hero.id)?.ancestors.map(a => a.id)).toEqual([group.id])
-    act(() => ctx.handleUndo())
+    await act(async () => ctx.handleUndo())
     expect(sceneIndex(ctx.activeMap!.nodes).byId.get(hero.id)?.ancestors).toEqual([])
   })
 
@@ -175,7 +172,7 @@ describe('EditorPage wiring', () => {
     const id = ctx.entities[0].id
     act(() => ctx.handleDeleteEntity(id))
     expect(ctx.entities).toEqual([])
-    act(() => ctx.handleUndo())
+    await act(async () => ctx.handleUndo())
     expect(ctx.entities.map(e => e.id)).toEqual([id])
     expect(ctx.activeMap?.nodes.map(n => n.id)).toContain(id)
   })

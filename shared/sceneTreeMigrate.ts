@@ -36,7 +36,8 @@ import type {
   PictureNode,
   SceneNode,
 } from './sceneTree.ts'
-import { allEntities, allPictures, entityFromGroup, isBranch, isCellLayer, isContainer } from './sceneTree.ts'
+import { allEntities, allPictures, entityFromGroup, isBranch, isCellLayer, isContainer, walk } from './sceneTree.ts'
+import { recipeOf } from './scatter/recipe.ts'
 import { NODE_COMPONENTS, componentsOfEntity, engineEntityOf, entityWithComponents } from './sceneEntity.ts'
 
 // The schema 6 shapes the v5 -> v6 step builds (`typedNodes` then makes them schema 7).
@@ -310,8 +311,12 @@ export function nodesOfMap(map: unknown): SceneNode[] {
   return layersToNodes(map)
 }
 
-/** Every picture of every image layer of a map of any schema, in tree order. */
-export const picturesOfMap = (map: unknown): PictureNode[] => allPictures(nodesOfMap(map))
+/** Every picture of the graphics library a map draws, each once: its Sprites and the plants of its Scatter. */
+export function graphicIdsOfMap(map: unknown): string[] {
+  const nodes = nodesOfMap(map)
+  const plants = walk(nodes).flatMap(({ node }) => (node.type === 'scatter' ? recipeOf(node.recipe).plants : []))
+  return [...new Set([...allPictures(nodes), ...plants].flatMap((p) => (typeof p.graphicId === 'string' ? [p.graphicId] : [])))]
+}
 
 /** Every entity of a map of any schema, in tree order, as the engine reads it: its node with all its components (sceneEntity.ts). */
 export const entitiesOfMap = (map: unknown): ReturnType<typeof engineEntityOf>[] => allEntities(nodesOfMap(map)).map(engineEntityOf)

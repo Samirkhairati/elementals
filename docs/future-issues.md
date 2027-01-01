@@ -182,6 +182,21 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **The solver scans the set's tiles for every cell** (`paintAutotile`): fine for a few hundred tiles; index the tiles by their bits if
   a set grows into thousands or a bucket fills a huge map.
 
+## Scatter (docs/scatter.md)
+
+- **A Look inside a Node does not grade the Scatter in that Node**: only the map's look reaches it.
+- **Shadows of plants stand still** while the plants sway.
+- **The editor does not sort plants among characters**: a Scatter is drawn where its row is, the game sorts it by the feet.
+- **No sound of its own**: rustling is a step sound for its ground kind, once steps play sounds.
+
+## Undo (docs/editor-undo.md)
+
+- **Steps are kept in memory**: closing the editor forgets them, and a library of hundreds of MB would fill the 256 MB quickly (the oldest
+  steps go first).
+- **A rename that rewrites the open map starts its steps afresh**: what was done on that map before it cannot be taken back step by step,
+  only the rename itself.
+- **Tileset channels read the whole `tilesets` folder** before and after an import, rename, move or delete (`TOUCHES`): fine for some MB.
+
 ## Code health
 
 - **`PropBag` is `Record<string, any>`** (`editor/src/types/editor.ts`): inspector component props are untyped. `Record<string, unknown>`
@@ -197,6 +212,8 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **A Node's animated shader redraws the whole canvas**: a picture or layer whose own look moves with time makes the content layer draw 30
   times a second (its tile layers come from pictures, `lib/stillDrawing.ts`, the rest is drawn). Only the part it covers would do.
 - **Hidden map tabs still render in React**: they do not draw, but `MapCanvas` of every open tab runs when the editor's state changes.
+- **A Node's look does not reach Scatter plants**: the look of a Node (and its masks) colours the TileMaps and sprites in it, not the plants of a
+  Scatter node (`sceneIndex.ts` and `mapExport.ts` give them no layer look); only the map's look does.
 - **The editor can show what the game hides**: the canvas draws the scene tree in list order, the game by `z`. A new Node at the top of the
   map has z 0 and no YSort, a new map's ground layer z 1, so a picture placed there shows in the editor and lies under the ground in the
   game (seen with a truck on `test-2`). A warning on such a row, or a new Node starting above the layers below it, would catch it.

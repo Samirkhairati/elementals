@@ -49,24 +49,24 @@ describe('File > Reveal Project Folder', () => {
   })
 })
 
-describe('View > Appearance > Select Tabs', () => {
+describe('View > Appearance > Panels', () => {
   const send = vi.fn()
   setupMenu({ webContents: { send } } as never)
   const template = built.template as Item[]
 
   it('has an entry for the Database panel', () => {
-    const tabs = ['View', 'Appearance', 'Select Tabs']
+    const tabs = ['View', 'Appearance', 'Panels']
     expect(find(template, ...tabs, 'Database (switches & variables)')).toBeDefined()
   })
 
   it('toggles the panels through the existing dockview-toggle-panel channel', () => {
-    find(template, 'View', 'Appearance', 'Select Tabs', 'Database (switches & variables)')?.click?.()
+    find(template, 'View', 'Appearance', 'Panels', 'Database (switches & variables)')?.click?.()
     expect(send).toHaveBeenCalledWith('dockview-toggle-panel', 'database')
   })
 
-  it('keeps the existing entries and Reset Layout', () => {
-    const tabs = ['View', 'Appearance', 'Select Tabs']
-    for (const label of ['Maps Panel', 'Layers Panel', 'Entities Panel', 'Properties Panel', 'Tileset Browser', 'Tileset Preview', 'Active Selection']) {
+  it('lists every panel, and Reset Layout', () => {
+    const tabs = ['View', 'Appearance', 'Panels']
+    for (const label of ['Scenes', 'Scene', 'Properties', 'Graphics', 'Collision', 'Tileset Browser', 'Tileset', 'Active Selection', 'Terrains', 'Patterns', 'History']) {
       expect(find(template, ...tabs, label)).toBeDefined()
     }
     find(template, 'View', 'Appearance', 'Reset Layout')?.click?.()

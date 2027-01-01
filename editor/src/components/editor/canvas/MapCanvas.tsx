@@ -72,6 +72,7 @@ import { lightEdit, timeProfileNow } from '@/lib/timeProfile'
 const selectCanvasContext = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
   setLook: c.setLook,
+  cellSize: c.cellSize,
 })
 
 interface MapCanvasProps {
@@ -211,11 +212,15 @@ export function MapCanvas({
 }: MapCanvasProps) {
   // Preload and cache tileset image textures
   const images = useTilesetImages(tilesets)
-  const { spriteAssets, setLook } = useEditorSelector(selectCanvasContext)
+  const { spriteAssets, setLook, cellSize: brushSize } = useEditorSelector(selectCanvasContext)
   const dropShadow = useDropShadow()
   const view = useCanvasView()
   // The scene tree: the index, and what draws in which order (computed once per tree, see useDrawPlan).
   const { index, segments, entities } = useDrawPlan(activeMap?.nodes, hiddenNodeTypes(view), [selectedEntityId, activeLayerId, selectedImageId])
+
+  // The cells the tools count in: the active layer's own, or the brush size picked for a Scatter node's area (lib/scatterPaint.ts).
+  const paintsArea = index.byId.get(activeLayerId ?? '')?.node.type === 'scatter'
+  const toolCell = paintsArea ? (brushSize ?? 32) : cellSizeOf(index.byId.get(activeLayerId ?? '')?.node)
 
   // Viewport, zoom, pan, and stage coordinate translation
   const {
@@ -265,6 +270,7 @@ export function MapCanvas({
     activeTool,
     paintMode,
     activeLayerId,
+    toolCell,
     isPainting,
     setIsPainting,
     setPaintStartPos,
@@ -320,7 +326,7 @@ export function MapCanvas({
         // With `self` the node is in it whatever its type (a plain Node's anchor is drawn moved too).
         entities: new Set([...(self ? [id] : []), ...inside.filter((n) => n.type === 'entity').map((n) => n.id)]),
         // StaticBodies, and TileMaps keeping offset cells (they travel with their Node, shared/sceneCells.ts).
-        layers: new Set(inside.filter((n) => n.type === 'collision' || (n.type === 'tile' && !!n.cellAnchor)).map((n) => n.id)),
+        layers: new Set(inside.filter((n) => n.type === 'collision' || n.type === 'scatter' || (n.type === 'tile' && !!n.cellAnchor)).map((n) => n.id)),
         pictures: inside.filter((n) => n.type === 'picture').map((n) => n.id),
       }
     }
@@ -473,7 +479,7 @@ export function MapCanvas({
 
   // The map's light: shadows, lamps, god rays (lib/look/mapLight.ts).
   const drawnAt = useRef((e: EntityData) => drawnAnchor(entityVisuals.current, e.id, e.x, e.y))
-  const light = useMapLight(index, entities, spriteAssets, drawnAt, view.light, isActive)
+  const light = useMapLight(index, entities, spriteAssets, drawnAt, view.light, isActive, { tilesets: images, mapWidth: activeMap?.width ?? 0 })
 
   // The map's look: graded after the content layer draws; redrawn when the look or the view of looks changes.
   const contentLayerRef = useRef<Konva.Layer>(null)
@@ -575,7 +581,8 @@ export function MapCanvas({
                 rectStart={rectStart}
                 rectCurrent={rectCurrent}
                 showGrid={showGrid}
-                cellSize={cellSizeOf(activeLayer)}
+                cellSize={toolCell}
+                marksArea={paintsArea}
                 paintingEnabled={!isImageLayerActive && isPaintTool(activeTool)}
               />
 
@@ -720,7 +727,7 @@ export function MapCanvas({
               {/* The active StaticBody's move handle (Move tool): drags all its shapes and tiles together */}
               <KonvaBodyAnchor
                 layer={!placingAnything && !selectedEntityId && activeTool === 'move' ? collisionTarget : null}
-                color={activeLayer?.type === 'area' ? ANCHOR_COLORS.area : undefined}
+                color={activeLayer?.type === 'area' ? ANCHOR_COLORS.area : activeLayer?.type === 'scatter' ? ANCHOR_COLORS.scatter : undefined}
                 mapWidth={activeMap.width}
                 snapToGrid={snapToGrid}
                 locked={!!activeLayer && lockedNode(index, activeLayer.id)}

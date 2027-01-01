@@ -9,6 +9,7 @@ import { useSyncExternalStore } from 'react'
 import { builtInPrefabs, cleanPrefabsFile, type NodePrefab } from '../../../shared/prefabs'
 import { cleanSceneFile, isValidSceneId, legacyPrefabSceneId, mergeScenes, sceneEntryOf, type SceneEntry, type SceneFile } from '../../../shared/scenes'
 import { runIpc, type OpResult } from '@/lib/opResult'
+import { reloadOnRestore } from '@/lib/projectHistory'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS } from '@/lib/saveQueue'
 import { setSceneResolver } from '@/lib/sceneIndex'
 
@@ -120,8 +121,11 @@ export function updateLegacyPrefabs(change: (list: NodePrefab[]) => NodePrefab[]
   writeLegacy()
 }
 
-/** Adds a scene, or replaces the one with its id, and writes it shortly after. A legacy prefab of that id leaves prefabs.json. */
-export function saveSceneFile(id: string, file: SceneFile, done?: (r: OpResult) => void): void {
+/**
+ * Adds a scene, or replaces the one with its id, and writes it shortly after. A legacy prefab of that id leaves prefabs.json.
+ * `quiet`: the autosave of an open scene, whose undo steps the Map Editor keeps.
+ */
+export function saveSceneFile(id: string, file: SceneFile, done?: (r: OpResult) => void, quiet = false): void {
   if (!isValidSceneId(id)) return
   const entry = sceneEntryOf(id, file)
   fileEntries = fileEntries.some((e) => e.id === id) ? fileEntries.map((e) => (e.id === id ? entry : e)) : [...fileEntries, entry]
@@ -130,7 +134,7 @@ export function saveSceneFile(id: string, file: SceneFile, done?: (r: OpResult) 
   if (dropLegacy) legacy = (legacy ?? builtIn).filter((p) => p.id !== legacyId)
   publish()
   queue.schedule(`scene:${id}`, async () => {
-    const r = await runIpc(() => window.electronAPI?.saveScene(id, file), () => ({}))
+    const r = await runIpc(() => window.electronAPI?.saveScene(id, file, quiet), () => ({}))
     if (!r.ok) publish({ error: r.error })
     done?.(r)
   })
@@ -178,6 +182,8 @@ export function setLegacyFolder(id: string, folder: string | undefined): void {
     })
   )
 }
+
+reloadOnRestore(['scenes', 'prefabs.json'], () => (state.loaded ? loadSceneLibrary(true) : undefined))
 
 export function flushSceneLibrary(): Promise<void> {
   return queue.flushAll()

@@ -4,7 +4,7 @@
 // one group: its group and place are its own `level.group`, written through the scene library (lib/mapGroupsProject.ts).
 // Ctrl/Cmd+Z undoes a move, add or remove.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useViewSearch } from '@/hooks/useViewSearch'
 import { ExternalLink, FolderPlus, Grid2x2, Pencil, Plus, Redo2, Search, Trash2, Undo2, X } from 'lucide-react'
@@ -16,6 +16,7 @@ import { Tree, TreeFolder, TreeItem, TreeRowButton } from '@/components/editor/u
 import { RenameInput } from '@/components/editor/ui/RenameInput'
 import { InlineConfirm } from '@/components/editor/ui/InlineConfirm'
 import { flushSceneLibrary, sceneEntry, useSceneLibrary } from '@/lib/sceneLibrary'
+import { stepProject, useProjectSteps } from '@/lib/projectHistory'
 import { addMapGroup, adoptMapGroup, deleteMapGroup, flushMapGroups, renameMapGroup, setLevelGroups, useMapGroups } from '@/lib/mapGroupsProject'
 import { freeSpot, groupsView, isolatedIds, levelsOf, overlappingIds, placedOf, snapMove, type LevelBox } from '@/lib/mapGroupLayout'
 import { requestOpenScene } from '@/lib/openSceneRequest'
@@ -86,24 +87,12 @@ export function MapGroupsPage() {
   const levelOf = useCallback((id: string): LevelBox | undefined => levels.find((l) => l.id === id), [levels])
   const nameOf = useCallback((id: string) => levelOf(id)?.name ?? id, [levelOf])
 
-  // ── changes, with undo ──
-  const undo = useRef<Change[][]>([])
-  const redo = useRef<Change[][]>([])
-  const [history, setHistory] = useState({ undo: 0, redo: 0 })
-  const syncHistory = () => setHistory({ undo: undo.current.length, redo: redo.current.length })
+  // ── changes (each is a step of the project's undo history, lib/projectHistory.ts) ──
+  const steps = useProjectSteps()
+  const canUndo = steps.some((x) => !x.undone && !x.blocked)
+  const canRedo = steps.some((x) => x.undone && !x.blocked)
   const commit = useCallback((changes: Change[]) => {
-    if (changes.length === 0) return
-    setLevelGroups(changes.map((c) => ({ id: c.id, group: c.after })))
-    undo.current.push(changes)
-    redo.current = []
-    syncHistory()
-  }, [])
-  const step = useCallback((back: boolean) => {
-    const changes = (back ? undo.current : redo.current).pop()
-    if (!changes) return
-    setLevelGroups(changes.map((c) => ({ id: c.id, group: back ? c.before : c.after })))
-    ;(back ? redo.current : undo.current).push(changes)
-    syncHistory()
+    if (changes.length > 0) setLevelGroups(changes.map((c) => ({ id: c.id, group: c.after })))
   }, [])
 
   const place = useCallback(
@@ -203,22 +192,12 @@ export function MapGroupsPage() {
     if (l?.group) setReveal((r) => ({ id, n: (r?.n ?? 0) + 1 }))
   }
 
-  // ── keys: undo / redo, Delete takes the picked maps out of their group, arrows move them (Shift: ten tiles) ──
+  // ── keys: Delete takes the picked maps out of their group, arrows move them (Shift: ten tiles) ──
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!activeRef.current || isTyping(e.target)) return
       const mod = e.ctrlKey || e.metaKey
       const key = e.key.toLowerCase()
-      if (mod && key === 'z') {
-        e.preventDefault()
-        step(!e.shiftKey)
-        return
-      }
-      if (mod && key === 'y') {
-        e.preventDefault()
-        step(false)
-        return
-      }
       if (mod && key === 'a' && group) {
         e.preventDefault()
         setSelected(group.maps.map((l) => l.id))
@@ -248,7 +227,7 @@ export function MapGroupsPage() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [activeRef, selected, group, levelOf, moveBy, removeFromGroup, step])
+  }, [activeRef, selected, group, levelOf, moveBy, removeFromGroup])
 
   const newGroup = () => {
     const taken = new Set(project.file.groups.map((g) => g.name))
@@ -467,10 +446,10 @@ export function MapGroupsPage() {
             </span>
           )}
           <div className="ml-auto flex shrink-0 items-center gap-0.5">
-            <IconButton title="Undo (Ctrl/Cmd+Z)" aria-label="Undo" disabled={history.undo === 0} onClick={() => step(true)}>
+            <IconButton title="Undo (Ctrl/Cmd+Z)" aria-label="Undo" disabled={!canUndo} onClick={() => void stepProject(true)}>
               <Undo2 />
             </IconButton>
-            <IconButton title="Redo (Ctrl/Cmd+Shift+Z)" aria-label="Redo" disabled={history.redo === 0} onClick={() => step(false)}>
+            <IconButton title="Redo (Ctrl/Cmd+Shift+Z)" aria-label="Redo" disabled={!canRedo} onClick={() => void stepProject(false)}>
               <Redo2 />
             </IconButton>
           </div>

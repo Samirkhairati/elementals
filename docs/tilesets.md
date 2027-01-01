@@ -104,6 +104,7 @@ Stairs straight up the screen need nothing: tiles without collision. Demo: the s
 Tabs **Setup** (atlas, merge / split big tiles, the custom data layers), **Select** (the clicked tile's inspector: Rendering,
 Probability, Physics with a polygon editor, Animation, Custom data, Alternatives), **Paint** (pick a property and a value, then
 click or drag over tiles), **Terrains** (below) and **Used by** (the maps and scenes painted with it). Changes save by themselves (debounced) and have their own Undo / Redo
+buttons for the session (Ctrl/Cmd+Z takes them back too, docs/editor-undo.md)
 (`database/TileSetEditor.tsx`, `saveTilesetMeta`).
 The texture origin is set on a small piece of the map (`database/TextureOriginField.tsx`, maths `lib/originView.ts`): the painted cell and
 its anchor (the cell's bottom-left corner, where the picture's goes at 0, 0), the map grid and the tile's own cells; drag or arrow keys.

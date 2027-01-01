@@ -172,3 +172,20 @@ describe('usePaintTools (StrictMode)', () => {
     expect(commitHistory).not.toHaveBeenCalled()
   })
 })
+
+describe('painting the area of a Scatter node', () => {
+  it('puts plain cells in it whatever tile is picked, and no tiles items', () => {
+    const { result } = setup({ layer: { type: 'scatter', recipe: { ground: 'tall grass' }, children: [] } })
+    act(() => result.current.tools.handlePaint(1, 2))
+    const node = result.current.layer as unknown as { type: string; data: Record<string, unknown>; children: unknown[]; recipe: unknown }
+    expect(node.type).toBe('scatter')
+    expect(node.data).toEqual({ 9: { tilesetId: '__collision__', x: 0, y: 0 } })
+    expect(node.children).toEqual([])
+    expect(node.recipe).toEqual({ ground: 'tall grass' })
+  })
+  it('the eraser takes them away', () => {
+    const { result } = setup({ tool: 'eraser', layer: { type: 'scatter', recipe: {}, children: [], data: { 9: { tilesetId: '__collision__', x: 0, y: 0 } } } })
+    act(() => result.current.tools.handlePaint(1, 2))
+    expect(result.current.layer.data).toEqual({})
+  })
+})

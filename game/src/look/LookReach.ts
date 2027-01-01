@@ -56,11 +56,14 @@ export class LookReach {
     const seen = (camera as unknown as { renderList: unknown[] }).renderList;
     const seenBefore = seen.length;
     this.target.bind(false, width, height);
-    for (const child of this.scene.children.list as Drawable[]) {
-      // The light lies over everything, and this object draws nothing.
-      if (child.type === "Extern" || !child.renderWebGL || !child.willRender(camera)) continue;
+    // The light lies over everything, and this object draws nothing.
+    const shown = (this.scene.children.list as Drawable[]).filter((child) => child.type !== "Extern" && child.renderWebGL && child.willRender(camera));
+    for (const [i, child] of shown.entries()) {
+      const next = shown[i + 1];
+      // As Phaser's own loop says it: things of one type may be drawn together, here only with one blend mode (scatter/).
+      (renderer as unknown as { nextTypeMatch: boolean }).nextTypeMatch = next?.type === child.type && outsideLook.has(next) === outsideLook.has(child);
       renderer.setBlendMode(outsideLook.has(child) ? Phaser.BlendModes.ERASE : Phaser.BlendModes.NORMAL);
-      child.renderWebGL(renderer, child, camera);
+      child.renderWebGL!(renderer, child, camera);
     }
     renderer.setBlendMode(Phaser.BlendModes.NORMAL);
     this.target.unbind(true);

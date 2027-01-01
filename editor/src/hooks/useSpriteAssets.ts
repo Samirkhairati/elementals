@@ -3,6 +3,7 @@ import { characterToAssetInfo, type CharacterInfo, type GraphicInfo } from '../.
 import type { CharacterDef } from '../../../shared/engine/characters'
 import type { SpriteAssetInfo } from '../../../shared/engine/types'
 import { runIpc, type OpResult } from '@/lib/opResult'
+import { useReloadOnRestore } from '@/lib/projectHistory'
 import { useShallowStable } from '@/hooks/useShallowStable'
 
 export interface SpriteWarning {
@@ -111,6 +112,8 @@ export function useSpriteAssets(): UseSpriteAssets {
       requests.latest++ // ignore answers that arrive after unmount
     }
   }, [reload, requests])
+
+  useReloadOnRestore(['graphics', 'database/characters'], reload)
 
   const setFailure = useCallback((result: OpResult<object>) => {
     if (!result.ok) setState((s) => ({ ...s, error: result.error }))

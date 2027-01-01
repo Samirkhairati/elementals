@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { byFormat, cleanAudioFile, cleanSoundDef, renameSound, soundDefPatch, type AudioFile, type FootstepDef, type SoundDef } from '../../../shared/audio'
 import type { AudioFileInfo } from '@/types/electron'
 import { opError, runIpc, type OpResult } from '@/lib/opResult'
+import { reloadOnRestore } from '@/lib/projectHistory'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS } from '@/lib/saveQueue'
 
 export interface SoundInfo {
@@ -61,6 +62,8 @@ export function loadAudioProject(force = false): Promise<void> {
   })()
   return loading
 }
+
+reloadOnRestore(['audio', 'audio.json'], () => (state.loaded ? loadAudioProject(true) : undefined))
 
 /** The sounds, loading them on first use. */
 export function useAudioProject(): AudioProject {

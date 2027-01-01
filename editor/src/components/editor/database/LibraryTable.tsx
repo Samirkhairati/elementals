@@ -90,7 +90,7 @@ export function LibraryTable({ actions, used, thumb, hint, users, unusedTitle, e
           open
           title={`Delete ${noun}?`}
           subject={dialog.id}
-          description={`The ${noun} is removed from the project. This cannot be undone.`}
+          description={`The ${noun} is removed from the project. Undo (Ctrl/Cmd+Z) brings it back.`}
           guard={actions.deleteGuard([dialog.id])}
           blockedHint="Change those first, or rename it instead."
           onConfirm={async () => { const r = await actions.remove(dialog.id); setOutcome(r); if (r.ok && selected === dialog.id) onSelect(''); return r.error }}
@@ -102,7 +102,7 @@ export function LibraryTable({ actions, used, thumb, hint, users, unusedTitle, e
           open
           title={`Delete ${describeSelection(dialog.selection, noun)}?`}
           subject={describeSelection(actions.topLevel(dialog.selection), noun)}
-          description={`The files${dialog.selection.folders.length ? ' and folders' : ''} are removed from the project, ${actions.reached(dialog.selection).length} ${noun}${actions.reached(dialog.selection).length === 1 ? '' : 's'} in all. This cannot be undone.`}
+          description={`The files${dialog.selection.folders.length ? ' and folders' : ''} are removed from the project, ${actions.reached(dialog.selection).length} ${noun}${actions.reached(dialog.selection).length === 1 ? '' : 's'} in all. Undo (Ctrl/Cmd+Z) brings it back.`}
           guard={actions.deleteGuard(actions.reached(dialog.selection))}
           blockedHint={`Change those first, or leave the ${noun}s that are in use out of the selection.`}
           onConfirm={async () => { const r = await actions.removeMany(dialog.selection); setOutcome(r); if (r.ok && (actions.reached(dialog.selection).includes(selected))) onSelect(''); return r.error }}

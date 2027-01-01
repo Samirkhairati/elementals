@@ -42,6 +42,7 @@ import { cloneEntity, createDefaultComponent } from '../../../shared/engine/comp
 import { engineEntityOf, entityWithComponents, type ComponentBag } from '../../../shared/sceneEntity'
 import { withDerivedFree } from '../../../shared/engine/placement'
 import { isRecord } from '../../../shared/engine/util'
+import { DEFAULT_RECIPE } from '../../../shared/scatter/recipe'
 import type { EngineEntity } from '../../../shared/engine/types'
 import { imagePickName } from './graphicAssets'
 import { nextImageName } from './imageItems'
@@ -137,6 +138,8 @@ export function makeNode(type: NewNodeType, id: string, name: string, parentType
       return { id, type, name, look: {} }
     case 'collision':
       return { id, type, name, data: {}, children: [] }
+    case 'scatter':
+      return { id, type, name, data: {}, recipe: { ...DEFAULT_RECIPE }, children: [] }
     case 'collisionShape':
       return parentType === 'body'
         ? { id, type, name: '', points: [], closed: true, box: { width: 32, height: 32, offsetX: 0, offsetY: 0 } }

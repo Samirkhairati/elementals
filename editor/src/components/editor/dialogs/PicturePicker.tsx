@@ -4,7 +4,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import type { GraphicInfo } from '../../../../../shared/engine/graphics'
 import type { SpriteAssetInfo } from '../../../../../shared/engine/types'
 import type { ImagePick } from '@/lib/graphicAssets'
+import type { TilesetData } from '@/types/editor'
 import { pastedPngs } from '@/lib/droppedFiles'
+import { useThumbnail } from '@/lib/thumbnail'
 import { inFolder, pictureFolderTree, type PictureFolder } from '@/lib/pictureTree'
 import { InfoTip, Segmented } from '../ui/controls'
 import { GraphicThumb, Tile, TileGroups, groupByFolder } from '../database/browse'
@@ -12,9 +14,9 @@ import { groupAssets, splitAssetId } from '../inspector/SpritePicker'
 import { SpriteThumb } from '../sprites/SpriteThumb'
 import { TreeChevron, TreeCount, TreeLeafGap, treeIndent } from '../ui/tree'
 
-export type PictureTab = 'graphics' | 'sprites' | 'new'
+export type PictureTab = 'graphics' | 'sprites' | 'tilesets' | 'new'
 
-const TAB_LABELS: Record<PictureTab, string> = { graphics: 'Pictures', sprites: 'Sprites', new: 'New' }
+const TAB_LABELS: Record<PictureTab, string> = { graphics: 'Pictures', sprites: 'Sprites', tilesets: 'Tilesets', new: 'New' }
 
 /** What adding new pictures from the picker gives back: what to pick, or why it failed. */
 export type PictureImport = (files: File[]) => Promise<{ ok: true; picks: ImagePick[] } | { ok: false; error: string }>
@@ -27,6 +29,9 @@ interface Props {
   title?: string
   sprites?: SpriteAssetInfo[]
   graphics?: GraphicInfo[]
+  /** The `tilesets` tab: picking one gives the whole tileset, the caller asks which part of it (CropImageDialog). */
+  tilesets?: readonly TilesetData[]
+  onPickTileset?: (tileset: TilesetData) => void
   /** data: URL of every graphic by id. */
   images?: Record<string, string>
   /** Highlighted entry. */
@@ -42,6 +47,9 @@ interface Props {
   gifsLeftOut?: number
 }
 
+/** A tileset's file with its folder, as the folder tree lists it. */
+const tilesetPath = (t: Pick<TilesetData, 'folderPath' | 'fileName'>): string => (t.folderPath ? `${t.folderPath}/${t.fileName}` : t.fileName)
+
 /** Graphics matching `query` (id), sorted, grouped by folder. */
 export function groupGraphics(graphics: readonly GraphicInfo[], query: string): { folder: string; items: GraphicInfo[] }[] {
   const q = query.trim().toLowerCase()
@@ -54,7 +62,7 @@ export function groupGraphics(graphics: readonly GraphicInfo[], query: string): 
  * animated props) and, where the caller can add them, new pictures (uploaded, dropped or pasted). Pictures and sprites
  * are browsed as tiles beside their folder tree, with search. Used wherever the editor asks "which picture?".
  */
-export function PicturePicker({ open, onOpenChange, tabs = ['graphics', 'sprites'], title = 'Choose a picture', sprites = [], graphics = [], images = {}, value, onPick, onImport, importTo, footer, gifsLeftOut = 0 }: Props) {
+export function PicturePicker({ open, onOpenChange, tabs = ['graphics', 'sprites'], title = 'Choose a picture', sprites = [], graphics = [], tilesets = [], onPickTileset, images = {}, value, onPick, onImport, importTo, footer, gifsLeftOut = 0 }: Props) {
   const allTabs = useMemo(() => (onImport && !tabs.includes('new') ? [...tabs, 'new' as const] : tabs), [tabs, onImport])
   const [tab, setTab] = useState<PictureTab>(allTabs[0])
   const [query, setQuery] = useState('')
@@ -64,12 +72,16 @@ export function PicturePicker({ open, onOpenChange, tabs = ['graphics', 'sprites
   const setFolder = (path: string) => setFolders((f) => ({ ...f, [current]: path }))
 
   const tree = useMemo(
-    () => (current === 'sprites' ? pictureFolderTree(sprites.map((s) => s.id)) : current === 'graphics' ? pictureFolderTree(graphics.map((g) => g.id)) : null),
-    [current, sprites, graphics]
+    () => (current === 'sprites' ? pictureFolderTree(sprites.map((s) => s.id)) : current === 'graphics' ? pictureFolderTree(graphics.map((g) => g.id)) : current === 'tilesets' ? pictureFolderTree(tilesets.map(tilesetPath)) : null),
+    [current, sprites, graphics, tilesets]
   )
   const spriteGroups = useMemo(() => groupAssets(sprites.filter((s) => inFolder(s.id, folder)), query), [sprites, query, folder])
   const graphicGroups = useMemo(() => groupGraphics(graphics.filter((g) => inFolder(g.id, folder)), query), [graphics, query, folder])
-  const counts: Record<PictureTab, number> = { sprites: sprites.length, graphics: graphics.length, new: 0 }
+  const tilesetGroups = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return groupByFolder(tilesets.filter((t) => inFolder(tilesetPath(t), folder) && (!q || `${t.name} ${tilesetPath(t)}`.toLowerCase().includes(q))).sort((a, b) => (tilesetPath(a) < tilesetPath(b) ? -1 : 1)), tilesetPath)
+  }, [tilesets, query, folder])
+  const counts: Record<PictureTab, number> = { sprites: sprites.length, graphics: graphics.length, tilesets: tilesets.length, new: 0 }
 
   const pick = (p: ImagePick) => {
     onPick(p)
@@ -206,6 +218,27 @@ export function PicturePicker({ open, onOpenChange, tabs = ['graphics', 'sprites
                 </TileGroups>
               </>
             )}
+            {current === 'tilesets' && (
+              <>
+                {tilesetGroups.length === 0 && <div className="ed-empty py-8">{tilesets.length === 0 ? 'No tilesets in the project yet.' : query ? `No tileset matches “${query}”.` : 'No tilesets in this folder.'}</div>}
+                <TileGroups groups={tilesetGroups}>
+                  {(t) => (
+                    <Tile
+                      key={t.fileName}
+                      selected={false}
+                      name={t.name}
+                      title={tilesetPath(t)}
+                      hint="pick a part"
+                      thumb={<TilesetThumb url={t.dataUrl} />}
+                      onClick={() => {
+                        onPickTileset?.(t)
+                        onOpenChange(false)
+                      }}
+                    />
+                  )}
+                </TileGroups>
+              </>
+            )}
             {current === 'new' && (
               <div
                 data-testid="new-picture-drop"
@@ -246,6 +279,12 @@ export function PicturePicker({ open, onOpenChange, tabs = ['graphics', 'sprites
       </DialogContent>
     </Dialog>
   )
+}
+
+/** A whole tileset, small. */
+function TilesetThumb({ url }: { url: string }) {
+  const small = useThumbnail(url, 56)
+  return <div className="ed-checker flex h-14 w-14 items-center justify-center overflow-hidden rounded-sm">{small && <img src={small} alt="" draggable={false} className="ed-pixelated max-h-full max-w-full object-contain" />}</div>
 }
 
 /** The folder tree beside the tiles: click a folder to see what is in it (and below it). */

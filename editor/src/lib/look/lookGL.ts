@@ -53,7 +53,12 @@ interface DrawTarget {
 }
 
 /** What a look is drawn over: a picture, or the map kept by `keepScene`, as it is or with its light. */
-export type LookSource = TexImageSource | 'scene' | 'lit'
+export type LookSource = TexImageSource | KeptPicture | 'scene' | 'lit'
+
+/** A picture that stays on the graphics card until it is released. */
+export interface KeptPicture {
+  readonly tex: WebGLTexture
+}
 
 interface Program {
   program: WebGLProgram
@@ -63,6 +68,7 @@ interface Program {
 /** The longest side of the light map of a whole map. */
 const WHOLE_LIGHT_PX = 512
 
+
 export class LookGL {
   private readonly canvas: HTMLCanvasElement
   /** The part of the canvas (its bottom left) the last picture is on. */
@@ -70,6 +76,7 @@ export class LookGL {
   readonly gl: WebGLRenderingContext
   light: LightMapRef | null = null
   private lights: LightRenderer | null = null
+  /** What `lights` has worked out. */
   private coarse: LightRenderer | null = null
   private lightFailed = false
   private readonly images = new WeakMap<object, WebGLTexture>()
@@ -81,7 +88,9 @@ export class LookGL {
   private scene: { tex: WebGLTexture; w: number; h: number; owner: object } | null = null
   /** The scene with its light. */
   private litScene: DrawTarget | null = null
-  private readonly lookTextures = new Map<string, { lut: WebGLTexture; brush: WebGLTexture | null }>()
+  /** The looks' colour tables and brush masks, by what is in them: looks that differ elsewhere share them. */
+  private readonly luts = new Map<string, WebGLTexture>()
+  private readonly brushes = new Map<string, WebGLTexture>()
 
   static create(): LookGL | null {
     try {
@@ -160,25 +169,29 @@ export class LookGL {
   }
 
   private lookTex(c: CompiledLook): { lut: WebGLTexture; brush: WebGLTexture | null } {
-    let t = this.lookTextures.get(c.key)
-    if (t) return t
+    return {
+      lut: this.dataTexture(this.luts, 64, c.lutKey, c.lut, c.lutWidth, c.lutHeight),
+      brush: c.brush ? this.dataTexture(this.brushes, 12, c.brushKey, c.brush, c.brushSize, c.brushSize) : null,
+    }
+  }
+
+  /** A texture of bytes, sent once; the ones not used for longest make room. */
+  private dataTexture(kept: Map<string, WebGLTexture>, max: number, key: string, data: Uint8Array, w: number, h: number): WebGLTexture {
     const gl = this.gl
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
-    const lut = this.texture(true)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c.lutWidth, c.lutHeight, 0, gl.RGBA, gl.UNSIGNED_BYTE, c.lut)
-    let brush: WebGLTexture | null = null
-    if (c.brush) {
-      brush = this.texture(true)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c.brushSize, c.brushSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, c.brush)
+    let t = kept.get(key)
+    if (t) {
+      kept.delete(key)
+    } else {
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+      if (kept.size >= max) {
+        // (the oldest one's memory is written again rather than given back)
+        const [oldest, old] = kept.entries().next().value!
+        kept.delete(oldest)
+        gl.bindTexture(gl.TEXTURE_2D, (t = old))
+      } else t = this.texture(true)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
     }
-    t = { lut, brush }
-    this.lookTextures.set(c.key, t)
-    if (this.lookTextures.size > 96) {
-      const [oldKey, old] = this.lookTextures.entries().next().value!
-      gl.deleteTexture(old.lut)
-      if (old.brush) gl.deleteTexture(old.brush)
-      this.lookTextures.delete(oldKey)
-    }
+    kept.set(key, t)
     return t
   }
 
@@ -227,6 +240,17 @@ export class LookGL {
     this.upload(tex, source)
     this.scene = { tex, w, h, owner }
     return true
+  }
+
+  /** Sends a picture to the graphics card to be graded over and over (`render` takes it); `release` gives its memory back. */
+  keep(source: TexImageSource): KeptPicture {
+    const tex = this.texture(true)
+    this.upload(tex, source)
+    return { tex }
+  }
+
+  release(kept: KeptPicture): void {
+    this.gl.deleteTexture(kept.tex)
   }
 
   /** Whether the picture kept is still that of `owner`, at this size. */
@@ -289,7 +313,7 @@ export class LookGL {
   /**
    * Lights the kept map (which shows `uvToWorld`) by a frame: `render` and `show` take it as 'lit', the light map is in `this.light`.
    * False when there is nothing to light (the light map is null then). `read`: a look reads the light map. `room`: the whole map, when its
-   * light stands still: panning and zooming then find it worked out.
+   * light stands still: panning then finds it worked out. The maps are no finer than the map is shown.
    */
   renderLight(uvToWorld: readonly [number, number, number, number], frame: LightFrame, read = false, room?: LightFrame['area']): boolean {
     this.light = null
@@ -297,7 +321,8 @@ export class LookGL {
     if (!scene || this.lightFailed || gl.isContextLost()) return false
     try {
       this.lights ??= new LightRenderer(gl)
-      if (!this.lights.prepare(frame, read, room)) return false
+      const grain = Math.max(1, Math.round(uvToWorld[2] / scene.w))
+      if (!this.lights.prepare(frame, read, room, grain)) return false
       const map = this.lights.map!
       this.light = { tex: map.texture, rect: map.rect }
       const lit = (this.litScene = this.sized(this.litScene, scene.w, scene.h))
@@ -336,10 +361,10 @@ export class LookGL {
     if (grade && hasDetail(grade.compiled)) passes.push({ kind: 'detail', p: grade })
     for (const s of shaders) passes.push({ kind: 'shader', p: s })
     if (passes.length === 0) return false
-    const kept = source === 'scene' ? this.scene : source === 'lit' ? this.litScene : null
+    const kept = source === 'scene' ? this.scene : source === 'lit' ? this.litScene : 'tex' in source ? source : null
     if (typeof source === 'string' && !kept) return false
     this.size(w, h)
-    if (typeof source !== 'string') this.upload(this.srcTex, source)
+    if (typeof source !== 'string' && !('tex' in source)) this.upload(this.srcTex, source)
 
     gl.disable(gl.BLEND)
     this.bindQuad()

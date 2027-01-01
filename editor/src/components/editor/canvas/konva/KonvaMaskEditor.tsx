@@ -11,6 +11,7 @@ import type { SceneNode } from '../../../../../../shared/sceneTree'
 import { findPicture } from '@/lib/look/lookEdit'
 import type { SpriteAssetInfo } from '../../../../../../shared/engine/types'
 import { editLookSet, lookInView, moveComponent, updateComponent, updateMask } from '@/lib/look/lookEdit'
+import { currentLook, useLookDraft } from '@/lib/look/lookDraft'
 import { getLookSet } from '@/lib/look/lookSubjects'
 import { parseSubjectKey, setLookView, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
 import { resolveImageItem } from '@/lib/imageItems'
@@ -69,6 +70,7 @@ function Handle({ at, k, onMove, onEnd, fill = COLOR, label }: { at: Pt; k: numb
 export function KonvaMaskEditor({ nodes, spriteAssets, viewStore, setLook }: Props) {
   const view = useLookView()
   const lib = useLookLibrary()
+  useLookDraft()
   const cam = useSyncExternalStore(viewStore.subscribe, viewStore.getSnapshot)
 
   const editing = view.mask
@@ -77,7 +79,7 @@ export function KonvaMaskEditor({ nodes, spriteAssets, viewStore, setLook }: Pro
   if (!ref) return null
   const s = subjectMapping(ref, nodes, spriteAssets)
   if (!s) return null
-  const set = getLookSet(nodes, ref)
+  const set = currentLook(getLookSet(nodes, ref))
   const profile = view.profile !== null && lib.file.profiles.some((p) => p.id === view.profile) ? view.profile : null
   const look = lookInView(set, profile).look
   const mask = look?.masks?.find((m) => m.id === editing.maskId)
@@ -113,8 +115,11 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
   /** Map pixels per subject pixel (for sizes). */
   const unit = 1 / Math.abs(s.sx)
 
-  const write = (next: MaskComponent, commit: boolean) =>
+  // (the shape is being changed: what the mask selects shows again)
+  const write = (next: MaskComponent, commit: boolean) => {
+    setLookView({ tuning: false })
     setLook(ref, editLookSet(set, profile, (l) => updateMask(l, maskId, (m) => updateComponent(m, comp.id, () => next))), commit)
+  }
   const commit = () => write(latest.current, true)
   const move = (patch: Partial<MaskComponent>) => {
     const next = { ...latest.current, ...patch } as MaskComponent
@@ -144,6 +149,14 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [shownRef])
+  const painted = comp.type === 'brush'
+  useEffect(() => {
+    if (!painted) return
+    setLookView({ brushing: true })
+    return () => setLookView({ brushing: false })
+  }, [painted])
+  // Alt swaps the brush and the eraser for as long as it is held.
+  const swapped = useAltHeld(painted)
   const r1 = (v: number) => Math.round(v * 10) / 10
   const pointIn = (st: Konva.Stage | null): Pt | null => {
     const p = st?.getPointerPosition()
@@ -350,7 +363,7 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
       )
     }
     case 'brush': {
-      const b = brush
+      const b = { ...brush, erase: brush.erase !== swapped }
       const r = b.size * unit
       // While painting, the stroke shows as a light line on the canvas; the mask (and the grade) is worked out once, on
       // release: rasterising the brush texture on every mouse move is what made painting lag.
@@ -398,7 +411,8 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
               const p = stagePoint(e)
               if (!p) return
               e.cancelBubble = true
-              painting.current = { stroke: { points: [], size: b.size, feather: b.feather, flow: b.flow, ...(b.erase ? { erase: true } : {}) }, world: [], frame: 0 }
+              const erase = brush.erase !== e.evt.altKey
+              painting.current = { stroke: { points: [], size: b.size, feather: b.feather, flow: b.flow, ...(erase ? { erase: true } : {}) }, world: [], frame: 0 }
               add(p)
               follow(e.target.getStage(), add, finish)
             }}
@@ -408,7 +422,7 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
           {trail && trail.length >= 2 ? (
             <Line
               points={trail.length === 2 ? [...trail, trail[0] + 0.01, trail[1]] : trail}
-              stroke={b.erase ? 'rgba(248,113,113,0.45)' : 'rgba(255,46,56,0.4)'}
+              stroke={painting.current?.stroke.erase ? 'rgba(255,255,255,0.4)' : 'rgba(255,46,56,0.4)'}
               strokeWidth={r * 2}
               lineCap="round"
               lineJoin="round"
@@ -428,6 +442,26 @@ function MaskHandles({ subjectRef: ref, s, set, profile, maskId, comp, cam, brus
       return null
   }
   }
+}
+
+/** Whether Alt is held down, while `on`. */
+function useAltHeld(on: boolean): boolean {
+  const [held, setHeld] = useState(false)
+  useEffect(() => {
+    if (!on) return
+    const follow = (e: KeyboardEvent) => setHeld(e.altKey)
+    const release = () => setHeld(false)
+    window.addEventListener('keydown', follow)
+    window.addEventListener('keyup', follow)
+    window.addEventListener('blur', release)
+    return () => {
+      release()
+      window.removeEventListener('keydown', follow)
+      window.removeEventListener('keyup', follow)
+      window.removeEventListener('blur', release)
+    }
+  }, [on])
+  return held
 }
 
 /** A ref that follows a value (reset whenever the value changes from outside). */

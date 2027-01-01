@@ -185,6 +185,17 @@ describe("the shadows of sprite outlines", () => {
     expect(outlinesOf(rig.world, { ...none, spriteOf: () => drawn(), characters: true })).toHaveLength(1);
   });
 
+  it("among plants only what stands out of them throws one, from where it comes out", () => {
+    rig = makeScriptRig();
+    rig.add({ id: "npc", col: 2, row: 5 });
+    const shadow = (cover: number) => outlinesOf(rig.world, { ...none, spriteOf: () => drawn({ y: 192, displayHeight: 40 }), characters: true, coverAt: (x, y) => (x === 80 && y === 192 ? cover : 0) })[0];
+    expect(shadow(0)).toMatchObject({ top: 152, bottom: 192, foot: 192 });
+    expect(shadow(0).shown).toBeUndefined();
+    expect(shadow(10)).toMatchObject({ top: 152, bottom: 182, foot: 182, shown: 0.75 });
+    // never all of it
+    expect(shadow(100)).toMatchObject({ bottom: 168, foot: 168, shown: 0.4 });
+  });
+
   it("a Shadow Body on a character, or on a node of it, replaces the automatic one", () => {
     rig = makeScriptRig();
     rig.add({ id: "own", col: 2, row: 5, components: { ShadowBody: {} } });
@@ -292,6 +303,16 @@ describe("light that is the same as in the last frame", () => {
     expect(stillServes({ area: { x: 0, y: 0, width: 1600, height: 960 }, scale: 1 }, near, 2048)).toBe(true);
     expect(stillServes({ area: { x: 104, y: 0, width: 1600, height: 960 }, scale: 1 }, near, 2048)).toBe(false);
     expect(stillServes({ area: { x: 0, y: 0, width: 3200, height: 3200 }, scale: 2 }, near, 2048)).toBe(false);
+  });
+
+  it("is no finer than the view shows, and serves a view zoomed out as far", () => {
+    const near = { x: 100, y: 100, width: 800, height: 400 };
+    expect(steadyArea({ x: 21, y: 21, width: 800, height: 400 }, 2048, 4)).toMatchObject({ x: 0, y: 16 });
+    expect(stillServes({ area: { x: 0, y: 0, width: 3200, height: 3200 }, scale: 2 }, near, 2048, 2)).toBe(true);
+    const wide = { x: 2000, y: 2000, width: 3200, height: 2000 };
+    const map = { x: 0, y: 0, width: 9600, height: 9600 };
+    expect(roomier(wide, map, 2048).width).toBe(3200);
+    expect(steadyArea(roomier(wide, map, 2048, 4), 2048, 4).width).toBeGreaterThan(6000);
   });
 
   const texture = {} as WebGLTexture;

@@ -4,6 +4,8 @@
 // puts one property on many tiles with clicks and drags. Saves as you work (a moment after the last change); Undo / Redo
 // cover the session. The terrains (peering bits) are the Terrains tab (AutotileEditor).
 
+import { useAskDelete } from '../ui/InlineConfirm'
+import { createSaveQueue } from '@/lib/saveQueue'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Combine, FlipHorizontal2, FlipVertical2, Lock, Plus, Redo2, RotateCw, Scissors, Trash2, Undo2 } from 'lucide-react'
 import type { TilesetData } from '@/types/editor'
@@ -147,6 +149,8 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
   }
   const saved = useRef(state)
   const save = useRef(onSave)
+  // A queue, so an undo writes what is pending before it takes anything back (lib/saveQueue.ts).
+  const [queue] = useState(() => createSaveQueue({ delayMs: SAVE_DELAY }))
   save.current = onSave
   const patchOf = (s: State, prev: State): TilesetMetaPatch => ({
     ...(s.atlas !== prev.atlas ? { atlas: isDefaultAtlas(s.atlas) ? null : s.atlas } : {}),
@@ -157,16 +161,16 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
     // the map editor's drawings and the previews follow at once
     patchTilesetLook(tileset.fileName, state.atlas, state.tiles)
     if (state === saved.current) return
-    const timer = setTimeout(() => {
-      const patch = patchOf(state, saved.current)
-      saved.current = state
-      void save.current(patch).then((r) => setError(r.ok ? '' : r.error ?? 'Could not save'))
-    }, SAVE_DELAY)
-    return () => clearTimeout(timer)
-  }, [state, tileset.fileName])
+    queue.schedule('tileset', () => {
+      if (stateRef.current === saved.current) return
+      const patch = patchOf(stateRef.current, saved.current)
+      saved.current = stateRef.current
+      return save.current(patch).then((r) => setError(r.ok ? '' : r.error ?? 'Could not save'))
+    })
+  }, [state, tileset.fileName, queue])
   useEffect(() => () => {
-    if (stateRef.current !== saved.current) void save.current(patchOf(stateRef.current, saved.current))
-  }, [])
+    void queue.flushAll()
+  }, [queue])
 
   // ── geometry of the shown picture (every tile 32 units wide) ──
   const scale = atlasScale(atlas)
@@ -477,6 +481,7 @@ const DATA_ROW = 'grid h-row grid-cols-[minmax(0,1fr)_88px_24px] items-center ga
 function CustomDataLayers() {
   const settings = useTilesetSettings()
   const [name, setName] = useState('')
+  const { ask, box } = useAskDelete()
   const taken = dataLayersOf(settings).some((l) => l.name === name.trim())
   const add = () => {
     const n = name.trim()
@@ -498,10 +503,11 @@ function CustomDataLayers() {
           <li key={l.name} className={DATA_ROW}>
             <code className="truncate" title={l.name}>{l.name}</code>
             <Select<CustomDataType> aria-label={`${l.name} type`} value={l.type} options={CUSTOM_DATA_TYPES.map((t) => ({ value: t }))} onChange={(t) => setType(i, t)} />
-            <IconButton tone="danger" title={`Delete ${l.name}`} aria-label={`Delete ${l.name}`} onClick={() => remove(i)}><Trash2 /></IconButton>
+            <IconButton tone="danger" title={`Delete ${l.name}`} aria-label={`Delete ${l.name}`} onClick={() => ask({ name: l.name, text: 'The values tiles have in it are not read any more.', confirm: () => remove(i) })}><Trash2 /></IconButton>
           </li>
         ))}
       </ul>
+      {box}
       <div className="flex items-center gap-1.5 border-t border-border/40 pt-2">
         <input className="ed-input min-w-0 flex-1" aria-label="New data layer name" placeholder="New layer, e.g. footsteps" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
         <EdButton size="sm" title={taken ? `There is a layer called ${name.trim()} already` : 'Add data layer'} aria-label="Add data layer" disabled={!name.trim() || taken} onClick={add}><Plus /> Add</EdButton>

@@ -17,7 +17,7 @@ import {
   mixCompiled,
   movedLook,
   parseShader,
-  rasterizeStrokes,
+  brushTexture,
   resolveLook,
   sampleStrip,
   shaderParamValues,
@@ -30,6 +30,7 @@ import { validateEditorMap } from '../../../shared/mapSchema'
 import type { EditorMap } from '../../../shared/mapTypes'
 
 const SIZE = { subjectSize: { w: 64, h: 64 }, mapSize: { w: 320, h: 320 } }
+const stroke = (points: number[], size: number) => ({ points, size, feather: 0, flow: 1 })
 const close = (a: number[], b: number[], eps = 0.02) => a.every((v, i) => Math.abs(v - b[i]) <= eps)
 
 describe('look colour function', () => {
@@ -133,11 +134,55 @@ describe('compileLooks', () => {
   })
 
   it('an eraser stroke takes paint away', () => {
-    const out = new Uint8Array(64 * 64 * 4)
-    rasterizeStrokes([{ points: [32, 32], size: 20, feather: 0, flow: 1 }, { points: [32, 32], size: 5, feather: 0, flow: 1, erase: true }], 64, 64, 64, out, 2)
-    expect(out[(32 * 64 + 32) * 4 + 2]).toBe(0)
-    expect(out[(32 * 64 + 45) * 4 + 2]).toBe(255)
-    expect(out[(32 * 64 + 45) * 4]).toBe(0)
+    const { data, size } = brushTexture([{ strokes: [], w: 64, h: 64 }, { strokes: [stroke([32, 32], 20), { ...stroke([32, 32], 5), erase: true }], w: 64, h: 64 }])
+    expect(size).toBe(64)
+    expect(data[(32 * 64 + 32) * 4 + 1]).toBe(0)
+    expect(data[(32 * 64 + 45) * 4 + 1]).toBe(255)
+    expect(data[(32 * 64 + 45) * 4]).toBe(0)
+  })
+
+  it('a stroke covers evenly where it crosses itself, and fades out to its edge', () => {
+    const { data } = brushTexture([{ strokes: [{ ...stroke([10, 32, 54, 32, 10, 32], 10), feather: 0.5, flow: 0.5 }], w: 64, h: 64 }])
+    const at = (x: number, y: number) => data[(y * 64 + x) * 4]
+    expect(at(30, 32)).toBe(128)
+    expect(at(30, 24)).toBeGreaterThan(0)
+    expect(at(30, 24)).toBeLessThan(128)
+    expect(at(30, 45)).toBe(0)
+  })
+
+  it('strokes painted onto others come out as if all were painted at once', () => {
+    const lines = [[10, 10, 50, 40], [30, 5, 30, 60], [5, 50, 60, 50]]
+    const strokes = lines.map((points, i) => ({ ...stroke(points, 9), flow: 0.4, erase: i === 1 }))
+    const parts = (n: number) => [{ strokes: strokes.slice(0, n), w: 64, h: 64 }]
+    const first = brushTexture(parts(1))
+    brushTexture(parts(2))
+    const { data, key } = brushTexture(parts(3))
+    expect(key).not.toBe(first.key)
+    for (let y = 0; y < 64; y += 3) {
+      for (let x = 0; x < 64; x += 3) {
+        const covered = lines.map(([ax, ay, bx, by]) => {
+          const [dx, dy, px, py] = [bx - ax, by - ay, x + 0.5 - ax, y + 0.5 - ay]
+          const t = Math.min(1, Math.max(0, (px * dx + py * dy) / (dx * dx + dy * dy)))
+          return Math.hypot(px - t * dx, py - t * dy) < 9 ? 0.4 : 0
+        })
+        const painted = (covered[0] * (1 - covered[1])) + covered[2] * (1 - covered[0] * (1 - covered[1]))
+        expect(Math.abs(data[(y * 64 + x) * 4] - painted * 255)).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+
+  it('a look whose marquee moved keeps its colour table and brush texture', () => {
+    const look = (x: number): Look => ({
+      masks: [
+        { id: 'a', name: 'A', adjust: { exposure: 1 }, components: [{ id: 'r', mode: 'add', type: 'rect', x, y: 0, w: 9, h: 9 }] },
+        { id: 'b', name: 'B', adjust: { exposure: -1 }, components: [{ id: 's', mode: 'add', type: 'brush', strokes: [stroke([20, 20], 8)] }] },
+      ],
+    })
+    const [one, two] = [1, 2].map((x) => compileLooks([{ look: look(x), space: 'world' }], SIZE))
+    expect(two.key).not.toBe(one.key)
+    expect(two.lut).toBe(one.lut)
+    expect(two.brush).toBe(one.brush)
+    expect([two.lutKey, two.brushKey]).toEqual([one.lutKey, one.brushKey])
   })
 
   it('uniforms carry the placement and the mask preview', () => {

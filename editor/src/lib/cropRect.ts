@@ -1,6 +1,7 @@
 // Rectangle maths of the crop dialog: whole pixels, always inside the picture, never smaller than one pixel.
 
 import type { ImageCrop } from '@/types/editor'
+import type { TileAtlas } from '../../../shared/tileset'
 
 export interface PictureSize {
   width: number
@@ -65,4 +66,22 @@ export function cropFromPoints(a: { x: number; y: number }, b: { x: number; y: n
   const x2 = clamp(Math.ceil(Math.max(a.x, b.x)), x1 + 1, size.width)
   const y2 = clamp(Math.ceil(Math.max(a.y, b.y)), y1 + 1, size.height)
   return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }
+}
+
+/**
+ * A crop on a tileset's grid. `cover`: every tile the box touches (a new box drawn over them); `nearest`: the tiles its edges are
+ * closest to (a box being moved or resized). At least one tile.
+ */
+export function cropToTiles(crop: ImageCrop, atlas: TileAtlas, size: PictureSize, how: 'cover' | 'nearest'): ImageCrop {
+  const along = (at: number, length: number, tile: number, margin: number, gap: number, total: number): [number, number] => {
+    const step = tile + gap
+    const last = Math.max(0, Math.floor((total - margin + gap) / step) - 1)
+    const round = how === 'cover' ? Math.floor : Math.round
+    const first = clamp(round((at - margin) / step), 0, last)
+    const count = how === 'cover' ? clamp(Math.floor((at + length - 1 - margin) / step), first, last) - first + 1 : clamp(Math.round((length + gap) / step), 1, last - first + 1)
+    return [margin + first * step, count * step - gap]
+  }
+  const [x, w] = along(crop.x, crop.w, atlas.tileSize.w, atlas.margin.x, atlas.separation.x, size.width)
+  const [y, h] = along(crop.y, crop.h, atlas.tileSize.h, atlas.margin.y, atlas.separation.y, size.height)
+  return clampCrop({ x, y, w, h }, size)
 }

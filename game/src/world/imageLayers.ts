@@ -168,6 +168,13 @@ export interface ImageSceneLike {
   add: { image(x: number, y: number, texture: string, frame?: string | number): ImageObject };
 }
 
+/** Something else that stands among the characters by its y and is stacked by nobody: a strip of a Scatter (scatter/). */
+export interface LooseGuest {
+  y: number;
+  box: DepthRect;
+  setDepth(depth: number): void;
+}
+
 /**
  * Creates the Phaser images of a map's image layers. `clear()` destroys them (map change). Anything whose texture
  * is missing is skipped with a warning, so a bad picture never stops the map.
@@ -178,6 +185,7 @@ export class ImageLayerRenderer {
   private drawn: { image: ImageObject; def: ImageObjectDef }[] = [];
   /** The y-sorted ones, with the box they cover. */
   private standing: { image: ImageObject; def: ImageObjectDef; box: DepthRect }[] = [];
+  private guests: readonly LooseGuest[] = [];
   private ySortDepth = 20;
   private readonly scene: ImageSceneLike;
   private readonly sprites: SpriteRegistry;
@@ -203,6 +211,7 @@ export class ImageLayerRenderer {
     this.shown = [];
     this.drawn = [];
     this.standing = [];
+    this.guests = [];
     this.ySort.clear();
   }
 
@@ -214,10 +223,11 @@ export class ImageLayerRenderer {
    * picture keeps its place in the draw order of its layer (and of the layers, by z) against the pictures it overlaps
    * (others go by anchor y, see `ySortDrawOrder`); y-sorting only decides, per
    * picture, whether a character is in front of it or behind it, by comparing the character's y with that picture's
-   * anchor y (see `YSortField`).
+   * anchor y (see `YSortField`). `guests` stand among them (the strips of the map's Scatter nodes).
    */
-  show(raw: unknown, options: { ySortDepth?: number; offset?: { x: number; y: number } } = {}): void {
+  show(raw: unknown, options: { ySortDepth?: number; offset?: { x: number; y: number }; guests?: readonly LooseGuest[] } = {}): void {
     this.clear();
+    this.guests = options.guests ?? [];
     this.ySortDepth = options.ySortDepth ?? 20;
     const ox = options.offset?.x ?? 0;
     const oy = options.offset?.y ?? 0;
@@ -258,9 +268,11 @@ export class ImageLayerRenderer {
    */
   arrange(others: readonly ImageLayerRenderer[] = []): void {
     const sorted = [this, ...others].flatMap((r) => r.standing).sort((a, b) => a.def.depth - b.def.depth);
-    const order = ySortDrawOrder(sorted.map((s) => s.def.y), sorted.map((s) => s.box)).map((k) => sorted[k]);
-    this.ySort.set(this.ySortDepth, order.map((s) => s.def.y), order.map((s) => s.box));
-    order.forEach((s, i) => s.image.setDepth(this.ySort.pictureDepth(i)));
+    const standing: LooseGuest[] = sorted.map((s) => ({ y: s.def.y, box: s.box, setDepth: (depth) => void s.image.setDepth(depth) }));
+    for (const r of [this, ...others]) for (const guest of r.guests) standing.push(guest);
+    const order = ySortDrawOrder(standing.map((s) => s.y), standing.map((s) => s.box), sorted.length).map((k) => standing[k]);
+    this.ySort.set(this.ySortDepth, order.map((s) => s.y), order.map((s) => s.box));
+    order.forEach((s, i) => s.setDepth(this.ySort.pictureDepth(i)));
   }
 
   private picture(def: ImageObjectDef): ImageObject | null {

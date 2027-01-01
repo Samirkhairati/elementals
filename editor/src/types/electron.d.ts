@@ -52,7 +52,7 @@ interface ElectronAPI {
   moveTilesetFolder: (folderPath: string, newParent: string | null) => Promise<{ success: boolean; newFolderPath?: string; error?: string }>;
   getMaps: () => Promise<{ success: boolean; folders?: string[]; maps?: MapData[]; warnings?: { file: string; error: string }[]; error?: string }>;
   createMap: (name: string, width: number, height: number, folderPath: string | null, pixelSize?: { width: number; height: number } | null) => Promise<{ success: boolean; map?: MapData; error?: string }>;
-  saveMap: (folderPath: string | null, fileName: string, mapData: MapData) => Promise<{ success: boolean; error?: string }>;
+  saveMap: (folderPath: string | null, fileName: string, mapData: MapData, quiet?: boolean) => Promise<{ success: boolean; error?: string }>;
   deleteMap: (folderPath: string | null, fileName: string) => Promise<{ success: boolean; error?: string }>;
   createMapFolder: (parentPath: string | null, folderName: string) => Promise<{ success: boolean; folderPath?: string; error?: string }>;
   deleteMapFolder: (folderPath: string) => Promise<{ success: boolean; error?: string }>;
@@ -148,7 +148,8 @@ interface ElectronAPI {
   saveResource: (id: string, file: unknown) => Promise<({ success: true; file: unknown; assets?: { written: number; skipped?: string } }) | IpcFailure>;
   /** Every project/scenes/**.json: its id (the path without .json) and the raw file. */
   listScenes: () => Promise<({ success: true; scenes: { id: string; scene: unknown }[]; warnings: { file: string; error: string }[] }) | IpcFailure>;
-  saveScene: (id: string, scene: unknown) => Promise<({ success: true; id: string }) | IpcFailure>;
+  /** `quiet`: the editor keeps the undo step itself (the autosave of an open map or scene). */
+  saveScene: (id: string, scene: unknown, quiet?: boolean) => Promise<({ success: true; id: string }) | IpcFailure>;
   deleteScene: (id: string) => Promise<({ success: true; id: string }) | IpcFailure>;
   renameScene: (from: string, to: string) => Promise<({ success: true; from: string; to: string }) | IpcFailure>;
   listShaders: () => Promise<({ success: true; shaders: { id: string; source: string }[] }) | IpcFailure>;
@@ -158,6 +159,13 @@ interface ElectronAPI {
   getCommonEvents: () => Promise<({ success: true; events: CommonEvent[]; warnings: { file: string; error: string }[] }) | IpcFailure>;
   saveCommonEvent: (event: CommonEvent) => Promise<({ success: true; event: CommonEvent }) | IpcFailure>;
   deleteCommonEvent: (id: string) => Promise<({ success: true }) | IpcFailure>;
+  /** The undo history of the project's files (electron/ipc/journal.ts); missing in an older main process. */
+  getHistory?: () => Promise<({ success: true; steps: { id: number; at: number; label: string; undone: boolean }[] }) | IpcFailure>;
+  undoChange?: (id?: number) => Promise<({ success: true; step: { id: number; label: string }; paths: string[] }) | IpcFailure>;
+  redoChange?: (id?: number) => Promise<({ success: true; step: { id: number; label: string }; paths: string[] }) | IpcFailure>;
+  beginStep?: (label?: string) => Promise<{ success: boolean }>;
+  endStep?: () => Promise<{ success: boolean }>;
+  onProjectChange?: (callback: () => void) => () => void;
   onTogglePanel?: (callback: (panelId: string) => void) => () => void;
   onResetLayout?: (callback: () => void) => () => void;
 }

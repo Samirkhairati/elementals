@@ -73,7 +73,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Tile Valley",
-                      "text": "Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. South of them all: a wall to climb, ledges, bridges. Each sign says how its corner is made."
+                      "text": "Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. South of them all: a wall to climb, ledges, bridges, and behind a road of its own the fields. Each sign says how its corner is made."
                     },
                     "out": {
                       "next": "6f10d4bc-fd09-44d5-9fa3-ef5b1f48fb3d"
@@ -4294,6 +4294,363 @@
           "height": 64,
           "offsetX": 96,
           "offsetY": 0
+        }
+      }
+    },
+    {
+      "id": "scene/493d5b2d-323c-4ead-84f5-9d2f50448fd3",
+      "name": "Sign: Fields: Scatter",
+      "x": 64,
+      "y": 1728,
+      "components": {
+        "Transform": {
+          "x": 64,
+          "y": 1728,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "c8b11bb4-8235-455d-a65a-45af13279d5e",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "263b2a4e-7725-4760-9d6c-f52a75880452",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ab8061cb-7404-4b90-be7d-3957887d1e24"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ab8061cb-7404-4b90-be7d-3957887d1e24",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Fields: Scatter",
+                      "text": "Nobody placed these tufts. This is one Scatter node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big."
+                    },
+                    "out": {
+                      "next": "f8f61c24-8143-4097-9e5b-177253b04851"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "f8f61c24-8143-4097-9e5b-177253b04851",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Fields: Scatter",
+                      "text": "Walk in: the grass hides your legs, bends away and swings back. Its ground is \"tall grass\", so On Terrain and encounters know it, and bits fly up at each step."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/7f10aaf4-f8d9-47fa-a0f8-e767de1d7ee4",
+      "name": "Sign: Layouts and wind",
+      "x": 864,
+      "y": 1856,
+      "components": {
+        "Transform": {
+          "x": 864,
+          "y": 1856,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "d8490450-dceb-453f-8e9d-8ff9371984ac",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "46d25b07-22e9-4a87-adc6-008dcddbb0d6",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "43455b74-0d4f-439b-8af6-53267a4ffbe3"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "43455b74-0d4f-439b-8af6-53267a4ffbe3",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Layouts and wind",
+                      "text": "The same tuft three times. Left: aligned, and all sway in sync. Middle: every second row shifted by half a step, and the wind goes from row to row. Right: random places, each swaying on its own."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/a03a86c5-dea0-4472-ba8d-249d4c8b0373",
+      "name": "Sign: A drawn area",
+      "x": 960,
+      "y": 1984,
+      "components": {
+        "Transform": {
+          "x": 960,
+          "y": 1984,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "5453ab46-df75-403d-9b76-9b9327d71365",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "5505fac3-f577-4876-ac90-b5dba09d687c",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "bda03ee1-6f46-4b8e-a231-5864b747cc29"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "bda03ee1-6f46-4b8e-a231-5864b747cc29",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A drawn area",
+                      "text": "The flowers grow inside a shape drawn with the Pen: an area need not follow the tiles."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/d6d7bc7a-72cb-4973-af63-b6e3b7c11e26",
+      "name": "Sign: Trees",
+      "x": 1376,
+      "y": 2016,
+      "components": {
+        "Transform": {
+          "x": 1376,
+          "y": 2016,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "eda1bddf-c7ba-4e2e-9bd6-aa71a3271212",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "457ff333-36e3-43fc-b20b-48926271491b",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "6a8973e5-13bf-470f-8f85-ec1cfcd2d04f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "6a8973e5-13bf-470f-8f85-ec1cfcd2d04f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Trees",
+                      "text": "The same node with trees: far apart, the lower part of the trunk stands still, a box at the foot blocks, and each throws its own shadow. Another seed is another wood."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
         }
       }
     },

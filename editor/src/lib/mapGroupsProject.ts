@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import { newMapGroupId, normalizeMapGroups, type MapGroupRef, type MapGroupsFile } from '../../../shared/mapGroups'
 import { runIpc } from '@/lib/opResult'
+import { reloadOnRestore } from '@/lib/projectHistory'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS } from '@/lib/saveQueue'
 import { flushSceneLibrary, saveSceneFile, sceneEntry } from '@/lib/sceneLibrary'
 import { noteLevelGroupWrittenElsewhere } from '@/lib/externalMapWrites'
@@ -102,6 +103,8 @@ export function setLevelGroups(changes: readonly { id: string; group: MapGroupRe
   }
   scheduleSave()
 }
+
+reloadOnRestore(['map-groups.json'], () => (state.loaded ? loadMapGroups(true) : undefined))
 
 export function flushMapGroups(): Promise<void> {
   return queue.flushAll()

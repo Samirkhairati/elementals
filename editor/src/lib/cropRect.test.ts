@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampCrop, cropFromPoints, dragCrop, effectiveCrop, isWholeCrop, storedCrop, wholeCrop } from './cropRect'
+import { clampCrop, cropFromPoints, dragCrop, effectiveCrop, isWholeCrop, storedCrop, wholeCrop, cropToTiles } from './cropRect'
 
 const size = { width: 100, height: 60 }
 
@@ -40,5 +40,18 @@ describe('cropRect', () => {
     expect(cropFromPoints({ x: 20.2, y: 10.7 }, { x: 5.5, y: 40 }, size)).toEqual({ x: 5, y: 10, w: 16, h: 30 })
     expect(cropFromPoints({ x: 30, y: 30 }, { x: 30, y: 30 }, size)).toEqual({ x: 30, y: 30, w: 1, h: 1 })
     expect(cropFromPoints({ x: -10, y: -10 }, { x: 500, y: 500 }, size)).toEqual(wholeCrop(size))
+  })
+})
+
+describe('cropToTiles', () => {
+  const size = { width: 100, height: 70 }
+  const atlas = { tileSize: { w: 16, h: 16 }, margin: { x: 2, y: 2 }, separation: { x: 1, y: 1 } }
+  it('a drawn box takes every tile it touches', () => {
+    expect(cropToTiles({ x: 5, y: 5, w: 1, h: 1 }, atlas, size, 'cover')).toEqual({ x: 2, y: 2, w: 16, h: 16 })
+    expect(cropToTiles({ x: 5, y: 5, w: 20, h: 1 }, atlas, size, 'cover')).toEqual({ x: 2, y: 2, w: 33, h: 16 })
+  })
+  it('a moved or resized box goes to the nearest tiles, never past the last one', () => {
+    expect(cropToTiles({ x: 12, y: 2, w: 16, h: 30 }, atlas, size, 'nearest')).toEqual({ x: 19, y: 2, w: 16, h: 33 })
+    expect(cropToTiles({ x: 95, y: 60, w: 5, h: 5 }, atlas, size, 'nearest')).toEqual({ x: 70, y: 53, w: 16, h: 16 })
   })
 })

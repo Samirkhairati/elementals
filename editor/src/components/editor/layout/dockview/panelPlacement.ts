@@ -17,20 +17,25 @@ export interface PanelPlacement {
 export const PANEL_PLACEMENT: Record<string, PanelPlacement> = {
   maps: { title: 'SCENES', anchors: [[['layers'], 'above']], mapSide: 'left' },
   layers: { title: 'SCENE', anchors: [[['maps'], 'below']], mapSide: 'left' },
-  tilesets: { title: 'TILESET BROWSER', anchors: [[['preview', 'activeSelection'], 'above']], mapSide: 'right' },
+  history: { title: 'HISTORY', anchors: [[['layers', 'maps'], 'below']], mapSide: 'left' },
+  inspector: { title: 'PROPERTIES', anchors: [[['images', 'collision', 'tilesets', 'preview', 'activeSelection', 'terrains', 'patterns'], 'above']], mapSide: 'right' },
+  images: { title: 'GRAPHICS', anchors: [[['inspector', 'collision', 'tilesets', 'preview', 'activeSelection'], 'below']], mapSide: 'right' },
+  collision: { title: 'COLLISION', anchors: [[['inspector', 'images', 'tilesets', 'preview', 'activeSelection'], 'below']], mapSide: 'right' },
+  tilesets: { title: 'TILESET BROWSER', anchors: [[['preview', 'activeSelection'], 'above'], [['inspector'], 'below']], mapSide: 'right' },
   preview: {
     title: 'TILESET',
     anchors: [
       [['tilesets'], 'below'],
       [['activeSelection'], 'above'],
+      [['inspector'], 'below'],
     ],
     mapSide: 'right',
   },
-  activeSelection: { title: 'ACTIVE SELECTION', anchors: [[['preview', 'tilesets'], 'below']], mapSide: 'right' },
-  terrains: { title: 'TERRAINS', anchors: [[['activeSelection', 'preview', 'tilesets'], 'below']], mapSide: 'right' },
-  patterns: { title: 'PATTERNS', anchors: [[['terrains', 'activeSelection', 'preview', 'tilesets'], 'below']], mapSide: 'right' },
+  activeSelection: { title: 'ACTIVE SELECTION', anchors: [[['preview', 'tilesets', 'inspector'], 'below']], mapSide: 'right' },
+  terrains: { title: 'TERRAINS', anchors: [[['activeSelection', 'preview', 'tilesets', 'inspector'], 'below']], mapSide: 'right' },
+  patterns: { title: 'PATTERNS', anchors: [[['terrains', 'activeSelection', 'preview', 'tilesets', 'inspector'], 'below']], mapSide: 'right' },
   // On-demand panel: a tab next to the Tileset Browser (right column).
-  database: { title: 'DATABASE', anchors: [[['tilesets', 'preview', 'activeSelection'], 'within']], mapSide: 'right' },
+  database: { title: 'DATABASE', anchors: [[['tilesets', 'preview', 'activeSelection', 'inspector'], 'within']], mapSide: 'right' },
 }
 
 /**

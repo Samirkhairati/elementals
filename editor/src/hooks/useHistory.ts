@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import {
   EMPTY_HISTORY,
+  continues,
   createHistory,
   pushSnapshot,
   redoHistory,
@@ -8,6 +9,9 @@ import {
   type HistorySnapshot,
   type HistoryState,
 } from '@/lib/history'
+
+/** How many maps beside the open one keep their steps. */
+const OTHER_HISTORIES = 5
 
 export type ApplySnapshot = (snapshot: HistorySnapshot) => void
 
@@ -18,6 +22,10 @@ export interface UseHistoryReturn {
   commitHistory: (snapshot: HistorySnapshot) => void
   /** Replace the whole history with a single initial snapshot, or clear it with `null`. */
   resetHistory: (snapshot: HistorySnapshot | null) => void
+  /** The history of the map `key`: the one it had when it was open last, if the map is still as it left it, else a new one. */
+  openHistory: (key: string, snapshot: HistorySnapshot) => void
+  state: HistoryState
+  getState: () => HistoryState
   /** Step back; `apply` receives a fresh clone of the target snapshot. Returns whether a step happened. */
   handleUndo: (apply: ApplySnapshot) => boolean
   handleRedo: (apply: ApplySnapshot) => boolean
@@ -47,6 +55,26 @@ export function useHistory(): UseHistoryReturn {
     []
   )
 
+  // The maps and scenes that were open before this one keep their steps (a few: every step is a copy of the tree).
+  const openKey = useRef<string | null>(null)
+  const others = useRef(new Map<string, HistoryState>())
+  const openHistory = useCallback((key: string, snapshot: HistorySnapshot) => {
+    const kept = others.current
+    if (openKey.current !== null && openKey.current !== key) {
+      kept.delete(openKey.current)
+      kept.set(openKey.current, stateRef.current)
+      if (kept.size > OTHER_HISTORIES) kept.delete(kept.keys().next().value!)
+    }
+    const before = openKey.current === key ? stateRef.current : kept.get(key)
+    openKey.current = key
+    kept.delete(key)
+    const next = before && continues(before, snapshot) ? before : createHistory(snapshot)
+    stateRef.current = next
+    setState(next)
+  }, [])
+
+  const getState = useCallback(() => stateRef.current, [])
+
   const handleUndo = useCallback(
     (apply: ApplySnapshot) => {
       const step = undoHistory(stateRef.current)
@@ -74,6 +102,9 @@ export function useHistory(): UseHistoryReturn {
     historyIndex: state.index,
     commitHistory,
     resetHistory,
+    openHistory,
+    state,
+    getState,
     handleUndo,
     handleRedo,
   }

@@ -18,6 +18,7 @@ import { typedNodes } from './sceneTreeMigrate.ts'
 import { engineEntityOf } from './sceneEntity.ts'
 import { expandTree, type SceneResolver } from './sceneInstance.ts'
 import { bakeCells } from './sceneCells.ts'
+import { cleanRecipe } from './scatter/recipe.ts'
 import { CELL_SIZES, CELL_SIZE_PROPERTY, cellsPerTile, isCellSize } from './cellKeys.ts'
 import { DEFAULT_ATLAS, atlasGrid, type TileAtlas } from './tileset.ts'
 
@@ -460,6 +461,12 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
       if (type === 'collision') {
         anyCollision = true
         validateCells(node.data, true, label, cellCtx, 1, errors, warnings)
+      }
+      if (type === 'scatter') {
+        if (node.cellSize !== undefined && !isCellSize(node.cellSize)) errors.push(`${label}: cellSize must be one of ${CELL_SIZES.join(', ')}`)
+        validateCells(node.data, true, label, cellCtx, cellsPerTile(node), errors, warnings)
+        if (!isRecord(node.recipe)) errors.push(`${label}: recipe must be an object`)
+        else if (cleanRecipe(node.recipe).plants.length === 0) warnings.push(`${label}: no plant has a picture; nothing grows there`)
       }
       if (type === 'picture') validatePicture(node, label, errors, warnings)
       if (type === 'collisionShape' && !isRecord(node.box)) validateShapeNode(node, label, errors, warnings)

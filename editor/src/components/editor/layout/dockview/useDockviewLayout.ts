@@ -1,8 +1,9 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { DockviewApi, DockviewReadyEvent, type IDockviewPanel } from 'dockview-react';
 import type { SerializedDockview } from 'dockview-core';
 import { ALL_PANELS, PanelId, getMapPanelId, isMapPanelId, parseMapPanelId } from './types';
 import { previewTab } from '@/lib/previewTab';
+import { noteClosed, wasClosed } from '@/lib/closedPanels';
 import { MapData } from '@/types/editor';
 import { PANEL_PLACEMENT, panelPosition } from './panelPlacement';
 import { useViewActiveRef } from '@/lib/viewActive';
@@ -102,6 +103,9 @@ export function rightView(focus: RightFocus, paintProperties: boolean): readonly
 const RETIRED_PANELS = ['entities', 'properties', 'look'];
 /** The event editor panel: opened under the canvas for the selected entity, never restored from a saved layout. */
 const EVENTS_PANEL = 'events';
+/** The share of the window the side columns get at first: the right one holds forms and previews, so it is wider. */
+const LEFT_SHARE = 0.2;
+const RIGHT_SHARE = 0.25;
 /** Its height when it was closed last, so it comes back the size you left it. */
 let eventsHeight: number | null = null;
 /** Panels whose title changed: a saved layout keeps the old one. */
@@ -169,10 +173,10 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
   // The right sidebar shows the panels of one view (RIGHT_VIEWS) and hides the others. Sizes only change on a real switch
   // (never when another panel opens), so the column does not jump around.
   const applyRightFocus = useCallback((api: DockviewApi, focus: RightFocus, paintProperties: boolean, freshLayout = false) => {
-    if (!api.getPanel('inspector')) return;
+    if (!RIGHT_PANELS.some((id) => api.getPanel(id))) return;
     separateRightPanels(api);
-    const view = rightView(focus, paintProperties);
-    const key = `${focus}${view.length > RIGHT_VIEWS[focus].length ? '+props' : ''}`;
+    const view = rightView(focus, paintProperties).filter(([id]) => api.getPanel(id));
+    const key = `${focus}${paintProperties ? '+props' : ''}`;
     const prev = freshLayout ? null : lastView.current;
     if (prev && prev !== key) {
       const heights: Record<string, number> = {};
@@ -298,21 +302,22 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       position: { referencePanel: terrainsPanel, direction: 'below' },
     });
 
-    // Default sizing: 20% left side panels, 60% center canvas, 20% right side panels
+    // Default sizing: the side columns' shares, the canvas the rest
     const totalWidth = api.width > 0 ? api.width : (typeof window !== 'undefined' ? window.innerWidth : 1200);
-    const sideWidth = Math.round(totalWidth * 0.2);
-    const centerWidth = Math.max(100, totalWidth - (sideWidth * 2));
+    const leftWidth = Math.round(totalWidth * LEFT_SHARE);
+    const rightWidth = Math.round(totalWidth * RIGHT_SHARE);
+    const centerWidth = Math.max(100, totalWidth - leftWidth - rightWidth);
 
-    mapsPanel.api.setSize({ width: sideWidth });
-    layersPanel.api.setSize({ width: sideWidth });
-    inspectorPanel.api.setSize({ width: sideWidth });
-    imagesPanel.api.setSize({ width: sideWidth });
-    collisionPanel.api.setSize({ width: sideWidth });
-    tilesetsPanel.api.setSize({ width: sideWidth });
-    previewPanel.api.setSize({ width: sideWidth });
-    selectionPanel.api.setSize({ width: sideWidth });
-    terrainsPanel.api.setSize({ width: sideWidth });
-    patternsPanel.api.setSize({ width: sideWidth });
+    mapsPanel.api.setSize({ width: leftWidth });
+    layersPanel.api.setSize({ width: leftWidth });
+    inspectorPanel.api.setSize({ width: rightWidth });
+    imagesPanel.api.setSize({ width: rightWidth });
+    collisionPanel.api.setSize({ width: rightWidth });
+    tilesetsPanel.api.setSize({ width: rightWidth });
+    previewPanel.api.setSize({ width: rightWidth });
+    selectionPanel.api.setSize({ width: rightWidth });
+    terrainsPanel.api.setSize({ width: rightWidth });
+    patternsPanel.api.setSize({ width: rightWidth });
     centerPanel.api.setSize({ width: centerWidth });
 
     api.layout(api.width, api.height);
@@ -323,8 +328,9 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     const totalWidth = api.width > 0 ? api.width : (typeof window !== 'undefined' ? window.innerWidth : 1200);
     if (totalWidth <= 0) return;
 
-    const sideWidth = Math.round(totalWidth * 0.2);
-    const centerWidth = Math.max(100, totalWidth - (sideWidth * 2));
+    const leftWidth = Math.round(totalWidth * LEFT_SHARE);
+    const rightWidth = Math.round(totalWidth * RIGHT_SHARE);
+    const centerWidth = Math.max(100, totalWidth - leftWidth - rightWidth);
 
     const maps = api.getPanel('maps');
     const layers = api.getPanel('layers');
@@ -334,20 +340,20 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     const selection = api.getPanel('activeSelection');
     const canvasPanels = api.panels.filter((p) => isMapPanelId(p.id) || p.id === 'empty_canvas');
 
-    if (maps) maps.api.setSize({ width: sideWidth });
-    if (layers) layers.api.setSize({ width: sideWidth });
+    if (maps) maps.api.setSize({ width: leftWidth });
+    if (layers) layers.api.setSize({ width: leftWidth });
     // The Scene panel gets most of the left column: the maps (and scenes) list is short and scrolls.
     const totalHeight = api.height > 0 ? api.height : (typeof window !== 'undefined' ? window.innerHeight : 800);
     if (maps && totalHeight > 0) maps.api.setSize({ height: Math.round(totalHeight * 0.32) });
-    if (inspector) inspector.api.setSize({ width: sideWidth });
-    api.getPanel('images')?.api.setSize({ width: sideWidth });
-    api.getPanel('collision')?.api.setSize({ width: sideWidth });
+    if (inspector) inspector.api.setSize({ width: rightWidth });
+    api.getPanel('images')?.api.setSize({ width: rightWidth });
+    api.getPanel('collision')?.api.setSize({ width: rightWidth });
 
-    if (tilesets) tilesets.api.setSize({ width: sideWidth });
-    if (preview) preview.api.setSize({ width: sideWidth });
-    if (selection) selection.api.setSize({ width: sideWidth });
-    api.getPanel('terrains')?.api.setSize({ width: sideWidth });
-    api.getPanel('patterns')?.api.setSize({ width: sideWidth });
+    if (tilesets) tilesets.api.setSize({ width: rightWidth });
+    if (preview) preview.api.setSize({ width: rightWidth });
+    if (selection) selection.api.setSize({ width: rightWidth });
+    api.getPanel('terrains')?.api.setSize({ width: rightWidth });
+    api.getPanel('patterns')?.api.setSize({ width: rightWidth });
 
     if (canvasPanels.length > 0) {
       canvasPanels[0].api.setSize({ width: centerWidth });
@@ -529,22 +535,22 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       for (const id of [...RETIRED_PANELS, EVENTS_PANEL]) api.getPanel(id)?.api.close();
       // A layout saved before the properties panel moved to the right column gets it there.
       const right = api.getPanel('images') ?? api.getPanel('collision') ?? api.getPanel('tilesets');
-      if (!api.getPanel('inspector') && right) api.addPanel({ id: 'inspector', component: 'inspector', title: 'PROPERTIES', position: { referencePanel: right, direction: 'above' } });
+      if (!api.getPanel('inspector') && !wasClosed('inspector') && right) api.addPanel({ id: 'inspector', component: 'inspector', title: 'PROPERTIES', position: { referencePanel: right, direction: 'above' } });
       // Panels renamed since the layout was saved show their current title.
       for (const [id, title] of Object.entries(RENAMED_PANELS)) api.getPanel(id)?.api.setTitle(title);
       // A layout saved before the collision panel existed gets it in the right column, like the images panel.
       const besideRight = api.getPanel('images') ?? api.getPanel('inspector') ?? api.getPanel('tilesets');
-      if (!api.getPanel('collision') && besideRight) {
+      if (!api.getPanel('collision') && !wasClosed('collision') && besideRight) {
         api.addPanel({ id: 'collision', component: 'collision', title: 'COLLISION', position: { referencePanel: besideRight, direction: 'below' } });
       }
       // ...and one saved before the Terrains panel existed gets it below the tileset panels.
       const belowTiles = api.getPanel('activeSelection') ?? api.getPanel('preview') ?? api.getPanel('tilesets') ?? api.getPanel('inspector');
-      if (!api.getPanel('terrains') && belowTiles) {
+      if (!api.getPanel('terrains') && !wasClosed('terrains') && belowTiles) {
         api.addPanel({ id: 'terrains', component: 'terrains', title: 'TERRAINS', position: { referencePanel: belowTiles, direction: 'below' } });
       }
       // ...and one saved before the Patterns panel, below the Terrains panel.
       const belowTerrains = api.getPanel('terrains') ?? belowTiles;
-      if (!api.getPanel('patterns') && belowTerrains) {
+      if (!api.getPanel('patterns') && !wasClosed('patterns') && belowTerrains) {
         api.addPanel({ id: 'patterns', component: 'patterns', title: 'PATTERNS', position: { referencePanel: belowTerrains, direction: 'below' } });
       }
       lastView.current = null;
@@ -571,7 +577,10 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       });
     }
 
-    api.onDidAddPanel(updateOpenPanels);
+    api.onDidAddPanel((panel) => {
+      if (panel?.id && ALL_PANELS.some((p) => p.id === panel.id)) noteClosed(panel.id, false);
+      updateOpenPanels();
+    });
 
     api.onDidActivePanelChange((event) => {
       const panel = event?.panel;
@@ -716,7 +725,9 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
       const firstMapPanel = api.panels.find((p) => isMapPanelId(p.id))?.id ?? null;
       const position = panelPosition(placement, (other) => !!api.getPanel(other), firstMapPanel);
       const reference = position && api.getPanel(position.referencePanel);
-      api.addPanel({ id, component: id, title: placement.title, ...(position && reference ? { position: { referencePanel: reference, direction: position.direction } } : {}) });
+      const panel = api.addPanel({ id, component: id, title: placement.title, ...(position && reference ? { position: { referencePanel: reference, direction: position.direction } } : {}) });
+      // (below the Scene panel it takes a third of the column, not half)
+      if (id === 'history' && api.height > 0) panel.api.setSize({ height: Math.round(api.height * 0.26) });
     } else if (id === 'canvas') {
       const { activeMap, maps } = optionsRef.current;
       const map = activeMap ?? maps?.[0];
@@ -731,6 +742,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     if (!apiRef.current) return;
     const panel = apiRef.current.getPanel(id);
     if (panel) {
+      noteClosed(id, true);
       panel.api.close();
       updateOpenPanels();
     }
@@ -740,12 +752,16 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     if (!apiRef.current) return;
     const panel = apiRef.current.getPanel(id);
     if (panel) {
+      noteClosed(id, true);
       panel.api.close();
       updateOpenPanels();
     } else {
       openPanel(id);
     }
   }, [openPanel, updateOpenPanels]);
+
+  // The panels of the right column that fit what is selected: only these can be seen now (the View menu greys the others).
+  const rightShown = useMemo(() => rightView(rightFocus, true).map(([id]) => id), [rightFocus]);
 
   const isPanelOpen = useCallback((id: string) => openPanels.includes(id), [openPanels]);
 
@@ -817,6 +833,7 @@ export function useDockviewLayout(options: UseDockviewLayoutOptions = {}) {
     openMapTab,
     closeMapTab,
     isPanelOpen,
+    rightShown,
   };
 }
 

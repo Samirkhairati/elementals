@@ -102,6 +102,7 @@ export function EditorDockview() {
     openMapTab,
     closeMapTab,
     isPanelOpen,
+    rightShown,
   } = useDockviewLayout({
     maps: parentCtx.maps,
     onTabClosed: parentCtx.onTabClosed,
@@ -146,8 +147,9 @@ export function EditorDockview() {
       openMapTab,
       closeMapTab,
       isPanelOpen,
+      rightShown,
     }),
-    [openPanels, openPanelOrLook, closePanel, togglePanel, resetLayout, openMapTab, closeMapTab, isPanelOpen]
+    [openPanels, openPanelOrLook, closePanel, togglePanel, resetLayout, openMapTab, closeMapTab, isPanelOpen, rightShown]
   );
 
   return (

@@ -2,6 +2,8 @@ import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
 import { ViewShortcuts } from "@/components/ViewShortcuts"
+import { ProjectUndo } from "@/components/ProjectUndo"
+import { NoticeBar } from "@/components/NoticeBar"
 import { useThemeStore } from '@/store/themeStore'
 import { Activity, Fragment, memo, useDeferredValue, useEffect, useState, type ComponentType, type CSSProperties, type ReactElement } from 'react'
 import { IndexPage } from '@/routes/index'
@@ -128,9 +130,11 @@ export function RootComponent() {
       <div className="flex h-screen w-full bg-background text-foreground font-sans">
         <AppSidebar />
         <ViewShortcuts />
+        <ProjectUndo />
         <main className="flex-1 flex flex-col relative overflow-hidden">
           <KeptViews />
           <Outlet />
+          <NoticeBar />
         </main>
       </div>
     </SidebarProvider>

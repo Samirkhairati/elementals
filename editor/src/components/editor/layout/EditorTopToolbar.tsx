@@ -31,7 +31,8 @@ import {
   Blend,
   Route,
 } from 'lucide-react'
-import { setLookView, useLookView } from '@/lib/look/lookView'
+import { ANIMATED, setLookView, setMaskEraser, useLookView } from '@/lib/look/lookView'
+import { cn } from '@/lib/utils'
 import type { ActiveTool } from '@/types/editor'
 import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
 import { describeBindings } from '@/lib/shortcuts'
@@ -56,8 +57,8 @@ const selectToolbar = (c: EditorContextValue) => ({
   mapLabel: c.activeMap ? c.activeMap.name || c.activeMap.fileName : '',
   mapWidth: c.activeMap?.width ?? 0,
   mapHeight: c.activeMap?.height ?? 0,
-  historyIndex: c.historyIndex,
-  historyLength: c.historyLength,
+  canUndo: c.canUndo,
+  canRedo: c.canRedo,
   handleUndo: c.handleUndo,
   handleRedo: c.handleRedo,
   activeTool: c.activeTool,
@@ -143,23 +144,53 @@ const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
 /** Tools that sit together in the toolbar (a thin line between the runs): picking, shapes, painting, the view. */
 const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor', 'resize'], ['points', 'pen', 'rectShape'], ['brush', 'line', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
 
-/** Plays what moves by itself on the map: shaders, god rays, clouds, lamps. */
+/** Plays and stops everything that moves by itself on the map. */
 function PreviewAnimationButton({ disabled }: { disabled: boolean }) {
   const { animate } = useLookView()
   return (
-    <ToolButton
-      title={`${animate ? 'Pause' : 'Play'} the preview: shaders, god rays, clouds, mist, dust and flickering lamps (view only, the game always plays them)`}
-      label="Preview animation"
+    <button
+      type="button"
+      aria-label="Preview animation"
+      aria-pressed={animate}
+      title={`Animation is ${animate ? 'on' : 'off'}: ${ANIMATED}. Off is lightest on the computer. Only here: the game always plays them.`}
       disabled={disabled}
-      active={animate}
       onClick={() => setLookView({ animate: !animate })}
+      className={cn('flex h-6 items-center gap-1 rounded-sm px-1.5 text-ed-body text-foreground hover:bg-muted disabled:opacity-40', animate && 'bg-primary/20 text-primary')}
     >
-      {animate ? <Pause /> : <CirclePlay />}
-    </ToolButton>
+      {animate ? <Pause className="h-3.5 w-3.5" /> : <CirclePlay className="h-3.5 w-3.5" />}
+      <span>Animation</span>
+    </button>
+  )
+}
+
+/** The brush and the eraser of the look mask being painted, in place of the map's own tools. */
+function MaskBrushTools() {
+  const { brush } = useLookView()
+  const bindings = useBindings()
+  const button = (erase: boolean, label: string, action: string, hint: string) => {
+    const keys = describeBindings(action, bindings)
+    return (
+      <ToolButton title={`${label}${keys ? ` (${keys})` : ''}: ${hint}`} label={label} active={brush.erase === erase} onClick={() => setMaskEraser(erase)}>
+        {erase ? <Eraser /> : <Brush />}
+      </ToolButton>
+    )
+  }
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-ed-label uppercase tracking-wide text-muted-foreground" data-testid="tool-context">
+        Mask
+      </span>
+      <ToolGroup label="Mask brush tools">
+        {button(false, 'Mask brush', 'tool.brush', 'paint what the mask selects')}
+        {button(true, 'Mask eraser', 'tool.eraser', 'rub out what was painted (or hold Alt with the brush)')}
+      </ToolGroup>
+      <NumberField aria-label="Mask brush size" size="xs" min={1} max={400} unit="px" value={Math.round(brush.size)} onCommit={(size) => setLookView((s) => ({ brush: { ...s.brush, size } }))} />
+    </div>
   )
 }
 
 function MapToolbar() {
+  const { brushing } = useLookView()
   const ctx = useEditorSelector(selectToolbar)
   const view = useCanvasView()
   const bindings = useBindings()
@@ -174,8 +205,6 @@ function MapToolbar() {
   }
 
   const hasActiveMap = ctx.hasActiveMap
-  const canUndo = hasActiveMap && ctx.historyIndex > 0
-  const canRedo = hasActiveMap && ctx.historyIndex < ctx.historyLength - 1
 
   // Only the tools that make sense for the selected node (lib/canvasTools), in runs.
   const offered = CONTEXT_TOOLS[ctx.toolContext]
@@ -200,12 +229,12 @@ function MapToolbar() {
   return (
     <div className="flex h-full w-full items-center justify-between gap-3 px-3">
       {/* Left: active map */}
-      <div className="flex min-w-[160px] flex-1 items-center">
+      <div className="flex min-w-0 flex-1 items-center overflow-hidden">
         {hasActiveMap ? (
-          <div className="flex h-control items-center gap-2 rounded-md border border-sidebar-border bg-muted/40 px-2 text-ed-body">
+          <div className="flex h-control min-w-0 items-center gap-2 rounded-md border border-sidebar-border bg-muted/40 px-2 text-ed-body">
             <MapIcon className="ed-icon shrink-0 text-primary" />
-            <span className="max-w-[140px] truncate font-medium text-foreground">{ctx.mapLabel}</span>
-            <span className="shrink-0 text-ed-label text-muted-foreground">
+            <span className="min-w-0 max-w-[140px] truncate font-medium text-foreground">{ctx.mapLabel}</span>
+            <span className="hidden shrink-0 text-ed-label text-muted-foreground 2xl:inline">
               {ctx.mapWidth}×{ctx.mapHeight}
             </span>
           </div>
@@ -217,17 +246,17 @@ function MapToolbar() {
       {/* Centre: history, tools, modes, view */}
       <div className="flex items-center gap-3">
         <ToolGroup label="History">
-          <ToolButton title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={ctx.handleUndo}>
+          <ToolButton title="Undo (Ctrl+Z)" disabled={!ctx.canUndo} onClick={ctx.handleUndo}>
             <Undo />
           </ToolButton>
-          <ToolButton title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={ctx.handleRedo}>
+          <ToolButton title="Redo (Ctrl+Y)" disabled={!ctx.canRedo} onClick={ctx.handleRedo}>
             <Redo />
           </ToolButton>
         </ToolGroup>
 
         <Divider />
 
-        <div className="flex items-center gap-1.5">
+        {brushing ? <MaskBrushTools /> : <div className="flex items-center gap-1.5">
           <span className="text-ed-label uppercase tracking-wide text-muted-foreground" data-testid="tool-context">
             {CONTEXT_LABELS[ctx.toolContext].replace(/ tools$/, '')}
           </span>
@@ -239,7 +268,7 @@ function MapToolbar() {
               </React.Fragment>
             ))}
           </ToolGroup>
-        </div>
+        </div>}
 
         {showTerrain && <Divider />}
 
@@ -320,16 +349,22 @@ function MapToolbar() {
           </button>
         </ToolGroup>
 
-        {ctx.toolContext === 'tiles' && ctx.cellSize != null && (
+        {(ctx.toolContext === 'tiles' || ctx.toolContext === 'scatter') && ctx.cellSize != null && (
           <div className="flex items-center gap-1 text-ed-label text-muted-foreground" data-testid="cell-size">
             Cell
             <CellSizePicker aria-label="Cell size" value={ctx.cellSize} onChange={ctx.setCellSize} />
-            <InfoTip label="About the cell size">
+            {ctx.toolContext === 'scatter' && (
+              <InfoTip label="About the cell size">
+                How finely the area is painted, in pixels: 32 is a whole map tile, 16 half and 8 a quarter of one. The plants keep their
+                size; only where they may stand gets finer. One Scatter node takes all three: paint the field with 32 and its edge with 8.
+              </InfoTip>
+            )}
+            {ctx.toolContext === 'tiles' && <InfoTip label="About the cell size">
               The grid the brush paints on, in pixels. A TileMap has one cell size, so picking another one while tiles are
               painted moves you to the TileMap beside it with that size, or makes a new one right above it: a 16 px path over
               32 px ground is two TileMaps. An empty TileMap just changes its size (also in Properties › TileMap). Terrains
               join the same way at every size.
-            </InfoTip>
+            </InfoTip>}
           </div>
         )}
 
@@ -361,7 +396,7 @@ function MapToolbar() {
       </div>
 
       {/* Right: play, shortcuts */}
-      <div className="flex min-w-[160px] flex-1 items-center justify-end gap-1">
+      <div className="flex flex-1 shrink-0 items-center justify-end gap-1">
         <IconButton
           title={
             ctx.playsScene

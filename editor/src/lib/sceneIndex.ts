@@ -242,7 +242,7 @@ export function visiblePictures(host: SceneNode): PictureNode[] {
 
 /** One layer of the canvas: a layer node with the look it is graded with, or a run of sprites of one host. */
 export type DrawLayer =
-  | { kind: 'layer'; key: string; node: LayerNode; look: LookSet | undefined; /** A TileMap's opacity times its Nodes' (1 for the rest). */ opacity: number }
+  | { kind: 'layer'; key: string; node: LayerNode; look: LookSet | undefined; /** A TileMap's or Scatter's opacity times its Nodes' (1 for the rest). */ opacity: number }
   | { kind: 'sprites'; key: string; host: BranchNode; look: LookSet | undefined; pictures: PictureNode[] }
 
 /** One stretch of the draw order: neighbouring shown layers, or neighbouring shown entities (they sort among themselves). */
@@ -277,7 +277,7 @@ export function drawPlan(index: SceneIndex): DrawPlan {
         key: layer.key,
         node: layer.node,
         look: tile ? effectiveLook(layer.node, layer.ancestors) : undefined,
-        opacity: tile ? effectiveOpacity(layer.node, layer.ancestors) : 1,
+        opacity: tile || layer.node.type === 'scatter' ? effectiveOpacity(layer.node, layer.ancestors) : 1,
       })
     } else if (layer.host && isBranch(layer.host)) {
       const pictures = runDrawOrder(layer).map((s) => s.node)

@@ -3,6 +3,8 @@ import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, crea
 import { afterEach, describe, expect, it } from 'vitest'
 import { flushSceneLibrary, loadSceneLibrary } from '@/lib/sceneLibrary'
 import { flushMapGroups, resetMapGroups } from '@/lib/mapGroupsProject'
+import { refreshProjectHistory, resetProjectHistoryForTests, stepProject } from '@/lib/projectHistory'
+import { sceneEntry } from '@/lib/sceneLibrary'
 import { MapGroupsPage } from './MapGroupsPage'
 
 const level = (name: string, width: number, height: number, group?: { id: string; x: number; y: number }) => ({
@@ -18,18 +20,34 @@ interface Calls {
 }
 
 function fakeApi(calls: Calls) {
+  let scenes: Record<string, unknown> = {
+    'maps/town': level('Town', 20, 15, { id: 'world', x: 0, y: 0 }),
+    'maps/route': level('Route', 10, 30, { id: 'world', x: 20, y: 5 }),
+    'maps/house': level('House', 6, 6),
+  }
+  // The undo history of the files (electron/ipc/journal.ts), as far as this page needs it: all saves of a test are one step.
+  let before: typeof scenes | null = null
+  let undone = false
+  const changed = new Set<() => void>()
   return {
-    listScenes: async () => ({
-      success: true,
-      scenes: [
-        { id: 'maps/town', scene: level('Town', 20, 15, { id: 'world', x: 0, y: 0 }) },
-        { id: 'maps/route', scene: level('Route', 10, 30, { id: 'world', x: 20, y: 5 }) },
-        { id: 'maps/house', scene: level('House', 6, 6) },
-      ],
-    }),
+    getHistory: async () => ({ success: true, steps: before ? [{ id: 1, at: 1, label: 'Change', undone }] : [] }),
+    undoChange: async () => {
+      scenes = before!
+      undone = true
+      return { success: true, step: { id: 1, label: 'Change' }, paths: Object.keys(scenes).map((id) => `scenes/${id}.json`) }
+    },
+    redoChange: async () => ({ success: false, error: 'not here' }),
+    onProjectChange: (l: () => void) => {
+      changed.add(l)
+      return () => changed.delete(l)
+    },
+    listScenes: async () => ({ success: true, scenes: Object.entries(scenes).map(([id, scene]) => ({ id, scene })) }),
     getPrefabs: async () => ({ success: true, prefabs: null }),
     saveScene: async (id: string, scene: { level?: { group?: unknown } }) => {
       calls.scenes.push([id, scene])
+      before ??= { ...scenes }
+      scenes = { ...scenes, [id]: scene }
+      changed.forEach((l) => l())
       return { success: true }
     },
     getMapGroups: async () => ({ success: true, groups: { version: 1, groups: [{ id: 'world', name: 'World' }] } }),
@@ -45,6 +63,7 @@ async function setup() {
   const calls: Calls = { scenes: [], groups: [] }
   window.electronAPI = fakeApi(calls) as never
   resetMapGroups()
+  resetProjectHistoryForTests()
   await loadSceneLibrary(true)
   const root = createRootRoute()
   const route = createRoute({ getParentRoute: () => root, path: '/map-groups', component: MapGroupsPage, validateSearch: (s: Record<string, unknown>) => ({ group: typeof s.group === 'string' ? s.group : undefined }) })
@@ -85,9 +104,9 @@ describe('MapGroupsPage', () => {
     // the groups file is saved too (it refreshes the game's copy)
     expect(calls.groups.length).toBeGreaterThan(0)
     expect(screen.getByTestId('group-map-maps/house')).toBeInTheDocument()
-    fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
-    await flush()
-    expect(calls.scenes.at(-1)).toEqual(['maps/house', expect.objectContaining({ level: { width: 6, height: 6 } })])
+    // (Ctrl+Z is the same everywhere outside the Map Editor: components/ProjectUndo.tsx)
+    await act(async () => void (await stepProject(true)))
+    expect(sceneEntry('maps/house')?.file.level).toEqual({ width: 6, height: 6 })
     expect(screen.queryByTestId('group-map-maps/house')).toBeNull()
   })
 
@@ -113,10 +132,11 @@ describe('MapGroupsPage', () => {
     const groupOf = (id: string) => calls.scenes.filter(([sid]) => sid === id).at(-1)?.[1].level?.group
     expect(groupOf('maps/town')).toEqual({ id: 'world', x: 10, y: 0 })
     expect(groupOf('maps/route')).toEqual({ id: 'world', x: 30, y: 5 })
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    await flush()
-    expect(groupOf('maps/town')).toEqual({ id: 'world', x: 0, y: 0 })
-    expect(groupOf('maps/route')).toEqual({ id: 'world', x: 20, y: 5 })
+    await act(refreshProjectHistory)
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Undo' })))
+    await act(async () => void (await new Promise((done) => setTimeout(done, 20))))
+    expect(sceneEntry('maps/town')?.file.level?.group).toEqual({ id: 'world', x: 0, y: 0 })
+    expect(sceneEntry('maps/route')?.file.level?.group).toEqual({ id: 'world', x: 20, y: 5 })
   })
 
   it('shows the picked map\'s place and connections: typing a row moves it, a connection picks the neighbour', async () => {

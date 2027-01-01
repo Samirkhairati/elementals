@@ -9,6 +9,7 @@ import type { EntityNode, InstanceNode, SceneNode } from '../sceneTree.ts';
 import { allEntities, layerNodesInListOrder, mapTree, walk } from '../sceneTree.ts';
 import { typedNodes } from '../sceneTreeMigrate.ts';
 import { themePictures, type UiTheme } from '../uiTheme.ts';
+import { mapPlants, recipeOf } from '../scatter/recipe.ts';
 import { engineEntityOf, entityWithComponents, type ComponentBag } from '../sceneEntity.ts';
 
 export type RefTarget =
@@ -227,6 +228,16 @@ export function buildReferenceIndex(input: ReferenceInput): ReferenceIndex {
         else if (item.assetId) addCharacter(item.assetId, '', source, 'image-layer', label);
       }
     }
+    // What grows in its Scatter nodes.
+    for (const { node } of treesOf(map).flatMap((nodes) => walk(nodes))) {
+      if (node.type !== 'scatter') continue;
+      const source = { table: 'map' as const, mapFile: map.fileName, mapName, entityId: node.id, entityName: node.name };
+      for (const plant of recipeOf(node.recipe).plants) {
+        const label = `${mapName} › ${node.name} › plant`;
+        if (plant.graphicId) all.push({ target: { table: 'graphic', id: plant.graphicId }, source, where: 'image-layer', label });
+        else if (plant.tilesetId) all.push({ target: { table: 'tileset', id: plant.tilesetId }, source, where: 'tileset-layer', label });
+      }
+    }
     // What the map changed on its scene instances.
     for (const { node } of treesOf(map).flatMap((nodes) => walk(nodes))) {
       if (node.type !== 'instance' || !node.overrides) continue;
@@ -395,11 +406,26 @@ function rewriteImageItems<M extends RefMap>(map: M, fn: (item: { id: string; as
 
 /** Points every use of the picture `from` on a map's image layers at `to`. */
 export function rewriteMapGraphicId<M extends RefMap>(map: M, from: string, to: string): { map: M; changed: boolean } {
-  return rewriteImageItems(map, (item) => (item.graphicId === from ? { ...item, graphicId: to } : item), renameKeys(OVERRIDE_KEYS.graphic, from, to));
+  const plants = rewritePlants(map, 'graphicId', from, to);
+  const images = rewriteImageItems(plants.map, (item) => (item.graphicId === from ? { ...item, graphicId: to } : item), renameKeys(OVERRIDE_KEYS.graphic, from, to));
+  return { map: images.map, changed: plants.changed || images.changed };
+}
+
+/** Points the plants of every Scatter node that use the picture or tileset `from` at `to`. */
+function rewritePlants<M extends RefMap>(map: M, key: 'graphicId' | 'tilesetId', from: string, to: string): { map: M; changed: boolean } {
+  if (!map.nodes) return { map, changed: false };
+  const typed = typedNodes(map.nodes, map.schemaVersion);
+  const nodes = mapAllNodes(typed, (node) => {
+    if (node.type !== 'scatter' || !isRecord(node.recipe)) return node;
+    const recipe = mapPlants(node.recipe, (p) => (p[key] === from ? { ...p, [key]: to } : p));
+    return recipe === node.recipe ? node : { ...node, recipe };
+  }, (r) => r);
+  return nodes === typed ? { map, changed: false } : { map: { ...map, nodes }, changed: true };
 }
 
 /** Points every tile painted from the tileset `from` (its file name) at `to`. */
-export function rewriteTilesetId<M extends RefMap>(map: M, from: string, to: string): { map: M; changed: boolean } {
+export function rewriteTilesetId<M extends RefMap>(source: M, from: string, to: string): { map: M; changed: boolean } {
+  const { map, changed: plantsChanged } = rewritePlants(source, 'tilesetId', from, to);
   const retile = <L extends { data?: Record<number, { tilesetId: string }> }>(layer: L): L => {
     if (!layer.data || !Object.values(layer.data).some((t) => t.tilesetId === from)) return layer;
     return { ...layer, data: Object.fromEntries(Object.entries(layer.data).map(([k, t]) => [k, t.tilesetId === from ? { ...t, tilesetId: to } : t])) };
@@ -407,7 +433,7 @@ export function rewriteTilesetId<M extends RefMap>(map: M, from: string, to: str
   if (map.nodes) {
     const typed = typedNodes(map.nodes, map.schemaVersion);
     const nodes = mapAllNodes(typed, (node) => (node.type === 'tile' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects' || node.type === 'collision' ? retile(node as never) : node), renameKeys(OVERRIDE_KEYS.tileset, from, to));
-    return nodes === typed ? { map, changed: false } : { map: { ...map, nodes }, changed: true };
+    return nodes === typed ? { map, changed: plantsChanged } : { map: { ...map, nodes }, changed: true };
   }
   if (!map.layers) return { map, changed: false };
   let changed = false;

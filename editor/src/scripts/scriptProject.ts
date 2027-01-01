@@ -10,6 +10,7 @@ import { clearScriptConditions, moduleMetadata, scriptCommandDefs, scriptConditi
 import { PLUGIN_SCRIPTS } from '../../../shared/plugins/installedScripts'
 import { pluginOfScript, pluginScriptsOf } from '../../../shared/plugins/scripts'
 import { runIpc } from '@/lib/opResult'
+import { asOneStep, reloadOnRestore } from '@/lib/projectHistory'
 import { setResourceTables } from '@/plugins/pluginProject'
 import { autoloadsAfterRename, autoloadsWithout, renamedAutoload, withAutoload, type AutoloadEntry } from '@/lib/scriptEdit'
 import { cleanPacksFile, type PacksFile } from '../../../shared/script/packs'
@@ -237,27 +238,31 @@ async function writeAutoloads(list: AutoloadEntry[]): Promise<string | null> {
 }
 
 /** Moves or renames a script; an autoload entry follows it. */
-export async function renameScript(id: string, newId: string): Promise<string | null> {
-  const a = api()
-  if (!a?.renameScript) return NO_API
-  const r = await runIpc(() => a.renameScript(id, newId), () => ({}))
-  if (!r.ok) return r.error
-  await relist()
-  const follows = state.autoloads.some((x) => x.script === id)
-  if (follows) await writeAutoloads(autoloadsAfterRename(state.autoloads, id, newId))
-  void refreshScriptMeta()
-  return null
+export function renameScript(id: string, newId: string): Promise<string | null> {
+  return asOneStep(`Rename script "${id}" to "${newId}"`, async () => {
+    const a = api()
+    if (!a?.renameScript) return NO_API
+    const r = await runIpc(() => a.renameScript(id, newId), () => ({}))
+    if (!r.ok) return r.error
+    await relist()
+    const follows = state.autoloads.some((x) => x.script === id)
+    if (follows) await writeAutoloads(autoloadsAfterRename(state.autoloads, id, newId))
+    void refreshScriptMeta()
+    return null
+  })
 }
 
-export async function deleteScript(id: string): Promise<string | null> {
-  const a = api()
-  if (!a?.deleteScript) return NO_API
-  const r = await runIpc(() => a.deleteScript(id), () => ({}))
-  if (!r.ok) return r.error
-  await relist()
-  if (state.autoloads.some((x) => x.script === id)) await writeAutoloads(autoloadsWithout(state.autoloads, (s) => s === id))
-  void refreshScriptMeta()
-  return null
+export function deleteScript(id: string): Promise<string | null> {
+  return asOneStep(`Delete script "${id}"`, async () => {
+    const a = api()
+    if (!a?.deleteScript) return NO_API
+    const r = await runIpc(() => a.deleteScript(id), () => ({}))
+    if (!r.ok) return r.error
+    await relist()
+    if (state.autoloads.some((x) => x.script === id)) await writeAutoloads(autoloadsWithout(state.autoloads, (s) => s === id))
+    void refreshScriptMeta()
+    return null
+  })
 }
 
 export async function createScriptFolder(folder: string): Promise<string | null> {
@@ -270,28 +275,32 @@ export async function createScriptFolder(folder: string): Promise<string | null>
 }
 
 /** Moves or renames a folder; autoload entries of the scripts in it follow. */
-export async function renameScriptFolder(folder: string, newFolder: string): Promise<string | null> {
-  const a = api()
-  if (!a?.renameScriptFolder) return NO_API
-  const r = await runIpc(() => a.renameScriptFolder(folder, newFolder), () => ({}))
-  if (!r.ok) return r.error
-  await relist()
-  const inside = (s: string) => s.startsWith(`${folder}/`)
-  if (state.autoloads.some((x) => inside(x.script))) await writeAutoloads(state.autoloads.map((x) => (inside(x.script) ? { ...x, script: `${newFolder}${x.script.slice(folder.length)}` } : x)))
-  void refreshScriptMeta()
-  return null
+export function renameScriptFolder(folder: string, newFolder: string): Promise<string | null> {
+  return asOneStep(`Rename folder "${folder}" to "${newFolder}"`, async () => {
+    const a = api()
+    if (!a?.renameScriptFolder) return NO_API
+    const r = await runIpc(() => a.renameScriptFolder(folder, newFolder), () => ({}))
+    if (!r.ok) return r.error
+    await relist()
+    const inside = (s: string) => s.startsWith(`${folder}/`)
+    if (state.autoloads.some((x) => inside(x.script))) await writeAutoloads(state.autoloads.map((x) => (inside(x.script) ? { ...x, script: `${newFolder}${x.script.slice(folder.length)}` } : x)))
+    void refreshScriptMeta()
+    return null
+  })
 }
 
-export async function deleteScriptFolder(folder: string): Promise<string | null> {
-  const a = api()
-  if (!a?.deleteScriptFolder) return NO_API
-  const r = await runIpc(() => a.deleteScriptFolder(folder), () => ({}))
-  if (!r.ok) return r.error
-  await relist()
-  const inside = (s: string) => s.startsWith(`${folder}/`)
-  if (state.autoloads.some((x) => inside(x.script))) await writeAutoloads(autoloadsWithout(state.autoloads, inside))
-  void refreshScriptMeta()
-  return null
+export function deleteScriptFolder(folder: string): Promise<string | null> {
+  return asOneStep(`Delete folder "${folder}"`, async () => {
+    const a = api()
+    if (!a?.deleteScriptFolder) return NO_API
+    const r = await runIpc(() => a.deleteScriptFolder(folder), () => ({}))
+    if (!r.ok) return r.error
+    await relist()
+    const inside = (s: string) => s.startsWith(`${folder}/`)
+    if (state.autoloads.some((x) => inside(x.script))) await writeAutoloads(autoloadsWithout(state.autoloads, inside))
+    void refreshScriptMeta()
+    return null
+  })
 }
 
 /** Switches a script's autoload on (with a name) or off. */
@@ -334,6 +343,8 @@ export function setPackSetting(id: string, name: string, value: unknown): Promis
   else settings[name] = value
   return writePacks({ ...state.packs, packs: { ...state.packs.packs, [id]: { ...current, settings } } })
 }
+
+reloadOnRestore(['scripts', 'autoloads.json', 'packs.json'], () => (state.loaded ? loadScriptProject(true) : undefined))
 
 /** The metadata of a script, if it was read and loads. */
 export function metaOf(id: string, s: ScriptProjectState = state): ScriptMeta | null {

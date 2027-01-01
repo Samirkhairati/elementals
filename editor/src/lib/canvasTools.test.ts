@@ -76,3 +76,11 @@ describe('the tools', () => {
     expect(toolIn(canvasToolStore.get(), 'tiles')).toBe('brush')
   })
 })
+
+it('a Scatter starts with the brush and has the shape tools too', () => {
+  const grass = sceneIndex([{ id: 'v', type: 'scatter', name: 'Meadow', data: {}, recipe: {}, children: [{ id: 's', type: 'collisionShape', name: '', points: [], closed: true }] }] as unknown as SceneNode[])
+  expect(toolContextOf(grass, 'v', 'v', false)).toBe('scatter')
+  expect(toolContextOf(grass, 's', 'v', false)).toBe('scatter')
+  expect(DEFAULT_TOOLS.scatter).toBe('brush')
+  expect(CONTEXT_TOOLS.scatter).toEqual(expect.arrayContaining(['eraser', 'bucket', 'pen', 'rectShape']))
+})

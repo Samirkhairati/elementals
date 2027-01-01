@@ -14,6 +14,7 @@ import type { VarDecl } from './engine/variables.ts'
 import type { LookSet } from './look/types.ts'
 import type { EditorImageCrop, EditorTile } from './mapTypes.ts'
 import { cellGroupId, collisionItems, shiftCells } from './collisionLayers.ts'
+import type { ScatterRecipe } from './scatter/recipe.ts'
 import type { CollisionItem, CollisionLayerLike } from './collisionLayers.ts'
 import { cloneJson } from './engine/util.ts'
 import type { CellSize } from './cellKeys.ts'
@@ -38,6 +39,7 @@ export type SceneNodeType =
   | 'objects'
   | 'picture'
   | 'look'
+  | 'scatter'
   | 'collision'
   | 'collisionTiles'
   | 'collisionShape'
@@ -167,6 +169,23 @@ export interface CollisionLayerNode extends NodeBase, ContainerFields {
   z?: number
 }
 
+/**
+ * Scatter: an area plants grow in (docs/scatter.md): painted tiles (`data`, `__collision__` markers like a StaticBody's) and
+ * closed CollisionShapes in map pixels, with the `recipe` of what grows there. The plants are not nodes: they are worked out from
+ * the recipe and the place (shared/scatter/place.ts), the same ones everywhere.
+ */
+export interface ScatterNode extends NodeBase, ContainerFields {
+  type: 'scatter'
+  data?: NodeCells
+  /** The size of its cells in pixels (16 or 8; absent = 32): the finest brush it was painted with. */
+  cellSize?: CellSize
+  /** As on a TileMap: `data` keys are `"col,row"` offsets from the tile whose anchor this is. */
+  cellAnchor?: { x: number; y: number }
+  z?: number
+  opacity?: number
+  recipe: ScatterRecipe
+}
+
 /** A named set of the painted cells of its collision layer (the cells whose `group` is its id). */
 export interface CollisionTilesNode extends NodeBase {
   type: 'collisionTiles'
@@ -262,6 +281,7 @@ export type SceneNode =
   | TileLayerNode
   | PictureNode
   | LookNode
+  | ScatterNode
   | CollisionLayerNode
   | CollisionTilesNode
   | CollisionShapeNode
@@ -319,15 +339,15 @@ export interface ObjectsLayerNode extends NodeBase {
   z?: number
 }
 
-export type ContainerNode = GroupNode | TileLayerNode | PictureNode | CollisionLayerNode | EntityNode | BodyNode | AreaNode
+export type ContainerNode = GroupNode | TileLayerNode | PictureNode | ScatterNode | CollisionLayerNode | EntityNode | BodyNode | AreaNode
 /** Node: what holds scene nodes (and the map root): a plain Node or one with components (an entity). */
 export type BranchNode = GroupNode | EntityNode
 /** The nodes that are layers of the exported map: a tile layer, the map's static body or one of the gameplay layers. */
-export type LayerNode = TileLayerNode | CollisionLayerNode | TerrainNode | PluginLayerNode | ObjectsLayerNode
+export type LayerNode = TileLayerNode | ScatterNode | CollisionLayerNode | TerrainNode | PluginLayerNode | ObjectsLayerNode
 /** Layers that hold painted cells of a tileset (everything but the static body). */
 export type CellLayerNode = TileLayerNode | TerrainNode | PluginLayerNode | ObjectsLayerNode
-/** Layers that hold painted cells (`data`): the cell layers and the static body. */
-export type DataLayerNode = CellLayerNode | CollisionLayerNode
+/** Layers that hold painted cells (`data`): the cell layers, the static body and the areas of Scatter nodes. */
+export type DataLayerNode = CellLayerNode | CollisionLayerNode | ScatterNode
 /** The nodes that are components of an entity. */
 export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode
 
@@ -342,6 +362,7 @@ export const NODE_TYPE_LIST: readonly SceneNodeType[] = [
   'group',
   'tile',
   'picture',
+  'scatter',
   'look',
   'terrain',
   'pluginLayer',
@@ -367,8 +388,8 @@ export const isBranch = (node: SceneNode): node is BranchNode => node.type === '
 /** A Node of the scene (with or without components): what the editor shows as "Node". */
 export const isSceneNode = isBranch
 export const isLayerNode = (node: SceneNode): node is LayerNode =>
-  node.type === 'tile' || node.type === 'collision' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects'
-export const isDataLayer = (node: SceneNode): node is DataLayerNode => isCellLayer(node) || node.type === 'collision'
+  node.type === 'tile' || node.type === 'scatter' || node.type === 'collision' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects'
+export const isDataLayer = (node: SceneNode): node is DataLayerNode => isCellLayer(node) || node.type === 'collision' || node.type === 'scatter'
 export const isCellLayer = (node: SceneNode): node is CellLayerNode => node.type === 'tile' || node.type === 'terrain' || node.type === 'pluginLayer' || node.type === 'objects'
 export const isEntityNode = (node: SceneNode): node is EntityNode => node.type === 'entity'
 export const isInstanceNode = (node: SceneNode): node is InstanceNode => node.type === 'instance'
@@ -495,12 +516,13 @@ export function nodeIds(nodes: readonly SceneNode[]): Set<string> {
 
 // ── placement rules ────────────────────────────────────────────────────────────────────────────────
 
-const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'terrain', 'pluginLayer', 'objects', 'collision', 'entity', 'instance', 'pluginNode', 'look']
+const ROOT_CHILDREN: readonly SceneNodeType[] = ['group', 'tile', 'scatter', 'terrain', 'pluginLayer', 'objects', 'collision', 'entity', 'instance', 'pluginNode', 'look']
 const BRANCH_CHILDREN: readonly SceneNodeType[] = [...ROOT_CHILDREN, 'picture', ...COMPONENT_TYPES]
 const HOLDS: Partial<Record<SceneNodeType, readonly SceneNodeType[]>> = {
   group: BRANCH_CHILDREN,
   tile: ['look'],
   picture: ['look'],
+  scatter: ['collisionShape'],
   collision: ['collisionTiles', 'collisionShape'],
   entity: BRANCH_CHILDREN,
   body: ['collisionShape'],
@@ -537,7 +559,7 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  *    Entity) and the map's Look; a Node hold them too, and Sprites (every sprite sits in one: its z, look and y-sort come
  *    from there);
  *  - a TileMap and a Sprite hold only a Look (a sprite inside a sprite makes no sense);
- *  - the map's StaticBody holds collision tiles and shapes;
+ *  - the map's StaticBody holds collision tiles and shapes, a Scatter node the shapes of its area;
  *  - a Node (with or without components) also holds components: AnimatedSprite, StaticBody and Area (a Node given
  *    one becomes an entity, see `promoteNodes`);
  *  - an entity's StaticBody holds a CollisionShape, an Area collision tiles and shapes like the map's StaticBody;
@@ -987,7 +1009,7 @@ export function inheritedYSort(ancestors: readonly SceneNode[]): boolean {
 /** Modifier nodes change their parent instead of drawing: Look. */
 export const isModifier = (node: SceneNode): boolean => node.type === 'look'
 
-const opacityOf = (node: SceneNode): number => ((node.type === 'picture' || node.type === 'group' || node.type === 'tile') && node.opacity !== undefined ? node.opacity : 1)
+const opacityOf = (node: SceneNode): number => ((node.type === 'picture' || node.type === 'group' || node.type === 'tile' || node.type === 'scatter') && node.opacity !== undefined ? node.opacity : 1)
 
 /** The node's opacity multiplied by every ancestor's (1 = opaque). */
 export function effectiveOpacity(node: SceneNode, ancestors: readonly SceneNode[]): number {
@@ -1055,7 +1077,7 @@ export function withMapLook(nodes: SceneNode[], look: LookSet | undefined): Scen
 }
 
 /** The z a node adds to what it holds: a Node's or a TileMap-like layer's own (a Sprite's z only orders its run). */
-export const zOf = (node: SceneNode): number | undefined => (isBranch(node) || isCellLayer(node) ? node.z : undefined)
+export const zOf = (node: SceneNode): number | undefined => (isBranch(node) || isCellLayer(node) || node.type === 'scatter' ? node.z : undefined)
 
 /**
  * The game depth of `node` (path `ancestors` above it): its z added to the z of every Node above it, like Godot's
@@ -1151,7 +1173,7 @@ export function translateSubtree<T extends SceneNode>(node: T, dx: number, dy: n
     else if (n.type === 'group' || n.type === 'instance') out = { ...n, x: round3((n.x ?? 0) + dx), y: round3((n.y ?? 0) + dy) }
     else if (n.type === 'collisionShape' && !inBody) out = { ...n, points: n.points.map((p) => ({ ...p, x: round3(p.x + dx), y: round3(p.y + dy) })) }
     // A scene's painted cells are offsets from their anchor: it moves, the cells go with it (shared/sceneCells.ts).
-    if ((out.type === 'tile' || out.type === 'collision') && out.cellAnchor) out = { ...out, cellAnchor: { x: round3(out.cellAnchor.x + dx), y: round3(out.cellAnchor.y + dy) } }
+    if ((out.type === 'tile' || out.type === 'collision' || out.type === 'scatter') && out.cellAnchor) out = { ...out, cellAnchor: { x: round3(out.cellAnchor.x + dx), y: round3(out.cellAnchor.y + dy) } }
     // The painted cells of a StaticBody go along by the nearest whole number of tiles (they need the map's size).
     else if (out.type === 'collision' && grid && out.data && Object.keys(out.data).length > 0) {
       const data = shiftCells(out.data, dx / 32, dy / 32, grid.width, grid.height)
@@ -1195,7 +1217,7 @@ export function rotateSubtree<T extends SceneNode>(node: T, degrees: number): T 
       // A plugin's box has no rotation of its own: its anchor goes around, the box stays upright.
       out = { ...n, ...turnPoint(n.x, n.y) }
     }
-    if (!isContainer(out) || out.type === 'body' || out.type === 'area' || out.type === 'collision' || out.type === 'tile') return out
+    if (!isContainer(out) || out.type === 'body' || out.type === 'area' || out.type === 'collision' || out.type === 'tile' || out.type === 'scatter') return out
     const children = kids(out).map((c) => go(c, false))
     return children.some((c, i) => c !== kids(out as ContainerNode)[i]) ? withChildren(out as ContainerNode, children) : out
   }

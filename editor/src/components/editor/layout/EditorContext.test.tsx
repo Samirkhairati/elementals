@@ -173,6 +173,7 @@ describe('useEditorContext', () => {
 describe('EditorExtensionProvider', () => {
   const ext = (over: Partial<DockviewLayoutValue> = {}): DockviewLayoutValue => ({
     openPanels: ['maps'],
+    rightShown: [],
     openPanel: () => {},
     closePanel: () => {},
     togglePanel: () => {},

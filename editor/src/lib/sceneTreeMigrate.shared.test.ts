@@ -17,7 +17,7 @@ import {
   layersToNodes,
   migrateToNodeTree,
   nodesOfMap,
-  picturesOfMap,
+  graphicIdsOfMap,
   looksToBack, typedNodes,
 } from '../../../shared/sceneTreeMigrate'
 import { allEntities, allPictures, canHold, findNode, sortsBelow, walk, type CollisionLayerNode, type GroupNode, type BranchNode, type SceneNode } from '../../../shared/sceneTree'
@@ -474,8 +474,9 @@ describe('reading a map of any schema', () => {
     const v6 = migrateMap(legacy).value as any
     expect(nodesOfMap(v6)).toBe(v6.nodes)
     expect(nodesOfMap(legacy)).toEqual(v6.nodes)
-    expect(picturesOfMap(legacy).map((p) => p.id)).toEqual(['p'])
-    expect(picturesOfMap(v6).map((p) => p.id)).toEqual(['p'])
+    expect(graphicIdsOfMap(legacy)).toEqual(['a.png'])
+    expect(graphicIdsOfMap(v6)).toEqual(['a.png'])
+    expect(graphicIdsOfMap({ schemaVersion: 13, nodes: [{ id: 'v', type: 'scatter', name: 'V', children: [], recipe: { plants: [{ graphicId: 'g.png' }, { tilesetId: 't' }] } }] })).toEqual(['g.png'])
     expect(entitiesOfMap(legacy).map((e) => e.id)).toEqual(['e'])
     expect(nodesOfMap(null)).toEqual([])
     expect(layersToNodes({}).map((n) => n.id)).toEqual([ENTITIES_GROUP_ID])

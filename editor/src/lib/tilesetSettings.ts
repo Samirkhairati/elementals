@@ -3,14 +3,15 @@
 // read once, written a moment after each change.
 
 import { useSyncExternalStore } from 'react'
+import { createSaveQueue } from '@/lib/saveQueue'
+import { reloadOnRestore } from '@/lib/projectHistory'
 import { EMPTY_TILESET_SETTINGS, cleanTilesetSettings, type TilesetSettings } from '../../../shared/tileset'
 
 let current: TilesetSettings = EMPTY_TILESET_SETTINGS
 let loaded = false
 let loading: Promise<void> | null = null
-let saveTimer: ReturnType<typeof setTimeout> | null = null
 const listeners = new Set<() => void>()
-const SAVE_DELAY = 300
+const queue = createSaveQueue()
 
 const emit = () => {
   for (const l of listeners) l()
@@ -45,12 +46,10 @@ export function updateTilesetSettings(fn: (s: TilesetSettings) => TilesetSetting
   if (next === current) return
   current = next
   emit()
-  if (saveTimer) clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => {
-    saveTimer = null
-    void window.electronAPI?.saveTilesetSettings?.(current)
-  }, SAVE_DELAY)
+  queue.schedule('tileset-settings', () => window.electronAPI?.saveTilesetSettings?.(current))
 }
+
+reloadOnRestore(['tileset-settings.json'], () => (loaded ? loadTilesetSettings(true) : undefined))
 
 /** The settings, loading them the first time they are asked for. */
 export function useTilesetSettings(): TilesetSettings {
@@ -71,7 +70,6 @@ export function resetTilesetSettingsForTests(settings: TilesetSettings = EMPTY_T
   current = settings
   loaded = isLoaded
   loading = null
-  if (saveTimer) clearTimeout(saveTimer)
-  saveTimer = null
+  queue.cancel('tileset-settings')
   emit()
 }

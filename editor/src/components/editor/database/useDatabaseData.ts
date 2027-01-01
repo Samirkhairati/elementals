@@ -8,6 +8,7 @@ import { readTilesets } from '@/lib/autotiles'
 import { useGameUiThemes } from '@/lib/gameView'
 import { useTexts } from '@/lib/textProject'
 import { useSceneDocuments } from '@/lib/projectDocuments'
+import { useReloadOnRestore } from '@/lib/projectHistory'
 import type { AutotileSet } from '../../../../../shared/autotile'
 import type { TilesetMetaPatch } from '../../../../../shared/tileset'
 
@@ -26,6 +27,8 @@ export interface DatabaseData {
   /** Where every character / graphic / tileset / flag is used (one index). */
   refs: ProjectReferences
   reload: () => Promise<void>
+  /** Goes up when an undo or redo brought other tilesets: their editors start again from what is stored. */
+  restored: number
   /**
    * Stores a tileset's autotile sets (docs/tilesets.md). The list here takes them at once (the editor saves as you label,
    * so it does not re-read the whole library each time); the file follows.
@@ -55,6 +58,12 @@ export function useDatabaseData(): DatabaseData {
   useEffect(() => {
     void loadOthers()
   }, [loadOthers])
+
+  const [restored, setRestored] = useState(0)
+  useReloadOnRestore(['tilesets', 'maps'], async () => {
+    await loadOthers()
+    setRestored((n) => n + 1)
+  })
 
   const reloadSprites = sprites.reload
   const reload = useCallback(async () => {
@@ -93,5 +102,5 @@ export function useDatabaseData(): DatabaseData {
   const maps = useMemo(() => [...scenes.filter((s) => s.scene?.map), ...mapFiles], [scenes, mapFiles])
   const documents = useMemo(() => [...scenes, ...mapFiles], [scenes, mapFiles])
   const refs = useMemo(() => buildProjectReferences(documents as never, Object.values(sprites.characters).map((c) => ({ id: c.id, def: c.def })), speakers, uiThemes), [documents, sprites.characters, speakers, uiThemes])
-  return useMemo(() => ({ sprites, tilesets, tilesetFolders, tilesetOps, maps, mapFiles, documents, refs, reload, saveAutotiles, saveTilesetMeta }), [sprites, tilesets, tilesetFolders, tilesetOps, maps, mapFiles, documents, refs, reload, saveAutotiles, saveTilesetMeta])
+  return useMemo(() => ({ sprites, tilesets, tilesetFolders, tilesetOps, maps, mapFiles, documents, refs, reload, restored, saveAutotiles, saveTilesetMeta }), [sprites, tilesets, tilesetFolders, tilesetOps, maps, mapFiles, documents, refs, reload, restored, saveAutotiles, saveTilesetMeta])
 }

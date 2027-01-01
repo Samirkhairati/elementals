@@ -2,9 +2,10 @@
 // packed mask components, a brush texture, the vignette / grain numbers and the shader list. The editor and the game
 // both upload exactly this, so a look renders the same in both.
 
-import type { BrushStroke, Look, LookMask, MaskComponent, ShaderUse } from './types.ts'
+import type { Look, LookMask, MaskComponent, ShaderUse } from './types.ts'
 import { LUT_SIZE, MAX_BRUSHES, MAX_COMPONENTS, MAX_MASKS, isNeutralAdjust, usesLightMap } from './schema.ts'
 import type { LookAdjust } from './types.ts'
+import { brushTexture, hashString, strokesKey, type BrushPart } from './brush.ts'
 import { IDENTITY, bakeStrip, chainColor, colorFunction, hexToRgb, rgbToLab, type ColorFn } from './bake.ts'
 
 /** Where a look's mask shapes live: the picture's own box (`subject`) or map pixels (`world`). */
@@ -45,6 +46,9 @@ export interface CompiledLook {
   comps: Float32Array
   /** RGBA, one brush component per channel; null when no brush. */
   brush: Uint8Array | null
+  /** Stable for equal contents of `lut` and of `brush`: looks that differ elsewhere share their textures. */
+  lutKey: string
+  brushKey: string
   brushSize: number
   /** amount (-1..1), midpoint, roundness, feather. */
   vignette: [number, number, number, number]
@@ -95,81 +99,33 @@ function detailOf(adjusts: readonly (LookAdjust | undefined)[]): CompiledLook['d
 export const COMP_TYPE = { all: 0, linear: 1, radial: 2, rect: 3, brush: 4, color: 5, luminance: 6, rays: 7, shadow: 8, lamps: 9, height: 10 } as const
 export const COMP_MODE = { add: 0, subtract: 1, intersect: 2 } as const
 
-// ── brush masks ────────────────────────────────────────────────────────────────────────────────────
-
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
-  return t * t * (3 - 2 * t)
-}
-
-/** Brush texture edge for a mask space of this size: one texel per two pixels, 64..1024. */
-export const brushResolution = (w: number, h: number): number => Math.min(1024, Math.max(64, Math.ceil(Math.max(w, h) / 2)))
-
-/**
- * Paints brush strokes into one channel of an RGBA buffer (`res` x `res` texels covering a `w` x `h` space).
- * Within a stroke the dabs do not build up (a stroke covers evenly at its flow); strokes add up, erasers take away.
- */
-export function rasterizeStrokes(strokes: readonly BrushStroke[], w: number, h: number, res: number, out: Uint8Array, channel: number): void {
-  const sx = res / Math.max(1, w)
-  const sy = res / Math.max(1, h)
-  const acc = new Float32Array(res * res)
-  for (let i = 0; i < res * res; i++) acc[i] = out[i * 4 + channel] / 255
-  const stroke = new Float32Array(res * res)
-  for (const s of strokes) {
-    stroke.fill(0)
-    const r = Math.max(0.5, s.size)
-    const inner = r * (1 - s.feather)
-    const spacing = Math.max(0.5 / Math.min(sx, sy), r * 0.2)
-    const dab = (x: number, y: number) => {
-      const x0 = Math.max(0, Math.floor((x - r) * sx))
-      const x1 = Math.min(res - 1, Math.ceil((x + r) * sx))
-      const y0 = Math.max(0, Math.floor((y - r) * sy))
-      const y1 = Math.min(res - 1, Math.ceil((y + r) * sy))
-      for (let ty = y0; ty <= y1; ty++) {
-        const py = (ty + 0.5) / sy - y
-        for (let tx = x0; tx <= x1; tx++) {
-          const px = (tx + 0.5) / sx - x
-          const d = Math.sqrt(px * px + py * py)
-          if (d >= r) continue
-          const a = d <= inner ? 1 : 1 - smooth(inner, r, d)
-          const k = ty * res + tx
-          if (a > stroke[k]) stroke[k] = a
-        }
-      }
-    }
-    const p = s.points
-    dab(p[0], p[1])
-    for (let i = 2; i + 1 < p.length; i += 2) {
-      const ax = p[i - 2], ay = p[i - 1], bx = p[i], by = p[i + 1]
-      const len = Math.hypot(bx - ax, by - ay)
-      const steps = Math.max(1, Math.ceil(len / spacing))
-      for (let k = 1; k <= steps; k++) dab(ax + ((bx - ax) * k) / steps, ay + ((by - ay) * k) / steps)
-    }
-    for (let i = 0; i < acc.length; i++) {
-      const a = stroke[i] * s.flow
-      if (a === 0) continue
-      acc[i] = s.erase ? acc[i] * (1 - a) : acc[i] + a * (1 - acc[i])
-    }
-  }
-  for (let i = 0; i < acc.length; i++) out[i * 4 + channel] = Math.round(acc[i] * 255)
-}
-
-// ── hashing ────────────────────────────────────────────────────────────────────────────────────────
-
-/** FNV-1a of a string, base 36. */
-export function hashString(s: string): string {
-  let h = 0x811c9dc5
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i)
-    h = Math.imul(h, 0x01000193)
-  }
-  return (h >>> 0).toString(36)
-}
-
 // ── compiling ──────────────────────────────────────────────────────────────────────────────────────
 
-const lutCache = new Map<string, Uint8Array>()
-const LUT_CACHE_MAX = 64
+/** What is baked lately, the newest last. */
+function remembered<T>(cache: Map<string, T>, max: number, key: string, make: () => T): T {
+  const known = cache.get(key)
+  const value = known ?? make()
+  if (known !== undefined) cache.delete(key)
+  cache.set(key, value)
+  if (cache.size > max) cache.delete(cache.keys().next().value!)
+  return value
+}
+
+const atlases = new Map<string, Uint8Array>()
+const ATLASES_KEPT = 64
+/** One strip each: a colour being dragged bakes its own strip again, not the others of its look. */
+const strips = new Map<string, Uint8Array>()
+const STRIPS_KEPT = 96
+
+const bakedStrip = (key: string, n: number, make: () => ColorFn): Uint8Array =>
+  remembered(strips, STRIPS_KEPT, `${n}|${key}`, () => {
+    const strip = new Uint8Array(n * n * n * 4)
+    bakeStrip(make(), strip, n * n, 0, n)
+    return strip
+  })
+
+/** The key of a compiled look, its brush strokes by name (there may be thousands of points). */
+const stackKey = (value: unknown): string => hashString(JSON.stringify(value, (k, v: unknown) => (k === 'strokes' && Array.isArray(v) ? strokesKey(v) : v)))
 
 function packComponent(c: MaskComponent, space: LookSpace, brushChannel: number, brushBounds: { w: number; h: number }, out: Float32Array, at: number): void {
   const o = at * 12
@@ -227,16 +183,16 @@ export function compileLooks(stack: readonly LookLayer[], options: CompileOption
   const warnings: string[] = []
   const active = stack.filter((l) => l.look.enabled !== false)
 
-  const globals: ColorFn[] = active.filter((l) => !isNeutralAdjust(l.look.adjust)).map((l) => colorFunction(l.look.adjust ?? {}))
+  const globals = active.filter((l) => !isNeutralAdjust(l.look.adjust)).map((l) => l.look.adjust ?? {})
   const hasGlobal = globals.length > 0
 
   const masks = new Float32Array(MAX_MASKS * 4)
   const comps = new Float32Array(MAX_COMPONENTS * 12)
-  const maskFns: ColorFn[] = []
+  const maskAdjusts: (LookAdjust | null)[] = []
   const maskIndex: Record<string, number> = {}
   let maskCount = 0
   let compCount = 0
-  const brushes: { strokes: BrushStroke[]; w: number; h: number }[] = []
+  const brushes: BrushPart[] = []
   for (const layer of active) {
     const bounds = layer.space === 'world' ? options.mapSize : options.subjectSize
     for (const mask of layer.look.masks ?? []) {
@@ -267,31 +223,23 @@ export function compileLooks(stack: readonly LookLayer[], options: CompileOption
       if (compCount === first) continue
       masks.set([mask.amount ?? 1, mask.invert ? 1 : 0, first, compCount - first], maskCount * 4)
       maskIndex[mask.id] = maskCount
-      maskFns.push(isNeutralAdjust(mask.adjust) ? IDENTITY : colorFunction(mask.adjust))
+      maskAdjusts.push(isNeutralAdjust(mask.adjust) ? null : mask.adjust)
       maskCount++
     }
   }
 
   // The LUT atlas: baked once per distinct set of adjustments (most subjects share a preset).
-  const adjustKey = hashString(
-    JSON.stringify([n, active.map((l) => colourPart(l.look.adjust)), active.map((l) => (l.look.masks ?? []).filter(usableMask).map((m) => colourPart(m.adjust)))])
-  )
-  let lut = lutCache.get(adjustKey)
-  if (!lut) {
-    lut = new Uint8Array(lutWidth * lutHeight * 4)
-    bakeStrip(hasGlobal ? chainColor(globals) : IDENTITY, lut, lutWidth, 0, n)
-    maskFns.forEach((fn, i) => bakeStrip(fn, lut!, lutWidth, n * (i + 1), n))
-    lutCache.set(adjustKey, lut)
-    if (lutCache.size > LUT_CACHE_MAX) lutCache.delete(lutCache.keys().next().value!)
-  }
-
-  let brush: Uint8Array | null = null
-  let brushSize = 0
-  if (brushes.length > 0) {
-    brushSize = Math.max(...brushes.map((b) => brushResolution(b.w, b.h)))
-    brush = new Uint8Array(brushSize * brushSize * 4)
-    brushes.forEach((b, i) => rasterizeStrokes(b.strokes, b.w, b.h, brushSize, brush!, i))
-  }
+  const stripKeys = [JSON.stringify(globals.map(colourPart)), ...maskAdjusts.map((adjust) => JSON.stringify(adjust ? [colourPart(adjust)] : []))]
+  const atlasKey = `${n}|${stripKeys.join('|')}`
+  const lut = remembered(atlases, ATLASES_KEPT, atlasKey, () => {
+    const atlas = new Uint8Array(lutWidth * lutHeight * 4)
+    stripKeys.forEach((key, i) => {
+      const adjusts = i === 0 ? globals : maskAdjusts[i - 1] ? [maskAdjusts[i - 1]!] : []
+      atlas.set(bakedStrip(key, n, () => (adjusts.length > 0 ? chainColor(adjusts.map((a) => colorFunction(a))) : IDENTITY)), lutWidth * n * i * 4)
+    })
+    return atlas
+  })
+  const brush = brushes.length > 0 ? brushTexture(brushes) : null
 
   const vig = active.find((l) => l.look.vignette && l.look.vignette.amount !== 0)?.look.vignette
   const grain = active.find((l) => l.look.grain && l.look.grain.amount > 0)?.look.grain
@@ -305,7 +253,7 @@ export function compileLooks(stack: readonly LookLayer[], options: CompileOption
   const neutral = gradeNeutral && !hasDetail({ detail })
 
   return {
-    key: hashString(JSON.stringify([n, stack, options.subjectSize, options.mapSize])),
+    key: stackKey([n, stack, options.subjectSize, options.mapSize]),
     lutSize: n,
     lut,
     lutWidth,
@@ -315,8 +263,10 @@ export function compileLooks(stack: readonly LookLayer[], options: CompileOption
     masks,
     compCount,
     comps,
-    brush,
-    brushSize,
+    brush: brush?.data ?? null,
+    brushSize: brush?.size ?? 0,
+    lutKey: hashString(atlasKey) + atlasKey.length.toString(36),
+    brushKey: brush?.key ?? '',
     vignette: vig ? [vig.amount / 100, (vig.midpoint ?? 50) / 100, (vig.roundness ?? 0) / 100, (vig.feather ?? 50) / 100] : [0, 0.5, 0, 0.5],
     vignetteColor: vColor,
     grain: grain ? [grain.amount / 100, grain.size ?? 1, grain.animated ? 1 : 0, 0] : [0, 1, 0, 0],
@@ -369,6 +319,7 @@ export function mixCompiled(a: CompiledLook, b: CompiledLook, t: number): Compil
     ...(t < 0.5 ? a : b),
     key: `${a.key}~${b.key}@${t.toFixed(3)}`,
     lut,
+    lutKey: `${a.lutKey}~${b.lutKey}@${t.toFixed(3)}`,
     hasGlobal: a.hasGlobal || b.hasGlobal,
     vignette: lerp4(a.vignette, b.vignette) as CompiledLook['vignette'],
     vignetteColor: (a.vignette[0] === 0 ? b.vignetteColor : b.vignette[0] === 0 ? a.vignetteColor : lerp4(a.vignetteColor, b.vignetteColor)) as CompiledLook['vignetteColor'],
@@ -401,5 +352,5 @@ export function mixCompiled(a: CompiledLook, b: CompiledLook, t: number): Compil
   }
   // the nearer look's shaders, their masks where they moved to
   const shaders = near === b && a.maskCount > 0 ? near.shaders.map((s) => (s.mask === undefined ? s : { ...s, mask: s.mask + a.maskCount })) : near.shaders
-  return { ...base, light: a.light || b.light, shaders, masks, comps, maskCount: a.maskCount + b.maskCount, compCount: a.compCount + b.compCount, brush: a.brush ?? b.brush, brushSize: a.brush ? a.brushSize : b.brushSize, maskIndex: {} }
+  return { ...base, light: a.light || b.light, shaders, masks, comps, maskCount: a.maskCount + b.maskCount, compCount: a.compCount + b.compCount, brush: a.brush ?? b.brush, brushSize: a.brush ? a.brushSize : b.brushSize, brushKey: a.brush ? a.brushKey : b.brushKey, maskIndex: {} }
 }

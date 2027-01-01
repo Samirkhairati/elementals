@@ -77,7 +77,7 @@ export function TilesetsBrowser({ data, query, selected, onSelect, mode, library
           open
           title={`Delete ${describeSelection(dialog.selection, 'tileset')}?`}
           subject={describeSelection(actions.topLevel(dialog.selection), 'tileset')}
-          description={`The files${dialog.selection.folders.length ? ' and folders' : ''} are removed from the project, ${actions.reached(dialog.selection).length} tileset${actions.reached(dialog.selection).length === 1 ? '' : 's'} in all. This cannot be undone.`}
+          description={`The files${dialog.selection.folders.length ? ' and folders' : ''} are removed from the project, ${actions.reached(dialog.selection).length} tileset${actions.reached(dialog.selection).length === 1 ? '' : 's'} in all. Undo (Ctrl/Cmd+Z) brings it back.`}
           guard={actions.deleteGuard(actions.reached(dialog.selection))}
           blockedHint="Repaint those maps first, or leave the tilesets that are in use out of the selection."
           onConfirm={async () => { const r = await actions.removeMany(dialog.selection); setOutcome(r); if (r.ok && actions.reached(dialog.selection).includes(selected)) onSelect(''); return r.error }}
@@ -197,9 +197,9 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
           <ReferencesSection title="Used by" refs={refs} empty="No map paints with this tileset. It is safe to rename, move or delete." />
         </DetailColumn>
       ) : view !== 'terrains' ? (
-        size ? <TileSetEditor key={id} tileset={tileset} width={size.w} height={size.h} mode={view} onSave={(patch) => data.saveTilesetMeta(tileset, patch)} /> : <p className="ed-hint">Loading…</p>
+        size ? <TileSetEditor key={`${id}:${data.restored}`} tileset={tileset} width={size.w} height={size.h} mode={view} onSave={(patch) => data.saveTilesetMeta(tileset, patch)} /> : <p className="ed-hint">Loading…</p>
       ) : size ? (
-        <AutotileEditor key={id} tileset={tileset} width={size.w} height={size.h} onSave={(sets) => data.saveAutotiles(tileset, sets)} onSaveTiles={(tiles) => data.saveTilesetMeta(tileset, { tiles })} />
+        <AutotileEditor key={`${id}:${data.restored}`} tileset={tileset} width={size.w} height={size.h} onSave={(sets) => data.saveAutotiles(tileset, sets)} onSaveTiles={(tiles) => data.saveTilesetMeta(tileset, { tiles })} />
       ) : (
         <p className="ed-hint">Loading…</p>
       )}
@@ -210,7 +210,7 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
           open
           title="Delete tileset?"
           subject={tileset.name}
-          description="The tileset image is removed from the project. This cannot be undone."
+          description="The tileset image is removed from the project. Undo (Ctrl/Cmd+Z) brings it back."
           guard={actions.deleteGuard([tileset.fileName])}
           blockedHint="Repaint those layers first, or rename the tileset instead."
           onConfirm={async () => { const r = await actions.remove(tileset); setOutcome(r); if (r.ok) onSelect?.(''); return r.error }}

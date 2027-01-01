@@ -62,7 +62,8 @@ export class LookRuntime {
   private readonly renderer: Phaser.Renderer.WebGL.WebGLRenderer | null;
   private readonly shaders: Map<string, ShaderInfo>;
   private subjects: Subject[] = [];
-  private textures = new Map<string, { lut: Wrapper; brush: Wrapper | null }>();
+  /** Colour tables and brush masks on the graphics card, by what is in them: the layers of a Node share its look's. */
+  private textures = new Map<string, Wrapper>();
   private mapSize = { w: 1, h: 1 };
   private unsubscribe: () => void;
   private warned = new Set<string>();
@@ -108,7 +109,7 @@ export class LookRuntime {
     this.clear();
     this.reach?.destroy();
     this.shadows.clear();
-    for (const t of this.textures.values()) this.dropTextures(t);
+    for (const t of this.textures.values()) this.renderer?.deleteTexture(t);
     this.textures.clear();
   }
 
@@ -270,12 +271,16 @@ export class LookRuntime {
   }
 
   private texturesFor(c: CompiledLook): { lut: Wrapper; brush: Wrapper | null } {
-    const key = `${c.lutSize}:${c.key}`;
+    return { lut: this.kept(`lut:${c.lutKey}`, c.lut, c.lutWidth, c.lutHeight), brush: this.brushFor(c) };
+  }
+
+  private brushFor(c: CompiledLook): Wrapper | null {
+    return c.brush ? this.kept(`brush:${c.brushKey}`, c.brush, c.brushSize, c.brushSize) : null;
+  }
+
+  private kept(key: string, data: Uint8Array, w: number, h: number): Wrapper {
     let t = this.textures.get(key);
-    if (!t) {
-      t = { lut: this.dataTexture(c.lut, c.lutWidth, c.lutHeight), brush: c.brush ? this.dataTexture(c.brush, c.brushSize, c.brushSize) : null };
-      this.textures.set(key, t);
-    }
+    if (!t) this.textures.set(key, (t = this.dataTexture(data, w, h)));
     return t;
   }
 
@@ -284,18 +289,12 @@ export class LookRuntime {
     const gl = this.renderer!.gl;
     if (!s.mixLut) s.mixLut = this.dataTexture(c.lut, c.lutWidth, c.lutHeight);
     else s.mixLut.update(c.lut, c.lutWidth, c.lutHeight, false, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE, gl.LINEAR, gl.LINEAR, gl.RGBA);
-    const brush = c.brush ? this.texturesFor(c).brush : null;
-    return { lut: s.mixLut, brush };
+    return { lut: s.mixLut, brush: this.brushFor(c) };
   }
 
   private dataTexture(data: Uint8Array, w: number, h: number): Wrapper {
     const gl = this.renderer!.gl;
     return this.renderer!.createTexture2D(0, gl.LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE, gl.RGBA, data as unknown as object, w, h, false, true, false);
-  }
-
-  private dropTextures(t: { lut: Wrapper; brush: Wrapper | null }): void {
-    this.renderer?.deleteTexture(t.lut);
-    if (t.brush) this.renderer?.deleteTexture(t.brush);
   }
 
   /** Takes every look off the screen (the objects themselves belong to the map and are destroyed with it). */
@@ -311,7 +310,7 @@ export class LookRuntime {
     this.subjects = [];
     // Keep the textures of looks that are likely to come back (same presets on the next map), within reason.
     if (this.textures.size > 48) {
-      for (const t of this.textures.values()) this.dropTextures(t);
+      for (const t of this.textures.values()) this.renderer?.deleteTexture(t);
       this.textures.clear();
     }
   }

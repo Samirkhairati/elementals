@@ -10,9 +10,9 @@ import { entityOf, nodeOf, type SceneIndex } from './sceneIndex'
 
 /**
  * The kind of thing the tools work on: a tile layer, a collision layer (or an entity's Area), an entity's StaticBody (one
- * shape, no tiles), an entity's polygon collider, or nodes.
+ * shape, no tiles), an entity's polygon collider, a Scatter's area, or nodes.
  */
-export type ToolContext = 'tiles' | 'collision' | 'body' | 'shape' | 'node'
+export type ToolContext = 'tiles' | 'collision' | 'body' | 'shape' | 'scatter' | 'node'
 
 /** The tools each context offers, in toolbar order. */
 export const CONTEXT_TOOLS: Record<ToolContext, readonly ActiveTool[]> = {
@@ -20,11 +20,12 @@ export const CONTEXT_TOOLS: Record<ToolContext, readonly ActiveTool[]> = {
   collision: ['move', 'resize', 'points', 'pen', 'rectShape', 'brush', 'line', 'eraser', 'rectangle', 'bucket', 'hand'],
   body: ['move', 'resize', 'points', 'pen', 'rectShape', 'hand'],
   shape: ['move', 'points', 'pen', 'hand'],
+  scatter: ['move', 'resize', 'points', 'pen', 'rectShape', 'brush', 'line', 'eraser', 'rectangle', 'bucket', 'hand'],
   node: ['move', 'anchor', 'hand'],
 }
 
-/** The tool a context starts with: selecting a collision layer never starts painting by itself. */
-export const DEFAULT_TOOLS: Readonly<Record<ToolContext, ActiveTool>> = { tiles: 'brush', collision: 'move', body: 'move', shape: 'pen', node: 'move' }
+/** The tool a context starts with: selecting a collision layer never starts painting by itself; a new Scatter is there to be painted. */
+export const DEFAULT_TOOLS: Readonly<Record<ToolContext, ActiveTool>> = { tiles: 'brush', collision: 'move', body: 'move', shape: 'pen', scatter: 'brush', node: 'move' }
 
 /** What the toolbar says about each context (the label of its tool group). */
 export const CONTEXT_LABELS: Record<ToolContext, string> = {
@@ -32,6 +33,7 @@ export const CONTEXT_LABELS: Record<ToolContext, string> = {
   collision: 'Collision tools',
   body: 'StaticBody tools',
   shape: 'Collider tools',
+  scatter: 'Scatter tools',
   node: 'Node tools',
 }
 
@@ -61,6 +63,7 @@ export function toolContextOf(index: SceneIndex, primaryId: string | null, activ
   const layer = nodeOf(index, activeLayerId)
   if (!layer) return 'node'
   if (layer.type === 'collision') return 'collision'
+  if (layer.type === 'scatter') return 'scatter'
   if (isCellLayer(layer)) return 'tiles'
   return 'node'
 }

@@ -147,7 +147,7 @@ function grade(gl: LookGL, from: 'scene' | 'lit', w: number, h: number, uvToWorl
     w,
     h,
     // snapped: masks and grain see whole map pixels, like the game at any zoom
-    { compiled, uvToWorld, snap: true, placement: { subject: WORLD_SUBJECT, frame, time, preview: previewFor('map', compiled, view) } },
+    { compiled, uvToWorld, snap: true, placement: { subject: WORLD_SUBJECT, frame, time, preview: previewFor(view.mask?.subject === 'map', compiled, view) } },
     shaderPasses(compiled, uvToWorld, time)
   )
 }

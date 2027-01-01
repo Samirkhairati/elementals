@@ -112,7 +112,7 @@ describe('NODE_TYPES', () => {
       expect(info.sections.node).toBe(true)
     }
     const containers = NODE_TYPE_LIST.filter((t) => NODE_TYPES[t].container).sort()
-    expect(containers).toEqual(['area', 'body', 'collision', 'entity', 'group', 'picture', 'tile'])
+    expect(containers).toEqual(['area', 'body', 'collision', 'entity', 'group', 'picture', 'scatter', 'tile'])
     expect(isContainer(group('g'))).toBe(true)
     expect(isContainer(tile('t'))).toBe(true) // it may hold a Look
     expect(isContainer(terrain('t'))).toBe(false)
@@ -182,14 +182,14 @@ describe('canHold', () => {
   const holds = (path: SceneNode[]) => types.filter((t) => canHold(path, t))
 
   it('lets the root hold the scene nodes and the map\'s Look, but no Sprite (a sprite sits in a Node)', () => {
-    expect(holds([]).sort()).toEqual(['collision', 'entity', 'group', 'instance', 'look', 'objects', 'pluginLayer', 'pluginNode', 'terrain', 'tile'])
+    expect(holds([]).sort()).toEqual(['collision', 'entity', 'group', 'instance', 'look', 'objects', 'pluginLayer', 'pluginNode', 'scatter', 'terrain', 'tile'])
   })
 
   it('lets a Node hold the scene nodes, Sprites, a Look and the shaped components, at any depth', () => {
     // Movement, Sight, Event and y-sort are not nodes any more (schema 12): they are fields of the Node
     // `plugin`: a plugin's node type (which kinds a parent may hold is the plugin's to say).
     const components = ['animatedSprite', 'area', 'body']
-    const branch = ['collision', 'entity', 'group', 'instance', 'look', 'objects', 'picture', 'pluginLayer', 'pluginNode', 'terrain', 'tile', ...components].sort()
+    const branch = ['collision', 'entity', 'group', 'instance', 'look', 'objects', 'picture', 'pluginLayer', 'pluginNode', 'scatter', 'terrain', 'tile', ...components].sort()
     expect(holds([group('g')]).sort()).toEqual(branch)
     expect(holds([group('outer'), image('i'), group('g'), group('h')]).sort()).toEqual(branch)
   })

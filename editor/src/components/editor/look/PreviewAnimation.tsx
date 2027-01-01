@@ -1,11 +1,12 @@
-// Whether what moves by itself (shaders, god rays, clouds, mist, dust, flickering lamps) also moves on the editor's map. One switch for
-// all of it, kept per browser (lookView.animate): the play button of the top toolbar, and beside whatever it is about.
+// Whether what moves by itself (plants in the wind, animated tiles, shaders, god rays, clouds, mist, dust, flickering lamps) also moves on
+// the editor's map. One switch for all of it, kept per browser (lookView.animate): Animation in the top toolbar, and beside whatever it is
+// about.
 
 import { Pause, Play } from 'lucide-react'
-import { setLookView, useLookView } from '@/lib/look/lookView'
+import { ANIMATED, setLookView, useLookView } from '@/lib/look/lookView'
 import { EdButton, Field, Toggle } from '../ui/controls'
 
-const HELP = 'Moves shaders, god rays, clouds, mist, dust and flickering lamps on the map while you work. Only here: the game always plays them.'
+const HELP = `Moves ${ANIMATED} on the map while you work. Only here: the game always plays them.`
 
 export function PreviewButton() {
   const { animate } = useLookView()

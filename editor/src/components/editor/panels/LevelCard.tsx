@@ -139,21 +139,24 @@ export function LevelCard() {
           <Gamepad2 className="ed-icon" />
           Export to Game
         </EdButton>
-        {source.kind === 'map' ? (
-          <EdButton size="sm" onClick={() => ctx.handleConvertMaps(map)}>
-            <Shapes className="ed-icon" />
-            Convert to scene…
-          </EdButton>
-        ) : (
-          <EdButton size="sm" onClick={() => ctx.setSceneLevel(false)}>
-            <Minus className="ed-icon" />
-            Remove level
-          </EdButton>
-        )}
-        <InfoTip>
-          Convert to scene writes this map as a level scene in scenes/maps and removes the map file, after showing what it writes. Remove level makes a level
-          scene a plain scene (its size, settings, look and variables go; terrain or plugin layers must go first).
-        </InfoTip>
+        {/* (the icon stays with its button when the row breaks) */}
+        <span className="flex items-center gap-1">
+          {source.kind === 'map' ? (
+            <EdButton size="sm" onClick={() => ctx.handleConvertMaps(map)}>
+              <Shapes className="ed-icon" />
+              Convert to scene…
+            </EdButton>
+          ) : (
+            <EdButton size="sm" onClick={() => ctx.setSceneLevel(false)}>
+              <Minus className="ed-icon" />
+              Remove level
+            </EdButton>
+          )}
+          <InfoTip>
+            Convert to scene writes this map as a level scene in scenes/maps and removes the map file, after showing what it writes. Remove level makes a level
+            scene a plain scene (its size, settings, look and variables go; terrain or plugin layers must go first).
+          </InfoTip>
+        </span>
       </div>
     </Card>
     <LevelSoundCard audio={map.settings?.audio} onChange={ctx.setLevelAudio} />

@@ -5,6 +5,7 @@
 import { allFolders, canMoveFolder, folderChanges, folderOfId, joinId, leafOfId, summarizeReferences, type AssetPlan, type IdChange } from '@/lib/assetOps'
 import { describeSelection, topLevelOnly, type LibrarySelection } from '@/lib/librarySelection'
 import type { OpResult } from '@/lib/opResult'
+import { asOneStep } from '@/lib/projectHistory'
 import type { Reference } from '../../../../../shared/engine/references'
 import { withBulkImport } from './importFlow'
 
@@ -46,8 +47,8 @@ export function libraryActions<P extends AssetPlan>(spec: LibrarySpec<P>) {
   const { noun, ids, plan, disk } = spec
   const outcome = (r: { ok: boolean; error?: string }, message: string): Outcome => (r.ok ? { ok: true, error: '', message } : { ok: false, error: r.error ?? '', message: '' })
 
-  const run = async (p: P, diskOp: () => Promise<OpResult>, what: string): Promise<Outcome> => {
-    const r = await spec.apply(p, diskOp)
+  const run = async (p: P, diskOp: () => Promise<OpResult>, what: string, step = what.replace(/^Moved/, 'Move')): Promise<Outcome> => {
+    const r = await asOneStep(step, () => spec.apply(p, diskOp))
     await spec.reload()
     return outcome(r, `${what}${p.references.length ? `; ${summarizeReferences(p.references)} updated` : ''}.`)
   }
@@ -58,7 +59,7 @@ export function libraryActions<P extends AssetPlan>(spec: LibrarySpec<P>) {
   /** Deletes, one after the other, with what is left of it told to the library. */
   const removeAll = async (sel: LibrarySelection, message: string): Promise<Outcome> => {
     const gone = reached(sel)
-    const r = await withBulkImport(2, async (): Promise<OpResult> => {
+    const r = await asOneStep(message.replace(/^Deleted/, 'Delete').replace(/\.$/, ''), () => withBulkImport(2, async (): Promise<OpResult> => {
       for (const id of sel.items) {
         const done = await disk.remove(id)
         if (!done.ok) return done
@@ -69,7 +70,7 @@ export function libraryActions<P extends AssetPlan>(spec: LibrarySpec<P>) {
       }
       await spec.removed?.(gone)
       return { ok: true }
-    })
+    }))
     await spec.reload()
     return outcome(r, message)
   }
@@ -81,7 +82,7 @@ export function libraryActions<P extends AssetPlan>(spec: LibrarySpec<P>) {
     plan,
 
     /** An item gets a new id (rename, move, or both). */
-    rename: (id: string, newId: string) => run(plan([{ from: id, to: newId }]), () => disk.rename(id, newId), `Moved ${leafOfId(newId)}`),
+    rename: (id: string, newId: string) => run(plan([{ from: id, to: newId }]), () => disk.rename(id, newId), `Moved ${leafOfId(newId)}`, folderOfId(id) === folderOfId(newId) ? `Rename ${noun} "${leafOfId(id)}" to "${leafOfId(newId)}"` : `Move ${noun} "${leafOfId(newId)}"`),
     planMove: (id: string, folder: string) => plan([{ from: id, to: joinId(folder, leafOfId(id)) }]),
 
     /** The id changes if `folder` becomes `newPath`. */

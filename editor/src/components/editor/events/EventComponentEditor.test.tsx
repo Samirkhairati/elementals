@@ -236,8 +236,8 @@ describe('with the real editor context', () => {
       addVariable: vi.fn(() => 'new_var'),
       handleUndo: vi.fn(),
       handleRedo: vi.fn(),
-      historyIndex: 1,
-      historyLength: 3,
+      canUndo: true,
+      canRedo: true,
       ...overrides,
     } as unknown as EditorBaseContextValue
   }

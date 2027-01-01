@@ -99,6 +99,7 @@ export interface EditorBaseContextValue
       | 'setNodesYSort'
       | 'renameNode'
       | 'editNode'
+      | 'previewNode'
       | 'editTree'
       | 'placeNodeAt'
       | 'addPlacedNode'
@@ -216,9 +217,9 @@ export interface EditorBaseContextValue
   selectImage: (layerId: string, imageId: string, mode?: SelectMode) => void
   /** Makes a node (inside `anchorId` when it holds that type, else next to it; null = the top of the map); undefined = next to the selection. */
   createNode: (type: NewNodeType, anchorId?: string | null, options?: NewNodeOptions) => void
-  /** The active TileMap's cell size (32, 16 or 8 px); null while no TileMap is active. */
+  /** The cells the brush paints on (32, 16 or 8 px): the active TileMap's own, or the size picked for a Scatter node's area; null for anything else. */
   cellSize: CellSize | null
-  /** Paint on cells of this size: goes to (or makes) the TileMap for it (lib/cellSizeLayers.ts). */
+  /** Paint on cells of this size: a Scatter node takes any; a TileMap has one, so this goes to (or makes) the TileMap for it (lib/cellSizeLayers.ts). */
   setCellSize: (size: CellSize) => void
   /** Deletes nodes with a confirmation (none for pictures and collision items, which undo brings back). */
   requestDeleteNodes: (ids: readonly string[]) => void
@@ -242,8 +243,11 @@ export interface EditorBaseContextValue
   brushSelection: TileSelection | null
 
   // History
-  historyIndex: number
-  historyLength: number
+  /** There is a step to take back or do again: of the open map or of the project (lib/timeline.ts). */
+  canUndo: boolean
+  canRedo: boolean
+  /** Undoes or redoes until this step of the History panel is the last one done (null = before all of them). */
+  goToStep: (key: string | null) => void
   handleUndo: () => void
   handleRedo: () => void
   handleCommit: () => void
@@ -318,6 +322,8 @@ export interface DockviewLayoutValue {
   openMapTab: (map: MapData) => void
   closeMapTab: (folderPath: string | null, fileName: string) => void
   isPanelOpen: (id: string) => boolean
+  /** The panels of the right column that go with what is selected (open or not). */
+  rightShown: readonly string[]
 }
 
 /** What panels inside the dock see. */

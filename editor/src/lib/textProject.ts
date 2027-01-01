@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { normalizeDialogue, normalizeDialogues, normalizeSpeakers, setLoadedDialogues, textIdFor, type Dialogue, type Speaker } from '../../../shared/text/dialogues'
 import { carryTranslation, normalizeTranslations, translationsFile, withTranslation, type Translations } from '../../../shared/text/languages'
 import { runIpc, type OpResult } from '@/lib/opResult'
+import { reloadOnRestore } from '@/lib/projectHistory'
 import { createSaveQueue } from '@/lib/saveQueue'
 
 export interface TextProject {
@@ -40,11 +41,13 @@ export function subscribeTexts(l: () => void): () => void {
   return () => listeners.delete(l)
 }
 
-/** Loads (once) the texts of the project. */
-export function loadTexts(): Promise<void> {
-  loading ??= (async () => {
+/** Loads the texts of the project (once, unless forced). What waits to be saved is written first, so a read never undoes an edit. */
+export function loadTexts(force = false): Promise<void> {
+  if (loading && !force) return loading
+  loading = (async () => {
     const api = typeof window !== 'undefined' ? window.electronAPI : undefined
     if (!api?.getTexts) return set({ loaded: true })
+    await queue.flushAll()
     const r = await runIpc(() => api.getTexts(), (res) => res)
     if (!r.ok) return set({ loaded: true, error: r.error })
     set({
@@ -55,10 +58,11 @@ export function loadTexts(): Promise<void> {
       error: null,
       warnings: r.warnings ?? [],
     })
-    window.addEventListener?.('beforeunload', () => void queue.flushAll())
   })()
   return loading
 }
+if (typeof window !== 'undefined') window.addEventListener?.('beforeunload', () => void queue.flushAll())
+reloadOnRestore(['dialogues', 'translations', 'speakers.json'], () => (state.loaded ? loadTexts(true) : undefined))
 
 /** The texts, loading them on first use. */
 export function useTexts(): TextProject {

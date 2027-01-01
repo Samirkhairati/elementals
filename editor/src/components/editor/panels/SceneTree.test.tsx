@@ -194,6 +194,20 @@ describe('SceneTree: what it lists', () => {
   })
 })
 
+describe('SceneTree: the rows above stay in view', () => {
+  it('a node with children stays at the top while they are scrolled through, inside a box that ends with the last of them', () => {
+    setup()
+    const sticky = (id: string) => row(id).closest('[data-sticky-row]') as HTMLElement | null
+    const town = sticky('town')!
+    expect(town.style.top).toContain('1 * var(--row-h)')
+    // its box holds its children and nothing else
+    const box = town.parentElement!
+    expect([...box.querySelectorAll('[data-testid^="scene-row-"]')].map((r) => (r as HTMLElement).dataset.testid)).toEqual(['scene-row-town', 'scene-row-roofs', 'scene-row-npc'])
+    expect(sticky('ground')).toBeNull()
+    expect(screen.getByTestId('scene-root').closest('[data-sticky-row]')).toHaveAttribute('data-sticky-row', '0')
+  })
+})
+
 describe('SceneTree: selection', () => {
   it('a click selects one node, Ctrl/Cmd+click adds, Shift+click picks the range', () => {
     const { view } = setup()

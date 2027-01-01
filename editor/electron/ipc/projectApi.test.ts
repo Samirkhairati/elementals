@@ -22,7 +22,7 @@ const electronDir = path.resolve(here, '..');
 describe('channel table', () => {
   it('has a preload entry for every channel (pure and dialog)', () => {
     const preload = fs.readFileSync(path.join(electronDir, 'preload.ts'), 'utf8');
-    const exposed = new Set([...preload.matchAll(/ipcRenderer\.invoke\('([a-z-]+)'/g)].map((m) => m[1]));
+    const exposed = new Set([...preload.matchAll(/\binvoke\('([a-z-]+)'/g)].map((m) => m[1]));
     for (const channel of [...Object.keys(api), ...DIALOG_CHANNELS]) expect(exposed, channel).toContain(channel);
     for (const channel of exposed) {
       if (channel === 'ping') continue;
@@ -42,7 +42,7 @@ describe('channel table', () => {
     const dts = fs.readFileSync(path.join(electronDir, '../src/types/electron.d.ts'), 'utf8');
     const methods = [...preload.matchAll(/^\s{2}(\w+): \(/gm)].map((m) => m[1]).filter((m) => !m.startsWith('on'));
     expect(methods.length).toBeGreaterThan(20);
-    for (const m of methods) expect(dts, m).toMatch(new RegExp(`\\b${m}:`));
+    for (const m of methods) expect(dts, m).toMatch(new RegExp(`\\b${m}\\??:`));
   });
 
   it('derives directories from the project directory', () => {

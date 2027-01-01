@@ -16,11 +16,14 @@ import { imagePickKey } from '@/lib/graphicAssets'
 import { mapPixelSize } from '../../../../../../shared/mapSize'
 import { useLookView, subjectKey, setCanvasViewRect, type LookViewState } from '@/lib/look/lookView'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
-import { pictureStack, worldStack } from '@/lib/look/lookSubjects'
+import { maskedLook, pictureStack, worldStack } from '@/lib/look/lookSubjects'
+import { currentLook } from '@/lib/look/lookDraft'
 import { drawGradedArea, drawGradedPicture } from '@/lib/look/lookDraw'
 import { pictureBox } from '@/lib/look/pictureBox'
 import { drawLayerShadow, drawPictureShadow } from '@/lib/look/shadowDraw'
 import { shadowFor } from '../../../../../../shared/look/shadow'
+import { recipeOf } from '../../../../../../shared/scatter/recipe'
+import { drawScatter, sways, windTime } from '@/lib/scatter'
 import { drawReach, drawTile, isAnimatedTile, isPlainTile, onPixels, tileDrawing, useTilesetLooksVersion, type DrawnTile } from '@/lib/tileDraw'
 
 const NO_ASSETS: Record<string, SpriteAssetInfo> = {}
@@ -40,6 +43,8 @@ export interface PictureLookContext {
   layer: { id: string; look?: LookSet }
   mapSize: { w: number; h: number }
   view: LookViewState
+  /** The look whose mask is being edited: its overlay shows on everything the look reaches. */
+  masked?: ReturnType<typeof maskedLook>
 }
 
 /** One placed picture on the canvas: the dragged picture at the mouse, and the rest of a dragged group moved along with it. */
@@ -59,15 +64,15 @@ export function drawImageItem(ctx: CanvasRenderingContext2D, item: ImageItem, sp
   }
   if (looks && looks.view.enabled) {
     const own = ownLook(item)
-    const shadow = shadowFor([own, looks.layer.look], looks.view.profile)
+    const shadow = shadowFor([currentLook(own), currentLook(looks.layer.look)], looks.view.profile)
     const { src } = resolved
     const { box, mirrorX, mirrorY } = pictureBox(item, resolved, at)
     if (shadow) drawPictureShadow(ctx, shadow, { img: resolved.img, src, box, mirrorX, mirrorY, opacity: item.opacity })
     const stack = pictureStack({ look: own }, looks.layer, looks.view.profile)
     if (stack.length > 0) {
       const key = `${imagePickKey(item)}@${src.x},${src.y},${src.w},${src.h}`
-      const subject = subjectKey({ kind: 'picture', layerId: looks.layer.id, imageId: item.id })
-      if (drawGradedPicture(ctx, { img: resolved.img, src, box, mirrorX, mirrorY, opacity: item.opacity, key }, stack, subject, looks.mapSize)) return
+      const masked = !!looks.masked && (looks.masked.set === own || looks.masked.set === looks.layer.look)
+      if (drawGradedPicture(ctx, { img: resolved.img, src, box, mirrorX, mirrorY, opacity: item.opacity, key }, stack, masked, looks.mapSize)) return
     }
   }
   drawResolvedSprite(ctx, resolved, {
@@ -147,8 +152,10 @@ function hasAnimatedTiles(data: Readonly<Record<string, DrawnTile>> | undefined,
 /** How many of the tilesets' pictures are there to draw with. */
 const loadedImages = (images: Record<string, HTMLImageElement>): number => Object.values(images).filter((i) => i.complete && i.naturalWidth > 0).length
 
-/** Frames per second the canvas redraws animated tiles at. */
+/** Frames per second the canvas redraws animated tiles at, and plants in the wind: those that move by whole pixels need no more. */
 const ANIMATION_FPS = 12
+const WIND_FPS = 15
+const SMOOTH_WIND_FPS = 30
 
 /** The part of the map the stage shows, in map pixels. */
 export function stageViewRect(stage: Konva.Stage | null): { x: number; y: number; w: number; h: number } | null {
@@ -182,22 +189,33 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
   useLookLibrary()
   const px = mapPixelSize(activeMap)
   const mapSize = { w: px.width, h: px.height }
+  const masked = maskedLook(activeMap.nodes, view.mask)
   // Animated tiles (Godot's atlas animation): while a drawn layer uses them, the canvas redraws at a steady rate.
   const looksVersion = useTilesetLooksVersion()
   const groupRef = React.useRef<Konva.Group>(null)
-  /** When animated tiles were drawn last. */
+  /** When animated tiles or plants in the wind were drawn last, and the layers that had some on the canvas then. */
   const animatedAt = React.useRef(0)
+  const moving = React.useRef(new Set<string>())
   const anyAnimated = layers.some((l) => l.kind === 'layer' && l.node.type !== 'collision' && isDataLayer(l.node) && hasAnimatedTiles(l.node.data, looksVersion))
+  const { animate } = view
+  const blowing = layers.flatMap((l) => (l.kind === 'layer' && l.node.type === 'scatter' && sways(l.node) ? [recipeOf(l.node.recipe).wind] : []))
+  const windFps = blowing.length === 0 ? 0 : blowing.every((w) => w.pixels) ? WIND_FPS : SMOOTH_WIND_FPS
+  const fps = animate ? windFps || (anyAnimated ? ANIMATION_FPS : 0) : 0
   React.useEffect(() => {
-    if (!anyAnimated) return
+    if (!fps) return
     return startFrameLoop(
       (now) => {
-        // (a look or light that moves has just drawn it)
-        if (now - animatedAt.current > 800 / ANIMATION_FPS) groupRef.current?.getLayer()?.batchDraw()
+        // (nothing that moves is in view, or a look or light that moves has just drawn it)
+        if (moving.current.size > 0 && now - animatedAt.current > 800 / fps) groupRef.current?.getLayer()?.batchDraw()
       },
-      { fps: ANIMATION_FPS }
+      { fps }
     )
-  }, [anyAnimated])
+  }, [fps])
+  const noteMoving = (id: string, shown: boolean) => {
+    if (!shown) return void moving.current.delete(id)
+    moving.current.add(id)
+    animatedAt.current = performance.now()
+  }
 
   return (
     <Group listening={false} ref={groupRef}>
@@ -209,7 +227,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
           shadowForStrokeEnabled={false}
           sceneFunc={(context) => {
             const ctx = context._context as CanvasRenderingContext2D
-            const looks = { layer: { id: entry.host.id, look: entry.look }, mapSize, view }
+            const looks = { layer: { id: entry.host.id, look: entry.look }, mapSize, view, masked }
             for (const item of entry.pictures) {
               drawImageItem(ctx, item, spriteAssets, dragRef?.current ?? null, looks)
             }
@@ -217,7 +235,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
         />
       ) : (
         <Shape
-          key={`${entry.key}:${looksVersion}`}
+          key={entry.node.type === 'scatter' ? `${entry.key}:${imagesVersion}` : `${entry.key}:${looksVersion}`}
           opacity={entry.opacity}
           listening={false}
           perfectDrawEnabled={false}
@@ -228,8 +246,16 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             const layer = entry.node
             const look = entry.look
 
+            if (layer.type === 'scatter') {
+              const along = dragRef?.current?.along
+              const blown = animate && sways(layer)
+              const shown = drawScatter(ctx, layer, activeMap.width, { tilesets: images, assets: spriteAssets }, { time: blown ? windTime() : null, offset: along?.ids.includes(layer.id) ? { x: along.dx, y: along.dy } : undefined })
+              noteMoving(layer.id, blown && shown)
+              return
+            }
             if (!isDataLayer(layer)) return
-            const animated = layer.type !== 'collision' && hasAnimatedTiles(layer.data, looksVersion)
+            const animated = animate && layer.type !== 'collision' && hasAnimatedTiles(layer.data, looksVersion)
+            noteMoving(layer.id, animated)
             const mapWidth = activeMap.width
             const mapHeight = activeMap.height
             // The canvas has no edge: the layer's cells wherever they are (offsets from their anchor, or map cells), as a grid.
@@ -269,7 +295,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             if (maxTileX < minTileX || maxTileY < minTileY) return
 
             // Its drop shadow first, under the tiles (worked out on the grid, drawn where the grid is).
-            const shadow = view.enabled && layer.type === 'tile' ? shadowFor([look], view.profile) : null
+            const shadow = view.enabled && layer.type === 'tile' ? shadowFor([currentLook(look)], view.profile) : null
             if (shadow) {
               const gx = grid.col0 * cell
               const gy = grid.row0 * cell
@@ -297,17 +323,20 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               }
               const paintBox = (c: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }) =>
                 drawTiles(c, grid, images, Math.floor(b.x / cell), Math.floor(b.y / cell), Math.ceil((b.x + b.w) / cell) - 1, Math.ceil((b.y + b.h) / cell) - 1)
-              if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, paintBox, cacheAs)) return
+              if (drawGradedArea(ctx, area, stack, { id: subject, masked: masked?.set === look }, mapSize, frame, paintBox, cacheAs)) return
             }
 
             if (animated) {
-              animatedAt.current = performance.now()
               drawTiles(ctx, grid, images, minTileX, minTileY, maxTileX, maxTileY, performance.now())
               return
             }
+            // (big tiles reach past their cell: the boxes have room for them, and are cut back to cells to draw)
             const reach = drawReach()
-            const box = { x: (minTileX - reach) * cell, y: (minTileY - reach) * cell, w: (maxTileX - minTileX + 1 + 2 * reach) * cell, h: (maxTileY - minTileY + 1 + 2 * reach) * cell }
-            drawStill(ctx, `${activeMap.folderPath ?? ''}/${activeMap.fileName}/${layer.id}`, [layer, images, loadedImages(images), looksVersion], box, (c) => drawTiles(c, grid, images, minTileX, minTileY, maxTileX, maxTileY))
+            const around = (x0: number, y0: number, x1: number, y1: number) => ({ x: (x0 - reach) * cell, y: (y0 - reach) * cell, w: (x1 - x0 + 1 + 2 * reach) * cell, h: (y1 - y0 + 1 + 2 * reach) * cell })
+            const whole = around(grid.col0, grid.row0, last.x, last.y)
+            drawStill(ctx, `${activeMap.folderPath ?? ''}/${activeMap.fileName}/${layer.id}`, [layer, images, loadedImages(images), looksVersion], around(minTileX, minTileY, maxTileX, maxTileY), whole, (c, b) =>
+              drawTiles(c, grid, images, Math.floor(b.x / cell), Math.floor(b.y / cell), Math.ceil((b.x + b.w) / cell) - 1, Math.ceil((b.y + b.h) / cell) - 1)
+            )
           }}
         />
       ))}

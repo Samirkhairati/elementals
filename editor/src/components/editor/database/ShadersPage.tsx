@@ -335,7 +335,7 @@ export function ShadersPage(_props: { data?: DatabaseData } = {}) {
                 {error && <p role="alert" className="text-destructive">{error}</p>}
                 {confirmDelete && (
                   <InlineConfirm label={`Delete ${current.id}?`} confirmLabel="Delete" onConfirm={remove} onCancel={() => setConfirmDelete(false)}>
-                    Delete <b>{current.id}</b>? Looks and layers that use it lose the effect. This cannot be undone.
+                    Delete <b>{current.id}</b>? Looks and layers that use it lose the effect. Undo (Ctrl/Cmd+Z) brings it back.
                   </InlineConfirm>
                 )}
               </>

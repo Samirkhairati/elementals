@@ -41,10 +41,10 @@ const image = (id: string, pictures: { id: string; graphicId: string; x: number;
 }) as SceneNode
 
 describe('LAYER_SCENERY', () => {
-  it('says what every layer type contributes: tiles are drawn, gameplay data is not (sprites are drawn as runs)', () => {
-    const all: LayerType[] = ['tile', 'collision', 'terrain', 'objects', 'pluginLayer']
+  it('says what every layer type contributes: tiles and plants are drawn, gameplay data is not (sprites are drawn as runs)', () => {
+    const all: LayerType[] = ['tile', 'scatter', 'collision', 'terrain', 'objects', 'pluginLayer']
     expect(Object.keys(LAYER_SCENERY).sort()).toEqual([...all].sort())
-    expect(all.filter((t) => LAYER_SCENERY[t] !== 'none').sort()).toEqual(['tile'])
+    expect(all.filter((t) => LAYER_SCENERY[t] !== 'none').sort()).toEqual(['scatter', 'tile'])
   })
 })
 
@@ -58,6 +58,16 @@ describe('drawMapScenery', () => {
     const unresolved = drawMapScenery(ctx, { ...base, nodes: [image('l', [{ id: 'a', graphicId: 'p.png', x: 100, y: 200 }])] }, { tileImages: { get: () => undefined }, assets: { 'graphic:p.png': asset } })
     expect(drawn).toEqual([{ x: 100, y: 200 }])
     expect(unresolved).toEqual([])
+  })
+
+  it('says when the picture of a plant is still loading, so the minimap draws again', () => {
+    const { ctx } = fakeCtx()
+    const nodes = [{ id: 'v', name: 'v', type: 'scatter', data: {}, recipe: { plants: [{ id: 'a', tilesetId: 'ts' }] }, children: [] }] as unknown as SceneNode[]
+    const onPlantsLoading = vi.fn()
+    drawMapScenery(ctx, { ...base, nodes }, { tileImages: { get: () => loaded }, onPlantsLoading })
+    expect(onPlantsLoading).not.toHaveBeenCalled()
+    drawMapScenery(ctx, { ...base, nodes }, { tileImages: { get: () => undefined }, onPlantsLoading })
+    expect(onPlantsLoading).toHaveBeenCalledTimes(1)
   })
 
   it('paints the layer list from the bottom up, tiles and pictures as listed, and skips hidden layers', () => {

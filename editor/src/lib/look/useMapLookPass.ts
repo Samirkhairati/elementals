@@ -7,6 +7,7 @@ import type { LookSet } from '../../../../shared/look/types'
 import { startFrameLoop } from '../frameLoop'
 import { lightIsRead, takeAnimatedDrawn, takeLightRead } from './lookDraw'
 import { gradeMapLayer } from './lookMapPass'
+import { onLookDraft } from './lookDraft'
 import { onLightDraft, type LightView } from './mapLight'
 import { useLookLibrary } from './lookLibrary'
 import { useLookView } from './lookView'
@@ -67,6 +68,8 @@ export function useMapLookPass(layerRef: RefObject<Konva.Layer | null>, look: Lo
     layerRef.current?.batchDraw()
     return onLightDraft(() => layerRef.current?.batchDraw())
   }, [layerRef, light])
+  // And while a look is.
+  useEffect(() => onLookDraft(() => layerRef.current?.batchDraw()), [layerRef])
 
   // Redraw while the view animates and something shown moves, at a capped rate (a full map redraw plus a WebGL pass at the display's
   // 120-165 Hz kept the GPU busy as long as the editor was open), and only as much of it as moves.

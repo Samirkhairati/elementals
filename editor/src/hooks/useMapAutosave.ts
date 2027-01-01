@@ -15,11 +15,11 @@ export interface UseMapAutosaveOptions {
 /** A scene document goes into the scene library: every open map's instances of it re-expand, and the file is written now. */
 export function saveSceneDocument(map: MapData): Promise<void> | undefined {
   if (!map.scene) return undefined
-  saveSceneFile(map.scene.id, mapAsScene(map))
+  saveSceneFile(map.scene.id, mapAsScene(map), undefined, true)
   return flushSceneLibrary()
 }
 
-const defaultSave = (map: MapData) => (map.scene ? saveSceneDocument(map) : window.electronAPI?.saveMap(map.folderPath, map.fileName, toDiskMap(map)))
+const defaultSave = (map: MapData) => (map.scene ? saveSceneDocument(map) : window.electronAPI?.saveMap(map.folderPath, map.fileName, toDiskMap(map), true))
 
 /** One open map: what it was saved as last (or opened with), compared when a save is due. */
 interface Tracked {
