@@ -147,7 +147,7 @@ function garden2() {
       ])] },
     }),
     sign('dj', 31, 15, 'Music from events', [
-      'Ask the conductor: Play Music, Play Ambience, Stop Music and Map\'s Music.',
+      'Ask the conductor: Play Music, Play Ambience, Stop Music and Map Music.',
       '"Night falls" only changes the time profile: this map has night music of its own (Properties › Level › Sound).',
     ]),
 

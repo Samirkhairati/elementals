@@ -11704,7 +11704,7 @@
                           "type": "showText",
                           "params": {
                             "speaker": "Music from events",
-                            "text": "Ask the conductor: Play Music, Play Ambience, Stop Music and Map's Music."
+                            "text": "Ask the conductor: Play Music, Play Ambience, Stop Music and Map Music."
                           },
                           "out": {
                             "next": "113c6ba7-2250-4814-8a60-187402e1aa43"

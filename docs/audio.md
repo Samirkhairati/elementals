@@ -1,7 +1,7 @@
 # Audio
 
 Music, ambience, sound effects, sounds that come from a place on the map, footsteps, echo and the volumes. Everything here can be heard
-in the **Sound Garden** (`demo-audio`, `npm run demo:audio`, docs/demo-maps.md).
+in the **Sound Garden** (`demo-audio`, `npm run demo:audio`, docs/demo-maps.md). Step by step: [audio-tutorial.md](audio-tutorial.md).
 
 | Part | Where |
 |---|---|
@@ -70,7 +70,7 @@ menu sounds --------------------------------------------------------------------
 Music and ambience are two players of the same kind (`TrackPlayer.ts`): one track each, a new one fades over the old one. Which track
 there is comes from the first of these that says something (`soundscape.ts`):
 
-1. what an **event or a script** asked for (Play Music, Stop Music, Play Ambience), until the map is left or Map's Music;
+1. what an **event or a script** asked for (Play Music, Stop Music, Play Ambience), until the map is left or Map Music;
 2. the **Sound Zone** the player stands in;
 3. the **map**, as the time profile that is on has it, else its own.
 
@@ -106,7 +106,7 @@ The component **Sound** gives any Node a sound. It moves with the Node and is of
 * The sounds of connected maps are heard over the border.
 
 The ears are the player's, not the camera's. On the canvas a selected Sound shows its two distances with handles, and the point it comes
-from can be dragged; the View menu hides them.
+from can be dragged (not zoomed out, where it would cover the node's cross); the View menu hides them.
 
 A **Sound Zone** is a Node with an Area: while the player stands in it there is another echo, everything is muffled (under water), or
 there is other music and ambience. Zones may overlap: the last one that says something counts, of the muffling the strongest.
@@ -131,7 +131,7 @@ is heard when that frame is shown, from where the sprite is, up to 11 tiles away
 | Stop Sound | one sound, or all that Play Sound started |
 | Node Sound | starts, stops or switches over a Node's Sound |
 | Play Music, Stop Music, Play Ambience | with a fade; until the map is left |
-| Map's Music | back to the map's own |
+| Map Music | back to the map's own |
 | Play Jingle | the music waits for it |
 
 A looping sound an event started ends when the map is left; a short one (a door closing behind the player) is played to its end.

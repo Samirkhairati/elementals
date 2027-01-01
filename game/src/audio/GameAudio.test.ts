@@ -240,7 +240,7 @@ describe("the map", () => {
     expect(audio.currentMusic).toBe("music/town");
   });
 
-  it("Map's Music right after a change of the time profile starts the new profile's track alone", async () => {
+  it("Map Music right after a change of the time profile starts the new profile's track alone", async () => {
     audio.enterMap(cleanMapAudio({ music: "music/town", profiles: { night: { music: "music/night" } } }));
     tick();
     audio.music("music/boss");
