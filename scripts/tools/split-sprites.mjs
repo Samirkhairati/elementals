@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Splits a PNG with a transparent background into one PNG per separate (disconnected) item.
 //
-//   node scripts/tools/split-sprites.mjs "custom-assets/pokemon buildings.png" [outDir] [options]
+//   node scripts/tools/split-sprites.mjs "path/to/buildings.png" [outDir] [options]
 //
 // Options:
 //   --alpha N       a pixel is "solid" when alpha > N (0-255, default 0)

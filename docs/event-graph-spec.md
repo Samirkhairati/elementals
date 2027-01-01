@@ -4,7 +4,7 @@ Status: implemented (phases 0–6; see §12 for what was deferred). Replaces the
 **states** (what an entity is like right now) whose behaviour is a **node graph**, and reorganises
 switches / variables / self switches into a named, grouped, typed flag system.
 
-This is the detailed version of the direction in [`roadmaps/event-editor.md`](../roadmaps/event-editor.md)
+This is the detailed version of the direction in [`docs/roadmaps/event-editor.md`](roadmaps/event-editor.md)
 (§3 "The Event Graph") and the "a graph view can be added later with no data change" note in
 [`engine-design.md` §3](engine-design.md). Where this spec and the roadmap disagree, this spec wins for
 the event system; the roadmap stays the long-term wish list.
@@ -744,7 +744,7 @@ roadmap (mark §3 delivered / adjust).
 *Status: done.* Removed `walkCommands`, `countCommands`, `findCommand`, `insertCommand`, `removeCommand`,
 `moveCommand`, `duplicateCommand`, `updateCommandParams` and their tests. Kept for migration and the legacy
 fallback: `Command`, `createCommand`, `cloneCommands`, `commandsToGraph`, `validateCommands`. The roadmap file
-`roadmaps/event-editor.md` named here is not in this repository, so it was not updated.
+`docs/roadmaps/event-editor.md` named here was not in this repository then, so it was not updated.
 
 **Later (not specced here):** Play-mode node highlighting from `currentNodeId`; save/resume; parameters
 for common events; map-scoped flags; a multi-line dialogue node; fork/parallel branches.
